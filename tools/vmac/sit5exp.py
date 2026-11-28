@@ -59,6 +59,29 @@ def _capped(self, before, rect, scratch, timeout=180.0, **kw):
 
 os9.Qemu.wait_change = _capped
 
+# Expander 5.5 converts text files' line endings (LF to CR) unless told not to;
+# the engine extracts bytes as stored (DECISIONS.md 2026-11-07). The preference
+# is Preferences > Cross Platform > "Convert text files": Never. It was set once
+# by hand on the Mac OS 9 guest (pointer, held File menu) and the file Expander
+# wrote, `StuffIt Expander Preferences`, kept as sit5exp-prefs.bin (MacBinary).
+# Placed in System Folder:Preferences of every run's private boot copy.
+PREFS = os.path.join(HERE, "sit5exp-prefs.bin")
+_assemble = Z.assemble
+
+
+def _assemble_prefs(ver, outdir, extra=()):
+    boot, xfer = _assemble(ver, outdir, extra)
+    if ver == "55":
+        v = Z.Vol(boot, partition=1)
+        try:
+            v.put(open(PREFS, "rb").read(), "System Folder:Preferences:")
+        finally:
+            v.close()
+    return boot, xfer
+
+
+Z.assemble = _assemble_prefs
+
 
 def fixtures():
     out = []
@@ -81,7 +104,7 @@ def run_one(fixture, args):
     ns = argparse.Namespace(boot_wait=600.0, settle_wait=300.0)
     t0 = time.time()
     try:
-        Z.run("55", outdir, ns)
+        Z.run(args.expander, outdir, ns)
     except SystemExit as e:
         print("sit5exp: %s: run ended: %s" % (label, e), flush=True)
     part = os.path.join(outdir, "transfer.hfs")
@@ -135,6 +158,8 @@ def main():
     p.add_argument("--offset", type=int, default=0)
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--workroot", default=os.path.join(REPO, ".tmp"))
+    p.add_argument("--expander", default="55", choices=["55", "703"],
+                   help="StuffIt Deluxe whose Expander runs (sitzip.DIST)")
     p.add_argument("--keep", action="store_true")
     p.add_argument("--json")
     a = p.parse_args()

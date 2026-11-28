@@ -480,7 +480,7 @@ manifest does not show.
 |---|---|---|---|
 | StuffIt | 2,731 | 13 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`) |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 828 | 18 | **StuffIt Expander 5.5** corroborates 31 of 33 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; the other 2 (18 forks) stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
+| StuffIt 5 | 828 | 10 | **StuffIt Expander 5.5** corroborates 32 of 33 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; the other one (10 forks) stays `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
 | Zip | 646 | 598 | cross-platform (Info-ZIP, ZipIt); 48 forks deark |
 | MacBinary | 474 | 466 | lossless framing; 8 forks by container arithmetic, payloads by `unar` |
 | BinHex (4.0) | 408 | 408 | macutils `hexbin` (second impl, present); not a Mac writer |
@@ -500,10 +500,10 @@ manifest does not show.
 | uuencode / LZ4 / SUMacC `.dl` | 12 | 0 | `hexbin` / liblz4 / SUMacC's own `tohex` |
 
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
-StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (810 of 828) 2026-11-28,
+StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 1,860 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
-added − 810). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
+the total is now 1,852 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+added − 818). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
 The cross-platform formats — Zip, Tar, Compress, Gzip, MacBinary payloads,
 AppleSingle — have no Mac writer and `unar` is their natural oracle. The
 formats already carrying a writer's own fork grade (Compact Pro, DiskDoubler,
@@ -3274,36 +3274,42 @@ archive with Expander 5.5 placed as `sitzip.py` places it, the fixture typed
 wrote read back off the transfer volume (`superdisk.read_forks`). Data forks
 by sha256 as a multiset against the manifest, resource forks masked
 (`compare_rsrc`); the Finder's own `TheVolumeSettingsFolder` and `Desktop
-DB/DF` are not archived files. Every result also holds a control, one
+DB/DF` are not archived files. Expander's *Cross Platform ▸ Convert text files* is
+set to *Never* (`tools/vmac/sit5exp-prefs.bin`), since the engine writes bytes as
+stored. Every result also holds a control, one
 reference hash replaced, which must read as a difference: it did in 33 of
 33. About 9 minutes an archive; run in chunks of 11 (under two hours each).
 
-**2026-11-28, 33 archives: 31 agree on both forks (810 forks), 2 differ.**
-Five of the 31 differ in NAMES only, contents equal (Japanese and French
+**2026-11-28, 33 archives: 32 agree on both forks (818 forks), 1 differs.**
+Five of the 32 differ in NAMES only, contents equal (Japanese and French
 names come back as MacRoman mojibake, a 31-character name cut, a `/` in
 `ReadMe/Leerme`, a wrapper folder `Rsentinel Folder` for an archive with no
-top-level folder); names are what this cannot see. The two that differ, not
+top-level folder); names are what this cannot see. The one that differs, not
 decided here (DECISIONS.md 2026-11-08, *the reader that disagrees*):
 
-- `synth-sit14.sit`: Expander wrote no file; 5 data forks (`unar` hashes
+- `synth-sit14.sit`: Expander 5.5 wrote no file; 5 data forks (`unar` hashes
   `96d0501c...`, `a4892710...`, `2959a730...`, `cc6fde4c...`, `5ff7cde3...`
-  are the manifest's) are un-corroborated.
-- `sit5v3-stuff520.sit` (Aladdin's `stuff` 5.2 for Linux, entry version 3):
-  all 4 files come back with the manifest's names and sizes and different
-  bytes. Manifest / Expander 16-hex prefixes: `Bigger file` `eab95ba0` /
-  one of `af7a090c 74eb360e 7dd92016 1fa0ebe5`, `Folder/Inner file`
-  `0597af90`, `Folder/Nested/Deep file` `0c2acc35`, `Top file` `6972fee3`
-  (the Expander side is a multiset: which hash belongs to which file was
-  not kept; the files are 3000, 20, 25 and 34 bytes).
+  are the manifest's) are un-corroborated. **Expander 7.0.3** (Build 277,
+  StuffIt Deluxe 7.0.3 Classic, placed by `sitzip.py 703`, `sit5exp.py
+  --expander 703`, 2026-11-28) also wrote nothing and showed no alert, while
+  on the control `derived-KeyGraphics.sit` it agrees on both forks: the
+  harness drives it, it does not expand method 14 (measured; the cause, that
+  method 14 postdates it, is a hypothesis).
+
+`sit5v3-stuff520.sit` (Aladdin's `stuff` 5.2 for Linux, entry version 3) first
+came back with the manifest's names and sizes and different bytes: Expander's
+four hashes were the engine's output with LF turned to CR, because 5.5
+converts text files by default (measured). Re-run 2026-11-28 with the
+conversion off, all four forks agree.
 
 **What it cannot see:** names and Finder metadata (`sitmeta.py --sit5`'s),
 the resource fork's bytes 16..127, a fork both readers decode wrong the same
 way, and which of an archive's files an Expander hash belongs to when the
 multiset differs.
 
-**Recorded 2026-11-28** (OPEN_ITEMS.md, *What grades a fork*): the 31
-manifests' `oracle` leads with Expander 5.5 and names `unar` second; the two
-above are unchanged.
+**Recorded 2026-11-28** (OPEN_ITEMS.md, *What grades a fork*): the 32
+manifests' `oracle` leads with Expander 5.5 and names `unar` second; the one
+above is unchanged.
 
 ## PKZIP's own distributions (`tools/specimens/implode.tsv`, one of three in `ci.sh`)
 
