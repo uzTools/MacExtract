@@ -1067,3 +1067,4 @@ stamps the time it ran, so the bytes cannot be made again; a
 | tome-wild-modemscripts | 7c02eb63130268505a79f3922b079b15f410c2aebed296379b63a35ff76cc4df | 230867 | derived:hfsvol:../macos86/MacOS8.6.iso:r:Full Install Pieces:Software Installers:ARA Client Only:ARA Client Install 2:Modem Scripts Archive |
 | tome-wild-websharing | 8bc5b0d1e727fbc1b9b0710370cda1beee456cc788a0f2334a6586c996d625d7 | 588005 | derived:hfsvol:../macos86/MacOS8.6.iso:r:Full Install Pieces:Software Installers:Personal Web Sharing:WebSharing.Tome |
 | sit5v3-stuff520.sit | 806ad14fb16324e9891d05e31207bef24968722437e3ada90a41b64f6304ff8c | 2218 | derived:cache:specimens/sit5v3/sit5v3-stuff520.sit |
+| sit14-wild-sitdlx703.sit | 37e0852118238874fdaba42a493631d2448badc8d70895876bef4018ea4edb07 | 12413314 | derived:hfsvol:../sitdlx703/StuffItDeluxe_7_0_3.toast:r:StuffIt DLX 703 Classic Install |

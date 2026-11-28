@@ -1,0 +1,3109 @@
+{
+ "entries": [
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": " StuffIt Helper Alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STal"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! CompactPro Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! Compression Extension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! MacBinary Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! Magic Menu Extensions folder",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! Magic Menu™ CM Plugin",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! MagicToolsExtension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! StuffIt Engine™ PowerPlug",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! StuffIt Helper",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! StuffIt Helper alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! True Finder Integration™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "! Unix Compress Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "name": "! btoa_atob Translator",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!!Cleanup Old Stuff",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!!StuffIt Office Add-Ins",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Aladdin"
+  },
+  {
+   "name": "!Aladdin",
+   "oracle_methods": [
+    "None"
+   ],
+   "unadjudicated": {
+    "data": "Opening file failed",
+    "rsrc": "oracle wrote no output for this entry"
+   }
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin Compression",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin Compression™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin Folder",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!!Aladdin",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Aladdin/!StuffIt Express PE"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!!StuffIt Express",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!Base Macintosh Drop Box",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!!StuffIt Express E-ail Scripts",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!AOp3",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!BLTO",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!CSOm",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!CSp3",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!Cmlt",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!MMan",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!MSNM",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!OPIM",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!StuffIt Express E-Mail Scripts",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express E-Mail Scripts/!emal",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!!TStuffIt ExpressWizards",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!FTP Upload",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!Send E-Mail",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!Stuff & FTP Upload",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!Stuff & Send E-Mail",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!StuffIt Express Wizards",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!ZIP & FTP Upload",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Aladdin/!StuffIt Express PE/!StuffIt Express Wizards/!Zip & Send E-Mail",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!AppleLink Package Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!AppleSingle Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!ArchiveCM",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!ArchiveRename™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!ArchiveSearch",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!BZipTranslator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!BinHex Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Cleanup Old Stuff"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!DeArc Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!DiskDoubler Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Documentation"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!!Documentation",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!Deluxe QuickStart.pdf",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!Documentation",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!License Agreement ",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!StuffIt Deluxe Read Me!",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!StuffIt Deluxe Users Guide.pdf",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Documentation/!What was installed",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!DropStuff alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!DropTar",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!EXCH",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Examples"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Examples/!!Examples",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Examples/!Examples",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Examples/!StuffIt Deluxe Examples"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Examples/!StuffIt Deluxe Examples/!!StuffIt Deluxe Examples",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Examples/!StuffIt Deluxe Examples/!StuffIt Deluxe Examples",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Examples/!StuffIt Express Examples"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Examples/!StuffIt Express Examples/!StuffIt Express Examples",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Expander alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!LHa Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!MIME Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!Magic Menu Extensions"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu Extensions/!!Magic Menu Extensions",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu Extensions/!Compression Extension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu Extensions/!Magic Menu Extensions",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu Extensions/!MagicToolsExtension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu Extensions/!Mail Extension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Magic Menu™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Mail Extension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Menu Preferences",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!PKG Expand Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Powerplug Cleanup",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Sample Archive.sit",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Sample Picture.gif",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Sample Text File",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Stuff and Mail Drop Box",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Stuff and Mail Drop Steps",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Browser™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Deluxe",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!StuffIt Drag and Drop"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!!StuffIt Drag and Drop",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!DropConvert",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!DropSegment",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!DropStuff",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!DropZip",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!SecureDelete",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!StuffIt Drag and Drop",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Drag and Drop/!StuffIt Expander",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Engine™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Excel 2001 Add-In",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!StuffIt Express DropBoxes"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Express DropBoxes/!!TStuff Express Dropboxes",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Express DropBoxes/!StuffItExpress Base Drop Boxes",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Express PE",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 8192,
+   "name": "!StuffIt Folder",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!StuffIt Office Add-Ins"
+  },
+  {
+   "name": "!StuffIt Office Add-Ins",
+   "oracle_methods": [
+    "None"
+   ],
+   "unadjudicated": {
+    "data": "Opening file failed",
+    "rsrc": "oracle wrote no output for this entry"
+   }
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Plug-Ins",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt PowerPoint 2001 Add-In",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Primer.pdf",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffIt Word 2001 Add-In",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!StuffItCM",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "!TFI Extensions"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extensions/!!TFI Extensions",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extensions/!ArchiveRename™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extensions/!Magic Menu™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extensions/!StuffIt Browser™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extensions/!TFI Extensions",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!TFI Extenstions Folder",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Text Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Translators Folder",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!True Finder Integration™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!USF",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!UUCode Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!UnPack Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!WinSEA Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Zip Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Zip and Mail Drop Box",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!Zip and Mail Steps",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old  BinHex4 Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old  PKG Expand Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old  UnZip Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old Archive CM Plugin",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old ArchiveRename",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old Magic Menu",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old Magic Menu CM Plugin",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old Magic Menu™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old Magic Tools Extension",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old ~Magic Menu",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old ~Magic Menu™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old ~~Magic Menu",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!old ~~Magic Menu™",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "!tar Translator",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STde"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Aladdin"
+  },
+  {
+   "creator": "fndf",
+   "data_sha256": "8946160a3a8cdef2c267f57ab6ea062d8ae48c2e9cfab425a59a96dd20b7b232",
+   "data_size": 915,
+   "finder_flags": 9472,
+   "name": "Aladdin Tech Support.src",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "129ededdeb78c08dfcc3712ea3e86aa17d449c5396e3466443881735796ef53a",
+   "rsrc_size": 7938,
+   "type": "issp"
+  },
+  {
+   "creator": "fndf",
+   "data_sha256": "c68cc85dd51f22281cb5de60de508529f30347631943b317afb72e9c13b71093",
+   "data_size": 795,
+   "finder_flags": 1280,
+   "name": "Aladdin.src",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "7dfe63838b6f78de8e1b2f618a098b4d6deac460d00730c0ee3b88ebe73be606",
+   "rsrc_size": 7618,
+   "type": "issp"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt"
+  },
+  {
+   "finder_flags": 2016,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt Express PE"
+  },
+  {
+   "creator": "MACS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 16640,
+   "name": "Aladdin/StuffIt Express PE/Icon\r",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "7c25bad90708c881556df7e77cf2bd16e3a2cbbd0f6016355899ad0b2d29e536",
+   "rsrc_size": 43166,
+   "type": "icon"
+  },
+  {
+   "finder_flags": 2016,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Base Drop Boxes"
+  },
+  {
+   "creator": "ATCf",
+   "data_sha256": "163ecb2e17f2019df7ddc01803a5d752e2f7503a015561c139f5e18322d7730e",
+   "data_size": 267379,
+   "finder_flags": 256,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Base Drop Boxes/Base Macintosh Drop Box",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "dc5f893f89dc4f4efcfcbec6aad9df1c1b68e5737ab16bcdbedbce315de984d5",
+   "rsrc_size": 79961,
+   "type": "TrnM"
+  },
+  {
+   "creator": "\u0000\u0000\u0000\u0000",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 16384,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Base Drop Boxes/Icon\r",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "ab63675185e1ecd5fc2179c319d6eda9f1f81f834ddf6901bf6ee845a8d2c53e",
+   "rsrc_size": 42962,
+   "type": "\u0000\u0000\u0000\u0000"
+  },
+  {
+   "finder_flags": 2016,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/AOp3",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "877c2cf623536d91cefc374da2f673db7ea0b62b03b4460806282fb8ca2027f1",
+   "rsrc_size": 46311,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/BLTO",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "b21113c1c8c0cb74bd5b238c88fd5d90a92a43ab9ede38772615ff6092a362d5",
+   "rsrc_size": 46003,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/CSOm",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "0723f18459bcde7f16504acc206ab96417b5fda683fcb90975c9b7ed51fa104d",
+   "rsrc_size": 46395,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/CSp3",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "1b0d9c3b3bb5d5691798c06369500d0a1319090bc424551cdb6c0951249a9d07",
+   "rsrc_size": 46313,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/Cmlt",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "47d9d0f314ed9983512eef49fa16bbd291444a74e63ca5e44e1d49a947f0dec1",
+   "rsrc_size": 47439,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/EXCH",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "6fd7492540781319c785460df7ec1de3ad5255ae3d2185e889ccbc8630fd5007",
+   "rsrc_size": 46207,
+   "type": "osas"
+  },
+  {
+   "creator": "\u0000\u0000\u0000\u0000",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 16384,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/Icon\r",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "026617f0de23e23e3cab5fa47cb560a5aa2e8072ea9f1ad4fba89f547833406d",
+   "rsrc_size": 44604,
+   "type": "\u0000\u0000\u0000\u0000"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/MMan",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "a32764fe9032200d52b91efbdafaab87ffc1c7e67063f07c8eaaabd9cd44544f",
+   "rsrc_size": 47015,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/MSNM",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "cf8a08ece513db17867c0d01fd880c6aedc4a7de280dfa52670a7a16dda32f24",
+   "rsrc_size": 46855,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/OPIM",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "01440682477711f0677503e1823b80f78c5b40374fec8b035339d66f3ffac25f",
+   "rsrc_size": 46957,
+   "type": "osas"
+  },
+  {
+   "creator": "ToyS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 1280,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express E-Mail Scripts/emal",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "d5d486c8e8e68868ce44cbd1693056cf89d387c8b10ab2e3b23f808d88d40772",
+   "rsrc_size": 45989,
+   "type": "osas"
+  },
+  {
+   "finder_flags": 2016,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "b124ebb281505d34879223fae0f27d3b3575b7850914bdca3553bb641ae84f45",
+   "data_size": 151,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/FTP Upload",
+   "oracle_methods": [
+    "Installer",
+    "None"
+   ],
+   "rsrc_sha256": "a62a4e6087d7fc5a3ded488daa0aac6c3f29dd198556a4b3e4eecf9acf22d92f",
+   "rsrc_size": 41488,
+   "type": "TStp"
+  },
+  {
+   "creator": "\u0000\u0000\u0000\u0000",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 16384,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Icon\r",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "6f48df5d0f2782a5e6487bda14852b6b75fe0e8c92140a1ada6f010a5ba0d494",
+   "rsrc_size": 43939,
+   "type": "\u0000\u0000\u0000\u0000"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "c9f68c2f8c7d12be9eb386a4f4c30a68123f9831d9fdbb04ee5afbcc5ae7c7a5",
+   "data_size": 218,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Send E-Mail",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "27326b10359e15718505cca5902f1b6d81eb99d598e2a532c0fa3e0e8620d804",
+   "rsrc_size": 37830,
+   "type": "TStp"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "deee1331f2ca55f41abc5763cf4bd8798634a6766cdf51e0e12d3553eb9319a9",
+   "data_size": 177,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Stuff & FTP Upload",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "830780832463671b1a432141a10eac1e52d7e2feb07017154616c0246537ceb0",
+   "rsrc_size": 42742,
+   "type": "TStp"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "80bc2bdb33c71ea175c317c37eb7b45bf6434937241d8a487b5a50ddb9f5e5c4",
+   "data_size": 283,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Stuff & Send E-Mail",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "180d7b2628205025d79a97b909f5f6628b830c90917abc0cd00044103550ec94",
+   "rsrc_size": 39167,
+   "type": "TStp"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "5521b14b04e02a6d00d37b7df68bd2f2aee983159ca1979ae958852e437f5d6c",
+   "data_size": 175,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Zip & FTP Upload",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "be0c18cc6b9988e9b2cc99dc179d0c98d0e314bf88b60196139241ddf8905ff5",
+   "rsrc_size": 42503,
+   "type": "TStp"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "98d6f7b585dae73ff39b57db797b7802ce9326cccbebf431138cf1e77aa807ba",
+   "data_size": 301,
+   "finder_flags": 2304,
+   "name": "Aladdin/StuffIt Express PE/StuffIt Express Wizards/Zip & Send E-Mail",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "70eaac821da1ca7a73d5d3820048e95477647268ec53f56ac849778b05fd0b41",
+   "rsrc_size": 38954,
+   "type": "TStp"
+  },
+  {
+   "creator": "crsL",
+   "data_sha256": "584de5ee741c74220def79b7d776a8a5ad781c6a0fb79d5377e6d7d56cce2eae",
+   "data_size": 477299,
+   "finder_flags": 9472,
+   "name": "Aladdin/StuffIt/ StuffIt Helper",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "6e1e3593c61076683ee507ac677f00e35431304b203e2e4ac3320c8f00a56308",
+   "rsrc_size": 113503,
+   "type": "APPL"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt/Magic Menu Extensions"
+  },
+  {
+   "creator": "TFI ",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 256,
+   "name": "Aladdin/StuffIt/Magic Menu Extensions/Compression Extension",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "1ebe4c147f356877e7db6775535bdede3b91837474b1297a53bd265c650e345b",
+   "rsrc_size": 14034,
+   "type": "FEXT"
+  },
+  {
+   "creator": "TFI ",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 256,
+   "name": "Aladdin/StuffIt/Magic Menu Extensions/MagicTools Extension",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "54e0d27aa7ac412e85242122bf5a2a604f1c2c10c07f1109d6b7635704c1627c",
+   "rsrc_size": 133175,
+   "type": "FEXT"
+  },
+  {
+   "creator": "crsI",
+   "data_sha256": "b43023363784d13c2233e4774a7c5dd7c63d997949d07fb6e7018bb6cc6b6675",
+   "data_size": 598074,
+   "finder_flags": 9472,
+   "name": "Aladdin/StuffIt/Menu Preferences",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "271f3522214b74ce338727b5cc605777976fe7faac90d5eea22095d221975499",
+   "rsrc_size": 428039,
+   "type": "APPL"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Aladdin/StuffIt/TFI Extensions"
+  },
+  {
+   "creator": "TFI ",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 256,
+   "name": "Aladdin/StuffIt/TFI Extensions/ArchiveRename",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "24e8305c25429cfbde7cf16eca53ad82c7e19c0f05b515d1f75a085348b1b560",
+   "rsrc_size": 27067,
+   "type": "TFIx"
+  },
+  {
+   "creator": "TFI ",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 256,
+   "name": "Aladdin/StuffIt/TFI Extensions/Magic Menu",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "4504224cdda1a991103d2368e12f0370a41101a8826ef29bd47502342d663b61",
+   "rsrc_size": 176707,
+   "type": "TFIx"
+  },
+  {
+   "creator": "ASch",
+   "data_sha256": "4f708507f1f4f5ebad9d8f9113e9b07868b67b2d926354792604d8e8e5e8e439",
+   "data_size": 1108601,
+   "finder_flags": 9472,
+   "name": "ArchiveSearch",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "909d8d584204a791942aa4e6f9ddf2eb9d0744e2057a978f28a9bdd57efcc5fc",
+   "rsrc_size": 418789,
+   "type": "APPL"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "Ask for Alias Creation",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STda"
+  },
+  {
+   "creator": "cbon",
+   "data_sha256": "839c4b7a1c0796caf87834e23f880a692ff64c4fcb01fc34f8dace6d407bd7d6",
+   "data_size": 3521150,
+   "finder_flags": 256,
+   "name": "CarbonLib",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "ef70f7af54773bd4dff3a1736ce7f5e6e01881a960699f7672530e3d4aac2d1a",
+   "rsrc_size": 602351,
+   "type": "INIT"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Documentation"
+  },
+  {
+   "creator": "CARO",
+   "data_sha256": "477505f165b53cec7d451e78507053e97b4425dc7e9f070d1e29bed99511431c",
+   "data_size": 326807,
+   "finder_flags": 256,
+   "name": "Documentation/Deluxe QuickStart.pdf",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "PDF "
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "1fb4f2fabce53bf5790369c477690aa731207910977329179ab9b5bbc7135786",
+   "data_size": 2840,
+   "finder_flags": 256,
+   "name": "Documentation/License Agreement",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "82194535368e5863aad06db233b514e5dab33625f5e0be4e6ac9463ba06abaf2",
+   "rsrc_size": 352,
+   "type": "ttro"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "5a97fba6ff3048a6660269c304cf7e2e77f8284fa9c33cd445dcb4995a2e72b6",
+   "data_size": 7549,
+   "finder_flags": 256,
+   "name": "Documentation/StuffIt Deluxe Read Me!",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "a22b418e61b13a5d081b2db768cd8498ac84fe13a7caeb2386136e685961579b",
+   "rsrc_size": 732,
+   "type": "ttro"
+  },
+  {
+   "creator": "CARO",
+   "data_sha256": "9b6bb548c5db1a5c22bc169d073022425578d63d72aa85aeb07672f173219037",
+   "data_size": 1660691,
+   "finder_flags": 256,
+   "name": "Documentation/StuffIt Deluxe Users Guide.pdf",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "PDF "
+  },
+  {
+   "creator": "CARO",
+   "data_sha256": "13b413b0e6e0a838d16f3afb1eb6a2eeda7a6ef9019e6f6d2b4e8c7ff503acd1",
+   "data_size": 199204,
+   "finder_flags": 256,
+   "name": "Documentation/StuffIt Primer.pdf",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "PDF "
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "DropStuff alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STal"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Examples"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Examples/StuffIt Express Examples"
+  },
+  {
+   "creator": "TDRP",
+   "data_sha256": "b00927651dec4dbd19ce2d79c64ff55d72a1d666d2e55949bbca7c64060a561f",
+   "data_size": 267356,
+   "finder_flags": 8448,
+   "name": "Examples/StuffIt Express Examples/Stuff and Mail Drop Box",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "411b50397410407b2edc8074b60d33acc2411e47be75fc8657be1d96202cfe0b",
+   "rsrc_size": 109840,
+   "type": "APPL"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "e936d4ff5c8a88ce909c7526ec191604e80ca11df708c08aa44a4e1cf944a443",
+   "data_size": 111,
+   "finder_flags": 256,
+   "name": "Examples/StuffIt Express Examples/Stuff and Mail Steps",
+   "oracle_methods": [
+    "Installer",
+    "None"
+   ],
+   "rsrc_sha256": "ca3b2d6ffa8f10c5198f28cd571126bd7b8e1ae497988438594680d2cfde79e6",
+   "rsrc_size": 1080,
+   "type": "TStp"
+  },
+  {
+   "creator": "TDRP",
+   "data_sha256": "0827ba294e537c2f6ad2b35f81361630e9cfe7f7adfe0e87c68b409d0da57d4e",
+   "data_size": 267356,
+   "finder_flags": 8448,
+   "name": "Examples/StuffIt Express Examples/Zip and Mail Drop Box",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "cc27d5b9396fae36866d9e6b9d88d3b37a0b45a7b6fe7b1e2140ca426921d96a",
+   "rsrc_size": 109840,
+   "type": "APPL"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "1af8a1ead0ee5b7fed75a9f680c91eecfffa20d0e744bafe678306cab9855b91",
+   "data_size": 111,
+   "finder_flags": 256,
+   "name": "Examples/StuffIt Express Examples/Zip and Mail Steps",
+   "oracle_methods": [
+    "Installer",
+    "None"
+   ],
+   "rsrc_sha256": "e0660c2d7dddee7daac88442ca9a12333cae6bea79c2ef360589712251858c91",
+   "rsrc_size": 378,
+   "type": "TStp"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "Examples/Stuffit Deluxe Examples"
+  },
+  {
+   "creator": "SIT!",
+   "data_sha256": "cfed81e4c1b537b1942e6f94f44634e7b948753bbe8c79f8d6a067de7e5ce25a",
+   "data_size": 76150,
+   "finder_flags": 256,
+   "name": "Examples/Stuffit Deluxe Examples/Sample Archive.sit",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "SIT5"
+  },
+  {
+   "creator": "\u0000\u0000\u0000\u0000",
+   "data_sha256": "82ad848faae4c131967d835025551a9c8ae125cd6e435fa8b6020abad71c414e",
+   "data_size": 23877,
+   "finder_flags": 1280,
+   "name": "Examples/Stuffit Deluxe Examples/Sample Picture.gif",
+   "oracle_methods": [
+    "Installer",
+    "None"
+   ],
+   "rsrc_sha256": "36ff25e16e34fda39623e4b01b84ff6c78e0311c9586f0dbb440cb52d47042e5",
+   "rsrc_size": 143336,
+   "type": "GIFf"
+  },
+  {
+   "creator": "text",
+   "data_sha256": "458c7f35bbe3db3e677b2ecc337ddb94774d6281f4e693004f59b54fb7b9c577",
+   "data_size": 562,
+   "finder_flags": 256,
+   "name": "Examples/Stuffit Deluxe Examples/Sample Text file",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "42da1ba7c077d77ad47fb69d7a847b39bfc0c748f214d05b61843219f53ca98f",
+   "rsrc_size": 352,
+   "type": "TEXT"
+  },
+  {
+   "creator": "MACS",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 16384,
+   "name": "Icon\r",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "5da295fb6dee5fd90e6ab6f8532b94da2543fed79fa24d38b2af9b2e60d4671a",
+   "rsrc_size": 59050,
+   "type": "icon"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "No StuffIt Deluxe",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STda"
+  },
+  {
+   "creator": "SIT!",
+   "data_sha256": "1bdff88e9487b5b78a633697d1e35b05feda6ae135ec796ab823a8c424284d04",
+   "data_size": 1541894,
+   "finder_flags": 9472,
+   "name": "StuffIt Deluxe",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "1e92b667e1d4055d9c084d8156575326b24d7b24c0eecc1571904bc713169f5c",
+   "rsrc_size": 1017172,
+   "type": "APPL"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "StuffIt Drag and Drop"
+  },
+  {
+   "creator": "DCnv",
+   "data_sha256": "5ca27feb662fb02ff1a9ea780d030d175a6618da8a00e2e130e8b343e64c0715",
+   "data_size": 530895,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/DropConvert",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "920c4c301104d37ff0534549824fcb5bc94f85ece5dc743a18ce707430161282",
+   "rsrc_size": 181980,
+   "type": "APPL"
+  },
+  {
+   "creator": "Dseg",
+   "data_sha256": "2b54e3af4e8f68467ea8b1ec7056b619aa59b75c88312638a5c30520fa698ba0",
+   "data_size": 547524,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/DropSegment",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "f5fff88ab4545392295436bb46e9901adabf33a37e0994056d45a20022b423dc",
+   "rsrc_size": 195810,
+   "type": "APPL"
+  },
+  {
+   "creator": "DStf",
+   "data_sha256": "7534e5080a1eceadf8f9d7f8055fdb5ce14114c9333d01e47a2153b3efb78547",
+   "data_size": 738358,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/DropStuff",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "c513682ff26d0690c9bef003b00b22e14e1f8c5fcbe4462de7c7f0c1c7e62c4e",
+   "rsrc_size": 428634,
+   "type": "APPL"
+  },
+  {
+   "creator": "crsT",
+   "data_sha256": "1cdaee8b897b5791b3634ae8afad711aab0e34d7bef2429a6db8ff06929c7b31",
+   "data_size": 736109,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/DropTar",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "303f21a31f295b11619d9448fa250ee124a0a6055cf12a8a3e43286deadf0d14",
+   "rsrc_size": 366113,
+   "type": "APPL"
+  },
+  {
+   "creator": "DZip",
+   "data_sha256": "77e183a3a206764d0edfcc47a764ed7e6f885255b248edacf06ccd9720cd782c",
+   "data_size": 735377,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/DropZip",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "fb1d516500b6da61096fba08efa8278458ccaeaa858967f4516fb97238b1f2a5",
+   "rsrc_size": 355590,
+   "type": "APPL"
+  },
+  {
+   "creator": "DTSD",
+   "data_sha256": "39f3153da7df62d933d8a239adc6403470246936d06cc0f0f7d52c525f3e4f1b",
+   "data_size": 444424,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/Secure Delete",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "d7e5fb92960dd62ca2aa74e41259ed7f8f35632eaf1f98f9a29860249a8ac6e1",
+   "rsrc_size": 255186,
+   "type": "APPL"
+  },
+  {
+   "creator": "SITx",
+   "data_sha256": "e496975e68b49c7e994c780487f42274d26b610f67471292921c5b092c0cf343",
+   "data_size": 706604,
+   "finder_flags": 9472,
+   "name": "StuffIt Drag and Drop/StuffIt Expander",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "1df6c8558510f53b9c3ae3447f9fa6a12bf391f338753860aceec5c1c41851da",
+   "rsrc_size": 1734305,
+   "type": "APPL"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 8448,
+   "name": "StuffIt Engine™",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "174accccf488eae7b39370855d3bccbf6f168f0c83cdf166d49d25d7c7390595",
+   "rsrc_size": 1078,
+   "type": "TEXT"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "StuffIt Expander alias",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STal"
+  },
+  {
+   "creator": "ATCR",
+   "data_sha256": "2b8d6fefc278bfe804078ed4ed3129413e83fd3ebbd7d4c90d8ed7dcb121a0ab",
+   "data_size": 799904,
+   "finder_flags": 8448,
+   "name": "StuffIt Express PE",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "9ec2835c1427f8700247bafd5475699214f228aaa3080c3231b1dc9a12a49e0e",
+   "rsrc_size": 477031,
+   "type": "APPL"
+  },
+  {
+   "finder_flags": 992,
+   "is_dir": true,
+   "name": "StuffIt Office Add-Ins"
+  },
+  {
+   "creator": "MSWD",
+   "data_sha256": "f6ca9c68c2ac7271aedec6fafb9ae4007060867ff76a7c95fdb94393fe4f6993",
+   "data_size": 50657,
+   "finder_flags": 256,
+   "name": "StuffIt Office Add-Ins/StuffIt Word 2001 Add-In",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "234ffca84fd0342da243956e65fccd7d276c9121a32e4b337e54fc231e2effde",
+   "rsrc_size": 4464,
+   "type": "WDP9"
+  },
+  {
+   "finder_flags": 0,
+   "is_dir": true,
+   "name": "StuffIt Plug-Ins"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "820ef0dbdbc1d7ea577ad7a25032882f23aa40604273e5b5a15055d072da9d33",
+   "data_size": 116193,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/apple",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "9f73808948a41ceb1319528d11e298a9ee752adc55bf8a26cf3ffeb084d7239f",
+   "rsrc_size": 1483,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "7593254c04c6326480133f72004140cc3928859f6f2cfe4c2dfde87dd14fc19f",
+   "data_size": 154263,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/arc",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "14796ae7e66cdced79685e11a78d05caac59107363ea008dab9952d40a336926",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "fbb0bbce65a1de435767d602a14d18bc1d0d7f3e6225b95be621e3431408da40",
+   "data_size": 140139,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/arj",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "aa7dc17ccd5eeed5e730837e7867f74c6b9a7cea32adcf4cd82af457a3e2a1bf",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "0d3d715d1f61556cbdb7858ceb7c2e1643593276570a368c20b8855946013687",
+   "data_size": 140590,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/binhex",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "b978caec29ec417b1a09a45e7fffe8d33190cbdc4627296250870cdb8e560472",
+   "rsrc_size": 1491,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "e8b8cda16f892109931fd017eae650df17ff9c0238142ea4e059dc97e5e98c9e",
+   "data_size": 99998,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/btoa",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "e1d49e092e2fc74102b2b4c6e09086c1fbc8fc08d71f7377c527f9bcbd8119b6",
+   "rsrc_size": 1479,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "1872a79c33fe825ab92f71b914b4ab882cdb66bac9c210c5bb72d3b8f4cc6ea9",
+   "data_size": 186314,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/bz2",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "7892b85594bcbd33290538a8a3c0cdb2aeaa69368e55362d68079687f0660971",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "40c3d6849672cd986d1094b1213749b164bbb0b21b1f06a1d8d2fbf1ea80f7c4",
+   "data_size": 146179,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/compress",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "e3e78a14349a3aa0ee50870274a1f10d92fe208e5786da5a5b094eb600067697",
+   "rsrc_size": 1499,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "bd8c62b8eb0fea4e9c5c99287c134998de0b6a93797f792e039da13d9cd7ddb2",
+   "data_size": 136694,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/cpt",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "7fabd9ca1f96a0ba4b953559bcc0caeb90e868e2e58e630caef662405b2c034e",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "4c3194961cc6764f954a5469f578b995ca6258e7a443035805db6c1bce3b9361",
+   "data_size": 19741,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/freeze",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "873e54231b24a1fb8c7d4351288859fb9653ee6a7bd805c0b0c6f5226fd18f0f",
+   "rsrc_size": 1491,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "e0087e0b7701ae0631a88d734c8618a67d8c750b403341819dc30700bea05289",
+   "data_size": 210172,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/gz",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "a161e6caed6b05fa2f84bb33fe9faf8e02b20965629f74025c4bc0c209e1ab42",
+   "rsrc_size": 1471,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "3cf3fb69c0296c66c9c1d37993e92f1f60378bbe2734a58c4a241e3cdbfb1862",
+   "data_size": 206078,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/lha",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "d36a19b9f54e5df79010e37af5b1f504ef176d942a3b4910bf5205db6b086405",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "725f9e3c4d65d2f58ebfaa26d9c3ead3b7403389d8fbd38ef542b1e9151e7515",
+   "data_size": 120510,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/macbin",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "2c8c8152322b713b80cfb1f486d3d7060a817a88ceb9fa034c3468f0ce9b4c17",
+   "rsrc_size": 1491,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "79a5271310b278270cbe63f1f814a9648259d75d50a2dfdd1e97a2c4965ab769",
+   "data_size": 121308,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/mime",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "53501feea893adaf9603be317142afeb2ce7955ed554b2a28d5296c573793348",
+   "rsrc_size": 1479,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "f7ed75e836bcbc3b13d13d0a2a39d436f5ab0e2ddd787a99615084c34671fec2",
+   "data_size": 15814,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/pack",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "4c53a5f01bf421662ce858de8065629f27d33992abc4363225f145708ba291e6",
+   "rsrc_size": 1479,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "65caf2ef432300c814fc4aac7d36e947172e5bb8aa7f0a8c8f8cebf991b000e5",
+   "data_size": 136307,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/pf",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "aad9e8f6e77831c6ef1399dfd3c193b6770f792dc798f5163cefc7b7998d8b6c",
+   "rsrc_size": 1471,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "34d14c6c95c04a8ca05b2c7f7841e8a44ed4487e2a444118dfbabd102e18ef82",
+   "data_size": 264484,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/rar",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "74378b18115e521dc98e9deb88af67bd55fc9d0bf924a4e1773c48bbb0558755",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "35ce7d23db0a72a0c95eb659ed73794da15ba21cb2b238b89280dd715414f375",
+   "data_size": 32538,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/sco",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "073d3fdca0810cad6237a13d11d8a2431fe53d1d8e79cc489e92052b1a64b9b2",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "93182fa70650c6d25d5262c4f1690869c500962a3dc0c9fe668a3419bc3beeee",
+   "data_size": 637538,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/sit",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "40f5fdb59d3fc39fc1a2304951823179ac0ddbaf9b8949821962f38440b802f7",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "20df308640665af95b0ad18a7ac594d6877d5727332ac6922b82650a6815789d",
+   "data_size": 161827,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/sitseg",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "bb944c58baed806de9c8752b635aca4e2880e5d143c777777bc8601ba61d1dce",
+   "rsrc_size": 1491,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "5ff48adaba8f1a9fe416d599ca012aab0ffa1f151a1969e6ced85f17d9007b10",
+   "data_size": 1352858,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/sitx",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "1c54fae1c764e3d5e2413d930bba7380bfb819384f0775e64e0fcb6b19122502",
+   "rsrc_size": 1479,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "6749725995ac9fce55da7f61bb77d610817734be866094221f9ca14c9852ef0e",
+   "data_size": 209217,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/tar",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "3ab1b0851c3e26dcea319ab8629506beb0a3ca748587bd849edabea5b03768c9",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "b769f4e88eeb09f134afe8ee7f52f75e2031a1fd28628f184e91c64ffdf25ae2",
+   "data_size": 115800,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/uu",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "d0b6fd6476ff24bc399c5ef67ebf929bb73aeb5316a28fe39d74f34358a32f7e",
+   "rsrc_size": 1471,
+   "type": "shlb"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "001762cca51ce3b9c9c31b29256011f7796644a72198d037a0c5be0d7e055d1e",
+   "data_size": 435334,
+   "finder_flags": 256,
+   "name": "StuffIt Plug-Ins/zip",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "78d753156e357385dff545ff94fc9f3a2b3681ee686389a4fecf40871bfd8fed",
+   "rsrc_size": 1475,
+   "type": "shlb"
+  },
+  {
+   "creator": "ArcC",
+   "data_sha256": "b9e9a64b7f7eaff28c357d85011e27ac40c249d9cf956e7a4c0f6876e4dd38b8",
+   "data_size": 17342,
+   "finder_flags": 256,
+   "name": "StuffItCM",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "4ca3876a655ffea865ea318ded0c51b34c7ee7ffb4f4c6efe5425161628c843b",
+   "rsrc_size": 86195,
+   "type": "cmpi"
+  },
+  {
+   "creator": "SITe",
+   "data_sha256": "7dc5a1c497564490403a4a124c4f887786e268d8d5f5b3539cd546234ac00434",
+   "data_size": 1427888,
+   "finder_flags": 9472,
+   "name": "StuffItEngineShell",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "4fb405beeaf59ddc526e681759ff59853d3bdbc5d70c80ddebd5cf7095211cf1",
+   "rsrc_size": 660205,
+   "type": "shlb"
+  },
+  {
+   "creator": "TFI ",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 8448,
+   "name": "True Finder Integration",
+   "oracle_methods": [
+    "Installer"
+   ],
+   "rsrc_sha256": "aacb8e8598b5b6821ca688cc412a9b8c12bd1933ac2136f1b1369b9d9ca97a7f",
+   "rsrc_size": 181139,
+   "type": "cdev"
+  },
+  {
+   "creator": "STin",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "What Was Installed",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "STmv"
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "com.stuffit.DropStuff.plist",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "com.stuffit.DropTar.plist",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "com.stuffit.DropZip.plist",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "com.stuffit.Engine.plist",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 8192,
+   "name": "com.stuffit.ExpressPE.plist",
+   "oracle_methods": [
+    "None"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "sit14-wild-sitdlx703.sit",
+ "format": "StuffIt",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "renamed": [
+  {
+   "name": "!Aladdin",
+   "to": "!Aladdin~1",
+   "why": "file-and-folder"
+  },
+  {
+   "name": "!StuffIt Office Add-Ins",
+   "to": "!StuffIt Office Add-Ins~1",
+   "why": "file-and-folder"
+  },
+  {
+   "name": "!Examples/!StuffIt Express Examples/!StuffIt Express Examples",
+   "to": "!Examples/!StuffIt Express Examples/!StuffIt Express Examples~1",
+   "why": "repeated-name"
+  },
+  {
+   "name": "What Was Installed",
+   "to": "What Was Installed~1",
+   "why": "repeated-name"
+  }
+ ],
+ "sha256": "37e0852118238874fdaba42a493631d2448badc8d70895876bef4018ea4edb07",
+ "size": 12413314
+}

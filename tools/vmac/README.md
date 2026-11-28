@@ -1555,6 +1555,14 @@ volume "El Mac 7", from https://archive.org/details/el_mac_7_spain_dump,
 sha256 7b3a67e3ca5167cbcd2c134c3682f877cee43838c49f54b082c8e4f3acda3858,
 kept at `~/.cache/macextract/elmac7/El Mac 7.iso`. Not committed.
 
+**StuffIt Deluxe 7.0.3's disc is restorable too** (the `sit14-wild-sitdlx703.sit`
+row reads it): MacStamp's `sitdlx703` corpus, `StuffItDeluxe_7_0_3.toast`,
+14,739,456 B, one HFS volume, sha256
+e01cba07ac2146ed3c2d21fe90828bdb1202e582f407d1a390448c1c1e4ec744, from the
+Macintosh Garden (*StuffIt Deluxe*, `stuffitdeluxe_7_0_3.zip`); hardlinked
+from `/home/claude/macstamp/fixtures/corpora/sitdlx703/` to
+`~/.cache/macextract/sitdlx703/`. Not committed.
+
 **It does not boot, and the reason is the firmware** (DECISIONS.md
 2026-10-06, *the platform the ROM would not admit to*). Four refusals, in the
 order a boot meets them:

@@ -1128,6 +1128,11 @@ def main():
             # rests on (TESTING.md, *The Finder metadata, and the one
             # field no oracle settles*).
             m["ungraded"] = prev["ungraded"]
+        if m is not None and prev.get("renamed"):
+            # Likewise the declared renames (TESTING.md, *Manifest
+            # format*): the engine's own numbering, nothing in the
+            # oracle's output to regenerate them from.
+            m["renamed"] = prev["renamed"]
         if m is None:
             failed += 1
             # A stale manifest for an oracle-unreliable fixture is

@@ -73,7 +73,7 @@ below it. Per-format detail is under *Table notes*.
 | PackIt (.pit) | extract | store, Huffman; **PMa5 and PMa6 decrypted** (an XOR keyed by DES's PC-1, and DES) | 4 fixtures (1 real + 3 synthetic PMa4) | 9 KB | full |
 | Compact Pro (.cpt) | extract | RLE, LZH+RLE; **encrypted entries decrypted** (*Compact Pro's cipher*, below); the archive **comment** saved | 108 fixtures | 24 KB | full |
 | StuffIt classic (.sit) | extract | 0 store, 1 RLE90*, 2 LZW, 3 Huffman, 5 LZAH, 6 fixed Huffman‡, 8 MW, 13 LZSS+Huffman; **encrypted forks decrypted** (StuffItDES, 'MKey' — *Encryption*, below); **all five 2.0 Optimizers undone** — `Sound 1`, `Photoshop 1`, `Text 1` exactly, `MacPaint 1` and `JPEG Lossy` as valid documents, the latter byte-exact against 2.0.1's own restore (*What an Optimizer did to the fork*, below) | 229 fixtures‡‡ | 8–76 KB‖ | full |
-| StuffIt 5 (.sit) | extract | 0, 13, **14** (*Method 14*, below), 15 Arsenic; **encrypted forks decrypted** (RC4 under MD5(password)) | 31 fixtures + 1 synthetic, and the two installer payloads outside the corpus (*Method 14*) | 0.13–2.03 MB† | 24 of 32 fixtures extract FULLY; the rest refuse per entry |
+| StuffIt 5 (.sit) | extract | 0, 13, **14** (*Method 14*, below), 15 Arsenic; **encrypted forks decrypted** (RC4 under MD5(password)) | 32 fixtures + 1 synthetic (`sit14-wild-sitdlx703.sit`, 7.0.3's installer payload, is one of the 32), and 5.5's installer payload outside the corpus (*Method 14*) | 0.13–2.03 MB† | 24 of 32 fixtures extract FULLY; the rest refuse per entry |
 | Zip | extract | store, **Shrink** (1), **Reduce** (2–5), **Implode** (6, PKZIP 1.x), deflate (*Shrink*, *Reduce*, *Implode*, below); **PKWARE's cipher and WinZip's AES** (128/192/256); other methods and PKWARE strong encryption are per-entry errors; the archive **comment** saved (*The archive comment*, below); the **Macintosh extra fields** — type, creator, Finder flags, dates off Info-ZIP's `0x334d` and ZipIt's `0x2705`/`0x2805`, both forks and the leaf name out of a ZipIt `0x2605` entry (*Zip's Macintosh extra fields*, below); **Mac OS X's `__MACOSX/…/._name` sidecars** put back on their files, no `__MACOSX` folder (DECISIONS.md 2026-10-17, *the sidecars Mac OS X left beside the file*), Spotlight comment included, as UTF-8 (DECISIONS.md 2026-10-18, *the comment Spotlight kept*); **a zip behind a self-extractor** recognised from the end-of-central-directory scan (*What the zip pair claims, and what it costs*, below) | 17 fixtures: 4 wild Reduce (5 entries, deark's — *Reduce*); 3 wild Shrink (42 entries, `unar` 29, deark 13 — *Shrink*); 3 PKZIP 1.x, 19 Implode entries (`unar` 11, deark 8), one of them **`pkz101.exe`**, PKZIP 1.01's own distribution (*Implode*); 3 synthetic; and 3 carrying the Macintosh extra fields — `rexnebular_1_0_0.zip` (MacZip, 29.7 MB, type/creator and Finder flags graded on all 22 entries, dates on none), `MrTs_Paint_Folder.zip` and `NPWritersKit.zip` (ZipIt), with seven more as specimens (*Zip's Macintosh extra fields*, *ZipIt's own archives*) | 12–54 KB¶ | full |
 | Gzip | extract | deflate | 3 fixtures, + 11 MacGzip 1.1.3 specimens, both forks through MacBinary (TESTING.md, *MacGzip's own output*) | 51 KB | full |
 | Unix compress (.Z) | extract | LZW ≤16 bit | 4 fixtures | 219 KB§ | full |
@@ -1763,8 +1763,22 @@ decompressor, and `lsar` reports *"Installer"*.
 
 ### The two subjects, and what adjudicates them
 
-Neither is a corpus fixture: both are Aladdin's own installers, 6.6 MB and
-12.4 MB of commercial software (*The last classic box*).
+Both are Aladdin's own installers, 6.6 MB and 12.4 MB of commercial
+software (*The last classic box*). **7.0.3's payload is a corpus fixture since
+2026-11-28**: `sit14-wild-sitdlx703.sit`, 12,413,314 B, the data fork of
+`StuffIt DLX 703 Classic Install` on MacStamp's `sitdlx703` disc
+(`StuffItDeluxe_7_0_3.toast`, hardlinked at `~/.cache/macextract/sitdlx703/`;
+SOURCES.md row `derived:hfsvol:../sitdlx703/…:r:StuffIt DLX 703 Classic
+Install`; tools/vmac/README.md). Its manifest holds 256 entries (`unar` collapses
+repeated names; two of its files fail), graded by `run_diff.py` on every
+`ci.sh`. It holds two file-and-folder clashes (`!Aladdin`, `!StuffIt Office
+Add-Ins`) and two names written twice, both empty (`What Was Installed`,
+`!Examples/!StuffIt Express Examples/!StuffIt Express Examples`): the CLI
+writes the second `~1`, as the Macintosh shell does, and the manifest
+*declares* each (TESTING.md, *Manifest format*). **StuffIt Expander 7.0.3 writes nothing from it** (`sit5exp.py
+--expander 703`, 2026-11-28, control agrees on `derived-KeyGraphics.sit`),
+so no StuffIt reader has graded it: measured; the cause is a hypothesis
+(method 14 is the Installer's). 5.5's payload is not a fixture.
 
 | payload | entries | `t` (the container's CRC-16, per fork) | against `unar` |
 |---|---|---|---|
@@ -1775,9 +1789,13 @@ Neither is a corpus fixture: both are Aladdin's own installers, 6.6 MB and
 collapses repeated names); the container's per-fork CRC-16 covers the
 rest.
 
-**A fixture that needs neither**: `synth-sit14.sit`, 2,149 B, written by
+**The decoder-shape fixture**: `synth-sit14.sit`, 2,149 B, written by
 `tools/synth_sit14.py` (an encoder from the same reading), graded against
-`unar` on all **five** entries in every `ci.sh` run. The fifth (since
+`unar` on all **five** entries in every `ci.sh` run. StuffIt has never read it
+(Expander 5.5 and 7.0.3 write nothing; measured). Its banner says 1997-2026
+where StuffIt's say 1997-2001. Expander 7.0.3 opens neither the real payload
+nor the synthetic under this harness; the writer's own reader would be the
+StuffIt 7.0.3 installer itself (not run). The fifth (since
 2026-10-06) found a defect: a 112-byte entry whose literal tree is a
 complete code with ascending lengths, decoded wrong from its 26th byte
 (TESTING.md, *The sort that dropped what it could not hold*; the fix is
@@ -2157,7 +2175,7 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,022 corpus files that are
+*AppleLink package* for **exactly the 7 of 1,023 corpus files that are
 packages and for nothing else** (re-measured 2026-11-10 with Apple Backup's
 probe in the sniffer; no file's answer changed but the six Apple Backup
 disks'), a sweep
@@ -2631,7 +2649,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,022 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,023 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -2878,7 +2896,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,022 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,023 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).
@@ -3157,7 +3175,7 @@ joiner matches on all 26 identity bytes anyway.
 
 ## Hardening
 
-- Differential: 1,000 fixtures byte-exact against `unar` manifests (both
+- Differential: 1,001 fixtures byte-exact against `unar` manifests (both
   forks + type/creator + Finder flags), `./ci.sh`; the DiskDoubler corpus's
   manifests are built from the files it was made from rather than from a
   decoder (TESTING.md). `run_diff.py` prints the number it ran, plus two
@@ -5875,7 +5893,7 @@ compressor chose, not the format: the sample's other five StuffIt 5 fixtures
 pass, `derived-Troi-ClipSave-Plug-in1.1.sit` needing 144,690 B.
 
 **The whole corpus at both 512 KB tiers** (`run_tiers.py --shipped --list`
-over all 1,000 fixtures; `main` at a6668bd, 2026-11-04, re-taken the same day
+over all 1,001 fixtures; `main` at a6668bd, 2026-11-04, re-taken the same day
 with Arsenic's 2.5-byte table and the launch that purges nothing — grants
 298 B lower, needs up to 16 B higher,
 no tally moved — and again with MacBinary I read without padding, which
@@ -6440,7 +6458,7 @@ StuffIt Engine to work with this archive."*
 | System 7 conveniences | drag-and-drop of files, folders and whole disks; watch folders; background expansion; Apple events | an archive dropped on the application's icon opens it, whatever its type (System 7 and later, measured: DECISIONS.md 2026-08-31, *the drop the Finder does not make*); otherwise Standard File, one archive at a time; no watch folders, background expansion or Apple events |
 | Self-mounting disk images (`.img`, `.smi`) | **no, read from its own files 2026-10-11**: the `open` 128 resource lists the 21 types it accepts (`SIT!`, `SITD`, `PACT`, `HBSF`, `TEXT`, five segment types, `SPSV`, `mArc`, `m@rc`, `ZIVU`, `ZIVM`, `Gzip`, `pZIP`, `ZIP `, `fold`, `disk`, `****`) and none is a disk image; no disk-image string occurs in the application or its documents. Not run on a `.img` | no — disk images are out of scope (OPEN_ITEMS.md, Part 1) |
 | StuffIt Deluxe 2.0's Optimizers and ciphers | **measured 2026-10-11**: `Text 1` extracts, byte-identical to this engine's; the other four Optimizers and all five ciphers are refused with *"Unable to decompress some items due to use of optimizers."* | all ten (*StuffIt 2.0's pluggable modules*, above) |
-| Verification | none published | 1,000 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
+| Verification | none published | 1,001 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
 | Licence | free, closed | free, 0BSD; the files NOTICE lists LGPL-2.1-or-later |
 | Memory partition | **512 KB preferred, 384 KB minimum** (`SIZE` (-1), measured 2026-08-29; BLOCKERS.md) | 2,048 KB preferred, 400 KB minimum (`SIZE` (-1) of `dist/MacExtract.bin`, re-read 2026-10-25); engine peak heap per format in the matrix above |
 

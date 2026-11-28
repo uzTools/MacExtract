@@ -438,6 +438,9 @@ typedef struct {
     long        fs_path_max;    /* pathconf(_PC_PATH_MAX) on outdir */
     CutName    *cuts;           /* names shortened, for the end notice */
     int         ncuts, cutcap;
+    char        **wrote;        /* data paths this run began, so a second
+                                 * entry of the same path is numbered */
+    int         nwrote, wrotecap;
     char        cur_path[PATHBUF];
     UncEntryInfo cur;
     uint32_t    data_written, rsrc_written;
@@ -646,6 +649,9 @@ static void sink_note_cut(DiskSink *s, const char *path, const char *orig,
 static void sink_report_cuts(DiskSink *s)
 {
     int i;
+    for (i = 0; i < s->nwrote; i++) free(s->wrote[i]);
+    free(s->wrote);
+    s->wrote = NULL; s->nwrote = s->wrotecap = 0;
     if (!s->ncuts) return;
     fprintf(stderr, "macextract: %d name%s did not fit and %s shortened:\n",
             s->ncuts, s->ncuts == 1 ? "" : "s",
@@ -914,6 +920,28 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
                     s->cur_path + strlen(s->outdir) + 1);
         }
     }
+    /* A second entry at a data path this run already wrote is numbered past
+     * it, `X~1`, as the Macintosh shell numbers a name that is taken
+     * (dupFNErr): an archive may hold two entries of one name (StuffIt
+     * Deluxe 7.0.3's installer holds two empty ones). Only a path THIS
+     * run wrote: one already on disk stays refused, and --overwrite
+     * still writes over. */
+    if (!s->overwrite) {
+        int i, hit = 0;
+        for (i = 0; i < s->nwrote; i++)
+            if (strcmp(s->wrote[i], s->cur_path) == 0) { hit = 1; break; }
+        if (hit) {
+            size_t reserve = info->rsrc_size == 0 ? 0u
+                           : (s->hidden_forks ? 2u : 5u);
+            char *shown;
+            if (sink_number_path(s, (size_t)s->fs_name_max > reserve
+                                     ? (size_t)s->fs_name_max - reserve : 1u)) {
+                shown = s->cur_path + strlen(s->outdir) + 1;
+                fprintf(stderr, "macextract: %s: this path was already "
+                                "written; written as %s\n", name, shown);
+            }
+        }
+    }
     return 0;
 }
 
@@ -1103,7 +1131,7 @@ static FILE *sink_open_aside(DiskSink *s, UncFork fork, const char *path)
  * Refusing makes it a per-entry error like a CRC failure, and names the
  * two ways out. --overwrite restores the old behaviour, which is what
  * re-extracting into a used directory wants. */
-static FILE *sink_open_fork(DiskSink *s, UncFork fork)
+static FILE *sink_open_fork_raw(DiskSink *s, UncFork fork)
 {
     char path[PATHBUF];
     struct stat st;
@@ -1163,6 +1191,26 @@ static FILE *sink_open_fork(DiskSink *s, UncFork fork)
         }
     }
     return create_file(path, s->overwrite);
+}
+
+/* The data path is remembered once the file is really made, not at
+ * sink_begin: an entry that fails for memory before it writes has not
+ * taken its name. */
+static FILE *sink_open_fork(DiskSink *s, UncFork fork)
+{
+    FILE *f = sink_open_fork_raw(s, fork);
+    if (f && fork == UNC_FORK_DATA && !s->cur_aside) {
+        if (s->nwrote == s->wrotecap) {
+            int ncap = s->wrotecap ? s->wrotecap * 2 : 64;
+            char **w = realloc(s->wrote, (size_t)ncap * sizeof *w);
+            if (w) { s->wrote = w; s->wrotecap = ncap; }
+        }
+        if (s->nwrote < s->wrotecap) {
+            char *c = strdup(s->cur_path);
+            if (c) s->wrote[s->nwrote++] = c;
+        }
+    }
+    return f;
 }
 
 /* A write that failed, said once per entry with what the system said:

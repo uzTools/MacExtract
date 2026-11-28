@@ -416,6 +416,32 @@ def check_fixture(macextract, man, verbose, budget=0, graded_flags=None):
         if unparsed:
             problems.append(f"{unparsed} listing row(s) could not be parsed")
 
+        # Declared renames (TESTING.md, *Manifest format*): the engine
+        # numbers a second entry of a name `X~1`, as the shell does. Each
+        # is accepted only where the archive's OWN listing shows the
+        # clash it names; a declaration without that clash fails, and an
+        # undeclared `~1` is left to the "unexpected output" check.
+        rows = {}
+        for line in lr.stdout.decode("utf-8", "replace").split("\n"):
+            m = LISTING_ROW.match(line)
+            if m:
+                k = (m.group(1), normpath(m.group(5)))
+                rows[k] = rows.get(k, 0) + 1
+        for d in man.get("renamed", []):
+            dn, to, why = normpath(d["name"]), normpath(d["to"]), d["why"]
+            clash = {"file-and-folder": rows.get(("f", dn), 0) >= 1 and
+                                        rows.get(("d", dn), 0) >= 1,
+                     "repeated-name": rows.get(("f", dn), 0) >= 2}.get(why)
+            if to != dn + "~1":
+                problems.append(f"declared rename {dn!r} -> {to!r} is not "
+                                f"the first number")
+            elif not clash:
+                problems.append(f"declared rename of {dn!r} ({why}): the "
+                                f"archive's listing shows no such clash")
+            elif files.pop(to, None) is None:
+                problems.append(f"declared rename {to!r} was not written")
+            else:
+                files.pop(sidecar(to), None)
         for e in man["entries"]:
             name = normpath(e["name"])
             if e.get("is_dir"):

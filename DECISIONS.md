@@ -657,6 +657,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-27 (the creation date OS/2 put in 0x7f) — LZH's 0x7f extended header carries a creation date that was dropped; read, with 0x41's winning: +88 B of CODE, 0 heap, the maintainer's call
 - 2026-11-27 (the name split at a 5C) — `lzh_add_path` took every `\` for a separator; a Shift-JIS lead byte now takes the next byte with it: +36 B of CODE, 0 heap, the maintainer's call
 - 2026-11-27 (the joiner that left) — the segment joiner (`unc_extract_segments`, both stored-CRC reads, the three hook shims) is `OVL_ID_SEGRUN`'s too: CODE −2,724 B, A5 −60 B, every format's grant +2,784 B, a set's −152 B
+- 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
 
 ---
 
@@ -27987,3 +27988,19 @@ zip, the `SPLT` set and the other eight; four `run.py` cases at `mv-512Ke`:
 **Left resident:** the zip end-record scan (284 B), which the exo and sniff
 images reach through the host vector (OPEN_ITEMS.md, *Resident bytes that
 could leave before extraction*).
+
+## 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
+
+**Claim (measured):** `sit14-wild-sitdlx703.sit` made `ci.sh` fail: the CLI
+exited 1 on a second entry at a path it had just written, `unar` collapses
+repeats and fails the two file-and-folder names, and `run_diff.py` read the
+engine's `~1` as unexpected output. **Shell (read, `mac/macextract_mac.c`,
+`BumpName` after `dupFNErr`):** a second file of a name is numbered, never
+refused. **Change:** `cli/main.c` numbers a second entry at a data path THIS run
+actually wrote (`sink_begin` checks, `sink_open_fork` records: an entry that
+failed for memory has not taken its name); a path already on disk stays refused, `--overwrite`
+still writes over. Host-only: `retake_budgets.py --dry-run` writes nothing,
+`mac/`, `src/` and `dist/` untouched. **Grading:** the manifest's `renamed`
+list, accepted by `run_diff.py` only against the listing's own clash
+(TESTING.md, *Manifest format*). Both repeated entries are empty, so nothing
+grades what a non-identical pair would do.

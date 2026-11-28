@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,000 fixtures in `./ci.sh`.
+oracle across 1,001 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -103,7 +103,7 @@ not move the licence; only the second does.
 
 ### What grades a fork
 
-`unar` 1.10.8 grades most of the 1,000 fixtures' manifests; `macunpack` and
+`unar` 1.10.8 grades most of the 1,001 fixtures' manifests; `macunpack` and
 deark grade the forks it fails (TESTING.md, *The oracle*). The writers' own
 readers already grade StuffIt Deluxe 2.0.1's output, SuperDisk!'s modules,
 DiskDoubler's methods 3–5, Now Compress, Private File, AppleLink packages
@@ -112,11 +112,11 @@ forks of classic StuffIt and Compact Pro, and Expander 5.5, both forks of
 StuffIt 5 (TESTING.md; FORMATS.md).
 
 - **Counted** 2026-11-08, StuffIt 5 re-graded 2026-11-28 (TESTING.md, *What
-  `unar` alone vouches for, per format*): now 1,852 forks have `unar` as
+  `unar` alone vouches for, per format*): now 2,156 forks have `unar` as
   their sole oracle (arithmetic, not a recount), the largest block Zip's
-  598. StuffIt 5 is done: Expander 5.5 corroborates 32 of 33 archives (818
-  forks); `synth-sit14.sit` (Expander 5.5 and 7.0.3 wrote nothing) is
-  undecided (TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*). No
+  598. StuffIt 5 is done: Expander 5.5 corroborates 32 of 34 archives (818
+  forks); `synth-sit14.sit` and `sit14-wild-sitdlx703.sit` (Expander 5.5 and 7.0.3
+  write nothing from either) are undecided (TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*). No
   writer is missing for any format with committed fixtures.
 - **Then per format:** its manifests re-recorded with the writer's own
   reader in `oracle`, one emulator at a time, each run under two hours; a

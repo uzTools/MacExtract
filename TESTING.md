@@ -282,6 +282,18 @@ Compact Pro archives (`derived-DigSim_RAM_Circuit.cpt` and the five
 Compact Pro Package installers) and `derived-MUSFMT10.ZIP`'s 495-byte
 end-of-central-directory comment. All seven are graded.
 
+And `renamed`, a list of `{name, to, why}` for a name the engine numbers
+`X~1` where the archive holds it twice: `why` is `file-and-folder` (a
+folder and a file share the path; the later one is numbered) or
+`repeated-name` (two files; `unar` collapses them, so the manifest holds
+one). `run_diff.py` accepts the `~1` output only where `macextract l` shows
+that clash at that path and `to` is exactly `name~1`; a declaration with no
+clash, or an undeclared `~1`, fails (proved 2026-11-28 by editing the
+manifest three ways). `make_manifests.py` carries it across a rebuild. Only
+`sit14-wild-sitdlx703.sit` has it. **Cannot see:** the second entry's bytes
+(nothing graded them: both are empty here), whether the engine numbered the
+right one of the pair, and any number past `~1`.
+
 And `ungraded`, for a fixture that needs one: the fields no oracle on
 this machine can adjudicate, with the reason beside each (next section).
 
@@ -480,7 +492,7 @@ manifest does not show.
 |---|---|---|---|
 | StuffIt | 2,731 | 13 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`) |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 828 | 10 | **StuffIt Expander 5.5** corroborates 32 of 33 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; the other one (10 forks) stays `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
+| StuffIt 5 | 1,132 | 314 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; the other two (314 forks) stays `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
 | Zip | 646 | 598 | cross-platform (Info-ZIP, ZipIt); 48 forks deark |
 | MacBinary | 474 | 466 | lossless framing; 8 forks by container arithmetic, payloads by `unar` |
 | BinHex (4.0) | 408 | 408 | macutils `hexbin` (second impl, present); not a Mac writer |
@@ -502,8 +514,8 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 1,852 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
-added − 818). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
+the total is now 2,156 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
 The cross-platform formats — Zip, Tar, Compress, Gzip, MacBinary payloads,
 AppleSingle — have no Mac writer and `unar` is their natural oracle. The
 formats already carrying a writer's own fork grade (Compact Pro, DiskDoubler,
@@ -3280,7 +3292,7 @@ stored. Every result also holds a control, one
 reference hash replaced, which must read as a difference: it did in 33 of
 33. About 9 minutes an archive; run in chunks of 11 (under two hours each).
 
-**2026-11-28, 33 archives: 32 agree on both forks (818 forks), 1 differs.**
+**2026-11-28, 33 archives: 32 agree on both forks (818 forks), 1 differs.** `sit14-wild-sitdlx703.sit` (added later, 2026-11-28) is not among them: Expander 7.0.3 wrote nothing (below).
 Five of the 32 differ in NAMES only, contents equal (Japanese and French
 names come back as MacRoman mojibake, a 31-character name cut, a `/` in
 `ReadMe/Leerme`, a wrapper folder `Rsentinel Folder` for an archive with no
@@ -3295,6 +3307,10 @@ decided here (DECISIONS.md 2026-11-08, *the reader that disagrees*):
   on the control `derived-KeyGraphics.sit` it agrees on both forks: the
   harness drives it, it does not expand method 14 (measured; the cause, that
   method 14 postdates it, is a hypothesis).
+- `sit14-wild-sitdlx703.sit` (StuffIt Deluxe 7.0.3's own installer payload,
+  12.4 MB, 258 entries; 227 data and 77 resource forks, `unar` the sole
+  oracle): **Expander 7.0.3 wrote nothing**, same control, same silence
+  (2026-11-28); un-corroborated, not decided here.
 
 `sit5v3-stuff520.sit` (Aladdin's `stuff` 5.2 for Linux, entry version 3) first
 came back with the manifest's names and sizes and different bytes: Expander's
@@ -4298,7 +4314,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,022 files, and the
+- **Any file it is not handed**: the corpus is 1,023 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).
