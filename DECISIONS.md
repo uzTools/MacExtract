@@ -14007,7 +14007,7 @@ emulated tiers; a 278,896 B fork takes its peak heap from 65,152 B to
 294,528 B, more than one 512 KB lane grants StuffIt 5 (210,976 B — short by
 83,552, measured; at the bases re-taken 2026-10-09 both 512 KB lanes refuse
 it, 197,864 and 293,264 B, short by 96,664 and 1,264 — FORMATS.md,
-*StuffIt 5's method 14*). **The branch is worth less than the tallies.**
+*StuffIt's method 14*). **The branch is worth less than the tallies.**
 The archive is generated in `ci.sh` and graded by `tests/harness/run_sit14wrap.py`
 (the `run_now.py` shape): encoder, `unar` and CLI agree on all five
 entries, 278,896 B included — the new named seed is adjudicated.

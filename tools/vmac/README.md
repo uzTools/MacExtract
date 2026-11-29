@@ -368,7 +368,7 @@ result is in FORMATS.md, *What Aladdin's own software does with the same
 bytes*.
 
 **Nothing is installed by an installer.** Both payloads extract whole with
-this engine (FORMATS.md, *StuffIt 5's method 14*), and `hfsboot.img` (below)
+this engine (FORMATS.md, *StuffIt's method 14*), and `hfsboot.img` (below)
 is a plain-HFS Mac OS 9 boot volume hfsutils can write, so the engine, the
 seventeen translators (5.5) or the engine shell and twenty-three plug-ins
 (7.0.3) are `hcopy -m`'d into a System Folder from Linux.

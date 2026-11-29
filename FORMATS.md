@@ -19,7 +19,7 @@ below it. Per-format detail is under *Table notes*.
 - btoa, the other ASCII armour
 - base64 and MIME, the armour that replaced the others
 - StuffIt 2.0's pluggable modules, and what an "Optimizer" was
-- StuffIt 5's method 14
+- StuffIt's method 14
 - Encryption
 - AppleLink packages: SqueezePlay, read out of Aladdin's own expander
 - Private File: Aladdin's encrypted single file
@@ -72,8 +72,8 @@ below it. Per-format detail is under *Table notes*.
 | BinHex before 4.0 (.hex, .hcx) | extract | `.hex`: 4 bits a character, an 8-bit sum; `.hcx`: 6 bits, stripped trailing spaces put back, a 16-bit add-and-rotate; the banner optional | 7 fixtures: 4 written by BinHex 2.0 itself from known forks, 3 from the 1985 *mactosh* archive (DECISIONS.md 2026-10-14, *the BinHex before 4.0*) | 9 KB | full |
 | PackIt (.pit) | extract | store, Huffman; **PMa5 and PMa6 decrypted** (an XOR keyed by DES's PC-1, and DES) | 4 fixtures (1 real + 3 synthetic PMa4) | 9 KB | full |
 | Compact Pro (.cpt) | extract | RLE, LZH+RLE; **encrypted entries decrypted** (*Compact Pro's cipher*, below); the archive **comment** saved | 108 fixtures | 24 KB | full |
-| StuffIt classic (.sit) | extract | 0 store, 1 RLE90*, 2 LZW, 3 Huffman, 5 LZAH, 6 fixed Huffman‡, 8 MW, 13 LZSS+Huffman; **encrypted forks decrypted** (StuffItDES, 'MKey' — *Encryption*, below); **all five 2.0 Optimizers undone** — `Sound 1`, `Photoshop 1`, `Text 1` exactly, `MacPaint 1` and `JPEG Lossy` as valid documents, the latter byte-exact against 2.0.1's own restore (*What an Optimizer did to the fork*, below) | 229 fixtures‡‡ | 8–76 KB‖ | full |
-| StuffIt 5 (.sit) | extract | 0, 13, **14** (*Method 14*, below), 15 Arsenic; **encrypted forks decrypted** (RC4 under MD5(password)) | 32 fixtures + 1 synthetic (`sit14-wild-sitdlx703.sit`, 7.0.3's installer payload, is one of the 32), and 5.5's installer payload outside the corpus (*Method 14*) | 0.13–2.03 MB† | 24 of 32 fixtures extract FULLY; the rest refuse per entry |
+| StuffIt classic (.sit) | extract | 0 store, 1 RLE90*, 2 LZW, 3 Huffman, 5 LZAH, 6 fixed Huffman‡, 8 MW, 13 LZSS+Huffman, 14 (*Method 14*, below: Aladdin's installer payloads, `ST65`, 7.0.3's a fixture, 5.5's outside the corpus); **encrypted forks decrypted** (StuffItDES, 'MKey' — *Encryption*, below); **all five 2.0 Optimizers undone** — `Sound 1`, `Photoshop 1`, `Text 1` exactly, `MacPaint 1` and `JPEG Lossy` as valid documents, the latter byte-exact against 2.0.1's own restore (*What an Optimizer did to the fork*, below) | 229 fixtures‡‡ | 8–76 KB‖ | full |
+| StuffIt 5 (.sit) | extract | 0, 13, **14** (*Method 14*, below), 15 Arsenic; **encrypted forks decrypted** (RC4 under MD5(password)) | 32 fixtures + 1 synthetic (`synth-sit14.sit`, the only method 14 in a StuffIt 5 archive here) | 0.13–2.03 MB† | 24 of 32 fixtures extract FULLY; the rest refuse per entry |
 | Zip | extract | store, **Shrink** (1), **Reduce** (2–5), **Implode** (6, PKZIP 1.x), deflate (*Shrink*, *Reduce*, *Implode*, below); **PKWARE's cipher and WinZip's AES** (128/192/256); other methods and PKWARE strong encryption are per-entry errors; the archive **comment** saved (*The archive comment*, below); the **Macintosh extra fields** — type, creator, Finder flags, dates off Info-ZIP's `0x334d` and ZipIt's `0x2705`/`0x2805`, both forks and the leaf name out of a ZipIt `0x2605` entry (*Zip's Macintosh extra fields*, below); **Mac OS X's `__MACOSX/…/._name` sidecars** put back on their files, no `__MACOSX` folder (DECISIONS.md 2026-10-17, *the sidecars Mac OS X left beside the file*), Spotlight comment included, as UTF-8 (DECISIONS.md 2026-10-18, *the comment Spotlight kept*); **a zip behind a self-extractor** recognised from the end-of-central-directory scan (*What the zip pair claims, and what it costs*, below) | 17 fixtures: 4 wild Reduce (5 entries, deark's — *Reduce*); 3 wild Shrink (42 entries, `unar` 29, deark 13 — *Shrink*); 3 PKZIP 1.x, 19 Implode entries (`unar` 11, deark 8), one of them **`pkz101.exe`**, PKZIP 1.01's own distribution (*Implode*); 3 synthetic; and 3 carrying the Macintosh extra fields — `rexnebular_1_0_0.zip` (MacZip, 29.7 MB, type/creator and Finder flags graded on all 22 entries, dates on none), `MrTs_Paint_Folder.zip` and `NPWritersKit.zip` (ZipIt), with seven more as specimens (*Zip's Macintosh extra fields*, *ZipIt's own archives*) | 12–54 KB¶ | full |
 | Gzip | extract | deflate | 3 fixtures, + 11 MacGzip 1.1.3 specimens, both forks through MacBinary (TESTING.md, *MacGzip's own output*) | 51 KB | full |
 | Unix compress (.Z) | extract | LZW ≤16 bit | 4 fixtures | 219 KB§ | full |
@@ -1751,13 +1751,13 @@ fork, so this engine yields none for it (`src/fmt_sit.c`).
 (3), `DESex` (64) — is under *Encryption*, below (*The three ways 2.0.1
 encrypts*).
 
-## StuffIt 5's method 14
+## StuffIt's method 14
 
 **Implemented 2026-10-03** (`src/sit14.c`): LZSS over a window of up to
 256 KB, both alphabets canonically Huffman-coded with a fresh pair of
 trees per block — 308 symbols for literals and match lengths, 75 for
 distances, and a `1<<j` alphabet the code lengths themselves may be coded
-in. Transcribed from libxad's `SIT_14` (inventoried in NOTICE); **no other
+in. **Both real payloads are the classic StuffIt container (`ST65`), not StuffIt 5's** (measured 2026-11-29: no banner, no `A5A5A5A5` entries); the 32 real StuffIt 5 fixtures use only methods 0 and 15 for data. Transcribed from libxad's `SIT_14` (inventoried in NOTICE); **no other
 implementation exists** — deark names method 14 "installer" with a NULL
 decompressor, and `lsar` reports *"Installer"*.
 
@@ -1795,8 +1795,14 @@ rest.
 **The decoder-shape fixture**: `synth-sit14.sit`, 2,149 B, written by
 `tools/synth_sit14.py` (an encoder from the same reading), graded against
 `unar` on all **five** entries in every `ci.sh` run. StuffIt has never read it
-(Expander 5.5 and 7.0.3 write nothing; measured). Its banner says 1997-2026
-where StuffIt's say 1997-2001. Expander 7.0.3 opens neither the real payload
+(Expander 5.5 and 7.0.3 write nothing; measured). **A decoder test, not a
+specimen of the format** (measured 2026-11-29 against the 32 real StuffIt 5
+fixtures): method 14 in a StuffIt 5 container, which no real archive here
+is; archive and entry header CRCs 0 where every real one is set; no
+previous/next/parent links; round constant dates; banner 1997-2026 and
+`0d0a0000` after it where real ones read 1997-2001 and `0d0a1a00`. Which of
+these StuffIt would refuse is a hypothesis; no StuffIt reader here opens
+method 14 outside the Installer. Expander 7.0.3 opens neither the real payload
 nor the synthetic under this harness; the real payload is read by the StuffIt
 7.0.3 installer itself (above), the synthetic is not. The fifth (since
 2026-10-06) found a defect: a 112-byte entry whose literal tree is a
@@ -6580,7 +6586,7 @@ archives are measured in *Run over the hard cases*.
 
 **It found StuffIt 5 method 14 missing from this engine** (84 of the
 installer's 258 entries refused on v0.34.0); **closed 2026-10-03**, all 258
-extract (*StuffIt 5's method 14*, above).
+extract (*StuffIt's method 14*, above).
 
 ### Run over the hard cases: 4.0.2, 5.5.1 and 7.0.3 (2026-10-11)
 

@@ -883,7 +883,7 @@ anything about the suite.**
    signal is a sanitizer abort, so a cipher that decrypts to wrong bytes
    is invisible — that is `run_crypt.py`'s job. Method 14's `goto out`
    after a failed flush is a sink write error no mutant can cause
-   (FORMATS.md, *StuffIt 5's method 14*). The wrap seed is not a
+   (FORMATS.md, *StuffIt's method 14*). The wrap seed is not a
    fixture and runs on no Macintosh and under no qemu-m68k (peak heap
    294,528 B), so the wrap is a host-only, little-endian measurement;
    the seeds themselves are graded by `run_diff` against `unar` and by
@@ -1099,7 +1099,7 @@ What this CANNOT see:
 
 Method 14 appears in no corpus archive; the two real payloads are
 Aladdin's installers, neither committable nor restorable (FORMATS.md,
-*StuffIt 5's method 14*). `tools/synth_sit14.py` is an ENCODER (from
+*StuffIt's method 14*). `tools/synth_sit14.py` is an ENCODER (from
 libxad's `SIT_14`), and `fixtures/synth-sit14.sit` (2,149 B) is graded
 against `unar` by `run_diff`, five entries one per shape: literals across
 two blocks, the shortest match at distance 1, extra bits on both ladders
@@ -1183,7 +1183,7 @@ The application ran it on four emulated tiers (FORMATS.md, *Run on a
 Macintosh*).
 
 **What none of it sees:** the two real payloads, re-run by hand
-(FORMATS.md, *StuffIt 5's method 14*).
+(FORMATS.md, *StuffIt's method 14*).
 
 ## The envelope peek (`tools/run_peek.py`, in `ci.sh`)
 

@@ -10,7 +10,7 @@ not about the behaviour.
 
 **This runs them.** Neither StuffIt installer is DRIVEN — the
 installation is ASSEMBLED, which is what the method-14 decoder bought
-(FORMATS.md, *StuffIt 5's method 14*): this engine now extracts both
+(FORMATS.md, *StuffIt's method 14*): this engine now extracts both
 installer payloads whole, and `hfsboot.img` is a plain-HFS Mac OS 9 boot
 volume the host can write with hfsutils. So the engine, the translators
 and the application are placed into a System Folder from Linux, and the

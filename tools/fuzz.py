@@ -280,7 +280,7 @@ def now_seeds(tmp):
 #
 # Generators 1 and 2 pick a seed out of the whole corpus, so what the
 # fuzzer reaches is weighted by FILE COUNT and not by what is worth
-# reaching. StuffIt 5's method 14 is the shape that makes this visible:
+# reaching. StuffIt's method 14 is the shape that makes this visible:
 # its only specimen here is `synth_sit14.py`'s 2,149 B among ~950
 # fixtures, so 1,500 cases entered not one of its eleven functions
 # (DECISIONS.md 2026-10-03) and 3,000 enter ten of them, by about 2.3

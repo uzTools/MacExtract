@@ -63,7 +63,7 @@ NOTICE = ROOT / "NOTICE"
 # ones with a route left.
 CARRIES = {
     "unc_lzdyn.c":      "-lh2- and -lh3- (libxad's LhA.c), whole file",
-    "sit14.c":          "StuffIt 5's method 14, the whole file (libxad's SIT_14)",
+    "sit14.c":          "StuffIt's method 14, the whole file (libxad's SIT_14)",
     "fmt_dd.c":         "the per-method rules and the DDAR 0x20 raw-fork shape (libxad's DiskDoubler.c)",
     "fmt_arc.c":        "Crunch 5/6/7 and Crush, and the method numbers",
     "fmt_macbinary_probe.c": "the CRC-16/0xA001 fallback and the nonzero-date test",
