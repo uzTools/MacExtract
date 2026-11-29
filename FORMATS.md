@@ -1776,9 +1776,12 @@ Add-Ins`) and two names written twice, both empty (`What Was Installed`,
 `!Examples/!StuffIt Express Examples/!StuffIt Express Examples`): the CLI
 writes the second `~1`, as the Macintosh shell does, and the manifest
 *declares* each (TESTING.md, *Manifest format*). **StuffIt Expander 7.0.3 writes nothing from it** (`sit5exp.py
---expander 703`, 2026-11-28, control agrees on `derived-KeyGraphics.sit`),
-so no StuffIt reader has graded it: measured; the cause is a hypothesis
-(method 14 is the Installer's). 5.5's payload is not a fixture.
+--expander 703`, 2026-11-28, control agrees on `derived-KeyGraphics.sit`);
+the cause is a hypothesis (method 14 is the Installer's). **The Installer
+itself reads it** (measured 2026-11-29, `tools/vmac/sit14inst.py`): its Easy
+Install on Mac OS 9.2 wrote 80 files whose both forks equal the manifest's
+byte for byte, 60 of 60 non-empty data forks and 76 of 77 non-empty resource
+forks; none differs (TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*). 5.5's payload is not a fixture.
 
 | payload | entries | `t` (the container's CRC-16, per fork) | against `unar` |
 |---|---|---|---|
@@ -1794,8 +1797,8 @@ rest.
 `unar` on all **five** entries in every `ci.sh` run. StuffIt has never read it
 (Expander 5.5 and 7.0.3 write nothing; measured). Its banner says 1997-2026
 where StuffIt's say 1997-2001. Expander 7.0.3 opens neither the real payload
-nor the synthetic under this harness; the writer's own reader would be the
-StuffIt 7.0.3 installer itself (not run). The fifth (since
+nor the synthetic under this harness; the real payload is read by the StuffIt
+7.0.3 installer itself (above), the synthetic is not. The fifth (since
 2026-10-06) found a defect: a 112-byte entry whose literal tree is a
 complete code with ascending lengths, decoded wrong from its 26th byte
 (TESTING.md, *The sort that dropped what it could not hold*; the fix is

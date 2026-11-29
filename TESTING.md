@@ -492,7 +492,7 @@ manifest does not show.
 |---|---|---|---|
 | StuffIt | 2,731 | 13 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`) |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 1,132 | 314 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; the other two (314 forks) stays `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
+| StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
 | Zip | 646 | 598 | cross-platform (Info-ZIP, ZipIt); 48 forks deark |
 | MacBinary | 474 | 466 | lossless framing; 8 forks by container arithmetic, payloads by `unar` |
 | BinHex (4.0) | 408 | 408 | macutils `hexbin` (second impl, present); not a Mac writer |
@@ -514,8 +514,9 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 2,156 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
-added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
+the total is now 2,020 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
+− the 136 non-empty forks its own Installer graded). The largest block is Zip's 598. PackIt (38) and LZH (24) have a reader on this machine too (Expander, MacLHA).
 The cross-platform formats — Zip, Tar, Compress, Gzip, MacBinary payloads,
 AppleSingle — have no Mac writer and `unar` is their natural oracle. The
 formats already carrying a writer's own fork grade (Compact Pro, DiskDoubler,
@@ -3308,9 +3309,17 @@ decided here (DECISIONS.md 2026-11-08, *the reader that disagrees*):
   harness drives it, it does not expand method 14 (measured; the cause, that
   method 14 postdates it, is a hypothesis).
 - `sit14-wild-sitdlx703.sit` (StuffIt Deluxe 7.0.3's own installer payload,
-  12.4 MB, 258 entries; 227 data and 77 resource forks, `unar` the sole
-  oracle): **Expander 7.0.3 wrote nothing**, same control, same silence
-  (2026-11-28); un-corroborated, not decided here.
+  12.4 MB, 258 entries; 227 data and 77 resource forks): **Expander 7.0.3
+  wrote nothing**, same control, same silence (2026-11-28). **Its own
+  Installer reads it** (measured 2026-11-29, `tools/vmac/sit14inst.py`, the
+  Easy Install into a volume on Mac OS 9.2 and the boot volume's System
+  Folder): 80 entries came out with both forks byte-equal to the manifest
+  (60 of 60 non-empty data forks, 76 of 77 non-empty resource forks, 31.5 MB);
+  144 entries are empty and the 1,078-byte resource fork of `StuffIt Engine™`
+  (a `TEXT` entry) was not installed; no installed fork differs. The Installer
+  also wrote 8 files the archive does not hold (two desktop aliases, `What Was
+  Installed`, five `com.stuffit.*.plist`), not graded. **Cannot see:** folders
+  above the leaf name, Finder info, and the 144 empty entries' forks.
 
 `sit5v3-stuff520.sit` (Aladdin's `stuff` 5.2 for Linux, entry version 3) first
 came back with the manifest's names and sizes and different bytes: Expander's

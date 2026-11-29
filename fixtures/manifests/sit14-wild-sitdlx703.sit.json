@@ -3081,7 +3081,7 @@
  ],
  "fixture": "sit14-wild-sitdlx703.sit",
  "format": "StuffIt",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "StuffIt Deluxe 7.0.3's own Installer, run on Mac OS 9.2 (tools/vmac/sit14inst.py; TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*), installed 80 of this archive's files with both forks byte-equal to this manifest: all 60 non-empty data forks and 76 of the 77 non-empty resource forks; the other 144 entries are empty, and one (StuffIt Engine, a 1,078-byte resource fork) it did not install. The bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
  "renamed": [
   {
    "name": "!Aladdin",

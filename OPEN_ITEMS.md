@@ -112,11 +112,12 @@ forks of classic StuffIt and Compact Pro, and Expander 5.5, both forks of
 StuffIt 5 (TESTING.md; FORMATS.md).
 
 - **Counted** 2026-11-08, StuffIt 5 re-graded 2026-11-28 (TESTING.md, *What
-  `unar` alone vouches for, per format*): now 2,156 forks have `unar` as
+  `unar` alone vouches for, per format*): now 2,020 forks have `unar` as
   their sole oracle (arithmetic, not a recount), the largest block Zip's
   598. StuffIt 5 is done: Expander 5.5 corroborates 32 of 34 archives (818
-  forks); `synth-sit14.sit` and `sit14-wild-sitdlx703.sit` (Expander 5.5 and 7.0.3
-  write nothing from either) are undecided (TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*). No
+  forks); `synth-sit14.sit` (Expander 5.5 and 7.0.3 write nothing from it) is
+  undecided; `sit14-wild-sitdlx703.sit` is graded by its own Installer (136
+  forks) (TESTING.md, *StuffIt 5 against StuffIt Expander 5.5*). No
   writer is missing for any format with committed fixtures.
 - **Then per format:** its manifests re-recorded with the writer's own
   reader in `oracle`, one emulator at a time, each run under two hours; a

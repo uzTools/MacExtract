@@ -203,6 +203,7 @@ back **38/69** on 2026-09-05, every "failure" a missing oracle.
 | `sitzip.py` | the same for StuffIt Deluxe 5.5 and 7.0.3 on Mac OS 9, placed with no installer |
 | `sitcomment.py` | StuffIt 5's archive flag byte, bit 5 |
 | `expander.py` | **the yardstick**: StuffIt Expander 4.0.2 against this application, timed |
+| `sit14inst.py` | what StuffIt Deluxe 7.0.3's own Installer installed (Mac OS 9.2, by hand, README *The method 14 installer*), graded by both forks against `sit14-wild-sitdlx703.sit`'s manifest; 80 equal, none differs |
 | `sit5exp.py` | Expander 5.5 over the StuffIt 5 corpus on Mac OS 9.2 (QEMU), both forks against the record (TESTING.md); one boot per archive, ~9 min each; text conversion OFF by default (`sit5exp-prefs.bin`, Cross Platform ▸ Never, put in each boot copy); `--expander 703` runs 7.0.3's instead; `--offset`/`--limit` keep a run under two hours |
 | `macclock.py` | **the stopwatch** `expander.py` times with; `clockcal/` is its known duration |
 | `refspeed.py` | **each format's own program** against this application, timed and graded; the drives in `refspeed_progs.py` |
@@ -484,6 +485,10 @@ goes through File ▸ Expand, taken with `Choose` at
   only; its decoders are `Translate ▸ Expand…`, keyless, reached by a held
   press. That dialog reopens in the LAST folder it showed (a second Expand
   wrote `Comment Folder.1`) — ⌘↑ first.
+
+## The method 14 installer — `sit14inst.py`
+
+StuffIt Deluxe 7.0.3's installer (`StuffIt DLX 703 Classic Install`, both forks by `hcopy -m` off the .smi inside the .toast) runs on `sit5/hfsboot.img` under QEMU with a snapshot boot, installer and a 160 MB `mkapmdisk.py` volume as the target. It was driven by hand through a command file (2026-11-29; the driver is not kept). Measured traps: the licence page's **Agree** is not the default and no key reaches it (`A`, Cmd-A, Tab+space, Return all fail); one `os9mouse` click at the default 0.08 s hold, after stepping onto it, passes (a 0.9 s hold did nothing earlier). A registration page follows (name and number; the maintainer's number is never kept), then Easy Install, a folder chooser (select the volume, **Choose**), a restart warning (Return), an alias question (Return) and "Installation was successful". Closed with Put Away on the target and `commit all` on the monitor for the boot volume's System Folder. `sit14inst.py` reads both volumes back (`os9.hfs_partition`) and grades the manifest.
 
 ## The archive comment, and bit 5 — `sitcomment.py`
 
