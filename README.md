@@ -24,7 +24,7 @@ over at 68kmla.org for their redesigned icons!
 ## Download
 
 **[Latest release](https://github.com/uzTools/MacExtract/releases/latest)**,
-currently **v0.46.0**, or from the tree:
+currently **v0.47.0**, or from the tree:
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ and `.Z`.
   custom icons, so an extracted application simply runs.
 - **Double-click an archive** and it opens in MacExtract: the "MacExtract
   Helpers" folder on the disks stands in for StuffIt, Compact Pro,
-  DiskDoubler, BinHex and sixteen other programs, on every System. Copy it to your
+  DiskDoubler, BinHex and nineteen other programs, on every System. Copy it to your
   disk with MacExtract and open both folders once.
 - **No StuffIt on the machine?** On Mac OS 9, double-clicking an archive
   whose program is missing asks which to use, and MacExtract is on the list.
@@ -130,18 +130,18 @@ bold:
 
 | Archive | MacExtract | StuffIt Expander 4.0.2 | Its own program |
 |---|---|---|---|
-| 270 KB StuffIt, LZW | **54 s** | 58 s | |
-| 220 KB StuffIt, LZ+Huffman | 44 s | **24 s** | |
-| StuffIt's four rarer methods, 14–210 KB | 6–109 s | **3–86 s** | |
-| 300 KB BinHex with a StuffIt archive inside | **3½ min** | 7 min | |
+| 270 KB StuffIt, LZW | **53 s** | 58 s | |
+| 220 KB StuffIt, LZ+Huffman | **23 s** | 24 s | |
+| StuffIt's four rarer methods, 14–210 KB | 4–80 s | 3–86 s | |
+| 300 KB BinHex with a StuffIt archive inside | **2¾ min** | 7 min | |
 | 300 KB MacBinary | 2 s | 2 s | |
-| 250 KB Compact Pro | 75 s | 155 s | **46 s**, Compact Pro 1.51 |
+| 250 KB Compact Pro | 56 s | 155 s | **46 s**, Compact Pro 1.51 |
 | 60 KB PackIt | **4 s** | can't open | 27 s, PackIt III |
 | 170 KB LHA | **51 s** | can't open | 7 min, MacLHa 2.00 |
-| 190 KB DiskDoubler | 30 s | can't open | **10 s**, DD Expand 3.7.7 |
+| 190 KB DiskDoubler | 10 s | can't open | 10 s, DD Expand 3.7.7 |
 | 170 KB zip (the old PKZIP 1 methods) | **56 s** | can't open | 86 s, UnZip 1.01 |
-| 290 KB tar | 9 s | can't open | **7 s**, tar 4.0b |
-| 280 KB uuencode | 66 s | can't open | **9 s**, UUTool 2.3.2 |
+| 290 KB tar | 7 s | can't open | 7 s, tar 4.0b |
+| 280 KB uuencode | 12 s | can't open | **9 s**, UUTool 2.3.2 |
 
 Not timed: StuffIt 5, today's zip and gzip, whose programs need System 7
 or would not run here. The Deluxes do not run on a Mac Plus. Every figure
@@ -171,8 +171,8 @@ in [FORMATS.md](FORMATS.md).
 - **Helper icons on System 6 and 3.0:** a program installed after the
   MacExtract Helpers shows the generic application icon instead of its own.
   System 7.6.1 keeps its own.
-- **One floppy drive:** extracting from one floppy onto another swaps the
-  two disks every few KB. Extract onto a hard disk if you have one. Opening
+- **One floppy drive:** extracting from one floppy onto another still swaps
+  the two disks now and then. Extract onto a hard disk if you have one. Opening
   MacExtract and choosing Open asks for fewer disks than double-clicking an
   archive.
 

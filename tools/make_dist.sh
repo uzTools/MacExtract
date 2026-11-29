@@ -80,49 +80,34 @@ MacExtract v$VERSION
 
 Which file to download, how to get it onto your Mac and what it opens: https://github.com/uzTools/MacExtract#readme. What earlier versions changed: CHANGES.md in the same place.
 
-## New formats
+## New
 
-- Hampa Hug's MAR archives (.mar, .mac, and .mar.lz4).
-- The floppies of Apple Backup, a Performa's backup, read as one set even with disks missing.
-- The Tomes on Apple's install disks, System 7.5 to Mac OS 9.
-- The fonts and network software Apple's Installer keeps compressed in a file's resource fork.
-- Netscape's .xpi installer packages, which are zips, now carry MacExtract's archive icon.
-
-## The double-click helpers
-
-- New in this release: the "MacExtract Helpers" folder on the 800K and 1.44 MB floppies, and MacExtract-Helpers.zip.
-- Each stands in for a program that made archives (StuffIt, Compact Pro, DiskDoubler, BinHex and others), so that double-clicking one of its archives opens it in MacExtract, on every System from 3.0 to Mac OS 9.
-- A helper shares its creator with the program it stands in for, and never takes that program's icon.
-- Macintosh Easy Open and Mac OS 9's File Exchange list MacExtract, not the helpers, for an archive whose program is missing.
-- A file DiskDoubler compressed in place opens through the "DiskDblr" helper, which also gives it the archive icon.
+- Three more double-click helpers, 24 in all: for btoa files (the btoa/atob Translator), for the MacBinary Translator 3.0 and for UUTool 2.3.2.
+- A btoa file made by the btoa/atob Translator opens as the file inside it; before, it stopped at a 256-byte MacBinary.
 
 ## Also new
 
-- New icons.
-- MacExtract takes about 7 KB less memory, which every archive gets instead.
-- On a Mac Plus, StuffIt's method 5, zip's Implode and the LZH methods decode between a fifth and a third faster, and a zip stored without compression about three times faster.
-- In 512 KB under System 6.0.8, 72 of the 74 test archives come out, against 68 before.
+- MacExtract takes about 7.6 KB more memory for every archive that is not a split set, which gets about half a KB less: the code that asks for a set's parts, and the code that joins them, no longer sit in memory for the other archives.
+- On a Mac Plus, a 280 KB uuencode file comes out in 12 seconds, not 66; a 250 KB Compact Pro archive in 56, not 75; a 190 KB DiskDoubler archive in 10, not 30; a 200 KB base64 mail attachment in 26, not 118; a 300 KB BinHex file with a StuffIt archive inside in under 3 minutes, not 3 and a half. StuffIt's methods 3, 5, 6, 8 and 13 and tar are faster too.
+- On a Mac with one floppy drive, extracting from floppy to floppy asks for a swap when the memory that holds the archive runs out, not at every file: at 1 MB, 4 to 6 swaps for the archives we counted, where it was 128 to 222 (counted on the emulator).
+- A spanned zip is joined up to part .z255, where it stopped at .z99.
+- LZH archives carry the creation date OS/2's LHA wrote.
+- The command-line version numbers a second file of the same name (NAME~1), as the application does.
 
 ## Fixed
 
-- On a Mac Plus, an SE, a Classic or any other Macintosh with a 68000, v0.45.0 bombed with an "address error" as it asked where the files go.
-- On a Macintosh 512K, v0.45.0 bombed at launch; it starts again.
-- After a password was asked for, the progress bar was drawn at the top left of the screen.
-- A 64th character typed in the password dialog went past its end.
-- A disk that fills up now says "Disk full." under the file it could not write, and a disk that cannot be read is no longer reported as an incomplete archive.
-- A file and a folder of the same name no longer make everything in the folder fail: the folder is numbered.
-- A Get Info comment longer than the Finder keeps is cut, and the report says so.
-- Cancel answers sooner in the slow formats, and its button flashes.
-- A BinHex file with lines longer than 256 characters lost a character from each.
-- Six MacBinary files written without the usual padding, and tar archives that set their dates once for every file, open as they should.
-- A Compact Pro set or a split zip opened without its last part beside it said "Parts missing."; it now asks for the disk that holds the part.
-- On a Mac with one floppy drive, the disk in the drive now comes out by itself when the next part is not on it, and the MacExtract disk is asked for only once, at launch.
-- A locked MacExtract floppy showed no icons, and on System 3.0 bombed when its Helpers folder was opened; it now works locked.
+- Japanese (Shift-JIS) names in LZH archives were cut into folders where a character's second byte was a backslash; they come out as one name.
+
+## Checked this time
+
+- StuffIt Expander 5.5 on Mac OS 9.2 extracted 32 of the 33 StuffIt 5 archives we have, and both forks of every file equal MacExtract's. For the other one it wrote nothing.
+- StuffIt Deluxe 7.0.3's own installer, run on Mac OS 9.2, unpacked its 12 MB method-14 archive: 60 of 60 data forks and 76 of 77 resource forks equal MacExtract's.
+- That installer's archive, and six of Apple's Installer files, are now test files.
 
 ## Current limitations
 
 - On System 6 and 3.0, a program installed after the helpers shows the generic application icon instead of its own; System 7.6.1 keeps its own.
-- On a Mac with one floppy drive, extracting from one floppy onto another swaps the two disks every few KB; extract onto a hard disk if you have one.
+- On a Mac with one floppy drive, extracting from one floppy onto another still swaps the two disks now and then; extract onto a hard disk if you have one.
 - With one floppy drive, opening MacExtract and choosing Open asks for fewer disks than double-clicking an archive.
 TXT
 # Every disk's "Read Me" is its own short text, docs/floppy-read-me.txt, not
