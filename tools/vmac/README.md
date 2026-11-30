@@ -2589,6 +2589,21 @@ switches the DESTINATION dialog to the floppy with its own Drive button
 **both** volumes: every output name on the chosen one, none on the archive's.
 Use `derived-Downer.sit`; it waits out `EXTRACT_QUIET`.
 
+Since 2026-11-30 it also fails unless `hls` can list the chosen volume's
+root and every file's data and (masked) resource fork equals the Linux
+CLI's (`root_lists`, `cli_forks`, `mac_forks`). Names alone passed a Dest
+whose root folder record was zeros on disk (DECISIONS.md 2026-11-30).
+Proven 2026-11-30 on `derived-Downer.sit`, `mv-4M`: `dist/` of da4f6352 passes
+(HONOURED); 9e9dafca's own `dist/MacExtract.bin` fails (rc 1, the chosen
+volume lists nothing, both files `absent`). `root_lists` itself did **not**
+fire there — `hls` returned 0 on that image — so the failure is the empty
+listing, which the forks comparison names per file.
+**Cannot see:** type, creator, dates and Finder flags (only forks);
+folders that hold no file; a file the CLI names differently from the
+Mac shell (matched through `mac_component` only); anything the Mac
+holds in RAM and has not flushed when the emulator is closed is not
+distinguished from a run that never wrote it.
+
 **`--dest-from IMG` starts that floppy as a copy of IMG** (named `Dest`), to
 reach the disk-full outcome of a create (DECISIONS.md 2026-11-07, *the
 create the disk was too full for*). IMG is an 800 KB `hformat -l Dest`

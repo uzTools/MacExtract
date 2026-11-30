@@ -28026,3 +28026,9 @@ measurement is given back (8.1 → 7.4 s was that call's); the tar and
 `macburger-helper.hqx` rows in FORMATS.md (*6.9 s*, *167.2 s*) were
 measured without it and need re-measuring; nothing is changed in them
 here.
+
+**Measured (2026-11-30, `mv-4M`, `interactive.py --dest`):** with the fix,
+`derived-Downer.sit` and `derived-MACUUCODE1.0.5_Folder.sit` list on Dest
+and every fork equals the CLI's; 9e9dafca's own `dist/MacExtract.bin`
+leaves the volume listing nothing. The harness now asserts the forks
+(tools/vmac/README.md, *--dest*).

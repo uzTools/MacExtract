@@ -1064,6 +1064,50 @@ def phase_report_utf8(args, appbin, workdir, shot):
     return ok
 
 
+def cli_forks(fixture, workdir):
+    """{component tuple: (data, rsrc)} of the Linux CLI's extraction of
+    `fixture`, named as the Mac shell names them (`expected_names`'s
+    mapping). Type and creator are not read: `phase_dest` compares forks.
+    """
+    asmac = os.path.join(workdir, "forks-as-the-mac-saw-it", "archive.sit")
+    os.makedirs(os.path.dirname(asmac), exist_ok=True)
+    shutil.copyfile(fixture, asmac)
+    ref = os.path.join(workdir, "forks-ref")
+    subprocess.run([CD.CLI, "x", "-o", ref, asmac], capture_output=True)
+    lst = subprocess.run([CD.CLI, "l", asmac], capture_output=True
+                         ).stdout.decode("utf-8", "replace")
+    utf8 = CD.names_are_utf8(fixture, CD.CLI)
+    out = {}
+    for line in lst.splitlines():
+        f = line.split(None, 4)
+        if len(f) == 5 and f[0] == "f":
+            rel = f[4]
+            d = open(os.path.join(ref, rel), "rb").read()
+            rp = os.path.join(ref, rel + ".rsrc")
+            r = open(rp, "rb").read() if os.path.exists(rp) else b""
+            key = tuple(unicodedata.normalize("NFC", CD.mac_component(c, utf8))
+                        for c in rel.split("/"))
+            out[key] = (d, r)
+    return out
+
+
+def root_lists(image):
+    """Whether hfsutils can list the ROOT of an HFS image. A volume whose
+    catalog node holding the root folder's record is zeros mounts, and
+    `hcopy` still fetches a file from it by name, but `hls` fails
+    (2026-11-30, DECISIONS.md *the root folder record that stayed zeros*)."""
+    home = tempfile.mkdtemp(prefix="hfs-")
+    env = dict(os.environ, HOME=home)
+    try:
+        if CD.hfs(env, "hmount", image).returncode != 0:
+            return False
+        ok = CD.hfs(env, "hls", "-a", "-1").returncode == 0
+        CD.hfs(env, "humount")
+        return ok
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
 def phase_dest(args, appbin, workdir, shot):
     """Does choosing a different folder actually send the files there?
 
@@ -1148,7 +1192,32 @@ def phase_dest(args, appbin, workdir, shot):
               + ", ".join(CD.mac_path(n) for n in leaked))
     if elapsed is None:
         print("interactive: the extraction never settled")
-    ok = not missing and not leaked
+    # The volume must LIST, and every file's forks must equal the CLI's.
+    # Names alone passed a Dest whose root record was zeros on disk
+    # (2026-11-30): hls then failed and the name check had nothing to see
+    # but the same empty set it would read from a run that wrote nothing.
+    lists = root_lists(destdsk)
+    if not lists:
+        print("interactive: hfsutils CANNOT LIST the chosen volume's root")
+    want_f = cli_forks(args.fixture, workdir)
+    got_f = mac_forks(destdsk, workdir) if lists else {}
+    differ = []
+    sys.path.insert(0, os.path.join(R.REPO, "tools"))
+    from vmac_check import mask_reserved                   # noqa: E402
+    for comps, (wd, wr) in sorted(want_f.items()):
+        g = got_f.get(comps)
+        if g is None:
+            differ.append(CD.mac_path(comps) + " (absent)")
+            continue
+        if g[0] != wd or mask_reserved(g[1]) != mask_reserved(wr):
+            differ.append(CD.mac_path(comps))
+    if not want_f:
+        print("interactive: the CLI listed no files — nothing to compare")
+    if differ:
+        print("interactive: forks differ from the CLI's: "
+              + ", ".join(differ))
+    ok = (not missing and not leaked and lists and bool(want_f)
+          and not differ)
     print("interactive: destination " + ("HONOURED" if ok else "WRONG"))
     return ok
 
