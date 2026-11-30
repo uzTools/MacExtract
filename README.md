@@ -174,7 +174,9 @@ in [FORMATS.md](FORMATS.md).
 - **One floppy drive:** extracting from one floppy onto another still swaps
   the two disks now and then. Extract onto a hard disk if you have one. Opening
   MacExtract and choosing Open asks for fewer disks than double-clicking an
-  archive.
+  archive. When the System disk is the one in the drive, MacExtract
+  sometimes cannot eject it by itself to ask for a set's next part; that is
+  normal.
 
 ## Linux
 
