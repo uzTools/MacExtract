@@ -4532,8 +4532,10 @@ under two hours, one emulator at a time; results append to
   verdict on the application. **fail `tomepart`** (`04 Tekton Plus.bin`, an
   `ircp` file, MacBinary-wrapped): Dest holds `Tekton Plus` and `Tekton
   Plus~1` and the first differs from the CLI's `Tekton Plus` (data 0, resource
-  fork 162,393 B); not investigated (hypothesis: the application also keeps
-  the MacBinary layer's file, which the CLI's `x` does not).
+  fork 162,393 B). Measured 2026-11-30 on v0.46.0 and main alike: `Tekton
+  Plus` is the unwrapped ircp intermediate (resource fork 109,678 B) and
+  `Tekton Plus~1` is the CLI's suitcase; an application bug against the
+  design, not a regression (OPEN_ITEMS.md, *Apple Installer Tomes*).
 - **not driven:** `sit14-classic` (the only classic-container method-14
   fixture is 12 MB, 256 entries), `pwsit5` (no phase types a password into a
   fixture; only the generated `sit`/`zip`/`cpt` and the Private File), and
