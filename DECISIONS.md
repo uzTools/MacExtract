@@ -658,7 +658,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-27 (the name split at a 5C) — `lzh_add_path` took every `\` for a separator; a Shift-JIS lead byte now takes the next byte with it: +36 B of CODE, 0 heap, the maintainer's call
 - 2026-11-27 (the joiner that left) — the segment joiner (`unc_extract_segments`, both stored-CRC reads, the three hook shims) is `OVL_ID_SEGRUN`'s too: CODE −2,724 B, A5 −60 B, every format's grant +2,784 B, a set's −152 B
 - 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
-- 2026-11-30 (the root folder record that stayed zeros) — since 9e9dafca the interactive app's `--dest` extraction left the destination's catalog leaf node 3 (the root folder's record) all zeros on disk and hfsutils could not list it; the per-fork `FlushVol` is back, the end-of-run one does not do its work
+- 2026-11-30 (the root folder record that stayed zeros) — WITHDRAWN the same day: the zeroed catalog node 3 was `interactive.py` killing the emulator, not 9e9dafca; the per-fork `FlushVol` is out again
 - 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
 
 ---
@@ -27554,10 +27554,8 @@ file of every layer against `macextract x`:
 - **No `FlushVol` after each fork** (`StreamClose`), the maintainer's
   call, knowing a crash part-way through can then lose more of what was
   already written; the run's own `FlushVol` at the end stays. 8.1 → 7.4 s.
-  **Withdrawn 2026-11-30** (*the root folder record that stayed zeros*):
-  `--dest` runs left the destination's catalog node 3 zeros on disk; the
-  per-fork `FlushVol` is back, and the 7.4 s step and the figures after
-  it are not measured with it.
+  (2026-11-30, *the root folder record that stayed zeros*: restored for a
+  zeroed catalog node, then withdrawn, a harness artefact; it is out again.)
 - **The folder memo, built again** (`MacSink.memoPath`): the previous
   entries' path bytes and the folder each component named, eight levels
   and 96 bytes deep, on the stack with the sink rather than in A5. An
@@ -28011,7 +28009,20 @@ list, accepted by `run_diff.py` only against the listing's own clash
 (TESTING.md, *Manifest format*). Both repeated entries are empty, so nothing
 grades what a non-identical pair would do.
 
-## 2026-11-30 (the root folder record that stayed zeros) — since 9e9dafca the interactive app's `--dest` extraction left the destination's catalog leaf node 3 (the root folder's record) all zeros on disk and hfsutils could not list it; the per-fork `FlushVol` is back, the end-of-run one does not do its work
+## 2026-11-30 (the root folder record that stayed zeros) — WITHDRAWN the same day: the zeroed catalog node 3 was `interactive.py` killing the emulator, not 9e9dafca; the per-fork `FlushVol` is out again
+
+**Withdrawn (measured, 2026-11-30, after *the intermediate that stayed*):**
+`phase_dest` now ejects Dest before reading it. With that, 9e9dafca's own
+`dist/MacExtract.bin` is HONOURED on `derived-Downer.sit` and `downer.hqx`
+(Dest lists `Downerƒ:Downer`, `Downerƒ:ReadMe`), as the control build is. The
+zeros were the SIGKILL losing the floppy's last dirty catalog block; the bisect
+below read a harness artefact. The OPEN_ITEMS.md question is deleted.
+**Cost:** a bisect, a code revert (da4f6352) and its undoing (CODE +40 B then
+-40 B, A5 -8 B then +8 B, `dist/` rebuilt twice), and ~4 s on `macburger`
+(171.3 against 167.2 s). The per-fork `FlushVol` is out again, the maintainer's
+2026-11-22 call; the three `--dest` runs on the rebuilt `dist/` pass
+(`derived-Downer.sit`, `downer.hqx`, `ircp-wild-tektonplus.bin`). The text
+below is the original claim, kept as written.
 
 **Claim (measured):** bisected to 9e9dafca (2026-11-22, *the folders looked
 up again*): with `StreamClose`'s per-fork `FlushVol` removed, the Dest

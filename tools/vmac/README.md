@@ -2593,11 +2593,12 @@ Since 2026-11-30 it also fails unless `hls` can list the chosen volume's
 root and every file's data and (masked) resource fork equals the Linux
 CLI's (`root_lists`, `cli_forks`, `mac_forks`). Names alone passed a Dest
 whose root folder record was zeros on disk (DECISIONS.md 2026-11-30).
-Proven 2026-11-30 on `derived-Downer.sit`, `mv-4M`: `dist/` of da4f6352 passes
-(HONOURED); 9e9dafca's own `dist/MacExtract.bin` fails (rc 1, the chosen
-volume lists nothing, both files `absent`). `root_lists` itself did **not**
-fire there — `hls` returned 0 on that image — so the failure is the empty
-listing, which the forks comparison names per file.
+The check was first written against a Dest read after SIGKILLing Mini vMac,
+where 9e9dafca's `dist/MacExtract.bin` failed (rc 1, nothing listed): the
+kill lost the floppy's last catalog block, and `phase_dest` now ejects Dest
+before reading it. With that, 9e9dafca's build passes (2026-11-30,
+`derived-Downer.sit` and `downer.hqx`, `mv-4M`; DECISIONS.md 2026-11-30,
+*the root folder record that stayed zeros*).
 Since the same day it **ejects Dest before reading it** (Return on the
 report, then the Open dialog's Eject, `SF_EJECT`) and fails on a file left
 there that the CLI did not write; a missing `name` is accepted as `name~1`,

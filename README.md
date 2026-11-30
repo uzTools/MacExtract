@@ -140,7 +140,7 @@ bold:
 | 170 KB LHA | **51 s** | can't open | 7 min, MacLHa 2.00 |
 | 190 KB DiskDoubler | 10 s | can't open | 10 s, DD Expand 3.7.7 |
 | 170 KB zip (the old PKZIP 1 methods) | **56 s** | can't open | 86 s, UnZip 1.01 |
-| 290 KB tar | 8 s | can't open | **7 s**, tar 4.0b |
+| 290 KB tar | 7 s | can't open | 7 s, tar 4.0b |
 | 280 KB uuencode | 12 s | can't open | **9 s**, UUTool 2.3.2 |
 
 Not timed: StuffIt 5, today's zip and gzip, whose programs need System 7

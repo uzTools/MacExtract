@@ -2574,7 +2574,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_zipold`, the sniffer and the
-codecs (*What each format is granted*), granted <!-- grant: sys6-512K zipold sniff codecs -->225,394 B at System 6.0.8 /
+codecs (*What each format is granted*), granted <!-- grant: sys6-512K zipold sniff codecs -->225,426 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -2672,7 +2672,7 @@ the engine table's row and name and the keep set's two bytes; the `idcp`
 type in the bundle is a map entry outside that unit, 12 B by LZ4's
 measurement, not re-measured on the probe. `ovl_zipold` 18,720 → 21,934 B,
 `ovl_sniff` +168, the bundle 204,520 B. A Tome keeps `ovl_zipold` and the
-codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->244,302 B at System 6.0.8 / 512 KB,
+codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->244,334 B at System 6.0.8 / 512 KB,
 three times its peak. Deepest chain 944 B (`tools/stack_depth.py`).
 
 **'part' resources** (since 2026-11-11; DECISIONS.md 2026-11-11, *the
@@ -4446,7 +4446,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->195,098 B there instead of <!-- grant: sys6-512K bundle -->52,710 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->195,130 B there instead of <!-- grant: sys6-512K bundle -->52,742 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -6841,10 +6841,10 @@ table). Ratio is the program's time ÷ ours; above 1, ours is faster.
 | `derived-DSKDUP.sit` | StuffIt, 8 MW | 14 KB | **4.1 s** | Expander 4.0.2 | 5.5 s | 1.34x |
 | `derived-FirstClass_Demo.cpt` | Compact Pro, LZH+RLE | 249 KB | 56.3 s | Compact Pro 1.51 | **46.3 s** | 0.82x |
 | | | | | Expander 4.0.2 | 155.2 s | 2.76x |
-| `macburger-helper.hqx` | BinHex → StuffIt (312 entries) | 307 KB | **171.3 s**† | Expander 4.0.2 | 423.7 s | 2.47x |
+| `macburger-helper.hqx` | BinHex → StuffIt (312 entries) | 307 KB | **167.2 s** | Expander 4.0.2 | 423.7 s | 2.53x |
 | `kermitut9test.bin` | MacBinary | 304 KB | **2.3 s** | Expander 4.0.2 | 2.4–2.5 s | 1.07x |
 | `derived-PackIt.pit` | PackIt, stored | 62 KB | **4.1 s** | PackIt III 1.3 | 26.6–26.7 s | 6.5x |
-| `derived-PCCTS.tar` | tar (49 files) | 287 KB | 7.6 s† | tar 4.0b | **7.0 s** | 0.92x |
+| `derived-PCCTS.tar` | tar (49 files) | 287 KB | **6.9 s** | tar 4.0b | 7.0 s | 1.01x |
 | `aminet-lha_68k.lha` | LHA, -lh5- | 168 KB | **51.4 s** | MacLHa 2.00 | 405.0 s | 7.9x |
 | `im2-DD3.7.7AuxFiles.dd` | DiskDoubler `DDAR` | 187 KB | **9.5 s** | DD Expand 3.7.7 | 9.6 s | 1.01x |
 | `speed-uu-200k.uu` ✱ | uuencode | 276 KB | 12.0 s | UUTool 2.3.2 | **9.1 s** | 0.76x |
@@ -6897,13 +6897,11 @@ resource-fork bytes from the Info-Mac II CD's UUTool 2.3.2 (MacStamp's
 `prog:uutool`, measured there 2026-11-21); the 9.1 s is that copy's.
 Not re-timed with the Info-Mac II one.
 
-† **Re-measured 2026-11-30** on `dist/` of da4f6352 (per-fork `FlushVol`
-restored), `refspeed.py --ref ours --repeat 2`, `mv-4M-1x`: tar 7.631 s
-twice (459 ticks; was 6.9 s, so the restored call costs 0.7 s) and
-`macburger-helper.hqx` 171.281 s twice (was 167.2 s), both graded 49/49 and
-312/312, data and resource forks equal. Only these two rows were re-timed;
-the others above predate the restore and were not touched by it as far as
-anyone has measured (not measured).
+The tar and `macburger-helper.hqx` rows are 9e9dafca's own (2026-11-22,
+no per-fork `FlushVol`). With the call back (da4f6352, 2026-11-30) they read
+7.6 s and 171.3 s; it is out again (DECISIONS.md 2026-11-30, *the root folder
+record that stayed zeros*) and the rows were not re-timed on the current build
+(not measured).
 
 ✱ **A uuencoded file made for this table**: the first 200,000 B of a Linux
 binary, `uuencode` alphabet, CR line ends, sha256 `687942003df7…2757e8`

@@ -1182,6 +1182,16 @@ route, and an item naming the wrong obstacle.
 
 ### Corrected figures and superseded write-ups
 
+- **"9e9dafca's removal of the per-fork `FlushVol` leaves the Dest volume's
+  catalog leaf node 3 zeros; the end-of-run `FlushVol` misses it"** —
+  2026-11-30, bisected and fixed in da4f6352. **Withdrawn the same day**:
+  `interactive.py` SIGKILLed Mini vMac, losing the floppy's last dirty catalog
+  block; with Dest ejected before the read, 9e9dafca's build passes `--dest`.
+  **Cost:** a bisect, a code revert and its undoing (dist/ rebuilt twice),
+  ~4 s on `macburger` (DECISIONS.md 2026-11-30, *the root folder record that
+  stayed zeros*). Same mechanism as *the intermediate that stayed*: a read of
+  an image after a kill is not a read of what the Mac wrote.
+
 - **"No zip written by PKZIP 1.01 or 1.02 is in reach, so its
   minimum-match-length bug cannot be graded"** — about to be filed
   2026-10-07. **Not withdrawn: not filed**: a search by MAGIC on the two flag

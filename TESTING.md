@@ -4502,7 +4502,7 @@ and is withdrawn (BLOCKERS.md).
 
 ## The real application, method by method (`tools/vmac/methods.py`, not in `ci.sh`)
 
-**Measured 2026-11-30**, `dist/MacExtract.bin` of da4f6352, Mini vMac `mv-4M`,
+**Measured 2026-11-30**, `dist/MacExtract.bin` of da4f6352 (with the per-fork `FlushVol`), Mini vMac `mv-4M`,
 System 6.0.8 (`abk` on `mv-1M-1d`). `tools/vmac/methods.txt` lists 76 rows,
 one fixture per format x method the application opens (id, phase, fixture,
 what it covers); `methods.py` runs each through the `interactive.py` phase
@@ -4554,5 +4554,6 @@ under two hours, one emulator at a time; results append to
   are the oracle's labels, and name no StuffIt 5 method 13); anything held
   in RAM and unflushed when the emulator is closed. Passwords other than the
   generated ones are not driven.
-- Speeds re-measured the same day: FORMATS.md, *Each format's own program*
-  (tar 6.9 to 7.6 s, `macburger-helper.hqx` 167.2 to 171.3 s).
+- Speeds re-measured the same day were with the per-fork `FlushVol` back
+  (7.6 s, 171.3 s); it is out again and FORMATS.md, *Each format's own
+  program*, holds the figures without it (6.9 s, 167.2 s).

@@ -295,20 +295,6 @@ HYPOTHESES.
 |---|---|---|
 | **create, `SetEOF`, close, `FlushVol` and catalog: 80 s** | split with the tick probe on `MacburgerHelper.sit` (the archive inside, 312 files, `mv-4M-1x`, 2026-11-20): `EnsureDir`'s folder lookups 2,289 ticks (38 s), `DirHold`'s folder dates 1,134 (19 s), the creates 622, close and `FlushVol` 477 (the per-fork `FlushVol` alone 145: removed, 223.1 → 217.6 s), open and `SetEOF` 240, `StampCat` 241 | the folder lookups: a memo of the previous entries' folders, built again 2026-11-22 and kept, with the per-fork `FlushVol` gone and a new file's record built instead of read (DECISIONS.md 2026-11-22, *the folders looked up again*): the whole archive 214.7 → 167.2 s; what is left of the 38 s is presumably the 311 folders' creates; the folder dates: set and read again at every folder switch |
 
-## Why the end-of-run `FlushVol` misses a catalog node
-
-**Measured 2026-11-30**, on `derived-Downer.sit` with `--dest`; the cause
-is a HYPOTHESIS. With `StreamClose`'s per-fork `FlushVol` removed
-(9e9dafca), the Dest volume's MDB is fine but catalog leaf node 3, the
-root folder's record, is zeros on disk and hfsutils cannot list it; the
-`FlushVol(outVol)` at the end of the run, on the same volume and before
-the report, does not write it. Restoring only the per-fork call fixes it
-(DECISIONS.md 2026-11-30). Hypothesis: a catalog node split off mid-run
-is left out of the final flush. **Would close it:** a reduced repro that
-creates a few files and folders on a floppy-sized volume, flushes once at
-the end and reads node 3 back; then one flush call that works. **The
-per-fork flush must not be removed again until it is answered.**
-
 ## Resident bytes that could leave before extraction
 
 Sizes MEASURED 2026-11-13 (`nm -S` of
