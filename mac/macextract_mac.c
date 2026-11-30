@@ -2512,12 +2512,13 @@ static OSErr StreamClose(MacSink *s)
     if (s->openRef) {
         err = FSClose(s->openRef);
         s->openRef = 0;
-        /* No FlushVol here since 2026-11-22: one a fork was 0.7 s of a
-         * 49-member tar and 5.5 s of a 312-entry StuffIt archive on a
-         * Mac Plus, and the run's own FlushVol at the end commits it all
-         * (DECISIONS.md 2026-11-22, *the folders looked up again*). The
-         * maintainer's call: a crash part-way through can lose more of
-         * what was already written. */
+        /* Restored 2026-11-30. Removing it on 2026-11-22 (9e9dafca) left
+         * the destination's catalog leaf node 3, the root folder's
+         * record, all zeros on disk after `--dest` runs, though the run's
+         * FlushVol at the end ran on the same volume; why that one
+         * misses it is unanswered (OPEN_ITEMS.md). Do not remove it
+         * again before it is (DECISIONS.md 2026-11-30). */
+        FlushVol(NULL, s->vRefNum);   /* commit before anything else opens */
     }
     return err;
 }

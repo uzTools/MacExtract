@@ -658,6 +658,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-27 (the name split at a 5C) — `lzh_add_path` took every `\` for a separator; a Shift-JIS lead byte now takes the next byte with it: +36 B of CODE, 0 heap, the maintainer's call
 - 2026-11-27 (the joiner that left) — the segment joiner (`unc_extract_segments`, both stored-CRC reads, the three hook shims) is `OVL_ID_SEGRUN`'s too: CODE −2,724 B, A5 −60 B, every format's grant +2,784 B, a set's −152 B
 - 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
+- 2026-11-30 (the root folder record that stayed zeros) — since 9e9dafca the interactive app's `--dest` extraction left the destination's catalog leaf node 3 (the root folder's record) all zeros on disk and hfsutils could not list it; the per-fork `FlushVol` is back, the end-of-run one does not do its work
 
 ---
 
@@ -27552,6 +27553,10 @@ file of every layer against `macextract x`:
 - **No `FlushVol` after each fork** (`StreamClose`), the maintainer's
   call, knowing a crash part-way through can then lose more of what was
   already written; the run's own `FlushVol` at the end stays. 8.1 → 7.4 s.
+  **Withdrawn 2026-11-30** (*the root folder record that stayed zeros*):
+  `--dest` runs left the destination's catalog node 3 zeros on disk; the
+  per-fork `FlushVol` is back, and the 7.4 s step and the figures after
+  it are not measured with it.
 - **The folder memo, built again** (`MacSink.memoPath`): the previous
   entries' path bytes and the folder each component named, eight levels
   and 96 bytes deep, on the stack with the sink rather than in A5. An
@@ -28004,3 +28009,20 @@ still writes over. Host-only: `retake_budgets.py --dry-run` writes nothing,
 list, accepted by `run_diff.py` only against the listing's own clash
 (TESTING.md, *Manifest format*). Both repeated entries are empty, so nothing
 grades what a non-identical pair would do.
+
+## 2026-11-30 (the root folder record that stayed zeros) — since 9e9dafca the interactive app's `--dest` extraction left the destination's catalog leaf node 3 (the root folder's record) all zeros on disk and hfsutils could not list it; the per-fork `FlushVol` is back, the end-of-run one does not do its work
+
+**Claim (measured):** bisected to 9e9dafca (2026-11-22, *the folders looked
+up again*): with `StreamClose`'s per-fork `FlushVol` removed, the Dest
+volume's MDB is fine but catalog leaf node 3 is zeros, so `hfsutils`
+cannot list it. Restoring only that call fixes it. The run's own
+`FlushVol(outVol)` at the end, on the same volume and before the report,
+does not. Why is a hypothesis (a catalog node split off mid-run); it is
+OPEN_ITEMS.md's.
+
+**Choice:** the per-fork `FlushVol` restored as before 9e9dafca, its
+comment citing this entry. **Cost:** the 7.4 s step of 9e9dafca's tar
+measurement is given back (8.1 → 7.4 s was that call's); the tar and
+`macburger-helper.hqx` rows in FORMATS.md (*6.9 s*, *167.2 s*) were
+measured without it and need re-measuring; nothing is changed in them
+here.
