@@ -2598,10 +2598,17 @@ Proven 2026-11-30 on `derived-Downer.sit`, `mv-4M`: `dist/` of da4f6352 passes
 volume lists nothing, both files `absent`). `root_lists` itself did **not**
 fire there — `hls` returned 0 on that image — so the failure is the empty
 listing, which the forks comparison names per file.
+Since the same day it **ejects Dest before reading it** (Return on the
+report, then the Open dialog's Eject, `SF_EJECT`) and fails on a file left
+there that the CLI did not write; a missing `name` is accepted as `name~1`,
+said on a line of its own (DECISIONS.md 2026-11-30, *the intermediate that
+stayed*). A kill without the eject read a deleted intermediate as left.
+Can-fail: a build without the layer delete leaves `Downer.sit` and fails.
 **Cannot see:** type, creator, dates and Finder flags (only forks);
 folders that hold no file; a file the CLI names differently from the
 Mac shell (matched through `mac_component` only); anything the Mac
-holds in RAM and has not flushed when the emulator is closed is not
+holds in RAM and has not flushed when the emulator is closed (after the
+eject above, nothing) is not
 distinguished from a run that never wrote it.
 
 **`--dest-from IMG` starts that floppy as a copy of IMG** (named `Dest`), to

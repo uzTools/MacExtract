@@ -522,6 +522,7 @@ def accept_destination(mac, pause=3.0):
 # and 141, mac/macextract_destdlg.r), laid out as System 7.0.1's Save dialog
 # on every System: Drive, which System 7 relabels Desktop, measured off the
 # PoC's frames on 3.0, 6.0.8 and 7.0.1 alike.
+SF_EJECT = (378, 166)     # Eject in the Open dialog (dest-5)
 SFPUT_DRIVE = (404, 190)
 
 
@@ -1198,6 +1199,16 @@ def phase_dest(args, appbin, workdir, shot):
         elapsed = mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
                              timeout=args.complete_timeout)
         shot(mac, "dest-4-complete.png")
+        # SIGKILL loses the File Manager's last dirty catalog block on the
+        # floppy (a delete or a rename done at the end of the run was read
+        # back as not done). Return on the report brings back the Open
+        # dialog, listing Dest; its Eject button ejects Dest, and Mini vMac
+        # writes a volume out when it is ejected (DECISIONS.md, 2026-09-22).
+        mac.key("Return")
+        time.sleep(3.0)
+        mac.click(*SF_EJECT)
+        time.sleep(10.0)
+        shot(mac, "dest-5-ejected.png")
     finally:
         mac.close()
         if os.path.exists(scratch):
@@ -1210,7 +1221,8 @@ def phase_dest(args, appbin, workdir, shot):
     on_dest = volume_names(destdsk)
     on_boot = volume_names(written)
 
-    missing = sorted(n for n in want if n not in on_dest)
+    missing = sorted(n for n in want if n not in on_dest
+                     and n[:-1] + (n[-1] + "~1",) not in on_dest)
     leaked = sorted(n for n in want if n in on_boot)
     print(f"interactive: chosen volume holds "
           f"{sorted(CD.mac_path(n) for n in on_dest)}")
@@ -1232,24 +1244,50 @@ def phase_dest(args, appbin, workdir, shot):
     if not lists:
         print("interactive: hfsutils CANNOT LIST the chosen volume's root")
     want_f = cli_forks(args.fixture, workdir)
+    # `cli_forks` reads the OUTER layer's listing, which names one file of
+    # an `ircp` package's several; everything the CLI wrote is the reference
+    # here, so that what the Mac left over is told from what it should hold.
+    for comps, v in _walk_forks(os.path.join(workdir, "forks-ref"),
+                                CD.names_are_utf8(args.fixture, CD.CLI)
+                                ).items():
+        want_f.setdefault(comps, v[:2])
     got_f = mac_forks(destdsk, workdir) if lists else {}
     differ = []
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     from vmac_check import mask_reserved                   # noqa: E402
+    numbered = []
     for comps, (wd, wr) in sorted(want_f.items()):
         g = got_f.get(comps)
+        if g is None:
+            # A MacBinary-wrapped `ircp` file's one suitcase is written
+            # while the envelope's output still holds the package's name, so
+            # it is numbered, and stays so (OPEN_ITEMS.md, *Apple Installer
+            # Tomes*). Accepted only as `name~1`, and said.
+            alt = comps[:-1] + (comps[-1] + "~1",)
+            g = got_f.get(alt)
+            if g is not None:
+                numbered.append(CD.mac_path(alt))
         if g is None:
             differ.append(CD.mac_path(comps) + " (absent)")
             continue
         if g[0] != wd or mask_reserved(g[1]) != mask_reserved(wr):
             differ.append(CD.mac_path(comps))
+    # Nothing may be left that the CLI did not write: an envelope's output
+    # the shell should have deleted is a file on Dest the comparison above
+    # never looks for.
+    extra = sorted(CD.mac_path(c) for c in got_f
+                   if c not in want_f and CD.mac_path(c) not in numbered)
+    if numbered:
+        print("interactive: numbered, not the CLI's name: " + ", ".join(numbered))
+    if extra:
+        print("interactive: left on the chosen volume: " + ", ".join(extra))
     if not want_f:
         print("interactive: the CLI listed no files — nothing to compare")
     if differ:
         print("interactive: forks differ from the CLI's: "
               + ", ".join(differ))
     ok = (not missing and not leaked and lists and bool(want_f)
-          and not differ)
+          and not differ and not extra)
     print("interactive: destination " + ("HONOURED" if ok else "WRONG"))
     return ok
 

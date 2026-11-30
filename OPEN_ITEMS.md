@@ -375,17 +375,16 @@ first public release (the maintainer, 2026-10-19), which v0.44.0 was
 The Tome reader is in, and the 'part' resources of an `ircp` file's or a
 Tome's resource fork (FORMATS.md, *Apple Installer Tomes*). Left:
 
-- **A MacBinary-wrapped `ircp` file leaves its intermediate on the Mac**
-  (measured 2026-11-30, `interactive.py --dest`, `04 Tekton Plus.bin`, v0.46.0
-  and main alike, so not a regression): Dest holds `Tekton Plus` (ircp/kakc,
-  resource fork 109,678 B, the unwrapped envelope output) and `Tekton Plus~1`
-  (FFIL/DMOV, 162,393 B, the CLI's suitcase). The design is the suitcase
-  alone (DECISIONS.md 2026-11-11, *the parts the Installer expands*, "The
-  hosts"; the layer loop in `RunExtract`'s caller deletes the envelope's
-  output once the next layer worked). Why that delete does not take effect
-  here is a hypothesis, not found: the Tome is read from the resource fork
-  of an empty-data-fork file, which the chain fixture was not. Would close
-  it: a trace of `ret`/`errors` at the delete.
+- **A MacBinary-wrapped `ircp` file's suitcase is `Tekton Plus~1`, the CLI's
+  `Tekton Plus`** (measured 2026-11-30, `interactive.py --dest`, six `ircp`
+  fixtures): the Tome is written while the envelope's output still holds the
+  package's name, so it is numbered, and the delete that follows frees a name
+  nobody takes. The intermediate itself is deleted (the earlier reading that it
+  stayed was the harness killing the emulator with the floppy's last catalog
+  block unwritten; DECISIONS.md 2026-11-30, *the intermediate that stayed*).
+  **Would close it:** a `PBHRename` onto the freed name after the delete, priced
+  by `retake_budgets.py --dry-run` at **+88 B CODE, +8 B A5** (the shipped
+  figures are untouched); not built, the maintainer's call.
 - **The per-fork checksum is unidentified** (+0x48, +0x58). Ruled out
   (measured 2026-11-11): byte, word and long sums, XOR, a rotating add,
   Adler-32, zlib's CRC-32, and every CRC-32 over eight polynomials, both bit

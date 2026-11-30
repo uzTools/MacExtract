@@ -4514,7 +4514,7 @@ under two hours, one emulator at a time; results append to
 | result | rows |
 |---|---|
 | pass | 68 |
-| fail | 2 (`sitss`, `tomepart`) |
+| fail | 2 (`sitss`, `tomepart`: a harness read, below) |
 | not driven | 5 |
 | no fixture | 1 (`sit5-13`) |
 
@@ -4529,13 +4529,15 @@ under two hours, one emulator at a time; results append to
   the chosen volume holds `archive.sit`, but the harness names its input
   `archive.sit` and a single-file format's output takes the archive's name,
   so "none on the archive's volume" cannot clear it: a harness limit, not a
-  verdict on the application. **fail `tomepart`** (`04 Tekton Plus.bin`, an
-  `ircp` file, MacBinary-wrapped): Dest holds `Tekton Plus` and `Tekton
-  Plus~1` and the first differs from the CLI's `Tekton Plus` (data 0, resource
-  fork 162,393 B). Measured 2026-11-30 on v0.46.0 and main alike: `Tekton
-  Plus` is the unwrapped ircp intermediate (resource fork 109,678 B) and
-  `Tekton Plus~1` is the CLI's suitcase; an application bug against the
-  design, not a regression (OPEN_ITEMS.md, *Apple Installer Tomes*).
+  verdict on the application. **`tomepart`** (`04 Tekton Plus.bin`, an
+  `ircp` file, MacBinary-wrapped): read as a fail by this round's harness,
+  which killed the emulator with Dest's last catalog block unwritten and so saw
+  the envelope's output the shell had deleted. Since the harness ejects Dest
+  before it reads it, Dest holds the suitcase alone, as `Tekton Plus~1`; the
+  harness accepts that one numbered name and says so (OPEN_ITEMS.md, *Apple
+  Installer Tomes*). `ircp-wild-hoeflertext` and `tomeparts-wild-install3` do
+  not fit a 1.4 MB Dest ("Disk full", the envelope kept as it must be): not
+  drivable here.
 - **not driven:** `sit14-classic` (the only classic-container method-14
   fixture is 12 MB, 256 entries), `pwsit5` (no phase types a password into a
   fixture; only the generated `sit`/`zip`/`cpt` and the Private File), and

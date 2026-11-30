@@ -659,6 +659,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-27 (the joiner that left) — the segment joiner (`unc_extract_segments`, both stored-CRC reads, the three hook shims) is `OVL_ID_SEGRUN`'s too: CODE −2,724 B, A5 −60 B, every format's grant +2,784 B, a set's −152 B
 - 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
 - 2026-11-30 (the root folder record that stayed zeros) — since 9e9dafca the interactive app's `--dest` extraction left the destination's catalog leaf node 3 (the root folder's record) all zeros on disk and hfsutils could not list it; the per-fork `FlushVol` is back, the end-of-run one does not do its work
+- 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
 
 ---
 
@@ -28032,3 +28033,38 @@ here.
 and every fork equals the CLI's; 9e9dafca's own `dist/MacExtract.bin`
 leaves the volume listing nothing. The harness now asserts the forks
 (tools/vmac/README.md, *--dest*).
+
+## 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
+
+**Claim (measured, reversing OPEN_ITEMS.md's):** the shell's layer loop
+deletes the intermediate. A build that reports the `PBHDelete` result put
+`err 0` at depth 1 on `ircp-wild-tektonplus.bin`, and a probe that opened the
+file after the flush got `fnfErr`: the File Manager had it gone. The disk
+image still listed it because `interactive.py` SIGKILLs Mini vMac, which loses
+the File Manager's last dirty catalog block on a floppy. Ejecting Dest (the
+Open dialog's Eject, after Return on the report) before the read leaves the
+suitcase alone: `Tekton Plus~1`, forks equal to the CLI's. An ordinary
+envelope had the same symptom: `downer.hqx` left `Downer.sit` on Dest, which
+the harness did not look for.
+
+**Not found:** two extra `FlushVol`s, a create and delete of a scratch file,
+and a 30 s wait did not put the delete on the image; creating files around
+the delete did, by moving the catalog's layout. Why the last block is lost is
+the same unexplained thing as OPEN_ITEMS.md's node 3; this finding makes it
+(hypothesis) a harness artefact there too, which was not tried.
+
+**Harness:** `phase_dest` ejects Dest, takes everything the CLI wrote as the
+reference (`cli_forks` read only the outer layer's listing, one file of an
+`ircp` package's several), and fails on anything left that the CLI did not
+write. It accepts `name~1` for a missing `name`, and says so. Can-fail: a
+build with the delete removed fails `downer.hqx` with `left on the chosen
+volume: :Downer.sit`. Control passes: `downer.hqx`, five of the six `ircp`
+fixtures; `hoeflertext` and `tomeparts-wild-install3` overflow the 1.4 MB
+Dest ("Disk full", envelope kept).
+
+**Choice:** the application is unchanged. The name: the design (*the parts
+the Installer expands*, "The hosts") numbers the package's file only where
+the package stays, and the CLI renames onto the deleted envelope; a rename
+after the delete would match it and costs **+88 B CODE, +8 B A5** (dry run,
+`retake_budgets.py`), which is the maintainer's to spend; OPEN_ITEMS.md
+holds it. `dist/` is untouched.
