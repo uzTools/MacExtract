@@ -1064,6 +1064,25 @@ def phase_report_utf8(args, appbin, workdir, shot):
     return ok
 
 
+def _walk_forks(ref, utf8):
+    """{component tuple: (data, rsrc)} read off an extraction directory:
+    every file that is not the `.rsrc` sidecar of one beside it."""
+    out = {}
+    for root, _dirs, files in os.walk(ref):
+        names = set(files)
+        for fn in files:
+            if fn.endswith(".rsrc") and fn[:-5] in names:
+                continue
+            rel = os.path.relpath(os.path.join(root, fn), ref)
+            d = open(os.path.join(ref, rel), "rb").read()
+            rp = os.path.join(ref, rel + ".rsrc")
+            r = open(rp, "rb").read() if os.path.exists(rp) else b""
+            key = tuple(unicodedata.normalize("NFC", CD.mac_component(c, utf8))
+                        for c in rel.split(os.sep))
+            out[key] = (d, r)
+    return out
+
+
 def cli_forks(fixture, workdir):
     """{component tuple: (data, rsrc)} of the Linux CLI's extraction of
     `fixture`, named as the Mac shell names them (`expected_names`'s
@@ -1078,17 +1097,30 @@ def cli_forks(fixture, workdir):
                          ).stdout.decode("utf-8", "replace")
     utf8 = CD.names_are_utf8(fixture, CD.CLI)
     out = {}
-    for line in lst.splitlines():
-        f = line.split(None, 4)
-        if len(f) == 5 and f[0] == "f":
-            rel = f[4]
+    # split on "\n" alone: splitlines() cuts the legal name `Icon\r` in two
+    # (2026-11-30, the methods round: the CLI "listed" a file that does not
+    # exist and open() died).
+    for line in lst.split("\n"):
+        # "f  <data> <rsrc> TYPE/CREA <name>": TYPE/CREA is nine characters
+        # and may hold a space (`LIB /KAHL`), so it is cut by width, not
+        # split (2026-11-30, dd37-IACUtilities-A4.lib.dd).
+        f = line.split(None, 3)
+        if len(f) == 4 and f[0] == "f" and f[3][9:10] == " ":
+            rel = f[3][10:]
+            if not os.path.exists(os.path.join(ref, rel)):
+                # `l` lists the OUTER layer and `x` unwraps every layer
+                # (a .dd.hqx lists the .dd and extracts what is in it):
+                # the extraction is then the reference, walked
+                # (2026-11-30, ddtf-ddpro411dd3.dd.hqx).
+                return _walk_forks(ref, utf8)
             d = open(os.path.join(ref, rel), "rb").read()
             rp = os.path.join(ref, rel + ".rsrc")
             r = open(rp, "rb").read() if os.path.exists(rp) else b""
             key = tuple(unicodedata.normalize("NFC", CD.mac_component(c, utf8))
                         for c in rel.split("/"))
             out[key] = (d, r)
-    return out
+    # An envelope whose layer lists no file (.mar.lz4) lists nothing at all.
+    return out or _walk_forks(ref, utf8)
 
 
 def root_lists(image):

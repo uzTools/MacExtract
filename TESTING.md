@@ -4499,3 +4499,56 @@ cannot fail on a property it never aggregates. When adding a harness, write
 down what it is blind to.** Layer 9 exists because the claim that Mini
 vMac's write-back could not be read off the Out volume did not reproduce
 and is withdrawn (BLOCKERS.md).
+
+## The real application, method by method (`tools/vmac/methods.py`, not in `ci.sh`)
+
+**Measured 2026-11-30**, `dist/MacExtract.bin` of da4f6352, Mini vMac `mv-4M`,
+System 6.0.8 (`abk` on `mv-1M-1d`). `tools/vmac/methods.txt` lists 76 rows,
+one fixture per format x method the application opens (id, phase, fixture,
+what it covers); `methods.py` runs each through the `interactive.py` phase
+that fits it, ~2.6 min a row (a failing row is run once more, alone).
+Re-run: `tools/vmac/methods.py [--only ID,ID | --from ID --to ID]`, in chunks
+under two hours, one emulator at a time; results append to
+`.tmp/methods-results.tsv`, logs to `.tmp/methods-logs/`.
+
+| result | rows |
+|---|---|
+| pass | 68 |
+| fail | 2 (`sitss`, `tomepart`) |
+| not driven | 5 |
+| no fixture | 1 (`sit5-13`) |
+
+- **What a pass is:** the phase's own read-back. `dest` rows (62): every
+  data and masked resource fork on the chosen Dest volume equals the Linux
+  CLI's, the archive's volume holds none of the output, and `hls` lists the
+  Dest root (since f82c7bab). The others end on their own check: `abk` three
+  disks byte-exact, `pw*` every entry decrypted with `hushnow` (`sit`, `zip`,
+  `cpt`, and the Private File), `splitsit`/`splitzip`/`split001` the joined
+  bytes or the CLI's files.
+- **fail `sitss`** (SpaceSaver `.ss`): the forks equal the CLI's and
+  the chosen volume holds `archive.sit`, but the harness names its input
+  `archive.sit` and a single-file format's output takes the archive's name,
+  so "none on the archive's volume" cannot clear it: a harness limit, not a
+  verdict on the application. **fail `tomepart`** (`04 Tekton Plus.bin`, an
+  `ircp` file, MacBinary-wrapped): Dest holds `Tekton Plus` and `Tekton
+  Plus~1` and the first differs from the CLI's `Tekton Plus` (data 0, resource
+  fork 162,393 B); not investigated (hypothesis: the application also keeps
+  the MacBinary layer's file, which the CLI's `x` does not).
+- **not driven:** `sit14-classic` (the only classic-container method-14
+  fixture is 12 MB, 256 entries), `pwsit5` (no phase types a password into a
+  fixture; only the generated `sit`/`zip`/`cpt` and the Private File), and
+  the Compact Pro, DiskDoubler and MIME split sets (no interactive phase cuts
+  one; `run.py` covers them in the autotest build).
+- **Fixed in the harness the same day** (it crashed or misread, never the
+  application): `cli_forks` cut `Icon\r` with `splitlines()`, split
+  `LIB /KAHL` on its space, and read the outer layer of a `.dd.hqx`
+  and of a `.mar.lz4` (listing nothing) where the application unwraps
+  all of them; each row was re-run after the fix.
+- **Cannot see:** type, creator, dates, Finder flags, folders with no file
+  (`dest`); a second archive of the same method that fails where this one
+  passes; a method no listed fixture carries (the manifests' `oracle_methods`
+  are the oracle's labels, and name no StuffIt 5 method 13); anything held
+  in RAM and unflushed when the emulator is closed. Passwords other than the
+  generated ones are not driven.
+- Speeds re-measured the same day: FORMATS.md, *Each format's own program*
+  (tar 6.9 to 7.6 s, `macburger-helper.hqx` 167.2 to 171.3 s).

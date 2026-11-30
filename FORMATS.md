@@ -6841,10 +6841,10 @@ table). Ratio is the program's time ÷ ours; above 1, ours is faster.
 | `derived-DSKDUP.sit` | StuffIt, 8 MW | 14 KB | **4.1 s** | Expander 4.0.2 | 5.5 s | 1.34x |
 | `derived-FirstClass_Demo.cpt` | Compact Pro, LZH+RLE | 249 KB | 56.3 s | Compact Pro 1.51 | **46.3 s** | 0.82x |
 | | | | | Expander 4.0.2 | 155.2 s | 2.76x |
-| `macburger-helper.hqx` | BinHex → StuffIt (312 entries) | 307 KB | **167.2 s** | Expander 4.0.2 | 423.7 s | 2.53x |
+| `macburger-helper.hqx` | BinHex → StuffIt (312 entries) | 307 KB | **171.3 s**† | Expander 4.0.2 | 423.7 s | 2.47x |
 | `kermitut9test.bin` | MacBinary | 304 KB | **2.3 s** | Expander 4.0.2 | 2.4–2.5 s | 1.07x |
 | `derived-PackIt.pit` | PackIt, stored | 62 KB | **4.1 s** | PackIt III 1.3 | 26.6–26.7 s | 6.5x |
-| `derived-PCCTS.tar` | tar (49 files) | 287 KB | **6.9 s** | tar 4.0b | 7.0 s | 1.01x |
+| `derived-PCCTS.tar` | tar (49 files) | 287 KB | 7.6 s† | tar 4.0b | **7.0 s** | 0.92x |
 | `aminet-lha_68k.lha` | LHA, -lh5- | 168 KB | **51.4 s** | MacLHa 2.00 | 405.0 s | 7.9x |
 | `im2-DD3.7.7AuxFiles.dd` | DiskDoubler `DDAR` | 187 KB | **9.5 s** | DD Expand 3.7.7 | 9.6 s | 1.01x |
 | `speed-uu-200k.uu` ✱ | uuencode | 276 KB | 12.0 s | UUTool 2.3.2 | **9.1 s** | 0.76x |
@@ -6896,6 +6896,14 @@ symbol*).
 resource-fork bytes from the Info-Mac II CD's UUTool 2.3.2 (MacStamp's
 `prog:uutool`, measured there 2026-11-21); the 9.1 s is that copy's.
 Not re-timed with the Info-Mac II one.
+
+† **Re-measured 2026-11-30** on `dist/` of da4f6352 (per-fork `FlushVol`
+restored), `refspeed.py --ref ours --repeat 2`, `mv-4M-1x`: tar 7.631 s
+twice (459 ticks; was 6.9 s, so the restored call costs 0.7 s) and
+`macburger-helper.hqx` 171.281 s twice (was 167.2 s), both graded 49/49 and
+312/312, data and resource forks equal. Only these two rows were re-timed;
+the others above predate the restore and were not touched by it as far as
+anyone has measured (not measured).
 
 ✱ **A uuencoded file made for this table**: the first 200,000 B of a Linux
 binary, `uuencode` alphabet, CR line ends, sha256 `687942003df7…2757e8`
