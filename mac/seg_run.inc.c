@@ -913,6 +913,7 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
         h->refNum = 0;
     }
     if (end < h->fio.size) h->fio.size = end;
+    cache_part(&h->fio);     /* read ahead, as for a single archive */
 
     /* What this part contributes to the whole, for the "still to read"
      * line in the alert. Every part carries the same header, which is
@@ -941,5 +942,6 @@ static void seg_release(void *ctx, UncIO *io)
 {
     SegHost *h = (SegHost *)ctx;
     (void)io;
+    cache_part(NULL);
     if (h->refNum) { FSClose(h->refNum); h->refNum = 0; }
 }

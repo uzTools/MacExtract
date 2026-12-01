@@ -95,6 +95,7 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
 #define fio_seek                (gR->fio_seek)
 #define fio_tell                (gR->fio_tell)
 #define fio_size                (gR->fio_size)
+#define cache_part              (gR->cache_part)
 #define StackSample() ((void)(gR->StackSample ? gR->StackSample(), 0 : 0))
 #define gSegShort               (*gR->pSegShort)
 #define gBackground             (*gR->pBackground)

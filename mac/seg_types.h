@@ -134,6 +134,7 @@ typedef struct {
     uint16_t  (*unc_crc16_arc)(uint16_t, const uint8_t *, int32_t);
     uint16_t  (*unc_crc16_xmodem)(uint16_t, const uint8_t *, int32_t);
     int32_t   (*ovl_seg_hook)(int32_t, struct OvlArgs *);
+    void (*cache_part)(FileIO *);         /* the archive read ahead */
 } SegRunFns;
 
 typedef struct SegRunExports {

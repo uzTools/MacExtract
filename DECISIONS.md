@@ -660,6 +660,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-28 (the name written twice) — StuffIt Deluxe 7.0.3's installer payload holds two file-and-folder clashes and two repeated names; the CLI numbers a repeat `~1` as the shell does, and the manifest declares each: 0 B on the Mac
 - 2026-11-30 (the root folder record that stayed zeros) — WITHDRAWN the same day: the zeroed catalog node 3 was `interactive.py` killing the emulator, not 9e9dafca; the per-fork `FlushVol` is out again
 - 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
+- 2026-12-01 (the set's part read ahead) — the open part of a set is read ahead like a single archive: a four-part Compact Pro set onto the System floppy of a one-drive 1 MB Plus swaps 12 times, was 60; +28 B CODE, +4 B A5, +32 B on the set image
 
 ---
 
@@ -27124,7 +27125,8 @@ the archive is read in blocks of `MaxBlock()` less `kCacheKeep` (the 20 KB
 reserve and 16 KB more, for the part dialog and alerts mid-run). A decoder
 allocation it stands in the way of discards it (`mal_alloc`), so it never
 refuses an entry; it is taken again, smaller, at the next read. Only the
-archive's own reads are cached, not a set's parts. Nothing is written
+archive's own reads are cached; a set's parts were not until 2026-12-01
+(*the set's part read ahead*). Nothing is written
 late, so a write error is still reported on its file.
 
 **What the 512 KB tier caught** (69/74 on the first sweep, 72 before):
@@ -28079,3 +28081,32 @@ the package stays, and the CLI renames onto the deleted envelope; a rename
 after the delete would match it and costs **+88 B CODE, +8 B A5** (dry run,
 `retake_budgets.py`), which is the maintainer's to spend; OPEN_ITEMS.md
 holds it. `dist/` is untouched.
+
+## 2026-12-01 (the set's part read ahead) — the open part of a set is read ahead like a single archive: a four-part Compact Pro set onto the System floppy of a one-drive 1 MB Plus swaps 12 times, was 60; +28 B CODE, +4 B A5, +32 B on the set image
+
+**Claim (measured):** on `mv-1M-1d1-ae`, 6.0.8 boot floppy as Dest, the
+maintainer's Sets 1/2/3 images, `Education.cpt.#1` (four parts) took 60 disk
+changes after the Extract click (strace of the emulator's image opens;
+`.tmp/sets-new`, HEAD's `dist/` application), Sets 1 and the System disk
+alternating about every 4 KB of a part. *The archive read ahead* (2026-11-19)
+served `fio_read` only for `gCacheIO`, set once for a single archive; a
+set's parts are read through `SegHost.fio` and went uncached.
+
+**Choice:** `seg_run.inc.c` calls `cache_part(&h->fio)` once a part is open
+(and `cache_part(NULL)` in `seg_release`); `cache_part` (macextract_mac.c)
+drops the block and points `gCacheIO` at the part, so the next read after
+the first entry's begin takes `MaxBlock() - kCacheKeep`, capped at the
+part's remainder, exactly as for an archive, and sized afresh per part. One
+buffer, one handle. The name crosses to the image as one `SegRunFns` entry.
+
+**After (measured, same walk):** 12 disk changes, the same output
+byte-exact against `macextract x` (9 files, resource map's reserved bytes
+masked as `cptexp.py` does), no odd access logged on the `-ae` build. Control
+`Empire.sit` (278 KB, Sets-style floppy to System): 4 before, 4 after.
+`segcheck.py --mem 1M` 10/10. Not measured: a set whose parts are larger than
+the free heap, or at 512 KB.
+
+**Cost:** CODE +28 B (eager), A5 +4 B, the set image 8,022 -> 8,054 B, the
+bundle +32 B; every format's grant +32 B, the 512 KB tier's grants -32 B
+(`retake_budgets.py`); `stack_depth.py --shell` 6,482 -> 6,486 B on its
+deepest chain; `run_tiers.py --check` exit 0, no tally moved.

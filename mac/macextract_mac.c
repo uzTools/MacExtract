@@ -396,8 +396,17 @@ static unc_off_t xio_size(void *ctx) { return ((MemIO *)ctx)->size; }
 static Handle gCache;
 static long gCacheCap, gCacheLen;
 static uint32_t gCacheBase;
-static FileIO *gCacheIO;            /* the archive's; parts are not cached */
+static FileIO *gCacheIO;            /* the archive's, or the set's open part */
 static Boolean gCacheOn;            /* set by the first entry's begin */
+
+/* The set code points the cache at the part it has just opened (NULL when
+ * it lets one go). The block is sized afresh for the next part, which may
+ * be shorter or longer. */
+static void cache_part(FileIO *f)
+{
+    if (gCache) { DisposeHandle(gCache); gCache = NULL; }
+    gCacheIO = f;
+}
 
 static int32_t fio_read(void *ctx, void *buf, int32_t len)
 {
@@ -3421,7 +3430,7 @@ static const SegRunFns gSegRunFns = {
 #endif
     &gSegShort, &gBackground,
     unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
-    ovl_seg_hook
+    ovl_seg_hook, cache_part
 };
 
 /* Its functions, for this set; NULL if the image is not there. SX(f)
