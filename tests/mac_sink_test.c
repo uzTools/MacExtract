@@ -90,12 +90,21 @@ long FreeMem(void)       { return 3800L * 1024; }   /* pretend 3.8 MB */
 /* The archive cache takes MaxBlock() less 36 KB (kCacheKeep): this leaves
  * it 5,000 B, so an archive longer than that is read through refills. */
 long MaxBlock(void)      { return 20L * 1024 + 16L * 1024 + 5000; }
+static OSErr gMemErr;
 Handle NewHandle(Size n)
 {
     Handle h = malloc(sizeof(Ptr));
     if (h && !(*h = malloc((size_t)n))) { free(h); h = NULL; }
+    gMemErr = h ? 0 : -108;                          /* memFullErr */
     return h;
 }
+void SetHandleSize(Handle h, Size n)
+{
+    Ptr p = realloc(*h, (size_t)n);
+    gMemErr = p ? 0 : -108;
+    if (p) *h = p;
+}
+OSErr MemError(void)         { return gMemErr; }
 void DisposeHandle(Handle h) { if (h) { free(*h); free(h); } }
 void MoveHHi(Handle h)       { (void)h; }
 #endif

@@ -400,28 +400,31 @@ static uint32_t gCacheBase;
 static FileIO *gCacheIO;            /* the archive's, or the set's open part */
 static Boolean gCacheOn;            /* set by the first entry's begin */
 
-/* A set's parts that sit on the same volume as the open one are read into
- * the same block in the same visit (DECISIONS.md 2026-12-01, *consecutive
- * parts on one disk*): gAheadLo..gAheadHi are held beyond the open part,
- * each at SegHost.aofs[part], and cache_take serves one with no open and
- * so no disk. gCacheOfs is where the served part's bytes begin. */
-static SegHost *gCacheHost;         /* the set whose open part is cached */
-static int gAheadLo, gAheadHi;      /* parts held ahead; 0: none */
+/* A set's parts are held whole in the same block (DECISIONS.md
+ * 2026-12-01, *the set read ahead whole*): SegHost.held marks them and
+ * aofs says where; gCacheUsed is their total, and 0 while the block is a
+ * window on one open part. cache_take serves a held part with no open
+ * and so no disk; gCacheOfs is where the served part's bytes begin. */
+static SegHost *gCacheHost;         /* the set whose parts are cached */
+static long gCacheUsed;
 static int gCachePart;              /* the part gCacheIO is */
 static uint32_t gCacheOfs;
 
 static void cache_drop(void)
 {
+    int k;
     if (gCache) { DisposeHandle(gCache); gCache = NULL; }
-    gAheadLo = gAheadHi = 0;
+    gCacheCap = gCacheUsed = 0;
+    if (gCacheHost)
+        for (k = 0; k <= kSegMaxKnown; k++) gCacheHost->held[k] = 0;
 }
 
 /* The set code points the cache at the part it has just opened (NULL when
- * it lets one go; the block stays while parts ahead are in it). The block
- * is sized afresh for the next part, which may be shorter or longer. */
+ * it lets one go; held parts stay). A part opened is one not held, and
+ * the block becomes its window, sized afresh. */
 static void cache_part(FileIO *f, SegHost *h, int part)
 {
-    if (f == NULL && gAheadHi > gCachePart) { gCacheIO = NULL; return; }
+    if (f == NULL && gCacheUsed) { gCacheIO = NULL; return; }
     cache_drop();
     gCacheIO = f;
     gCacheHost = h;
@@ -429,11 +432,10 @@ static void cache_part(FileIO *f, SegHost *h, int part)
     gCacheOfs = 0;
 }
 
-/* Part k, if the open part's visit read it: point h->fio at its bytes. */
+/* Part k, if it is held: point h->fio at its bytes. */
 static Boolean cache_take(SegHost *h, int part)
 {
-    if (!gCache || h != gCacheHost || part < gAheadLo || part > gAheadHi)
-        return false;
+    if (!gCache || h != gCacheHost || !h->held[part]) return false;
     h->refNum = 0;
     h->fio.refNum = 0;
     h->fio.size = h->plen[part];
@@ -446,32 +448,48 @@ static Boolean cache_take(SegHost *h, int part)
     return true;
 }
 
-/* After the open part is in the block: the parts after it that sit on its
- * volume and still fit. A part that cannot be read whole ends the chain. */
-static void cache_chain(SegHost *h, int part, long ofs)
+/* Hold part `part` of h whole (0: none), after growing the block by
+ * `more` bytes where the heap allows. At the top of the heap, as the
+ * window is (fio_read). Returns the room left in the block, or -1 if the
+ * part could not be held. */
+static long cache_hold(SegHost *h, int part, long more)
 {
-    int k;
-    short ref;
     long cnt;
-    uint32_t len;
+    short ref;
 
-    for (k = part + 1; k <= kSegMaxKnown && h->loc[k].name[0] &&
-         h->loc[k].vRefNum == h->loc[part].vRefNum; k++) {
-        len = h->plen[k];
-        if (len == 0 || len > (uint32_t)(gCacheCap - ofs)) break;
-        if (MyOpenFork(h->loc[k].vRefNum, h->loc[k].dirID, h->loc[k].name,
-                       fsRdPerm, 0, &ref) != noErr) break;
-        cnt = (long)len;
-        if (FSRead(ref, &cnt, *gCache + ofs) != noErr || cnt != (long)len) {
-            FSClose(ref);
-            break;
+    /* Never beside a window: that is made only once gCacheOn is set, and
+     * the set holds parts before (SegSetup) or as it is set (SegFill). */
+    if (*(const short *)0x028EL <= 0) return -1;     /* 64K ROM: no MoveHHi */
+    gCacheHost = h;
+    if (more > gCacheCap - gCacheUsed) {
+        cnt = MaxBlock() - kCacheKeep;
+        if (cnt > gCacheUsed + more) cnt = gCacheUsed + more;
+        if (cnt > gCacheCap) {
+            if (gCache) SetHandleSize(gCache, cnt);
+            else gCache = NewHandle(cnt);
+            if (gCache && MemError() == noErr) {
+                gCacheCap = cnt;
+                MoveHHi(gCache);
+            }
         }
-        FSClose(ref);
-        h->aofs[k] = (uint32_t)ofs;
-        ofs += (long)len;
-        if (!gAheadLo) gAheadLo = k;
-        gAheadHi = k;
     }
+    if (part) {
+        cnt = (long)h->plen[part];
+        if (!gCache || !cnt || cnt > gCacheCap - gCacheUsed ||
+            MyOpenFork(h->loc[part].vRefNum, h->loc[part].dirID,
+                       h->loc[part].name, fsRdPerm, 0, &ref) != noErr)
+            return -1;
+        if (FSRead(ref, &cnt, *gCache + gCacheUsed) == noErr &&
+            cnt == (long)h->plen[part]) {
+            h->aofs[part] = (uint32_t)gCacheUsed;
+            gCacheUsed += cnt;
+            h->held[part] = 1;
+        } else
+            cnt = -1;
+        FSClose(ref);
+        if (cnt < 0) return -1;
+    }
+    return gCacheCap - gCacheUsed;
 }
 
 static int32_t fio_read(void *ctx, void *buf, int32_t len)
@@ -484,7 +502,14 @@ static int32_t fio_read(void *ctx, void *buf, int32_t len)
     OSErr err;
 
     if (n == 0) return 0;
-    if (f == gCacheIO && gCacheOn) {
+    /* A held part is served before the first entry too: a set's
+     * directory may be in one. */
+    if (f == gCacheIO && (gCacheOn || !f->refNum)) {
+        /* A held part whose block went to the decoder (mal_alloc): open
+         * it again, at the same place, or asked for. */
+        if (!f->refNum && !gCache &&
+            !(gCacheHost && gCacheHost->reopen(gCacheHost, gCachePart)))
+            return -1;
         /* At the top of the heap, so that a decoder block taken while it
          * is there lands below it, and its going leaves one piece. A 64K
          * ROM has no MoveHHi, and gets no cache (ROM85). */
@@ -493,39 +518,24 @@ static int32_t fio_read(void *ctx, void *buf, int32_t len)
              * free cost every run 3.5 s on a 4 MB Mac Plus, moved to the
              * top whatever the archive's size (DECISIONS.md 2026-11-19). */
             cnt = MaxBlock() - kCacheKeep;
-            if (cnt > (long)avail) {
-                /* and the parts after it on this volume, as many as fit */
-                long want = (long)avail;
-                int k;
-                if (gCacheHost)
-                    for (k = gCachePart + 1; k <= kSegMaxKnown &&
-                         gCacheHost->loc[k].name[0] && gCacheHost->plen[k] &&
-                         gCacheHost->loc[k].vRefNum ==
-                             gCacheHost->loc[gCachePart].vRefNum &&
-                         want + (long)gCacheHost->plen[k] <= cnt; k++)
-                        want += (long)gCacheHost->plen[k];
-                cnt = want;
-            }
+            if (cnt > (long)avail) cnt = (long)avail;
             if (cnt > 0 && (gCache = NewHandle(cnt)) != NULL) {
                 MoveHHi(gCache);
                 gCacheCap = cnt;
                 gCacheLen = 0;
             }
         }
-        if (gCache && (long)n <= gCacheCap) {
+        /* An open part beside held ones (SegFill could not hold it) is
+         * read straight off its disk. */
+        if (gCache && (long)n <= gCacheCap && !(f->refNum && gCacheUsed)) {
             if (f->refNum && (f->pos < gCacheBase ||
                 f->pos + n > gCacheBase + (uint32_t)gCacheLen)) {
                 cnt = gCacheCap < (long)avail ? gCacheCap : (long)avail;
-                gAheadLo = gAheadHi = 0;      /* the block is this part's */
                 gCacheLen = 0;
                 gCacheBase = f->pos;
                 if (SetFPos(f->refNum, fsFromStart, (long)f->pos) == noErr &&
-                    FSRead(f->refNum, &cnt, *gCache) == noErr) {
+                    FSRead(f->refNum, &cnt, *gCache) == noErr)
                     gCacheLen = cnt;
-                    if (gCacheHost && gCacheIO == &gCacheHost->fio &&
-                        cnt == (long)avail && cnt < gCacheCap)
-                        cache_chain(gCacheHost, gCachePart, cnt);
-                }
             }
             if (f->pos + n <= gCacheBase + (uint32_t)gCacheLen) {
                 BlockMoveData(*gCache + gCacheOfs + (f->pos - gCacheBase), buf, (long)n);
@@ -907,8 +917,10 @@ static void mal_take_budget(MacAlloc *a)
     long total, contig;
     long freenow;
     long reserve;
-    /* The archive cache is no part of what the engine may have. */
-    cache_drop();
+    /* The archive cache is no part of what the engine may have: a window
+     * goes now, and a set's held parts are counted free, and go when an
+     * allocation wants their room (mal_alloc). */
+    if (!gCacheUsed) cache_drop();
     /* PurgeSpace is not in the 64K ROM (measured 2026-11-06 with the
      * Hard Disk 20 file's HFS loaded, tools/vmac/traptest): there the
      * budget is FreeMem alone, the floor. */
@@ -917,6 +929,7 @@ static void mal_take_budget(MacAlloc *a)
         PurgeSpace(&total, &contig);
         if (freenow < total) freenow = total;
     }
+    if (gCache) freenow += gCacheCap;
     reserve = freenow / 4;
     if (reserve > kMemReserveMax) reserve = kMemReserveMax;
     if (reserve < kMemReserveMin) reserve = kMemReserveMin;
@@ -2332,7 +2345,6 @@ static void ZoneShift(UncEntryInfo *e)
 static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
 {
     MacSink *s = (MacSink *)ctx;
-    gCacheOn = 1;                   /* the decoder is set up: read ahead */
     long dir = s->rootDirID;
     int start = 0, i, attempt;
     int leafStart = 0, leafLen = 0, leafChanged = 0, leafLost = 0;
@@ -2341,6 +2353,13 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     uint32_t lost = 0;
     OSErr err;
 
+    /* The decoder is set up: read ahead, and a set as much of it as
+     * fits before the destination is touched (SegFill). */
+    if (!gCacheOn) {
+        gCacheOn = 1;
+        if (gCacheHost && gCacheHost->fill)
+            gCacheHost->fill(gCacheHost, gCachePart);
+    }
     s->cur = *info;
     ZoneShift(&s->cur);   /* before StampCat or a folder's held date */
     s->entries++;
@@ -3512,7 +3531,7 @@ static const SegRunFns gSegRunFns = {
 #endif
     &gSegShort, &gBackground,
     unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
-    ovl_seg_hook, cache_part, cache_take
+    ovl_seg_hook, cache_part, cache_take, cache_hold
 };
 
 /* Its functions, for this set; NULL if the image is not there. SX(f)
@@ -3880,6 +3899,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     OSErr err;
     int ret;
     SegHost *sh = NULL;         /* non-NULL: this file is one part of a set */
+    short inDrive = 0;          /* a set's part's drive, before the destination */
 #ifdef UNC_SHELL_IMAGES
     const SegRunExports *x = NULL;  /* and its code, in an image */
 #endif
@@ -3991,7 +4011,29 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         if (famZip == UNC_SEG_NAME_LAST &&
             !(segOK && desc.scheme == UNC_FORMAT_ZIPSEG))
             famZip = 0;
+        /* A set's part is closed before the destination is asked for,
+         * which may eject its disk: open, it stays mounted offline and
+         * its close asks for the disk back in the System's own alert
+         * (measured, 6.0.8). Every part is opened again by the join. The
+         * drive it is in says afterwards whether that disk went out
+         * (SegSetup leaves an ejected disk alone, DECISIONS.md
+         * 2026-12-01, *the set read ahead whole*). */
+        if (famSplit || famZip || segOK) {
+#ifdef UNC_SHELL_IMAGES
+            x = SegRun();
+            if (x)
+#endif
+                inDrive = SX(SegDriveOf)(inVol);
+#ifndef UNC_MAC_SLURP_ARCHIVE
+            FSClose(refNum);
+            refNum = 0;
+#endif
+        }
 #ifndef UNC_MAC_AUTOTEST
+        /* Read before the destination is asked for, which may eject this
+         * file's disk: the resource fork opened after it asked for that
+         * disk back in the System's own alert (the walk, 2026-11-17). */
+        haveMKey = LoadMKey(inVol, inDir, name, mkeyBuf);
         /* The destination is asked only of a file something here will
          * extract: any other goes on to fail as it always did, writing
          * nothing, and is told so without the question (the maintainer,
@@ -4000,7 +4042,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
             if (!AskDest(&outVol)) {
-                FSClose(refNum);
+                if (refNum) FSClose(refNum);
                 ExitToShell();
             }
             outDir = 0;
@@ -4008,23 +4050,18 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             ProgOpen((Progress *)prog->ctx, name);
         }
         gAskDest = false;
-        /* Read before a set's setup, which may eject this file's disk: the
-         * resource fork opened after it asked for that disk back in the
-         * System's own alert (the walk, 2026-11-17). */
-        haveMKey = LoadMKey(inVol, inDir, name, mkeyBuf);
 #endif
         if (famSplit || famZip || segOK) {
             sh = (SegHost *)NewPtr((Size)sizeof(SegHost));
             segScratch = NewPtr((Size)unc_segment_scratch_size());
 #ifdef UNC_SHELL_IMAGES
-            x = SegRun();
             if (sh == NULL || segScratch == NULL || x == NULL) {
 #else
             if (sh == NULL || segScratch == NULL) {
 #endif
                 if (sh) DisposePtr((Ptr)sh);
                 if (segScratch) DisposePtr(segScratch);
-                FSClose(refNum);
+                if (refNum) FSClose(refNum);
                 return UNC_ERR_MEM;
             }
             { long z; for (z = 0; z < (long)sizeof(SegHost); z++)
@@ -4046,19 +4083,12 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                 sa.origDir = origDir;
                 sa.outVol = outVol;
                 sa.outDir = outDir;
+                sa.size = fileSize;
+                sa.inDrive = inDrive;
 #ifdef UNC_SHELL_IMAGES
                 sa.x = x;
 #else
                 sa.x = NULL;
-#endif
-#ifndef UNC_MAC_SLURP_ARCHIVE
-                /* Closed before the setup, which may ask for a part and
-                 * eject this file's disk: open, it stays mounted offline
-                 * and its close asks for the disk back in the System's
-                 * own alert (measured, 6.0.8). Every part is opened
-                 * again by the join. */
-                FSClose(refNum);
-                refNum = 0;
 #endif
 #ifdef UNC_SHELL_IMAGES
                 /* The setup is read from the bundle at launch and given
@@ -4270,6 +4300,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                                    prog, &opt);
         SX(seg_release)(sh, NULL);
         SX(SegPeelClean)(sh);
+        gCacheHost = NULL;   /* before sh goes; its block goes below */
         DisposePtr((Ptr)sh);
         DisposePtr(segScratch);
     } else {

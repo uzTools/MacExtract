@@ -662,6 +662,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
 - 2026-12-01 (the set's part read ahead) — the open part of a set is read ahead like a single archive: a four-part Compact Pro set onto the System floppy of a one-drive 1 MB Plus swaps 12 times, was 60; +28 B CODE, +4 B A5, +32 B on the set image
 - 2026-12-01 (consecutive parts on one disk) — a set's parts on the volume of the open part are read into the same block in the same visit: Education.cpt.#1 on a one-drive Plus swaps 10 times after Extract, was 12, at 1 MB and at 4 MB; +608 B CODE, +32 B A5, +84 B on the set image
+- 2026-12-01 (the set read ahead whole) — a set is held in memory across its disks before anything is written, and Compact Pro and a spanned zip ask for the disk with the LAST part instead of scanning every disk for it: Education.cpt.#1 on a one-drive Plus swaps 4 times after Extract at 1 MB and at 4 MB, was 10; +208 B CODE, +16 B A5, +874 B on the set's two images
 
 ---
 
@@ -28143,17 +28144,106 @@ whose parts do not fit degrades to the previous behaviour.
 changes after Extract, at both sizes; part 4 asks for no disk. Output
 byte-exact against `macextract x`, 9 files. `mv-4M-1d1` (`NumDrives 1`,
 built by hand like `mv-1M-1d1`) did not exist. The two sizes give the same
-sequence because the set is 4 parts of 100-200 KB: a larger set at 1 MB is
-the case this does not cover.
+sequence because the set is 4 parts of 24,576, 24,576, 24,576 and 11,368 B
+("100-200 KB" until 2026-12-01, corrected: `hls` on the Sets images): a
+larger set at 1 MB is the case this does not cover.
 
 **Not done (the maintainer's wider goal: one visit per disk, the scan
 itself dropped):** reading ahead across disks needs the set code to ask for
 the next part's disk from inside the cache fill, and Compact Pro and
 spanned zip to ask the user for the LAST part instead of scanning every
 disk (2026-08-14). Neither is built; the scan's three visits remain, and
-so the best this walk can do is 3 + 6.
+so the best this walk can do is 3 + 6. (Both built the same day: *the set
+read ahead whole*, below.)
 
 **Cost:** CODE +608 B (eager), A5 +32 B, the set image 8,054 -> 8,138 B,
 the bundle +84 B; `stack_depth.py --shell` 6,486 -> 6,670 B on its deepest
 chain (`fio_read` > `cache_chain` > `MyOpenFork`; the engine's own chain is
 unmoved); `run_tiers.py --check` exit 0, no tally moved.
+
+## 2026-12-01 (the set read ahead whole) — a set is held in memory across its disks before anything is written, and Compact Pro and a spanned zip ask for the disk with the LAST part instead of scanning every disk for it: Education.cpt.#1 on a one-drive Plus swaps 4 times after Extract at 1 MB and at 4 MB, was 10; +208 B CODE, +16 B A5, +874 B on the set's two images
+
+**Claim (measured, the previous entry):** after *consecutive parts on one
+disk*, Education.cpt.#1 (p1 on Sets 1, p2 on Sets 2, p3 and p4 on Sets 3)
+still cost 10 changes after Extract: S1, S2, S3 to find the last segment
+(SegFindLast opens every part, asking for each disk in turn), then a disk
+and the System disk alternately for every part, because the destination is
+written between parts. The maintainer's goal: with enough memory, one visit
+per disk and then the output disk.
+
+**Choice:**
+- *The last part first.* Compact Pro keeps its index, and a spanned zip
+  its central directory, in the last part only (2026-08-14). `SegAskUser(h,
+  0)` asks for "the last part of" the set (`S_SEG_LAST`, always the INSERT
+  wording, DLOG 143): the user knows which disk that is, and a disk put in
+  without it goes back out as any wrong disk does. A Compact Pro segment is
+  known for the last by its index offset (header byte 4, src/fmt_cptseg.c),
+  so `SegPartOf` settles the count while scanning and `SegFindLast` is
+  MIME's alone; a zip's `.zip` is filed as part `kSegMaxKnown` while asked
+  for. The opened part's disk, if the destination dialog ejected it (its
+  drive before, `SegSetupArgs.inDrive`; none now), is not read at all: the
+  opened part is asked for when the join wants it. A set's part is closed,
+  and `LoadMKey` run, before the destination is asked for, so nothing
+  touches that disk after it went out.
+- *Hold every part the visit can.* `cache_hold` (resident) reads a part
+  whole into the block at `SegHost.aofs[k]` and marks `held[k]`, growing the
+  block (`SetHandleSize`, kept at the heap's top) up to `MaxBlock() -
+  kCacheKeep`. With the last part's disk in, `SegHoldVol` holds every part
+  located on it.
+- *Fill before the first write.* At the first entry's begin (decoder
+  buffers taken), `sink_begin` calls `SegFill`: the open part first (or
+  nothing), then parts 1..N in order, each disk asked for once
+  (`SegFind`) and every part on it held; a part not seen yet is estimated
+  at the longest seen, and the first that does not fit ends the fill. Only
+  then is the destination touched. A part not held is read as before
+  (`cache_part` gives the block up to its window), so 1 MB degrades to what
+  fits.
+- *A decoder allocation that discards the block* (`mal_alloc`) leaves the
+  held part being read with no file: `fio_read` opens it again at the same
+  place through `SegReopen` (`seg_need`, asking for its disk if it is out).
+  f785642b's `cache_chain` is gone; `SegHoldVol` does what it did.
+
+**After (measured,** `mv-4M-1d1` and `mv-1M-1d1-ae`, one drive, the
+maintainer's Sets 1/2/3 images, output on the System floppy, every disk
+change read off the emulator's own opens of the image files):
+
+| walk | after Extract | was |
+|---|---|---|
+| Education.cpt.#1 (p1 S1, p2 S2, p3+p4 S3), 4 MB | **S3, S1, S2, Sys: 4** | 10 |
+| the same, 1 MB | **S3, S1, S2, Sys: 4** (all four parts held, 85,096 B) | 10 |
+| Big.z01 opened from a floppy holding Big.z01 and Big.zip, Big.z02 on a second, 1 MB | **Z1, Z2, Sys: 3** | — |
+| Empire.sit, one archive, 1 MB (control) | S1, Sys, S1, Sys: 4 | 4 |
+
+The prompts, in order: "Insert the disk with the last part of
+"Education.cpt.#1"." (Sys in the drive: Eject by hand, as before), then
+"... Part 1 of ..." and "... Part 2 of ..." with the disk before ejected by
+the dialog. Every output byte-exact against `macextract x --raw-names`
+(both forks, the volume read after the Finder ejected it); a byte changed
+in the reference makes the comparison fail. The odd-access log of the 1 MB
+runs is empty; the control, v0.45.0's application driven to its
+destination dialog on the same `-ae` emulator, logs `_PenPat`'s reads at PC
+0x409826. `segcheck.py --mem 1M`: 10/10.
+
+The first two builds held nothing. In the first, `cache_hold` gave up any
+block holding no part yet as if it were a window, so its own fresh block
+went at the first part (read off the code after the walk wrote a folder
+before asking for part 1). In the second, a trace written to the output
+disk showed p3 and p4 held, served once, then dropped by `mal_take_budget`,
+which gives the cache up at the engine's first allocation ("no part of
+what the engine may have"). Held parts now count as free in that budget
+instead, so it is what it was (less a block header), and an allocation
+that needs their room still takes it (`mal_alloc`).
+
+**Cost:** CODE 28,628 -> 28,836 B (eager; `cache_chain` and the
+chained sizing in `fio_read` out, `cache_hold`, the reopen and the fill's
+call in), A5 +16 B, the set image 8,138 -> 8,962 B, the setup image 3,248 ->
+3,298 B, the bundle +876 B; `run_tiers.py --check` exit 0, no tally
+moved. Stack, `stack_depth.py --shell`: the deepest chain 6,670 -> 6,842 B,
+from `main` 8,416 -> 8,584 B of the 12,220 B stack (now through
+`fio_read` > `SegReopen` > `seg_need` > `SegAskUser`); the engine's own
+3,456 B unmoved. The tool learned three facts to price it: `fill` and
+`reopen` are SegHost's callbacks; the set code's probes (`SegPartOf`, part
+1's `unc_segment_first_end`) read through `fio_read` only, never the
+joined stream or an addressed set's map (bit PROBE); and a reopen never
+runs under another. Both figures of HEAD are the same with and without
+those rules.

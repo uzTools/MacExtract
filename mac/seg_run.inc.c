@@ -58,6 +58,12 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
     if (err != noErr && err != eofErr) return 0;
     if (count < (long)sizeof head) return 0;
     part = unc_segment_match(&h->desc, head, (int32_t)count);
+    /* A Compact Pro segment with an index offset is the last one, and
+     * says so how many there are: what SegFindLast's describe would.
+     * Source: src/fmt_cptseg.c, the header at offset 4. */
+    if (part && h->desc.scheme == UNC_FORMAT_CPTSEG && !h->desc.nparts &&
+        (head[4] | head[5] | head[6] | head[7]))
+        h->desc.nparts = h->desc.part = (uint16_t)part;
     return part;
 }
 
@@ -249,6 +255,13 @@ static void SegScanDir(SegHost *h, short vol, long dir)
 static SEG_DATA SegHost *gSegAsking = NULL;
 static SEG_DATA int gSegWantPart = 0;
 static SEG_DATA long gSegNextPoll = 0;    /* TickCount: throttles SegDiskFilter */
+
+/* Whether the part the dialog wants is located: gSegWantPart, or with 0
+ * the last one, whatever its number (SegAskUser). */
+static int SegWanted(SegHost *h)
+{
+    return h->loc[gSegWantPart ? gSegWantPart : (int)h->desc.nparts].name[0];
+}
 
 /* Record every part of this set that is on the volume in `drive`.
  * PBHGetVInfo reports a volume's drive in ioVDrvInfo, so the disk just
@@ -460,7 +473,7 @@ static int SegLookInDrives(SegHost *h, int part, short *out)
         if (v == SegFileVol(LMGetCurApRefNum()) ||
             v == SegFileVol(LMGetSysMap())) continue;
         SegScanHere(h, v, kSegRootDirID);
-        if (h->loc[part].name[0]) return 1;
+        if (SegWanted(h)) return 1;
         if (*out == 0) *out = v;
     }
     return 0;
@@ -626,7 +639,7 @@ static Boolean SegTakeNewDisks(SegHost *h)
     Boolean out = false;
     while ((v = SegNextNewVolume(h, &drive)) != 0) {
         SegScanHere(h, v, kSegRootDirID);
-        if (h->loc[gSegWantPart].name[0]) break;
+        if (SegWanted(h)) break;
         SegEjectInserted(h, drive);
         out = true;
     }
@@ -687,7 +700,7 @@ static pascal Boolean SegPartFilter(DialogPtr dlg, EventRecord *evt,
         }
     }
     (void)SegTakeNewDisks(h);      /* a disk whose event another took */
-    if (h->loc[gSegWantPart].name[0]) {   /* 1..kSegMaxKnown: seg_need's */
+    if (SegWanted(h)) {
         gSegFound = true;
         *itemHit = 3;              /* getCancel: closes the dialog */
         return true;
@@ -702,8 +715,9 @@ static int SegAskUser(SegHost *h, int part)
     SFReply reply;
     Point where;
     short savedMask;
-    short dlg = kPartDLOG, ejVol;
+    short dlg = part ? kPartDLOG : kPartEjectDLOG, ejVol;
 
+    gSegWantPart = part;
     if (SegLookInDrives(h, part, &ejVol)) return 1;   /* already in a drive */
     if (ejVol) {
         SegForgetDisk(h, ejVol);
@@ -715,8 +729,11 @@ static int SegAskUser(SegHost *h, int part)
 
     for (;;) {
         msg[0] = 0;
-        PStrCat(msg, S_SEG_PART);
-        PStrCatNum(msg, (long)part);
+        if (part) {
+            PStrCat(msg, S_SEG_PART);
+            PStrCatNum(msg, (long)part);
+        } else
+            PStrCat(msg, S_SEG_LAST);    /* the user knows which disk */
         PStrCat(msg, S_SEG_OF);
         /* The set's own name; a spanned zip states none, and then it is
          * the name of the file that was opened ("" before). */
@@ -764,6 +781,12 @@ static int SegAskUser(SegHost *h, int part)
             gSegShort = true;
             break;
         }
+        if (!part) {               /* the last part: its folder, looked at */
+            SegScanHere(h, reply.vRefNum, 0);
+            if (SegWanted(h)) break;
+            ShowNote(kErrorALRT, "\p" S_SEG_NOT_PART);
+            continue;
+        }
         {
             int got = SegByName(h) ? part
                     : SegPartOf(h, reply.vRefNum, 0, reply.fName);
@@ -788,7 +811,7 @@ static int SegAskUser(SegHost *h, int part)
         }
     }
     if (h->hide) ShowWindow((WindowPtr)h->hide);
-    return h->loc[part].name[0] != 0;
+    return SegWanted(h) != 0;
 }
 #endif  /* !UNC_MAC_AUTOTEST */
 
@@ -831,6 +854,28 @@ static void SegCopyIn(SegHost *h, int part)
     FSClose(in);
 }
 
+/* Every part located on volume `vol`, up to part n, held whole in the
+ * read ahead's block, as many as fit, in order: the disk is in now, and
+ * on one drive it is a swap later (DECISIONS.md 2026-12-01, *the set read
+ * ahead whole*). The room left after, or -1 once a read failed. */
+static long SegHoldVol(SegHost *h, short vol, int n)
+{
+    int k;
+    long more = 0, room;
+    for (k = 1; k <= n; k++)
+        if (!h->held[k] && h->loc[k].name[0] && h->loc[k].vRefNum == vol)
+            more += (long)h->plen[k];
+    room = cache_hold(h, 0, more);
+    for (k = 1; k <= n && room >= 0; k++)
+        if (!h->held[k] && h->loc[k].name[0] && h->loc[k].vRefNum == vol &&
+            h->plen[k] && (long)h->plen[k] <= room)
+            room = cache_hold(h, k, 0);
+    return room;
+}
+
+static void SegFill(SegHost *h, int cur);
+static int SegReopen(SegHost *h, int part);
+
 static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
 {
     SegHost *h = (SegHost *)ctx;
@@ -838,9 +883,10 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
     long eof;
     int rsrc;
 
+    h->fill = SegFill;
+    h->reopen = SegReopen;
     if (part < 1 || part > kSegMaxKnown) return UNC_ERR_SEGMENTED;
-    /* A part the last visit read ahead needs no disk (DECISIONS.md
-     * 2026-12-01, *consecutive parts on one disk*). */
+    /* A part held needs no disk. */
     if (cache_take(h, part)) {
         io->ctx = &h->fio;
         io->read = fio_read;
@@ -924,7 +970,8 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
         FSClose(h->refNum);
         h->refNum = 0;
     }
-    if (end < h->fio.size) h->fio.size = end;
+    /* and held, only that much is (SegFill) */
+    if (end < h->fio.size) h->fio.size = h->plen[part] = end;
     cache_part(&h->fio, h, part);   /* read ahead, as for a single archive */
 
     /* What this part contributes to the whole, for the "still to read"
@@ -948,6 +995,67 @@ static uint32_t seg_part_size(void *ctx, const UncSegmentDesc *desc, int part)
     if (part < 1 || part > kSegMaxKnown || !h->plen[part])
         return UNC_SIZE_UNKNOWN;
     return h->plen[part];
+}
+
+/* A part not located yet, or on a disk since ejected, asked for. */
+static int SegFind(SegHost *h, int p)
+{
+    SegLoc *l = &h->loc[p];
+    if (l->name[0] && l->drive > 0 && SegDriveOf(l->vRefNum) == 0)
+        l->name[0] = 0;
+#ifndef UNC_MAC_AUTOTEST
+    if (!l->name[0] && !h->cancelled && !h->skipped[p]) SegAskUser(h, p);
+#endif
+    return l->name[0] && !h->cancelled;
+}
+
+/* At the first entry, before anything is written: as much of the set as
+ * fits is held, in the order the join reads it, the part open now first,
+ * and each disk asked for once with every part on it taken. On one drive
+ * the destination then comes after the last disk, not between parts
+ * (DECISIONS.md 2026-12-01, *the set read ahead whole*). A part not seen
+ * yet is taken to be as long as the longest seen; the first that does not
+ * fit ends it, and the join reads the rest as before. */
+static void SegFill(SegHost *h, int cur)
+{
+    int n = h->desc.nparts ? (int)h->desc.nparts : h->highest, p;
+    long room, big = 0, more = 0, len;
+    uint32_t pos, size;
+
+    if (n > kSegMaxKnown) n = kSegMaxKnown;
+    for (p = 1; p <= n; p++)
+        if ((long)h->plen[p] > big) big = (long)h->plen[p];
+    for (p = 1; p <= n; p++)
+        if (!h->held[p]) more += h->plen[p] ? (long)h->plen[p] : big;
+    room = cache_hold(h, 0, more);
+    if (h->refNum) {              /* being read: held first, or nothing is */
+        if (cur < 1 || cur > n || (room = cache_hold(h, cur, 0)) < 0)
+            return;
+        pos = h->fio.pos;
+        size = h->fio.size;
+        FSClose(h->refNum);
+        cache_take(h, cur);
+        h->fio.pos = pos;
+        h->fio.size = size;
+    }
+    for (p = 1; p <= n && room >= 0; p++) {
+        if (h->held[p]) continue;
+        len = h->plen[p] ? (long)h->plen[p] : big;
+        if (!len || len > room || !SegFind(h, p)) break;
+        room = SegHoldVol(h, h->loc[p].vRefNum, n);
+        if (!h->held[p]) break;
+    }
+}
+
+/* A held part's block went to the decoder (mal_alloc): the part opened
+ * again where it was read, its disk asked for if it is out. */
+static int SegReopen(SegHost *h, int part)
+{
+    UncIO io;
+    uint32_t pos = h->fio.pos;
+    if (seg_need(h, &h->desc, part, &io) != UNC_OK) return 0;
+    h->fio.pos = pos;
+    return 1;
 }
 
 static void seg_release(void *ctx, UncIO *io)

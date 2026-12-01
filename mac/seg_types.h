@@ -54,6 +54,12 @@ typedef struct SegHost {
     unsigned char askLast;   /* the part asked for may not exist (a split) */
     uint32_t plen[kSegMaxKnown + 1];  /* a part's length, kept past its disk */
     uint32_t aofs[kSegMaxKnown + 1];  /* where the read ahead holds a part */
+    unsigned char held[kSegMaxKnown + 1];   /* in the read ahead's block */
+    /* The set code's, for the shell: the read ahead across the set at the
+     * first entry (SegFill), and a part opened again after the block was
+     * given up to the decoder (SegReopen). */
+    void (*fill)(struct SegHost *, int);
+    int  (*reopen)(struct SegHost *, int);
     /* The part dialog's own, here rather than in globals so that they
      * cost the heap only while a set is being joined: the folder
      * Standard File showed last, and the volumes mounted when the
@@ -81,6 +87,8 @@ typedef struct {
     int   famSplit, famZip;
     short inVol, origVol, outVol;
     long  inDir, origDir, outDir;
+    long  size;                     /* the opened file's length */
+    short inDrive;                  /* its drive before the destination */
     const struct SegRunExports *x;  /* the set code's image; NULL resident */
 } SegSetupArgs;
 
@@ -137,6 +145,7 @@ typedef struct {
     int32_t   (*ovl_seg_hook)(int32_t, struct OvlArgs *);
     void (*cache_part)(FileIO *, struct SegHost *, int); /* the read ahead */
     Boolean (*cache_take)(struct SegHost *, int);  /* a part it read ahead */
+    long (*cache_hold)(struct SegHost *, int, long); /* a part read whole */
 } SegRunFns;
 
 typedef struct SegRunExports {
@@ -151,6 +160,8 @@ typedef struct SegRunExports {
     uint32_t (*seg_part_size)(void *, const UncSegmentDesc *, int);
     void (*seg_release)(void *, UncIO *);
     void (*SegPeelClean)(SegHost *);
+    long (*SegHoldVol)(SegHost *, short, int);
+    short (*SegDriveOf)(short);
     int  (*unc_extract_segments)(const UncSegmentDesc *, UncVolumeSource *,
                                  void *, UncSink *, UncAlloc *, UncProgress *,
                                  const UncOptions *);

@@ -315,49 +315,54 @@ static int SegSetup(const SegSetupArgs *A)
     int famSplit = A->famSplit, famZip = A->famZip;
     short inVol = A->inVol, origVol = A->origVol, outVol = A->outVol;
     long inDir = A->inDir, origDir = A->origDir, outDir = A->outDir;
+    /* The opened file's disk went out for the destination (ExtractOne). */
+    int inOff = A->inDrive > 0 && SX(SegDriveOf)(inVol) == 0;
 
             if (famSplit || famZip) {
                 short i;
                 Str63 lastName;
                 for (i = 0; i < famStemLen; i++) sh->stem[i] = famStem[i];
                 sh->stemlen = famStemLen;
-                SX(SegScanFamily)(sh, inVol, inDir, famSplit, lastName);
+                /* A zip's part other than the last, on a disk ejected
+                 * for the destination: nothing on that disk is read now
+                 * (below), and the opened part is asked for when wanted. */
+                lastName[0] = 0;
+                if (famSplit || !inOff || famZip == UNC_SEG_NAME_LAST)
+                    SX(SegScanFamily)(sh, inVol, inDir, famSplit, lastName);
+                else if (famZip <= kSegMaxKnown)
+                    sh->plen[famZip] = (uint32_t)A->size;
                 if (famZip) {
                     /* Only the ".zip" member carries the part count, so
                      * it has to be read before anything else can be.
-                     * Not here, it is on another disk or in another
-                     * folder, numbered past every part found: each
-                     * number after them is asked for in turn, a ".zip"
-                     * found meanwhile taken as that part (SegScanFamily
-                     * files it under desc.nparts), and the asked part's
-                     * folder searched for it. Cancel, or no user (the
-                     * autotest), and the set is short of its last part. */
-                    int want = sh->highest;
+                     * Not here, its disk is asked for: the user knows
+                     * it, and a disk without it goes back out (the
+                     * maintainer, 2026-12-01). While asked for it is
+                     * filed as part kSegMaxKnown (SegScanFamily files a
+                     * ".zip" under desc.nparts), and its folder is then
+                     * searched for it. Cancel, or no user (the
+                     * autotest), and the set is short of its last
+                     * part. */
                     short v = inVol;
                     long d = inDir;
+                    int asked = 0;
                     while (!lastName[0] ||
                            !SegDescribeLast(sh, v, d, lastName)) {
-                        do {
-                            if (++want > kSegMaxKnown)
-                                return UNC_ERR_SEGMENTED;
-                        } while (sh->loc[want].name[0]);
                         sh->desc.scheme = UNC_FORMAT_ZIPSEG;  /* by name */
-                        sh->desc.nparts = (uint16_t)want;
-                        if (!SX(SegAskUser) || !SX(SegAskUser)(sh, want))
+                        sh->desc.nparts = kSegMaxKnown;
+                        sh->loc[kSegMaxKnown].name[0] = 0;
+                        if (!SX(SegAskUser) || !SX(SegAskUser)(sh, 0))
                             return UNC_ERR_SEGMENTED;
-                        v = sh->loc[want].vRefNum;
-                        d = sh->loc[want].dirID;
+                        v = sh->loc[kSegMaxKnown].vRefNum;
+                        d = sh->loc[kSegMaxKnown].dirID;
                         SX(SegScanFamily)(sh, v, d, 0, lastName);
+                        asked = 1;
                     }
-                    /* A ".zip" taken as a part it is not: forgotten,
-                     * and the real one asked for when the join needs
-                     * it. */
-                    if (sh->desc.nparts != want) {
-                        unsigned char *n = sh->loc[want].name;
-                        for (i = 0; i <= lastName[0] && n[i] == lastName[i];
-                             i++) ;
-                        if (i > lastName[0]) n[0] = 0;
-                    }
+                    /* Filed as the part it is not: forgotten. */
+                    if (sh->desc.nparts != kSegMaxKnown)
+                        sh->loc[kSegMaxKnown].name[0] = 0;
+                    /* Its disk is in: the parts on it are held. */
+                    if (asked || inOff)
+                        SX(SegHoldVol)(sh, v, (int)sh->desc.nparts);
                 } else {
                     /* Nothing in a split says anything, so the whole
                      * descriptor is built here: the set is the
@@ -427,9 +432,19 @@ static int SegSetup(const SegSetupArgs *A)
             sh->tmpVol = outVol;
             sh->tmpDir = outDir;
             /* The file we were opened on is a part, at the number its
-             * own header states — so opening part 3 of a set works. */
-            SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
-            SX(SegScanDir)(sh, inVol, inDir);
+             * own header states — so opening part 3 of a set works.
+             * Not a Compact Pro segment but the last on a disk ejected
+             * for the destination: the last one is asked for first, and
+             * this one when the join wants it (DECISIONS.md 2026-12-01,
+             * *the set read ahead whole*). */
+            if (inOff && sh->desc.scheme == UNC_FORMAT_CPTSEG &&
+                !sh->desc.nparts) {
+                if (sh->desc.part <= kSegMaxKnown)
+                    sh->plen[sh->desc.part] = (uint32_t)A->size;
+            } else {
+                SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
+                SX(SegScanDir)(sh, inVol, inDir);
+            }
             /* A part that arrived wrapped was unwrapped into the OUTPUT
              * folder, so the rest of the set is not there: it is still
              * where the user left it. */
@@ -457,27 +472,21 @@ static int SegSetup(const SegSetupArgs *A)
                 sh->desc.scheme == UNC_FORMAT_MIMESEG)
                 SegFindLast(sh, 1);
             /* A Compact Pro set opened anywhere but its last segment
-             * does not yet know how many segments it has. */
-            if (sh->desc.nparts == 0 &&
-                sh->desc.scheme == UNC_FORMAT_CPTSEG) {
-                int want = (int)sh->desc.part, asked = 0;
-                SegFindLast(sh, 1);
-                /* No index here: the last segment is on another disk, or
-                 * in another folder. It is numbered above the one opened,
-                 * so each part after that one not found yet is asked for
-                 * in turn until a segment carrying the index turns up;
-                 * Cancel, or no user (the autotest), and the set is
-                 * short of its last part. */
-                while (sh->desc.nparts == 0) {
-                    do {
-                        if (++want > kSegMaxKnown) return UNC_ERR_SEGMENTED;
-                    } while (sh->loc[want].name[0]);
-                    if (!SX(SegAskUser) || !SX(SegAskUser)(sh, want))
+             * does not yet know how many segments it has, unless the
+             * scan above met the last one (SegPartOf). */
+            if (sh->desc.scheme == UNC_FORMAT_CPTSEG) {
+                int asked = 0;
+                /* No index here: the last segment is on another disk,
+                 * or in another folder, and its disk is asked for: the
+                 * user knows it, and a disk without it goes back out
+                 * (the maintainer, 2026-12-01). Cancel, or no user (the
+                 * autotest), and the set is short of its last part. */
+                if (sh->desc.nparts == 0) {
+                    if (!SX(SegAskUser) || !SX(SegAskUser)(sh, 0))
                         return UNC_ERR_SEGMENTED;
-                    SegFindLast(sh, want);
                     asked = 1;
                 }
-                if (!asked) {
+                if (!asked && A->desc->nparts == 0) {
                     /* With a count in hand the match rule is stricter —
                      * a middle segment must not carry an index and the
                      * last one must — so everything found under the
@@ -491,6 +500,10 @@ static int SegSetup(const SegSetupArgs *A)
                         ((char *)sh->loc)[z] = 0;
                     SX(SegScanDir)(sh, inVol, inDir);
                 }
+                /* Its disk is in: the parts on it are held. */
+                if (asked || inOff)
+                    SX(SegHoldVol)(sh, sh->loc[sh->desc.nparts].vRefNum,
+                                   (int)sh->desc.nparts);
             }
             }
     return UNC_OK;

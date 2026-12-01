@@ -140,7 +140,8 @@ SHELL_IMAGES = {"segrun": ["tools/overlay/ovl_segrun.c"]}
 # defines, each a SegRunFns entry).
 SEGRUN_CALLS = ["MyOpenFork", "MyHCreate", "MyHDelete", "PStrCat",
                 "PStrCatNum", "ShowNote", "WaitForFront", "fio_read",
-                "fio_seek", "fio_tell", "fio_size", "cache_part", "cache_take"]
+                "fio_seek", "fio_tell", "fio_size", "cache_part", "cache_take",
+                "cache_hold"]
 GLUE_SRC = ["mac/ovl_shim.c", "mac/ovl_reloc.c", "mac/ovl_load_eager.c"]
 # mac/ovl_shim.c's helpers that call an image for several shims. Each maps
 # a shim to the (image, function) pairs it reaches; a shim not named
@@ -207,6 +208,9 @@ CLASSES = {
     "need": [SH + "ovl_segrun.c:seg_need"],
     "release": [SH + "ovl_segrun.c:seg_release"],
     "vs.size": [SH + "ovl_segrun.c:seg_part_size"],
+    # SegHost's (mac/seg_types.h): the set code's, called by the shell
+    "fill": [SH + "ovl_segrun.c:SegFill"],
+    "reopen": [SH + "ovl_segrun.c:SegReopen"],
     # OverlayHost's own crc32, for the crypt image (tools/overlay/overlay.h)
     "crc32": ["ovl_shim.c:ovl_host_crc32"],
     # the segment map a joined set hands its decoder (src/unc_internal.h)
@@ -269,8 +273,8 @@ CIPHERED = sorted(CIPHER_FILES.values())
 # Each rule: (edge kind: None any, "" direct, "*" any indirect, or a
 # class; caller's file; caller regex; target's file; target regex; bits
 # it sets; bits of which it needs one; bits it may not have).
-JOINSET, MIMESET, ADDRSET, PEEKSET, CRYPTSET, MIMEWALK = \
-    8, 16, 32, 64, 128, 256
+JOINSET, MIMESET, ADDRSET, PEEKSET, CRYPTSET, MIMEWALK, REOPEN, PROBE = \
+    8, 16, 32, 64, 128, 256, 512, 1024
 ANYSET = JOINSET | MIMESET | ADDRSET
 EDGE_RULES = [
     ("scheme.extract", None, None, None, r"^unc_mime_extract$",
@@ -280,14 +284,18 @@ EDGE_RULES = [
     ("", "unc_segment.c", r"^unc_extract_segments$", None,
      r"^unc_sitseg_emit$", JOINSET, 0, 0),
     ("hdr", None, None, None, None, 0, MIMESET, 0),
-    ("seek_part", None, None, None, None, 0, ADDRSET, 0),
-    ("skip", None, None, None, None, 0, ADDRSET, 0),
-    ("part_size", None, None, None, None, 0, ADDRSET, 0),
+    ("seek_part", None, None, None, None, 0, ADDRSET, PROBE),
+    ("skip", None, None, None, None, 0, ADDRSET, PROBE),
+    ("part_size", None, None, None, None, 0, ADDRSET, PROBE),
     ("payload", None, None, None, None, 0, JOINSET, 0),
     ("stored_crc", None, None, None, None, 0, JOINSET, 0),
     ("crc_fold", None, None, None, None, 0, JOINSET, 0),
+    # the set code's probes read a file it opened, through fio_read only
+    (None, None, None, "ovl_segrun.c", r"^SegPartOf$", PROBE, 0, 0),
+    (None, "ovl_segrun.c", r"^seg_need$", None, r"^unc_segment_first_end$",
+     PROBE, 0, 0),
     ("*", None, None, "unc_segment.c", r"^seg_(read|seek|tell|size)$", 0,
-     ANYSET, 0),
+     ANYSET, PROBE),
     ("", "unc_peek.c", r"^unc_envelope_peek$", None, None, PEEKSET, 0, 0),
     ("*", None, None, "unc_peek.c", r"^p[hw]_", 0, PEEKSET, 0),
     ("extract", None, None, None,
@@ -299,6 +307,9 @@ EDGE_RULES = [
     # MIME's relay is the progress callback only under the MIME walk
     (None, None, None, None, r"^unc_mime_extract$", MIMEWALK, 0, 0),
     ("tick", None, None, "fmt_mime.c", None, 0, MIMEWALK, 0),
+    # fio_read opens a held part again (SegReopen) only for the set's own
+    # stream; the probes under it (SegPartOf...) read files they opened
+    ("reopen", None, None, None, None, REOPEN, 0, REOPEN | PROBE),
 ]
 
 # Call sites whose class is not their last member's: (file, expression).
@@ -317,6 +328,7 @@ for _n in SEGRUN_CALLS:
     CLASSES[_n] = [SH + "macextract_mac.c:" + _n]
 CLASSES["seg_release"] = CLASSES["release"]
 CLASSES["SegPeelClean"] = [SH + "ovl_segrun.c:SegPeelClean"]
+CLASSES["SegDriveOf"] = [SH + "ovl_segrun.c:SegDriveOf"]
 # and the engine's, through the same table
 # what the joiner (in ovl_segrun) calls through SegRunFns, and the shell
 # calls through SegRunExports

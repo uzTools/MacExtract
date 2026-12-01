@@ -187,6 +187,8 @@ long MaxBlock(void);
 Handle NewHandle(Size n);
 void DisposeHandle(Handle h);
 void MoveHHi(Handle h);
+void SetHandleSize(Handle h, Size n);
+OSErr MemError(void);
 void PurgeSpace(Size *total, Size *contig);
 void BlockMoveData(const void *src, void *dst, Size n);
 void NumToString(long v, StringPtr s);

@@ -79,6 +79,9 @@
 
 /* ^0 of the alerts above: `Part <N> of "<name>"` */
 #define S_SEG_PART          "Part "
+/* ...or, asked for before any other disk, `the last part of "<name>"`:
+ * Compact Pro and a spanned zip keep their directory there. */
+#define S_SEG_LAST          "the last part"
 #define S_SEG_OF            " of \""
 #define S_SEG_CLOSE_QUOTE   "\""
 /* ^1: " About <N>K still to read." or " About <N> bytes still to read." */
