@@ -661,6 +661,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-11-30 (the root folder record that stayed zeros) — WITHDRAWN the same day: the zeroed catalog node 3 was `interactive.py` killing the emulator, not 9e9dafca; the per-fork `FlushVol` is out again
 - 2026-11-30 (the intermediate that stayed) — `--dest` read an `ircp` file's envelope output as left behind; it had been deleted, and the harness killed the emulator before the floppy's last catalog block was written
 - 2026-12-01 (the set's part read ahead) — the open part of a set is read ahead like a single archive: a four-part Compact Pro set onto the System floppy of a one-drive 1 MB Plus swaps 12 times, was 60; +28 B CODE, +4 B A5, +32 B on the set image
+- 2026-12-01 (consecutive parts on one disk) — a set's parts on the volume of the open part are read into the same block in the same visit: Education.cpt.#1 on a one-drive Plus swaps 10 times after Extract, was 12, at 1 MB and at 4 MB; +608 B CODE, +32 B A5, +84 B on the set image
 
 ---
 
@@ -28110,3 +28111,49 @@ the free heap, or at 512 KB.
 bundle +32 B; every format's grant +32 B, the 512 KB tier's grants -32 B
 (`retake_budgets.py`); `stack_depth.py --shell` 6,482 -> 6,486 B on its
 deepest chain; `run_tiers.py --check` exit 0, no tally moved.
+
+## 2026-12-01 (consecutive parts on one disk) — a set's parts on the volume of the open part are read into the same block in the same visit: Education.cpt.#1 on a one-drive Plus swaps 10 times after Extract, was 12, at 1 MB and at 4 MB; +608 B CODE, +32 B A5, +84 B on the set image
+
+**Claim (measured):** with the part read ahead (above), parts 3 and 4 of
+`Education.cpt.#1` share Sets 3, yet Sets 3 came back for part 4 (S1, S2, S3
+scan, System, S1, Sys, S2, Sys, S3, Sys, S3, Sys: 12 changes). A split
+archive cost a swap its single-file twin would not.
+
+**Choice:** when the block is first filled for part N and it holds the
+whole remainder of N with room to spare, `cache_chain` (macextract_mac.c)
+reads the parts after N into the same block, in part order, while each is
+located (`loc[k]`) on N's volume, has a length kept by the scan
+(`plen[k]`) and fits whole; a part that fails to open or read short ends
+the chain. The block is sized for N plus the parts that will follow, never
+past `MaxBlock() - kCacheKeep`, so one buffer and one handle remain.
+`SegHost.aofs[k]` says where part k begins (heap, 260 B, set runs only).
+`seg_need` asks `cache_take(h, k)` first: for a part held, it opens
+nothing (so the disk need not be in the drive, and the eject-forgetting of
+`loc[]` is not reached), sets `fio.refNum` 0, `size` = `plen[k]`, and the
+window (`gCacheBase` 0, `gCacheOfs` = `aofs[k]`) over the whole part;
+`fio_read` then serves every read with a `BlockMoveData` and never reloads
+(its reload path is guarded on `refNum`). `seg_release` keeps the block
+while a held part lies beyond the one released; any decoder allocation that
+discards the block (`cache_drop`) forgets the held parts, and `seg_need`
+then opens the part as before. At 1 MB the block is what fits, so a set
+whose parts do not fit degrades to the previous behaviour.
+
+**After (measured, `mv-1M-1d1-ae` and `mv-4M-1d1`, same walk, Dest the
+1.4 MB floppy):** S1, S2, S3 (scan), System, S1, Sys, S2, Sys, S3, Sys: 10
+changes after Extract, at both sizes; part 4 asks for no disk. Output
+byte-exact against `macextract x`, 9 files. `mv-4M-1d1` (`NumDrives 1`,
+built by hand like `mv-1M-1d1`) did not exist. The two sizes give the same
+sequence because the set is 4 parts of 100-200 KB: a larger set at 1 MB is
+the case this does not cover.
+
+**Not done (the maintainer's wider goal: one visit per disk, the scan
+itself dropped):** reading ahead across disks needs the set code to ask for
+the next part's disk from inside the cache fill, and Compact Pro and
+spanned zip to ask the user for the LAST part instead of scanning every
+disk (2026-08-14). Neither is built; the scan's three visits remain, and
+so the best this walk can do is 3 + 6.
+
+**Cost:** CODE +608 B (eager), A5 +32 B, the set image 8,054 -> 8,138 B,
+the bundle +84 B; `stack_depth.py --shell` 6,486 -> 6,670 B on its deepest
+chain (`fio_read` > `cache_chain` > `MyOpenFork`; the engine's own chain is
+unmoved); `run_tiers.py --check` exit 0, no tally moved.

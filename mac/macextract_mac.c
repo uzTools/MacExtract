@@ -394,18 +394,84 @@ static unc_off_t xio_size(void *ctx) { return ((MemIO *)ctx)->size; }
  * at 512 KB, 2026-11-20). Nothing allocates between its dereference and
  * its use, so it is never locked. */
 static Handle gCache;
+static OSErr MyOpenFork(short, long, ConstStr255Param, SignedByte, int, short *);
 static long gCacheCap, gCacheLen;
 static uint32_t gCacheBase;
 static FileIO *gCacheIO;            /* the archive's, or the set's open part */
 static Boolean gCacheOn;            /* set by the first entry's begin */
 
-/* The set code points the cache at the part it has just opened (NULL when
- * it lets one go). The block is sized afresh for the next part, which may
- * be shorter or longer. */
-static void cache_part(FileIO *f)
+/* A set's parts that sit on the same volume as the open one are read into
+ * the same block in the same visit (DECISIONS.md 2026-12-01, *consecutive
+ * parts on one disk*): gAheadLo..gAheadHi are held beyond the open part,
+ * each at SegHost.aofs[part], and cache_take serves one with no open and
+ * so no disk. gCacheOfs is where the served part's bytes begin. */
+static SegHost *gCacheHost;         /* the set whose open part is cached */
+static int gAheadLo, gAheadHi;      /* parts held ahead; 0: none */
+static int gCachePart;              /* the part gCacheIO is */
+static uint32_t gCacheOfs;
+
+static void cache_drop(void)
 {
     if (gCache) { DisposeHandle(gCache); gCache = NULL; }
+    gAheadLo = gAheadHi = 0;
+}
+
+/* The set code points the cache at the part it has just opened (NULL when
+ * it lets one go; the block stays while parts ahead are in it). The block
+ * is sized afresh for the next part, which may be shorter or longer. */
+static void cache_part(FileIO *f, SegHost *h, int part)
+{
+    if (f == NULL && gAheadHi > gCachePart) { gCacheIO = NULL; return; }
+    cache_drop();
     gCacheIO = f;
+    gCacheHost = h;
+    gCachePart = part;
+    gCacheOfs = 0;
+}
+
+/* Part k, if the open part's visit read it: point h->fio at its bytes. */
+static Boolean cache_take(SegHost *h, int part)
+{
+    if (!gCache || h != gCacheHost || part < gAheadLo || part > gAheadHi)
+        return false;
+    h->refNum = 0;
+    h->fio.refNum = 0;
+    h->fio.size = h->plen[part];
+    h->fio.pos = 0;
+    gCacheIO = &h->fio;
+    gCachePart = part;
+    gCacheBase = 0;
+    gCacheLen = (long)h->plen[part];
+    gCacheOfs = h->aofs[part];
+    return true;
+}
+
+/* After the open part is in the block: the parts after it that sit on its
+ * volume and still fit. A part that cannot be read whole ends the chain. */
+static void cache_chain(SegHost *h, int part, long ofs)
+{
+    int k;
+    short ref;
+    long cnt;
+    uint32_t len;
+
+    for (k = part + 1; k <= kSegMaxKnown && h->loc[k].name[0] &&
+         h->loc[k].vRefNum == h->loc[part].vRefNum; k++) {
+        len = h->plen[k];
+        if (len == 0 || len > (uint32_t)(gCacheCap - ofs)) break;
+        if (MyOpenFork(h->loc[k].vRefNum, h->loc[k].dirID, h->loc[k].name,
+                       fsRdPerm, 0, &ref) != noErr) break;
+        cnt = (long)len;
+        if (FSRead(ref, &cnt, *gCache + ofs) != noErr || cnt != (long)len) {
+            FSClose(ref);
+            break;
+        }
+        FSClose(ref);
+        h->aofs[k] = (uint32_t)ofs;
+        ofs += (long)len;
+        if (!gAheadLo) gAheadLo = k;
+        gAheadHi = k;
+    }
 }
 
 static int32_t fio_read(void *ctx, void *buf, int32_t len)
@@ -427,7 +493,19 @@ static int32_t fio_read(void *ctx, void *buf, int32_t len)
              * free cost every run 3.5 s on a 4 MB Mac Plus, moved to the
              * top whatever the archive's size (DECISIONS.md 2026-11-19). */
             cnt = MaxBlock() - kCacheKeep;
-            if (cnt > (long)avail) cnt = (long)avail;
+            if (cnt > (long)avail) {
+                /* and the parts after it on this volume, as many as fit */
+                long want = (long)avail;
+                int k;
+                if (gCacheHost)
+                    for (k = gCachePart + 1; k <= kSegMaxKnown &&
+                         gCacheHost->loc[k].name[0] && gCacheHost->plen[k] &&
+                         gCacheHost->loc[k].vRefNum ==
+                             gCacheHost->loc[gCachePart].vRefNum &&
+                         want + (long)gCacheHost->plen[k] <= cnt; k++)
+                        want += (long)gCacheHost->plen[k];
+                cnt = want;
+            }
             if (cnt > 0 && (gCache = NewHandle(cnt)) != NULL) {
                 MoveHHi(gCache);
                 gCacheCap = cnt;
@@ -435,17 +513,22 @@ static int32_t fio_read(void *ctx, void *buf, int32_t len)
             }
         }
         if (gCache && (long)n <= gCacheCap) {
-            if (f->pos < gCacheBase ||
-                f->pos + n > gCacheBase + (uint32_t)gCacheLen) {
+            if (f->refNum && (f->pos < gCacheBase ||
+                f->pos + n > gCacheBase + (uint32_t)gCacheLen)) {
                 cnt = gCacheCap < (long)avail ? gCacheCap : (long)avail;
+                gAheadLo = gAheadHi = 0;      /* the block is this part's */
                 gCacheLen = 0;
                 gCacheBase = f->pos;
                 if (SetFPos(f->refNum, fsFromStart, (long)f->pos) == noErr &&
-                    FSRead(f->refNum, &cnt, *gCache) == noErr)
+                    FSRead(f->refNum, &cnt, *gCache) == noErr) {
                     gCacheLen = cnt;
+                    if (gCacheHost && gCacheIO == &gCacheHost->fio &&
+                        cnt == (long)avail && cnt < gCacheCap)
+                        cache_chain(gCacheHost, gCachePart, cnt);
+                }
             }
             if (f->pos + n <= gCacheBase + (uint32_t)gCacheLen) {
-                BlockMoveData(*gCache + (f->pos - gCacheBase), buf, (long)n);
+                BlockMoveData(*gCache + gCacheOfs + (f->pos - gCacheBase), buf, (long)n);
                 f->pos += n;
                 return (int32_t)n;
             }
@@ -825,7 +908,7 @@ static void mal_take_budget(MacAlloc *a)
     long freenow;
     long reserve;
     /* The archive cache is no part of what the engine may have. */
-    if (gCache) { DisposeHandle(gCache); gCache = NULL; }
+    cache_drop();
     /* PurgeSpace is not in the 64K ROM (measured 2026-11-06 with the
      * Hard Disk 20 file's HFS loaded, tools/vmac/traptest): there the
      * budget is FreeMem alone, the floor. */
@@ -891,8 +974,7 @@ static void *mal_alloc(void *ctx, uint32_t size)
 #else
     p = NewPtr((long)size + 16);
     if (p == NULL && gCache) {      /* the decoder's need comes first */
-        DisposeHandle(gCache);
-        gCache = NULL;
+        cache_drop();
         p = NewPtr((long)size + 16);
     }
 #endif
@@ -3430,7 +3512,7 @@ static const SegRunFns gSegRunFns = {
 #endif
     &gSegShort, &gBackground,
     unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
-    ovl_seg_hook, cache_part
+    ovl_seg_hook, cache_part, cache_take
 };
 
 /* Its functions, for this set; NULL if the image is not there. SX(f)
@@ -4220,9 +4302,9 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         ret = unc_extract_as(extractedAs, &io, &sk, &al, prog, &opt);
     }
     gPeakUsage = ma.initial - ma.lowmark;   /* engine heap high-water mark */
-    if (gCache) DisposeHandle(gCache);
-    gCache = NULL;
+    cache_drop();
     gCacheIO = NULL;
+    gCacheHost = NULL;
     DirFlush(&sink);           /* the held folder's date, before anything else */
     IconFlush(&sink);          /* the top folder's custom-icon bit, last */
 

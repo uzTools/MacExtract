@@ -89,7 +89,7 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 
 - MacExtract has about 7.6 KB more memory to extract with, for every archive that is not a split set; a split set has about half a KB less: the code that asks for a set's parts, and the code that joins them, no longer sit in memory for the other archives.
 - On a Mac Plus, a 280 KB uuencode file comes out in 12 seconds, not 66; a 250 KB Compact Pro archive in 56, not 75; a 190 KB DiskDoubler archive in 10, not 30; a 200 KB base64 mail attachment in 26, not 118; a 300 KB BinHex file with a StuffIt archive inside in under 3 minutes, not 3 and a half. StuffIt's methods 3, 5, 6, 8 and 13 and tar are faster too.
-- On a Mac with one floppy drive, extracting from floppy to floppy asks for a swap when the memory that holds the archive runs out, not at every file: at 1 MB, 4 to 6 swaps for the archives we counted, where it was 128 to 222 (counted on the emulator). A split set is read the same way: a four-part Compact Pro set extracted onto the System disk took 12 swaps, where it took 60.
+- On a Mac with one floppy drive, extracting from floppy to floppy asks for a swap when the memory that holds the archive runs out, not at every file: at 1 MB, 4 to 6 swaps for the archives we counted, where it was 128 to 222 (counted on the emulator). A split set is read the same way, and parts that share a disk are read in one visit: a four-part Compact Pro set extracted onto the System disk took 10 swaps after Extract at 1 MB and at 4 MB, where it took 60.
 - A spanned zip is joined up to part .z255, where it stopped at .z99.
 - LZH archives carry the creation date OS/2's LHA wrote.
 - The command-line version numbers a second file of the same name (NAME~1), as the application does.

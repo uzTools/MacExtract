@@ -26,7 +26,7 @@ typedef struct {
     short drive;        /* its disk's drive when remembered; 0 for none */
 } SegLoc;
 
-typedef struct {
+typedef struct SegHost {
     UncSegmentDesc desc;
     SegLoc  loc[kSegMaxKnown + 1];   /* loc[p].name[0] == 0 => unknown */
     /* Payload bytes of each part actually opened, so that "how much is
@@ -53,6 +53,7 @@ typedef struct {
     Str63   opened;      /* the file opened: the set's name where it has none */
     unsigned char askLast;   /* the part asked for may not exist (a split) */
     uint32_t plen[kSegMaxKnown + 1];  /* a part's length, kept past its disk */
+    uint32_t aofs[kSegMaxKnown + 1];  /* where the read ahead holds a part */
     /* The part dialog's own, here rather than in globals so that they
      * cost the heap only while a set is being joined: the folder
      * Standard File showed last, and the volumes mounted when the
@@ -134,7 +135,8 @@ typedef struct {
     uint16_t  (*unc_crc16_arc)(uint16_t, const uint8_t *, int32_t);
     uint16_t  (*unc_crc16_xmodem)(uint16_t, const uint8_t *, int32_t);
     int32_t   (*ovl_seg_hook)(int32_t, struct OvlArgs *);
-    void (*cache_part)(FileIO *);         /* the archive read ahead */
+    void (*cache_part)(FileIO *, struct SegHost *, int); /* the read ahead */
+    Boolean (*cache_take)(struct SegHost *, int);  /* a part it read ahead */
 } SegRunFns;
 
 typedef struct SegRunExports {
