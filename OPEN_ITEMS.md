@@ -306,6 +306,30 @@ HYPOTHESIS until read off the builds and `tools/run_tiers.py` (FORMATS.md,
 |---|---|---|
 | the zip end-record scan, in both `ovl_exo` and `ovl_sniff` | 284 B of code (MEASURED 2026-11-27, after the joiner left); it stays resident because the exo and sniff images reach it through the host vector | one copy in each image would cost a bundle-keeping layer about 200 B (hypothesis, not built) |
 
+## The files' total size in the destination dialog: priced, not built
+
+Asked by the maintainer 2026-12-01: show the total to be extracted beside
+the chosen disk's free space, with a warning when it will not fit.
+Prototype: the CLI's listing (`opt.list_only`) run before `AskDest`, every
+decoder still loaded; patch kept at
+`~/.cache/macextract/prototypes/dest-size-2026-12-01.patch` (not run on an
+emulator, the dialog never seen).
+
+| what | finding |
+|---|---|
+| total known from the directory or headers | StuffIt, StuffIt 5, Compact Pro, zip, LZH, ARC, PackIt, DiskDoubler, MAR, Tomes, Apple Backup, SuperDisk!, Now, AppleSingle/Double, MacBinary, BinHex, tar (MEASURED: `macextract l` over the corpus) |
+| known only after reading the whole file | uuencode, MIME/base64 |
+| unknown | gzip, `.Z`, LZ4, btoa, split sets (parts not open before the dialog); an envelope gives a lower bound only (hypothesis) |
+| cost | resident CODE +372 B, A5 -4 B, `IMAGE_DESTDLG` +580 B (MEASURED, `retake_budgets.py --dry-run`) |
+| time on a Plus | ESTIMATE: 0.1-0.4 s StuffIt (small), Compact Pro, zip; ~1 s tar; 1-3 s BinHex; **5-9 s for a 300-entry classic StuffIt**, which has no directory: a header read and a seek per entry |
+| draft text | `Needs 3.2 MB, 40 MB free.` / `Too big: needs 3.2 MB, 1.4 MB free.` / `40 MB free.` / `Needs over 3.2 MB, 40 MB free.`; awaiting the maintainer |
+
+**What would close it:** the maintainer's approval of the text; sizes
+rounded up to the chosen disk's allocation blocks (bytes alone can be
+megabytes off on a large volume); a cut-off or the read-ahead cache for a
+long classic StuffIt; the time measured on the emulator; the 512 KB
+fallback (listing out of memory shows the free space alone) seen.
+
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
 From Macintosh Repository's *Compression & Archiving* category, read
