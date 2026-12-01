@@ -20,6 +20,8 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 ## Fixed
 
 - Japanese (Shift-JIS) names in LZH archives were cut into folders where a character's second byte was a backslash; they come out as one name.
+- On a Mac with one floppy drive, a split set extracted onto a floppy other than the System disk wrote nothing ("folder could not be created"): the window asking for a part took the destination disk away. It stays now; a 1.2 MB spanned zip on three floppies came out whole onto a fourth at 1 MB.
+- The window asking for a split set's part names the set, "Big.zip" or "Education.cpt", not the part that was opened.
 
 ## Checked this time
 

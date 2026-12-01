@@ -663,6 +663,8 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-01 (the set's part read ahead) — the open part of a set is read ahead like a single archive: a four-part Compact Pro set onto the System floppy of a one-drive 1 MB Plus swaps 12 times, was 60; +28 B CODE, +4 B A5, +32 B on the set image
 - 2026-12-01 (consecutive parts on one disk) — a set's parts on the volume of the open part are read into the same block in the same visit: Education.cpt.#1 on a one-drive Plus swaps 10 times after Extract, was 12, at 1 MB and at 4 MB; +608 B CODE, +32 B A5, +84 B on the set image
 - 2026-12-01 (the set read ahead whole) — a set is held in memory across its disks before anything is written, and Compact Pro and a spanned zip ask for the disk with the LAST part instead of scanning every disk for it: Education.cpt.#1 on a one-drive Plus swaps 4 times after Extract at 1 MB and at 4 MB, was 10; +208 B CODE, +16 B A5, +874 B on the set's two images
+- 2026-12-01 (the destination the part dialog unmounted) — a split set extracted onto a floppy other than the System's, on one drive, wrote no file at all: Standard File unmounted the destination while a part was asked for. A file held open on the destination keeps it mounted: a 1.2 MB spanned zip on three floppies onto a fourth at 1 MB, 7 of 7 files byte-exact, 16 disk changes after Extract against 20 for a2f4dcc8 given the same hold
+- 2026-12-01 (the set code out of the resident link) — `cache_hold` and `cache_take` go to the set's image, the read ahead's block is one structure the image reaches through a pointer, and a set's prompts name it without the opened part's number ("Big.zip", "Education.cpt"): resident CODE 28,836 -> 28,300 B (+280 B over a2f4dcc8, was +816), A5 -24 B, the set image 8,962 -> 9,870 B with the hold
 
 ---
 
@@ -28247,3 +28249,117 @@ from `main` 8,416 -> 8,584 B of the 12,220 B stack (now through
 joined stream or an addressed set's map (bit PROBE); and a reopen never
 runs under another. Both figures of HEAD are the same with and without
 those rules.
+
+## 2026-12-01 (the destination the part dialog unmounted) — a split set extracted onto a floppy other than the System's, on one drive, wrote no file at all: Standard File unmounted the destination while a part was asked for. A file held open on the destination keeps it mounted: a 1.2 MB spanned zip on three floppies onto a fourth at 1 MB, 7 of 7 files byte-exact, 16 disk changes after Extract against 20 for a2f4dcc8 given the same hold
+
+**Claim (measured):** the untested case of *the set read ahead whole*, a
+set larger than the 1 MB heap, needed an output disk of its own: a spanned
+zip of seven real files cut by Info-ZIP's `zip -s 200k`, 1,233,741 B in
+`Big.z01`-`.z06` of 204,800 B and a 5,823 B `Big.zip` (S1: z01-z03,
+S2: z04-z05, S3: z06 and the `.zip`), extracting to 1,287,779 B, more than
+the System floppy's 791,552 B free; the output went to a blank 1.44 MB
+floppy `Out`. On `mv-1M-1d1-ae` both a2f4dcc8's and 1e4bc87c's builds
+wrote nothing: 1e4bc87c reported "Big: folder could not be created" for
+all seven entries and asked for `Out` never; a2f4dcc8's run, stopped at
+part 3, had asked for every disk but `Out`, and `Out` was empty. A single
+archive (`cursoranimator.sit`) onto the same `Out` came out whole, the
+System asking for `Out` at each write: the set's part dialog is what loses
+it. A probe build (an alert after `SFPGetFile`) read `PBHGetVInfo` on the
+destination: mounted before the dialog, gone after it, with the dialog's
+own Eject taking the disk and, in a second build, with the disk ejected by
+`PBEject` alone before or inside the dialog; Standard File (6.0.8)
+unmounts it. The System's disk survives for the reason UnmountVol gives:
+its file is open.
+
+**Choice:** `SegHoldDest` (the set image) opens a file of its own on the
+destination for as long as the set is read, when the destination is not
+the System's disk: part 0's temporary name (`SegTmpOpen`, "MacExtract
+part 0"), created while the destination is still in its drive after the
+destination dialog, flushed, and closed and deleted by `SegPeelClean` with
+the envelope parts; `SegSetup` releases it on its own failures. On a hard
+disk that is not the startup disk it is one create and one delete. The
+autotest build, which has no dialog, keeps none. Alternatives measured and
+dropped: ejecting the destination ourselves before the dialog (Standard File
+then asks for the application's disk, with nothing online to show) or from
+the dialog's hook (still unmounted at its close); pointing `SFSaveDisk` at
+the System's disk from the hook (Standard File reads it at once and asks
+for it).
+
+**After (measured,** `mv-1M-1d1-ae`, one drive, every change read off the
+emulator's opens of the images; the output read back off `out.img` after
+the emulator quit, every data fork against `macextract x --raw-names`, a
+changed reference byte failing it; no odd access logged):
+
+| build | after Extract | files |
+|---|---|---|
+| a2f4dcc8 | — (stopped at part 3, `Out` never asked for) | 0 |
+| 1e4bc87c | S3, then the report | 0 of 7 |
+| a2f4dcc8 with `SegHoldDest` | S1, Out, S1, S2, S3, Out, then each part and `Out` in turn: 20 | 7 of 7 |
+| this tree | S3, Out, S1, Out, S1, Out, S1, Out, S2, Out, S2, Out, S3, Out, S3, Out: 16 | 7 of 7 |
+
+Nothing of this set is held at 1 MB, by a trace at the fill (`SegFill`'s
+inputs in an alert): the two parts on S3 are held during the setup
+(210,623 B), 104,099 B are left in the block, and a 204,800 B part does
+not fit, so the fill ends where it starts and each part is read through
+the window as before 1e4bc87c; the four fewer changes are the last part
+asked for first rather than parts 4 and 6 scanned for. `SegReopen` is not
+reached by this set (zip's inflate takes its memory once, before the
+first entry): a probe build that drops the held block at the second
+entry's begin (`cache_drop`, what `mal_alloc` does) on Education.cpt.#1
+at 1 MB, all four parts held, re-asked for Part 1 ("Part 1 of
+"Education.cpt" has not been found.", the System's disk in the drive) and
+then each part in turn, S3, S1, S2, Sys, S1, Sys, S2, Sys, S3, Sys, S3,
+Sys, and all nine files came out byte-exact. Before the hold, a set's
+destination on a floppy other than the System's lost every file in each
+build measured; how long that has been so was not measured.
+
+## 2026-12-01 (the set code out of the resident link) — `cache_hold` and `cache_take` go to the set's image, the read ahead's block is one structure the image reaches through a pointer, and a set's prompts name it without the opened part's number ("Big.zip", "Education.cpt"): resident CODE 28,836 -> 28,300 B (+280 B over a2f4dcc8, was +816), A5 -24 B, the set image 8,962 -> 9,870 B with the hold
+
+**Claim (measured, `nm -S` on the eager link):** f785642b and 1e4bc87c
+added 814 B of text to the resident link against a2f4dcc8: `cache_hold`
+400, `cache_take` 108, `ExtractOne` +102, `fio_read` +74, `cache_drop` 60,
+`sink_begin` +40, `cache_part` +30; four statics, 16 B, and two
+`SegRunFns` entries, 8 B. Only a set calls `cache_hold` and `cache_take`.
+
+**Choice:** both move to `mac/seg_run.inc.c`, the image only a set loads;
+the nine statics of the read ahead become one `SegCache gC`, whose fields
+`seg_types.h` names as before (`gCache` is `gC.h`), and `SegRunFns` passes
+its address instead of the two functions. `cache_drop` no longer clears
+`SegHost.held`: `gCacheUsed` 0 says nothing is held, `cache_take` asks it
+first, and `SegHeldSync` clears the marks where the image reads them
+(`SegHoldVol`, `SegFill`). What stays resident is what the window and a
+held part's reads need: `fio_read`'s served offset and reopen, the fill's
+call in `sink_begin`, the hook in `cache_part`, and `ExtractOne`'s closing
+of a part before the destination. The set's name in the part dialog
+(`SegAskUser`) is the opened file's only where the scheme stores none
+(Compact Pro, spanned zip), and now without that part's number: a spanned
+zip opened at `NAME.zNN` is "NAME.zip" (the stem `ExtractOne` already
+matched, checked again by `unc_segment_name_part`), a Compact Pro part
+`NAME.#N` is "NAME"; any other name is shown whole, as before. StuffIt,
+DiskDoubler and MIME sets and `.001` splits already showed the set's name
+without the number; the alerts after a part is chosen and the report name
+no set.
+
+**Cost (measured):** resident CODE 28,836 -> **28,300 B** (a2f4dcc8
+28,020), A5 13,948 -> **13,924 B**; lazy CODE 27,984 -> 27,448 B; the set
+image 8,962 -> **9,870 B** (the move about +560, the name +216, the hold
++128), the setup image 3,298 -> 3,318 B, the bundle 224,772 -> 225,700 B;
+the resident control's CODE +388 B and A5 −4 B, `OVL_SAVED` +944 B. Every
+shipped grant gains 944 B less the images it keeps; `run_tiers.py --check`
+exit 0, no tally moved. Stack, `stack_depth.py --shell`: from `main` 8,584
+-> **8,572 B**, the deepest chain 6,842 -> 6,830 B, the engine's 3,456 B
+unmoved; the setup's path to `SegAskUser` 5,240 -> 5,304 B (`ovl_main` now
+68 B, no longer a tail call, by `-fstack-usage` with `mkoverlay.sh`'s
+flags).
+
+**Walked again on the final build** (one drive, output on the System
+floppy unless named; every output byte-exact as above; no odd access
+logged on `mv-1M-1d1-ae`): the 1.2 MB set onto `Out`, 16 changes, above;
+Education.cpt.#1 at 1 MB and at 4 MB, **S3, S1, S2, Sys: 4** each; `Big.z01`
+opened from a floppy holding it and `Big.zip`, `Big.z02` on a second, **S1,
+S2, Sys: 3**; Empire.sit, one archive (control), S1, Sys, S1, Sys: 4;
+`segcheck.py --mem 1M` 10/10. The prompts, as shown: "Insert the disk with
+the last part of "Big.zip"." (was "... of "Big.z01"."), "Insert the disk
+with Part 2 of "Big.zip"."; "Insert the disk with the last part of
+"Education.cpt"." and "... Part 1 of "Education.cpt"." (was
+""Education.cpt.#1"").

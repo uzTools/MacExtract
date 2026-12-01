@@ -306,7 +306,16 @@ static void SegFindLast(SegHost *h, int p)
  * its parts are, how many there are, and the descriptor the joiner is
  * handed. Moved here from ExtractOne whole; its failures were each four
  * lines of cleanup there, which the caller now does once. */
+static int SegSetupSet(const SegSetupArgs *A);
 static int SegSetup(const SegSetupArgs *A)
+{
+    int r;
+    SX(SegHoldDest)(A->sh, A->outVol, A->outDir);
+    r = SegSetupSet(A);
+    if (r != UNC_OK) SX(SegPeelClean)(A->sh);
+    return r;
+}
+static int SegSetupSet(const SegSetupArgs *A)
 {
     SegHost *sh = A->sh;
     const unsigned char *name = A->name;

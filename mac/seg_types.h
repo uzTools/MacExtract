@@ -48,6 +48,7 @@ typedef struct SegHost {
      * whether any was. */
     short   tmpVol;
     long    tmpDir;
+    short   holdRef;     /* a file held open on the destination (SegSetup) */
     int     peeled;
     unsigned char skipped[kSegMaxKnown + 1];   /* Cancel: go on without it */
     Str63   opened;      /* the file opened: the set's name where it has none */
@@ -68,6 +69,31 @@ typedef struct SegHost {
     long    shownDir;
     short   volRef[kSegVols], volDrv[kSegVols], volN;
 } SegHost;
+
+/* The read ahead's block (mac/macextract_mac.c, *The archive cache*):
+ * the application's, and reached by the set code, which holds a set's
+ * parts in it (cache_hold, cache_take in mac/seg_run.inc.c). `used` is
+ * the held parts' total, 0 while the block is a window on one open part,
+ * so SegHost.held means something only while it is not 0. */
+typedef struct {
+    Handle   h;
+    long     cap, len, used;
+    uint32_t base, ofs;     /* the window's place; the served part's */
+    FileIO  *io;            /* the archive's, or the set's open part */
+    SegHost *host;          /* the set whose parts are cached */
+    int      part;          /* the part io is */
+} SegCache;
+#define gCache      (gC.h)
+#define gCacheCap   (gC.cap)
+#define gCacheLen   (gC.len)
+#define gCacheUsed  (gC.used)
+#define gCacheBase  (gC.base)
+#define gCacheOfs   (gC.ofs)
+#define gCacheIO    (gC.io)
+#define gCacheHost  (gC.host)
+#define gCachePart  (gC.part)
+/* What the block leaves free: kMemReserveMax (macextract_mac.c) + 16K. */
+#define kCacheKeep  (20L * 1024 + 16L * 1024)
 
 typedef struct {
     short    outRef;         /* PEEL: fork being written, 0 in peek mode */
@@ -144,8 +170,7 @@ typedef struct {
     uint16_t  (*unc_crc16_xmodem)(uint16_t, const uint8_t *, int32_t);
     int32_t   (*ovl_seg_hook)(int32_t, struct OvlArgs *);
     void (*cache_part)(FileIO *, struct SegHost *, int); /* the read ahead */
-    Boolean (*cache_take)(struct SegHost *, int);  /* a part it read ahead */
-    long (*cache_hold)(struct SegHost *, int, long); /* a part read whole */
+    SegCache *cache;                      /* its block */
 } SegRunFns;
 
 typedef struct SegRunExports {
@@ -161,6 +186,7 @@ typedef struct SegRunExports {
     void (*seg_release)(void *, UncIO *);
     void (*SegPeelClean)(SegHost *);
     long (*SegHoldVol)(SegHost *, short, int);
+    void (*SegHoldDest)(SegHost *, short, long);
     short (*SegDriveOf)(short);
     int  (*unc_extract_segments)(const UncSegmentDesc *, UncVolumeSource *,
                                  void *, UncSink *, UncAlloc *, UncProgress *,

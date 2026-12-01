@@ -179,8 +179,13 @@ static int SegTmpOpen(SegHost *h, int part, Str255 tmp, short *ref)
 static void SegPeelClean(SegHost *h)
 {
     int p;
+    if (h->holdRef) {               /* the destination's hold, SegSetup */
+        FSClose(h->holdRef);
+        h->holdRef = 0;
+        h->peeled = 1;
+    }
     if (!h->peeled) return;
-    for (p = 1; p <= kSegMaxKnown; p++) {
+    for (p = 0; p <= kSegMaxKnown; p++) {
         Str255 tmp;
         tmp[0] = 0;
         PStrCat(tmp, S_FILE_PART);
@@ -423,6 +428,31 @@ static short SegFileVol(short ref)
     fcb.ioRefNum = ref;
     fcb.ioFCBIndx = 0;
     return PBGetFCBInfoSync(&fcb) == noErr ? fcb.ioFCBVRefNum : 0;
+}
+
+/* The destination, when it is not the System's disk, is held: a file of
+ * this application's is kept open on it while the set is read. Standard
+ * File unmounts the disk it shows when that disk is out of its drive,
+ * which a floppy destination always is while a part is asked for on one
+ * drive, and every file after went to a disk no longer there ("folder
+ * could not be created", measured, 6.0.8; DECISIONS.md 2026-12-01, *the
+ * destination the part dialog unmounted*). UnmountVol refuses a disk with
+ * a file open, as the System's file keeps the System's disk. The file is
+ * a part's temporary name, part 0, and goes in SegPeelClean. */
+static void SegHoldDest(SegHost *h, short vol, long dir)
+{
+    HParamBlockRec pb;
+    Str255 tmp;
+    long z;
+    h->tmpVol = vol;
+    h->tmpDir = dir;
+    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    pb.volumeParam.ioVRefNum = vol;
+    if (PBHGetVInfoSync(&pb) != noErr ||
+        pb.volumeParam.ioVRefNum == SegFileVol(LMGetSysMap()))
+        return;
+    if (!SegTmpOpen(h, 0, tmp, &h->holdRef)) h->holdRef = 0;
+    FlushVol(NULL, vol);           /* in its drive now; clean when it goes */
 }
 
 /* A part not found beside the one before it is on another disk, and on a
@@ -735,12 +765,31 @@ static int SegAskUser(SegHost *h, int part)
         } else
             PStrCat(msg, S_SEG_LAST);    /* the user knows which disk */
         PStrCat(msg, S_SEG_OF);
-        /* The set's own name; a spanned zip states none, and then it is
-         * the name of the file that was opened ("" before). */
+        /* The set's own name. A spanned zip and a Compact Pro set state
+         * none, and then it is the name of the file that was opened, less
+         * that part's own number: "Big.z01" is a part of "Big.zip" and
+         * "Education.cpt.#1" of "Education.cpt". A name not cut that way
+         * is shown whole. */
         {   const unsigned char *nm = h->desc.name;
             short n = (short)h->desc.name_len, i;
-            if (!n) { nm = h->opened + 1; n = h->opened[0]; }
+            const char *ext = "";
+            if (!n) {
+                nm = h->opened + 1;
+                n = h->opened[0];
+                if (h->desc.scheme == UNC_FORMAT_ZIPSEG && h->stemlen &&
+                    unc_segment_name_part(UNC_FORMAT_ZIPSEG, h->stem,
+                        (uint32_t)h->stemlen, nm, (uint32_t)n) > 0) {
+                    n = (short)(h->stemlen + 1);
+                    ext = nm[n] == 'Z' ? "ZIP" : "zip";
+                } else if (h->desc.scheme == UNC_FORMAT_CPTSEG) {
+                    i = n;
+                    while (i > 0 && nm[i - 1] >= '0' && nm[i - 1] <= '9') i--;
+                    if (i < n && i >= 3 && nm[i - 1] == '#' && nm[i - 2] == '.')
+                        n = (short)(i - 2);
+                }
+            }
             for (i = 0; i < n && msg[0] < 200; i++) msg[++msg[0]] = nm[i];
+            PStrCat(msg, ext);
         }
         PStrCat(msg, S_SEG_CLOSE_QUOTE);
         left[0] = 0;
@@ -814,6 +863,13 @@ static int SegAskUser(SegHost *h, int part)
     return SegWanted(h) != 0;
 }
 #endif  /* !UNC_MAC_AUTOTEST */
+#ifdef UNC_MAC_AUTOTEST
+static void SegHoldDest(SegHost *h, short vol, long dir)
+{
+    h->tmpVol = vol;
+    h->tmpDir = dir;
+}
+#endif
 
 /* A message/partial set is read three times over (fmt_mime.c: the walk,
  * each entry's sizing pass, its writing pass), which on floppies is
@@ -854,6 +910,75 @@ static void SegCopyIn(SegHost *h, int part)
     FSClose(in);
 }
 
+/* SegHost.held is good only while the block holds parts: a block given
+ * up (cache_drop, macextract_mac.c) leaves the marks behind. */
+static void SegHeldSync(SegHost *h)
+{
+    int k;
+    if (!gCacheUsed)
+        for (k = 0; k <= kSegMaxKnown; k++) h->held[k] = 0;
+}
+
+/* Part k, if it is held: point h->fio at its bytes. */
+static Boolean cache_take(SegHost *h, int part)
+{
+    if (!gCacheUsed || h != gCacheHost || !h->held[part]) return false;
+    h->refNum = 0;
+    h->fio.refNum = 0;
+    h->fio.size = h->plen[part];
+    h->fio.pos = 0;
+    gCacheIO = &h->fio;
+    gCachePart = part;
+    gCacheBase = 0;
+    gCacheLen = (long)h->plen[part];
+    gCacheOfs = h->aofs[part];
+    return true;
+}
+
+/* Hold part `part` of h whole (0: none), after growing the block by
+ * `more` bytes where the heap allows. At the top of the heap, as the
+ * window is (fio_read). Returns the room left in the block, or -1 if the
+ * part could not be held. Never beside a window: that is made only once
+ * gCacheOn is set, and the set holds parts before (SegSetup) or as it is
+ * set (SegFill). The caller has run SegHeldSync. */
+static long cache_hold(SegHost *h, int part, long more)
+{
+    long cnt;
+    short ref;
+
+    if (*(const short *)0x028EL <= 0) return -1;     /* 64K ROM: no MoveHHi */
+    gCacheHost = h;
+    if (more > gCacheCap - gCacheUsed) {
+        cnt = MaxBlock() - kCacheKeep;
+        if (cnt > gCacheUsed + more) cnt = gCacheUsed + more;
+        if (cnt > gCacheCap) {
+            if (gCache) SetHandleSize(gCache, cnt);
+            else gCache = NewHandle(cnt);
+            if (gCache && MemError() == noErr) {
+                gCacheCap = cnt;
+                MoveHHi(gCache);
+            }
+        }
+    }
+    if (part) {
+        cnt = (long)h->plen[part];
+        if (!gCache || !cnt || cnt > gCacheCap - gCacheUsed ||
+            MyOpenFork(h->loc[part].vRefNum, h->loc[part].dirID,
+                       h->loc[part].name, fsRdPerm, 0, &ref) != noErr)
+            return -1;
+        if (FSRead(ref, &cnt, *gCache + gCacheUsed) == noErr &&
+            cnt == (long)h->plen[part]) {
+            h->aofs[part] = (uint32_t)gCacheUsed;
+            gCacheUsed += cnt;
+            h->held[part] = 1;
+        } else
+            cnt = -1;
+        FSClose(ref);
+        if (cnt < 0) return -1;
+    }
+    return gCacheCap - gCacheUsed;
+}
+
 /* Every part located on volume `vol`, up to part n, held whole in the
  * read ahead's block, as many as fit, in order: the disk is in now, and
  * on one drive it is a swap later (DECISIONS.md 2026-12-01, *the set read
@@ -862,6 +987,7 @@ static long SegHoldVol(SegHost *h, short vol, int n)
 {
     int k;
     long more = 0, room;
+    SegHeldSync(h);
     for (k = 1; k <= n; k++)
         if (!h->held[k] && h->loc[k].name[0] && h->loc[k].vRefNum == vol)
             more += (long)h->plen[k];
@@ -1023,6 +1149,7 @@ static void SegFill(SegHost *h, int cur)
     uint32_t pos, size;
 
     if (n > kSegMaxKnown) n = kSegMaxKnown;
+    SegHeldSync(h);
     for (p = 1; p <= n; p++)
         if ((long)h->plen[p] > big) big = (long)h->plen[p];
     for (p = 1; p <= n; p++)

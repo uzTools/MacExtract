@@ -140,8 +140,7 @@ SHELL_IMAGES = {"segrun": ["tools/overlay/ovl_segrun.c"]}
 # defines, each a SegRunFns entry).
 SEGRUN_CALLS = ["MyOpenFork", "MyHCreate", "MyHDelete", "PStrCat",
                 "PStrCatNum", "ShowNote", "WaitForFront", "fio_read",
-                "fio_seek", "fio_tell", "fio_size", "cache_part", "cache_take",
-                "cache_hold"]
+                "fio_seek", "fio_tell", "fio_size", "cache_part"]
 GLUE_SRC = ["mac/ovl_shim.c", "mac/ovl_reloc.c", "mac/ovl_load_eager.c"]
 # mac/ovl_shim.c's helpers that call an image for several shims. Each maps
 # a shim to the (image, function) pairs it reaches; a shim not named

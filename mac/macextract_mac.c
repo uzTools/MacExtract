@@ -387,36 +387,23 @@ static unc_off_t xio_size(void *ctx) { return ((MemIO *)ctx)->size; }
  * buffers by then — the archive is read in blocks of whatever is free
  * less kCacheKeep, and a swap is needed only when a block runs out. A
  * decoder allocation it stands in the way of discards it (mal_alloc). */
-#define kCacheKeep (kMemReserveMax + 16L * 1024)
+typedef char kCacheKeepIsReserve[kCacheKeep == kMemReserveMax + 16L * 1024 ? 1 : -1];
 /* A handle, so that it can sit at the top of the heap (fio_read): a fixed
  * block in the middle left the heap in two pieces once it went, and a
  * decoder block too large for either was refused (derived-Cool_Tools__.sit
  * at 512 KB, 2026-11-20). Nothing allocates between its dereference and
  * its use, so it is never locked. */
-static Handle gCache;
-static OSErr MyOpenFork(short, long, ConstStr255Param, SignedByte, int, short *);
-static long gCacheCap, gCacheLen;
-static uint32_t gCacheBase;
-static FileIO *gCacheIO;            /* the archive's, or the set's open part */
+static SegCache gC;                 /* seg_types.h names its fields */
 static Boolean gCacheOn;            /* set by the first entry's begin */
 
 /* A set's parts are held whole in the same block (DECISIONS.md
- * 2026-12-01, *the set read ahead whole*): SegHost.held marks them and
- * aofs says where; gCacheUsed is their total, and 0 while the block is a
- * window on one open part. cache_take serves a held part with no open
- * and so no disk; gCacheOfs is where the served part's bytes begin. */
-static SegHost *gCacheHost;         /* the set whose parts are cached */
-static long gCacheUsed;
-static int gCachePart;              /* the part gCacheIO is */
-static uint32_t gCacheOfs;
-
+ * 2026-12-01, *the set read ahead whole*) by the set code (cache_hold,
+ * mac/seg_run.inc.c); gCacheOfs is where the served part's bytes begin.
+ * A drop leaves SegHost.held as it was: gCacheUsed 0 says none is. */
 static void cache_drop(void)
 {
-    int k;
     if (gCache) { DisposeHandle(gCache); gCache = NULL; }
     gCacheCap = gCacheUsed = 0;
-    if (gCacheHost)
-        for (k = 0; k <= kSegMaxKnown; k++) gCacheHost->held[k] = 0;
 }
 
 /* The set code points the cache at the part it has just opened (NULL when
@@ -430,66 +417,6 @@ static void cache_part(FileIO *f, SegHost *h, int part)
     gCacheHost = h;
     gCachePart = part;
     gCacheOfs = 0;
-}
-
-/* Part k, if it is held: point h->fio at its bytes. */
-static Boolean cache_take(SegHost *h, int part)
-{
-    if (!gCache || h != gCacheHost || !h->held[part]) return false;
-    h->refNum = 0;
-    h->fio.refNum = 0;
-    h->fio.size = h->plen[part];
-    h->fio.pos = 0;
-    gCacheIO = &h->fio;
-    gCachePart = part;
-    gCacheBase = 0;
-    gCacheLen = (long)h->plen[part];
-    gCacheOfs = h->aofs[part];
-    return true;
-}
-
-/* Hold part `part` of h whole (0: none), after growing the block by
- * `more` bytes where the heap allows. At the top of the heap, as the
- * window is (fio_read). Returns the room left in the block, or -1 if the
- * part could not be held. */
-static long cache_hold(SegHost *h, int part, long more)
-{
-    long cnt;
-    short ref;
-
-    /* Never beside a window: that is made only once gCacheOn is set, and
-     * the set holds parts before (SegSetup) or as it is set (SegFill). */
-    if (*(const short *)0x028EL <= 0) return -1;     /* 64K ROM: no MoveHHi */
-    gCacheHost = h;
-    if (more > gCacheCap - gCacheUsed) {
-        cnt = MaxBlock() - kCacheKeep;
-        if (cnt > gCacheUsed + more) cnt = gCacheUsed + more;
-        if (cnt > gCacheCap) {
-            if (gCache) SetHandleSize(gCache, cnt);
-            else gCache = NewHandle(cnt);
-            if (gCache && MemError() == noErr) {
-                gCacheCap = cnt;
-                MoveHHi(gCache);
-            }
-        }
-    }
-    if (part) {
-        cnt = (long)h->plen[part];
-        if (!gCache || !cnt || cnt > gCacheCap - gCacheUsed ||
-            MyOpenFork(h->loc[part].vRefNum, h->loc[part].dirID,
-                       h->loc[part].name, fsRdPerm, 0, &ref) != noErr)
-            return -1;
-        if (FSRead(ref, &cnt, *gCache + gCacheUsed) == noErr &&
-            cnt == (long)h->plen[part]) {
-            h->aofs[part] = (uint32_t)gCacheUsed;
-            gCacheUsed += cnt;
-            h->held[part] = 1;
-        } else
-            cnt = -1;
-        FSClose(ref);
-        if (cnt < 0) return -1;
-    }
-    return gCacheCap - gCacheUsed;
 }
 
 static int32_t fio_read(void *ctx, void *buf, int32_t len)
@@ -3531,7 +3458,7 @@ static const SegRunFns gSegRunFns = {
 #endif
     &gSegShort, &gBackground,
     unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
-    ovl_seg_hook, cache_part, cache_take, cache_hold
+    ovl_seg_hook, cache_part, &gC
 };
 
 /* Its functions, for this set; NULL if the image is not there. SX(f)

@@ -96,8 +96,7 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
 #define fio_tell                (gR->fio_tell)
 #define fio_size                (gR->fio_size)
 #define cache_part              (gR->cache_part)
-#define cache_take              (gR->cache_take)
-#define cache_hold              (gR->cache_hold)
+#define gC                      (*gR->cache)
 #define StackSample() ((void)(gR->StackSample ? gR->StackSample(), 0 : 0))
 #define gSegShort               (*gR->pSegShort)
 #define gBackground             (*gR->pBackground)
@@ -114,7 +113,7 @@ static const SegRunExports gX = {
     SegAskUser,
 #endif
     seg_need, seg_part_size, seg_release, SegPeelClean, SegHoldVol,
-    SegDriveOf,
+    SegHoldDest, SegDriveOf,
     unc_extract_segments
 };
 
