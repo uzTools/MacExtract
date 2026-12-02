@@ -311,9 +311,8 @@ HYPOTHESIS until read off the builds and `tools/run_tiers.py` (FORMATS.md,
 Asked by the maintainer 2026-12-01: show the total to be extracted beside
 the chosen disk's free space, with a warning when it will not fit.
 Prototype: the CLI's listing (`opt.list_only`) run before `AskDest`, every
-decoder still loaded; patch kept at
-`~/.cache/macextract/prototypes/dest-size-2026-12-01.patch` (not run on an
-emulator, the dialog never seen).
+decoder still loaded; commit 6fef0791 on tag `archive/dest-size` (on
+v0.47.0's tree; not run on an emulator, the dialog never seen).
 
 | what | finding |
 |---|---|
@@ -329,6 +328,14 @@ rounded up to the chosen disk's allocation blocks (bytes alone can be
 megabytes off on a large volume); a cut-off or the read-ahead cache for a
 long classic StuffIt; the time measured on the emulator; the 512 KB
 fallback (listing out of memory shows the free space alone) seen.
+
+## The progress window names a set's part, not the set
+
+Seen by the maintainer 2026-12-02, wanted for the next release: extracting
+a split set, the progress window's first line reads "Education.cpt.#1", the
+part that was opened; since v0.47.0 the window asking for a part names the
+set ("Education.cpt"). Closing it: the progress window shows the set's
+name the same way. Cost not measured.
 
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
