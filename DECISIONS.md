@@ -665,6 +665,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-01 (the set read ahead whole) — a set is held in memory across its disks before anything is written, and Compact Pro and a spanned zip ask for the disk with the LAST part instead of scanning every disk for it: Education.cpt.#1 on a one-drive Plus swaps 4 times after Extract at 1 MB and at 4 MB, was 10; +208 B CODE, +16 B A5, +874 B on the set's two images
 - 2026-12-01 (the destination the part dialog unmounted) — a split set extracted onto a floppy other than the System's, on one drive, wrote no file at all: Standard File unmounted the destination while a part was asked for. A file held open on the destination keeps it mounted: a 1.2 MB spanned zip on three floppies onto a fourth at 1 MB, 7 of 7 files byte-exact, 16 disk changes after Extract against 20 for a2f4dcc8 given the same hold
 - 2026-12-01 (the set code out of the resident link) — `cache_hold` and `cache_take` go to the set's image, the read ahead's block is one structure the image reaches through a pointer, and a set's prompts name it without the opened part's number ("Big.zip", "Education.cpt"): resident CODE 28,836 -> 28,300 B (+280 B over a2f4dcc8, was +816), A5 -24 B, the set image 8,962 -> 9,870 B with the hold
+- 2026-12-02 (the time left that counted the swaps) — a gap of 5 seconds between the engine's callbacks is a wait and comes off the elapsed time of the estimate; Education.cpt on a one-drive 1 MB Plus said "17 minutes" at 5% and then fell; +28 B CODE, +4 B A5
 
 ---
 
@@ -28363,3 +28364,26 @@ the last part of "Big.zip"." (was "... of "Big.z01"."), "Insert the disk
 with Part 2 of "Big.zip"."; "Insert the disk with the last part of
 "Education.cpt"." and "... Part 1 of "Education.cpt"." (was
 ""Education.cpt.#1"").
+
+## 2026-12-02 (the time left that counted the swaps) — a gap of 5 seconds between the engine's callbacks is a wait and comes off the elapsed time of the estimate; Education.cpt on a one-drive 1 MB Plus said "17 minutes" at 5% and then fell; +28 B CODE, +4 B A5
+
+**Claim (measured):** `mv-1M-1d1-ae`, Education.cpt.#1 onto the System floppy
+(walk of *the set read ahead whole*): the first frame with the progress
+window read "5% about 17 minutes left", then "67% about 31 seconds left".
+`startTicks` was taken before the last part was asked for, the swaps and the
+read into memory, with `done` still 0 (maintainer, Mac Plus: 22 minutes, then
+20 seconds).
+
+**Choice:** `prog_tick` adds any gap over 300 ticks since its previous call to
+`Progress.stall`, and the estimate takes `now - startTicks - stall`. The
+engine calls back every 1 KB of input, so 5 seconds without one is a wait.
+Hooks in the set code (SegAskUser, SegFill) were built first and measured
+17 -> 8 minutes: they missed the System's own "Please insert the disk"
+alert for the destination, which no code of ours sees. The gap rule catches
+that, a mid-extraction swap and a cache fill alike, in the shell only.
+
+**After (measured, same walk):** "estimating time left" until two seconds of
+extraction have passed (the emulator finishes in under two). **Cannot see:** a
+decoder that goes 5 s without a callback would have that time dropped from its
+estimate (none known; the callback is every 1 KB of input). Not tried on a
+real Plus.

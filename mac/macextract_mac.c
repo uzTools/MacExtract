@@ -963,6 +963,8 @@ typedef struct {
     Boolean   cancelled;
     long      lastTicks;    /* TickCount of the last pump, for the 10 Hz gate */
     long      startTicks;   /* TickCount when this layer began, for the ETA */
+    long      callTicks;    /* TickCount of the last callback, for a stall */
+    long      stall;        /* ticks in gaps between callbacks, off the ETA */
     short     shownPct;     /* what the bar and the text currently say, so an */
     long      shownRem;     /* unchanged reading costs no redraw and no flicker */
 } Progress;
@@ -1180,6 +1182,11 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
     short kind;
     Rect box;
 
+    /* The engine calls back every 1 KB of input, so a gap of 5 seconds
+     * is a wait: a part dialog, a swap, the set read into memory, the
+     * System asking for a disk. It is not the extraction's rate. */
+    if (now - pr->callTicks > 300) pr->stall += now - pr->callTicks;
+    pr->callTicks = now;
     if (now - pr->lastTicks < 6) return pr->cancelled ? 0 : 1;   /* ~10 Hz */
     pr->lastTicks = now;
     ProgressPump(pr);
@@ -1187,7 +1194,7 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
     if (total == UNC_SIZE_UNKNOWN || total == 0 || !pr->dlg)
         return 1;
 
-    elapsed = now - pr->startTicks;
+    elapsed = now - pr->startTicks - pr->stall;
     pct = ProgressReading(elapsed, done, total, &rem);
 
     /* Redraw nothing if the estimate as shown and the percentage have
@@ -5192,7 +5199,7 @@ int main(void)
         gprog.ctx = NULL;
         gprog.tick = at_gap_tick;
         long gapStart;
-        gGapPr.startTicks = gGapRun = gGapLast = gapStart = TickCount();
+        gGapPr.startTicks = gGapPr.callTicks = gGapRun = gGapLast = gapStart = TickCount();
         ret = RunExtract(inVol, fsRtDirID, gATName,
                          outVol, fsRtDirID, inVol, fsRtDirID,
                          &gprog, &entries, &errors, NULL);
@@ -5966,7 +5973,8 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         for (depth = 0; depth < 8; depth++) {
             /* Each layer counts its own bytes from zero, so the rate is
              * timed from where that layer started. */
-            pr.startTicks = TickCount();
+            pr.startTicks = pr.callTicks = TickCount();
+            pr.stall = 0;
             /* A Tome read from its data fork may hold parts in its
              * resource fork — System 7.5.5's fonts are in Installation
              * Tome 3's — and they come out beside its files, by a second
