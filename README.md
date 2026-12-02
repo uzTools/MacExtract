@@ -194,8 +194,7 @@ build/macextract x secret.sit -p hunter2 # password-protected
 It is checked byte for byte, both forks, against
 [The Unarchiver](https://theunarchiver.com/) on over 900 real archives, and
 the Mac application the same way while running on an emulated Mac Plus,
-System 7 and Mac OS 9. Two real Macs have run it: an LC 475 under System
-7.6.1 and an iMac under Mac OS 9.2.2. Nothing older has.
+System 7 and Mac OS 9.
 
 ## Support
 

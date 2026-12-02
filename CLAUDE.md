@@ -176,4 +176,4 @@ long they will be waiting.
 - **Show the application.** Screenshots live in `docs/screens/` and come from `tools/vmac/interactive.py` — real frames, not mockups. Re-take them when the UI changes, and **look at each one before committing it**: the harness clicks fixed coordinates and will photograph the wrong window.
 - **Every command in it must be run before it ships.**
 - **Round the numbers.** "16 minutes", not "966 s".
-- **Keep the honesty, drop the hedging.** "Nothing older has" stays; the hypotheses behind an unexplained 40 seconds do not.
+- **Keep the honesty, drop the hedging.** a limitation stays; the hypotheses behind an unexplained 40 seconds do not.
