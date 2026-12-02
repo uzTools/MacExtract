@@ -189,13 +189,6 @@ build/macextract sniff mystery.bin       # what is this?
 build/macextract x secret.sit -p hunter2 # password-protected
 ```
 
-## Is it any good?
-
-It is checked byte for byte, both forks, against
-[The Unarchiver](https://theunarchiver.com/) on over 900 real archives, and
-the Mac application the same way while running on an emulated Mac Plus,
-System 7 and Mac OS 9.
-
 ## Support
 
 MacExtract is free. If it rescued some files for you, you can buy me a
