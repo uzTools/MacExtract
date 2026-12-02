@@ -3984,6 +3984,15 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             ProgOpen((Progress *)prog->ctx, name);
         }
         gAskDest = false;
+        /* Each layer counts its own bytes from zero, so the rate is timed
+         * from where that layer starts, and the first from its progress
+         * window, not from the destination dialog before it (the
+         * maintainer, 2026-12-02). Waits after it are prog_tick's. */
+        {
+            Progress *p = (Progress *)prog->ctx;
+            p->startTicks = p->callTicks = TickCount();
+            p->stall = 0;
+        }
 #endif
         if (famSplit || famZip || segOK) {
             sh = (SegHost *)NewPtr((Size)sizeof(SegHost));
@@ -5971,10 +5980,12 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         gSegShort = false;
 
         for (depth = 0; depth < 8; depth++) {
-            /* Each layer counts its own bytes from zero, so the rate is
-             * timed from where that layer started. */
+#ifdef UNC_MAC_AUTOTEST
+            /* RunExtract starts the clock, past the destination dialog
+             * these builds do not have. */
             pr.startTicks = pr.callTicks = TickCount();
             pr.stall = 0;
+#endif
             /* A Tome read from its data fork may hold parts in its
              * resource fork — System 7.5.5's fonts are in Installation
              * Tome 3's — and they come out beside its files, by a second
