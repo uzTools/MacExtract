@@ -37,7 +37,8 @@ resource 'DITL' (140, purgeable, preload) {
         {  29,  12, 127, 230 }, UserItem   { disabled };
         {  88, 252, 108, 332 }, Button     { enabled,  "" };
         {  88, 251, 120, 334 }, UserItem   { disabled };
-        { 136,  15, 176, 230 }, StaticText { disabled, S_DEST_PROMPT };
+        { 131,  15, 149, 230 }, StaticText { disabled, S_DEST_PROMPT };
+        { 149,  15, 185, 230 }, StaticText { disabled, "" };
     }
 };
 

@@ -3696,6 +3696,8 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
  * for the first layer of a file only (gAskDest), and after it the progress
  * window opens (ProgOpen). Cancel ends the launch (ExitToShell). */
 static Boolean gAskDest;
+static unsigned long gSizeTotal;    /* prototype: bytes the dialog shows */
+static unsigned char gSizeKind;
 static short gDestVol;
 static Point gDestWhere;
 static void ProgOpen(Progress *pr, ConstStr255Param name);
@@ -3752,6 +3754,8 @@ static int AskDest(short *vol)
             OvlDestArgs a;
             a.v = gDestWhere.v;
             a.h = gDestWhere.h;
+            a.kind = gSizeKind;
+            a.total = gSizeTotal;
             if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
             *vol = a.vol;
             return 1;
@@ -3804,6 +3808,72 @@ static OSErr OpenArchiveFork(short vol, long dir, ConstStr255Param name,
         FSClose(*ref);
         gFork = 1;
     }
+}
+
+/* PROTOTYPE (pricing only): the total the destination dialog shows. A
+ * listing of the open archive: begin_entry adds the entry's forks and
+ * skips it, so nothing is decoded. 0 unknown, 1 exact, 2 at least (an
+ * envelope: what is inside it is not what it lists). */
+typedef struct { unsigned long total; short unknown, entries; } SizeSum;
+static int ss_begin(void *ctx, const UncEntryInfo *i)
+{
+    SizeSum *s = (SizeSum *)ctx;
+    if (i->is_dir) return 1;
+    if (i->data_size == UNC_SIZE_UNKNOWN || i->rsrc_size == UNC_SIZE_UNKNOWN)
+        s->unknown = 1;
+    else {
+        unsigned long t = s->total + i->data_size;
+        if (t < i->data_size) t = 0xFFFFFFFFUL;
+        s->total = t + i->rsrc_size;
+        if (s->total < t) s->total = 0xFFFFFFFFUL;
+    }
+    s->entries++;
+    return 1;
+}
+static int ss_write(void *c, UncFork f, const void *b, int32_t n)
+{ (void)c; (void)f; (void)b; (void)n; return 0; }
+static int ss_end(void *c, int st) { (void)c; (void)st; return 0; }
+static void ListTotal(UncFormat f, short refNum, long fileSize)
+{
+    FileIO fio;
+    UncIO io;
+    MacAlloc ma;
+    UncAlloc al;
+    SizeSum ss;
+    UncSink sk;
+    UncOptions opt;
+    long z;
+    long keepShort = gShortBy;
+    gSizeKind = 0;
+    gSizeTotal = 0;
+    fio.refNum = refNum;
+    fio.size = (uint32_t)fileSize;
+    fio.pos = 0;
+    io.ctx = &fio;
+    io.read = fio_read;
+    io.seek = fio_seek;
+    io.tell = fio_tell;
+    io.size = fio_size;
+    ma.budget = ma.initial = ma.lowmark = 0;
+    ma.taken = 0;
+    al.ctx = &ma;
+    al.alloc = mal_alloc;
+    al.free = mal_free;
+    ss.total = 0; ss.unknown = 0; ss.entries = 0;
+    sk.ctx = &ss;
+    sk.begin_entry = ss_begin;
+    sk.write = ss_write;
+    sk.end_entry = ss_end;
+    sk.comment = NULL;
+    sk.set_info = NULL;
+    for (z = 0; z < (long)sizeof opt; z++) ((char *)&opt)[z] = 0;
+    opt.list_only = 1;
+    if (unc_extract_as(f, &io, &sk, &al, NULL, &opt) == UNC_OK &&
+        !ss.unknown && ss.entries > 0) {
+        gSizeTotal = ss.total;
+        gSizeKind = unc_format_is_envelope(f) ? 2 : 1;
+    }
+    gShortBy = keepShort;
 }
 
 static int RunExtract(short inVol, long inDir, ConstStr255Param name,
@@ -3968,6 +4038,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
          * archive is the one file open. */
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
+            if (!(famSplit || famZip || segOK))
+                ListTotal(extractedAs, refNum, fileSize);
+            else
+                gSizeKind = 0;
             if (!AskDest(&outVol)) {
                 if (refNum) FSClose(refNum);
                 ExitToShell();
