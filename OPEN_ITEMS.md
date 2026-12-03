@@ -337,6 +337,18 @@ part that was opened; since v0.47.0 the window asking for a part names the
 set ("Education.cpt"). Closing it: the progress window shows the set's
 name the same way. Cost not measured.
 
+## A surrounding folder when an archive holds more than one item at its root
+
+Wanted by the maintainer 2026-12-03, after StuffIt Expander 5.0.1's
+*Create Surrounding Folder: When the archive contains multiple items*
+(its Compression Extension, `DITL` 3006). Today every entry goes straight
+into the folder chosen in the destination dialog. Not designed, not
+priced. The engine hands entries over as it reads them, so the count at
+the root is known beforehand only where a listing knows it (*The files'
+total size in the destination dialog*, above). **What would close it:**
+the folder's name and what happens when that name is taken; for an
+envelope chain, which layer is counted; the cost measured on every axis.
+
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
 From Macintosh Repository's *Compression & Archiving* category, read
