@@ -666,6 +666,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-01 (the destination the part dialog unmounted) — a split set extracted onto a floppy other than the System's, on one drive, wrote no file at all: Standard File unmounted the destination while a part was asked for. A file held open on the destination keeps it mounted: a 1.2 MB spanned zip on three floppies onto a fourth at 1 MB, 7 of 7 files byte-exact, 16 disk changes after Extract against 20 for a2f4dcc8 given the same hold
 - 2026-12-01 (the set code out of the resident link) — `cache_hold` and `cache_take` go to the set's image, the read ahead's block is one structure the image reaches through a pointer, and a set's prompts name it without the opened part's number ("Big.zip", "Education.cpt"): resident CODE 28,836 -> 28,300 B (+280 B over a2f4dcc8, was +816), A5 -24 B, the set image 8,962 -> 9,870 B with the hold
 - 2026-12-02 (the time left that counted the swaps) — a gap of 5 seconds between the engine's callbacks is a wait and comes off the elapsed time of the estimate; Education.cpt on a one-drive 1 MB Plus said "17 minutes" at 5% and then fell; +28 B CODE, +4 B A5
+- 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped
 
 ---
 
@@ -28387,3 +28388,25 @@ extraction have passed (the emulator finishes in under two). **Cannot see:** a
 decoder that goes 5 s without a callback would have that time dropped from its
 estimate (none known; the callback is every 1 KB of input). Not tried on a
 real Plus.
+
+## 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped
+
+Asked by the maintainer: Aladdin's installer stamps a `.bin` download
+`BINA`/`????` (*the helper list Expander asks for*), which no helper can
+claim by a program's creator. Would a helper whose own creator is `????` do?
+
+**Measured.** A stub from `companion/make_stub.py`, creator `????`, types
+`BINA`; a `BINA`/`????` MacBinary (`12x24fkey.bin`), double-clicked.
+
+| system | `SITx` helper, `BINA`/`SITx` (control) | no helper | `????` helper |
+|---|---|---|---|
+| 6.0.8 (`deskclaim.py`, helpers folder opened first) | archive icon, handed, extracted | refused | refused, blank icon |
+| 7.0.1 (the same) | handed, extracted | refused | refused, blank icon |
+| 9.2 (QEMU, master overlay, the helper on a transfer volume) | not run | StuffIt Expander, no dialog | StuffIt Expander, no dialog, blank icon |
+
+**Consequence.** No helper for `????`: a `BINA`/`????` file reaches
+MacExtract by a drop. On this Mac OS 9.2 master, Expander took the file
+without the alternate-program dialog, where a `BINA`/`TIGR` file got that
+dialog with MacExtract listed first (2026-10-23, *the format 7.0.3 sniffs*, its boot
+image); why is not measured. Frames, stubs and the OS 9 driver:
+`~/.cache/macextract/easyopen/qq/`.
