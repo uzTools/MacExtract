@@ -668,6 +668,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-02 (the time left that counted the swaps) — a gap of 5 seconds between the engine's callbacks is a wait and comes off the elapsed time of the estimate; Education.cpt on a one-drive 1 MB Plus said "17 minutes" at 5% and then fell; +28 B CODE, +4 B A5
 - 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped
 - 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
+- 2026-12-03 (the extension that chose the Expander) — on Mac OS 9.2 a document whose creator has no application goes by its name's extension: `Test.bin`, `BINA`/`ZZZZ`, opened in StuffIt Expander with no dialog, the same file named `Test` asked; with the `SITx` helper registered on the file's volume, MacExtract got it, Expander installed
 
 ---
 
@@ -28406,10 +28407,10 @@ claim by a program's creator. Would a helper whose own creator is `????` do?
 | 9.2 (QEMU, master overlay, the helper on a transfer volume) | not run | StuffIt Expander, no dialog | StuffIt Expander, no dialog, blank icon |
 
 **Consequence.** No helper for `????`: a `BINA`/`????` file reaches
-MacExtract by a drop. On this Mac OS 9.2 master, Expander took the file
-without the alternate-program dialog, where a `BINA`/`TIGR` file got that
-dialog with MacExtract listed first (2026-10-23, *the format 7.0.3 sniffs*, its boot
-image); why is not measured. Frames, stubs and the OS 9 driver:
+MacExtract by a drop. On Mac OS 9.2 Expander took the file without the
+alternate-program dialog because it was named `Test.bin`: the `.bin`, not
+the creator, chose it (corrected the same day, *the extension that chose
+the Expander*, below). Frames, stubs and the OS 9 driver:
 `~/.cache/macextract/easyopen/qq/`.
 
 ## 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
@@ -28462,3 +28463,36 @@ MacBinary dates moved, as at every make_dist); each HFS floppy loses
 and an invisible `Icon` + CR on both HFS floppies, and exempts that file
 from "every item placed" by name, as it does the `Desktop` file: on the
 floppy without the icon it reports both, with the flag cleared the flag.
+
+## 2026-12-03 (the extension that chose the Expander) — on Mac OS 9.2 a document whose creator has no application goes by its name's extension: `Test.bin`, `BINA`/`ZZZZ`, opened in StuffIt Expander with no dialog, the same file named `Test` asked; with the `SITx` helper registered on the file's volume, MacExtract got it, Expander installed
+
+Asked by the maintainer: a Retro68 `.bin`, freshly downloaded, opened on
+a double-click when StuffIt was installed; can MacExtract do the same?
+
+**Measured (QEMU, the Mac OS 9.2 master under a qcow2 overlay, one boot
+each, a transfer volume holding MacExtract and the file, 12x24fkey.bin's
+MacBinary).** The master is stock 9.2 with StuffIt Expander 6.0 and
+DropStuff 6.0, no StuffIt Finder add-ons, `File Exchange Preferences`
+holding one flags word and no remembered choice (read with `7z` in
+`tools/sandbox.py`).
+
+| file | helpers on its volume | opened in |
+|---|---|---|
+| `Test.bin`, `BINA`/`????` | none | StuffIt Expander, no dialog |
+| `Test.bin`, `BINA`/`ZZZZ` | none | StuffIt Expander, no dialog |
+| `Test`, `BINA`/`ZZZZ` | none | the dialog: MacExtract, QuickTime Player, StuffIt Expander |
+| `Test.bin`, `BINA`/`ZZZZ` | `SITx` helper, added from the host, volume's desktop database kept | StuffIt Expander |
+| `Test.bin`, `BINA`/`ZZZZ` | the same, `Desktop DB`/`DF` deleted so the Finder rebuilt them at mount | the helper, then MacExtract's *Extract into this folder* |
+
+**Reading.** The extension decides before the type does; the master's
+Internet Config map has `.bin` → `BINA`/`SITx` *StuffIt Expander*, so
+`SITx` is looked up, and the volume's own desktop database is asked
+before the boot volume's (hypothesis from the last two rows and Tempelmann's
+order, *the stub that sorts*). Whether the Finder reads Internet Config's
+map or File Exchange's own extension table is not measured, nor other
+extensions, nor `BINA`/`????` with the helper.
+
+**Consequence.** Nothing to build: the shipped `SITx` helper is the
+mimic, wherever it is registered on the volume that holds the download
+or Expander is absent. A download stamped by a browser from the same map
+is `BINA`/`SITx` and goes the same way. Frames: `~/.cache/macextract/easyopen/qq/os9-*`.
