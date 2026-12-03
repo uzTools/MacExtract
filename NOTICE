@@ -7,8 +7,9 @@ files hold code transcribed from the references below and are
 LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
 SPDX-License-Identifier line — src/unc_lzdyn.c, src/sit14.c, src/fmt_hecx.c
 and src/fmt_arc.c; third_party/zlib is zlib's;
-and src/ss_dict.h holds Aladdin's bytes (below). The application and the CLI
-link all three, so a binary carries their licences too.
+src/ss_dict.h holds Aladdin's bytes, and mac/macextract_floppy_icon.r
+Apple's floppy outline (both below). The application and the CLI
+link the first three, so a binary carries their licences too.
 
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
 -------------------------------------
@@ -924,10 +925,18 @@ DATA THAT IS NOT OURS AND IS SHIPPED ANYWAY
     2026-08-25): the tail of the `CMod 4` resource, which is the string
     every unfilled entry of method 2's dictionary points at, so a
     method 2 fork that names one cannot be decoded without it either.
+  * `mac/macextract_floppy_icon.r`, the icon the 800K and 1440K
+    floppies carry (added 2026-12-03, the maintainer's call), is drawn
+    on **Apple Computer's generic floppy icon**: the outline, shutter
+    and shading of System 7.5.5's `-3998` family, copied pixel for
+    pixel. The device on its label and the label's colours are ours.
+    It is not linked into the application; only the HFS floppies in
+    dist/ carry it.
+
     Everything else in this repository is either ours (0BSD), LGPL,
-    zlib's, CC0, or fetched rather than committed. This is the
-    exception, it is marked as one, and it is not covered by either of
-    this project's licences.
+    zlib's, CC0, or fetched rather than committed. These are the
+    exceptions, they are marked as such, and they are not covered by
+    either of this project's licences.
 
 The `DDA2` entry that carries no file header of its own — DiskDoubler
 Pro's form for a file it could not compress — and the whole of the

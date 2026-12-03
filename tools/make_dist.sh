@@ -164,8 +164,15 @@ cmake --build build/stub >/dev/null
 rm -rf dist/helpers
 python3 companion/make_helpers.py build/stub/Stub.bin -o "$HFS_TMP/helpers" \
     --zip dist/MacExtract-Helpers.zip
+# The floppy's own icon, which System 7 and later draw for the mounted disk:
+# an invisible "Icon" + CR at the root holding mac/macextract_floppy_icon.r,
+# and the root's has-custom-icon flag, set below (DECISIONS.md 2026-12-03,
+# *the floppy's own icon*). System 6 and 3.0 draw the plain floppy.
+python3 tools/icon/make_disk_icon.py "$HFS_TMP/icon.bin"
+ICON_NAME=$(printf 'Icon\r')
 for img in dist/MacExtract-800K.img "$IMG"; do
     HOME=$HFS_TMP hmount "$img" >/dev/null
+    HOME=$HFS_TMP hcopy -m "$HFS_TMP/icon.bin" ":$ICON_NAME"
     HOME=$HFS_TMP hcopy -m "$HFS_TMP/readme-hfs.bin" ":Read Me"
     HOME=$HFS_TMP hmkdir ":MacExtract Helpers"
     for h in "$HFS_TMP"/helpers/*.bin; do
@@ -206,6 +213,11 @@ def place(path, at):
     rec = [r for r in hfscat.records(open(img, "rb").read()) if r["path"] == path][0]
     hfscat.patch(img, path, 4 + 8, struct.pack(">H", rec["flags"] | INITED))
     hfscat.patch(img, path, 4 + 10, struct.pack(">hh", *at))
+# The root's has-custom-icon flag (kHasCustomIcon, $400: Inside Macintosh:
+# Macintosh Toolbox Essentials, 7-16), its other flags kept; the root's
+# window and position are the Finder's own, as before.
+root = [r for r in hfscat.records(open(img, "rb").read()) if r["path"] == (V,)][0]
+hfscat.patch(img, (V,), 22 + 8, struct.pack(">H", root["flags"] | 0x0400))
 place((V, b"MacExtract"), (10, 20))
 place((V, b"Read Me"), (10, 95))
 names = sorted((r["path"][2] for r in hfscat.records(open(img, "rb").read())

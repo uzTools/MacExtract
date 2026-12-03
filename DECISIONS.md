@@ -667,6 +667,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-01 (the set code out of the resident link) — `cache_hold` and `cache_take` go to the set's image, the read ahead's block is one structure the image reaches through a pointer, and a set's prompts name it without the opened part's number ("Big.zip", "Education.cpt"): resident CODE 28,836 -> 28,300 B (+280 B over a2f4dcc8, was +816), A5 -24 B, the set image 8,962 -> 9,870 B with the hold
 - 2026-12-02 (the time left that counted the swaps) — a gap of 5 seconds between the engine's callbacks is a wait and comes off the elapsed time of the estimate; Education.cpt on a one-drive 1 MB Plus said "17 minutes" at 5% and then fell; +28 B CODE, +4 B A5
 - 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped
+- 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
 
 ---
 
@@ -28410,3 +28411,54 @@ without the alternate-program dialog, where a `BINA`/`TIGR` file got that
 dialog with MacExtract listed first (2026-10-23, *the format 7.0.3 sniffs*, its boot
 image); why is not measured. Frames, stubs and the OS 9 driver:
 `~/.cache/macextract/easyopen/qq/`.
+
+## 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
+
+**Decided by the maintainer** (2026-12-03): the two HFS floppies get a
+custom icon, the folder-colour one of the two drafted; its floppy outline
+is Apple's, copied pixel for pixel, and NOTICE says so (*Data that is not
+ours and is shipped anyway*). Nothing else changes: the floppy's root keeps
+MacExtract, the helpers folder and the Read Me, and no document icon moves.
+
+**How the Finder stores a disk's icon (measured).** System 7.5.5 on Mini
+vMac's 256-colour Mac II, a blank 1440K HFS floppy, the icon of a document
+pasted in Get Info, Put Away, the catalog read before and after
+(`hfscat.py`). Three changes: the root's frFlags 0x0000 -> 0x0500
+(0x0400 has-custom-icon, 0x0100 inited) with a position; a new invisible
+`Icon` + CR, type and creator four zero bytes each, flags 0x4000, no data
+fork, a 2,670 B resource fork holding `ICN#`, `icl8`, `icl4`, `ics#`,
+`ics8`, `ics4` at -16455, unnamed, attributes 0; and the `Desktop` file
+any small volume gets on mounting. Documented: the ID and the flag
+(Inside Macintosh: Macintosh Toolbox Essentials, 7-16, for files); the
+folder's `Icon` + CR only in Apple's sample code (SetCustomIcon,
+CreateDirWCustIcon), not in Inside Macintosh.
+
+**What a drag does with it (measured, the same machine).** That floppy
+dragged onto the hard disk made a folder with frFlags 0x0500 and the
+`Icon` + CR copied: the folder draws the disk's icon. So whoever drags
+the whole floppy gets a folder that looks like it; dragging the
+application and the helpers folder is unaffected. Accepted.
+
+**The form.** `mac/macextract_floppy_icon.r` (not linked into the
+application) holds the family; `tools/icon/make_disk_icon.py` writes it as
+the Finder does, zero type and creator, invisible; `tools/make_dist.sh`
+copies it to each HFS floppy's root and ORs 0x0400 into the root's frFlags,
+leaving inited off so the Finder places the disk itself. The 400K MFS
+floppy has no root record to flag and carries none.
+
+**Seen on the rebuilt 800K** (`mountcheck.py --open`): System 3.0 and
+6.0.8 draw the plain floppy and open it, three items, the `Icon` file
+hidden; 7.0.1 draws the custom icon in black and white and opens it the
+same; 7.5.5 in 256 colours draws it, plain and selected. Not seen:
+7.6.1, Mac OS 8 and 9, 16 colours, the 1440K on any System (built the
+same way), a real floppy drive.
+
+**Price.** No code: the application's payload is unchanged (only the
+MacBinary dates moved, as at every make_dist); each HFS floppy loses
+3,072 B of free space to the `Icon` file (800K 303,104 -> 300,032 B free,
+1440K 954,368 -> 951,296, hvol).
+
+**Checked by `tools/check_helpers.py`**, which requires the root's 0x0400
+and an invisible `Icon` + CR on both HFS floppies, and exempts that file
+from "every item placed" by name, as it does the `Desktop` file: on the
+floppy without the icon it reports both, with the flag cleared the flag.

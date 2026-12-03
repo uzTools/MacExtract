@@ -334,14 +334,23 @@ def check_layout(img):
     *the floppy that works locked*); and every icon inside its folder's
     window with the margins that showed no scroll bars. It cannot see the
     scroll bars themselves, only the emulator's frames do. The Desktop file, invisible, and the
-    root, whose rectangle every Finder measured ignores, are not checked."""
+    root, whose rectangle every Finder measured ignores, are not checked;
+    nor is the invisible "Icon" + CR, left uninited at 0,0 as System 7.5.5's
+    Finder writes it. That file and the root's has-custom-icon flag must be
+    there: the floppy's own icon (DECISIONS.md 2026-12-03, *the floppy's
+    own icon*). It cannot see the icon drawn; the emulator's frames do."""
     sys.path.insert(0, os.path.join(ROOT, "tools", "vmac"))
     import hfscat
     bad = []
     rects, at = {}, {}
+    icon = None
     for r in hfscat.records(open(img, "rb").read()):
         p = ":".join(x.decode("mac_roman") for x in r["path"])
-        if len(r["path"]) < 2 or r["path"][-1] == b"Desktop":
+        if len(r["path"]) == 1 and not r["flags"] & 0x0400:
+            bad.append(f"{p}: the root lacks the has-custom-icon flag (0x{r['flags']:04X})")
+        if len(r["path"]) == 2 and r["path"][1] == b"Icon\r":
+            icon = r
+        if len(r["path"]) < 2 or r["path"][-1] in (b"Desktop", b"Icon\r"):
             continue
         rec = r["rec"]
         if r.get("type") is not None:                   # a file: FInfo at +4
@@ -354,6 +363,9 @@ def check_layout(img):
         if not fl & 0x0100 or (v, h) == (0, 0):
             bad.append(f"{p}: not placed (flags 0x{fl:04X}, at {v},{h})")
         at[tuple(r["path"])] = (v, h)
+    if icon is None or not icon["flags"] & 0x4000:
+        bad.append(f"{img}: no invisible Icon + CR at the root (the floppy's icon) — "
+                   "run tools/make_dist.sh")
     # Every icon inside its folder's window by the margins measured to show
     # with no scroll bars on 3.0, 6.0.8 and 7.0.1: the last row at v 122 in
     # a window 210 high, the last column at h 330 in one 398 wide
