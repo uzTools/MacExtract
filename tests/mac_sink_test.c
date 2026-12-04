@@ -264,6 +264,21 @@ OSErr PBHDeleteSync(HParamBlockRec *pb)
     cat_touch_dir(pb->fileParam.ioDirID);
     return noErr;
 }
+OSErr PBHRenameSync(HParamBlockRec *pb)
+{
+    char path[800], to[800];
+    CatRec *r;
+    full_path(pb->fileParam.ioDirID, pb->ioParam.ioNamePtr, 0, path,
+              sizeof path);
+    full_path(pb->fileParam.ioDirID, (ConstStr255Param)pb->ioParam.ioMisc, 0,
+              to, sizeof to);
+    if (access(to, F_OK) == 0) return dupFNErr;
+    r = cat_rec(path, 0);
+    if (rename(path, to) != 0) return fnfErr;
+    if (r) snprintf(r->path, sizeof r->path, "%s", to);
+    cat_touch_dir(pb->fileParam.ioDirID);
+    return noErr;
+}
 static OSErr set_lock(HParamBlockRec *pb, int lock)
 {
     char path[800];

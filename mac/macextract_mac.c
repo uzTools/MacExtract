@@ -2037,6 +2037,20 @@ static OSErr MyHDelete(short vol, long dir, ConstStr255Param name)
     return PBHDeleteSync(&pb);
 }
 
+/* Rename a file within its folder. */
+static OSErr MyHRename(short vol, long dir, ConstStr255Param name,
+                       ConstStr255Param to)
+{
+    HParamBlockRec pb;
+    long z;
+    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    pb.ioParam.ioNamePtr = (StringPtr)name;
+    pb.ioParam.ioVRefNum = vol;
+    pb.ioParam.ioMisc = (Ptr)to;
+    pb.fileParam.ioDirID = dir;
+    return PBHRenameSync(&pb);
+}
+
 /* Unlock one file (PBHRstFLock): an envelope layer the archive locked has
  * to be unlocked before the unwrap can delete it. StampCat does the
  * locking, last, after the forks and the catalog entry. */
@@ -2638,6 +2652,12 @@ static OSErr StreamSelect(MacSink *s, int isRsrc)
  * is in ExtractOne, and threading an out-parameter through five call
  * sites to move one OSErr is the worse trade. */
 static OSErr gLastWriteErr = noErr;
+/* What an envelope layer is called while the layer under it runs, so that
+ * nothing that layer writes can meet its name and be numbered `~1` past
+ * it; empty when it keeps its own (DECISIONS.md 2026-12-04, *the name the
+ * envelope held*). Only the open reads it: the layer's name hints are
+ * still the real name. */
+static Str63 gAlias;
 /* Finder infos refused over the whole operation, every layer of it, so
  * that what to do about them is said once and not once a layer. */
 static int gVetoed;
@@ -3856,7 +3876,8 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
      *     are created on the same volume; UNC_AT_INTERLEAVE established that
      *     this is safe (see FileIO above). --- */
     if (gFork == 1) gFork = 0;
-    err = OpenArchiveFork(inVol, inDir, name, &refNum, &fileSize);
+    err = OpenArchiveFork(inVol, inDir, gAlias[0] ? gAlias : name, &refNum,
+                          &fileSize);
     if (err != noErr) return UNC_ERR_IO;
     if (fileSize <= 0) { FSClose(refNum); return UNC_ERR_FORMAT; }
     GAP_MARK(0);
@@ -5986,12 +6007,17 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         gSegShort = false;
 
         for (depth = 0; depth < 8; depth++) {
-#ifdef UNC_MAC_AUTOTEST
-            /* RunExtract starts the clock, past the destination dialog
-             * these builds do not have. */
-            pr.startTicks = pr.callTicks = TickCount();
-            pr.stall = 0;
-#endif
+            /* Out of the way of what the next layer writes; a name
+             * that is taken leaves it where it is. */
+            gAlias[0] = 0;
+            if (delName[0]) {
+                PStrCat(gAlias, S_FILE_PART);
+                PStrCatNum(gAlias, 100);
+                if (MyHRename(delVol, delDir, delName, gAlias) == noErr)
+                    BlockMoveData(gAlias, delName, gAlias[0] + 1);
+                else
+                    gAlias[0] = 0;
+            }
             /* A Tome read from its data fork may hold parts in its
              * resource fork — System 7.5.5's fonts are in Installation
              * Tome 3's — and they come out beside its files, by a second
@@ -6037,6 +6063,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                  * exactly that reason. */
                 FlushVol(NULL, delVol);
             }
+            /* Kept: it has its own name back. */
+            if (gAlias[0] && delName[0])
+                MyHRename(delVol, delDir, delName, curName);
             if (ret != UNC_OK || errors || pr.cancelled) break;
             if (shape.fileCount != 1 || !shape.name[0]) break;
             /* Only an envelope — or a segmented set, which yields the
