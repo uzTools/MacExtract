@@ -220,20 +220,6 @@ and timed together in one pass; they and their ESTIMATES are FORMATS.md's
 - **a timing build that can open an encrypted archive** (a compile-time
   password beside `UNC_AT_TIMING`): the tick probe reaches no cipher today.
 
-**`-lh1-` (StuffIt method 5, LZH, ARC Trimmed), from MacMount's comparison
-(2026-11-01)**, both C, so neither waits for the pass; each closes when the
-tick probe times it and the images' sizes are re-taken:
-- **the bits left-aligned in a register** inside the tree walk: MacMount
-  measured ~150 → ~106 cycles a level and 6.1 → 3.9 minutes a disk at 1x
-  (macmount VERIFIED.md, *The decoders rewritten*); ours is 230
-  instructions an output byte to its 178. The call already left the loop
-  (FORMATS.md, *Inlining the shared readers*: method 5 −21 %).
-- **the update scan on the `0xFFFF` sentinel** (FORMATS.md, *`-lh1-`'s
-  tree-update search*).
-
-Not taken: a separate output ring (+2 KB peak per entry), and 16-bit node
-indices (68000 discipline: 32-bit arithmetic in hot paths).
-
 ## Where a `.sit.hqx`'s time goes on a Plus: the file work not located
 
 Filed by the maintainer 2026-11-10; measured on `MacburgerHelper.sit` (312
