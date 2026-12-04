@@ -2,66 +2,49 @@
 
 ## Status
 
-**No open blocker on `main`.** **v0.45.0 bombs every 68000 Macintosh** as
-its destination dialog appears (a Mac Plus, 2026-11-14); fixed for 0 B before the v0.46.0 tag, so
-v0.46.0 ships the fix (DECISIONS.md 2026-11-14, *the gray at an odd address*). The one
-before — the application bombing on Mac OS 9.2 on every DiskDoubler archive
-and on SuperDisk! — was an `UncOptions` field the shell never assigned
-(DECISIONS.md 2026-09-04, *the field nobody assigned*). The engine and CLI
-were never affected by anything in this file.
+**No open blocker on `main`;** the latest release is v0.47.0 (2026-12-02).
+The engine and CLI were never affected by anything in this file. The last
+bomb found, v0.45.0's address error on every 68000 Macintosh, was fixed in
+v0.46.0 and passed on the maintainer's Plus (DECISIONS.md 2026-11-14, *the
+gray at an odd address*; 2026-11-17, *the disk in the drive*).
 
-The sample is **74 fixtures** (`tools/vmac/sample.txt`). Each tier's latest
-whole sweep is below; the 2026-10-10 sweeps were each paired with a
-`-D UNC_AT_BUDGET` sweep read field by field (`tools/vmac/README.md`, *Why
-an entry is refused*): no refusal, first-entry error, late image or failed
-keep on any of the 238 runs. **For v0.45.0 every Mini vMac tier was swept
-whole again on 2026-11-02** (`main` at 7a3f1aa plus the autotest build's fix;
-DECISIONS.md 2026-11-02, *the dialogs that became the application*): the
-same tallies as v0.44.0, the 512 KB refusals by name what `run_tiers.py
---check` predicts. Three single NOGRID/EMUDIED, each on a different fixture
-in a different tier, passed when re-run alone.
+**The latest whole sweep of every tier is dated 2026-11-12 or earlier**;
+v0.46.0 and v0.47.0 changed the shell after it. The sample is **74
+fixtures** (`tools/vmac/sample.txt`); a NOGRID or EMUDIED in a sweep is a
+host-side watchdog, re-run alone, and every one so far passed alone
+(`tools/vmac/README.md`). The 2026-10-10 sweeps were each paired with a
+`-D UNC_AT_BUDGET` sweep: no refusal, first-entry error, late image or
+failed keep in 238 runs.
 
-| tier | result |
+| tier | latest whole sweep |
 |---|---|
-| System 3.0 / Finder 5.1, 4 MB Mac Plus (Mini vMac: a 68000 that raises no address error, *Withdrawn claims*) | **74/74**, re-measured whole on 2026-11-02 (`sys30.py`; `export-hc.hqx` NOGRID in the sweep, PASS alone) |
-| System 3.0 / Finder 5.1, **1 MB** — the oldest system, at the RAM floor | **74/74**, re-measured whole on 2026-11-02 (`sys30.py --mem 1M`; `synth-packit-2.pit` NOGRID in the sweep, PASS alone) |
-| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, re-measured whole on 2026-11-12 on d7fed5b7 (`sys30.py --emu mv-512Ke`; `derived-BootTime.cpt` NOGRID in the sweep, PASS alone; DECISIONS.md 2026-11-11, *the release decided in the bundle*), as on 2026-11-11, 2026-11-09, 2026-11-02, 2026-10-23, 2026-10-22, 2026-10-21 and 2026-10-18: two per-entry memory refusals, by name the two `run_tiers.py --shipped` names. With every decoder resident it is 68/72 (2026-10-09); the overlays recovered the other two (FORMATS.md, *Overlays*) |
-| System 6.0.8, 4 MB Mac Plus | **74/74**, re-measured whole on 2026-11-09 on 049d687 with the inline File Manager calls (`run.py`; four EMUDIED in the sweep, each PASS alone on the 2026-11-11 tree; DECISIONS.md 2026-11-11, *the glue the shell expands*) |
-| System 6.0.8, 4 MB, **the stock System Folder** — every INIT and cdev loaded, AppleShare's `Desktop Mgr` among them (`run.py --keep-inits`); beside the stripped tier, not instead of it, since 2026-10-21 | **74/74**, re-measured whole on 2026-11-02 (`run.py --keep-inits`, first pass), as on 2026-10-22; v0.41.0 bombed its first application (*Withdrawn claims*). **At 1 MB the machine does not reach the application**: the System's own stop-sign alert before any grid (2026-10-21), so the 1 MB tier stays stripped |
-| System 6.0.8, **1 MB** — the RAM floor | **74/74**, re-measured whole on 2026-11-12 on d7fed5b7 (`run.py --mem 1M`; `lhasa-maclha-l1_subdir.lzh` EMUDIED in the sweep, PASS alone), as on 2026-11-11, 2026-11-09 and 2026-11-02, and 2026-10-23 (*the runtime the application did not need*) and 2026-10-21 (*the probes that left with the bundle*); no memory-budget refusals remain |
-| System 6.0.8, **512 KB** Macintosh 512Ke | **72/74 on 2026-11-12** on d7fed5b7 and on 2026-11-11, the release keeping its images packed in the bundle's own block (`run.py --emu mv-512Ke --system System6.hfv`, one pass each): `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts. **The four tar envelopes' whole chains are byte-exact through the real application** (`interactive.py --chain`, every data fork; again on 2026-11-12 on `dist/` at d7fed5b7); from before 9593ad80 to ea48a1a8 the layer under them did not come off here, the codecs and then the sniffer not kept, and the codecs' loss read "Archive damaged." (DECISIONS.md 2026-11-11, *the copies that moved down*). **68/74 from 5dfe571a to 4171b4e6**: the four tar envelopes lost the codecs copy at the keep (DECISIONS.md 2026-11-11, *the kilobyte under each copy*). 72/74 on 2026-11-09 twice, once with the inline File Manager calls on 049d687, as on 2026-11-03: `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts. 68/74 on 2026-11-02; Cool Tools and a2basic came back with the StuffIt 5 cipher release, a2ps and popper with the envelope peek (DECISIONS.md 2026-11-03, *the ciphers a header can refuse*, *the envelope that said what it held*), and five chains through the real application on this machine match the CLI. **The model once said 67/72** on budgets 16,888 B stale (*Withdrawn claims*). With every decoder resident, 63/72 (2026-10-09), ten since 2026-10-11 and eleven since 2026-10-17, DERIVED; eleven of 74 since 2026-11-02 and ten since 2026-11-03, DERIVED |
-| Macintosh 512K, **64 KB ROM**, System 3.0 with the `Hard Disk 20` file less its `.Sony` patch (`tools/vmac/hd20boot.py`, `mv-512K`) | **72/74**, re-measured whole on 2026-11-12 on d7fed5b7 in one pass (`sys30.py --rom64`), as on 2026-11-11, 2026-11-09 and 2026-11-07: `synth-dd-m5.dd` and Library_ISBN refused per entry over budget, as on the 512Ke. 70/74 the same day before `high_handle`, Cool Tools and a2basic refused on a split heap (DECISIONS.md 2026-11-07, *the decoders a 64K ROM kept low*). The helpers zip, 16 of 16, by hand on 2026-11-06. Not the `.Sony` a real HD20 loads (FORMATS.md, *A true Macintosh 512K*; MANUAL_TESTS.md §6) |
-| System 7.0.1, 4 MB | **74/74**, re-measured whole on 2026-11-09 on 049d687 with the inline File Manager calls (`run.py --system Sys7.img`, first pass), as on 2026-11-02 and 2026-10-22 — the only tier with a code-cache flush route: `_HWPriv` called on all 72 of the `UNC_AT_BUDGET` sweep, once per kept image plus the bundle fixup |
-| **Macintosh Plus, real** (1 MB, one floppy drive, System 6.0.8 on a floppy; 2026-11-14, a v0.46.0 staged before the fix) | **Address error (ID 02) as the destination dialog appeared**, on a Compact Pro and a StuffIt set; reproduced and fixed before the tag (DECISIONS.md 2026-11-14, *the gray at an odd address*). The released v0.46.0 not yet run on the Plus |
-| **Macintosh LC 475, real, round 3** (2026-10-13, `main` at f4e87ac, MANUAL_TESTS.md §4–§5) | By eye: Standard File across volumes; the destination dialog; a two-floppy split set in one drive, the first ejected and dimmed, unmounted since (DECISIONS.md 2026-10-14); Cancel; Cmd-. on U.S. and AZERTY layouts; output two folders deep; MacExtract and the archive on two floppies, no swap after Save. `/` in names reached the disk as `/`; a second run gave `fold~1`, `fold~2`, `README~1`, nothing overwritten. Two dropped archives: eleven swaps before the first dialog, the System's and the Finder's (DECISIONS.md 2026-10-14). While a window is held the extraction pauses, as every background process does under cooperative multitasking |
-| **Macintosh LC 475, real, round 2** (2026-10-12, `main` at 238feef) | **24/24 archives, 188 files byte-exact in both forks**, graded from Linux over AppleShare: every decoder image on a CPU with a cache, no bomb (MANUAL_TESTS.md §4). A full floppy stopped with *"The disk is full"*, the entry in flight deleted. Without the cache flush: 6 archives, 28 files byte-exact (DECISIONS.md 2026-10-12, *the flush the LC 475 did not need*) |
-| **Macintosh LC 475, real** (68LC040, System 7.6.1, 12 MB) — the first silicon | **9/11 on `dist/` v0.39.0**, 2026-10-11, by eye, not bytes. The two zips were a shell defect every tier was blind to, fixed and re-run under emulation only (DECISIONS.md 2026-10-11, *the zip that was a set of one*). **At the declared 400 KB minimum partition**, a StuffIt 5 archive refused one entry *"at least 136K"* short and the rest came out, no bomb; one archive only |
-| **Mac OS 9.2.2, real PowerPC, HFS+** (2026-10-14, MANUAL_TESTS.md §3) | By the maintainer: launch, PackIt and StuffIt 5 onto HFS+ byte-exact (data forks), 8-bit names right, a 32-character name cut to 31, output two folders deep. A 2.3 GB entry is refused as one entry, confirmed there (DECISIONS.md 2026-10-14) |
-| Mac OS 9.2 (QEMU PowerPC, 68LC040 emulation) | **22/22** on 2026-11-02 (`os9.py --list os9sample.txt --launch`), 17 in one sweep and the last five after it was stopped at the job limit, every one byte-exact; **22/22** on 2026-10-22, launch and quit to the Finder on every one, 20 in the sweep and two on re-run after `./ci.sh` deleted the reference build mid-sweep; **22/22 in one sweep** on 2026-10-10, interactive and autotest builds alike |
+| System 3.0, 4 MB Mac Plus (Mini vMac raises no address error: *Withdrawn claims*) | **74/74**, 2026-11-02 (`sys30.py`) |
+| System 3.0, **1 MB** — the oldest System at the RAM floor | **74/74**, 2026-11-02 (`sys30.py --mem 1M`) |
+| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, 2026-11-12, d7fed5b7 (`sys30.py --emu mv-512Ke`): two per-entry memory refusals, the two `run_tiers.py --shipped` names; 68/72 with every decoder resident (FORMATS.md, *512 KB machines*) |
+| System 6.0.8, 4 MB Mac Plus | **74/74**, 2026-11-09, 049d687 (`run.py`) |
+| System 6.0.8, 4 MB, **the stock System Folder**, every INIT and cdev loaded (`run.py --keep-inits`) | **74/74**, 2026-11-02; v0.41.0 bombed here (issue #1, *Withdrawn claims*). At 1 MB the System's own alert stops the machine before any grid, so the 1 MB tier stays stripped |
+| System 6.0.8, **1 MB** — the RAM floor | **74/74**, 2026-11-12, d7fed5b7 (`run.py --mem 1M`); no memory-budget refusal |
+| System 6.0.8, **512 KB** Macintosh 512Ke | **72/74**, 2026-11-12, d7fed5b7 (`run.py --emu mv-512Ke --system System6.hfv`): `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts; the four tar envelopes' chains byte-exact through the real application (`interactive.py --chain`; DECISIONS.md 2026-11-11, *the copies that moved down*) |
+| Macintosh 512K, **64 KB ROM**, System 3.0 with the `Hard Disk 20` file less its `.Sony` patch (`hd20boot.py`, `mv-512K`) | **72/74**, 2026-11-12, d7fed5b7 (`sys30.py --rom64`): the same two refusals (DECISIONS.md 2026-11-07, *the decoders a 64K ROM kept low*). Not the `.Sony` a real HD20 loads (FORMATS.md, *A true Macintosh 512K*; MANUAL_TESTS.md §3) |
+| System 7.0.1, 4 MB | **74/74**, 2026-11-09, 049d687 (`run.py --system Sys7.img`); the only tier that flushes the code cache (`_HWPriv`, once per kept image and the bundle fixup) |
+| Mac OS 9.2 (QEMU PowerPC, 68LC040 emulation) | **22/22**, 2026-11-02 (`os9.py --list os9sample.txt --launch`), every one byte-exact |
+| **Macintosh Plus, real** (1 MB, one floppy drive, System 6.0.8 from a floppy) | 2026-11-14, staged v0.46.0: address error (ID 02) as the destination dialog appeared, fixed before the tag. 2026-11-17, a build with that fix and the one-drive fixes: "everything is in working order" (DECISIONS.md 2026-11-17, *the disk in the drive*). No later run recorded |
+| **Macintosh LC 475, real** (68LC040, System 7.6.1, 12 MB), three rounds | 2026-10-11, v0.39.0: 9/11 by eye; the two zips were a shell defect, fixed (DECISIONS.md 2026-10-11, *the zip that was a set of one*). At the 400 KB minimum partition a StuffIt 5 archive refused one entry "at least 136K" short, no bomb. 2026-10-12, 238feef: **24/24 archives, 188 files byte-exact in both forks** over AppleShare; a full floppy stops on *"The disk is full"*, the entry deleted (DECISIONS.md 2026-10-12, *the flush the LC 475 did not need*). 2026-10-13, f4e87ac, by eye: Standard File across volumes, a two-floppy set in one drive, Cancel, Cmd-. on U.S. and AZERTY, output two folders deep, `/` in names, a second run numbered `fold~1`, nothing overwritten; while a window is held the extraction pauses, as every background process does (DECISIONS.md 2026-10-14, *the swaps that are the System's*) |
+| **Mac OS 9.2.2, real PowerPC, HFS+** (2026-10-14) | Launch; PackIt and StuffIt 5 onto HFS+ byte-exact (data forks); 8-bit names; a 32-character name cut to 31; output two folders deep; a 2.3 GB entry refused as one entry (DECISIONS.md 2026-10-14, *the file the disk was too full for*) |
 
 The heaviest 4 MB allocation is the same to the byte on all three 4 MB
 tiers, 44 B under the Linux engine (FORMATS.md, *System 7 tier*).
 
-**Every other tier boots System + Finder alone.** The stock-folder row is
-what caught issue #1: `run.py --keep-inits --expect` on `OriginalCM.sit` is
-NOGRID on the v0.41.0 shell and PASS on v0.42.0.
+**Run off the sample**, each graded against this engine's Linux output
+(`run.py --expect`), 2026-10-09/10: all eight AppleLink `.pkg` and the five
+ZipIt `.sea` specimens on all seven Mini vMac tiers (FORMATS.md, *Run on a
+Macintosh*; `tools/specimens/zipit.tsv`); Private File through the password
+dialog on 6.0.8 at 4 and 1 MB and on both 512 KB machines, a wrong password
+refused first.
 
-**Run off the sample**, none of it committable, each graded against this
-engine's Linux output (`run.py --expect`):
-
-- **AppleLink `.pkg`**: all eight real packages byte-exact on all seven Mini
-  vMac tiers, 2026-10-10 (FORMATS.md, *Run on a Macintosh*).
-- **Self-extracting zip**: the five ZipIt `.sea` specimens on all seven,
-  2026-10-10 (`tools/specimens/zipit.tsv`). On System 3.0 at 1440 KB,
-  `zipit-1.4.sea`'s last fork is a per-entry `UNC_ERR_SINK` (the Finder's
-  `DeskTop` fills the Out volume); it passes at 1600 KB.
-- **Private File**: through the password dialog on System 6.0.8 at 4 MB
-  and 1 MB (2026-10-09) and on both 512 KB machines (2026-10-10), a wrong
-  password refused first each time.
-
-Per-tier history and per-fixture tables are FORMATS.md's (*Real-hardware
-verification* and after); re-running is `tools/vmac/README.md`; what no
-emulator can settle is MANUAL_TESTS.md.
+Per-tier numbers are FORMATS.md's (*Real-hardware verification* and after);
+re-running is `tools/vmac/README.md`; what no emulator can settle is
+MANUAL_TESTS.md.
 
 ---
 
