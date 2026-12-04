@@ -669,6 +669,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped
 - 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
 - 2026-12-03 (the extension that chose the Expander) — on Mac OS 9.2 a document whose creator has no application goes by its name's extension: `Test.bin`, `BINA`/`ZZZZ`, opened in StuffIt Expander with no dialog, the same file named `Test` asked; with the `SITx` helper registered on the file's volume, MacExtract got it, Expander installed
+- 2026-12-04 (the creator on the icon) — MacExtract's archive icon gets a cartouche saying "MExt" in the folders' colours, and each helper's documents the same icon with the helper's creator code in it, drawn at build time from the archive icon and a 3x5 font; 0 B of code, every budget unmoved
 
 ---
 
@@ -28496,3 +28497,50 @@ extensions, nor `BINA`/`????` with the helper.
 mimic, wherever it is registered on the volume that holds the download
 or Expander is absent. A download stamped by a browser from the same map
 is `BINA`/`SITx` and goes the same way. Frames: `~/.cache/macextract/easyopen/qq/os9-*`.
+
+## 2026-12-04 (the creator on the icon) — MacExtract's archive icon gets a cartouche saying "MExt" in the folders' colours, and each helper's documents the same icon with the helper's creator code in it, drawn at build time from the archive icon and a 3x5 font; 0 B of code, every budget unmoved
+
+**Decided by the maintainer** (2026-12-02 to 2026-12-04, over drafts on
+the share): the archive icon keeps v0.47.0's page and device, gains the
+designer's cartouche at its top left, and the greys of the cartouche and of
+the device turn into the generic folder's colours (System 7.5.5's -3999:
+a checkerboard of 204/204/255 and white, 153/153/255 for the shadow row;
+light grey and white in 16 colours). MacExtract's own cartouche says
+`MExt`, its creator; each helper's says its creator, so a `.sit` drawn by
+the StuffIt helper says `SIT!` and a `.cpt` `CPCT`. Rejected: the helpers'
+programs' own small icons on the sheet (licensing, and nothing to draw for
+the creators no program owns), and "MExt" on every helper.
+
+**The form.** `mac/macextract_archive_icons.r` 129 is the new icon
+(`tools/icon/import_icons.py`, the application's 128 re-imported unchanged,
+byte for byte). `tools/icon/make_creator_icon.py` reletters its cartouche
+for a creator - rows 8-12 of columns 1-21, the ground put back from the
+cartouche's own first two columns so the checkerboard stays in phase, p
+and q's descenders on the shadow row - in the three large members; the
+small members are the archive icon's. `companion/make_stub.py` calls it
+for every helper, so a helper added to `helpers.tsv` gets its icon with no
+art. Its control: for all 26 creators (MExt and the 25 helpers) it
+reproduces, byte for byte, the 26 families the maintainer approved on the
+share (`Icons (folder colour)`); a glyph changed by one pixel changes the
+five whose code holds it.
+
+**Checked by `tools/check_helpers.py`**: every helper, stamped, zipped and
+on both floppies, carries its own creator's icon; one stamped `SIT!` with
+MacExtract's "MExt" icon instead fails, naming `ICN#`, `icl4`, `icl8`.
+
+**Seen** (System 7.5.5, 256 colours, a copy of the rebuilt 800K with five
+empty documents added): `SIT!`/`SIT!`, `PACT`/`CPCT`, `ZIP `/`ZIP `,
+`CSIT`/`CSIT` and `SIT!`/`MExt` draw `SIT!`, `CPCT`, `ZIP`, `CSIT` and
+`MExt`. **In black and white**: the floppies' prebuilt `Desktop` file
+(make_helpers.py `--desktop`, DECISIONS.md 2026-11-04, *the floppy that is
+ready*) carries each type's `ICN#` alone, so System 7 draws every document
+on a floppy in black and white, as it did before this change. The same
+copy without that file showed no bundle at all: the applications are
+inited, so the Finder reads no bundle there. Not seen: the colour members
+drawn by a Finder (they are the approved bytes), System 6 and 3.0, a hard
+disk's Desktop DB.
+
+**Price** (`tools/retake_budgets.py --dry-run`: nothing moves). The same
+resources at the same sizes: CODE, A5, the images and every budget
+unchanged; `dist/MacExtract.bin` changes in `ICN#`, `icl4` and `icl8` 129
+alone, and the helpers in their icon's bytes.

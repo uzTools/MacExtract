@@ -26,9 +26,9 @@ the stubs can live*). So each stub carries:
     offered*), and DiskDoubler's 40 icon types for that one, which
     MacExtract's bundle leaves to it, so that it is what Easy Open offers
     for them (*the helper Easy Open offers for DiskDoubler's icons*);
-  - one icon family, the archive icon, read from
-    mac/macextract_archive_icons.r (tools/icon/make_archive_icon.py),
-    for its documents.
+  - one icon family for its documents: MacExtract's archive icon with the
+    helper's creator code in its cartouche (tools/icon/make_creator_icon.py;
+    DECISIONS.md 2026-12-04, *the creator on the icon*).
 
 The resource-fork and MacBinary code is tools/vmac/deskclaim.py's, which
 the stand-in stubs of 2026-10-10/11 were written with.
@@ -40,7 +40,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools", "vmac"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "icon"))
 import deskclaim as D                                         # noqa: E402
-import make_archive_icon as A                                 # noqa: E402
+import make_creator_icon as C                                 # noqa: E402
 
 FAMILY = (b"ICN#", b"ics#", b"icl4", b"ics4", b"icl8", b"ics8")
 ICON = 128
@@ -104,7 +104,7 @@ def stamp(stub, creator, types, name=None, version=None):
     if any(t in (b"BNDL", b"FREF") + FAMILY for t, *_ in res):
         raise SystemExit("make_stub: the stub build already has a bundle")
 
-    for t, data in A.resources().items():
+    for t, data in C.family(creator).items():
         res.append((t, ICON, PURGEABLE, None, data))
     for k, t in enumerate(types):
         res.append((b"FREF", 129 + k, PURGEABLE, None, t + struct.pack(">h", 0) + b"\0"))

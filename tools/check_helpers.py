@@ -21,7 +21,8 @@ Checked, each from where it is decided:
     icon family at ID 128 and nothing else of the six types, the BNDL's
     ICN# list a single pair local 0 -> 128, one 'FREF' per document type,
     every one on local icon 0 (the maintainer, 2026-11-03: the archive
-    icon for its documents), and none for APPL: no application icon (the
+    icon for its documents; since 2026-12-04 with the helper's creator code
+    in its cartouche, which is checked), and none for APPL: no application icon (the
     maintainer, 2026-11-16), in the stamped helpers, in the shipped zip's
     and in the floppies' Desktop files;
   - 'open' 128 with no types, so Easy Open does not offer the helper for an
@@ -131,6 +132,15 @@ def check(path, creator=CREATOR, types=TYPES, ceiling=CEILING):
         ids = sorted(by.get(t, {}))
         if ids != [128]:
             bad.append(f"{t.decode()} IDs {ids}, not the one family at 128")
+    # Its icon is its own creator's: the archive icon with the creator code
+    # in the cartouche (DECISIONS.md 2026-12-04, *the creator on the icon*).
+    sys.path.insert(0, os.path.join(ROOT, "tools", "icon"))
+    import make_creator_icon
+    want_icon = make_creator_icon.family(CREATOR)
+    wrong = [t.decode() for t in FAMILY if by.get(t, {}).get(128) != want_icon[t]]
+    if wrong:
+        bad.append(f"{', '.join(wrong)} 128 not the {CREATOR.decode('mac_roman')!r} icon "
+                   "(tools/icon/make_creator_icon.py)")
 
     # The version Get Info shows: MacExtract's UNC_VERSION (the maintainer,
     # 2026-11-04; a release bumps it), so a helper that missed a bump fails.
