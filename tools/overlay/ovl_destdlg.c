@@ -36,7 +36,93 @@ static struct {
     short       step;           /* 0 idle; 1..len typing; then 103; then 101 */
     long        dir;
     unsigned char name[32];
+    short       lastDisk;       /* the volume item 12 was last written for */
+    unsigned char kind;         /* OvlDestArgs.kind */
+    unsigned long n;            /* ... .n forks listed */
+    const unsigned long *units; /* ... each one's size in 512-byte units */
 } S = { 1 };
+
+/* Item 12: what the extraction needs against what the chosen volume has
+ * free. Units of 512 bytes, so a 32-bit count holds 2 TB; no multiply or
+ * divide of longs (no libgcc here). */
+static void PutStr(unsigned char *d, const char *s)
+{
+    while (*s && d[0] < 250) d[++d[0]] = (unsigned char)*s++;
+}
+static void PutNum(unsigned char *d, unsigned long n)
+{
+    Str255 t;
+    short i;
+    NumToString((long)n, t);
+    for (i = 1; i <= t[0]; i++) d[++d[0]] = t[i];
+}
+static void PutSize(unsigned char *d, unsigned long u)
+{
+    if (u < 2048) {                   /* under 1 MB: whole kilobytes */
+        PutNum(d, u >> 1);
+        PutStr(d, S_DEST_K);
+    } else {
+        unsigned long mb = u >> 11;
+        PutNum(d, mb);
+        if (mb < 100) {
+            unsigned long rem = u & 2047;   /* the tenth: rem * 10 >> 11 */
+            d[++d[0]] = '.';
+            d[++d[0]] = (unsigned char)('0' + (((rem << 3) + (rem << 1)) >> 11));
+        }
+        PutStr(d, S_DEST_MB);
+    }
+}
+/* u rounded up to a multiple of k (both in 512-byte units): shift and
+ * subtract, since a long divide would need libgcc. */
+static unsigned long RoundUp(unsigned long u, unsigned long k)
+{
+    unsigned long d = k, q = 0, bit = 1, r = u;
+    if (k < 2) return u;
+    while (d < 0x80000000UL && (d << 1) <= r) { d <<= 1; bit <<= 1; }
+    while (bit) {
+        if (r >= d) { r -= d; q += bit; }
+        d >>= 1;
+        bit >>= 1;
+    }
+    if (r) q++;
+    return q * k;
+}
+static void WriteSizeLine(DialogPtr dlg)
+{
+    ParamBlockRec pb;
+    Str255 t;
+    short ty;
+    Handle h;
+    Rect r;
+    unsigned long freeu, need, k, i;
+    t[0] = 0;
+    pb.volumeParam.ioCompletion = NULL;
+    pb.volumeParam.ioNamePtr = NULL;
+    pb.volumeParam.ioVRefNum = -LMGetSFSaveDisk();
+    pb.volumeParam.ioVolIndex = 0;
+    if (PBGetVInfoSync(&pb) != noErr) return;
+    /* free blocks (16 bits) x block size in 512s (16 bits): one MULU */
+    freeu = (unsigned long)(unsigned short)pb.volumeParam.ioVFrBlk *
+            (unsigned long)(unsigned short)(pb.volumeParam.ioVAlBlkSiz >> 9);
+    /* each fork whole blocks of the chosen volume */
+    k = (unsigned long)pb.volumeParam.ioVAlBlkSiz >> 9;
+    need = 0;
+    for (i = 0; i < S.n; i++) need += RoundUp(S.units[i], k);
+    if (S.kind == 0) {
+        PutSize(t, freeu);
+        PutStr(t, S_DEST_FREE);
+    } else {
+        PutStr(t, need > freeu ? S_DEST_TOOBIG : S_DEST_NEEDS);
+        if (S.kind == 2) PutStr(t, S_DEST_OVER);
+        PutSize(t, need);
+        PutStr(t, ", ");
+        PutSize(t, freeu);
+        PutStr(t, S_DEST_FREE);
+    }
+    GetDialogItem(dlg, 12, &ty, &h, &r);
+    SetDialogItemText(h, t);
+    S.lastDisk = LMGetSFSaveDisk();
+}
 
 /* QuickDraw's gray, which an image cannot reach as qd.gray. Aligned: a
  * Pattern is eight bytes, so GCC may place it at an odd offset, and the
@@ -229,6 +315,7 @@ static pascal short DestHook(short item, DialogPtr dlg)
         SetPort(save);
         S.drawn = true;
     }
+    if (LMGetSFSaveDisk() != S.lastDisk) WriteSizeLine(dlg);
     if (S.step) {
         short n = S.step++;
         if (n <= S.name[0]) return 0x1000 + S.name[n];
@@ -302,6 +389,10 @@ static int32_t Ask(OvlDestArgs *a)
     LoadFolderIcon();           /* a no-op unless a reload started S afresh */
     S.drawn = false;
     S.step = 0;
+    S.lastDisk = 0;
+    S.kind = a->kind;
+    S.n = a->n;
+    S.units = (const unsigned long *)a->units;
     SFPPutFile(where, "\p", "\p" S_SF_DEST_NAME, NewDlgHookUPP(DestHook),
                &dest, 140, NewModalFilterUPP(DestFilter));
     if (S.cicn) {               /* heap the engine's budget would lose */

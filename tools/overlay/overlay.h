@@ -199,6 +199,9 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 typedef struct {
     int16_t v, h;
     int16_t vol;
+    uint8_t kind;      /* 0 size unknown, 1 exact, 2 at least */
+    uint32_t n;                /* forks listed */
+    const uint32_t *units;     /* each fork's size in 512-byte units */
 } OvlDestArgs;
 
 /* One struct for every entry, because the entry signature is fixed. Fields

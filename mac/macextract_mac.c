@@ -3703,6 +3703,9 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
  * for the first layer of a file only (gAskDest), and after it the progress
  * window opens (ProgOpen). Cancel ends the launch (ExitToShell). */
 static Boolean gAskDest;
+static Handle gSizeH;               /* the listing's forks, in 512-byte units */
+static long gSizeN;                 /* ... how many of them */
+static unsigned char gSizeKind;
 static short gDestVol;
 static Point gDestWhere;
 static void ProgOpen(Progress *pr, ConstStr255Param name);
@@ -3759,13 +3762,21 @@ static int AskDest(short *vol)
             OvlDestArgs a;
             a.v = gDestWhere.v;
             a.h = gDestWhere.h;
-            if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
+            int ok;
+            a.kind = gSizeKind;
+            a.n = gSizeN;
+            if (gSizeH) HLock(gSizeH);
+            a.units = gSizeH ? (const uint32_t *)*gSizeH : NULL;
+            ok = (int)e(NULL, OVL_DEST_ASK, &a, NULL);
+            if (gSizeH) { DisposeHandle(gSizeH); gSizeH = NULL; }
+            if (!ok) return 0;
             *vol = a.vol;
             return 1;
         }
     }
     /* No image (the bundle could not be read): the dialog without New. */
 #endif
+    if (gSizeH) { DisposeHandle(gSizeH); gSizeH = NULL; }
     SFPutFile(gDestWhere, "\p" S_SF_DEST_PROMPT,
               "\p" S_SF_DEST_NAME, NULL, &dest);
     if (!dest.good) return 0;
@@ -3811,6 +3822,92 @@ static OSErr OpenArchiveFork(short vol, long dir, ConstStr255Param name,
         FSClose(*ref);
         gFork = 1;
     }
+}
+
+/* The size the destination dialog shows: a listing of the open archive,
+ * run before the dialog. begin_entry keeps each fork's size in 512-byte
+ * units (the dialog rounds them up to the chosen volume's allocation
+ * blocks, which it can change) and skips the entry, so nothing is decoded.
+ * Kind 0 unknown, 1 exact, 2 at least (an envelope: what is inside it is
+ * not what it lists). The listing runs with no events taken, so it stops
+ * counting after SIZE_LIST_TICKS and the dialog shows the free space alone. */
+#define SIZE_LIST_TICKS 120L
+typedef struct { unsigned long start; long cap; short unknown; } SizeSum;
+static void ss_add(SizeSum *s, unsigned long bytes)
+{
+    uint32_t u;
+    if (bytes == 0) return;
+    if (gSizeN >= s->cap) {
+        if (!gSizeH) gSizeH = NewHandle(0);
+        if (!gSizeH) { s->unknown = 1; return; }
+        s->cap += 128;
+        SetHandleSize(gSizeH, s->cap * 4);
+        if (MemError() != noErr) { s->unknown = 1; return; }
+    }
+    u = (uint32_t)((bytes >> 9) + ((bytes & 511) != 0));
+    ((uint32_t *)*gSizeH)[gSizeN++] = u;
+}
+static int ss_begin(void *ctx, const UncEntryInfo *i)
+{
+    SizeSum *s = (SizeSum *)ctx;
+    if (i->is_dir) return 1;
+    if (i->data_size == UNC_SIZE_UNKNOWN || i->rsrc_size == UNC_SIZE_UNKNOWN)
+        s->unknown = 1;
+    else {
+        ss_add(s, i->data_size);
+        ss_add(s, i->rsrc_size);
+    }
+    if (s->unknown || (unsigned long)TickCount() - s->start > SIZE_LIST_TICKS) {
+        s->unknown = 1;
+        return -1;
+    }
+    return 1;
+}
+static int ss_write(void *c, UncFork f, const void *b, int32_t n)
+{ (void)c; (void)f; (void)b; (void)n; return 0; }
+static int ss_end(void *c, int st) { (void)c; (void)st; return 0; }
+static void ListTotal(UncFormat f, short refNum, long fileSize)
+{
+    FileIO fio;
+    UncIO io;
+    MacAlloc ma;
+    UncAlloc al;
+    SizeSum ss;
+    UncSink sk;
+    UncOptions opt;
+    long z;
+    long keepShort = gShortBy;
+    gSizeKind = 0;
+    gSizeN = 0;
+    fio.refNum = refNum;
+    fio.size = (uint32_t)fileSize;
+    fio.pos = 0;
+    io.ctx = &fio;
+    io.read = fio_read;
+    io.seek = fio_seek;
+    io.tell = fio_tell;
+    io.size = fio_size;
+    ma.budget = ma.initial = ma.lowmark = 0;
+    ma.taken = 0;
+    al.ctx = &ma;
+    al.alloc = mal_alloc;
+    al.free = mal_free;
+    ss.start = (unsigned long)TickCount(); ss.cap = 0; ss.unknown = 0;
+    sk.ctx = &ss;
+    sk.begin_entry = ss_begin;
+    sk.write = ss_write;
+    sk.end_entry = ss_end;
+    sk.comment = NULL;
+    sk.set_info = NULL;
+    for (z = 0; z < (long)sizeof opt; z++) ((char *)&opt)[z] = 0;
+    opt.list_only = 1;
+    SetCursor(*GetCursor(watchCursor));
+    z = unc_extract_as(f, &io, &sk, &al, NULL, &opt);
+    InitCursor();
+    if (z == UNC_OK && !ss.unknown && gSizeN > 0)
+        gSizeKind = unc_format_is_envelope(f) ? 2 : 1;
+    else if (gSizeH) { DisposeHandle(gSizeH); gSizeH = NULL; gSizeN = 0; }
+    gShortBy = keepShort;
 }
 
 static int RunExtract(short inVol, long inDir, ConstStr255Param name,
@@ -3975,6 +4072,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
          * archive is the one file open. */
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
+            if (!(famSplit || famZip || segOK))
+                ListTotal(extractedAs, refNum, fileSize);
+            else
+                gSizeKind = 0;
             if (!AskDest(&outVol)) {
                 if (refNum) FSClose(refNum);
                 ExitToShell();
