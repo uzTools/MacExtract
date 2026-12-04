@@ -3627,3 +3627,16 @@ scripts*).
    constant to land on 1995-01-10 (no `faketime` here). A second volume
    holds `dist/MacExtract.bin`.
 
+
+**What it does** (measured 2026-11-27 and -28): the volume is an installed
+KanjiTalk 7.5 trial build (試用版) from MACLIFE 77's CD, January 1995,
+216,497,349 B as `.7z`. Dated 2026 it shows the expiry dialog
+(有効期限が終了しました) and shuts down on OK; at 1995-01-10 it boots to the
+Finder. The system script stays Roman — the menu bar and Standard File read
+as MacRoman mojibake — with all 271 files copied (the 30 nested ones
+included) and with fresh PRAM (no xpram file). Its `itlc` names script 1
+and `itl0/1/2` 16384 exist; why the Quadra 650 ROM comes up Roman is
+unexplained (hypothesis: the trial wants a Japanese ROM; untested). The
+CD's Read Me says nothing about non-Japanese Macs. MacExtract's File menu
+reads `Open…` with a real ellipsis, which says nothing about a Japanese
+System's reading of `0xC9`.
