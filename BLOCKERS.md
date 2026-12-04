@@ -8,26 +8,28 @@ bomb found, v0.45.0's address error on every 68000 Macintosh, was fixed in
 v0.46.0 and passed on the maintainer's Plus (DECISIONS.md 2026-11-14, *the
 gray at an odd address*; 2026-11-17, *the disk in the drive*).
 
-**The latest whole sweep of every tier is dated 2026-11-12 or earlier**;
-v0.46.0 and v0.47.0 changed the shell after it. The sample is **74
+**Every tier was swept whole on 2026-12-04 at efc2a1ed** (after v0.47.0;
+the engine unchanged since 6cea2ad8, so `build/rel` graded it), one tier at
+a time: each its recorded tally. The sample is **74
 fixtures** (`tools/vmac/sample.txt`); a NOGRID or EMUDIED in a sweep is a
 host-side watchdog, re-run alone, and every one so far passed alone
-(`tools/vmac/README.md`). The 2026-10-10 sweeps were each paired with a
+(`tools/vmac/README.md`); on 2026-12-04, `derived-Education7.1.cpt`
+EMUDIED in both 6.0.8 4 MB and 6.0.8 512Ke and passed alone in both. The 2026-10-10 sweeps were each paired with a
 `-D UNC_AT_BUDGET` sweep: no refusal, first-entry error, late image or
 failed keep in 238 runs.
 
 | tier | latest whole sweep |
 |---|---|
-| System 3.0, 4 MB Mac Plus (Mini vMac raises no address error: *Withdrawn claims*) | **74/74**, 2026-11-02 (`sys30.py`) |
-| System 3.0, **1 MB** — the oldest System at the RAM floor | **74/74**, 2026-11-02 (`sys30.py --mem 1M`) |
-| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, 2026-11-12, d7fed5b7 (`sys30.py --emu mv-512Ke`): two per-entry memory refusals, the two `run_tiers.py --shipped` names; 68/72 with every decoder resident (FORMATS.md, *512 KB machines*) |
-| System 6.0.8, 4 MB Mac Plus | **74/74**, 2026-11-09, 049d687 (`run.py`) |
-| System 6.0.8, 4 MB, **the stock System Folder**, every INIT and cdev loaded (`run.py --keep-inits`) | **74/74**, 2026-11-02; v0.41.0 bombed here (issue #1, *Withdrawn claims*). At 1 MB the System's own alert stops the machine before any grid, so the 1 MB tier stays stripped |
-| System 6.0.8, **1 MB** — the RAM floor | **74/74**, 2026-11-12, d7fed5b7 (`run.py --mem 1M`); no memory-budget refusal |
-| System 6.0.8, **512 KB** Macintosh 512Ke | **72/74**, 2026-11-12, d7fed5b7 (`run.py --emu mv-512Ke --system System6.hfv`): `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts; the four tar envelopes' chains byte-exact through the real application (`interactive.py --chain`; DECISIONS.md 2026-11-11, *the copies that moved down*) |
-| Macintosh 512K, **64 KB ROM**, System 3.0 with the `Hard Disk 20` file less its `.Sony` patch (`hd20boot.py`, `mv-512K`) | **72/74**, 2026-11-12, d7fed5b7 (`sys30.py --rom64`): the same two refusals (DECISIONS.md 2026-11-07, *the decoders a 64K ROM kept low*). Not the `.Sony` a real HD20 loads (FORMATS.md, *A true Macintosh 512K*; MANUAL_TESTS.md §3) |
-| System 7.0.1, 4 MB | **74/74**, 2026-11-09, 049d687 (`run.py --system Sys7.img`); the only tier that flushes the code cache (`_HWPriv`, once per kept image and the bundle fixup) |
-| Mac OS 9.2 (QEMU PowerPC, 68LC040 emulation) | **22/22**, 2026-11-02 (`os9.py --list os9sample.txt --launch`), every one byte-exact |
+| System 3.0, 4 MB Mac Plus (Mini vMac raises no address error: *Withdrawn claims*) | **74/74**, 2026-12-04 (`sys30.py`) |
+| System 3.0, **1 MB** — the oldest System at the RAM floor | **74/74**, 2026-12-04 (`sys30.py --mem 1M`) |
+| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, 2026-12-04 (`sys30.py --emu mv-512Ke`): two per-entry memory refusals, the two `run_tiers.py --shipped` names; 68/72 with every decoder resident (FORMATS.md, *512 KB machines*) |
+| System 6.0.8, 4 MB Mac Plus | **74/74**, 2026-12-04 (`run.py`) |
+| System 6.0.8, 4 MB, **the stock System Folder**, every INIT and cdev loaded (`run.py --keep-inits`) | **74/74**, 2026-12-04; v0.41.0 bombed here (issue #1, *Withdrawn claims*). At 1 MB the System's own alert stops the machine before any grid, so the 1 MB tier stays stripped |
+| System 6.0.8, **1 MB** — the RAM floor | **74/74**, 2026-12-04 (`run.py --mem 1M`); no memory-budget refusal |
+| System 6.0.8, **512 KB** Macintosh 512Ke | **72/74**, 2026-12-04 (`run.py --emu mv-512Ke --system System6.hfv`): `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts; the four tar envelopes' chains byte-exact through the real application (2026-11-12, `interactive.py --chain`; DECISIONS.md 2026-11-11, *the copies that moved down*) |
+| Macintosh 512K, **64 KB ROM**, System 3.0 with the `Hard Disk 20` file less its `.Sony` patch (`hd20boot.py`, `mv-512K`) | **72/74**, 2026-12-04 (`sys30.py --rom64`): the same two refusals (DECISIONS.md 2026-11-07, *the decoders a 64K ROM kept low*). Not the `.Sony` a real HD20 loads (FORMATS.md, *A true Macintosh 512K*; MANUAL_TESTS.md §3) |
+| System 7.0.1, 4 MB | **74/74**, 2026-12-04 (`run.py --system Sys7.img`); the only tier that flushes the code cache (`_HWPriv`, once per kept image and the bundle fixup) |
+| Mac OS 9.2 (QEMU PowerPC, 68LC040 emulation) | **22/22**, 2026-12-04 (`os9.py --list os9sample.txt --launch`, one pass), every one byte-exact |
 | **Macintosh Plus, real** (1 MB, one floppy drive, System 6.0.8 from a floppy) | 2026-11-14, staged v0.46.0: address error (ID 02) as the destination dialog appeared, fixed before the tag. 2026-11-17, a build with that fix and the one-drive fixes: "everything is in working order" (DECISIONS.md 2026-11-17, *the disk in the drive*). No later run recorded |
 | **Macintosh LC 475, real** (68LC040, System 7.6.1, 12 MB), three rounds | 2026-10-11, v0.39.0: 9/11 by eye; the two zips were a shell defect, fixed (DECISIONS.md 2026-10-11, *the zip that was a set of one*). At the 400 KB minimum partition a StuffIt 5 archive refused one entry "at least 136K" short, no bomb. 2026-10-12, 238feef: **24/24 archives, 188 files byte-exact in both forks** over AppleShare; a full floppy stops on *"The disk is full"*, the entry deleted (DECISIONS.md 2026-10-12, *the flush the LC 475 did not need*). 2026-10-13, f4e87ac, by eye: Standard File across volumes, a two-floppy set in one drive, Cancel, Cmd-. on U.S. and AZERTY, output two folders deep, `/` in names, a second run numbered `fold~1`, nothing overwritten; while a window is held the extraction pauses, as every background process does (DECISIONS.md 2026-10-14, *the swaps that are the System's*) |
 | **Mac OS 9.2.2, real PowerPC, HFS+** (2026-10-14) | Launch; PackIt and StuffIt 5 onto HFS+ byte-exact (data forks); 8-bit names; a 32-character name cut to 31; output two folders deep; a 2.3 GB entry refused as one entry (DECISIONS.md 2026-10-14, *the file the disk was too full for*) |
