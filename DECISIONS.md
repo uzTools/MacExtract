@@ -670,6 +670,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
 - 2026-12-03 (the extension that chose the Expander) — on Mac OS 9.2 a document whose creator has no application goes by its name's extension: `Test.bin`, `BINA`/`ZZZZ`, opened in StuffIt Expander with no dialog, the same file named `Test` asked; with the `SITx` helper registered on the file's volume, MacExtract got it, Expander installed
 - 2026-12-04 (the creator on the icon) — MacExtract's archive icon gets a cartouche saying "MExt" in the folders' colours, and each helper's documents the same icon with the helper's creator code in it, drawn at build time from the archive icon and a 3x5 font; 0 B of code, every budget unmoved
+- 2026-12-04 (the colours the floppy lacked) — the floppies' Desktop file carries each distinct icon once, all six members, every FREF pointed at it, so System 7 draws the floppies' icons in colour; 3.0, 6.0.8 and 7.0.1 read it, locked and not, and hand off as before; the 800K and 1440K lose 28 KB, the 400K gains 6 KB
 
 ---
 
@@ -28531,7 +28532,8 @@ MacExtract's "MExt" icon instead fails, naming `ICN#`, `icl4`, `icl8`.
 **Seen** (System 7.5.5, 256 colours, a copy of the rebuilt 800K with five
 empty documents added): `SIT!`/`SIT!`, `PACT`/`CPCT`, `ZIP `/`ZIP `,
 `CSIT`/`CSIT` and `SIT!`/`MExt` draw `SIT!`, `CPCT`, `ZIP`, `CSIT` and
-`MExt`. **In black and white**: the floppies' prebuilt `Desktop` file
+`MExt`. **In black and white** (in colour since the same day, *the colours
+the floppy lacked*): the floppies' prebuilt `Desktop` file
 (make_helpers.py `--desktop`, DECISIONS.md 2026-11-04, *the floppy that is
 ready*) carries each type's `ICN#` alone, so System 7 draws every document
 on a floppy in black and white, as it did before this change. The same
@@ -28544,3 +28546,44 @@ disk's Desktop DB.
 resources at the same sizes: CODE, A5, the images and every budget
 unchanged; `dist/MacExtract.bin` changes in `ICN#`, `icl4` and `icl8` 129
 alone, and the helpers in their icon's bytes.
+
+## 2026-12-04 (the colours the floppy lacked) — the floppies' Desktop file carries each distinct icon once, all six members, every FREF pointed at it, so System 7 draws the floppies' icons in colour; 3.0, 6.0.8 and 7.0.1 read it, locked and not, and hand off as before; the 800K and 1440K lose 28 KB, the 400K gains 6 KB
+
+**Asked by the maintainer** (2026-12-04), after *the creator on the icon*
+found every icon on our floppies drawn in black and white on System 7.5.5:
+the prebuilt `Desktop` file (*the floppy that is ready*) held one `ICN#`
+per FREF and nothing else, as System 6.0.8's Finder writes it.
+
+**What 7.5.5's Finder writes (measured).** A copy of the 800K with its
+`Desktop` file deleted and the 26 applications uninited (a catalog patch),
+opened on 7.5.5 with 256 colours, its helpers folder opened, Put Away: the
+Finder wrote a `Desktop` file of 305,517 B, all six members (`ICN#`,
+`ics#`, `icl4`, `icl8`, `ics4`, `ics8`) once per FREF, 128 of each. The
+same copy without the file and with the applications inited, as shipped,
+showed no bundle at all: inited, they are not registered.
+
+**The form, which no Finder writes.** `make_helpers.py`'s `bundle_copy`
+files each DISTINCT icon of a bundle once, every member the application
+has, at one ID, and points every FREF naming it at that copy, as an
+application's own BNDL does: 27 families for the 128 FREFs (MacExtract's
+two, one per helper). `Desktop` 41,285 -> 69,177 B on the 800K and
+1440K (free 300,032 -> 271,872 and 951,296 -> 923,136 B); on the 400K,
+MacExtract's 30 FREFs, 12,834 -> 6,238 B (20 -> 26 free blocks).
+`tools/check_helpers.py` now also requires all six members of every icon
+in both HFS floppies' files.
+
+**Seen** (a copy of the rebuilt 800K with `SIT!`/`SIT!`, `PACT`/`CPCT` and
+`SIT!`/`MExt` documents added; its `Desktop` file the shipped one):
+
+| System | locked | icons | helpers folder | double-click `b.cpt` or `a.sit` |
+|---|---|---|---|---|
+| 7.5.5, 256 colours | no | MacExtract and the three documents in colour | — | — |
+| 7.0.1, Plus | yes | the documents' codes, black and white | — | the helper, MacExtract, "Unknown format." (a 1-byte file) |
+| 6.0.8, Plus | no | the same | opens, 25 | the same |
+| 3.0, Plus | no; yes | the same | opens, 25, locked or not | the same, unlocked |
+
+The locked images were byte-identical after each run. The 400K, locked,
+opens on 3.0 and 6.0.8 with MacExtract's icons and the zip's `MExt`
+icon. Not seen: the 1440K (built the same way), 7.6.1, Mac OS 8 and 9,
+16 colours, a one-drive Mac with the floppy ejected (*the floppy that is
+ready*'s walk), a real floppy drive.

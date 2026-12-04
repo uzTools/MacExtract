@@ -314,6 +314,16 @@ def check_dist(stub):
                 for o in appl_owners(D.rsrc_read(D.macbin_split(have)[2])[0], keep=(b"MExt",)):
                     bad.append(f"dist/{img}: the Desktop file's {o.decode('mac_roman')} "
                                f"bundle maps an 'APPL' FREF: {APPL_ICON}")
+                # Every icon in it whole, so System 7 draws the colour
+                # members on the floppy (DECISIONS.md 2026-12-04, *the
+                # colours the floppy lacked*).
+                dres = {(t, i) for t, i, *_ in D.rsrc_read(D.macbin_split(have)[2])[0]}
+                for t, i in sorted(dres):
+                    if t == b"ICN#":
+                        miss = [m.decode() for m in M.COLOUR if (m, i) not in dres]
+                        if miss:
+                            bad.append(f"dist/{img}: the Desktop file's ICN# {i} has no "
+                                       f"{', '.join(miss)}")
                 want_d = M.desktop(M.volume_apps(
                     open(os.path.join(ROOT, "dist", "MacExtract.bin"), "rb").read(),
                     built, dirid[0]))

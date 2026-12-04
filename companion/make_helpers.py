@@ -107,14 +107,24 @@ def write_zip(path, stub):
 STAMP = bytes.fromhex("77231199")
 
 
+COLOUR = (b"ICN#", b"icl4", b"icl8", b"ics#", b"ics4", b"ics8")
+
+
 def bundle_copy(macbin, nid, appl=True):
-    """The resources System 6.0.8's Finder files in a floppy's Desktop file
-    for one application, as it wrote them (measured 2026-11-14, DECISIONS.md
-    *the floppy that works locked*): the BNDL with its local IDs
-    renumbered 1..n in FREF order, one FREF copy per FREF on local icon k,
-    one ICN# copy per FREF (the icon its FREF named), the 6-byte signature,
-    all at attributes 0x24. Resource IDs from nid(type), in order: the
-    Finder's are UniqueID's, random, so the build picks its own.
+    """The resources a Finder files in a floppy's Desktop file for one
+    application: the BNDL, one FREF copy per FREF, the 6-byte signature,
+    all at attributes 0x24, as System 6.0.8's Finder wrote them (measured
+    2026-11-14, DECISIONS.md *the floppy that works locked*). The icons
+    differ from what any one Finder writes: 6.0.8's files one ICN# per FREF
+    and 7.5.5's all six members per FREF (305,517 B for these 26 bundles),
+    where this files each DISTINCT icon once, every member the
+    application's family has, all at one ID, and points every FREF naming
+    it at that copy, as an application's own BNDL does - so System 7 draws
+    the colour members on a floppy, for 27 families rather than 128
+    (DECISIONS.md 2026-12-04, *the colours the floppy lacked*). Local IDs
+    are 1..n in the order the FREFs first name each icon. Resource IDs
+    from nid(type), in order: the Finder's are UniqueID's, random, so the
+    build picks its own.
     `appl=False` leaves out an 'APPL' FREF and its icon: a helper's
     creator is a real program's, and the Finder would draw the helper's
     icon for it (DECISIONS.md 2026-11-16, *the helper without an
@@ -134,14 +144,18 @@ def bundle_copy(macbin, nid, appl=True):
     out, icns, frefs = [], [], []
     bid = nid(b"BNDL")
     kept = [(l, r) for l, r in maps[b"FREF"] if appl or by[(b"FREF", r)][:4] != b"APPL"]
-    for k, (_local, rid) in enumerate(kept, 1):
+    local_of = {}                       # the application's icon ID -> its local ID here
+    for _local, rid in kept:
         fr = by[(b"FREF", rid)]
-        icon = by[(b"ICN#", icn_of[struct.unpack(">h", fr[4:6])[0]])]
-        iid, fid = nid(b"ICN#"), nid(b"FREF")
-        icns.append((k, iid))
-        frefs.append((k, fid))
-        out += [(b"ICN#", iid, 0x24, None, icon),
-                (b"FREF", fid, 0x24, None, fr[:4] + struct.pack(">h", k) + fr[6:])]
+        src = icn_of[struct.unpack(">h", fr[4:6])[0]]
+        if src not in local_of:
+            local_of[src] = k = len(local_of) + 1
+            iid = nid(b"ICN#")
+            icns.append((k, iid))
+            out += [(t, iid, 0x24, None, by[(t, src)]) for t in COLOUR if (t, src) in by]
+        fid = nid(b"FREF")
+        frefs.append((len(frefs) + 1, fid))       # the FREF's own local ID, 1..n
+        out.append((b"FREF", fid, 0x24, None, fr[:4] + struct.pack(">h", local_of[src]) + fr[6:]))
     body = sig + struct.pack(">hh", 0, 1)
     for t, m in ((b"ICN#", icns), (b"FREF", frefs)):
         body += t + struct.pack(">h", len(m) - 1) + b"".join(struct.pack(">hh", *e) for e in m)
