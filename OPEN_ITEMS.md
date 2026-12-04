@@ -231,17 +231,6 @@ switch (19 s). Split by tick probe, 2026-11-20: creates 622 ticks, close
 and `FlushVol` 477, open and `SetEOF` 240, `StampCat` 241; the per-fork
 `FlushVol` (145) removed, 223.1 → 217.6 s.
 
-## Resident bytes that could leave before extraction
-
-Sizes MEASURED 2026-11-13 (`nm -S` of
-`build/mac/MacExtract.code.bin.gdb`, one row per address); every saving is a
-HYPOTHESIS until read off the builds and `tools/run_tiers.py` (FORMATS.md,
-*What the application costs the engine*).
-
-| what | resident | what would close it |
-|---|---|---|
-| the zip end-record scan, in both `ovl_exo` and `ovl_sniff` | 284 B of code (MEASURED 2026-11-27, after the joiner left); it stays resident because the exo and sniff images reach it through the host vector | a copy in each image, built 2026-12-04 (no vector entry, no keeping layer needed): resident CODE −284 B eager and lazy, A5 −4/0 B, but `ovl_exo` +272 B, `ovl_sniff` +276 B, the bundle +548 B, and the grants of every bundle holding both images shrink by 260 B, 512 KB included (MEASURED, `retake_budgets.py`); not landed. Closes with a placement cheaper than the second copy, or the row retired |
-
 ## The files' total size in the destination dialog: priced, not built
 
 Asked by the maintainer 2026-12-01: show the total to be extracted beside

@@ -671,6 +671,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-03 (the extension that chose the Expander) — on Mac OS 9.2 a document whose creator has no application goes by its name's extension: `Test.bin`, `BINA`/`ZZZZ`, opened in StuffIt Expander with no dialog, the same file named `Test` asked; with the `SITx` helper registered on the file's volume, MacExtract got it, Expander installed
 - 2026-12-04 (the creator on the icon) — MacExtract's archive icon gets a cartouche saying "MExt" in the folders' colours, and each helper's documents the same icon with the helper's creator code in it, drawn at build time from the archive icon and a 3x5 font; 0 B of code, every budget unmoved
 - 2026-12-04 (the colours the floppy lacked) — the floppies' Desktop file carries each distinct icon once, all six members, every FREF pointed at it, so System 7 draws the floppies' icons in colour; 3.0, 6.0.8 and 7.0.1 read it, locked and not, and hand off as before; the 800K and 1440K lose 28 KB, the 400K gains 6 KB
+- 2026-12-04 (the scan that costs two copies) — the zip end-record scan stays resident: built as a copy in each of `ovl_exo` and `ovl_sniff`, resident CODE −284 B, the bundle +548 B and every bundle holding both images 260 B smaller, 512 KB included
 
 ---
 
@@ -28587,3 +28588,26 @@ opens on 3.0 and 6.0.8 with MacExtract's icons and the zip's `MExt`
 icon. Not seen: the 1440K (built the same way), 7.6.1, Mac OS 8 and 9,
 16 colours, a one-drive Mac with the floppy ejected (*the floppy that is
 ready*'s walk), a real floppy drive.
+
+## 2026-12-04 (the scan that costs two copies) — the zip end-record scan stays resident: built as a copy in each of `ovl_exo` and `ovl_sniff`, resident CODE −284 B, the bundle +548 B and every bundle holding both images 260 B smaller, 512 KB included
+
+`unc_zip_scan_eocd` (`src/fmt_zipseg.c`, 284 B) is called only by the
+exo image (`src/fmt_exo.c`) and the sniff image (`src/unc_encinfo.c`,
+`src/fmt_zipseg_probe.c`); it is resident only for its host-vector entry
+(`tools/overlay/mkforwards.py`, `SYMBOLS`). Built 2026-12-04 in its own
+file, linked into both images, the vector entry dropped: no keeping
+layer was needed, against OPEN_ITEMS' "about 200 B" hypothesis.
+
+| figure | change |
+|---|---|
+| resident CODE, eager / lazy | −284 / −284 B (the all-resident control unchanged) |
+| A5, eager / lazy | −4 / 0 B |
+| `IMAGE_EXO` / `IMAGE_SNIFF` | +272 / +276 B |
+| bundle | +548 B |
+| grants of `{exo sniff zipold codecs}`, `{exo sniff cptdd superdisk crypt codecs}`, the bundle | −260 B each, at 4 MB and at sys6-512K |
+
+The two images are loaded together whenever the scan runs, so the
+second copy is paid in every grant that holds both: the resident bytes
+come back as image bytes, and 260 B more. Not landed; the patch is not
+kept (one function moved to a file of its own, its `SYMBOLS` line
+dropped, the file added to both images' rules in `mac/CMakeLists.txt`).
