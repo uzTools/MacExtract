@@ -25,8 +25,8 @@ re-plan or re-run completed milestones.** The authoritative status is:
 | `tools/vmac/README.md` | how to run the emulator harnesses and probes | before booting anything |
 | `MANUAL_TESTS.md` | what only somebody outside this machine can do — hardware, a copy of the software, an account to post from | when something needs one of those |
 
-That session-start reading is **~12.6k tokens** (PROGRESS 3.4k,
-OPEN_ITEMS 7.1k, BLOCKERS' first two sections 2.1k); BLOCKERS'
+That session-start reading is **~12.7k tokens** (PROGRESS 3.4k,
+OPEN_ITEMS 7.2k, BLOCKERS' first two sections 2.1k); BLOCKERS'
 withdrawn-claims archive is another **~43.0k**, reference only. ESTIMATES
 (characters ÷ 3.93, 2026-12-04); `check_docs.py` fails only at 25 % drift,
 so **re-measure them whenever you touch these files.**

@@ -284,12 +284,20 @@ fallback (listing out of memory shows the free space alone) seen.
 Wanted by the maintainer 2026-12-03, after StuffIt Expander 5.0.1's
 *Create Surrounding Folder: When the archive contains multiple items*
 (its Compression Extension, `DITL` 3006). Today every entry goes straight
-into the folder chosen in the destination dialog. Not designed, not
-priced. The engine hands entries over as it reads them, so the count at
-the root is known beforehand only where a listing knows it (*The files'
-total size in the destination dialog*, above). **What would close it:**
-the folder's name and what happens when that name is taken; for an
-envelope chain, which layer is counted; the cost measured on every axis.
+into the folder chosen in the destination dialog. **Prototyped, not
+landed** (tag `archive/surround-folder`, 6f443edb; held by the maintainer
+2026-12-04):
+
+| what | finding |
+|---|---|
+| design | the folder made when a second root arrives, the first root moved in (`PBCatMoveSync`); named after the archive (layer 0) or the set, archive suffixes stripped, a taken name numbered `~1`; nothing read ahead |
+| run | System 6.0.8, `interactive.py --surround`: several roots, one root (unchanged), a taken name (`archive~1`) and a `.sit.hqx`, each byte-exact against the CLI (MEASURED 2026-12-04); a set, a cancel, a failed first entry and the Comments file not run |
+| cost | resident CODE +728 B, A5 +84/+88 B, stack +48 B (MEASURED, `retake_budgets.py --dry-run`, `stack_depth.py --shell`); an overlay cannot carry it, since the folder is made mid-extraction (hypothesis, not built) |
+| suffixes | no list of archive extensions exists in the engine or the CLI; the prototype's table is the 18 extensions of `fixtures/` |
+
+**What would close it:** a cost the maintainer accepts. Untried cuts: a
+rule instead of the suffix table, and leaving the Comments file where it
+was written.
 
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
