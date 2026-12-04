@@ -3010,6 +3010,16 @@ removed) fails exactly the suite's *wrong order* and *foreign part* cases.
 `zip -s` writes its `50 4B 07 08` marker even unsplit; such a file says
 "disk 0" and reads as an ordinary zip.
 
+**Parts under names of the user's own** (ZipIt 1.4 asks "Save segment #%d
+as:") are joined on the Mac by asking: open the last part, and each part
+picked in the part dialog is taken as the part asked for. Measured
+2026-12-04, System 6.0.8, the `dist/` build at e49f715f: ZipIt's three
+385K segments of a 1 MB file under free names, byte for byte against the
+CLI; a wrong file picked as part 2 ended *"could not be extracted"*. The
+CLI's `--part` places by name and refuses them; renamed `.z01`, `.z02`,
+`.zip`, they extract (DECISIONS.md 2026-11-06, *what ZipIt does with a
+Macintosh file*).
+
 The join costs exactly one backward crossing, the format's floor;
 `run_segments.py` requires measured = floor (DECISIONS.md 2026-08-09):
 

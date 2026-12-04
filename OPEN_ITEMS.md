@@ -325,17 +325,6 @@ grade against.
   writer, and reading the layout out of it is the route Packit III 1.3 gave
   PackIt's ciphers (NOTICE).
 
-## ZipIt archives: where the engine and ZipIt part
-
-Measured on ZipIt 1.4 and 2.2.2 (DECISIONS.md 2026-11-06, *what ZipIt does
-with a Macintosh file*). Line endings are not among them: extraction is
-byte-exact by decision (DECISIONS.md 2026-11-07, *bytes as stored, never
-converted*).
-
-| what | status | what would close it |
-|---|---|---|
-| a segmented archive whose segments the user named freely (ZipIt asks "Save segment #%d as:") | not joined: parts are placed by `.zNN`/`.zip` (FORMATS.md, *Segments*); renamed, the set extracts byte for byte | an order read off the segments themselves, or the user's |
-
 ## The shell's own File Manager blocks, until multiversal's glue is inline
 
 `HOpen`/`HOpenRF`/`HDelete` cost **+160 B** shipped, so the hand-built
