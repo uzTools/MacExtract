@@ -254,7 +254,7 @@ megabytes off on a large volume); a cut-off or the read-ahead cache for a
 long classic StuffIt; the time measured on the emulator; the 512 KB
 fallback (listing out of memory shows the free space alone) seen.
 
-## A surrounding folder when an archive holds more than one item at its root
+## A surrounding folder when an archive holds more than one item at its root, and the intermediate's name
 
 Wanted by the maintainer 2026-12-03, after StuffIt Expander 5.0.1's
 *Create Surrounding Folder: When the archive contains multiple items*
@@ -270,9 +270,23 @@ landed** (tag `archive/surround-folder`, 6f443edb; held by the maintainer
 | cost | resident CODE +728 B, A5 +84/+88 B, stack +48 B (MEASURED, `retake_budgets.py --dry-run`, `stack_depth.py --shell`); an overlay cannot carry it, since the folder is made mid-extraction (hypothesis, not built) |
 | suffixes | no list of archive extensions exists in the engine or the CLI; the prototype's table is the 18 extensions of `fixtures/` |
 
-**What would close it:** a cost the maintainer accepts. Untried cuts: a
-rule instead of the suffix table, and leaving the Comments file where it
-was written.
+**The intermediate's name, decided with it.** An envelope's output keeps
+its name while the next layer extracts, so an output of the same name is
+numbered: a MacBinary-wrapped `ircp` file's suitcase comes out `Tekton
+Plus~1`, the CLI's `Tekton Plus` (measured 2026-11-30, six `ircp`
+fixtures; DECISIONS.md 2026-11-30, *the intermediate that stayed*), and
+`Foo.bin`'s surrounding folder would be `Foo~1`. Priced 2026-12-04
+(`retake_budgets.py --dry-run`; built, not run):
+
+| fix | on `main` | on the folder prototype |
+|---|---|---|
+| the intermediate under a temporary name while the next layer runs (tag `archive/intermediate-temp-name`) | CODE +224 to +268 B, A5 +80/+84 B | CODE +272 to +284 B, A5 +64/+68 B |
+| the `~1` renamed back after the delete, report line held back (tag `archive/intermediate-rename-back`) | CODE +640 to +652 B, A5 +144/+164 B | not priced |
+| the `~1` renamed back, nothing else | CODE +88 B, A5 +8 B (2026-11-30) | CODE +108 to +112 B; the report still says `~1`, and a `~1` numbered for another file would be renamed too |
+
+**What would close it:** a cost the maintainer accepts for the folder and
+for the collision fix that goes with it. Untried cuts: a rule instead of
+the suffix table, and leaving the Comments file where it was written.
 
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
@@ -313,12 +327,6 @@ post.
 
 FORMATS.md, *Apple Installer Tomes*. Left:
 
-- **A MacBinary-wrapped `ircp` file's suitcase comes out `Tekton Plus~1`**,
-  the CLI's `Tekton Plus` (measured 2026-11-30, six `ircp` fixtures): the
-  Tome is written while the envelope's output holds the name
-  (DECISIONS.md 2026-11-30, *the intermediate that stayed*). A
-  `PBHRename` after the delete is priced at **+88 B CODE, +8 B A5**; not
-  built, the maintainer's call.
 - **The per-fork checksum (+0x48, +0x58) is unidentified.** Ruled out
   (2026-11-11): byte, word and long sums, XOR, a rotating add, Adler-32,
   zlib's CRC-32 and every CRC-32 over eight polynomials, both bit orders,
