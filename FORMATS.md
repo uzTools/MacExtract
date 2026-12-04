@@ -3219,7 +3219,7 @@ corrupted copy of the 3 GiB gzip fails, so the passes test something.
 | decoded output, streamed (gzip) | **none found** | 3 GiB and 5 GiB both verify, exit 0. The output size is never held, so nothing bounds it |
 | zip entry count | 4,294,967,295 | the Zip64 record's count is read as a `uint32`; a 70,000-entry archive extracts all 70,000 (below) |
 | `JPEG Lossy` image (StuffIt 2.0 Optimizer) | **8,192 pixels wide**; any height a TIFF states | `src/sit_ccube.c` refuses a wider image per entry (`UNC_ERR_TOOLARGE`): the cap keeps `w * h * channels` inside a `uint32`. Height uncapped since 2026-10-15; 16 x 8,208 matches 2.0.1's own restore. A 8,208-pixel width crashed 2.0.1 under emulation, once (DECISIONS.md 2026-10-15, *the height nothing needed*) |
-| Mac binary | 2 GiB, **not measured** | `SetFPos` takes a signed `long` (`mac/macextract_mac.c`), and HFS caps a fork at 2 GB anyway; exercising it needs real hardware (MANUAL_TESTS.md §3) |
+| Mac binary | 2 GiB | `SetFPos` takes a signed `long` (`mac/macextract_mac.c`), and HFS caps a fork at 2 GB anyway; a 2.3 GB entry is refused as one entry on a real Mac OS 9.2.2 (CORRECTED 2026-12-04: this read "not measured"; DECISIONS.md 2026-10-14, *the file the disk was too full for*) |
 
 The tar boundary is exact: a 2 GiB − 1024 member lists its size, a 2 GiB
 one (0x80000000) lists `?` and fails as an entry. `tools/run_sizelimits.py`
@@ -6074,7 +6074,7 @@ are in `UNC_AT_*` builds or behind the Desktop Manager. **Measured on the
 emulated 512K**: `MacExtract-Helpers.zip`, double-clicked on
 `dist/MacExtract-400K.img` and extracted to `Hard Disk`, 16 of 16 helpers,
 identical to `MacExtract.dsk`'s outside resource-fork bytes 48–125 (the
-system-reserved 16–127). A real HD20 is MANUAL_TESTS.md §6.
+system-reserved 16–127). A real HD20 is MANUAL_TESTS.md §3.
 
 **The 512 KB sample, 2026-11-07** (`tools/vmac/sys30.py --rom64`, the
 autotest build on that machine): **70/74**, against 72/74 on the 512Ke
@@ -6167,7 +6167,7 @@ need*). `CODE` has since fallen 2,584 B; the sum has not been re-derived. The
 eager loader then asks for the `'OVLY'` bundle as ONE **209,800 B** block
 (*Overlays*). The bound is the RAM under the screen buffer, so no smaller
 System moves it (*What the application costs the engine*); the margin is
-kilobytes, which is why MANUAL_TESTS.md §6's HD20 question is about a
+kilobytes, which is why MANUAL_TESTS.md §3's HD20 question is about a
 **512K**.
 
 **What would fit, measured by building it** — cutting rows from the sniff,

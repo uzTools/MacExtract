@@ -2534,7 +2534,7 @@ but still mounted Floppy A stays as a dimmed icon, 636 px off the desktop
 pattern without the unmount and 0 with it; on System 3.0 and 6 that frame
 shows no dimmed icon on either build, so the check is not made. **What it
 cannot see:** a real one-drive Mac — Mini vMac puts every inserted disk in a
-new drive (MANUAL_TESTS.md §4).
+new drive (MANUAL_TESTS.md, *A real 68000 Mac*).
 
 **`--abk` is an Apple Backup set across three 1.44 MB floppies**, run on a
 one-drive emulator (`mv-1M-1d`, `mv-512Ke-1d`): `tests/harness/run_abk.py`'s
@@ -2547,7 +2547,7 @@ nothing clicked. Every file is read back off the boot disk through `hcopy -m`,
 both forks, type and creator, against `build/rel/macextract`'s extraction of
 the same set. The fixture argument is required and unused. **What it cannot
 see:** a real set (none here is complete), a real one-drive Mac (Mini vMac
-puts each inserted disk in a drive of its own, MANUAL_TESTS.md §4), and
+puts each inserted disk in a drive of its own, MANUAL_TESTS.md, *A real 68000 Mac*), and
 Finder info beyond type and creator.
 
 **`--named zip` needs a fixture larger than 64 KB.** `zip -s 64k` marks an
