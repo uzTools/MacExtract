@@ -1,7 +1,7 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE** and nothing is in flight; the current release is
-v0.45.0, and M74–M79 are on `main` after it. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.47.0 (2026-12-02), and nothing
+is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
@@ -59,7 +59,7 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M45 System 3.0 tier | The same binary on System 3.0 at 4 MB and 1 MB; 512 KB measured | FORMATS.md (*System 3.0 tier*, *512 KB machines*), `tools/vmac/sys30.py` |
 | M46 Two constants | The stack priced (5,200 B), 44 KB back to every 1 MB extraction | FORMATS.md (*Stack*, *Budget*), DECISIONS.md 2026-08-31 (two constants) |
 | M47 The medium, not the machine | A Macintosh 512K boots System 3.0 off MFS; the application needs HFS | FORMATS.md (*A true Macintosh 512K*) |
-| M48 Two byte reads | Starts on a 64K-ROM Macintosh; on `main` since 2026-10-16 as `GrowApplZone` | DECISIONS.md 2026-10-15 (the purge MaxApplZone never did), MANUAL_TESTS.md §6 |
+| M48 Two byte reads | Starts on a 64K-ROM Macintosh; on `main` since 2026-10-16 as `GrowApplZone` | DECISIONS.md 2026-10-15 (the purge MaxApplZone never did), MANUAL_TESTS.md §3 |
 | M49 The machine that is too small | A Macintosh 128K bombs `ID = 03`; `tools/vmac/memtest` names the heap wall | FORMATS.md (*A Macintosh 128K*) |
 | M50 A folder is a name too | Folders agreeing for 31 characters become two, the second `~1` | DECISIONS.md 2026-09-03 (a folder is a name too) |
 | M51 The field nobody assigned | The Mac OS 9 bomb was an unassigned `UncOptions` field; Mac OS 9.2 21/21 | DECISIONS.md 2026-09-04 (the field nobody assigned) |
@@ -84,10 +84,10 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M70 Every reader's own Finder info | Each reader delivers what its format holds, StuffIt classic and DiskDoubler what their expanders restore; graded by `tools/run_meta.py`; +1,008 B resident | FORMATS.md (*Finder info in the archive*), DECISIONS.md 2026-10-17 (*the archives' own Finder info*) |
 | M71 Nothing named that is not extracted | Formats only named become `UNC_FORMAT_UNKNOWN`; `tools/run_foreign.py` holds 26 specimens to it; −2,032 B resident | DECISIONS.md 2026-10-18 (*the formats it only named*) |
 | M72 The format before BinHex | SUMacC's `.dl`, byte-exact against hexbin and SUMacC's `fromhex`; +32 B resident | DECISIONS.md 2026-10-24 (*the format before BinHex*) |
-| M73 The dialogs | A destination dialog with New Folder on every System, one dialog for a missing part that ejects a wrong disk, the Finder's progress window, no dialog behind the Finder; +592 B resident, the dialog and a set's setup as images | DECISIONS.md 2026-11-02 (*the dialogs that became the application*) |
-| M74 MAR | Hampa Hug's archive, every CRC of his two archives and the forks of their StuffIt twins; its LZW form through the `.Z` envelope; its two types in the bundle; +40 B of every budget | DECISIONS.md 2026-11-03 (*the archive that carries its own CRCs*), FORMATS.md (*MAR*) |
-| M75 LZ4 frames | mar 0.2.0's `.mar.lz4`: liblz4's frames byte for byte, mar 0.2.0 decoding the same; the release's shared-image slot fixed; +48 B of every budget | DECISIONS.md 2026-11-04 (*the frame mar 0.2.0 reads*), FORMATS.md (*LZ4 frames*) |
-| M76 A 64K ROM extracts | With the `Hard Disk 20` file's HFS a Macintosh 512K extracts, under emulation, for 0 B; a 400K MFS floppy in `dist/` | DECISIONS.md 2026-11-06 (*the floppy a 64K ROM reads*, *the two calls a 64K ROM lacks*), MANUAL_TESTS.md §6 |
-| M77 Apple Backup | A Performa's backup across floppies, read with disks missing; every fork of a restore CD's two complete sets (105 disks) and of two real partial sets as `unbak.py` writes it and every item's Finder info as Kaitai's parser reads it, both run in a sandbox; across three floppies on a one-drive Mac Plus; `OBDa`/`OBDc` in the bundle and an `OBBa` helper; 64 B off every budget | DECISIONS.md 2026-11-10 (*the backup on floppies*), FORMATS.md (*Apple Backup*) |
-| M78 Apple Installer Tomes | The archives Apple's Installer reads, System 7.5 to Mac OS 9: stored, InstaCompOne and text-codec blocks, from rusty-backup's write-up; every fork deark decodes and every file the 7.5.5 Installer installed, equal; `idcp` in the bundle and a `kakc` helper; 32 B off every budget | DECISIONS.md 2026-11-10 (*the archive the Installer reads*), FORMATS.md (*Apple Installer Tomes*) |
-| M79 Installer `'part'` resources | An `ircp` file's resource fork, and a Tome's, read as Tomes: each `iFND` a suitcase, every record at its stated id, the package's two resources dropped; System 7.5.5's nine families equal the installed suitcases but for the FOND's ids; `ircp` in the bundle; 288 B off every budget | DECISIONS.md 2026-11-11 (*the parts the Installer expands*), FORMATS.md (*Apple Installer Tomes*) |
+| M73 The dialogs | A destination dialog with New Folder, one part dialog that ejects a wrong disk, the Finder's progress window, on every System; +592 B resident | DECISIONS.md 2026-11-02 (*the dialogs that became the application*) |
+| M74 MAR | Hampa Hug's archive and its LZW form, graded by its own CRCs and its StuffIt twins; +40 B of every budget | DECISIONS.md 2026-11-03 (*the archive that carries its own CRCs*), FORMATS.md (*MAR*) |
+| M75 LZ4 frames | mar 0.2.0's `.mar.lz4`, byte for byte with liblz4 and mar 0.2.0; +48 B of every budget | DECISIONS.md 2026-11-04 (*the frame mar 0.2.0 reads*), FORMATS.md (*LZ4 frames*) |
+| M76 A 64K ROM extracts | With the `Hard Disk 20` file's HFS a Macintosh 512K extracts, under emulation, for 0 B; a 400K MFS floppy in `dist/` | DECISIONS.md 2026-11-06 (*the floppy a 64K ROM reads*, *the two calls a 64K ROM lacks*), MANUAL_TESTS.md §3 |
+| M77 Apple Backup | A Performa's backup across floppies, disks missing included; 105 disks graded by `unbak.py` and Kaitai's parser; run across three floppies on a one-drive Mac Plus; 64 B off every budget | DECISIONS.md 2026-11-10 (*the backup on floppies*), FORMATS.md (*Apple Backup*) |
+| M78 Apple Installer Tomes | The archives Apple's Installer reads, System 7.5 to Mac OS 9, from rusty-backup's write-up; equal to deark and to what the 7.5.5 Installer installed; 32 B off every budget | DECISIONS.md 2026-11-10 (*the archive the Installer reads*), FORMATS.md (*Apple Installer Tomes*) |
+| M79 Installer `'part'` resources | An `ircp` file's or a Tome's resource fork read as Tomes, each `iFND` a suitcase; System 7.5.5's nine families equal the installed suitcases but for the FOND's ids; 288 B off every budget | DECISIONS.md 2026-11-11 (*the parts the Installer expands*), FORMATS.md (*Apple Installer Tomes*) |
