@@ -116,9 +116,9 @@ static const SegRunExports gX = {
     SegHoldDest, SegDriveOf,
     unc_extract_segments,
 #ifdef UNC_MAC_AUTOTEST
-    NULL
+    NULL, NULL
 #else
-    SegShowSetName
+    SegShowSetName, SegSetName
 #endif
 };
 

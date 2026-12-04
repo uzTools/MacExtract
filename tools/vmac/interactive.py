@@ -1165,14 +1165,31 @@ def phase_dest(args, appbin, workdir, shot):
     stock = os.path.join(R.VMAC_HOME, args.system)
     bootimg = os.path.join(workdir, "boot-dest.hfv")
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin, bootimg,
-         "--data", f"{args.fixture}:archive.sit")
+         "--data", f"{args.fixture}:{args.stage_name}")
     destdsk = os.path.join(workdir, "dest.dsk")
+    # The surrounding folder's name: the archive's, less its archive
+    # suffixes (mac/macextract_mac.c, kSurExt) and nothing else.
+    folder = args.stage_name
+    while "." in folder[1:] and folder.rsplit(".", 1)[1].lower() in (
+            "sit", "hqx", "cpt", "sea", "bin", "zip", "dd", "tar", "lzh",
+            "z", "pit", "hcx", "uu", "mar", "hex", "gz", "lz4", "arc"):
+        folder = folder.rsplit(".", 1)[0]
     if args.dest_from:
         # A destination that is not blank — one already full, to drive the
         # disk-full outcome (`--dest-from`). Copied sparse.
         R.sh("cp", "--sparse=always", args.dest_from, destdsk)
     else:
         R.make_floppy(destdsk, "Dest")
+    if args.taken:
+        home = tempfile.mkdtemp(prefix="hfs-")
+        env = dict(os.environ, HOME=home)
+        try:
+            CD.hfs(env, "hmount", destdsk)
+            if CD.hfs(env, "hmkdir", "Dest:" + folder).returncode:
+                raise SystemExit("interactive: could not make the taken folder")
+            CD.hfs(env, "humount")
+        finally:
+            shutil.rmtree(home, ignore_errors=True)
 
     scratch = os.path.join(args.outdir, ".settle.png")
     elapsed = None
@@ -1218,6 +1235,20 @@ def phase_dest(args, appbin, workdir, shot):
     want = expected_names(args.fixture, workdir)
     if not want:
         return False
+    # More than one item at the archive's root: the Mac puts all of it in a
+    # folder (and numbers that folder past one already there). What this
+    # CANNOT see: the root count is the CLI's listing of FILES, so a root
+    # that is an empty folder is not counted.
+    multi = len({n[0] for n in want}) > 1
+    if args.surround and not multi:
+        print("interactive: --surround needs an archive with more than one "
+              "item at its root; this one has one")
+        return False
+    pre = ()
+    if multi:
+        pre = (folder + ("~1" if args.taken else ""),)
+        want = {pre + n for n in want}
+        print(f"interactive: expecting everything inside {pre[0]!r}")
     on_dest = volume_names(destdsk)
     on_boot = volume_names(written)
 
@@ -1251,7 +1282,17 @@ def phase_dest(args, appbin, workdir, shot):
                                 CD.names_are_utf8(args.fixture, CD.CLI)
                                 ).items():
         want_f.setdefault(comps, v[:2])
+    want_f = {pre + k: v for k, v in want_f.items()}
     got_f = mac_forks(destdsk, workdir) if lists else {}
+    taken_ok = True
+    if args.taken:
+        # The folder that was already there is not touched: empty still.
+        if any(c[0] == folder for c in got_f):
+            print(f"interactive: something went into the old {folder!r}")
+            taken_ok = False
+        if (folder,) not in volume_names(destdsk, dirs=True):
+            print(f"interactive: the old {folder!r} folder is gone")
+            taken_ok = False
     differ = []
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     from vmac_check import mask_reserved                   # noqa: E402
@@ -1287,7 +1328,7 @@ def phase_dest(args, appbin, workdir, shot):
         print("interactive: forks differ from the CLI's: "
               + ", ".join(differ))
     ok = (not missing and not leaked and lists and bool(want_f)
-          and not differ and not extra)
+          and not differ and not extra and taken_ok)
     print("interactive: destination " + ("HONOURED" if ok else "WRONG"))
     return ok
 
@@ -3319,6 +3360,23 @@ def main():
                          "dialog to a second volume and check on the HOST "
                          "that the files landed there and not beside the "
                          "archive. Asserts; does not just photograph.")
+    ap.add_argument("--surround", action="store_true",
+                    help="--dest, asserting the SURROUNDING FOLDER: the "
+                         "archive must hold more than one item at its root "
+                         "(else this fails: a single-root run proves "
+                         "nothing about the folder), and the Mac must have "
+                         "put everything in a folder named after the "
+                         "archive. The autotest build keeps the flat "
+                         "layout; only this shipping-build phase sees the "
+                         "folder (DECISIONS.md, the surrounding folder)")
+    ap.add_argument("--stage-name", default="archive.sit",
+                    help="with --dest/--surround: the name the archive has "
+                         "on the Mac, e.g. archive.sit.hqx for a chain; the "
+                         "folder is that name less its archive suffixes")
+    ap.add_argument("--taken", action="store_true",
+                    help="with --dest/--surround: the destination already "
+                         "holds a folder of the surrounding folder's name, "
+                         "so the new one must be numbered `~1`")
     ap.add_argument("--dest-from", metavar="IMG",
                     help="with --dest: start the second volume as a copy of "
                          "IMG (its name must be Dest) instead of a blank "
@@ -3568,7 +3626,7 @@ def main():
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
         return 0 if ok else 1
 
-    if args.dest:
+    if args.dest or args.surround:
         try:
             ok = phase_dest(args, appbin, workdir, shot)
         finally:

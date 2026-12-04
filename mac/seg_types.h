@@ -192,6 +192,7 @@ typedef struct SegRunExports {
                                  void *, UncSink *, UncAlloc *, UncProgress *,
                                  const UncOptions *);
     void (*SegShowSetName)(SegHost *, DialogPtr);   /* NULL in the autotest */
+    void (*SegSetName)(SegHost *, Str255);          /* appends the set's name */
 } SegRunExports;
 #endif
 

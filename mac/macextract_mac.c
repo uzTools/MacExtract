@@ -1285,6 +1285,16 @@ enum { kMemoComps = 8, kMemoPath = 96 };
 typedef struct {
     short        vRefNum;      /* destination volume */
     long         rootDirID;    /* destination folder */
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    /* The surrounding folder (SurNote): 0 no entry yet, 1 one root item
+     * so far (its hash and its name on the disk), 2 decided. */
+    uint32_t     rootHash;
+    unsigned char rootName[32];
+    unsigned char rootState;
+    unsigned char comN;        /* the Comments file made here: attempt + 1 */
+    SegHost      *sh;          /* the set, or NULL: SurMake's name */
+    const void   *x;           /* and its image's exports */
+#endif
     long         curDirID;     /* directory of the current entry */
     Str63        curName;      /* sanitized current file name */
     UncEntryInfo cur;
@@ -2276,6 +2286,33 @@ static void ZoneShift(UncEntryInfo *e)
     if (m & UNC_META_BK_UTC) ZoneMove(&e->backup_date);
 }
 
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+/* A surrounding folder, when the archive's root holds more than one item
+ * (OPEN_ITEMS.md; StuffIt Expander's "Create Surrounding Folder"). The
+ * engine streams, so the count is learned as entries arrive: the first
+ * root item goes into the destination as it always did, and the entry
+ * that brings a SECOND root name makes the folder, moves the first item
+ * into it (CatMove: a folder keeps its ID, so the path memo stays good)
+ * and points rootDirID at it. An archive with one root item never makes
+ * one. */
+
+static void SurMake(MacSink *s);
+
+/* Called for every entry, before its path is walked. */
+static void SurNote(MacSink *s, const uint8_t *nm, int nlen)
+{
+    int fl = 0;
+    uint32_t h;
+    while (fl < nlen && nm[fl] != '/') fl++;
+    h = DirHash(nm, fl);
+    if (s->rootState == 0) {
+        s->rootHash = h;
+        s->rootState = 1;
+    } else if (h != s->rootHash)
+        SurMake(s);
+}
+#endif
+
 static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
 {
     MacSink *s = (MacSink *)ctx;
@@ -2319,6 +2356,10 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     }
     nm = s->cur.name;
     nlen = (int)s->cur.name_len;
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    if (s->rootState != 2) SurNote(s, nm, nlen);
+    dir = s->rootDirID;
+#endif
 #ifndef UNC_MAC_STAGE_WRITES
     s->openRef = 0;
     s->openIsRsrc = 0;
@@ -2400,6 +2441,10 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
                  * because what happened to the user's files is
                  * different: nothing is lost, but two folders are now
                  * one. */
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+                if (comp_i == 1 && s->rootState == 1 && !s->rootName[0])
+                    BlockMoveData(comp, s->rootName, comp[0] + 1);
+#endif
                 if (isNew) {
                     if (compLost)
                         RepLostChars(S_REP_FOLDER, comp);
@@ -2476,6 +2521,10 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
         }
     }
 
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    if (leafStart == 0 && s->rootState == 1 && !s->rootName[0])
+        BlockMoveData(s->curName, s->rootName, s->curName[0] + 1);
+#endif
     /* The line the user reads at the end. `name_truncated` is the
      * ENGINE's own cut — a path that summed past its 255-byte cap — and
      * it is reported even where this shell then left the leaf alone,
@@ -3352,6 +3401,9 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     FSClose(ref);
     FlushVol(NULL, s->vRefNum);
 
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    s->comN = (unsigned char)(attempt + 1);
+#endif
     /* Said once it is on the disk, under the name it ended with. It was
      * said at the first collision until 2026-10-15, and so named
      * `Comments~1` for a note written as `Comments~2`, or as being written
@@ -3496,6 +3548,7 @@ static const SegSetupFns gSegSetupFns = {
 #endif
 
 
+static ConstStr255Param gArcName;   /* what the user opened (layer 0) */
 static long gPeakUsage;   /* engine heap high-water mark from the last RunExtract */
 #if defined(UNC_AT_BUDGET) && !defined(UNC_AT_RESERVE)
 static long gFreeAtStart;  /* FreeMem() before the reserve is taken off */
@@ -3813,6 +3866,84 @@ static OSErr OpenArchiveFork(short vol, long dir, ConstStr255Param name,
     }
 }
 
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+/* The archive's name minus its archive suffixes, for the surrounding
+ * folder (SurNote). Source: the suffixes are the extensions of the
+ * registered formats (src/unc_formats.h) that this tree's fixtures carry,
+ * counted by `ls fixtures`: sit 360, hqx 204, cpt 130, sea 79, bin 53,
+ * zip 24, dd 16, tar 6, lzh 6, z 4, pit 4, hcx 4, uu 3, mar 3, hex 3,
+ * gz 3, lz4 2, arc 2; no list of extensions exists elsewhere in the
+ * engine or the CLI (cli/main.c's name hint cuts the last dot, whatever
+ * it is). NUL-separated, lower case. "Foo 1.2" keeps its ".2". */
+static const char kSurExt[] =
+    "sit\0hqx\0cpt\0sea\0bin\0zip\0dd\0tar\0lzh\0z\0pit\0hcx\0uu\0mar\0hex\0"
+    "gz\0lz4\0arc\0";
+
+static int SurKnown(const unsigned char *b, int n)
+{
+    const char *e = kSurExt;
+    while (*e) {
+        int i = 0;
+        while (i < n && e[i] && (b[i] | 0x20) == (unsigned char)e[i]) i++;
+        if (i == n && !e[i]) return 1;
+        while (*e++) ;
+    }
+    return 0;
+}
+
+/* Called once, by the entry that brings a second root name. */
+__attribute__((noinline)) static void SurMake(MacSink *s)
+{
+    Str255 t;
+    Str63 nm, first;
+    long dir;
+    int isNew, merged, numbered, n, i;
+    CMovePBRec mv;
+#ifdef UNC_SHELL_IMAGES
+    const SegRunExports *x = (const SegRunExports *)s->x;
+#endif
+
+    s->rootState = 2;
+    t[0] = 0;
+    if (s->sh)                   /* a set: its own name, as the part dialog */
+        SX(SegSetName)(s->sh, t);
+    else                         /* the layer the user opened */
+        BlockMoveData(gArcName, t, gArcName[0] + 1);
+    n = t[0];
+    for (;;) {                       /* ".sit.hqx" comes off as two */
+        for (i = n; i > 1 && t[i] != '.'; i--) ;
+        if (i <= 1 || !SurKnown(t + i + 1, n - i)) break;
+        n = i - 1;
+    }
+    if (n < 1) { n = t[0]; if (n < 1) { t[1] = '?'; n = 1; } }
+    ComponentToStr63(t + 1, n, nm);
+    BlockMoveData(nm, first, nm[0] + 1);
+    if (EnsureDir(s, s->rootDirID, nm, DirHash(first + 1, first[0]), 1,
+                  &dir, &isNew, &merged, &numbered) != noErr)
+        return;                              /* no folder: as before */
+    mv.ioCompletion = NULL;
+    mv.ioVRefNum = s->vRefNum;
+    mv.ioNewName = NULL;
+    mv.ioNewDirID = dir;
+    mv.ioDirID = s->rootDirID;
+    if (s->rootName[0]) {
+        mv.ioNamePtr = s->rootName;
+        PBCatMoveSync(&mv);
+    }
+    if (s->comN) {               /* the archive's comment goes inside too */
+        static const char kC[] = S_FILE_COMMENTS;
+        for (i = 0; kC[i]; i++) t[i + 1] = (unsigned char)kC[i];
+        t[0] = (unsigned char)i;
+        if (s->comN > 1) BumpName((unsigned char *)t, s->comN - 1);
+        mv.ioNamePtr = t;
+        PBCatMoveSync(&mv);
+    }
+    s->rootDirID = dir;
+    if (numbered)
+        RepRenamed(S_REP_FOLDER, first + 1, first[0], nm, S_REP_RENAMED);
+}
+#endif
+
 static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                       short outVol, long outDir,
                       short origVol, long origDir,
@@ -4116,6 +4247,16 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
 
     sink.vRefNum = outVol;
     sink.rootDirID = outDir;
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    sink.rootState = 0;
+    sink.rootName[0] = 0;
+    sink.comN = 0;
+    sink.sh = sh;
+#ifdef UNC_SHELL_IMAGES
+    sink.x = x;
+#endif
+    sink.pr = NULL;
+#endif
     sink.entries = sink.errors = sink.unsupported = sink.vetoed = 0;
     gUnsupported = 0;
     sink.fileCount = 0;
@@ -4125,7 +4266,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     sink.heldDir = 0;
     sink.iconDir = 0;
     sink.memoN = 0;
-    sink.pr = NULL;
+    sink.pr = prog ? (Progress *)prog->ctx : NULL;
     sink.wrOSErr = noErr;
     /* gLastWriteErr, gShortBy and gShortPiece are NOT reset here. They
      * describe the whole operation the user asked for, and ExtractOne
@@ -5935,6 +6076,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     ExtractShape shape;  /* the last layer's, which the outcome reads too */
 
     RepReset();          /* this file's report, not the last one's */
+    gArcName = name;
     ContigSample();
     pr.dlg = NULL;       /* opened by RunExtract, after the destination */
     pr.cancelled = false;

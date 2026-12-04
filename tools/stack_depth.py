@@ -210,6 +210,8 @@ CLASSES = {
     # SegHost's (mac/seg_types.h): the set code's, called by the shell
     "fill": [SH + "ovl_segrun.c:SegFill"],
     "reopen": [SH + "ovl_segrun.c:SegReopen"],
+    "SegShowSetName": [SH + "ovl_segrun.c:SegShowSetName"],
+    "SegSetName": [SH + "ovl_segrun.c:SegSetName"],
     # OverlayHost's own crc32, for the crypt image (tools/overlay/overlay.h)
     "crc32": ["ovl_shim.c:ovl_host_crc32"],
     # the segment map a joined set hands its decoder (src/unc_internal.h)
