@@ -3863,6 +3863,13 @@ static int ss_begin(void *ctx, const UncEntryInfo *i)
     }
     return 1;
 }
+/* The same limit where a format decodes before it lists (BinHex, a big
+ * tar's headers): the engine's progress callback, every <=16 KB of input. */
+static int ss_tick(void *c, uint32_t done, uint32_t total)
+{
+    (void)done; (void)total;
+    return (unsigned long)TickCount() - ((SizeSum *)c)->start <= SIZE_LIST_TICKS;
+}
 static int ss_write(void *c, UncFork f, const void *b, int32_t n)
 { (void)c; (void)f; (void)b; (void)n; return 0; }
 static int ss_end(void *c, int st) { (void)c; (void)st; return 0; }
@@ -3875,6 +3882,7 @@ static void ListTotal(UncFormat f, short refNum, long fileSize)
     SizeSum ss;
     UncSink sk;
     UncOptions opt;
+    UncProgress pg;
     long z;
     long keepShort = gShortBy;
     gSizeKind = 0;
@@ -3893,6 +3901,8 @@ static void ListTotal(UncFormat f, short refNum, long fileSize)
     al.alloc = mal_alloc;
     al.free = mal_free;
     ss.start = (unsigned long)TickCount(); ss.cap = 0; ss.unknown = 0;
+    pg.ctx = &ss;
+    pg.tick = ss_tick;
     sk.ctx = &ss;
     sk.begin_entry = ss_begin;
     sk.write = ss_write;
@@ -3902,7 +3912,7 @@ static void ListTotal(UncFormat f, short refNum, long fileSize)
     for (z = 0; z < (long)sizeof opt; z++) ((char *)&opt)[z] = 0;
     opt.list_only = 1;
     SetCursor(*GetCursor(watchCursor));
-    z = unc_extract_as(f, &io, &sk, &al, NULL, &opt);
+    z = unc_extract_as(f, &io, &sk, &al, &pg, &opt);
     InitCursor();
     if (z == UNC_OK && !ss.unknown && gSizeN > 0)
         gSizeKind = unc_format_is_envelope(f) ? 2 : 1;
