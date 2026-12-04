@@ -3831,7 +3831,7 @@ static OSErr OpenArchiveFork(short vol, long dir, ConstStr255Param name,
  * Kind 0 unknown, 1 exact, 2 at least (an envelope: what is inside it is
  * not what it lists). The listing runs with no events taken, so it stops
  * counting after SIZE_LIST_TICKS and the dialog shows the free space alone. */
-#define SIZE_LIST_TICKS 120L
+#define SIZE_LIST_TICKS 180L
 typedef struct { unsigned long start; long cap; short unknown; } SizeSum;
 static void ss_add(SizeSum *s, unsigned long bytes)
 {
