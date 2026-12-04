@@ -689,10 +689,6 @@ def check_smell_count():
 # `variants`: four truncations and six bit-flips), and the sniff sweeps
 # walk every file in fixtures/ that is not a .md (tools/run_foreign.py).
 CORPUS_FIGURES = [
-    ("CLAUDE.md", r"a \*\*([\d,]+)-fixture\*\* differential suite", "manifests",
-     "the differential suite's size"),
-    ("CLAUDE.md", r"plus ([\d,]+) robustness variants", "robust",
-     "the robustness suite's size"),
     ("PROGRESS.md", r"\*\*The suite is ([\d,]+) fixtures\*\*", "manifests",
      "the differential suite's size"),
     # Anchored: "9,320 robustness variants clean" is the NAME of a

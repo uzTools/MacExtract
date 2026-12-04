@@ -5,21 +5,14 @@
 ## Mission
 
 1. **`libmacextract`** — a portable, dependency-free C99 extraction engine for classic Macintosh archive and encoding formats, plus a Linux CLI (`macextract`).
-2. **A Retro68 Toolbox application** wrapping the same engine. Floor target: **System 3.0, 68000, 1 MB RAM** (a January 1986 Macintosh Plus); it also runs in **512 KB**, refusing the heaviest archives per entry, and the same binary runs unchanged through Mac OS 9. Its decoders and its sniffer ship as **seventeen `'OVLY'` images**, and the shell code of its two dialogs and of a set as three more, read at launch and released once the archive's format is known (FORMATS.md, *Overlays*).
+2. **A Retro68 Toolbox application** wrapping it. Floor: **System 3.0, 68000, 1 MB** (a 1986 Mac Plus); it also runs in 512 KB, refusing the heaviest archives per entry, and the same binary runs through Mac OS 9. Its decoders ship as `'OVLY'` images, released once the archive's format is known (FORMATS.md, *Overlays*).
 
 The engine is the product. The Mac app is a thin shell.
 
 ## Where things stand
 
-**M0–M79 are DONE and nothing is in flight.** Every format in FORMATS.md's
-table extracts, and the engine recognises nothing it does not extract
-(DECISIONS.md 2026-10-18, *the formats it only named*). The engine passes a **1,001-fixture** differential suite
-against `unar` and, where `unar` fails, `macunpack`, plus 10,010 robustness variants. The Macintosh application extracts byte-exact on every
-emulated tier from System 3.0 at 1 MB to Mac OS 9.2; the tallies are
-BLOCKERS.md's (*Status*). The interactive UI is driven end to end on System
-3.0 and System 6; above those it is deliberate scope, not an open item.
-
-**Do not re-plan or re-run completed milestones.** The authoritative status is:
+The state is not written here, so it cannot go stale here. **Do not
+re-plan or re-run completed milestones.** The authoritative status is:
 
 | file | holds | read it |
 |---|---|---|
@@ -34,17 +27,12 @@ BLOCKERS.md's (*Status*). The interactive UI is driven end to end on System
 
 That session-start reading is **~12.7k tokens** (PROGRESS 3.4k,
 OPEN_ITEMS 7.3k, BLOCKERS' first two sections 2.1k); BLOCKERS'
-withdrawn-claims archive is another **~43.0k** and is reference, not
-orientation. All five are ESTIMATES (characters ÷ 3.93, ±5 %, 2026-12-04; no
-tokenizer is installed). `tools/check_docs.py` only fails at 25 % drift, and
-every one of them has gone stale before, so **re-measure them whenever you
-touch these files.** What makes them grow is table cells turning into
-essays: a row states the claim, the number and the citation; the reasoning
-is DECISIONS.md's.
+withdrawn-claims archive is another **~43.0k**, reference only. ESTIMATES
+(characters ÷ 3.93, 2026-12-04); `check_docs.py` fails only at 25 % drift,
+so **re-measure them whenever you touch these files.**
 
-**Scope is not stated in this file.** It is OPEN_ITEMS.md, Part 1 (out of
-scope) and Part 2 (merely missing); read both before starting work on a
-format. **"This machine cannot get one" is a claim to re-test before it is
+**Scope is OPEN_ITEMS.md's**, Part 1 (out) and Part 2 (missing); read both
+before starting work on a format. **"This machine cannot get one" is a claim to re-test before it is
 filed.** Where status files disagree with each other, treat it as a bug to
 fix, not a fact to choose from. **A claim you are about to rely on,
 contradict or re-test is always worth opening the source for.**
@@ -101,24 +89,23 @@ usually a declared ceiling nobody questioned.
 
 - **Never invent format details.** Magic numbers, header layouts and algorithm parameters come from a reference implementation or spec, with a `/* Source: ... */` comment. Never guess from memory. `reference/` is read-only and never modified; `tools/fetch_references.sh` repopulates it.
 - **A root cause that has never been reduced to a minimal reproduction is a hypothesis, not a finding.** Label it as such, and build the repro before acting on it or reporting it upstream (BLOCKERS.md, the withdrawn `HOpen` attribution).
-- **Never file the upstream bug reports.** `tools/xadmaster-ddn-repro/` is ready to post; the maintainer posts it from his own account (MANUAL_TESTS.md, *A bug report, written and not posted*). The Retro68 one was filed and is fixed upstream (BLOCKERS.md). Improve a repro if you have reason to — do not submit one.
+- **Never file the upstream bug reports.** The maintainer posts them from his own account (MANUAL_TESTS.md, *A bug report, written and not posted*). Improve a repro if you have reason to — do not submit one.
 - **Never weaken a test to make it pass.** CRC mismatches are per-entry errors, not skips.
 - **When adding a harness, write down what it CANNOT see.** An aggregate check cannot fail on a property it never aggregates — a wrong gzip/.Z fallback NAME survived for weeks under the file-count-and-CRC grid.
 - **68000 discipline** (non-negotiable): byte-wise big-endian reads only, zero unaligned dereferences; no recursion, call depth ≤ 4 KB — **measure it, do not assume it** (it was exceeded by 66 % for months; FORMATS.md, *Stack*, has the method); 32-bit arithmetic in hot paths; no libc in the engine — all I/O, allocation and progress via caller callbacks; no global mutable state; allocation failure is a per-entry error, never per-archive; progress callback every 1 KB of input (`UNC_PROGRESS_STEP`; a stored fork's copy every `UNC_COPY_BUF`, 8 KB) with clean abort.
 - **Commit and push whenever it is appropriate — do not ask.** Small, focused commits, pushed to `main` as they are made: the maintainer reads the docs on GitHub, and a wrong commit is revertible. **A release is the exception** — see *Cutting a release*.
-- **`./ci.sh` green before every commit**, except a docs-only change, where `tools/check_docs.py` is the layer that can fail, and a change to `companion/` and docs only, where `tools/check_docs.py` and `tools/check_helpers.py` are (nothing else in `ci.sh` builds the helpers; what they do is measured on the emulator). **A file type added to or removed from a bundle** (`mac/macextract_icons.r`'s `FREF`s and `BNDL`, `companion/helpers.tsv`), with no code: no `ci.sh`, but `tools/retake_budgets.py` (CODE and A5 must not move), the bundle read back off the built application, `tools/make_dist.sh`, `tools/check_helpers.py` and `tools/check_docs.py` (DECISIONS.md 2026-11-14, *the DiskDoubler working file that is an archive*). Code, comments and docs in English.
-- **`dist/` is a committed binary and goes stale silently**, and it is the only download. Rebuild it with `tools/make_dist.sh` in the SAME commit as any change to `mac/` or `src/`, or to the helpers it carries (`companion/stub/`, `companion/helpers.tsv`, the stamping scripts), and re-read `dist/README.txt`.
-- **0BSD for everything we wrote, facts read elsewhere included; LGPL-2.1-or-later only for code transcribed from XADMaster, libxad or macutils** — `tools/check_provenance.py`'s `CODE`, four files, each with an `SPDX-License-Identifier: LGPL-2.1-or-later` line, which that check enforces. A file whose transcribed code is rewritten leaves `CODE` and goes to `0BSD` in the same commit; keep `NOTICE` accurate.
+- **`./ci.sh` green before every commit**, except: docs only — `tools/check_docs.py`; `companion/` and docs only — that and `tools/check_helpers.py`; a file type added to or removed from a bundle with no code — the short gate in DECISIONS.md 2026-11-14, *the DiskDoubler working file that is an archive*. Code, comments and docs in English.
+- **`dist/` is a committed binary, the only download, and goes stale silently.** Rebuild it with `tools/make_dist.sh` in the SAME commit as any change to `mac/`, `src/` or the helpers it carries (`companion/`), and re-read `dist/README.txt`.
+- **0BSD for everything we wrote, facts read elsewhere included; LGPL-2.1-or-later only for code transcribed from XADMaster, libxad or macutils** — the files in `tools/check_provenance.py`'s `CODE`, which enforces their SPDX lines. A file whose transcribed code is rewritten leaves `CODE` and goes to `0BSD` in the same commit; keep `NOTICE` accurate.
 - Fixture archives are copyrighted and never committed — only `fixtures/SOURCES.md` and the manifests. Same rule for the Mac ROM and System image under `tools/vmac/`.
 - Work autonomously through a task list; log non-obvious decisions in `DECISIONS.md`; if something cannot be made to pass after genuine effort, write it up in `BLOCKERS.md` and move on rather than stalling.
 
 ## Cutting a release
 
-**Never tag one unasked** — it publishes a download under the maintainer's
-name, and this machine cannot see the result. Pushing a `v*` tag publishes a
-GitHub release with the application attached (`.github/workflows/release.yml`,
-the runner's own `GITHUB_TOKEN`); a deploy-key push may add workflow files and
-trigger them — do not re-derive either.
+**Never tag one unasked** — pushing a `v*` tag publishes a GitHub release
+under the maintainer's name, the application attached
+(`.github/workflows/release.yml`, the runner's own token; a deploy-key
+push may add workflow files — do not re-derive either).
 
 ```sh
 # bump UNC_VERSION in include/macextract.h FIRST
@@ -128,36 +115,33 @@ git tag -a v0.12 -m "..."                # annotated; the message is the tag's
 git push origin v0.12
 ```
 
-- **`UNC_VERSION` is the source of truth**; `check_docs.py` fails if
-  `dist/README.txt`, `--version` and README.md disagree with it. The
-  helpers carry it too (`'vers'` 1, stamped by `make_dist.sh`), and
-  `check_helpers.py` fails on one that missed the bump.
-- **Push `main` before tagging** — Actions reads the workflow from the pushed
-  ref.
-- **`dist/` must be current**; the workflow publishes what is committed.
-- **The release notes are `dist/README.txt`, verbatim** — this version's
-  changes only; README.md is the download page. When a new version's notes
-  replace them, the old ones move to the top of `CHANGES.md` under their
-  version. The floppies' "Read Me" is `docs/floppy-read-me.txt`, not this.
-  Re-read it before tagging.
+- **`UNC_VERSION` is the source of truth**; `check_docs.py` and
+  `check_helpers.py` fail on anything that missed the bump.
+- **Push `main` before tagging** (Actions reads the workflow from the pushed
+  ref), with `dist/` current: the workflow publishes what is committed.
+- **The release notes are `dist/README.txt`, verbatim**, this version's
+  changes only; the previous notes move to the top of `CHANGES.md`. The
+  floppies' "Read Me" is `docs/floppy-read-me.txt`.
+- **`PROGRESS.md` names the release** in its opening line ("released in
+  vX.Y.Z (date)"): update it, and any milestone row since the last tag, in
+  the commit that bumps `UNC_VERSION`.
 - **The maintainer reads `README.md` and `dist/README.txt` before every
   release.** Hand him both as they will ship and wait for his go; a request
   to release is not that go.
-- **This machine cannot see the release page, but it can ask the API.**
-  Confirm the tag with `git ls-remote --tags origin`, then
+- **Report a release published only once the API lists its assets**:
+  `git ls-remote --tags origin`, then
   `curl -sS https://api.github.com/repos/uzTools/MacExtract/releases/tags/vX.Y.Z`
-  — it lists the assets once the workflow has run (v0.42.0 took about a
-  minute). Report a release published only once that answers.
-- **If the page does not show the new version, re-push the same tag**:
+  (about a minute after the push).
+- **If it does not show the new version, re-push the same tag**:
   `git push origin :refs/tags/vX.Y.Z && git push origin vX.Y.Z` (DECISIONS.md
   2026-08-26, *the tag that did not fire*).
 
 ## Writing things down
 
 - **Status first.** Every status file opens with the current state, readable in a minute; history goes below.
-- **One home per finding.** Status → `BLOCKERS.md`. Reasoning and lessons → `DECISIONS.md`. Re-running a suite → `TESTING.md`; an emulator harness → `tools/vmac/README.md`. Outside-this-machine work → `MANUAL_TESTS.md`. Numbers and tables → `FORMATS.md`. Gaps → `OPEN_ITEMS.md`. Cross-reference; do not repeat.
-- **A finding is claim, evidence, consequence.** Three lines. Expand only where the *reasoning* is worth transferring.
-- **If you are writing a paragraph that explains WHY in any file other than DECISIONS.md, stop.** State the claim, give the number, cite the entry. Re-narration by paraphrase is how these docs grow; no duplicate scan catches it.
+- **One home per finding**, per the table above; cross-reference, do not repeat.
+- **A finding is claim, evidence, consequence**, in three lines. A table row is the claim, the number and the citation.
+- **If you are writing a paragraph that explains WHY in any file other than DECISIONS.md, stop.** Cite the entry. Re-narration by paraphrase is how these docs grow; no duplicate scan catches it.
 - **Correct figures in place**, noting the correction once. Never add a section that supersedes an earlier one.
 - **Withdrawn claims are collected, not interleaved**, each with what it COST.
 - **Label every claim: measured, hypothesis, or withdrawn.** An unlabelled claim is read as measured.
@@ -167,13 +151,12 @@ git push origin v0.12
 
 ### `README.md` is the exception, and has its own rules
 
-`README.md` is written for **somebody who has a `.sit` file and an old
-Macintosh** — the only document that is. Judge it by whether that person can
-tell in thirty seconds what this is, whether it runs on their machine, and how
-long they will be waiting.
+It is for **somebody with a `.sit` file and an old Macintosh**: in thirty
+seconds, what this is, whether it runs on their machine, and how long they
+will wait.
 
-- **Concise, and human.** A screen or two. No memory budgets, allocation strategy, per-fixture tables, milestones, methodology, history or withdrawn claims; link to the other files at the end.
-- **Show the application.** Screenshots live in `docs/screens/` and come from `tools/vmac/interactive.py` — real frames, not mockups. Re-take them when the UI changes, and **look at each one before committing it**: the harness clicks fixed coordinates and will photograph the wrong window.
+- **Concise, and human.** A screen or two. No budgets, tables, milestones, methodology, history or withdrawn claims; link to the other files at the end.
+- **Show the application.** Real frames from `tools/vmac/interactive.py` in `docs/screens/`, re-taken when the UI changes; **look at each one before committing it** — the harness clicks fixed coordinates and will photograph the wrong window.
 - **Every command in it must be run before it ships.**
 - **Round the numbers.** "16 minutes", not "966 s".
 - **Keep the honesty, drop the hedging.** a limitation stays; the hypotheses behind an unexplained 40 seconds do not.
