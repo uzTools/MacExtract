@@ -240,7 +240,7 @@ HYPOTHESIS until read off the builds and `tools/run_tiers.py` (FORMATS.md,
 
 | what | resident | what would close it |
 |---|---|---|
-| the zip end-record scan, in both `ovl_exo` and `ovl_sniff` | 284 B of code (MEASURED 2026-11-27, after the joiner left); it stays resident because the exo and sniff images reach it through the host vector | one copy in each image would cost a bundle-keeping layer about 200 B (hypothesis, not built) |
+| the zip end-record scan, in both `ovl_exo` and `ovl_sniff` | 284 B of code (MEASURED 2026-11-27, after the joiner left); it stays resident because the exo and sniff images reach it through the host vector | a copy in each image, built 2026-12-04 (no vector entry, no keeping layer needed): resident CODE −284 B eager and lazy, A5 −4/0 B, but `ovl_exo` +272 B, `ovl_sniff` +276 B, the bundle +548 B, and the grants of every bundle holding both images shrink by 260 B, 512 KB included (MEASURED, `retake_budgets.py`); not landed. Closes with a placement cheaper than the second copy, or the row retired |
 
 ## The files' total size in the destination dialog: priced, not built
 
