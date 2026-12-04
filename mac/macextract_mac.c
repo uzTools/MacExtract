@@ -1867,6 +1867,40 @@ static OSErr MyDirCreate(short vRefNum, long parent, StringPtr name,
     return err;
 }
 
+/* The envelope layer to be deleted once the next one has worked, and the
+ * one output of that next layer that took `~N` only because the layer
+ * held its name (`Tekton Plus` inside `Tekton Plus`): `gYieldNow` is the
+ * name it has on the disk, empty when none did. Its report line is held
+ * back until the layer is gone and the name is given back
+ * (DECISIONS.md 2026-12-04, *the name the envelope held*). */
+static short gDelVol;
+static long gDelDir;
+static Str63 gDelName, gYieldNow;
+static int gYieldDir;
+
+static int YieldsTo(MacSink *s, long dir, ConstStr255Param name)
+{
+    return gDelName[0] && !gYieldNow[0] && dir == gDelDir &&
+           s->vRefNum == gDelVol && EqualString(name, gDelName, false, false);
+}
+
+/* After the delete: the name goes back, and the line the numbering
+ * would have printed is printed only if it did not. */
+static void YieldEnd(int deleted)
+{
+    HParamBlockRec pb;
+    long z;
+    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    pb.ioParam.ioNamePtr = gYieldNow;
+    pb.ioParam.ioVRefNum = gDelVol;
+    pb.ioParam.ioMisc = (Ptr)gDelName;
+    pb.fileParam.ioDirID = gDelDir;
+    if (!deleted || PBHRenameSync(&pb) != noErr)
+        RepRenamed(gYieldDir ? S_REP_FOLDER : "", gDelName + 1, gDelName[0],
+                   gYieldNow, S_REP_RENAMED);
+    gYieldNow[0] = 0;
+}
+
 /* Create (or descend into) one directory level, NUMBERING a folder whose
  * shortened name is already taken by a different folder of this run —
  * `Correspondence With The Publisher A` and `...B` shorten alike and
@@ -1907,7 +1941,7 @@ static OSErr EnsureDir(MacSink *s, long parent, Str63 name, uint32_t hash,
 {
     short vRefNum = s->vRefNum;
     Str63 base;
-    int attempt;
+    int attempt, yl = 0;
 
     *isNew = 0;
     *merged = 0;
@@ -1940,6 +1974,10 @@ static OSErr EnsureDir(MacSink *s, long parent, Str63 name, uint32_t hash,
             if (err != noErr) return err;
             *dirID = u.h.fileParam.ioDirID;
             *isNew = 1;
+            if (attempt && yl) {
+                BlockMoveData(name, gYieldNow, name[0] + 1);
+                gYieldDir = 1;
+            }
             if (top && gDirMemoN >= kDirMemo) gTopLost = true;
             return noErr;
         }
@@ -1954,6 +1992,7 @@ static OSErr EnsureDir(MacSink *s, long parent, Str63 name, uint32_t hash,
              * both `X` and `X/`, whose every entry under `X/` failed
              * until the same day (*the folder numbered past a file*). */
             if (attempt >= 99) return dupFNErr;
+            if (!attempt && top && YieldsTo(s, parent, name)) yl = 1;
         } else {
             *dirID = pb.dirInfo.ioDrDirID;
             seen = (uint32_t)RepDirKnown(*dirID, hash);
@@ -2282,6 +2321,7 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     long dir = s->rootDirID;
     int start = 0, i, attempt;
     int leafStart = 0, leafLen = 0, leafChanged = 0, leafLost = 0;
+    int yielded = 0;
     const uint8_t *nm;
     int nlen, comp_i = 0;
     uint32_t lost = 0;
@@ -2360,7 +2400,7 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
                 leafChanged = changed;
                 leafLost = compLost;
             } else {
-                int isNew = 0, merged = 0, numbered = 0;
+                int isNew = 0, merged = 0, numbered = 0, had = gYieldNow[0];
                 long parent = dir;
                 uint32_t h = DirHash(nm + start, i - start);
                 err = EnsureDir(s, dir, comp, h,
@@ -2401,9 +2441,11 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
                  * different: nothing is lost, but two folders are now
                  * one. */
                 if (isNew) {
+                    if (!had && gYieldNow[0] && (changed || compLost))
+                        gYieldNow[0] = 0;       /* not the name it held */
                     if (compLost)
                         RepLostChars(S_REP_FOLDER, comp);
-                    else if (changed || numbered)
+                    else if (changed || (numbered && (had || !gYieldNow[0])))
                         RepRenamed(S_REP_FOLDER, nm + start, i - start,
                                    comp, S_REP_RENAMED);
                     RepDirMemo(dir, h);
@@ -2470,9 +2512,16 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
                 }
                 return 1;
             }
+            if (!attempt && !leafChanged && !leafLost &&
+                YieldsTo(s, s->curDirID, base))
+                yielded = 1;
             BlockMoveData(base, s->curName, base[0] + 1);
             BumpName(s->curName, attempt + 1);
             leafChanged = 1;
+        }
+        if (yielded) {
+            BlockMoveData(s->curName, gYieldNow, s->curName[0] + 1);
+            gYieldDir = 0;
         }
     }
 
@@ -2482,7 +2531,7 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
      * because the file is not where the archive said it was. */
     if (leafLost)
         RepLostChars("", s->curName);
-    else if (leafChanged)
+    else if (leafChanged && !yielded)
         RepRenamed("", nm + leafStart, leafLen, s->curName,
                    S_REP_RENAMED);
     else if (info->name_truncated && RepNew(0)) {
@@ -5964,13 +6013,10 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         short curVol = vRefNum;
         long curDir = dirID;
         Str63 curName;
-        short delVol = 0;
-        long delDir = 0;
-        Str63 delName;
-        int depth;
+        int depth, z;
 
         BlockMoveData(name, curName, name[0] + 1);
-        delName[0] = 0;
+        gDelName[0] = gYieldNow[0] = 0;
         shape.fmt = UNC_FORMAT_UNKNOWN;
 
         /* Once per operation, not once per layer: these three are what
@@ -6023,20 +6069,22 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             /* This layer worked, so the envelope it came out of is
              * litter now. Removed before the next layer runs, so a
              * chain does not leave a trail of intermediates. */
-            if (ret == UNC_OK && !errors && delName[0]) {
+            if (ret == UNC_OK && !errors && gDelName[0]) {
                 /* A layer the archive locked (an AppleSingle's entry 10)
                  * refuses to be deleted until it is unlocked. */
-                MyHUnlock(delVol, delDir, delName);
-                MyHDelete(delVol, delDir, delName);
-                delName[0] = 0;
+                MyHUnlock(gDelVol, gDelDir, gDelName);
+                z = MyHDelete(gDelVol, gDelDir, gDelName) == noErr;
                 /* RunExtract flushed the volume before it returned, so
                  * this delete is on the far side of the last flush and
                  * would sit in the cache until something else forced
                  * it. The harness kills the emulator where a user would
                  * quit, and the intermediate survived on the volume for
                  * exactly that reason. */
-                FlushVol(NULL, delVol);
+                if (gYieldNow[0]) YieldEnd(z);
+                gDelName[0] = 0;
+                FlushVol(NULL, gDelVol);
             }
+            if (gYieldNow[0]) YieldEnd(0);
             if (ret != UNC_OK || errors || pr.cancelled) break;
             if (shape.fileCount != 1 || !shape.name[0]) break;
             /* Only an envelope — or a segmented set, which yields the
@@ -6075,9 +6123,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             }
             /* Go round on what was just written, and remember it as the
              * layer to delete once the next one succeeds. */
-            delVol = outVol;
-            delDir = shape.dirID;
-            BlockMoveData(shape.name, delName, shape.name[0] + 1);
+            gDelVol = outVol;
+            gDelDir = shape.dirID;
+            BlockMoveData(shape.name, gDelName, shape.name[0] + 1);
             curVol = outVol;
             curDir = shape.dirID;
             BlockMoveData(shape.name, curName, shape.name[0] + 1);

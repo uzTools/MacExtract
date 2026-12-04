@@ -200,6 +200,7 @@ OSErr PBHOpenSync(HParamBlockRec *pb);
 OSErr PBHOpenRFSync(HParamBlockRec *pb);
 OSErr PBHCreateSync(HParamBlockRec *pb);
 OSErr PBHDeleteSync(HParamBlockRec *pb);
+OSErr PBHRenameSync(HParamBlockRec *pb);
 OSErr FSRead(short ref, long *count, void *buf);
 OSErr FSWrite(short ref, long *count, const void *buf);
 OSErr FSClose(short ref);
