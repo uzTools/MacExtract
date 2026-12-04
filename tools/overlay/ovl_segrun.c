@@ -114,7 +114,12 @@ static const SegRunExports gX = {
 #endif
     seg_need, seg_part_size, seg_release, SegPeelClean, SegHoldVol,
     SegHoldDest, SegDriveOf,
-    unc_extract_segments
+    unc_extract_segments,
+#ifdef UNC_MAC_AUTOTEST
+    NULL
+#else
+    SegShowSetName
+#endif
 };
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)

@@ -191,6 +191,7 @@ typedef struct SegRunExports {
     int  (*unc_extract_segments)(const UncSegmentDesc *, UncVolumeSource *,
                                  void *, UncSink *, UncAlloc *, UncProgress *,
                                  const UncOptions *);
+    void (*SegShowSetName)(SegHost *, DialogPtr);   /* NULL in the autotest */
 } SegRunExports;
 #endif
 

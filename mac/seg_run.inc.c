@@ -738,6 +738,51 @@ static pascal Boolean SegPartFilter(DialogPtr dlg, EventRecord *evt,
     return false;
 }
 
+/* Appends the set's own name to msg: the part dialog's, and the progress
+ * window's first line. */
+static void SegSetName(SegHost *h, Str255 msg)
+{
+    /* The set's own name. A spanned zip and a Compact Pro set state
+     * none, and then it is the name of the file that was opened, less
+     * that part's own number: "Big.z01" is a part of "Big.zip" and
+     * "Education.cpt.#1" of "Education.cpt". A name not cut that way
+     * is shown whole. */
+    {   const unsigned char *nm = h->desc.name;
+        short n = (short)h->desc.name_len, i;
+        const char *ext = "";
+        if (!n) {
+            nm = h->opened + 1;
+            n = h->opened[0];
+            if (h->desc.scheme == UNC_FORMAT_ZIPSEG && h->stemlen &&
+                unc_segment_name_part(UNC_FORMAT_ZIPSEG, h->stem,
+                    (uint32_t)h->stemlen, nm, (uint32_t)n) > 0) {
+                n = (short)(h->stemlen + 1);
+                ext = nm[n] == 'Z' ? "ZIP" : "zip";
+            } else if (h->desc.scheme == UNC_FORMAT_CPTSEG) {
+                i = n;
+                while (i > 0 && nm[i - 1] >= '0' && nm[i - 1] <= '9') i--;
+                if (i < n && i >= 3 && nm[i - 1] == '#' && nm[i - 2] == '.')
+                    n = (short)(i - 2);
+            }
+        }
+        for (i = 0; i < n && msg[0] < 200; i++) msg[++msg[0]] = nm[i];
+        PStrCat(msg, ext);
+    }
+}
+
+/* The progress window's first line: the set, not the part opened. */
+static void SegShowSetName(SegHost *h, DialogPtr dlg)
+{
+    Str255 sn;
+    short kind;
+    Handle ih;
+    Rect box;
+    sn[0] = 0;
+    SegSetName(h, sn);
+    GetDialogItem(dlg, 2, &kind, &ih, &box);        /* kStatusItem */
+    if (ih && sn[0]) SetDialogItemText(ih, sn);
+}
+
 static int SegAskUser(SegHost *h, int part)
 {
     Str255 msg;
@@ -765,32 +810,7 @@ static int SegAskUser(SegHost *h, int part)
         } else
             PStrCat(msg, S_SEG_LAST);    /* the user knows which disk */
         PStrCat(msg, S_SEG_OF);
-        /* The set's own name. A spanned zip and a Compact Pro set state
-         * none, and then it is the name of the file that was opened, less
-         * that part's own number: "Big.z01" is a part of "Big.zip" and
-         * "Education.cpt.#1" of "Education.cpt". A name not cut that way
-         * is shown whole. */
-        {   const unsigned char *nm = h->desc.name;
-            short n = (short)h->desc.name_len, i;
-            const char *ext = "";
-            if (!n) {
-                nm = h->opened + 1;
-                n = h->opened[0];
-                if (h->desc.scheme == UNC_FORMAT_ZIPSEG && h->stemlen &&
-                    unc_segment_name_part(UNC_FORMAT_ZIPSEG, h->stem,
-                        (uint32_t)h->stemlen, nm, (uint32_t)n) > 0) {
-                    n = (short)(h->stemlen + 1);
-                    ext = nm[n] == 'Z' ? "ZIP" : "zip";
-                } else if (h->desc.scheme == UNC_FORMAT_CPTSEG) {
-                    i = n;
-                    while (i > 0 && nm[i - 1] >= '0' && nm[i - 1] <= '9') i--;
-                    if (i < n && i >= 3 && nm[i - 1] == '#' && nm[i - 2] == '.')
-                        n = (short)(i - 2);
-                }
-            }
-            for (i = 0; i < n && msg[0] < 200; i++) msg[++msg[0]] = nm[i];
-            PStrCat(msg, ext);
-        }
+        SegSetName(h, msg);
         PStrCat(msg, S_SEG_CLOSE_QUOTE);
         left[0] = 0;
         if (h->askLast) {          /* a split's next part, maybe none */

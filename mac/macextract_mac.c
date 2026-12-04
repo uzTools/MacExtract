@@ -4042,6 +4042,12 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
 #else
                 r = SegSetup(&sa);
 #endif
+#ifndef UNC_MAC_AUTOTEST
+                /* The progress window names the set, as the part dialog
+                 * does, not the part that was opened. */
+                if (r == UNC_OK && ((Progress *)prog->ctx)->dlg)
+                    SX(SegShowSetName)(sh, ((Progress *)prog->ctx)->dlg);
+#endif
                 if (r != UNC_OK) {
                     DisposePtr((Ptr)sh);
                     DisposePtr(segScratch);
