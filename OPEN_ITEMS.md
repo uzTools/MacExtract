@@ -220,17 +220,6 @@ and timed together in one pass; they and their ESTIMATES are FORMATS.md's
 - **a timing build that can open an encrypted archive** (a compile-time
   password beside `UNC_AT_TIMING`): the tick probe reaches no cipher today.
 
-## Where a `.sit.hqx`'s time goes on a Plus: the file work not located
-
-Filed by the maintainer 2026-11-10; measured on `MacburgerHelper.sit` (312
-files, `mv-4M-1x`), causes HYPOTHESES. The folder lookups' memo took the
-archive 214.7 → 167.2 s (DECISIONS.md 2026-11-22, *the folders looked up
-again*). **Left:** the 311 folders' creates (presumably most of the
-lookups' 38 s) and the folder dates, set and read again at every folder
-switch (19 s). Split by tick probe, 2026-11-20: creates 622 ticks, close
-and `FlushVol` 477, open and `SetEOF` 240, `StampCat` 241; the per-fork
-`FlushVol` (145) removed, 223.1 → 217.6 s.
-
 ## The files' total size in the destination dialog: built, parked
 
 Asked by the maintainer 2026-12-01: the total to be extracted beside the
