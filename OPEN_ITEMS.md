@@ -337,8 +337,4 @@ in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
   Helpers folder, with a small loader in each, would save 50–60 KB across
   the set (ESTIMATE, not measured). The helpers then stay in one folder,
   which the maintainer accepts (2026-11-16).
-- **A program installed after its helper loses its icon on System 6 and
-  3.0**: the Finder keeps the first bundle it meets for a creator; 7.6.1
-  is fixed by the helpers' 1984 dates (DECISIONS.md 2026-11-16, *the helper
-  dated 1984*). Would close it: a program that rewrites the Desktop file.
 
