@@ -326,24 +326,6 @@ FORMATS.md, *Apple Installer Tomes*. Left:
   specification and Apple's files say 1,645). No repro written; the
   maintainer posts upstream reports.
 
-## A floppy that starts the Mac: an open question, nice to have
-
-On one floppy drive and no hard disk, the System disk is asked for again
-and again during an extraction (the maintainer's Mac Plus, 2026-11-16). A
-MacExtract floppy that also starts the Mac would remove those swaps. Not a
-requirement; nothing measured. Open:
-- **800K:** System 6.0.8 and a Finder beside MacExtract; the space left,
-  the helpers or not, and whether a separate image keeps a System 7 Mac from
-  starting from it.
-- **400K:** a System a 64K ROM starts, on a disk that is MFS because that
-  ROM reads no other; whether it can also give MacExtract HFS, and fits.
-- Whether shipping Apple's System files is possible at all.
-- Cheaper, with no System on the disk: keeping in memory the System
-  resources the Toolbox fetches at launch; which they are is not measured.
-- A long shot, for 68000 Macs only (hypothesis, not tried): boot blocks
-  naming MacExtract, a System file of our own and the ROM's Toolbox. It
-  would lack Standard File, the System's ROM fixes and the 64K ROM's HFS.
-
 ## The double-click helpers: what is left
 
 Twenty-five helpers ship in `dist/` and on every disk, twenty-four released

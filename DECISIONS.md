@@ -674,6 +674,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-04 (the scan that costs two copies) — the zip end-record scan stays resident: built as a copy in each of `ovl_exo` and `ovl_sniff`, resident CODE −284 B, the bundle +548 B and every bundle holding both images 260 B smaller, 512 KB included
 - 2026-12-05 (the type the Finder kept) — on System 7.5.5 only removing StuffIt Expander's registration gives its archives to the helper; the maintainer keeps the helpers as they are, and the README says to trash Expander
 - 2026-12-05 (the name the Finder draws) — the helpers keep their program names: System 6's launch title is the Finder's, from the file name, and Mac OS 9's 8-character rule was not reproduced; with StuffIt Expander beside the helper on one disk, a double-click opened nothing in QEMU, unexplained
+- 2026-12-05 (the floppy that starts the Mac) — a one-drive extraction from today's two floppies asks for no disk; a stripped System 6.0.8 boot floppy with MacExtract as the startup program starts the 512Ke, Plus and Mac II but asks for itself twice, both MacExtract's doing; closed by the maintainer
 
 ---
 
@@ -28667,3 +28668,39 @@ helpers on one disk has not been tried.
 
 **Choice (the maintainer, 2026-12-05):** the names stay as they are.
 `make_helpers.py` keeps its 8-character check.
+
+## 2026-12-05 (the floppy that starts the Mac) — a one-drive extraction from today's two floppies asks for no disk; a stripped System 6.0.8 boot floppy with MacExtract as the startup program starts the 512Ke, Plus and Mac II but asks for itself twice, both MacExtract's doing; closed by the maintainer
+
+**Asked** (OPEN_ITEMS.md, 2026-11-16): on one drive and no hard disk the
+System disk was asked for again and again (the maintainer's Plus); would a
+MacExtract floppy that starts the Mac remove the swaps?
+
+**Today's set-up (measured, `mv-1M-1d`, one walk):** a System 6.0.8 boot
+floppy with the Finder, MacExtract launched from the shipped
+`dist/MacExtract-800K.img`, the boot floppy ejected in the Open dialog,
+`derived-xmasbeeps.sit` opened from a second floppy and extracted onto
+it: **no disk asked for** after launch. *The disk in the drive*
+(2026-11-17) had already removed the swaps.
+
+**The boot floppy (measured, frames and images in `.tmp/bootfloppy/`).**
+System 6.0.8's System file stripped 1,221,287 → 393,643 B (TrueType and
+other bitmap fonts than Chicago, Geneva and Monaco, three sounds, eight
+desk accessories), no Finder, the boot blocks' shell name (Str15 at 0x1A,
+Inside Macintosh II-83, as `tools/vmac/mkboot.py` writes it) set to
+`MacExtract`: 140,288 B free on 800K; it starts the 512Ke, the Plus at
+1 MB and the Mac II into MacExtract's Open dialog (System 3.0 and 4.1
+floppies did too). Every 128K-ROM Mac starts 6.0.8; the 64K-ROM 512K needs
+a 400K MFS disk and was not tried. The same walk asks for the boot floppy
+**twice**, both MacExtract's own, found with marker builds:
+- `Ask()` re-reads the folder icon (`tools/overlay/ovl_destdlg.c`,
+  `LoadFolderIcon`, `OpenRFPerm(LMGetFinderName(), LMGetBootDrive(), …)`);
+  with MacExtract as the shell the name is MacExtract, which has no
+  `SICN` 128, so the read is retried after the eject. Skipped: one request.
+- MacExtract quits after an archive and the System relaunches the shell,
+  MacExtract, from the ejected floppy. Kept running as well: none.
+
+Preloading MacExtract's and the System's resources changed nothing.
+
+**Choice (the maintainer, 2026-12-05):** closed. Today's two floppies do
+not swap; a boot floppy would need both changes above and a decision on
+shipping a stripped Apple System.
