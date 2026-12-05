@@ -231,28 +231,28 @@ switch (19 s). Split by tick probe, 2026-11-20: creates 622 ticks, close
 and `FlushVol` 477, open and `SetEOF` 240, `StampCat` 241; the per-fork
 `FlushVol` (145) removed, 223.1 → 217.6 s.
 
-## The files' total size in the destination dialog: priced, not built
+## The files' total size in the destination dialog: built, parked
 
-Asked by the maintainer 2026-12-01: show the total to be extracted beside
-the chosen disk's free space, with a warning when it will not fit.
-Prototype: the CLI's listing (`opt.list_only`) run before `AskDest`, every
-decoder still loaded; commit 6fef0791 on tag `archive/dest-size` (on
-v0.47.0's tree; not run on an emulator, the dialog never seen).
+Asked by the maintainer 2026-12-01: the total to be extracted beside the
+chosen disk's free space, a warning when it will not fit. Built on tag
+`archive/dest-size-2` (2026-12-04, on 4e69dde0; the first prototype is
+`archive/dest-size`): a listing before `AskDest` under the watch cursor,
+cut off at 180 ticks, each fork rounded up to the chosen volume's
+allocation block and re-totalled when Drive or Eject changes it. **Parked
+by the maintainer 2026-12-05.**
 
 | what | finding |
 |---|---|
-| total known from the directory or headers | StuffIt, StuffIt 5, Compact Pro, zip, LZH, ARC, PackIt, DiskDoubler, MAR, Tomes, Apple Backup, SuperDisk!, Now, AppleSingle/Double, MacBinary, BinHex, tar (MEASURED: `macextract l` over the corpus) |
-| known only after reading the whole file | uuencode, MIME/base64 |
-| unknown | gzip, `.Z`, LZ4, btoa, split sets (parts not open before the dialog); an envelope gives a lower bound only (hypothesis) |
-| cost | resident CODE +372 B, A5 -4 B, `IMAGE_DESTDLG` +580 B (MEASURED, `retake_budgets.py --dry-run`) |
-| time on a Plus | ESTIMATE: 0.1-0.4 s StuffIt (small), Compact Pro, zip; ~1 s tar; 1-3 s BinHex; **5-9 s for a 300-entry classic StuffIt**, which has no directory: a header read and a seek per entry |
-| draft text | `Needs 3.2 MB, 40 MB free.` / `Too big: needs 3.2 MB, 1.4 MB free.` / `40 MB free.` / `Needs over 3.2 MB, 40 MB free.`; awaiting the maintainer |
+| cost | resident CODE +648 B default, +716 B eager and lazy; A5 +40/+4 B; `IMAGE_DESTDLG` +710 B (MEASURED, `retake_budgets.py --dry-run`; the first prototype, without rounding or cut-off, +372 B CODE) |
+| listing time, Mac Plus (`mv-4M-1x`, no cut-off) | zip, MacBinary under 0.1 s; tar 0.85 s; a 258-entry StuffIt 5 (12 MB) 2.5 s; a 311-entry classic StuffIt 6.0 s; BinHex 1.65 s for 24 KB, 20.4 s for 306 KB (MEASURED 2026-12-04, `TickCount` in the dialog) |
+| BinHex | its total is known only by decoding the whole file, about 4 s per 100 KB: past ~35 KB a `.sit.hqx` waits the full cut-off and then shows the free space alone |
+| unknown total | gzip, `.Z`, LZ4, btoa, split sets; an envelope gives a lower bound ("Needs over") |
+| seen, System 6.0.8 and 7.0.1 | `Needs 328 K, 15.5 MB free.` / `Too big: needs 30.1 MB, 10.2 MB free.` / `15.5 MB free.` / `Needs over 16 K, 15.5 MB free.`; a forced out-of-memory listing on `mv-512Ke` shows the free space alone; the watch cursor not seen |
+| not done | the need is shown rounded down, so a case one block short can read as fitting; the 30.1 MB total not held against the CLI's sum |
 
-**What would close it:** the maintainer's approval of the text; sizes
-rounded up to the chosen disk's allocation blocks (bytes alone can be
-megabytes off on a large volume); a cut-off or the read-ahead cache for a
-long classic StuffIt; the time measured on the emulator; the 512 KB
-fallback (listing out of memory shows the free space alone) seen.
+**What would close it:** the maintainer taking it up again; the cheapest
+known change is not counting BinHex, uuencode and MIME at all, which
+leaves the most common download, `.sit.hqx`, without a total.
 
 ## A surrounding folder when an archive holds more than one item at its root, and the intermediate's name
 
