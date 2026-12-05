@@ -121,16 +121,6 @@ same commit (NOTICE).
 | four tolerances no specification supports: the MacBinary CRC-16/0xA001 fallback and its nonzero-date test, the byte-swapped AppleSingle header, DiskDoubler's stored header CRC of zero | deark is a checked negative for all four; the two MacBinary ones are unexercised; kept, the maintainer, 2026-10-23 (DECISIONS.md 2026-10-23, *the probes next door*; 2026-11-21, *the MacBinary with no dates*) | the writer that made such files, or the tolerance dropped |
 | `fmt_hecx.c` (**code**), `fmt_binhex_probe.c` — hexbin's | *BinHex before 4.0*, below | BinHex 2.0's own `CODE` |
 
-## A later archive's destination dialog opens where Standard File last was
-
-After File > Open... or a part dialog answered on a floppy, the next archive
-the Finder handed over extracts onto that floppy unless the user moves the
-dialog (measured, System 3.0 and 6.0.8; DECISIONS.md 2026-11-05, *the dialog where Standard File last was*).
-**What would close it:** pointing the dialog at the archive's folder in a way
-that keeps System 3.0's first dialog where it is with a second disk
-mounted; the two versions measured cost 32 and 80 B and failed that, or
-fixed only half. `relaunch.py --queue` and `--first-set` show it.
-
 ## The metadata the archives hold and the readers drop
 
 Every reader delivers what its format holds and the shell writes all of it
