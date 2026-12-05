@@ -387,8 +387,15 @@ in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
   no name and never appears in a menu (Mini vMac, 2026-12-05, frames in
   `.tmp/s4-shots/`; another file name not tried). So only the file name
   changes it, and a name over 8 characters loses the creator to StuffIt
-  Expander on Mac OS 9 (DECISIONS.md 2026-10-31, *the stub that sorts*;
-  9 characters not run). Not checked: what else reads the file name
+  Expander on Mac OS 9 (DECISIONS.md 2026-10-31, *the stub that sorts*).
+  That rule was not reproduced on 2026-12-05 (Mac OS 9.2 under QEMU, the
+  stock master, one boot per case, frames in `.tmp/os9-namelen/`): helper
+  and archive on a second disk, Expander 6.0 on the startup disk only,
+  `SITx Hlp` (8) and `SITx Helper` (11) both went to the helper; with
+  Expander 5.5 beside them, or everything copied to the startup disk and
+  restarted, a double-click on the archive opened nothing visible under
+  either name (the Application menu lists the Finder alone), unexplained.
+  9 characters not run. Not checked: what else reads the file name
   (`check_helpers.py`, MacStamp).
 - **An icon per document type, drawn by the maintainer.** Every helper
   points its types (87 between them, `companion/helpers.tsv`) at
