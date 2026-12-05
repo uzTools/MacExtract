@@ -3646,8 +3646,9 @@ The box cannot stop a kernel bug reachable from an unprivileged process;
 there is no seccomp filter.
 ## Apple Installer Tomes (`tests/harness/run_tome.py`, in `ci.sh`)
 
-The forks carry a checksum nobody has identified, so the grade is two other
-readings of the same forks: deark's own Tome module, and the files Apple's
+The engine checks each fork's Apple checksum (DECISIONS.md 2026-12-05, *the
+checksum in the packer*); the grade of the output is two other readings of the
+same forks: deark's own Tome module, and the files Apple's
 Installer installed on the System 7.5.5 disk the `tome-wild-install*`
 fixtures came from (FORMATS.md, *Apple Installer Tomes*).
 
@@ -3670,7 +3671,8 @@ fixtures came from (FORMATS.md, *Apple Installer Tomes*).
    `qemu-ppc/MacOS9.img`).
 3. **Damage**: every 61st stream byte of the smallest fixture changed, and
    cuts every 997th byte — no crash, no hang, no exit 0 past a cut. How many
-   changes are refused is printed, not required: there is no checksum.
+   changes are refused is printed, and must be over 90 % (3,474 of 3,704; 1,308
+   before the checksum); a control changes a record's stored checksum.
 4. **'part' resources**, the `tomeparts-*` fixtures (MacBinary, both forks):
    one suitcase per `iFND`, nothing under the package's name, and each
    suitcase the one in the 7.5.5 disk's Fonts folder, every `sfnt` and

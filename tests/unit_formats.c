@@ -6587,6 +6587,31 @@ static void tome_rec(uint8_t *a, uint32_t i, const char *name, uint32_t len,
     mar_put32(r + 0x44, clen);
 }
 
+/* The data fork's stored checksum for the output `want` (`n` bytes): the
+ * rotate-by-8 XOR of the sign-extended bytes, NOTed (fmt_tome.c, header).
+ * Written here from that description, not by calling the engine. */
+static void tome_sum(uint8_t *a, uint32_t i, const uint8_t *want, uint32_t n)
+{
+    uint32_t cs = 0, k;
+    for (k = 0; k < n; k++) {
+        uint32_t b = want[k] & 0x80u ? (uint32_t)want[k] | 0xFFFFFF00u
+                                     : (uint32_t)want[k];
+        cs = ((cs << 8) | (cs >> 24)) ^ b;
+    }
+    mar_put32(a + TOME_HDR + i * TOME_REC + 0x48, ~cs);
+}
+
+/* The two-block Tome's checksum: its first block is (i * 7), then a
+ * 3-byte copy from `back` bytes before. */
+static void tome_big_sum(uint8_t *big, uint32_t back)
+{
+    static uint8_t want[65539];
+    uint32_t i;
+    for (i = 0; i < 65536; i++) want[i] = (uint8_t)(i * 7u);
+    for (i = 65536; i < 65539; i++) want[i] = want[i - back];
+    tome_sum(big, 0, want, 65539);
+}
+
 static void tome_hdr(uint8_t *a, uint32_t n)
 {
     mar_put32(a, TOME_MAGIC);
@@ -6807,6 +6832,7 @@ static void test_tome(void)
     s0 = at;
     memcpy(a + at, "\x01\x00\x00\x00" "plain", 9);
     tome_rec(a, 0, "Stored", 5, s0, 9);
+    tome_sum(a, 0, (const uint8_t *)"plain", 5);
     at += 9;
     /* 1: InstaCompOne. c = 0 ('00') in mode 1, a run of n = 3 ('101'),
      * three 8-bit literals; the run was short, so a copy follows, c = 0
@@ -6820,6 +6846,7 @@ static void test_tome(void)
     tbw(&w, 0, 2); tbw(&w, 0, 1);
     CHECK(w.bits == 32);
     tome_rec(a, 1, "IC1", 6, s1, 8);
+    tome_sum(a, 1, (const uint8_t *)"ABCCCC", 6);
     at += 8;
     /* 2: the text codec. Its c = 0 is '000', the run of 2 is '100', the
      * literals are 7 bits, then the same copy with its '000'. */
@@ -6832,11 +6859,13 @@ static void test_tome(void)
     tbw(&w, 0, 3); tbw(&w, 0, 1);
     CHECK(w.bits == 24);
     tome_rec(a, 2, "Text", 5, s2, 7);
+    tome_sum(a, 2, (const uint8_t *)"hiiii", 5);
     at += 7;
     /* 3: the InstaCompOne stream again under a length of 8: the input ends
      * first, and the fork's last two bytes are zeros. */
     s3 = s1;
     tome_rec(a, 3, "Padded", 8, s3, 8);
+    tome_sum(a, 3, (const uint8_t *)"ABCCCC\0\0", 8);
     /* 4: no data fork at all. */
     tome_rec(a, 4, "Empty", 0, 0, 0);
 
@@ -6925,6 +6954,7 @@ static void test_tome(void)
     w.bits = 0;
     tbw(&w, 1, 2); tbw(&w, 0, 1); tbw(&w, 999, 11);
     tome_rec(big, 0, "Two blocks", 65539, at, 4 + 65536 + 4 + 2);
+    tome_big_sum(big, 1000);
     memset(&opt, 0, sizeof opt);
     opt.test_only = 1;
     test_make_memio(&io, &m, big, sizeof big);
@@ -6939,6 +6969,7 @@ static void test_tome(void)
     w.bits = 0;
     tbw(&w, 1, 2); tbw(&w, 1, 1); tbw(&w, 1, 1); tbw(&w, 0x7FFF, 15);
     tome_rec(big, 0, "Two blocks", 65539, at, 4 + 65536 + 4 + 3);
+    tome_big_sum(big, 43008);
     test_make_memio(&io, &m, big, sizeof big);
     cap_make(&sk, &cap);
     (void)unc_extract_as(UNC_FORMAT_TOME, &io, &sk, &al, NULL, &opt);

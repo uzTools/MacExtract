@@ -15,7 +15,15 @@
  *          +0x36  u16  Finder flags
  *          +0x3c  the data fork, +0x4c the resource fork, each four u32:
  *                 its length, its stream's offset in the Tome, the
- *                 stream's length, and a checksum nobody has identified
+ *                 stream's length, and the checksum (below)
+ *
+ * Source for the checksum: Apple's packer InstaCompOneTool (Installer
+ * 4.0.3 SDK, Tool Chest, February 1996), CODE 10, the routine at file
+ * offset 0x605a, which for each byte of the decoded fork does
+ * cs = rol32(cs, 8) ^ (uint32_t)(int32_t)(int8_t)byte over the fork's
+ * full stated length. The start value 0 and the final NOT (the stored
+ * value is ~cs) were not read from code: they were established by
+ * matching all 300 forks of the four fixtures/tome-wild-* Tomes.
  *
  * A fork with a stream of length 0 is absent. A fork's stream is one
  * block per 64 KB of output, each opening with 4 bytes: byte 0 = 1 is a
@@ -146,6 +154,7 @@ typedef struct {
     uint32_t  pos;       /* bytes out of this fork, the overshoot included */
     uint32_t  flushed;   /* how many of them the sink has */
     uint32_t  len;       /* the fork's length */
+    uint32_t  cs;        /* Apple's checksum of the bytes flushed so far */
     /* The bit reader. `taken` counts bytes shifted into `bitbuf`, real
      * and the zeros read past the stream's end; the position in bits is
      * taken * 8 - nbits. */
@@ -240,6 +249,15 @@ static int tome_flush(Tome *t)
                               t->ring + (t->flushed & t->mask),
                               (int32_t)(end - t->flushed)) < 0)
             return UNC_ERR_SINK;
+        {
+            uint32_t i, cs = t->cs;
+            const uint8_t *p = t->ring + (t->flushed & t->mask);
+            for (i = end - t->flushed; i; i--, p++) {
+                int32_t b = (int8_t)*p;       /* sign-extended */
+                cs = ((cs << 8) | (cs >> 24)) ^ (uint32_t)b;
+            }
+            t->cs = cs;
+        }
         t->flushed = end;
     }
     return UNC_OK;
@@ -340,7 +358,7 @@ static int tome_block(Tome *t, int ic1, uint32_t target, int *ended)
 
 /* One fork: `clen` stream bytes at `at`, `len` bytes out. */
 static int tome_fork(Tome *t, UncFork fork, uint32_t at, uint32_t clen,
-                     uint32_t len, uint8_t *ibuf)
+                     uint32_t len, uint8_t *ibuf, const uint8_t *sum)
 {
     uint32_t block_end = 0, consumed;
     int ended = 0, err = UNC_OK;
@@ -351,6 +369,7 @@ static int tome_fork(Tome *t, UncFork fork, uint32_t at, uint32_t clen,
     t->in.limit = clen;
     t->fork = fork;
     t->pos = t->flushed = 0;
+    t->cs = 0;
     t->len = len;
     t->bitbuf = 0;
     t->nbits = 0;
@@ -393,7 +412,9 @@ static int tome_fork(Tome *t, UncFork fork, uint32_t at, uint32_t clen,
     while (t->pos < len)
         if ((err = tome_put(t, 0)) != UNC_OK) return err;
     if ((err = tome_flush(t)) != UNC_OK) return err;
-    return consumed == clen ? UNC_OK : UNC_ERR_CORRUPT;
+    if (consumed != clen) return UNC_ERR_CORRUPT;
+    /* A fork of a part's Tome has no record: sum is NULL. */
+    return sum && ~t->cs != unc_get_u32be(sum) ? UNC_ERR_CRC : UNC_OK;
 }
 
 /* ------------------------------------------------------------------ */
@@ -738,7 +759,7 @@ static int tome_parts_write(TomeParts *P, Tome *t, uint8_t *ibuf,
         if (r->part) {
             if (r->len)
                 est = tome_fork(t, UNC_FORK_RSRC, r->at, r->clen, r->len,
-                                ibuf);
+                                ibuf, NULL);
         } else if (c->io->seek(c->io->ctx, r->at) < 0) {
             est = UNC_ERR_IO;
         } else {
@@ -949,9 +970,11 @@ int unc_tome_extract(UncCtx *c)
         if (sret == 0) {
             if (!c->opt.list_only && est == UNC_OK) {
                 if (dclen)
-                    est = tome_fork(&t, UNC_FORK_DATA, doff, dclen, dlen, mem);
+                    est = tome_fork(&t, UNC_FORK_DATA, doff, dclen, dlen, mem,
+                                   r + 0x48);
                 if (est == UNC_OK && rclen)
-                    est = tome_fork(&t, UNC_FORK_RSRC, roff, rclen, rlen, mem);
+                    est = tome_fork(&t, UNC_FORK_RSRC, roff, rclen, rlen, mem,
+                                   r + 0x58);
             }
             if (c->sink->end_entry(c->sink->ctx, est) < 0) {
                 err = UNC_ERR_SINK;

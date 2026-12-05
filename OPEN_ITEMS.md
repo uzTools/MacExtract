@@ -297,21 +297,9 @@ grade against.
 
 FORMATS.md, *Apple Installer Tomes*. Left:
 
-- **The per-fork checksum (+0x48, +0x58) is unidentified.** Ruled out
-  (2026-11-11): byte, word and long sums, XOR, a rotating add, Adler-32,
-  zlib's CRC-32 and every CRC-32 over eight polynomials, both bit orders,
-  two initial values and two final XORs, over the fork and over its stream
-  with and without block headers; the 7.5.5 Installer holds no CRC table
-  and no reference to `idcp`. Without it 1,308 of 3,704 single-byte changes
-  are noticed (`tests/harness/run_tome.py`). Closes with Apple's Installer
-  SDK packer.
 - **10 of MacStamp's 16 `ircp` census files were not kept**; the six kept
   are fixtures, and what they expand to was graded once by hand
   (2026-11-11), in no suite.
-- **19 forks of `tome-wild-modemscripts` and `tome-wild-websharing` are
-  graded by their exact end alone**: deark fails them, and no installed
-  copy of their release is here; `mac-os-8.6-hd.tar.gz` has neither
-  (tools/vmac/README.md, *Mac OS 8.6 media*).
 - **deark widens InstaCompOne's long distance one byte early** (1,644; the
   specification and Apple's files say 1,645). No repro written; the
   maintainer posts upstream reports.

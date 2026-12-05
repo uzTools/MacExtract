@@ -33,20 +33,22 @@ flag word compared.
      package comes out. Two controls must fail: a changed byte of a font,
      and an association id that names nothing.
   3. Damage: every 61st byte of a fork stream changed, and the file cut at
-     every 997th byte. There is no checksum, so a change can decode to the
-     right length silently; what must hold is no crash, no hang, and every
-     cut entry refused. The number refused of the changed ones is reported.
+     every 997th byte. A change that decodes to the right length is
+     caught by Apple's checksum unless no output depends on it; what must
+     hold is no crash, no hang, and every cut entry refused. The number refused of the changed ones is reported,
+     and must be over 90 % (Apple's checksum; 1,308 of 3,704 before it).
 
 And CONTROLS: both comparisons of a fork changed in one byte must fail, and
+a record's stored checksum changed by one bit must be refused, and
 a record claiming one byte more than its stream's tokens use must be refused
 — the exact end is the one test of a stream the format leaves, and this
 proves it is made. Every one of the 1,201 forks of the 39 Tomes ends with
 its output complete and no bit of input left.
 
-**What it cannot see.** The forks' own checksum, which nobody has
-identified. A text-codec fork with no installed copy here (the 8.6
-fixtures' modem scripts and Web Sharing's text forks): only the exact end
-grades it. The two longest text-codec length codes, which no stream here
+**What it cannot see.** The checksum's own correctness beyond the 300
+forks it was matched on (its start value and final NOT were fitted to them,
+not read from code). An ircp's inner Tomes, if the wrapper hides them (see
+FORMATS.md). The two longest text-codec length codes, which no stream here
 uses. Dates, which run_diff.py does not compare either. In section 4, the
 'part's of an `ircp` file — QuickDraw GX's fonts, AppleTalk's drivers —
 whose fixtures (`ircp-wild-*`) no suite here grades; the source disk is El Mac 7's (DECISIONS.md 2026-11-11, *the parts the
@@ -56,8 +58,8 @@ emulator settled once.
 
 In ci.sh (tests/harness/, run by its one loop since 2026-11-13). What ci.sh said of it there:
 
-Apple Installer Tomes. No checksum anyone has identified, so what grades
-them is two other readings: deark's Tome module for the stored and
+Apple Installer Tomes. Apple's per-fork checksum is checked by the engine;
+two other readings grade the output too: deark's Tome module for the stored and
 InstaCompOne forks, and the files Apple's Installer put on the System
 7.5.5 disk the fixtures came from for the text codec's (skipped, loudly,
 without that disk). Then changed and cut Tomes, and the control that
@@ -469,9 +471,12 @@ def damage(mx, t, work):
             fail("%s cut at %d: exit 0 with a fork past the cut"
                  % (os.path.basename(t), cut))
         cuts += 1
-    print("  %s: %d changed bytes, %d refused (no checksum: the rest decode "
-          "to their length); %d cuts" % (os.path.basename(t), changed,
-                                         refused, cuts))
+    print("  %s: %d changed bytes, %d refused (the rest "
+          "not noticed); %d cuts"
+          % (os.path.basename(t), changed, refused, cuts))
+    if refused * 10 < changed * 9:
+        fail("%s: only %d of %d changed bytes refused; Apple's checksum "
+             "should refuse over 90%%" % (os.path.basename(t), refused, changed))
 
 
 def deark_bin():
@@ -507,6 +512,13 @@ def controls(mx, t, work):
     open(p, "wb").write(d)
     if run([mx, "t", p]).returncode == 0:
         fail("CONTROL: a stream one byte longer than its tokens is accepted")
+    # Apple's checksum: one bit of a record's stored value, the stream
+    # untouched, must be refused. With the comparison off it decodes clean.
+    d = bytearray(data)
+    d[rec["at"] + (0x48 if fork == "data" else 0x58) + 3] ^= 1
+    open(p, "wb").write(d)
+    if run([mx, "t", p]).returncode == 0:
+        fail("CONTROL: a changed stored checksum is accepted")
     # The two comparisons see one changed byte: deark's fork against the
     # engine's, and the resource-by-resource one, inside a resource.
     a, b = os.path.join(work, "c-ours"), os.path.join(work, "c-deark")

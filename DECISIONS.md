@@ -675,6 +675,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-05 (the type the Finder kept) — on System 7.5.5 only removing StuffIt Expander's registration gives its archives to the helper; the maintainer keeps the helpers as they are, and the README says to trash Expander
 - 2026-12-05 (the name the Finder draws) — the helpers keep their program names: System 6's launch title is the Finder's, from the file name, and Mac OS 9's 8-character rule was not reproduced; with StuffIt Expander beside the helper on one disk, a double-click opened nothing in QEMU, unexplained
 - 2026-12-05 (the floppy that starts the Mac) — a one-drive extraction from today's two floppies asks for no disk; a stripped System 6.0.8 boot floppy with MacExtract as the startup program starts the 512Ke, Plus and Mac II but asks for itself twice, both MacExtract's doing; closed by the maintainer
+- 2026-12-05 (the checksum in the packer) — each Tome fork's checksum is `~cs` of `cs = rol32(cs, 8) ^ sign-extended byte` over the decoded fork, read in Apple's packer; the engine compares it as the fork is emitted and a mismatch is a per-entry CRC error
 
 ---
 
@@ -28704,3 +28705,37 @@ Preloading MacExtract's and the System's resources changed nothing.
 **Choice (the maintainer, 2026-12-05):** closed. Today's two floppies do
 not swap; a boot floppy would need both changes above and a decision on
 shipping a stripped Apple System.
+
+## 2026-12-05 (the checksum in the packer) — each Tome fork's checksum is `~cs` of `cs = rol32(cs, 8) ^ sign-extended byte` over the decoded fork, read in Apple's packer; the engine compares it as the fork is emitted and a mismatch is a per-entry CRC error
+
+**Claim (measured).** A Tome record stores a checksum per fork, +0x48 (data)
+and +0x58 (resource). Over the decoded fork, for the record's full stated
+length, each byte gives `cs = rol32(cs, 8) ^ (uint32_t)(int32_t)(int8_t)byte`
+from `cs = 0`; the stored value is `~cs`.
+
+**Evidence.** The routine is in Apple's packer `InstaCompOneTool`, Installer
+4.0.3 SDK (Tool Chest, February 1996; Discmaster), CODE 10, file offset
+0x605a. The start value 0 and the final NOT are not read from that code: they
+were established by matching all 300 forks of the four `tome-wild-*` Tomes
+(300/300). The 19 forks that were graded by their exact end alone
+(`tome-wild-modemscripts`, `tome-wild-websharing`) pass it too, so no fork is
+graded by the end alone any more. The 2026-11-11 list of ruled-out checksums
+(*the Installer's own code*: sums, XOR, a rotating add, Adler-32, CRC-32)
+missed it: it held a rotating add, and this is a rotating XOR of the
+sign-extended byte (a byte above 0x7F sets the long's top bits).
+
+**Consequence.** `fmt_tome.c` sums each fork as `tome_flush` hands it to the
+sink, one pass, no buffer, 32-bit, and compares at the fork's end after the
+exact-end test (kept): a mismatch is `UNC_ERR_CRC` for that entry. A part's
+forks, which no record describes, are not compared. `run_tome.py`: 3,474 of
+3,704 single-byte changes refused (1,308 before), a floor of 90 %, and a
+control that a changed stored checksum is refused; with the comparison
+removed it fails both. Differential suite 1001/1001; the six `ircp-wild-*`
+fixtures and `tomeparts-wild-install3.bin` extract the same bytes as before
+(the CLI lists them as MacBinary files, so no Tome record is read there).
+
+**Price (measured, `tools/retake_budgets.py`).** Eager and lazy resident
+CODE and A5: 0. The Tome's overlay image (`ovl_zipold`) +104 B, the bundle
++104 B, the all-resident control CODE +100 B and A5 +28 B (`TIERS_CONTROL`
++128 B); `tome_flush` and `tome_fork` frames unchanged, `unc_tome_extract`
++4 B (`-fstack-usage`).
