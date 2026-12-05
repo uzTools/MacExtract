@@ -673,6 +673,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-04 (the colours the floppy lacked) — the floppies' Desktop file carries each distinct icon once, all six members, every FREF pointed at it, so System 7 draws the floppies' icons in colour; 3.0, 6.0.8 and 7.0.1 read it, locked and not, and hand off as before; the 800K and 1440K lose 28 KB, the 400K gains 6 KB
 - 2026-12-04 (the scan that costs two copies) — the zip end-record scan stays resident: built as a copy in each of `ovl_exo` and `ovl_sniff`, resident CODE −284 B, the bundle +548 B and every bundle holding both images 260 B smaller, 512 KB included
 - 2026-12-05 (the type the Finder kept) — on System 7.5.5 only removing StuffIt Expander's registration gives its archives to the helper; the maintainer keeps the helpers as they are, and the README says to trash Expander
+- 2026-12-05 (the name the Finder draws) — the helpers keep their program names: System 6's launch title is the Finder's, from the file name, and Mac OS 9's 8-character rule was not reproduced; with StuffIt Expander beside the helper on one disk, a double-click opened nothing in QEMU, unexplained
 
 ---
 
@@ -28635,3 +28636,34 @@ program once the helper is deleted (hypothesis, not run). The README tells
 the user to trash Expander. The variant is tag `archive/stub-remove-others`.
 Not run: 7.0.1, 7.6.1, Mac OS 8; whether deleting a helper on Mac OS 9
 gives the type back.
+
+## 2026-12-05 (the name the Finder draws) — the helpers keep their program names: System 6's launch title is the Finder's, from the file name, and Mac OS 9's 8-character rule was not reproduced; with StuffIt Expander beside the helper on one disk, a double-click opened nothing in QEMU, unexplained
+
+**Asked by the maintainer (2026-11-14):** System 6 launches a helper under
+a bare program name, "StuffIt" for a `SIT!` archive; a name saying it is
+MacExtract's was wanted.
+
+**Who draws it (measured, System 6.0.8, Mini vMac, frames every ~10 ms,
+with and without MultiFinder; `.tmp/s4-shots/`).** The Finder clears the
+screen and centres "StuffIt" in an empty menu bar before the helper runs;
+the helper draws no name (`companion/stub/stub.c` reads it once, with
+`GetAppParms`, to find its folder) and never appears in a menu. Only the
+file name changes it.
+
+**The length a name may have (Mac OS 9.2, QEMU, the stock master, one
+boot per case; `.tmp/os9-namelen/`).** 2026-10-31 measured 4-8 characters
+winning the first launch after boot and 10-16 losing to StuffIt Expander.
+Three setups on 2026-12-05 did not reproduce it:
+
+| setup | `SITx Hlp` (8) | `SITx Helper` (11) |
+|---|---|---|
+| helper and archive on a second disk whose desktop was rebuilt; Expander 6.0 on the startup disk only | the helper, then MacExtract | the helper, then MacExtract |
+| the same, Expander 5.5 copied beside the helper | nothing visible | nothing visible |
+| all on the startup disk, a restart (QEMU hung, the same overlay booted again) | nothing visible; the Application menu lists the Finder alone | the same |
+
+The silent open is unexplained (hypothesis: the 5.5 copy and the hung
+restart, emulator artefacts); a real Mac OS 9 with Expander and the
+helpers on one disk has not been tried.
+
+**Choice (the maintainer, 2026-12-05):** the names stay as they are.
+`make_helpers.py` keeps its 8-character check.

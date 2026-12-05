@@ -379,24 +379,6 @@ in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
   3.0**: the Finder keeps the first bundle it meets for a creator; 7.6.1
   is fixed by the helpers' 1984 dates (DECISIONS.md 2026-11-16, *the helper
   dated 1984*). Would close it: a program that rewrites the Desktop file.
-- **A helper launches under a bare program name**: System 6's launch
-  screen shows "StuffIt" for a `SIT!` archive (the maintainer's Plus,
-  2026-11-14); he wants a name that says it is MacExtract's helper. The
-  title is the System 6.0.8 Finder's, drawn centred in an empty menu bar
-  before the helper runs, with and without MultiFinder; the helper draws
-  no name and never appears in a menu (Mini vMac, 2026-12-05, frames in
-  `.tmp/s4-shots/`; another file name not tried). So only the file name
-  changes it, and a name over 8 characters loses the creator to StuffIt
-  Expander on Mac OS 9 (DECISIONS.md 2026-10-31, *the stub that sorts*).
-  That rule was not reproduced on 2026-12-05 (Mac OS 9.2 under QEMU, the
-  stock master, one boot per case, frames in `.tmp/os9-namelen/`): helper
-  and archive on a second disk, Expander 6.0 on the startup disk only,
-  `SITx Hlp` (8) and `SITx Helper` (11) both went to the helper; with
-  Expander 5.5 beside them, or everything copied to the startup disk and
-  restarted, a double-click on the archive opened nothing visible under
-  either name (the Application menu lists the Finder alone), unexplained.
-  9 characters not run. Not checked: what else reads the file name
-  (`check_helpers.py`, MacStamp).
 - **An icon per document type, drawn by the maintainer.** Every helper
   points its types (87 between them, `companion/helpers.tsv`) at
   MacExtract's archive icon; a family costs a helper ~2.3 KB in colour or
