@@ -672,6 +672,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-04 (the creator on the icon) — MacExtract's archive icon gets a cartouche saying "MExt" in the folders' colours, and each helper's documents the same icon with the helper's creator code in it, drawn at build time from the archive icon and a 3x5 font; 0 B of code, every budget unmoved
 - 2026-12-04 (the colours the floppy lacked) — the floppies' Desktop file carries each distinct icon once, all six members, every FREF pointed at it, so System 7 draws the floppies' icons in colour; 3.0, 6.0.8 and 7.0.1 read it, locked and not, and hand off as before; the 800K and 1440K lose 28 KB, the 400K gains 6 KB
 - 2026-12-04 (the scan that costs two copies) — the zip end-record scan stays resident: built as a copy in each of `ovl_exo` and `ovl_sniff`, resident CODE −284 B, the bundle +548 B and every bundle holding both images 260 B smaller, 512 KB included
+- 2026-12-05 (the type the Finder kept) — on System 7.5.5 only removing StuffIt Expander's registration gives its archives to the helper; the maintainer keeps the helpers as they are, and the README says to trash Expander
 
 ---
 
@@ -28611,3 +28612,26 @@ second copy is paid in every grant that holds both: the resident bytes
 come back as image bytes, and 260 B more. Not landed; the patch is not
 kept (one function moved to a file of its own, its `SYMBOLS` line
 dropped, the file added to both images' rules in `mac/CMakeLists.txt`).
+
+## 2026-12-05 (the type the Finder kept) — on System 7.5.5 only removing StuffIt Expander's registration gives its archives to the helper; the maintainer keeps the helpers as they are, and the README says to trash Expander
+
+**Measured** (System 7.5.5, Mini vMac II, `Desktop DB`/`DF` deleted so the
+Finder rebuilt them, StuffIt Expander 4.0.2 and the `SITx` helper in one
+folder; each step against a double-click on a `SITD`/`SITx` archive that
+first opened Expander; frames in `.tmp/s3-shots/`, one run each):
+
+| step | the archive then opened in |
+|---|---|
+| the helper opened by itself (*the registration that came last*'s reclaim), then two restarts | StuffIt Expander |
+| the Helpers folder trashed, emptied, unzipped again, a restart | StuffIt Expander |
+| Expander trashed and the Trash emptied | the helper, then MacExtract |
+| a helper whose reclaim first removes every other registration of its creator (`PBDTGetAPPL`, `PBDTRemoveAPPL`), Expander still installed | the helper, then MacExtract |
+
+**Choice (the maintainer, 2026-12-05):** the helpers are unchanged. Two
+programs of one creator are the Finder's own rule, which any user with two
+copies of Expander meets too; removing another program's registration goes
+beyond anything System 7 offers, and it would leave the type with no
+program once the helper is deleted (hypothesis, not run). The README tells
+the user to trash Expander. The variant is tag `archive/stub-remove-others`.
+Not run: 7.0.1, 7.6.1, Mac OS 8; whether deleting a helper on Mac OS 9
+gives the type back.

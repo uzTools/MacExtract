@@ -171,6 +171,10 @@ in [FORMATS.md](FORMATS.md).
 - **Helper icons on System 6 and 3.0:** a program installed after the
   MacExtract Helpers shows the generic application icon instead of its own.
   System 7.6.1 keeps its own.
+- **Archives still opening in StuffIt Expander:** the Finder gives each kind
+  of archive to one program. On Mac OS 9, opening the helper by itself takes
+  its archives back. On System 7.5 it says so but cannot: put StuffIt
+  Expander in the Trash and empty it.
 - **One floppy drive:** extracting from one floppy onto another still swaps
   the two disks now and then. Extract onto a hard disk if you have one. Opening
   MacExtract and choosing Open asks for fewer disks than double-clicking an

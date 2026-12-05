@@ -379,20 +379,6 @@ in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
   3.0**: the Finder keeps the first bundle it meets for a creator; 7.6.1
   is fixed by the helpers' 1984 dates (DECISIONS.md 2026-11-16, *the helper
   dated 1984*). Would close it: a program that rewrites the Desktop file.
-- **The stub's reclaim on System 7.x**: on 7.5.5 a helper says it took its
-  creator back and does not (DECISIONS.md 2026-11-13, *the registration
-  that came last*); on 6.0.8 and 3.0 its alert is measured (error -50).
-  Tried on 7.5.5, 2026-12-05, each against a double-click that first
-  opened StuffIt Expander 4.0.2 (frames in `.tmp/s3-shots/`): the reclaim
-  then two restarts, and the Helpers folder deleted and unzipped again,
-  change nothing; Expander trashed and the Trash emptied, or **its
-  registration removed by the helper** (`PBDTGetAPPL` over the creator's
-  entries, `PBDTRemoveAPPL` on each that is not the helper, then the
-  existing add; tag `archive/stub-remove-others`) sends the double-click
-  to the helper and MacExtract, Expander still installed. Not run: a
-  restart after the removal, 6.0.8, 3.0, Mac OS 9; not priced. A desktop
-  rebuild gives the creator back to Expander. In the stub, or in one
-  reclaimer app — the maintainer's choice.
 - **A helper launches under a bare program name**: System 6's launch
   screen shows "StuffIt" for a `SIT!` archive (the maintainer's Plus,
   2026-11-14); he wants a name that says it is MacExtract's helper. Not
