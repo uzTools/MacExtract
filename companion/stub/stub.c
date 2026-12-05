@@ -193,6 +193,29 @@ static OSErr Reclaim(short vol, long self, Str255 me, OSType creator)
     dt.ioVRefNum = vol;
     err = PBDTGetPath(&dt);
     if (err) return err;
+    {   /* EXPERIMENT: remove every other registration of this creator */
+        unsigned char nm[8][32];
+        long pd[8];
+        short n = 0, k;
+        for (k = 1; k < 8; k++) {
+            unsigned char tmp[256];
+            dt.ioNamePtr = tmp;
+            dt.ioIndex = k;
+            dt.ioFileCreator = creator;
+            if (PBDTGetAPPLSync(&dt)) break;
+            if (tmp[0] > 31) tmp[0] = 31;
+            { short j; for (j = 0; j <= tmp[0]; j++) nm[n][j] = tmp[j]; }
+            pd[n++] = dt.ioAPPLParID;
+        }
+        for (k = 0; k < n; k++) {
+            if (pd[k] == self && nm[k][0] == me[0]) continue;
+            dt.ioNamePtr = nm[k];
+            dt.ioDirID = pd[k];
+            dt.ioFileCreator = creator;
+            dt.ioTagInfo = 0;
+            PBDTRemoveAPPLSync(&dt);
+        }
+    }
     dt.ioNamePtr = me;
     dt.ioDirID = self;
     dt.ioFileCreator = creator;
