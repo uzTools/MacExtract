@@ -83,6 +83,11 @@ MacExtract is unaffected by all three (its own zeroed param blocks, and
   never decrements), measured 2026-10-15 on all three Systems; a one-line
   patch. Filed 2026-10-15 as
   https://github.com/autc04/Retro68/issues/323 (`ISSUE-appfiles.md`).
+- multiversal's File Manager glue for `HOpen`, `HOpenRF` and `HDelete`,
+  inline for 68K through a `body` field in the defs: opened 2026-12-05 as
+  https://github.com/autc04/multiversal/pull/22. MacExtract keeps its own
+  blocks either way (DECISIONS.md 2026-11-09, *the glue that was measured
+  inline*).
 
 **`HideCursor()` before drawing the grid — confirmed by reproduction**:
 without it a pointer dragged through the grid flips one bit of the result

@@ -26,7 +26,7 @@ re-plan or re-run completed milestones.** The authoritative status is:
 | `MANUAL_TESTS.md` | what only somebody outside this machine can do — hardware, a copy of the software, an account to post from | when something needs one of those |
 
 That session-start reading is **~12.2k tokens** (PROGRESS 3.5k,
-OPEN_ITEMS 6.6k, BLOCKERS' first two sections 2.1k); BLOCKERS'
+OPEN_ITEMS 6.5k, BLOCKERS' first two sections 2.2k); BLOCKERS'
 withdrawn-claims archive is another **~43.2k**, reference only. ESTIMATES
 (characters ÷ 3.93, 2026-12-04); `check_docs.py` fails only at 25 % drift,
 so **re-measure them whenever you touch these files.**

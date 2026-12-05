@@ -303,15 +303,6 @@ grade against.
   writer, and reading the layout out of it is the route Packit III 1.3 gave
   PackIt's ciphers (NOTICE).
 
-## The shell's own File Manager blocks, until multiversal's glue is inline
-
-`HOpen`/`HOpenRF`/`HDelete` cost **+160 B** shipped, so the hand-built
-blocks stay; inline glue would still cost +32 to +64 B (DECISIONS.md
-2026-11-09, *the glue that was measured inline*). The seven I/O routines
-are the shell's own inline code (`mac/fm_inline.h`). Proposing inline glue
-upstream gives MacExtract nothing more: **not started**, the maintainer's to
-post.
-
 ## Apple Installer Tomes: what is not read, and what is not graded
 
 FORMATS.md, *Apple Installer Tomes*. Left:
