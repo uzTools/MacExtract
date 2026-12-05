@@ -130,7 +130,8 @@ or measurement before it is read.**
 
 | format | stored, not read | oracle |
 |---|---|---|
-| LZH | 0xff (mode, owner, creation and modification dates) and 0x71 (a comment), as XADMaster reads them; a level 0/1 name's bytes after a NUL; 0x46 (Lhasa's `lhmelt_16536` and `unlha32` sets) and 0xcc (`lha_os9_211c`), which nothing here reads or identifies | `lsar` for 0xff and 0x71; no specimen here of either, nor of the NUL name (measured: 155 LZH/LHA files, 2026-11-27) |
+| LZH | 0x44 and 0x45, the name and path in UTF-16: UNLHA32 3.30 under code page 1252 stores テスト.txt as `___.txt` beside a 0x44 holding the real name, so MacExtract writes `___.txt` (MEASURED 2026-12-05); 0x46, the writer's Windows code page as a DWORD (1252 and 932 measured); 0xff, the "new attribute" header of level 3, permission DWORD (0x50's bits), GID, UID, creation time and ACCESS time (XADMaster reads the last as the modification date) | UNLHA32 3.30's `HEADER.TXT` (Shift-JIS) defines all four; UNLHA32 under Wine wrote 0x44 and 0x46 (`~/.cache/macextract/specimens/lzh-unlha32/`); 0xff, written at level 3 only, not yet made |
+| LZH | 0x71 (a comment, as XADMaster reads it), 0xcc (`lha_os9_211c`: 12 bytes, unidentified), a level 0/1 name's bytes after a NUL | no writer known for 0x71 or the NUL name; not in UNLHA32's list; none in 155 LZH/LHA files (2026-11-27) |
 | AppleSingle entry 11 | ProDOS's access word | none; RFC 1740 gives its size, not its bits |
 
 Closing a row: the reader delivers the field with a `Source:` and a grade,
@@ -146,7 +147,7 @@ inside a character; `/` and `:` cannot.
 | what | on a Japanese System | on a Roman System | status |
 |---|---|---|---|
 | **an LZH name with no dirname header**, a lead-range byte before `\` or `/` | `\` after a lead byte is a character (DECISIONS.md, *the name split at a 5C*) | stays one name, where LHa 1.14 without `MULTIBYTE_CHAR` splits it | hypothesis: no specimen |
-| **LZH 0x46** (LHMelt 1.65, UNLHA32 2.67a: 1252 in all six of Lhasa's) | | | hypothesis: the writer's code page; no 932 specimen |
+| **LZH 0x46** | | | the writer's code page, measured 2026-12-05 (UNLHA32 3.30: 1252, and 932 under a Japanese locale); not read |
 | **a name cut to 31 bytes**, or shortened for `~N` | can end on a lone lead byte | broken once moved to a Japanese Mac | read in the code, not run |
 | **UTF-8 names folded to MacRoman** (StuffIt 5; DECISIONS.md 2026-09-22, *a name an HFS volume can hold*) | a kana or kanji name is lost | lost | read in the code; a Unicode-to-JIS table is ~14 KB (ESTIMATE) |
 | **the menus' ellipsis** (`0xC9`) | half-width ﾉ | right | hypothesis |
