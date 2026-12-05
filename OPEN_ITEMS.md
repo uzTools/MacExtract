@@ -297,9 +297,9 @@ grade against.
 
 FORMATS.md, *Apple Installer Tomes*. Left:
 
-- **10 of MacStamp's 16 `ircp` census files were not kept**; the six kept
-  are fixtures, and what they expand to was graded once by hand
-  (2026-11-11), in no suite.
+- **The six `ircp` fixtures' expansion was graded once by hand**
+  (2026-11-11), in no suite; their forks carry no record checksum, so
+  Apple's per-fork checksum does not reach them (2026-12-05).
 - **deark widens InstaCompOne's long distance one byte early** (1,644; the
   specification and Apple's files say 1,645). No repro written; the
   maintainer posts upstream reports.
