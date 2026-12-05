@@ -379,8 +379,4 @@ in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
   3.0**: the Finder keeps the first bundle it meets for a creator; 7.6.1
   is fixed by the helpers' 1984 dates (DECISIONS.md 2026-11-16, *the helper
   dated 1984*). Would close it: a program that rewrites the Desktop file.
-- **An icon per document type, drawn by the maintainer.** Every helper
-  points its types (87 between them, `companion/helpers.tsv`) at
-  MacExtract's archive icon; a family costs a helper ~2.3 KB in colour or
-  ~320 B in black and white, and MacExtract nothing (FORMATS.md, *Icons*).
 
