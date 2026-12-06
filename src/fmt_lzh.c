@@ -86,6 +86,7 @@ typedef struct LzhEnt {
     uint32_t xmtime;        /* a Mac date from 0x54 or 0x41, 0 if none */
     uint32_t xctime;        /* a Mac creation date from 0x41           */
     uint8_t *cmt;           /* the walk's comment buffer, or NULL      */
+    uint8_t  u16;           /* 1: name came from 0x44, 2: dir from 0x45 */
 } LzhEnt;
 
 /* A Windows FILETIME — 100 ns since 1601-01-01 UTC, little-endian u64 —
@@ -719,9 +720,71 @@ static void lzh_add_path(UncEntryInfo *e, const uint8_t *p, uint32_t len,
     }
 }
 
+/* The UTF-16 name (0x44) or path (0x45) extended header, as UTF-8 in
+ * `out`; the path's 0xFFFF separator becomes the byte 0xff, which no
+ * UTF-8 string holds and which lzh_add_path already splits on. The
+ * header is level 2 and above only, the string is little-endian
+ * WCHARs, its length the header's size less its type byte and the
+ * next-size field, and it is written only when the name does not fit
+ * the writer's code page. A surrogate pair is one 4-byte UTF-8
+ * sequence; an odd length, a NUL, or an unpaired surrogate refuses the
+ * entry. One 2-byte read per unit keeps the frame small. The result is
+ * cut at UNC_NAME_MAX on a character boundary.
+ * Source: UNLHA32.DLL 3.30's HEADER.TXT (specimens/lzh-unlha32, Shift-JIS),
+ * "4) Unicode ファイル名ヘッダ" (identifier 0x44, (header size) - 3|5
+ * bytes of WCHAR) and "5) Unicode パス名ヘッダ" (0x45, the directory
+ * separator being L'0xFFFF'); both "Level 2 以上"; UTF-8 and UTF-16
+ * from RFC 3629 and RFC 2781. */
+static int lzh_utf16(UncCtx *c, uint32_t at, uint32_t n, uint8_t *out,
+                     uint32_t *outlen, UncEntryInfo *info)
+{
+    uint32_t i, i2, o = 0, cp, k;
+    uint8_t b[2];
+
+    if (n & 1u) return UNC_ERR_CORRUPT;
+    for (i = 0; i < n; i += 2) {
+        if (unc_read_at(c->io, at + i, b, 2) != UNC_OK)
+            return UNC_ERR_TRUNCATED;
+        cp = unc_get_u16le(b);
+        if (cp == 0) return UNC_ERR_CORRUPT;
+        if (cp >= 0xDC00u && cp <= 0xDFFFu) return UNC_ERR_CORRUPT;
+        if (cp >= 0xD800u && cp <= 0xDBFFu) {
+            if (i + 4 > n) return UNC_ERR_CORRUPT;
+            i += 2;
+            if (unc_read_at(c->io, at + i, b, 2) != UNC_OK)
+                return UNC_ERR_TRUNCATED;
+            k = unc_get_u16le(b);
+            if (k < 0xDC00u || k > 0xDFFFu) return UNC_ERR_CORRUPT;
+            cp = 0x10000u + ((cp - 0xD800u) << 10) + (k - 0xDC00u);
+        }
+        k = cp < 0x80u || cp == 0xFFFFu ? 1u : cp < 0x800u ? 2u :
+            cp < 0x10000u ? 3u : 4u;
+        if (o + k > UNC_NAME_MAX) {
+            info->name_truncated = 1;
+            info->name_full_len = (uint16_t)(n > 65535u ? 65535u : n);
+            break;
+        }
+        if (cp == 0xFFFFu) out[o++] = 0xff;
+        else if (k == 1) out[o++] = (uint8_t)cp;
+        else {
+            /* k-1 continuation bytes, 6 bits each, below a lead byte
+             * whose top k bits are set. */
+            out[o] = (uint8_t)((0xFF00u >> k) | (cp >> (6 * (k - 1))));
+            for (i2 = 1; i2 < k; i2++)
+                out[o + i2] = (uint8_t)(0x80u |
+                                ((cp >> (6 * (k - 1 - i2))) & 0x3Fu));
+            o += k;
+        }
+    }
+    *outlen = o;
+    info->name_utf8 = 1;
+    return UNC_OK;
+}
+
 /* One extended header: the long filename (0x01) and the directory
- * (0x02), and since 2026-10-17 the comment (0x3f), MS-DOS attributes
- * (0x40), the Windows times (0x41), the POSIX mode (0x50) and the Unix
+ * (0x02), the UTF-16 name and path (0x44, 0x45; since 2026-12-05,
+ * lzh_utf16, and they win over 0x01 and 0x02), and since 2026-10-17
+ * the comment (0x3f), MS-DOS attributes (0x40), the Windows times (0x41), the POSIX mode (0x50) and the Unix
  * modification time (0x54). Everything else is stepped over.
  * Source: reference/lha/header.doc.euc, section B (0x3f "comment
  * header", and the LHa for UNIX extension's 0x50 permission, 2 bytes,
@@ -749,6 +812,14 @@ static int lzh_ext(UncCtx *c, uint32_t at, uint32_t size, uint8_t *name,
                 return UNC_ERR_TRUNCATED;
             info->comment = le->cmt;
             info->comment_len = (uint16_t)k;
+        } else if ((type == 0x44 || type == 0x45) && le->level >= 2 && n) {
+            uint32_t k = 0;
+            int rc = type == 0x44
+                ? lzh_utf16(c, at + 1, n, name, &k, info)
+                : lzh_utf16(c, at + 1, n, dir, &k, info);
+            if (rc != UNC_OK) return rc;
+            if (type == 0x44) { *namelen = k; le->u16 |= 1; }
+            else { *dirlen = k; le->u16 |= 2; }
         } else if ((type == 0x40 || type == 0x50) && n >= 2) {
             if (unc_read_at(c->io, at + 1, b, 2) != UNC_OK)
                 return UNC_ERR_TRUNCATED;
@@ -781,10 +852,12 @@ static int lzh_ext(UncCtx *c, uint32_t at, uint32_t size, uint8_t *name,
         n = UNC_NAME_MAX;
     }
     if (type == 0x01 && n > 0) {
+        if (le->u16 & 1) return UNC_OK;
         if (unc_read_at(c->io, at + 1, name, (int32_t)n) != UNC_OK)
             return UNC_ERR_TRUNCATED;
         *namelen = n;
     } else if (type == 0x02 && n > 0) {
+        if (le->u16 & 2) return UNC_OK;
         if (unc_read_at(c->io, at + 1, dir, (int32_t)n) != UNC_OK)
             return UNC_ERR_TRUNCATED;
         *dirlen = n;
@@ -802,7 +875,7 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
     uint8_t extname[UNC_NAME_MAX + 1], extdir[UNC_NAME_MAX + 1];
     uint32_t extnamelen = 0, extdirlen = 0;
     uint32_t hdrsize, at, headerend, k;
-    int i, level, nexts_are_32 = 0;
+    int i, rc, level, nexts_are_32 = 0;
 
     if (unc_read_at(c->io, pos, h, LZH_L2_BASE) != UNC_OK)
         return UNC_ERR_FORMAT;
@@ -816,6 +889,7 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
     e->os = -1;
     e->is_dir = lzh_is(e->method, "-lhd-");
     e->mode = -1;
+    e->u16 = 0;
     e->xmtime = e->xctime = 0;
     unc_entry_clear(info);
     /* The base header's time and attribute byte. Levels 0 and 1 store an
@@ -908,9 +982,10 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
                 extsize = unc_get_u16le(sz);
                 if (extsize == 0) break;
                 if (extsize < 3 || extsize > e->compsize) return UNC_ERR_CORRUPT;
-                if (lzh_ext(c, at + 2, extsize - 2, extname, &extnamelen,
-                            extdir, &extdirlen, info, e) != UNC_OK)
-                    return UNC_ERR_TRUNCATED;
+                if ((rc = lzh_ext(c, at + 2, extsize - 2, extname,
+                                  &extnamelen, extdir, &extdirlen, info,
+                                  e)) != UNC_OK)
+                    return rc;
                 e->compsize -= extsize;
                 hdrsize += extsize;
                 at += extsize;
@@ -957,9 +1032,10 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
             if (extsize == 0) break;
             if (extsize < w + 1 || at + extsize > headerend)
                 return UNC_ERR_CORRUPT;
-            if (lzh_ext(c, at + w, extsize - w, extname, &extnamelen,
-                        extdir, &extdirlen, info, e) != UNC_OK)
-                return UNC_ERR_TRUNCATED;
+            if ((rc = lzh_ext(c, at + w, extsize - w, extname,
+                              &extnamelen, extdir, &extdirlen, info,
+                              e)) != UNC_OK)
+                return rc;
             at += extsize;
         }
     } else {
@@ -1006,7 +1082,7 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
         lzh_add_path(info, extdir, extdirlen, 0);
         if (extnamelen) lzh_add_path(info, extname, extnamelen, 0);
     } else if (extnamelen) {
-        lzh_add_path(info, extname, extnamelen, 1);
+        lzh_add_path(info, extname, extnamelen, !(e->u16 & 1));
     }
     return UNC_OK;
 }

@@ -2283,6 +2283,129 @@ static void test_lzh_macbinary_wrap(void)
     CHECK(cap.count == 1 && cap.info[0].data_size == 0);
 }
 
+/* A level 2 header carrying the extended headers in `ext` (already
+ * framed: u16 size, type, payload), then the 0 terminator, no data.
+ * Level 2 is the only level that carries 0x44 and 0x45. */
+static uint32_t lzh_make_l2(uint8_t *out, const uint8_t *ext, uint32_t elen)
+{
+    uint32_t n = 24u + elen + 2u;
+
+    memset(out, 0, n + 1);
+    out[0] = (uint8_t)n; out[1] = (uint8_t)(n >> 8);
+    memcpy(out + 2, "-lh0-", 5);
+    out[20] = 2; out[23] = 'U';
+    memcpy(out + 24, ext, elen);
+    out[n] = 0;                         /* end-of-archive marker */
+    return n + 1;
+}
+
+/* One extended header: size (type + payload + the 2-byte next size). */
+static uint32_t lzh_ext_put(uint8_t *o, uint8_t type, const uint8_t *pl,
+                            uint32_t plen)
+{
+    uint32_t sz = plen + 3u;
+
+    o[0] = (uint8_t)sz; o[1] = (uint8_t)(sz >> 8); o[2] = type;
+    memcpy(o + 3, pl, plen);
+    return sz;
+}
+
+/* 0x44 and 0x45, the UTF-16 name and path (UNLHA32.DLL 3.30's
+ * HEADER.TXT): preferred over 0x01 and 0x02, UTF-8 out, 0xFFFF a
+ * separator, a surrogate pair one 4-byte sequence, and a malformed
+ * string refuses the entry. The specimens UNLHA32 wrote are checked by
+ * hand (TESTING.md, *LZH*). */
+static void test_lzh_utf16_names(void)
+{
+    static const uint8_t n8[] = "___.txt";
+    static const uint8_t jp[] = { 0xC6,0x30, 0xB9,0x30, 0xC8,0x30,
+                                  '.',0, 't',0, 'x',0, 't',0 };
+    static const uint8_t pth[] = { 'a',0, 'b',0, 0xFF,0xFF, 0xD5,0x30,
+                                   0xFF,0xFF };
+    static const uint8_t nm[] = { 'x',0 };
+    static const uint8_t emo[] = { 0x3D,0xD8, 0x00,0xDE };
+    static const uint8_t lone[] = { 0x3D,0xD8, 'a',0 };
+    static const uint8_t lone2[] = { 0x00,0xDE };
+    static const uint8_t odd[] = { 'a',0, 'b' };
+    static const uint8_t nul[] = { 'a',0, 0,0 };
+    static const char jpname[] =
+        "\xE3\x83\x86\xE3\x82\xB9\xE3\x83\x88.txt";
+    uint8_t ext[128], arc[256];
+    uint32_t e, n;
+    int k;
+    UncIO io;
+    MemIO m;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncOptions opt;
+
+    memset(&opt, 0, sizeof opt);
+    opt.list_only = 1;
+    test_make_alloc(&al);
+
+    /* 0x01 then 0x44: the Unicode name wins, and says it is UTF-8. */
+    e = lzh_ext_put(ext, 0x01, n8, sizeof n8 - 1);
+    e += lzh_ext_put(ext + e, 0x44, jp, sizeof jp);
+    n = lzh_make_l2(arc, ext, e);
+    test_make_memio(&io, &m, arc, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_utf8 == 1);
+    CHECK(strcmp((char *)cap.info[0].name, jpname) == 0);
+
+    /* The other order gives the same name. */
+    e = lzh_ext_put(ext, 0x44, jp, sizeof jp);
+    e += lzh_ext_put(ext + e, 0x01, n8, sizeof n8 - 1);
+    n = lzh_make_l2(arc, ext, e);
+    test_make_memio(&io, &m, arc, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_utf8 == 1);
+    CHECK(strcmp((char *)cap.info[0].name, jpname) == 0);
+
+    /* 0x45 splits on U+FFFF (a trailing one adds nothing). */
+    e = lzh_ext_put(ext, 0x45, pth, sizeof pth);
+    e += lzh_ext_put(ext + e, 0x44, nm, sizeof nm);
+    n = lzh_make_l2(arc, ext, e);
+    test_make_memio(&io, &m, arc, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_utf8 == 1);
+    CHECK(strcmp((char *)cap.info[0].name, "ab/\xE3\x83\x95/x") == 0);
+
+    /* A surrogate pair is one 4-byte sequence (U+1F600). */
+    e = lzh_ext_put(ext, 0x44, emo, sizeof emo);
+    n = lzh_make_l2(arc, ext, e);
+    test_make_memio(&io, &m, arc, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 &&
+          strcmp((char *)cap.info[0].name, "\xF0\x9F\x98\x80") == 0);
+
+    /* Malformed: no entry is listed, and nothing overruns. */
+    for (k = 0; k < 4; k++) {
+        const uint8_t *b = k == 0 ? lone : k == 1 ? lone2 : k == 2 ? odd : nul;
+        uint32_t bl = k == 0 ? sizeof lone : k == 1 ? sizeof lone2 :
+                      k == 2 ? sizeof odd : sizeof nul;
+        e = lzh_ext_put(ext, 0x44, b, bl);
+        n = lzh_make_l2(arc, ext, e);
+        test_make_memio(&io, &m, arc, n);
+        cap_make(&sk, &cap);
+        (void)unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt);
+        CHECK(cap.count == 0);
+    }
+
+    /* The control: 0x01 alone is not UTF-8. */
+    e = lzh_ext_put(ext, 0x01, n8, sizeof n8 - 1);
+    n = lzh_make_l2(arc, ext, e);
+    test_make_memio(&io, &m, arc, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_LZH, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_utf8 == 0);
+    CHECK(strcmp((char *)cap.info[0].name, "___.txt") == 0);
+}
+
 static void test_lzh_extract(void)
 {
     static const uint8_t body[] = "hello, LHarc";
@@ -7523,6 +7646,7 @@ void run_format_tests(void)
     test_abk();
     test_lzh_extract();
     test_lzh_macbinary_wrap();
+    test_lzh_utf16_names();
     test_sitseg();
     test_zipseg();
     test_split();
