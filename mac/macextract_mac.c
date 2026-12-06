@@ -1779,6 +1779,31 @@ static int Utf8ToMacRoman(uint8_t *p, int len, uint32_t *lost)
     return o;
 }
 
+/* How many of the first n bytes of a name that was CUT there may stay:
+ * n, or n-1 when the last byte is a Shift-JIS lead byte whose second
+ * byte went with the cut. Walked from the start, because a trail byte
+ * can fall in a lead's range (0x40..0xFC) and only the walk tells them
+ * apart. The same on every System, a Script Manager test being the one
+ * thing this shell does not make; on a Roman System it may drop one more
+ * accented letter from a name that is being cut anyway. A lone lead byte
+ * is drawn as a box by a Japanese Finder (measured on KanjiTalk 6.0.7,
+ * 2026-12-06), and the '~' of BumpName would become its trail byte.
+ *
+ * Source: reference/lha/src/lha_macro.h, SJC_FIRST_P: a lead byte is
+ * 0x81..0x9F or 0xE0..0xFC.
+ * 68000: byte-wise, no recursion. */
+static int __attribute__((noinline)) SjisWhole(const unsigned char *b, int n)
+{
+    const unsigned char *p = b, *e = b + n;
+    while (p < e) {
+        unsigned char c = *p++;
+        if ((unsigned char)(c - 0x81) < 0x1F ||
+            (unsigned char)(c - 0xE0) < 0x1D)
+            p++;
+    }
+    return p > e ? n - 1 : n;
+}
+
 /* One engine path component -> Pascal Str63: undo the '/'->':' swap,
  * strip any stray ':' (illegal in an HFS name), fit it into 31 chars.
  *
@@ -1803,6 +1828,8 @@ static int ComponentToStr63(const uint8_t *comp, int len, Str63 out)
         if (ext > 0 && 31 - (len - ext) >= 1) stem = 31 - (len - ext);
         else ext = -1;
     }
+    if (stem > 31) stem = 31;
+    if (stem < (ext > 0 ? ext : len)) stem = SjisWhole(comp, stem);  /* cut */
     for (i = 0; i < stem && o < 31; i++) {
         unsigned char b = comp[i];
         if (b == ':') b = '/';           /* reversible swap undone */
@@ -1840,7 +1867,10 @@ static void BumpName(Str63 name, int attempt)
     int o = 0, i;
 
     if (31 - extlen - sufflen < 1) { extlen = 0; ext = -1; }  /* no room */
-    if (stem > 31 - extlen - sufflen) stem = 31 - extlen - sufflen;
+    if (stem > 31 - extlen - sufflen) {
+        stem = 31 - extlen - sufflen;
+        stem = SjisWhole(name + 1, stem);
+    }
     for (i = 0; i < stem; i++) tmp[++o] = name[i + 1];
     tmp[++o] = '~';
     if (sufflen == 3) tmp[++o] = (unsigned char)('0' + attempt / 10);

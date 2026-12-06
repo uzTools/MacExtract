@@ -1514,6 +1514,55 @@ int main(int argc, char **argv)
                                              : "FAILED");
         return ok ? 0 : 1;
     }
+    if (argc >= 2 && strcmp(argv[1], "--sjis") == 0) {
+        /* The cut to 31 bytes and the room made for "~N" must not leave
+         * a Shift-JIS lead byte last (SjisWhole). The first case is the
+         * 33-byte zip name measured on KanjiTalk 6.0.7 on 2026-12-06:
+         * 30 x 'a', 95 5C, 'b'. */
+        static const struct {
+            const char *what; const unsigned char *in; int len;
+            int bump; const unsigned char *want; int wlen;
+        } cases[] = {
+            { "cut splits a pair",
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\x5c" "b",
+              33, 0,
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 30 },
+            { "cut ends on a whole pair",
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\x5c" "bb",
+              33, 0,
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\x5c", 31 },
+            { "a trail byte in lead range is not a lead",
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\xe0" "bb",
+              33, 0,
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\xe0", 31 },
+            { "~N room splits a pair",
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\x95\x5c" "b",
+              31, 1,
+              (const unsigned char *)"aaaaaaaaaaaaaaaaaaaaaaaaaaaa~1", 30 },
+        };
+        size_t c;
+        int ok = 1;
+        for (c = 0; c < sizeof cases / sizeof cases[0]; c++) {
+            Str63 out;
+            int got;
+            if (cases[c].bump) {
+                memcpy(out + 1, cases[c].in, (size_t)cases[c].len);
+                out[0] = (unsigned char)cases[c].len;
+                BumpName(out, 1);
+            } else {
+                ComponentToStr63(cases[c].in, cases[c].len, out);
+            }
+            got = out[0];
+            if (got != cases[c].wlen ||
+                memcmp(out + 1, cases[c].want, (size_t)got) != 0) {
+                fprintf(stderr, "sjis [%s]: FAILED, %d bytes\n",
+                        cases[c].what, got);
+                ok = 0;
+            } else
+                fprintf(stderr, "sjis [%s]: ok\n", cases[c].what);
+        }
+        return ok ? 0 : 1;
+    }
     if (argc >= 2 && strcmp(argv[1], "--utf8") == 0) {
         /* The fold a UTF-8 name goes through before it can be an HFS
          * name (Utf8ToMacRoman in mac/macextract_mac.c).

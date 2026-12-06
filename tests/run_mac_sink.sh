@@ -155,6 +155,9 @@ verify ./build/mac_sink_asan ram   # the RAM-slurp/xio_* path (UNC_MAC_SLURP_ARC
 # Cmd-. / per-entry-error cleanup: sink_end must delete the file an aborted
 # entry created in sink_begin (no partial output left behind).
 ./build/mac_sink_asan --cancel "$(mktemp -d)" || { echo "mac-sink: cancel-cleanup FAILED"; exit 1; }
+# A name cut to 31 bytes, or shortened for "~N", never ends on a Shift-JIS
+# lead byte (SjisWhole; the 33-byte zip name from KanjiTalk 6.0.7).
+./build/mac_sink_asan --sjis || { echo "mac-sink: sjis-cut FAILED"; exit 1; }
 # The figure the low-memory alert quotes. UI cannot be tested here; the
 # arithmetic behind it can, and it is the half that can go wrong quietly.
 ./build/mac_sink_asan --shortfall || { echo "mac-sink: shortfall FAILED"; exit 1; }
