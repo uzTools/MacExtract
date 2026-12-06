@@ -149,7 +149,7 @@ inside a character; `/` and `:` cannot.
 | **an LZH name with no dirname header**, a lead-range byte before `\` or `/` | `\` after a lead byte is a character (DECISIONS.md, *the name split at a 5C*) | stays one name, where LHa 1.14 without `MULTIBYTE_CHAR` splits it | hypothesis: no specimen |
 | **LZH 0x46** | | | the writer's code page, measured 2026-12-05 (UNLHA32 3.30: 1252, and 932 under a Japanese locale); not read |
 | **a name cut to 31 bytes**, or shortened for `~N` | can end on a lone lead byte | broken once moved to a Japanese Mac | read in the code, not run |
-| **UTF-8 names folded to MacRoman** (StuffIt 5; DECISIONS.md 2026-09-22, *a name an HFS volume can hold*) | a kana or kanji name is lost | lost | read in the code; a Unicode-to-JIS table is ~14 KB (ESTIMATE) |
+| **UTF-8 names folded to MacRoman** (StuffIt 5; DECISIONS.md 2026-09-22, *a name an HFS volume can hold*) | a kana or kanji name is lost | lost | read in the code; a Unicode-to-JIS table is ~14 KB (ESTIMATE), which could be an overlay image released on a Roman System, nothing held while extracting (hypothesis, not priced); blocked on a KanjiTalk test set-up |
 | **LZH 0x44/0x45, the UTF-16 name and path** (UNLHA32 under a Western code page stores テスト.txt as `___.txt` and the real name only there) | the name is recoverable only from 0x44 | folds to the same `___` | measured 2026-12-05; a reader is on tag `archive/lzh-utf16-names` (the LZH image +680 B, resident 0), to land with a Unicode-to-JIS conversion |
 | **the menus' ellipsis** (`0xC9`) | half-width ﾉ | right | hypothesis |
 | **a Finder comment cut to the Desktop Manager's length** | can end on a lone lead byte | invisible | hypothesis |
