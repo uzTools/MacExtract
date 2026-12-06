@@ -140,7 +140,7 @@ and `tools/run_meta.py` holds it.
 ## Two-byte scripts: Japanese names on either System
 
 Names reach HFS as the archive's bytes, so MacJapanese (Shift-JIS) names
-should read right on KanjiTalk (hypothesis: MacExtract not yet run there). What breaks
+read right on KanjiTalk (MEASURED 2026-12-06, KanjiTalk 6.0.7 on Mini vMac's Plus: zip, tar and UNLHA32's code-page-932 LZH, ソフト.txt and 表示.txt, whose second bytes are `\`, byte for byte and drawn right; frames `.tmp/jp1-shots/`). What breaks
 is a byte read alone: second bytes run 0x40–0xFC, so `\` and `a`–`z` fall
 inside a character; `/` and `:` cannot.
 
@@ -148,10 +148,10 @@ inside a character; `/` and `:` cannot.
 |---|---|---|---|
 | **an LZH name with no dirname header**, a lead-range byte before `\` or `/` | `\` after a lead byte is a character (DECISIONS.md, *the name split at a 5C*) | stays one name, where LHa 1.14 without `MULTIBYTE_CHAR` splits it | hypothesis: no specimen |
 | **LZH 0x46** | | | the writer's code page, measured 2026-12-05 (UNLHA32 3.30: 1252, and 932 under a Japanese locale); not read |
-| **a name cut to 31 bytes**, or shortened for `~N` | can end on a lone lead byte | broken once moved to a Japanese Mac | read in the code, not run |
+| **a name cut to 31 bytes**, or shortened for `~N` | ends on a lone lead byte, drawn as a box (MEASURED: a 33-byte zip name cut to 30 × `a` + `95`) | broken once moved to a Japanese Mac | the 31-byte cut confirmed; `~N` not run |
 | **UTF-8 names folded to MacRoman** (StuffIt 5; DECISIONS.md 2026-09-22, *a name an HFS volume can hold*) | a kana or kanji name is lost | lost | read in the code; a Unicode-to-JIS table is ~14 KB (ESTIMATE), which could be an overlay image released on a Roman System, nothing held while extracting (hypothesis, not priced) |
 | **LZH 0x44/0x45, the UTF-16 name and path** (UNLHA32 under a Western code page stores テスト.txt as `___.txt` and the real name only there) | the name is recoverable only from 0x44 | folds to the same `___` | measured 2026-12-05; a reader is on tag `archive/lzh-utf16-names` (the LZH image +680 B, resident 0), to land with a Unicode-to-JIS conversion |
-| **the menus' ellipsis** (`0xC9`) | half-width ﾉ | right | hypothesis |
+| **the menus' ellipsis** (`0xC9`) | half-width ﾉ (MEASURED: the report window's *Save as Text…*); the Open and destination dialogs are the System's and draw right | right | confirmed |
 | **a Finder comment cut to the Desktop Manager's length** | can end on a lone lead byte | invisible | hypothesis |
 | **two names HFS folds into one** | the second numbered `~1`, nothing overwritten | the same | hypothesis |
 | **a set's part names matched with `EqualString`** | a second byte in `a`–`z` folded | — | hypothesis, unlikely to matter |
@@ -161,8 +161,9 @@ inside a character; `/` and `:` cannot.
 Safe, read in the code: the `/`↔`:` swaps (both below 0x40); zip, which
 never splits on `\`.
 KanjiTalk 6.0.7 boots Japanese on Mini vMac's Plus and draws Shift-JIS
-names (tools/vmac/README.md, *A KanjiTalk 6.0.7 boot floppy*); MacExtract
-has not been run on it.
+names (tools/vmac/README.md, *A KanjiTalk 6.0.7 boot floppy*). Not run
+there: the LZH `\` split (no Japanese-named LZH among lhasa's 117), StuffIt
+5's UTF-8 names, comments, folded names, part names.
 
 ## Mac OS X's sidecars: what they hold and the engine does not read
 
