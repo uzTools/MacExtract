@@ -3601,6 +3601,28 @@ five ciphers here show the prompt, the masked password, then the refusal.
 with DropStuff with Expander Enhancer, which this machine does not have
 installed. And a wrong password, which it never types.
 
+## A KanjiTalk 6.0.7 boot floppy: a Japanese System
+
+Measured 2026-12-06, Mini vMac `mv-4M` (Plus, `vMac.ROM`): the Finder's
+menus are Japanese (ファイル 編集 一覧表 スペシャル) and a file named in
+Shift-JIS (`83 65 83 58 83 67 2e 74 78 74`) draws as テスト.txt. No
+Japanese ROM is needed. Frames: `.tmp/kt6-shots/`.
+
+1. `KanjiTalk_6.0.7.sit` from Macintosh Repository, *KanjiTalk*
+   (https://www.macintoshrepository.org/421-kanjitalk, download id 10100;
+   a guest needs the page's session cookie and a POST of its hidden `d`
+   field, one download per 10 minutes); sha256
+   `6fd3c3632b5287ec2910c5fceb8dd2cda048570db97bb0664db85d4b86d89c80`.
+   It holds nine Disk Copy 4.2 images; `macextract x`, then drop each
+   image's first 84 bytes.
+2. `System Tools J-6.0.7` boots as it is: kept as
+   `~/.cache/macextract/vmac/KT607-SystemTools.img`, sha256
+   `f1be15427825c259472a83214d1c5b92ab0e2f573a010cbb63945a768c9020e4`.
+   `tools/vmac/drive.py <img> mv-4M <outdir>`.
+
+Not done: the Mac II or a 1 MB Plus, an installed hard disk, MacExtract
+itself on it (15K free on the floppy; a second volume is needed).
+
 ## A KanjiTalk 7.5 boot volume
 
 Measured 2026-11-27, Basilisk II (`Quadra650.ROM` from a sibling project's
