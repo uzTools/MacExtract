@@ -7,9 +7,11 @@
 #   MacExtract.bin  — the application as UNCOMPRESSED MacBinary. Drop it on any
 #                    Mac with a MacBinary-aware transfer (ImportFl, most terminal
 #                    programs, or a network mount); no unarchiver required.
-#   MacExtract.hqx  — the same application as BinHex 4.0, for a Mac that already
-#                    has StuffIt Expander or BinHex, over a transfer that
-#                    carries only text.
+#   MacExtract.sit  — the 800K floppy's MacExtract, Read Me and helpers
+#                    folder in a "MacExtract" folder with its own icon, as a
+#                    classic StuffIt archive StuffIt Expander opens
+#                    (tools/make_sit.py; DECISIONS.md 2026-12-06, *the
+#                    MacExtract folder as a StuffIt archive*).
 #   MacExtract-800K.img — an 800K HFS floppy image holding the application,
 #                    the helpers folder and a TeachText "Read Me" written
 #                    for the floppy (docs/floppy-read-me.txt). Write it to
@@ -48,8 +50,6 @@ for t in hformat hmount hcopy hattrib humount; do
     command -v "$t" >/dev/null 2>&1 || {
         echo "make_dist: $t not found — hfsutils is required" >&2; exit 1; }
 done
-command -v binhex >/dev/null 2>&1 || {
-    echo "make_dist: binhex not found — macutils is required" >&2; exit 1; }
 
 # hfsutils keeps its current-volume state in $HOME/.hcwd; each use below
 # gets a scratch HOME of its own rather than the user's.
@@ -82,6 +82,7 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 
 ## New
 
+- A new download, MacExtract.sit: MacExtract, its Read Me and its helpers in a folder with its own icon, as a classic StuffIt archive, for a Mac that already has StuffIt Expander. MacExtract.hqx is gone; take MacExtract.sit or MacExtract.bin instead.
 - Three more double-click helpers, 24 in all: for btoa files (the btoa/atob Translator), for the MacBinary Translator 3.0 and for UUTool 2.3.2.
 - A btoa file made by the btoa/atob Translator opens as the file inside it; before, it stopped at a 256-byte MacBinary.
 
@@ -128,12 +129,6 @@ python3 tools/mac_text.py docs/floppy-read-me.txt --markdown --disk MFS --name "
 
 cp "$SRC/MacExtract.bin" dist/MacExtract.bin
 cp "$SRC/MacExtract.dsk" dist/MacExtract-800K.img
-# macutils writes its own banner and LF; the spec's banner, which
-# MacExtract's own sniffer looks for, and CR every 64 characters
-# (reference/notes/binhex40_lewis.txt).
-binhex dist/MacExtract.bin \
-    | sed '1s/.*/(This file must be converted with BinHex 4.0)/' \
-    | tr '\n' '\r' > dist/MacExtract.hqx
 
 # Built from the MacBinary the way set_bundle_bit.py rebuilds the .dsk:
 # `hcopy -m` carries the Finder flags, hasBundle included.
@@ -233,6 +228,25 @@ for i, n in enumerate(names):
 PY
 done
 
+# The 800K floppy's three items as a StuffIt archive, in a "MacExtract"
+# folder carrying its own icon: an invisible "Icon" + CR holding
+# mac/macextract_folder_icon.r, and the folder's has-custom-icon flag
+# (the maintainer, 2026-12-06; DECISIONS.md 2026-12-06, *the MacExtract
+# folder as a StuffIt archive*). Read back off the floppy, so the archive
+# holds what the floppy holds; tools/check_helpers.py rebuilds it the same
+# way and compares.
+SIT_DIR="$HFS_TMP/sit/MacExtract"
+mkdir -p "$SIT_DIR/MacExtract Helpers"
+python3 tools/icon/make_disk_icon.py --folder "$SIT_DIR/$ICON_NAME.bin"
+HOME=$HFS_TMP hmount dist/MacExtract-800K.img >/dev/null
+HOME=$HFS_TMP hcopy -m ":MacExtract" "$SIT_DIR/MacExtract.bin"
+HOME=$HFS_TMP hcopy -m ":Read Me" "$SIT_DIR/Read Me.bin"
+HOME=$HFS_TMP hls -1 ":MacExtract Helpers" | while IFS= read -r h; do
+    HOME=$HFS_TMP hcopy -m ":MacExtract Helpers:$h" "$SIT_DIR/MacExtract Helpers/$h.bin"
+done
+HOME=$HFS_TMP humount >/dev/null
+python3 tools/make_sit.py dist/MacExtract.sit "$SIT_DIR" --flags MacExtract=0x0400
+
 # A 400K MFS floppy for a Macintosh 512K with a Hard Disk 20: a 64K ROM reads
 # only MFS floppies, and MFS has no folders, so the helpers go as the zip,
 # typed 'ZIP ' with MacExtract's creator to open in it (the maintainer,
@@ -256,11 +270,10 @@ for k in 800K 1440K 400K; do
 done
 
 echo "make_dist: wrote dist/MacExtract.bin ($(wc -c < dist/MacExtract.bin) B),"
-echo "make_dist:       dist/MacExtract.hqx ($(wc -c < dist/MacExtract.hqx) B),"
 for k in 800K 1440K 400K; do
     echo "make_dist:       dist/MacExtract-$k.img ($(wc -c < dist/MacExtract-$k.img) B) and .dsk,"
 done
-echo "make_dist:       dist/MacExtract-Helpers.zip, dist/README.txt"
+echo "make_dist:       dist/MacExtract.sit ($(wc -c < dist/MacExtract.sit) B), dist/MacExtract-Helpers.zip, dist/README.txt"
 
 # Cheap proof that the three artifacts carry the same application: each
 # image's copy round-trips back to a MacBinary whose resource fork — which is

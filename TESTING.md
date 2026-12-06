@@ -2740,6 +2740,17 @@ An `APPL` `FREF` fails in a stamped helper, in a helper read out of the
 shipped zip, and in any `Desktop` file bundle but MacExtract's: the dist at
 cdfbed8b fails 63 times, and a helper stamped by its `make_stub.py` fails
 `--file` (2026-11-16).
+`dist/MacExtract.sit`, read with `tools/make_sit.py`'s own decoder: one
+top-level folder `MacExtract` with the has-custom-icon flag, the invisible
+`Icon` + CR holding `mac/macextract_folder_icon.r`'s family, and
+MacExtract, the Read Me and every helper equal to the 800K floppy's (both
+forks, type, creator, flags less inited) and nothing else; and the
+archive byte for byte what `make_sit.py` writes from that floppy. Shown
+failing with the flag off, the `Icon` file, the application or a helper
+missing, the `Icon` file visible and a flipped byte (DECISIONS.md
+2026-12-06, *the MacExtract folder as a StuffIt archive*). It reads the
+archive with the writer's decoder, so a fault shared by both passes:
+this engine, `unar` and two Expanders read it once, in that entry.
 `--file X` checks a helper already stamped. Shown able to fail on each property (DECISIONS.md 2026-11-03,
 *the gate a helper commit has*; the `'open'` absent or listing a type, 2026-11-13; the DiskDoubler helper stamped with an empty `'open'`, the same day). **It cannot see** whether a Finder
 accepts the bundle or draws the icon, whether a placed icon overlaps its

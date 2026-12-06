@@ -35,7 +35,7 @@ jobs:
       - name: Check the artifacts are present
         run: |
           set -eu
-          for f in dist/MacExtract.bin dist/MacExtract.hqx dist/MacExtract-Helpers.zip \
+          for f in dist/MacExtract.bin dist/MacExtract.sit dist/MacExtract-Helpers.zip \
                    dist/MacExtract-800K.img dist/MacExtract-800K.dsk \
                    dist/MacExtract-1440K.img dist/MacExtract-1440K.dsk \
                    dist/MacExtract-400K.img dist/MacExtract-400K.dsk \
@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/MacExtract.bin dist/MacExtract.hqx dist/MacExtract-Helpers.zip \
+            dist/MacExtract.bin dist/MacExtract.sit dist/MacExtract-Helpers.zip \
             dist/MacExtract-800K.img dist/MacExtract-800K.dsk \
             dist/MacExtract-1440K.img dist/MacExtract-1440K.dsk \
             dist/MacExtract-400K.img dist/MacExtract-400K.dsk \

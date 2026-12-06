@@ -7,8 +7,9 @@ files hold code transcribed from the references below and are
 LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
 SPDX-License-Identifier line — src/unc_lzdyn.c, src/sit14.c, src/fmt_hecx.c
 and src/fmt_arc.c; third_party/zlib is zlib's;
-src/ss_dict.h holds Aladdin's bytes, and mac/macextract_floppy_icon.r
-Apple's floppy outline (both below). The application and the CLI
+src/ss_dict.h holds Aladdin's bytes, mac/macextract_floppy_icon.r
+Apple's floppy outline and mac/macextract_folder_icon.r Apple's folder
+outline (all three below). The application and the CLI
 link the first three, so a binary carries their licences too.
 
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
@@ -932,6 +933,12 @@ DATA THAT IS NOT OURS AND IS SHIPPED ANYWAY
     pixel. The device on its label and the label's colours are ours.
     It is not linked into the application; only the HFS floppies in
     dist/ carry it.
+  * `mac/macextract_folder_icon.r`, the icon of the "MacExtract" folder
+    in dist/MacExtract.sit (added 2026-12-06, the maintainer's call), is
+    drawn on **Apple Computer's generic folder icon**: System 7.5.5's
+    `-3999` family, copied pixel for pixel outside the device on its
+    front, which is ours. It is not linked into the application; only
+    dist/MacExtract.sit carries it.
 
     Everything else in this repository is either ours (0BSD), LGPL,
     zlib's, CC0, or fetched rather than committed. These are the

@@ -30,6 +30,9 @@ Checked, each from where it is decided:
     offered*);
   - 'vers' 1 carrying UNC_VERSION, MacExtract's own (a release bumps both);
   - the size, against a ceiling: a helper is on every floppy twenty times.
+And, with hfsutils, dist/: the helpers zip, the three floppies' helpers,
+Desktop files and layout (check_dist, check_layout), and dist/MacExtract.sit
+against the 800K floppy (check_sit).
 
 What it CANNOT see: whether the Finder of a given System accepts the bundle,
 draws the icon, or hands the helper an archive; whether the hand-off to a
@@ -346,6 +349,133 @@ def check_dist(stub):
     return bad
 
 
+def sit_entries(arc):
+    """{path: entry} of a classic StuffIt archive as tools/make_sit.py
+    writes it, walked in order (folders by their start and end markers),
+    each fork decoded and its CRC checked; paths ':'-joined Mac names.
+    Methods 0 and 2 only, which is all make_sit.py writes."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import make_sit as S
+    out, stack, pos = {}, [], 22
+    if arc[:4] != b"SIT!" or arc[10:14] != b"rLau":
+        raise ValueError("not a StuffIt archive")
+    tot = struct.unpack(">I", arc[6:10])[0]
+    while pos + 112 <= tot:
+        h = arc[pos:pos + 112]
+        pos += 112
+        if S.crc16(h[:110]) != struct.unpack(">H", h[110:112])[0]:
+            raise ValueError(f"a header CRC at {pos - 112}")
+        name = h[3:3 + h[2]]
+        if h[0] == S.END:
+            stack.pop()
+            continue
+        path = b":".join(stack + [name])
+        e = {"flags": struct.unpack(">H", h[74:76])[0]}
+        if h[0] == S.START:
+            e["folder"] = True
+            out[path] = e
+            stack.append(name)
+            continue
+        e.update(type=h[66:70], creator=h[70:74])
+        rl, dl, rc, dc = struct.unpack(">IIII", h[84:100])
+        for k, m, ul, cl, crc in (("rsrc", h[0], rl, rc, h[100:102]),
+                                  ("data", h[1], dl, dc, h[102:104])):
+            raw = arc[pos:pos + cl]
+            pos += cl
+            if m not in (S.STORED, S.LZC):
+                raise ValueError(f"{path!r}: method {m}")
+            e[k] = S.lzc_decompress(raw, ul) if m == S.LZC else raw
+            if S.crc16(e[k]) != struct.unpack(">H", crc)[0]:
+                raise ValueError(f"{path!r}: the {k} fork's CRC")
+        out[path] = e
+    if stack or pos != tot:
+        raise ValueError("the folders or the length do not close")
+    return out
+
+
+def check_sit():
+    """dist/MacExtract.sit (DECISIONS.md 2026-12-06, *the MacExtract folder
+    as a StuffIt archive*): one top-level folder "MacExtract" with the
+    has-custom-icon flag (0x0400); in it the invisible "Icon" + CR, zero
+    type and creator, flags 0x4000, holding mac/macextract_folder_icon.r's
+    family; MacExtract, the Read Me and every helper in "MacExtract
+    Helpers", each with both forks, type, creator and flags as the 800K
+    floppy holds them, less inited (0x0100), and nothing else; and the
+    archive byte for byte what tools/make_sit.py writes from that floppy
+    today, so a stale one fails. Read with make_sit.py's own decoder: the
+    readers this cannot replace (this engine, unar, StuffIt Expander) were
+    run once, in that DECISIONS entry. It cannot see what an Expander
+    does with the archive, nor the icon drawn."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import make_sit as S
+    bad = []
+    path = os.path.join(ROOT, "dist", "MacExtract.sit")
+    if not os.path.isfile(path):
+        return ["dist/MacExtract.sit is missing — run tools/make_dist.sh"]
+    arc = open(path, "rb").read()
+    try:
+        got = sit_entries(arc)
+    except ValueError as e:
+        return [f"dist/MacExtract.sit: {e}"]
+    top, helpers = b"MacExtract", b"MacExtract:MacExtract Helpers"
+    icon = top + b":Icon\r"
+    for p, what in ((top, "the MacExtract folder"), (helpers, "the helpers folder")):
+        if not got.get(p, {}).get("folder"):
+            bad.append(f"dist/MacExtract.sit: {what} is missing")
+    if not got.get(top, {}).get("flags", 0) & 0x0400:
+        bad.append("dist/MacExtract.sit: the MacExtract folder lacks the "
+                   "has-custom-icon flag (0x0400)")
+    tops = [p for p in got if b":" not in p]
+    if tops != [top]:
+        bad.append(f"dist/MacExtract.sit: top level {tops}, not [b'MacExtract']")
+    # The floppy's items, and the icon file make_disk_icon.py writes.
+    stage = os.path.join(ROOT, ".tmp", "check-sit", "MacExtract")
+    shutil.rmtree(os.path.dirname(stage), ignore_errors=True)
+    os.makedirs(os.path.join(stage, "MacExtract Helpers"))
+    ib = os.path.join(stage, "Icon\r.bin")
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "icon", "make_disk_icon.py"),
+                    "--folder", ib], check=True)
+    home = os.path.join(ROOT, ".tmp")
+    env = dict(os.environ, HOME=home)
+    img = os.path.join(ROOT, "dist", "MacExtract-800K.img")
+    if subprocess.run(["hmount", img], capture_output=True, env=env).returncode:
+        return bad + ["dist/MacExtract-800K.img: hmount failed"]
+    ls = subprocess.run(["hls", "-1", ":MacExtract Helpers"], capture_output=True,
+                        env=env).stdout.split(b"\n")[:-1]
+    copies = [(b":MacExtract", "MacExtract.bin"), (b":Read Me", "Read Me.bin")]
+    copies += [(b":MacExtract Helpers:" + h, os.path.join("MacExtract Helpers",
+                h.decode("mac_roman") + ".bin")) for h in ls]
+    for src, dst in copies:
+        subprocess.run([b"hcopy", b"-m", src, os.path.join(stage, dst).encode()],
+                       check=True, env=env)
+    subprocess.run(["humount"], capture_output=True, env=env)
+    want = {icon: S.macbinary(ib)}
+    for src, dst in copies:
+        want[top + src] = S.macbinary(os.path.join(stage, dst))
+    if want[icon]["type"] + want[icon]["creator"] != bytes(8) or want[icon]["flags"] != 0x4000:
+        bad.append("the folder's Icon file is not zero type and creator, flags 0x4000")
+    for p, w in want.items():
+        g = got.get(p)
+        if g is None or g.get("folder"):
+            bad.append(f"dist/MacExtract.sit: no {p.decode('mac_roman')!r}")
+            continue
+        for k in ("type", "creator", "flags", "data", "rsrc"):
+            if g[k] != w[k]:
+                bad.append(f"dist/MacExtract.sit: {p.decode('mac_roman')!r}: its {k} "
+                           "is not the 800K floppy's")
+    extra = sorted(set(got) - set(want) - {top, helpers})
+    if extra:
+        bad.append(f"dist/MacExtract.sit: items the floppy lacks: {extra}")
+    fresh = os.path.join(ROOT, ".tmp", "check-sit", "MacExtract.sit")
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_sit.py"), fresh,
+                    stage, "--flags", "MacExtract=0x0400"], check=True,
+                   capture_output=True)
+    if not bad and open(fresh, "rb").read() != arc:
+        bad.append("dist/MacExtract.sit is STALE: not what tools/make_sit.py writes from "
+                   "the 800K floppy — run tools/make_dist.sh")
+    return bad
+
+
 def check_layout(img):
     """Every file and folder on an HFS floppy inited and placed (fdFlags
     0x0100, a location), and every folder's window rectangle set: a placed
@@ -409,13 +539,15 @@ def main():
     bad, size = check(path)
     if not a.file:
         bad += check_dist(os.path.join(ROOT, "build", "stub", "Stub.bin"))
+        if shutil.which("hls") and shutil.which("hmount"):
+            bad += check_sit()
     for b in bad:
         print(f"helpers: FAIL: {b}")
     if bad:
         return 1
     print(f"helpers: {os.path.basename(path)}: {size} B (ceiling {CEILING}), "
           f"one CODE segment, one icon family, every FREF on local 0, none for APPL"
-          + ("" if a.file else "; the helpers zip and both images current"))
+          + ("" if a.file else "; the helpers zip, both images and MacExtract.sit current"))
     return 0
 
 

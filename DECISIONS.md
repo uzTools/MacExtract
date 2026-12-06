@@ -677,6 +677,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-05 (the floppy that starts the Mac) — a one-drive extraction from today's two floppies asks for no disk; a stripped System 6.0.8 boot floppy with MacExtract as the startup program starts the 512Ke, Plus and Mac II but asks for itself twice, both MacExtract's doing; closed by the maintainer
 - 2026-12-05 (the checksum in the packer) — each Tome fork's checksum is `~cs` of `cs = rol32(cs, 8) ^ sign-extended byte` over the decoded fork, read in Apple's packer; the engine compares it as the fork is emitted and a mismatch is a per-entry CRC error
 - 2026-12-06 (the sidecar's metadata, sized from its own table) — a Mac OS X sidecar's entries are read whole from a buffer the table sizes, so a Spotlight comment anywhere in entry 9 is read; the 1,024-byte window, `side_reach` and `tail` are gone
+- 2026-12-06 (the MacExtract folder as a StuffIt archive) — `dist/MacExtract.sit`, the 800K floppy's three items in a "MacExtract" folder with its own icon, as a version-2 classic StuffIt archive in method 2; Expander 4.0.2 on System 7.5.5 and 6.0 on Mac OS 9.2 expand it, draw the icon and launch MacExtract; the floppies take the grey-label icon; `MacExtract.hqx` goes
 
 ---
 
@@ -28424,7 +28425,9 @@ the Expander*, below). Frames, stubs and the OS 9 driver:
 ## 2026-12-03 (the floppy's own icon) — the 800K and 1440K floppies carry a custom icon, Apple's floppy with MacExtract's device on a label in the folders' colours, which System 7 and later draw; an invisible `Icon` + CR at the root and the root's 0x0400, as 7.5.5's Finder writes them; 3.0 and 6.0.8 open the disk as before
 
 **Decided by the maintainer** (2026-12-03): the two HFS floppies get a
-custom icon, the folder-colour one of the two drafted; its floppy outline
+custom icon, the grey-label one of the two drafted (corrected 2026-12-06:
+it was the folder-colour one until then, *the MacExtract folder as a
+StuffIt archive*); its floppy outline
 is Apple's, copied pixel for pixel, and NOTICE says so (*Data that is not
 ours and is shipped anyway*). Nothing else changes: the floppy's root keeps
 MacExtract, the helpers folder and the Read Me, and no document icon moves.
@@ -28792,3 +28795,91 @@ not make that promise, which is why the head is in the capture. Untested:
 the 1 KB and head-only fallbacks have no fixture of their own (budget sweeps
 reach them only by chance); the unit tests do not inject an allocation
 failure.
+
+## 2026-12-06 (the MacExtract folder as a StuffIt archive) — `dist/MacExtract.sit`, the 800K floppy's three items in a "MacExtract" folder with its own icon, as a version-2 classic StuffIt archive in method 2; Expander 4.0.2 on System 7.5.5 and 6.0 on Mac OS 9.2 expand it, draw the icon and launch MacExtract; the floppies take the grey-label icon; `MacExtract.hqx` goes
+
+**Decided by the maintainer** (2026-12-06): the 800K and 1440K floppies
+carry the grey-label draft of their icon instead of the folder-colour one
+(*the floppy's own icon*, corrected there); a new download,
+`dist/MacExtract.sit`, holds what the floppy's root holds in a folder
+named "MacExtract" carrying the icon of his draft folder, in classic
+StuffIt so that any Expander opens it; `dist/MacExtract.hqx` is dropped
+(the engine keeps reading BinHex).
+
+**The icons (measured off the NAS drafts' AppleDouble sidecars, entry 2).**
+The folder-colour draft's six members at -16455 equal what
+`mac/macextract_floppy_icon.r` held, so the pair is the right one; the
+grey-label draft differs only in `icl8` (167 pixels) and `icl4` (84),
+rows 15-30, where the label's checkerboard became plain 204/204/204
+(light grey in 16 colours); its 1-bit and small members are the same.
+Spliced with `tools/icon/import_icons.py`'s own functions, which also
+check the 34 colours. The folder's family comes from the draft's
+`Icon` + CR (the CR survives in the share's file name); against System
+7.5.5's generic folder, -3999 in its System file, it differs only in rows
+15-28, columns 8-23 of `ICN#`, `icl4` and `icl8` (93, 161, 178 pixels:
+the device of `macextract_archive_icons.r`'s 129, one row higher than on
+the floppy), its small members identical — Apple's outline, said in
+NOTICE. It is `mac/macextract_folder_icon.r`, not linked into the
+application; `tools/icon/make_disk_icon.py --folder` writes it as the
+floppy's file. The draft's `Icon` + CR was `icon`/`MACS` and its folder
+0x0500; the archive writes the file as 7.5.5's Finder did (zero type and
+creator, 0x4000) and the folder 0x0400 alone.
+
+**The writer, `tools/make_sit.py` (0BSD, no code transcribed).** The
+container from `macutils`' `sit.h` and XADMaster's parser, every field
+cited in its docstring; **version 2**, because Expander 4.0.2 restores a
+folder's flags only from a version-2 archive (FORMATS.md, *Finder info in
+the archive*). Version 2 brings Expander's link walk, so the previous,
+next, parent and first-child links are written as the corpus's version-2
+archives carry them (read off `ACInfo_Comm.sit.bin`, `RTF->TeX` and
+`sitopt-wild-DNAnalyze.sit`); @34 stays 0, as Deluxe 2.0.1 leaves
+it, so no position is restored and a file's inited bit is cleared, as
+Expander clears it. Fixed dates (2026-12-06), entries in name order:
+written again from the floppy, by `check_helpers.py` and from an earlier
+build of it, the archive is the same 370,871 B. **Method 2** on every
+fork that is not empty (28): an LZW writer of the rules XADCompressHandle
+(flags 0x8e) and `de_compress(…, 14)` read, codes grouped eight to a
+width and the group padded at a widening; `selftest()` decodes each
+stream with the writer's own reader first. Stored, the archive would be
+448,375 B.
+
+**Seen.**
+- **This engine** (`macextract x`, `l --finder`) against the 1440K
+  floppy, read with `hcopy -m`: 27 items plus the `Icon` + CR, both
+  forks, type, creator and flags (less inited) all equal; the folder
+  0x0400. **`unar`** in `tools/sandbox.py`: the same 27, forks and the
+  Finder info of its AppleDouble output, 0 differences. The box needs an
+  `/etc/passwd` bound in (one `root` line): without it `lsar` answers
+  *"Archive parsing failed! (Unknown error.)"* for every archive,
+  corpus fixtures and the helpers zip included.
+- **StuffIt Expander 4.0.2, System 7.5.5** (Mini vMac `mv-II256`, the
+  7.5.5 volume with Expander and the archive as `SIT!`/`SITx`): opened
+  from the Finder, it expanded and quit. Read back: the folder 0x0400,
+  the `Icon` + CR invisible with zero type and creator; every data fork
+  equal, every resource fork equal outside bytes 48-125, the reserved
+  area where Expander writes the name (masked as everywhere here). The
+  Finder drew a plain folder until the window was closed and reopened,
+  then the icon; MacExtract launched from the folder.
+- **StuffIt Expander 6.0, Mac OS 9.2** (QEMU, a qcow2 overlay on the
+  master, a transfer disk): expanded; the icon drawn at once; all 28
+  items' forks equal; Expander 6.0 typed the `Icon` file `TEXT`/`ttxt`
+  where the archive says zero, and the icon still draws; MacExtract
+  launched. In two of three runs Expander then quit with *"error of type
+  3"*; the control, the corpus's `derived-RTF-_TeX.sit` through the same
+  steps, did the same, so it is not this archive's (its cause is not
+  measured).
+- **The grey label** on the rebuilt 800K, System 7.5.5 in 256 colours:
+  drawn plain and selected, the disk opens to its three items.
+- Frames: `~/.cache/macextract/sitdist-20261206/`.
+
+**Not seen.** Expander 5.5 and 7.0.3, StuffIt 1.5.1 itself and Deluxe;
+System 6 (which draws no custom icon) and 7.0.1's black and white; the
+1440K's icon; 16 colours; a real Macintosh.
+
+**Checked by `tools/check_helpers.py`**, which reads `dist/MacExtract.sit`
+with `make_sit.py`'s decoder and requires the one top-level folder with
+0x0400, the invisible `Icon` + CR holding the folder family, MacExtract,
+the Read Me and every helper equal to the 800K floppy's, nothing else, and
+the archive byte for byte what `make_sit.py` writes from that floppy.
+Shown failing with the flag left off, the `Icon` file, the application
+or the Zip helper removed, the `Icon` file visible, and one byte flipped.
