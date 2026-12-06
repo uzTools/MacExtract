@@ -170,9 +170,6 @@ there: the LZH `\` split (no Japanese-named LZH among lhasa's 117), StuffIt
 Sidecars are put back on their file (DECISIONS.md, *the sidecars Mac OS X
 left beside the file*). Left, none with a specimen:
 
-- **A Spotlight comment starting past byte 1,024 of the sidecar**, or in a
-  standalone `._name`, is dropped (DECISIONS.md 2026-11-07, *the comment the
-  Desktop Manager cut*).
 - **A tar sidecar written after its file** comes out as itself; bsdtar never
   writes that order.
 - **The sidecar is decoded twice** (`zip_side`); about 8 % of

@@ -676,6 +676,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-05 (the name the Finder draws) — the helpers keep their program names: System 6's launch title is the Finder's, from the file name, and Mac OS 9's 8-character rule was not reproduced; with StuffIt Expander beside the helper on one disk, a double-click opened nothing in QEMU, unexplained
 - 2026-12-05 (the floppy that starts the Mac) — a one-drive extraction from today's two floppies asks for no disk; a stripped System 6.0.8 boot floppy with MacExtract as the startup program starts the 512Ke, Plus and Mac II but asks for itself twice, both MacExtract's doing; closed by the maintainer
 - 2026-12-05 (the checksum in the packer) — each Tome fork's checksum is `~cs` of `cs = rol32(cs, 8) ^ sign-extended byte` over the decoded fork, read in Apple's packer; the engine compares it as the fork is emitted and a mismatch is a per-entry CRC error
+- 2026-12-06 (the sidecar's metadata, sized from its own table) — a Mac OS X sidecar's entries are read whole from a buffer the table sizes, so a Spotlight comment anywhere in entry 9 is read; the 1,024-byte window, `side_reach` and `tail` are gone
 
 ---
 
@@ -28739,3 +28740,55 @@ CODE and A5: 0. The Tome's overlay image (`ovl_zipold`) +104 B, the bundle
 +104 B, the all-resident control CODE +100 B and A5 +28 B (`TIERS_CONTROL`
 +128 B); `tome_flush` and `tome_fork` frames unchanged, `unc_tome_extract`
 +4 B (`-fstack-usage`).
+
+## 2026-12-06 (the sidecar's metadata, sized from its own table) — a Mac OS X sidecar's entries are read whole from a buffer the table sizes, so a Spotlight comment anywhere in entry 9 is read; the 1,024-byte window, `side_reach` and `tail` are gone
+
+**Claim (measured).** `UncAdCap` kept the first 1,024 bytes of a sidecar and
+read only entries wholly inside them; a Spotlight list that ended past them
+was followed through a 40-byte `tail`, and one that STARTED past them was
+dropped (2026-11-07, *the comment the Desktop Manager cut*). Now the first
+128 bytes (`UNC_AD_HD`: header, a table of up to 8 entries, copyfile's Finder
+info) live in the capture; the table says where the last entry the engine
+reads ends (entry 9 whole, entry 4 to 255 B, 8/10/12 to 32 B) and exactly that
+is allocated, up to 64 KB (`UNC_AD_CAP`; copyfile needs about 1.1 KB, the
+longest Spotlight comment the engine keeps about 1 KB, so 64 KB is a ceiling
+nobody writes near). The buffer is freed right after `begin_entry`, which is
+what reads the comment pointer. Where the region is over the cap or the
+allocation is refused: the first 64 KB, then 1,024 B, then the 128 bytes in
+place; whatever lies wholly inside is read, and the sidecar always merges: the
+fork comes from the table and copyfile's Finder info lies inside `hd`. A table
+of more than 8 entries needs one more small block; refused, that sidecar comes
+out as itself (no real writer makes one). `side_reach`, `tail`, `hi`, `tend`
+and the window-full state are removed; the fallback needs none of them.
+
+**Evidence (measured 2026-12-06).** `Spot/Past` (a 100-byte comment after a
+1,500-byte attribute, so it starts past byte 1,024) was dropped by the old
+code and is read by the new, zip and tar; `Spot/Late` (starts inside, 900 B
+long) was cut at the window and is now cut at 255 like `Huge`; every other
+row of `l --meta` on `synth-macosx`, `-edge`, `-spot` and
+`Aqua_Candy_Two.zip` is identical. `run_meta.py` (its oracle, `spot_comment`,
+lost its window rule) now holds `Late`, `HighLate` and `Past` against `lsar`
+too. Peak heap (`t --stats`, before, after the 128-byte head): `synth-macosx`
+zip 23,563, 22,643; tar 10,072, 9,362; `Aqua_Candy_Two.zip` 96,687, 95,767;
+`-spot` zip 25,932, 27,151, tar 10,072, 11,170 (the long attributes are
+now allocated whole).
+
+**Price (measured, `retake_budgets.py`).** Resident CODE +144 B, A5 -16 B,
+eager A5 +16 B, eager and lazy CODE unchanged; `ovl_zipold` +72 B, `ovl_exo`
++84 B (the forward to `unc_ad_free`), bundle +156 B, `TIERS_CONTROL` +128 B,
+`OVL_SAVED` +112 B. Stack: `stack_depth.py` deepest chain 3,456 B before and
+after, every frame unchanged (`UncAdCap` lives in the heap, in `TarSide` and
+`UncSideZip`, which lost about 940 B).
+
+**The tight budgets.** `--budget` swept 6,000 to 28,000 in 50 B steps, and
+6,003 to 28,000 in 11 B steps, on the four sidecar fixtures:
+at no budget does the new build leave more sidecars unmerged than the old.
+The two differ only where the new needs less: all sidecars merge from 25,150
+(old 26,100) on `-spot` zip, 9,200 (10,100) on its tar, 22,150 (23,100) on
+`synth-macosx.zip`, 9,200 (10,100) on its tar. The old capture, 1.1 KB, was
+allocated inside `UncSideZip`/`TarSide`; where that block failed, nothing
+merged. A first version that allocated the 74-byte table separately could
+not make that promise, which is why the head is in the capture. Untested:
+the 1 KB and head-only fallbacks have no fixture of their own (budget sweeps
+reach them only by chance); the unit tests do not inject an allocation
+failure.

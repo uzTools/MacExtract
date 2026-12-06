@@ -961,8 +961,8 @@ stamps the time it ran, so the bytes cannot be made again; a
 | synth-exo-zip-store.zip | 41013301e866c46e0c63b5915ac0098d9fbc045f64edaeaf6bf4ac37da16df04 | 8404 | synthetic:tools/synth_exo.py --kind zip-store |
 | synth-macosx-edge.tar | eab9cacf41e73204e4d95fb22b4e92e217504d0819fe9efae093f935e3b307f0 | 10240 | synthetic:tools/synth_macosx.py --kind tar-edge |
 | synth-macosx-edge.zip | 9a5e16448e1673d32396e7d7786d37b7f4039d54d7b44c0b913e9e3fa0227ab3 | 1126 | synthetic:tools/synth_macosx.py --kind zip-edge |
-| synth-macosx-spot.tar | 66c853bfe048fe1512b55e4df7ada32a2ff531a9911fa751b08ea3951070516c | 40960 | synthetic:tools/synth_macosx.py --kind tar-spot |
-| synth-macosx-spot.zip | 8950db171d30d3b370d6c4ed8fee1e25709a30c0b08ede39eff847bdae8bc0f6 | 6662 | synthetic:tools/synth_macosx.py --kind zip-spot |
+| synth-macosx-spot.tar | bebd7e1ba81daf12ebc2034007d849629bc3977d77f5c4ae438e02a0a3eb7987 | 51200 | synthetic:tools/synth_macosx.py --kind tar-spot |
+| synth-macosx-spot.zip | 569a2ba1d857f427fb0ab2f41396f2cb3cc5b17d3d86d95f8cad98015c4306f1 | 7062 | synthetic:tools/synth_macosx.py --kind zip-spot |
 | synth-macosx.tar | d8747c4907aff667847b9728e12afb9f8a430f26fe65e6e67c938e3da19c2102 | 20480 | synthetic:tools/synth_macosx.py --kind tar |
 | synth-macosx.zip | f86330893620a05b79d243db7de96fc1303a82977af2efed571cc54063f661bc | 1887 | synthetic:tools/synth_macosx.py --kind zip |
 | synth-now-mixed.now | e87810e9df1e0a663436531cc7ab2f34153b81fffcefd10b467ccbd7dc6f89ae | 7803 | synthetic:tools/synth_now.py |

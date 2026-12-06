@@ -663,7 +663,8 @@ static int zip_side(UncCtx *c, UncSideZip *z, uint32_t srel, int rsrc,
     if (!rsrc) {
         if (z->caprel == srel) return z->cap.state == UNC_AD_YES;
         z->caprel = srel;
-        unc_ad_init(&z->cap, usize);
+        unc_ad_free(&z->cap);
+        unc_ad_init(&z->cap, usize, c->al);
         if ((flags & 0x0001) || csize == ZIP64_ESC32 || usize == ZIP64_ESC32)
             goto peeked;
     }
@@ -1653,6 +1654,7 @@ int unc_zip_extract(UncCtx *c)
         }
 
         sret = c->sink->begin_entry(c->sink->ctx, &e);
+        if (srel != UNC_SIZE_UNKNOWN) unc_ad_free(&sd->cap);  /* offered */
         if (sret < 0) { err = UNC_ERR_SINK; break; }
 
         if (sret == 0 && e.is_dir) {
@@ -1930,6 +1932,7 @@ int unc_zip_extract(UncCtx *c)
         cdrel += 46 + namelen + extralen + commentlen;
     }
 
+    if (sd) unc_ad_free(&sd->cap);
     unc_free(c->al, sd);
     unc_free(c->al, fcmt);
     unc_free(c->al, cmt);

@@ -1295,25 +1295,28 @@ void unc_as_record(UncEntryInfo *e, uint32_t id, const uint8_t *p,
 
 /* Mac OS X's AppleDouble sidecars (unc_sidecar.c): the header of one,
  * captured out of a stream, and the names that pair it with its file. */
-#define UNC_AD_WIN     1024u  /* the head of a sidecar kept (unc_sidecar.c) */
-#define UNC_AD_TAIL    40u    /* a Spotlight list's end, past the window */
+#define UNC_AD_CAP     65536u /* the most of a sidecar's metadata held   */
+#define UNC_AD_HD      128u   /* header, 8 entries, Finder info: in place */
+#define UNC_AD_WIN     1024u  /* ... and what is tried when that is refused */
 #define UNC_AD_READING 0
 #define UNC_AD_YES     1      /* a sidecar: the table is in, and sane  */
 #define UNC_AD_NOT     2      /* not one: it comes out as a file       */
 typedef struct UncAdCap {
-    uint32_t got;             /* bytes of the sidecar kept in `win`     */
+    uint8_t *buf;             /* the metadata region, from the allocator */
+    UncAlloc *al;
+    uint32_t got;             /* bytes of the sidecar kept in `buf`     */
+    uint32_t bcap;            /* what `buf` holds                       */
+    uint32_t need;            /* what is wanted of it so far            */
     uint32_t size;            /* its declared length                    */
     uint32_t roff, rlen;      /* entry 2, the resource fork             */
-    uint32_t at;              /* bytes seen; 0 until the window is full */
-    uint32_t tend;            /* where a Spotlight list ends past it    */
-    uint32_t hi;              /* the first byte past it with bit 7 set  */
+    uint32_t tlen;            /* the header and its table, 26 + 12 n    */
     uint8_t  state;
-    uint8_t  win[UNC_AD_WIN];
-    uint8_t  tail[UNC_AD_TAIL];   /* the list's last bytes, up to tend  */
+    uint8_t  hd[UNC_AD_HD];   /* its head: no allocation can refuse it  */
 } UncAdCap;
-void unc_ad_init(UncAdCap *a, uint32_t size);
+void unc_ad_init(UncAdCap *a, uint32_t size, UncAlloc *al);
 int  unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n); /* 1: done */
 void unc_ad_end(UncAdCap *a);       /* the stream ended: decide */
+void unc_ad_free(UncAdCap *a);      /* the metadata is no longer read */
 void unc_ad_apply(UncAdCap *a, UncEntryInfo *e);   /* once per capture */
 
 #define UNC_SIDE_NO   0       /* an ordinary name                       */

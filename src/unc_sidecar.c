@@ -58,73 +58,137 @@
 /* The AppleDouble header, captured out of a stream                   */
 /* ------------------------------------------------------------------ */
 
-/* The first UNC_AD_WIN bytes of the sidecar are kept, and the entries
- * read out of them: copyfile's Finder info ends at 82 (copyfile.c,
- * `apple_double_header_t`), and an RFC 1740 writer that puts every entry
- * the engine reads in front of the forks needs a few hundred. An entry
- * that is not wholly inside the window is not read; the forks are spans,
- * and are not limited by it. One exception: a Spotlight comment's
- * property list that starts in the window and ends past it is followed
- * to its end (side_reach), so that its trailer can be checked and the
- * string cut instead of dropped. */
-void unc_ad_init(UncAdCap *a, uint32_t size)
+/* The metadata of the sidecar is kept whole, in a buffer the size it
+ * needs. The first UNC_AD_HD bytes live in the capture itself (`hd`):
+ * the 26-byte header, a table of up to 8 entries (copyfile writes 2) and
+ * the Finder info after them, which no allocation can refuse. The table
+ * says where the entries the engine reads end (entry 9, the Finder info
+ * and the extended attributes, whole; entry 4 up to 255 bytes and the
+ * 32-byte entries 8, 10 and 12 as far as they are read); where that is
+ * past `hd`, one block of that size is allocated, and freed
+ * (unc_ad_free) once the entry that took it has been offered. Entry 2,
+ * the resource fork, is a span and is never held. Where the region is
+ * more than UNC_AD_CAP, or the block is refused, the first UNC_AD_CAP
+ * bytes, then the first UNC_AD_WIN, then `hd` alone are held instead,
+ * and what lies wholly inside is read: an entry past it is not, and a
+ * Spotlight list that ends past it is not either. Never an error: the
+ * file is still put together with its fork. A table of more than 8
+ * entries needs its own block, and a sidecar without it is not taken. */
+void unc_ad_init(UncAdCap *a, uint32_t size, UncAlloc *al)
 {
-    a->got = 0;
+    a->buf = a->hd;
+    a->al = al;
+    a->got = a->tlen = 0;
+    a->bcap = UNC_AD_HD;
+    a->need = 26;
     a->size = size;
-    a->at = a->tend = a->hi = 0;
     a->state = UNC_AD_READING;
 }
 
-static void side_reach(UncAdCap *a);
-
-int unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n)
+void unc_ad_free(UncAdCap *a)
 {
-    for (; n && a->got < UNC_AD_WIN; n--) a->win[a->got++] = *p++;
-    if (a->got < UNC_AD_WIN && a->got < a->size) return 0;
-    if (!a->at) {
-        a->at = a->got;
-        side_reach(a);
-    }
-    /* Past the window, to the list's end: its last UNC_AD_TAIL bytes,
-     * and where the first byte with its top bit set is. */
-    for (; n && a->at < a->tend; n--, p++, a->at++) {
-        uint32_t r = a->tend - a->at;
-        if ((*p & 0x80u) && !a->hi) a->hi = a->at;
-        if (r <= UNC_AD_TAIL) a->tail[UNC_AD_TAIL - r] = *p;
-    }
-    if (a->at < a->tend) return 0;
-    unc_ad_end(a);
+    if (a->buf && a->buf != a->hd) unc_free(a->al, a->buf);
+    a->buf = NULL;
+    a->got = 0;
+}
+
+/* What of entry `id` is read, of its `len` bytes: unc_ad_apply's own. */
+static uint32_t side_need(uint32_t id, uint32_t len)
+{
+    uint32_t take = id == 4 ? UNC_ENTRY_COMMENT_MAX : 32;
+    if (id == 9) return len;
+    if (id != 4 && (id < 8 || id > 12)) return 0;
+    return len < take ? len : take;
+}
+
+/* Move what is held into a block of `want` bytes. 1 if there is one. */
+static int side_grow(UncAdCap *a, uint32_t want)
+{
+    uint8_t *nb = (uint8_t *)unc_alloc(a->al, want);
+    uint32_t i;
+    if (!nb) return 0;
+    for (i = 0; i < a->got; i++) nb[i] = a->buf[i];
+    if (a->buf != a->hd) unc_free(a->al, a->buf);
+    a->buf = nb;
+    a->bcap = want;
     return 1;
 }
 
-/* The header and its table, from what was captured. Source:
- * reference/notes/rfc1740.txt, appendix A — u32 magic, u32 version, 16
- * bytes of filler, u16 count, then count × {u32 id, u32 offset, u32
- * length}. A sidecar: magic 0x00051607, version 0x00020000, an entry 2
- * or 9 (copyfile.c, above); and a resource fork that fits the file. */
-void unc_ad_end(UncAdCap *a)
+/* The header, once its 26 bytes are in: 1 if this is not a sidecar. */
+static int side_head(UncAdCap *a)
 {
-    uint32_t i, n, have = 0;
-    if (a->state != UNC_AD_READING) return;
-    a->state = UNC_AD_NOT;
-    a->rlen = 0;
-    if (a->got < 26 || unc_get_u32be(a->win) != 0x00051607u ||
-        unc_get_u32be(a->win + 4) != 0x00020000u)
-        return;
-    n = unc_get_u16be(a->win + 24);
-    if (26 + 12 * n > a->got) return;
+    uint32_t n;
+    if (unc_get_u32be(a->buf) != 0x00051607u ||
+        unc_get_u32be(a->buf + 4) != 0x00020000u)
+        return 1;
+    n = unc_get_u16be(a->buf + 24);
+    a->tlen = 26 + 12 * n;
+    if (a->tlen > UNC_AD_CAP || a->tlen > a->size) return 1;
+    if (a->tlen > a->bcap && !side_grow(a, a->tlen)) return 1;
+    a->need = a->tlen;
+    return 0;
+}
+
+/* The table, once it is in: a sidecar, and how much of it to keep. */
+static void side_table(UncAdCap *a)
+{
+    uint32_t i, n = unc_get_u16be(a->buf + 24), have = 0, r = a->tlen;
+
     for (i = 0; i < n; i++) {
-        const uint8_t *t = a->win + 26 + 12 * i;
+        const uint8_t *t = a->buf + 26 + 12 * i;
         uint32_t id = unc_get_u32be(t), off = unc_get_u32be(t + 4);
-        uint32_t len = unc_get_u32be(t + 8);
+        uint32_t len = unc_get_u32be(t + 8), need = side_need(id, len);
         if (id == 2) {
-            if (off > a->size || len > a->size - off) return;
+            if (off > a->size || len > a->size - off) goto not;
             a->roff = off;
             a->rlen = len;
         }
         if (id == 2 || id == 9) have = 1;
+        if (need && off <= a->size && need <= a->size - off && off + need > r)
+            r = off + need;
     }
-    if (have) a->state = UNC_AD_YES;
+    if (!have) goto not;
+    a->state = UNC_AD_YES;
+    if (r > a->bcap) {
+        uint32_t want = r < UNC_AD_CAP ? r : UNC_AD_CAP;
+        if (!side_grow(a, want) && want > UNC_AD_WIN && a->bcap < UNC_AD_WIN)
+            (void)side_grow(a, UNC_AD_WIN);
+    }
+    a->need = r < a->bcap ? r : a->bcap;
+    return;
+  not:
+    a->state = UNC_AD_NOT;
+    unc_ad_free(a);
+}
+
+int unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n)
+{
+    while (a->state != UNC_AD_NOT) {
+        for (; n && a->got < a->need; n--) a->buf[a->got++] = *p++;
+        if (a->got < a->need) return 0;
+        if (a->state == UNC_AD_YES) return 1;   /* the region is in */
+        if (!a->tlen) {                         /* the header is in */
+            if (side_head(a)) { a->state = UNC_AD_NOT; unc_ad_free(a); }
+            continue;
+        }
+        side_table(a);                          /* the table is in */
+        if (a->state == UNC_AD_YES && a->got >= a->need) return 1;
+    }
+    return 1;
+}
+
+/* The stream ended: what was captured decides. Source:
+ * reference/notes/rfc1740.txt, appendix A — u32 magic, u32 version, 16
+ * bytes of filler, u16 count, then count × {u32 id, u32 offset, u32
+ * length}. A sidecar: magic 0x00051607, version 0x00020000, an entry 2
+ * or 9 (copyfile.c, above); and a resource fork that fits the file. A
+ * stream that ends inside the table is not one; one that ends inside the
+ * metadata is, with what it held. */
+void unc_ad_end(UncAdCap *a)
+{
+    if (a->state != UNC_AD_READING) return;
+    a->state = UNC_AD_NOT;
+    unc_ad_free(a);
 }
 
 /* ------------------------------------------------------------------ */
@@ -164,7 +228,7 @@ static uint32_t side_int(const uint8_t *p, uint32_t n)
  * An entry 9 of 70 bytes or fewer, 32 + 2 + 36, holds no attribute
  * (XADMaster's XADAppleDouble.m tests the same length). Where
  * the Spotlight comment's value is, out of entry 9 at `foff`: 1 if the
- * window holds the block and an entry of that name. */
+ * buffer holds the block and an entry of that name. */
 static int side_attr(const uint8_t *w, uint32_t lim, uint32_t foff,
                      uint32_t flen, uint32_t *doff, uint32_t *dlen)
 {
@@ -190,42 +254,13 @@ static int side_attr(const uint8_t *w, uint32_t lim, uint32_t foff,
     return 0;
 }
 
-/* Once, when the window is full: if entry 9's Spotlight list starts
- * inside it and ends past it, and inside the sidecar, the feed goes on
- * to that end (`tend`), keeping the last UNC_AD_TAIL bytes (the trailer,
- * 32, and an offset table of up to 8) and the first byte with its top
- * bit set. Otherwise `tend` is where the feed already is. */
-static void side_reach(UncAdCap *a)
-{
-    uint32_t i, n, doff, dlen, e, p;
-    const uint8_t *t;
-
-    a->tend = a->at;
-    if (a->got < 26) return;
-    n = unc_get_u16be(a->win + 24);
-    for (i = 0; i < n && 38 + 12 * i <= a->got; i++) {
-        t = a->win + 26 + 12 * i;
-        if (unc_get_u32be(t) != 9) continue;
-        if (side_attr(a->win, a->got, unc_get_u32be(t + 4),
-                      unc_get_u32be(t + 8), &doff, &dlen) &&
-            doff < a->got && dlen > a->got - doff &&
-            dlen <= a->size - doff) {
-            e = doff + dlen;               /* > a->got, which is > TAIL */
-            a->tend = e;
-            for (p = e - UNC_AD_TAIL; p < a->got; p++)
-                a->tail[p - (e - UNC_AD_TAIL)] = a->win[p];
-        }
-        return;
-    }
-}
-
 /* Mac OS X 10.5 and later keep the Finder's comment as the extended
  * attribute `com.apple.metadata:kMDItemFinderComment`, and copyfile
  * packs every extended attribute into entry 9 after its 32 bytes of
  * Finder info. That attribute's value, if it is a binary property list
  * whose top object is a string, becomes the entry's comment, as UTF-8
  * (UNC_META_CMT_UTF8). Anything else — no such attribute, another kind
- * of top object, a list that does not start inside the window, a string
+ * of top object, a list that ends past the buffer, a string
  * with a UTF-16 unit UTF-8 cannot hold — leaves the comment unstated,
  * and never fails the file (DECISIONS.md 2026-10-18, *the comment
  * Spotlight kept*).
@@ -243,22 +278,20 @@ static void side_reach(UncAdCap *a)
  * code units; a surrogate pair becomes one 4-byte sequence and a lone
  * surrogate among the units read refuses the string.
  *
- * A list that ends past the window is read from its trailer and offset
- * table, which side_reach kept (an offset table longer than 8 bytes is
- * refused), and an ASCII string's bytes past the window are checked by
- * where the first high byte fell. The string is cut at what the window
- * holds of it, and at UNC_ENTRY_COMMENT_MAX, between characters; a cut
- * one is marked UNC_META_CMT_CUT.
+ * The list is read whole, from the buffer. The string is cut at
+ * UNC_ENTRY_COMMENT_MAX, between characters; a cut one is marked
+ * UNC_META_CMT_CUT. A list that ends past what the buffer kept (a
+ * region over UNC_AD_CAP, or a fallback buffer) is not read.
  *
- * Written over the window, which nothing reads after this: the UTF-8
+ * Written over the buffer, which nothing reads after this: the UTF-8
  * goes from the attribute block's own start (entry 9 + 34) and the
- * UTF-16 it comes from is first moved to the window's END, so that the
+ * UTF-16 it comes from is first moved to the buffer's END, so that the
  * output, at most UNC_ENTRY_COMMENT_MAX bytes, can only overtake it in a
  * layout no writer makes; a write that would is refused instead. */
 static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
                       uint32_t flen)
 {
-    uint8_t *w = a->win;
+    uint8_t *w = a->buf;
     const uint8_t *b, *t, *tb;
     uint32_t h = foff + 34, k, doff, dlen, av;
     uint32_t nobj, top, otab, ois, ors, off, q, cnt, m, o, s, d;
@@ -266,16 +299,14 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
     if (!side_attr(w, a->got, foff, flen, &doff, &dlen) || doff > a->got)
         return;
 
-    /* The header and the trailer: the window's, or the tail's. */
+    /* The header and the trailer, both in the buffer. */
     b = w + doff;
-    av = a->got - doff;                 /* of the list, what `win` holds */
+    av = a->got - doff;                 /* of the list, what the buffer holds */
     if (dlen < 32 + 8 + 1 || av < 8 ||
         !side_eq(b, (const uint8_t *)"bplist0", 7))
         return;
-    if (dlen <= av) t = b + dlen - 32;
-    else if (a->tend == doff + dlen && a->at == a->tend)
-        t = a->tail + UNC_AD_TAIL - 32;
-    else return;
+    if (dlen > av) return;              /* it ends past what was kept */
+    t = b + dlen - 32;
     ois = t[6];
     ors = t[7];
     if (unc_get_u32be(t + 8) || unc_get_u32be(t + 16) ||
@@ -291,7 +322,6 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
         return;
     if ((ors < 4 && (nobj >> (8 * ors))) || (ois < 4 && (otab >> (8 * ois))))
         return;
-    if (dlen > av && nobj * ois > UNC_AD_TAIL - 32) return;
     tb = t - nobj * ois;                /* the table ends at the trailer */
     for (k = 0; k < nobj; k++)
         if (side_int(tb + k * ois, ois) >= otab) return;
@@ -321,7 +351,6 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
     if (m == 0x50u) {
         o = cnt < av ? cnt : av;
         for (k = 0; k < o; k++) if (b[q + k] & 0x80u) return;
-        if (o < cnt && a->hi && a->hi < doff + q + cnt) return;
         if (o > UNC_ENTRY_COMMENT_MAX) o = UNC_ENTRY_COMMENT_MAX;
         k = o;
         d = doff + q;
@@ -329,7 +358,7 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
         /* At most one unit per byte out, so no more than this is read. */
         uint32_t u = cnt < UNC_ENTRY_COMMENT_MAX ? cnt : UNC_ENTRY_COMMENT_MAX;
         if (u > av / 2) u = av / 2;
-        s = UNC_AD_WIN - 2 * u;
+        s = a->got - 2 * u;
         for (k = 2 * u; k-- > 0; ) w[s + k] = b[q + k];
         d = h;
         for (o = 0, k = 0; k < u; ) {
@@ -371,14 +400,14 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
 }
 
 /* What the sidecar states, onto the file's entry. Once per capture: the
- * Spotlight comment is decoded over the window (side_spot). */
+ * Spotlight comment is decoded over the buffer (side_spot). */
 void unc_ad_apply(UncAdCap *a, UncEntryInfo *e)
 {
     uint32_t i, n, k, foff = 0, flen = 0;
-    if (a->state != UNC_AD_YES) return;
-    n = unc_get_u16be(a->win + 24);
+    if (a->state != UNC_AD_YES || !a->buf) return;
+    n = unc_get_u16be(a->buf + 24);
     for (i = 0; i < n; i++) {
-        const uint8_t *t = a->win + 26 + 12 * i;
+        const uint8_t *t = a->buf + 26 + 12 * i;
         uint32_t id = unc_get_u32be(t), off = unc_get_u32be(t + 4);
         uint32_t len = unc_get_u32be(t + 8);
         const uint8_t *b;
@@ -387,10 +416,10 @@ void unc_ad_apply(UncAdCap *a, UncEntryInfo *e)
         uint32_t take = id == 4 ? UNC_ENTRY_COMMENT_MAX : 32;
         if (id == 9) { foff = off; flen = len; }
         if (len < take) take = len;
-        /* Checked before `b` is formed: an entry past the window, such as
+        /* Checked before `b` is formed: an entry past the buffer, such as
          * a resource fork after a long attribute block, has no pointer. */
         if (off > a->got || take > a->got - off) continue;
-        b = a->win + off;
+        b = a->buf + off;
         if (id == 4) {
             if (take) {
                 e->comment = b;
@@ -525,6 +554,7 @@ UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
             z->cd = cd;
             z->cdsize = cdsize;
             z->n = n;
+            z->cap.buf = NULL;
             z->caprel = z->lastfile = SIDE_NONE;
             for (k = 0; k < 128; k++) z->files[k] = z->sides[k] = 0;
         }

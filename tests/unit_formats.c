@@ -395,8 +395,12 @@ static void test_sidecar(void)
         'r','e','s' };
     static const uint8_t zero[82 + 3] = { 0x00,0x05,0x16,0x07, 0x00,0x02,0x00,0x00 };
     UncAdCap a;
+    UncAlloc al;
     UncEntryInfo e;
     uint32_t i;
+
+    test_make_alloc(&al);
+    memset(&a, 0, sizeof a);
 
     CHECK(unc_side_kind((const uint8_t *)"__MACOSX", 8, 1) == UNC_SIDE_DIR);
     CHECK(unc_side_kind((const uint8_t *)"__MACOSX/a", 10, 1) == UNC_SIDE_DIR);
@@ -414,7 +418,8 @@ static void test_sidecar(void)
     CHECK(!unc_side_of((const uint8_t *)"__MACOSX/._f", 12,
                        (const uint8_t *)"x/f", 3));
 
-    unc_ad_init(&a, sizeof ad);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sizeof ad, &al);
     for (i = 0; i < sizeof ad && !unc_ad_feed(&a, ad + i, 1); i++) {}
     CHECK(a.state == UNC_AD_YES && a.roff == 82 && a.rlen == 3);
     unc_entry_clear(&e);
@@ -424,32 +429,38 @@ static void test_sidecar(void)
           (UNC_META_FINFO | UNC_META_FXINFO));
     CHECK(e.finder_info[11] == 0x50 && e.finder_info[13] == 0x64);
 
-    unc_ad_init(&a, sizeof ad);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sizeof ad, &al);
     CHECK(unc_ad_feed(&a, ad, sizeof ad) == 1 && a.state == UNC_AD_YES);
     /* A resource fork past the end: not a sidecar. */
-    unc_ad_init(&a, sizeof ad - 1);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sizeof ad - 1, &al);
     (void)unc_ad_feed(&a, ad, sizeof ad - 1);
     unc_ad_end(&a);
     CHECK(a.state == UNC_AD_NOT);
     /* Cut inside the table: not a sidecar either. */
-    unc_ad_init(&a, sizeof ad);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sizeof ad, &al);
     (void)unc_ad_feed(&a, ad, 40);
     unc_ad_end(&a);
     CHECK(a.state == UNC_AD_NOT);
     /* No entry 2 or 9: copyfile always has both; this is not one. */
-    unc_ad_init(&a, sizeof zero);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sizeof zero, &al);
     CHECK(unc_ad_feed(&a, zero, sizeof zero) == 1 && a.state == UNC_AD_NOT);
     /* 32 zero bytes of Finder info state nothing. */
     {
         uint8_t z[sizeof ad];
         memcpy(z, ad, sizeof ad);
         memset(z + 50, 0, 32);
-        unc_ad_init(&a, sizeof z);
+        unc_ad_free(&a);
+        unc_ad_init(&a, sizeof z, &al);
         (void)unc_ad_feed(&a, z, sizeof z);
         unc_entry_clear(&e);
         unc_ad_apply(&a, &e);
         CHECK(a.state == UNC_AD_YES && e.meta == 0 && e.type == 0);
     }
+    unc_ad_free(&a);
 }
 
 /* A copyfile sidecar whose only attribute is a Spotlight comment of `n`
@@ -497,14 +508,18 @@ static void test_comment_cut(void)
     static uint8_t b[1200];
     static const uint32_t ns[2] = { 900, 100 };
     UncAdCap a;
+    UncAlloc al;
     UncEntryInfo e;
     uint32_t i, k, step, sz;
 
+    test_make_alloc(&al);
+    memset(&a, 0, sizeof a);
     for (k = 0; k < 2; k++)
         for (step = 1; step <= 2; step++) {
             sz = spot_sidecar(b, ns[k]);
             CHECK(ns[k] < 255 || sz > UNC_AD_WIN);
-            unc_ad_init(&a, sz);
+            unc_ad_free(&a);
+            unc_ad_init(&a, sz, &al);
             if (step == 1) {
                 for (i = 0; i < sz && !unc_ad_feed(&a, b + i, 1); i++) {}
             } else {
@@ -523,11 +538,13 @@ static void test_comment_cut(void)
     /* The trailer past the window, one byte of it wrong: refused. */
     sz = spot_sidecar(b, 900);
     b[sz - 1] ^= 1;
-    unc_ad_init(&a, sz);
+    unc_ad_free(&a);
+    unc_ad_init(&a, sz, &al);
     (void)unc_ad_feed(&a, b, sz);
     unc_entry_clear(&e);
     unc_ad_apply(&a, &e);
     CHECK(a.state == UNC_AD_YES && e.comment_len == 0);
+    unc_ad_free(&a);
 
     /* pax: "NNN comment=<n x>\n", then the member it describes. */
     for (k = 0; k < 2; k++) {
@@ -537,7 +554,6 @@ static void test_comment_cut(void)
         char rec[400];
         MemIO m;
         UncIO io;
-        UncAlloc al;
         UncSink sk = {0};
         CapSink cap;
 

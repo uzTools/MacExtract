@@ -98,6 +98,7 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
         ts = (TarSide *)unc_alloc(c->al, (uint32_t)sizeof *ts);
         if (!ts) return 0;
         ts->pend = 0;
+        ts->cap.buf = NULL;
         *pts = ts;
     }
     /* Over a pax header or two, which bsdtar writes for a member whose
@@ -119,7 +120,7 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
                   tar_octal(ts->h + 124, 12) > (int64_t)UNC_MAC_MAX))
         return 0;
     if (!unc_side_of(path, plen, ts->path, n2)) return 0;
-    unc_ad_init(&ts->cap, len);
+    unc_ad_init(&ts->cap, len, c->al);
     while (left > 0) {
         uint32_t k = left < cap ? left : cap;
         if (unc_read_at(c->io, at, buf, (int32_t)k) != UNC_OK ||
@@ -346,6 +347,7 @@ int unc_tar_extract(UncCtx *c)
             e.is_dir = 1;
             e.data_size = 0;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
+            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0 && c->sink->end_entry(c->sink->ctx, UNC_OK) < 0) {
                 err = UNC_ERR_SINK;
@@ -356,6 +358,7 @@ int unc_tar_extract(UncCtx *c)
             e.data_size = datalen;
             e.comp_data_size = datalen;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
+            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0) {
                 est = UNC_OK;
@@ -406,6 +409,7 @@ int unc_tar_extract(UncCtx *c)
              * reported, not extracted. */
             e.data_size = datalen;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
+            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0 &&
                 c->sink->end_entry(c->sink->ctx, oversize
@@ -423,6 +427,7 @@ int unc_tar_extract(UncCtx *c)
         pos = (unc_off_t)next;
     }
 
+    if (ts) unc_ad_free(&ts->cap);
     unc_free(c->al, ts);
     unc_free(c->al, xcmt);
     unc_free(c->al, iobuf);
