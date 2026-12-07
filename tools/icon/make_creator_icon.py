@@ -11,7 +11,8 @@ the descenders of p and q on row 13, the shadow row - in all three large
 members; the small members, whose cartouche is too small to letter, are the
 archive icon's. The ground under the text is put back from the cartouche's
 own first two columns, which "MExt" leaves blank, so a checkerboard stays
-in phase. The maintainer's design, 2026-12-02/04 (DECISIONS.md 2026-12-04,
+in phase; the letters are white, the cartouche dark in every member. The
+maintainer's design, 2026-12-02/04 (DECISIONS.md 2026-12-04,
 *the creator on the icon*); the letters are a 3x5 font of our own, five of
 them (E X T R A) as the designer drew them.
 """
@@ -71,7 +72,11 @@ GLYPHS = {
     'z': ["...", "...", "##.", ".#.", ".##"],
 }
 X0, X1, Y0 = 1, 21, 8          # the cartouche's text area: columns 1-21 from row 8
-BLACK = {1: 1, 4: 15, 8: 255}  # the ink, in each depth's own palette
+# The ink, in each depth's own palette: white on the dark cartouche in every
+# member (black in black and white, navy at 256 colours, dark grey at 16;
+# DECISIONS.md 2026-12-06, *the application icon, redrawn on the
+# maintainer's LC 475*).
+INK = {1: 0, 4: 0, 8: 0}
 
 
 def _get(d, depth, x, y):
@@ -101,7 +106,7 @@ def letter(member, depth, code):
     for y in range(Y0, Y0 + 5):
         for x in range(X0, X1 + 1):
             # the ground: column 1 or 2, whichever has this pixel's phase
-            _set(d, depth, x, y, 0 if depth == 1 else _get(member, depth, 1 + (x - 1) % 2, y))
+            _set(d, depth, x, y, _get(member, depth, 1 + (x - 1) % 2, y))
     glyphs = [GLYPHS[c] for c in code.rstrip(" ")]
     width = sum(len(g[0]) for g in glyphs) + len(glyphs) - 1
     if width > X1 - X0 + 1 - 2:
@@ -112,7 +117,7 @@ def letter(member, depth, code):
         for r, row in enumerate(g):
             for c, ch in enumerate(row):
                 if ch == "#":
-                    _set(d, depth, x + c, Y0 + r, BLACK[depth])
+                    _set(d, depth, x + c, Y0 + r, INK[depth])
         x += len(g[0]) + 1
     return bytes(d)
 
@@ -122,13 +127,15 @@ def family(creator):
     `creator` (four bytes or a str)."""
     code = creator.decode("mac_roman") if isinstance(creator, bytes) else creator
     base = A.resources()
-    # The template's own cartouche must say "MExt" with columns 1-2 blank,
-    # or the ground taken from them is not ground.
-    for y in range(Y0, Y0 + 5):
-        for x in (1, 2):
-            if _get(base[b"ICN#"], 1, x, y):
-                raise SystemExit("make_creator_icon: the archive icon's cartouche "
-                                 "has ink in column %d" % x)
+    # The template's own cartouche must say "MExt" with columns 1-2 free of
+    # the ink in every member, or the ground taken from them is not ground.
+    for t, depth in ((b"ICN#", 1), (b"icl4", 4), (b"icl8", 8)):
+        for y in range(Y0, Y0 + 5):
+            for x in (1, 2):
+                if _get(base[t], depth, x, y) == INK[depth]:
+                    raise SystemExit("make_creator_icon: the archive icon's "
+                                     "cartouche has ink in column %d of %s"
+                                     % (x, t.decode()))
     out = dict(base)
     for t, depth in ((b"ICN#", 1), (b"icl4", 4), (b"icl8", 8)):
         out[t] = letter(base[t], depth, code)

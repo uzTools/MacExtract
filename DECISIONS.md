@@ -678,6 +678,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-05 (the checksum in the packer) — each Tome fork's checksum is `~cs` of `cs = rol32(cs, 8) ^ sign-extended byte` over the decoded fork, read in Apple's packer; the engine compares it as the fork is emitted and a mismatch is a per-entry CRC error
 - 2026-12-06 (the sidecar's metadata, sized from its own table) — a Mac OS X sidecar's entries are read whole from a buffer the table sizes, so a Spotlight comment anywhere in entry 9 is read; the 1,024-byte window, `side_reach` and `tail` are gone
 - 2026-12-06 (the MacExtract folder as a StuffIt archive) — `dist/MacExtract.sit`, the 800K floppy's three items in a "MacExtract" folder with its own icon, as a version-2 classic StuffIt archive in method 2; Expander 4.0.2 on System 7.5.5 and 6.0 on Mac OS 9.2 expand it, draw the icon and launch MacExtract; the floppies take the grey-label icon; `MacExtract.hqx` goes
+- 2026-12-06 (the application icon, redrawn on the maintainer's LC 475) — the large 16-colour icon takes colour and Apple's document dither, the 256-colour tray turns lavender, the large black-and-white icon loses a shadow column, the pages gain text lines, and the small device's two dashes take colour on every icon that carries it; no code
 
 ---
 
@@ -28883,3 +28884,53 @@ the Read Me and every helper equal to the 800K floppy's, nothing else, and
 the archive byte for byte what `make_sit.py` writes from that floppy.
 Shown failing with the flag left off, the `Icon` file, the application
 or the Zip helper removed, the `Icon` file visible, and one byte flipped.
+
+## 2026-12-06 (the application icon, redrawn on the maintainer's LC 475) — the large 16-colour icon takes colour and Apple's document dither, the 256-colour tray turns lavender, the large black-and-white icon loses a shadow column, the pages gain text lines, and the small device's two dashes take colour on every icon that carries it; no code
+
+**Decided by the maintainer** (2026-12-06), from trial files on the share
+viewed on his LC 475 at every depth.
+
+| member | change |
+|---|---|
+| `ICN#` | the device's right shadow column (x 12, rows 9–12) removed: in black and white it doubled the page's edge; three lines on the page |
+| `icl8` | three lines (`888888`) on the page, 2 px from its edges, the first 1 px shorter; the tray `CCCCCC` → `CCCCFF` and its bottom shadow `777777` → `9999FF`, System 7's folder lavenders, already on the document icon's label; the page's and device's own grey shadows kept |
+| `icl4` | the `icl8`'s cyan and pink taken by hue (palette 7 and 4; by nearest colour both fall to light grey); the three lines in palette 13; the page and device dithered with palette 12 in System 7.5.5's generic document phase (`icl4` -4000: 12 where x + y is even), its fold solid 12 |
+| `ics#` | the device's two dashes (a 2-px bar at x 3–4 and a pixel at x 6, row 7), as the emblem on the other icons has them; two lines on the page (row 5, x 9–12; row 7, x 9–11) |
+| `ics8` | the tray `CCCCFF`, its last row `9999FF`; the dashes blue `0000DD` and plum `990066` (the large icon's pastels, then azure `0099FF`, were too faint at one or two pixels); the lines `888888` |
+| `ics4` | the tray's last row palette 13; the dashes blue (6) and magenta (4), the lines 13; the page and device stay white, undithered: the small icon is the emblem the folder, floppy and document icons carry, and a dither would fight their own |
+
+**The emblem on the other icons** — the document icon (129, and through
+`make_creator_icon.py` every helper's), the folder icon of
+`MacExtract.sit` and the floppy icon — takes the same: its dashes blue and
+plum at 256 colours, blue and magenta at 16, and the two lines, in every
+depth; its tray, dithered until now, takes the small icon's solid colours
+(`CCCCFF` over a `9999FF` row; 12 over 13). The small document icon's tiny device (rows 5–12)
+takes a two-row lavender tray over a `9999FF` row (12, 12 over 13 at 16
+colours), its white top row given up, and no dashes, too small for them; the
+small folder and small floppy, plain until now, carry that tiny device too,
+two rows lower. The small floppy's shutter stays Apple's, ten pixels wide: an
+eight-pixel one read better at every depth, but the outline is Apple's and
+is kept as drawn (the maintainer). The document icon's "MExt" cartouche turns dark with white letters, after
+the contributor's drafts (`MaxExtract-icons-new.sit`, icl8 129): navy
+`333366` under a `6666CC` top row at 256 colours, solid palette 14 (dark
+grey) at 16, which on the LC 475 also shifts with the highlight colour
+(seen; blue and purple were the alternatives); in black and white the
+cartouche is inverted, black with white letters. The helpers' cartouches,
+redrawn from its first two columns, follow: `make_creator_icon.py` letters
+their codes in white in every member. Its sheet is bevelled as StuffIt's documents are
+(Expander 4.0.2's `SIT!` and `SITD` icons, read): fill `DDDDDD`, a white
+line at its left and top, `AAAAAA` at its right and bottom, the fold `DDDDDD`
+over an `AAAAAA` edge; at 16 colours, StuffIt's own: 12, white, 13.
+
+**Measured.** At 16 greys the System 7.5.5 Finder draws the `icl4`, its
+colours as greys (Mini vMac Mac II at 16 greys); only a 1-bit screen
+uses `ICN#`. On the LC 475 at 16 colours, palette 12 follows the Color
+control panel's highlight colour, as plain documents and folders do —
+hence the dither. Imported through `tools/icon/import_icons.py`, which
+holds every `icl8`/`ics8` pixel to Apple's 34 icon colours.
+
+**Price.** None: resources of the same sizes, no code.
+
+**Not seen:** the shipped application's icon on any Finder; the trial
+files carried the family as a custom icon. `docs/screens/0-icon.png`
+changes at the next release, as the floppy's frame does.
