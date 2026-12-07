@@ -28920,7 +28920,13 @@ redrawn from its first two columns, follow: `make_creator_icon.py` letters
 their codes in white in every member. Its sheet is bevelled as StuffIt's documents are
 (Expander 4.0.2's `SIT!` and `SITD` icons, read): fill `DDDDDD`, a white
 line at its left and top, `AAAAAA` at its right and bottom, the fold `DDDDDD`
-over an `AAAAAA` edge; at 16 colours, StuffIt's own: 12, white, 13.
+over an `AAAAAA` edge; at 16 colours, StuffIt's own: 12, white, 13. The
+small document icon takes the same bevel (2026-12-07): fill `DDDDDD`, a white
+column and row at its left and top, `AAAAAA` at its right and bottom; 12,
+white, 13 at 16 colours; black and white unchanged. Its `ics#` mask, a full
+16×16 square since at least v0.45.0, becomes the page's own outline with the
+fold cut away: the square drew white beside the page and behind the fold on
+any coloured background or selection (seen in a render, not on a Finder).
 
 **Measured.** At 16 greys the System 7.5.5 Finder draws the `icl4`, its
 colours as greys (Mini vMac Mac II at 16 greys); only a 1-bit screen
