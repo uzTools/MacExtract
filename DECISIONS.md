@@ -680,6 +680,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-06 (the MacExtract folder as a StuffIt archive) — `dist/MacExtract.sit`, the 800K floppy's three items in a "MacExtract" folder with its own icon, as a version-2 classic StuffIt archive in method 2; Expander 4.0.2 on System 7.5.5 and 6.0 on Mac OS 9.2 expand it, draw the icon and launch MacExtract; the floppies take the grey-label icon; `MacExtract.hqx` goes
 - 2026-12-06 (the application icon, redrawn on the maintainer's LC 475) — the large 16-colour icon takes colour and Apple's document dither, the 256-colour tray turns lavender, the large black-and-white icon loses a shadow column, the pages gain text lines, and the small device's two dashes take colour on every icon that carries it; no code
 - 2026-12-11 (the ProDOS file info) — AppleSingle and AppleDouble entry 11 is read: ProDOS's write-enable bit clear locks the file, and a file with no entry 9 takes a type and creator by the AppleShare mapping; in the reader, BinHex's image, not the resident record function
+- 2026-12-11 (LZH 0x46 and 0xff, not read) — the code page and the level-3 attributes header measured redundant on every LZH here; nothing reads them, by the maintainer's call
 
 ---
 
@@ -28991,3 +28992,31 @@ moved (shipped 74/72/72, control 74/70/61); heap 0; stack unchanged
 **Not seen.** A byte-swapped AppleSingle's entry 11 is read big-endian, as
 8 to 12 are (no specimen); entry 11 on the Macintosh: the shell writes
 type, creator and lock as it always has.
+
+## 2026-12-11 (LZH 0x46 and 0xff, not read) — the code page and the level-3 attributes header measured redundant on every LZH here; nothing reads them, by the maintainer's call
+
+**Claim.** Reading LZH's extended headers 0x46 (the writer's Windows code
+page) and 0xff (level 3's "new attribute" header) would change no file
+here; both stay unread, and OPEN_ITEMS no longer carries them.
+
+**Source.** UNLHA32 3.30's `HEADER.TXT` (Shift-JIS) defines both: 0x46 a
+code-page DWORD; 0xff a permission DWORD, GID, UID, then two times, the
+first written as the MODIFICATION time where the text says creation
+(XADMaster reads the two as creation and modification). UNLHA32 under Wine
+wrote them, 2026-12-05 (`~/.cache/macextract/specimens/lzh-unlha32/`).
+
+**Evidence** (2026-12-11, every LZH here: the fixtures, lhasa's test
+archives, `~/.cache/macextract`):
+- **0xff** is in one file, UNLHA32's level-3 specimen. Its permission
+  (0644/0444/0755) repeats the DOS attribute the engine already reads as
+  the lock; its first time repeats 0x41's modification time; the access
+  time, GID (0) and UID (0) have no HFS field.
+- **0x46** is in 17 entries, all level 2 or 3 (UNLHA32 and lhmelt), and has
+  no Finder field. Its one use would be the Shift-JIS `\` rule (2026-11-27,
+  *the name split at a 5C*): keep it to code page 932, so a 1252 name with
+  a lead-range byte before `\` (`é` is 0x8E in MacRoman, 0xE9 in 1252) is
+  split. That rule applies only to a name with no dirname header, and all
+  17 entries have one.
+
+**Reopens** with a writer that stores 0xff without 0x40 and 0x41, or a
+code-page-1252 LZH whose names have no dirname header.
