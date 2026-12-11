@@ -195,10 +195,24 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_PEEK_UNNAMED       0xFF
 
 /* OVL_DEST_ASK's argument. Plain integers, so this header needs no Mac
- * one: `v`/`h` are the dialog's top left, `vol` is the reply's vRefNum. */
+ * one: `v`/`h` are the dialog's top left, `vol` is the reply's vRefNum.
+ * The rest is the archive the dialog counts while it is up: format `fmt`
+ * in the open file `ref` of `size` bytes, on volume `avol`, listed through
+ * the set image's table of the engine and the file's reads (`fns`, a
+ * SegSetupFns, mac/seg_types.h) and the application's allocator, whose
+ * shortfall (`*shortBy`) a listing's refusals do not keep. */
 typedef struct {
     int16_t v, h;
     int16_t vol;
+    uint8_t kind;      /* 0 nothing to count, 1 the listing */
+    int16_t ref;
+    int16_t avol;      /* the archive's volume (or working directory) */
+    int32_t fmt;
+    int32_t size;
+    const void *fns;
+    void *(*alloc)(void *ctx, uint32_t n);
+    void  (*free)(void *ctx, void *p);
+    long *shortBy;
 } OvlDestArgs;
 
 /* One struct for every entry, because the entry signature is fixed. Fields

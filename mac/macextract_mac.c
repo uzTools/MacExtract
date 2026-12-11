@@ -619,12 +619,7 @@ static long gMoveBefore, gMoveAfter;   /* the block's ADDRESS, not MaxBlock:
 #endif
 /* ------------------------------------------------------------------ */
 
-typedef struct {
-    long budget;    /* remaining bytes the engine may hold */
-    long initial;   /* starting budget (taken at the first allocation) */
-    long lowmark;   /* lowest budget ever seen => peak = initial - lowmark */
-    char taken;     /* 0 until the budget has been computed */
-} MacAlloc;
+/* MacAlloc: seg_types.h, which the destination dialog's image shares. */
 
 /* The budget is taken at the engine's FIRST ALLOCATION, not before the
  * extraction starts, and on this branch that is a correctness requirement
@@ -3765,7 +3760,10 @@ static void DestIconLoad(void)
 #endif
 
 
-static int AskDest(short *vol)
+/* `kind`, `f`, `refNum`, `fileSize`, `avol`: the archive the dialog
+ * counts (OvlDestArgs). */
+static int AskDest(short *vol, int kind, UncFormat f, short refNum,
+                   long fileSize, short avol)
 {
     SFReply dest;
     /* Where should the files go? Standard File keeps ONE current
@@ -3803,6 +3801,15 @@ static int AskDest(short *vol)
             OvlDestArgs a;
             a.v = gDestWhere.v;
             a.h = gDestWhere.h;
+            a.kind = (uint8_t)kind;
+            a.fmt = (int32_t)f;
+            a.ref = refNum;
+            a.size = (int32_t)fileSize;
+            a.avol = avol;
+            a.fns = &gSegSetupFns;
+            a.alloc = mal_alloc;
+            a.free = mal_free;
+            a.shortBy = &gShortBy;
             if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
             *vol = a.vol;
             return 1;
@@ -3810,6 +3817,7 @@ static int AskDest(short *vol)
     }
     /* No image (the bundle could not be read): the dialog without New. */
 #endif
+    (void)kind; (void)f; (void)refNum; (void)fileSize; (void)avol;
     SFPutFile(gDestWhere, "\p" S_SF_DEST_PROMPT,
               "\p" S_SF_DEST_NAME, NULL, &dest);
     if (!dest.good) return 0;
@@ -4019,7 +4027,11 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
          * archive is the one file open. */
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
-            if (!AskDest(&outVol)) {
+            /* What the dialog counts: nothing for a set or a zip's
+             * family (OvlDestArgs). */
+            int kind = !(famSplit || famZip || segOK);
+            if (!AskDest(&outVol, kind, extractedAs, refNum, fileSize,
+                         inVol)) {
                 if (refNum) FSClose(refNum);
                 ExitToShell();
             }
