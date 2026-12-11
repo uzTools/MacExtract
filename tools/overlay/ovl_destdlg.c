@@ -333,6 +333,42 @@ static int cs_end(void *c, int st)
     (void)c; (void)st;
     return 0;
 }
+/* The count's reads, asynchronous: each is started with PBReadAsync and
+ * the dialog given control back until it is done, so the total is drawn
+ * and clicks are answered while the disk seeks, not after. What overlaps
+ * is the driver's: a SCSI disk on a Mac Plus completes the call before it
+ * returns, and nothing is yielded; the Sony driver's stepping and motor
+ * waits are expected to run under interrupts, its byte transfer not
+ * (hypothesis; Mini vMac's disks answer at once, so only a real floppy
+ * measures it). An Eject or a folder Standard File reads waits behind the
+ * one read in flight, the File Manager taking calls in order. The block
+ * stays on this stack until the read is done, even when the count is to
+ * end. Otherwise the shell's fio_read, uncached (mac/macextract_mac.c):
+ * nothing read is the end only on eofErr. */
+static int32_t cs_read(void *ctx, void *buf, int32_t len)
+{
+    FileIO *f = (FileIO *)ctx;
+    ParamBlockRec pb;
+    volatile short *res = &pb.ioParam.ioResult;
+    uint32_t avail = f->size - f->pos;
+    long cnt;
+    if (len <= 0 || avail == 0) return 0;
+    pb.ioParam.ioCompletion = NULL;
+    pb.ioParam.ioRefNum = f->refNum;
+    pb.ioParam.ioBuffer = (Ptr)buf;
+    pb.ioParam.ioReqCount = (uint32_t)len < avail ? len : (long)avail;
+    pb.ioParam.ioPosMode = fsFromStart;
+    pb.ioParam.ioPosOffset = (long)f->pos;
+    PBReadAsync(&pb);
+    while (*res > 0)
+        if (!S.stop) co_swap(&S.coSP, S.mainSP);
+    cnt = pb.ioParam.ioActCount;
+    if (cnt < 0) cnt = 0;
+    f->pos += (uint32_t)cnt;
+    if (cnt == 0 && *res != eofErr) return -1;
+    return (int32_t)cnt;
+}
+
 /* The listing: the archive read from its start through a FileIO of the
  * count's own, the engine allocating through the application's allocator
  * with a budget of its own, as an extraction's is taken. */
@@ -351,7 +387,7 @@ static int32_t CountList(UncSink *sk, UncProgress *pg)
     fio.size = (uint32_t)S.a->size;
     fio.pos = 0;
     io.ctx = &fio;
-    io.read = f->fio_read;
+    io.read = cs_read;
     io.seek = f->fio_seek;
     io.tell = f->fio_tell;
     io.size = f->fio_size;
