@@ -46,6 +46,7 @@ static struct {
     unsigned char stop;         /* 1: end at the next callback */
     unsigned char shown;        /* the ended count has been written */
     unsigned char enough;       /* an envelope's entry: the count stops */
+    unsigned char paused;       /* the archive's disk is out: no slices */
     long        mainSP, coSP;   /* each side's stack while the other runs */
     Ptr         stack;          /* the count's */
     Handle      units;          /* each fork's size in 512-byte units */
@@ -236,7 +237,8 @@ static void WriteSizeLine(DialogPtr dlg)
         BlockMoveData(f, t, f[0] + 1);
         f[0] = 0;
     } else {
-        if (S.co != 2 && S.need <= S.freeu)
+        /* Paused, the total so far is what is known: a lower bound. */
+        if (S.co != 2 && !S.paused && S.need <= S.freeu)
             PutStr(t, S_DEST_COUNTING);
         else {
             PutStr(t, S.need > S.freeu ? S_DEST_TOOBIG : S_DEST_NEEDS);
@@ -453,7 +455,10 @@ static void CountIdle(DialogPtr d)
         if (S.kind) CountStart();
         else S.co = 2;          /* nothing to count: written once */
     }
-    if (S.co == 1 && ArchiveOnline()) CountSlice();
+    if (S.co == 1) {
+        S.paused = !ArchiveOnline();
+        if (!S.paused) CountSlice();
+    }
     if (S.co == 2 ? !S.shown : LM_TICKS - S.shownAt >= COUNT_SHOW) {
         if (S.co == 2) S.shown = 1;
         WriteSizeLine(d);
@@ -740,7 +745,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.a = a;
     S.lastDisk = 0;
     S.kind = a->kind;
-    S.co = S.stop = S.shown = S.enough = 0;
+    S.co = S.stop = S.shown = S.enough = S.paused = 0;
     S.n = S.cap = 0;
     S.shownAt = 0;
     S.row[0][0] = S.row[1][0] = 0;
