@@ -122,7 +122,7 @@
 #define S_DEST_NEEDS        "Needs "
 #define S_DEST_TOOBIG       "Too big: needs "
 #define S_DEST_OVER         "over "
-#define S_DEST_FREE         " free."
+#define S_DEST_FREE         " free."   /* the size line's second row */
 #define S_DEST_K            " K"
 #define S_DEST_MB           " MB"
 #define S_NF_ASK            "Name of new folder:"

@@ -45,6 +45,7 @@ static struct {
     unsigned char co;           /* 0 not started, 1 running, 2 ended */
     unsigned char stop;         /* 1: end at the next callback */
     unsigned char shown;        /* the ended count has been written */
+    unsigned char enough;       /* an envelope's entry: the count stops */
     long        mainSP, coSP;   /* each side's stack while the other runs */
     Ptr         stack;          /* the count's */
     Handle      units;          /* each fork's size in 512-byte units */
@@ -53,7 +54,9 @@ static struct {
     unsigned long need;         /* the forks so far, each rounded to k */
     unsigned long freeu;        /* the chosen volume's free space, in 512s */
     unsigned long sliceAt, shownAt;
-    Str255      line;           /* item 12 as drawn */
+    /* Item 12's two rows, as drawn: S is .data, carried in the image, so
+     * no Str255. 47 characters is more than the item's 215 pixels hold. */
+    unsigned char row[2][48];
 #ifdef UNC_AT_DESTCOUNT
     unsigned long startAt, endAt, maxSlice, slices;
 #endif
@@ -168,60 +171,70 @@ static void TakeVolume(void)
         S.need += RoundUp(((const unsigned long *)*S.units)[i], S.k);
 }
 
-/* Item 12, a user item, drawn here both when its words change and on an
- * update. Only from the first character that changed: the characters
- * before it are left as they are, the rest drawn over what was there in
- * srcCopy, and only what is left of the line past the new words erased,
- * so a total that grows is never blanked first. The static text it was
- * erased its box and drew again three times a second, which flickered.
- * One line; the probe build's figures go on a second. */
-static void DrawSizeLine(DialogPtr dlg, short from)
+/* Item 12, a user item of two rows, drawn here both when its words change
+ * and on an update: the total, then the free space. A row is drawn only
+ * from its first character that changed: the characters before it are
+ * left as they are, the rest drawn over what was there in srcCopy, and
+ * only what is left of the row past the new words erased, so a total that
+ * grows is never blanked first. Static text erased its whole box and drew
+ * again three times a second, which flickered (measured 2026-12-11: two
+ * frames of a blank line in seventeen). A row is never wider than the
+ * item, whose right edge is short of the buttons, so nothing wraps. */
+static void DrawRow(DialogPtr dlg, short n, short from)
 {
-    short ty, n, y, x;
-    Handle h;
+    const unsigned char *t = S.row[n];
+    short ty, h, x;
+    Handle ih;
     Rect r, e;
     FontInfo fi;
     Point pen;
-    GetDialogItem(dlg, 12, &ty, &h, &r);
+    GetDialogItem(dlg, 12, &ty, &ih, &r);
     GetFontInfo(&fi);
-    y = fi.ascent + fi.descent + fi.leading;
-    for (n = 1; n <= S.line[0] && S.line[n] != '['; n++) ;
-    if (from > n) from = n;     /* the words unchanged: only the probe's */
-    x = r.left + TextWidth((Ptr)S.line, 1, from - 1);
+    h = fi.ascent + fi.descent + fi.leading;
+    r.top += n * h;
+    if (from > t[0] + 1) from = t[0] + 1;
+    x = r.left + TextWidth((Ptr)t, 1, from - 1);
     TextMode(srcCopy);
     MoveTo(x, r.top + fi.ascent);
-    DrawText((Ptr)S.line, from, n - from);
-    GetPen(&pen);
-    SetRect(&e, pen.h, r.top, r.right, r.top + y);
-    if (e.left < e.right) EraseRect(&e);
-    if (n <= S.line[0]) {       /* the probe's figures */
-        MoveTo(r.left, r.top + y + fi.ascent);
-        DrawText((Ptr)S.line, n, S.line[0] - n + 1);
-        GetPen(&pen);
-        SetRect(&e, pen.h, r.top + y, r.right, r.top + 2 * y);
-        if (e.left < e.right) EraseRect(&e);
-    }
+    DrawText((Ptr)t, from, t[0] + 1 - from);
     TextMode(srcOr);
+    GetPen(&pen);
+    SetRect(&e, pen.h, r.top, r.right, r.top + h);
+    if (e.left < e.right) EraseRect(&e);
 }
 static pascal void SizeLineItem(DialogPtr d, short item)
 {
     (void)item;
-    DrawSizeLine(d, 1);
+    DrawRow(d, 0, 1);
+    DrawRow(d, 1, 1);
+}
+/* A row's new words: drawn from the first character that differs, and not
+ * at all when none does. */
+static void SetRow(DialogPtr dlg, short n, const unsigned char *t)
+{
+    unsigned char *o = S.row[n];
+    short i = 1;
+    if (t[0] > 47) return;      /* never: the longest row is ~32 */
+    while (i <= t[0] && i <= o[0] && t[i] == o[i]) i++;
+    if (i > t[0] && t[0] == o[0]) return;
+    BlockMoveData(t, o, t[0] + 1);
+    DrawRow(dlg, n, i);
 }
 
-/* Item 12's words: the total, or the total so far, against the chosen
- * volume's free space; the free space alone when there is nothing to
- * count. */
+/* Item 12's words. Row 0: the total, or the total so far; row 1: the
+ * chosen volume's free space. With nothing to count, the free space alone,
+ * on row 0. */
 static void WriteSizeLine(DialogPtr dlg)
 {
-    Str255 t;
-    short ty;
+    Str255 t, f;
     GrafPtr save;
     if (LMGetSFSaveDisk() != S.lastDisk) TakeVolume();
-    t[0] = 0;
+    t[0] = f[0] = 0;
+    PutSize(f, S.freeu);
+    PutStr(f, S_DEST_FREE);
     if (S.kind == 0) {
-        PutSize(t, S.freeu);
-        PutStr(t, S_DEST_FREE);
+        BlockMoveData(f, t, f[0] + 1);
+        f[0] = 0;
     } else {
         if (S.co != 2 && S.need <= S.freeu)
             PutStr(t, S_DEST_COUNTING);
@@ -230,36 +243,30 @@ static void WriteSizeLine(DialogPtr dlg)
             if (S.kind == 2 || S.co != 2) PutStr(t, S_DEST_OVER);
         }
         PutSize(t, S.need);
-        PutStr(t, ", ");
-        PutSize(t, S.freeu);
-        PutStr(t, S_DEST_FREE);
     }
 #ifdef UNC_AT_DESTCOUNT
-    /* The probe build's measurements, after the line: the longest slice
-     * and the number of slices, the count's ticks, the stack it used. */
-    PutStr(t, "[s");
-    PutNum(t, S.maxSlice);
-    PutStr(t, " n");
-    PutNum(t, S.slices);
-    PutStr(t, " t");
-    PutNum(t, (S.co == 2 ? S.endAt : LM_TICKS) - S.startAt);
+    /* The probe build's figures, after the free space: the longest slice,
+     * the slices, the count's ticks, the stack it used. */
+    PutStr(f, " [");
+    PutNum(f, S.maxSlice);
+    PutStr(f, " ");
+    PutNum(f, S.slices);
+    PutStr(f, " ");
+    PutNum(f, (S.co == 2 ? S.endAt : LM_TICKS) - S.startAt);
     if (S.stack) {
         long u = 0;
         while (u < COUNT_STACK && S.stack[u] == (char)0x5A) u++;
-        PutStr(t, " u");
-        PutNum(t, (unsigned long)(COUNT_STACK - u));
+        PutStr(f, " ");
+        PutNum(f, (unsigned long)(COUNT_STACK - u));
     }
-    PutStr(t, "]");
+    PutStr(f, "]");
 #endif
-    S.shownAt = LM_TICKS;
-    /* The first character that differs; none: nothing is drawn. */
-    for (ty = 1; ty <= t[0] && ty <= S.line[0] && t[ty] == S.line[ty]; ty++) ;
-    if (ty > t[0] && t[0] == S.line[0]) return;
-    BlockMoveData(t, S.line, t[0] + 1);
     GetPort(&save);
     SetPort((GrafPtr)dlg);
-    DrawSizeLine(dlg, ty);
+    SetRow(dlg, 0, t);
+    SetRow(dlg, 1, f);
     SetPort(save);
+    S.shownAt = LM_TICKS;
 }
 
 /* The count's side: one fork into the total. */
@@ -299,6 +306,14 @@ static int cs_begin(void *c, const UncEntryInfo *i)
         CountFork(i->rsrc_size);
     }
     if (S.kind == 0) return -1;
+    /* An envelope's total is a lower bound, what its own entries hold
+     * before the next layer is opened: its first says it. Listing the rest
+     * decodes the whole of it (a 306 KB .hqx is 26 s on a Mac Plus) to say
+     * no more, the total standing still the while. */
+    if (S.kind == 2) {
+        S.enough = 1;
+        return -1;
+    }
     return CountBreathe() ? 1 : -1;     /* 1: skipped, nothing decoded */
 }
 static int cs_tick(void *c, uint32_t done, uint32_t total)
@@ -366,7 +381,7 @@ static void CountMain(void)
     pg.ctx = NULL;
     pg.tick = cs_tick;
     z = CountList(&sk, &pg);
-    if (z != UNC_OK || S.n == 0) S.kind = 0;
+    if ((z != UNC_OK && !S.enough) || S.n == 0) S.kind = 0;
     S.co = 2;
 #ifdef UNC_AT_DESTCOUNT
     S.endAt = LM_TICKS;
@@ -725,10 +740,10 @@ static int32_t Ask(OvlDestArgs *a)
     S.a = a;
     S.lastDisk = 0;
     S.kind = a->kind;
-    S.co = S.stop = S.shown = 0;
+    S.co = S.stop = S.shown = S.enough = 0;
     S.n = S.cap = 0;
     S.shownAt = 0;
-    S.line[0] = 0;
+    S.row[0][0] = S.row[1][0] = 0;
 #ifdef UNC_AT_DESTCOUNT
     S.maxSlice = S.slices = S.startAt = S.endAt = 0;
 #endif
