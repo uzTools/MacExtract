@@ -668,7 +668,7 @@ sits*):
 | `synth-exo-Z.Z` | 488 B | 274,432 B | 15,044 B | 15,044 B |
 | `synth-exo-tar-Z.tar.Z` | 5,465 B | 274,432 B | 32,740 B | 29,373 B |
 | `a2ps.V4.3.tar.Z` | 30,255 B | 274,432 B | 120,880 B | **86,080 B** |
-| `popper-1.7.tar.Z` | 59,323 B | 274,432 B | 224,232 B | **147,796 B** |
+| `popper-1.7.tar.Z` | 59,323 B | 274,432 B | 224,232 B | **147,796 B** | 0.8 → **0.6 s** |
 
 The last column is the on-Mac peak: `popper-1.7.tar.Z` went from a
 refusal to byte-exact on a 512 KB Macintosh (*512 KB machines*). StuffIt
@@ -2574,7 +2574,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_zipold`, the sniffer and the
-codecs (*What each format is granted*), granted <!-- grant: sys6-512K zipold sniff codecs -->224,866 B at System 6.0.8 /
+codecs (*What each format is granted*), granted <!-- grant: sys6-512K zipold sniff codecs -->224,706 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -2679,7 +2679,7 @@ the engine table's row and name and the keep set's two bytes; the `idcp`
 type in the bundle is a map entry outside that unit, 12 B by LZ4's
 measurement, not re-measured on the probe. `ovl_zipold` 18,720 → 21,934 B,
 `ovl_sniff` +168, the bundle 204,520 B. A Tome keeps `ovl_zipold` and the
-codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->243,774 B at System 6.0.8 / 512 KB,
+codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->243,614 B at System 6.0.8 / 512 KB,
 three times its peak. Deepest chain 944 B (`tools/stack_depth.py`).
 
 **'part' resources** (since 2026-11-11; DECISIONS.md 2026-11-11, *the
@@ -4464,7 +4464,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,486 B there instead of <!-- grant: sys6-512K bundle -->49,854 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,326 B there instead of <!-- grant: sys6-512K bundle -->49,694 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -5028,14 +5028,14 @@ user waits through.
 | `derived-Library_ISBN_Barcoder.sit` (`--budget 597036`) | StuffIt 5, sampled index | 2,346,708,561 | 697,304,583 | **−70.3 %** |
 | `derived-SyntheticReferences2.0.sea` | Now Compress | 791,938,983 | 419,972,116 | **−47.0 %** |
 | `derived-Terrainman_2.0__.sea` | DiskDoubler DDn | 52,194,820 | 32,424,007 | **−37.9 %** |
-| `derived-EmpireBuilderDemo.sit` | StuffIt, serialized-tree Huffman | 48,971,940 | 31,422,881 | **−35.8 %** |
+| `derived-EmpireBuilderDemo.sit` | StuffIt, serialized-tree Huffman | 48,971,940 | 31,422,881 | **−35.8 %** | 0.9 → **0.6 s** |
 | `derived-a2basic.dmg.sit` (`--budget 597036`) | StuffIt 5, sampled index | 487,403,395 | 315,159,205 | **−35.3 %** |
-| `derived-XferIt_1.5b4.sea` | Compact Pro | 114,726,855 | 77,335,095 | **−32.6 %** |
-| `PCCTS.tar.gz` | gzip (zlib inflate + our CRC-32) | 6,342,819 | 5,411,475 | **−14.7 %** |
-| `derived-MUSFMT10.ZIP` | zip (deflate) | 13,728,964 | 12,068,337 | **−12.1 %** |
+| `derived-XferIt_1.5b4.sea` | Compact Pro | 114,726,855 | 77,335,095 | **−32.6 %** | 1.4 → **0.5 s** |
+| `PCCTS.tar.gz` | gzip (zlib inflate + our CRC-32) | 6,342,819 | 5,411,475 | **−14.7 %** | 1.2 → **0.5 s** |
+| `derived-MUSFMT10.ZIP` | zip (deflate) | 13,728,964 | 12,068,337 | **−12.1 %** | 1.2 → **0.9 s** |
 | `derived-xmasbeeps.sit` | StuffIt classic method 2 (LZW) | 34,270,500 | 30,635,054 | **−10.6 %** |
 | `a2ps.V4.3.tar.Z` | Unix compress (LZW) | 4,648,124 | 4,212,836 | **−9.4 %** |
-| `macburger-helper.hqx` | BinHex | 26,385,143 | 24,054,217 | **−8.8 %** |
+| `macburger-helper.hqx` | BinHex | 26,385,143 | 24,054,217 | **−8.8 %** | 0.3 → **0.3 s** |
 | `4acalc.zip` | a real zip, 8 KB | 151,835 | 151,784 | −0.0 % |
 
 - **The two StuffIt 5 rows** are capped at 597,036 B, but the older build fell
@@ -5155,8 +5155,8 @@ one emulator at a time:
 
 | Fixture | Output | 4 MB — transform table | 1 MB | ratio |
 |---|---|---|---|---|
-| `derived-a2basic.dmg.sit` | 205,019 B | **241 s**, 14,273 ticks | **241 s**, 14,583 ticks — the 2.5-byte table | 1.02x |
-| `derived-Library_ISBN_Barcoder.sit` | 641,115 B | **381 s**, 21,989 ticks | **682 s**, 39,775 ticks — the sampled index | 1.81x |
+| `derived-a2basic.dmg.sit` | 205,019 B | **241 s**, 14,273 ticks | **241 s**, 14,583 ticks — the 2.5-byte table | 1.02x | — |
+| `derived-Library_ISBN_Barcoder.sit` | 641,115 B | **381 s**, 21,989 ticks | **682 s**, 39,775 ticks — the sampled index | 1.81x | — |
 
 **All four cells re-measured 2026-11-10**, byte-exact, after Arsenic's
 divisions and renormalisation (DECISIONS.md 2026-11-10, *the division libgcc
@@ -5205,21 +5205,21 @@ runs each, spread in ticks.
 
 | Fixture | Format | In | 1 MB, shipped app | spread |
 |---|---|---|---|---|
-| `kermitut9test.bin` | MacBinary | 304 KB | 1.2 s | 1 tick |
-| `derived-Export.sit` | StuffIt | 1.6 KB | 1.9 s | 0 |
-| `derived-PackIt.pit` | PackIt | 62 KB | 5.4 s | 2 |
-| `derived-PCCTS.tar` | Tar | 287 KB | 7.2 s | 1 |
-| `derived-Expand_Now_1.0.1.sea` | Now Compress | 62 KB | 13.9 s | 1 |
-| `derived-KeyGraphics.sit` | StuffIt 5 | 4.6 KB | 15.7 s | 0 |
-| `popper-1.7.tar.Z` | compress | 59 KB | 17.2 s | 1 |
-| `PCCTS.tar.gz` | gzip | 64 KB | 24.6 s | 0 |
-| `derived-MUSFMT10.ZIP` | Zip | 172 KB | 33.7 s | 0 |
-| `derived-EmpireBuilderDemo.sit` | StuffIt | 278 KB | 52.4 s | 1 |
-| `derived-MacPass390.sea` | DiskDoubler | 156 KB | 53.6 s | 1 |
-| `derived-XferIt_1.5b4.sea` | Compact Pro | 285 KB | 103.0 s | 1 |
-| `macburger-helper.hqx` | BinHex → StuffIt | 307 KB | **226.0 s** (re-measured 2026-11-09; 250.9 s without the line decoder) | 0 |
-| `derived-a2basic.dmg.sit` | StuffIt 5 (Arsenic) | 153 KB | 341.6 s | 3 |
-| `derived-Library_ISBN_Barcoder.sit` | StuffIt 5 (Arsenic) | 202 KB | 749.3 s | 5 |
+| `kermitut9test.bin` | MacBinary | 304 KB | 1.2 s | 1 tick | 0.0 → **0.0 s** |
+| `derived-Export.sit` | StuffIt | 1.6 KB | 1.9 s | 0 | — (one callback) |
+| `derived-PackIt.pit` | PackIt | 62 KB | 5.4 s | 2 | 0.2 → **0.1 s** |
+| `derived-PCCTS.tar` | Tar | 287 KB | 7.2 s | 1 | 0.3 → **0.2 s** |
+| `derived-Expand_Now_1.0.1.sea` | Now Compress | 62 KB | 13.9 s | 1 | 1.1 → **0.8 s** |
+| `derived-KeyGraphics.sit` | StuffIt 5 | 4.6 KB | 15.7 s | 0 | 0.3 → **0.3 s** |
+| `popper-1.7.tar.Z` | compress | 59 KB | 17.2 s | 1 | 0.8 → **0.6 s** |
+| `PCCTS.tar.gz` | gzip | 64 KB | 24.6 s | 0 | 1.2 → **0.5 s** |
+| `derived-MUSFMT10.ZIP` | Zip | 172 KB | 33.7 s | 0 | 1.2 → **0.9 s** |
+| `derived-EmpireBuilderDemo.sit` | StuffIt | 278 KB | 52.4 s | 1 | 0.9 → **0.6 s** |
+| `derived-MacPass390.sea` | DiskDoubler | 156 KB | 53.6 s | 1 | 1.3 → **0.6 s** |
+| `derived-XferIt_1.5b4.sea` | Compact Pro | 285 KB | 103.0 s | 1 | 1.4 → **0.5 s** |
+| `macburger-helper.hqx` | BinHex → StuffIt | 307 KB | **226.0 s** (re-measured 2026-11-09; 250.9 s without the line decoder) | 0 | 0.3 → **0.3 s** |
+| `derived-a2basic.dmg.sit` | StuffIt 5 (Arsenic) | 153 KB | 341.6 s | 3 | — |
+| `derived-Library_ISBN_Barcoder.sit` | StuffIt 5 (Arsenic) | 202 KB | 749.3 s | 5 | — |
 
 Host ÷ Mac seconds 0.998–1.003 on every run. The BinHex row is the
 line decoder's (DECISIONS.md 2026-11-09, *the group every line break cut*), timed the same way on the same day's
@@ -5231,9 +5231,12 @@ inside it; the autotest row is the BinHex layer alone.
 
 ## How long a click waits (Mac Plus, 1x)
 
-The widest gap between two progress callbacks is the longest the window,
-Cancel, Cmd-. and the menu bar go unanswered (accepted: OPEN_ITEMS.md, Part
-1; the wait before the first, accepted too). `-D UNC_AT_TICKGAP` at `--emu mv-4M-1x --poll 20`, System
+The window, Cancel, Cmd-. and the menu bar are looked at on each progress
+callback and, since 2026-12-11, on each of the shell's writes; the widest gap
+between two of those is the longest they go unanswered (accepted:
+OPEN_ITEMS.md, Part 1; the wait before the first, accepted too; DECISIONS.md
+2026-12-11, *the click a write answers*). The last column is that wait;
+the one before it, the callbacks alone, as the earlier columns. `-D UNC_AT_TICKGAP` at `--emu mv-4M-1x --poll 20`, System
 6.0.8, all byte-exact; File Manager time is included, the shipped 10 Hz gate
 (up to 0.1 s) is not. **Before the first callback** holds the sniff, the set
 check, the overlay release with the envelope peek, and the archive's
@@ -5243,23 +5246,23 @@ check and a second sniff (`run.py` prints each phase as `marks:`; DECISIONS.md
 (`UNC_PROGRESS_STEP`; *What the step costs*), against the 8 KB build the same
 day, whose gaps were 2026-10-12's to the tenth.
 
-| fixture | format | widest gap, 8 → 1 KB | before the first, 8 → 1 KB → one sniff | callbacks at 1 KB |
-|---|---|---|---|---|
-| `derived-a2basic.dmg.sit` | StuffIt 5 (Arsenic) | **0.8 s** (254 s before 2026-10-12), by output, unmoved by the step | 1.2 s → **0.1 s** | 1,472 (2026-10-12) |
-| `derived-Library_ISBN_Barcoder.sit` | StuffIt 5 (Arsenic) | **1.1 s** (140 s), likewise | 1.4 s → **0.3 s** | 4,623 (2026-10-12) |
-| `derived-KeyGraphics.sit` | StuffIt 5 (Arsenic) | 0.3 → **0.3 s** | 0.2 s → **0.1 s** | 235 |
-| `derived-Expand_Now_1.0.1.sea` | Now Compress | **1.1 s** (6.1 s before the in-block poll, 2026-11-07) | 1.9 s (was 5.4 s) → **0.9 s** | 66 (was 3) |
-| `derived-XferIt_1.5b4.sea` | Compact Pro | 4.8 → **1.9 s** | 3.1 → 1.4 s → **0.4 s** | 73 |
-| `derived-MacPass390.sea` | DiskDoubler | 4.2 → **1.7 s** | 2.4 → 1.2 s → **0.1 s** | 39 |
-| `derived-EmpireBuilderDemo.sit` | StuffIt | 2.5 → **1.0 s** | 2.1 → 1.2 s → **0.1 s** | 68 |
-| `derived-MUSFMT10.ZIP` | Zip | 2.4 → **1.2 s** | 2.1 → 0.3 s → **0.3 s** | 49 |
-| `PCCTS.tar.gz` | gzip | 1.9 → **1.2 s** | 2.6 → 1.6 s → **0.7 s** | 16 |
-| `popper-1.7.tar.Z` | compress | 1.5 → **0.8 s** | 2.5 → 1.8 s → **0.8 s** | 15 |
-| `macburger-helper.hqx` | BinHex | 1.1 → **0.6 s** | 4.2 → 3.8 s → **2.8 s** | 75 |
-| `derived-PCCTS.tar` | Tar | 0.9 → **0.4 s** | 2.1 → 2.0 s → **1.0 s** | 47 |
-| `derived-PackIt.pit` | PackIt | 0.7 → **0.4 s** | 1.2 → 1.0 s → **0.0 s** | 15 |
-| `kermitut9test.bin` | MacBinary | 0.0 → **0.0 s** | 1.2 s → **0.1 s** | 37 |
-| `derived-Export.sit` | StuffIt | — (none; 1.4 s in all, 1.3 s after one sniff) | — → **0.1 s** | 1 |
+| fixture | format | widest gap, 8 → 1 KB | before the first, 8 → 1 KB → one sniff | callbacks at 1 KB | 2026-12-11: callbacks → **with the writes** |
+|---|---|---|---|---|---|
+| `derived-a2basic.dmg.sit` | StuffIt 5 (Arsenic) | **0.8 s** (254 s before 2026-10-12), by output, unmoved by the step | 1.2 s → **0.1 s** | 1,472 (2026-10-12) | — |
+| `derived-Library_ISBN_Barcoder.sit` | StuffIt 5 (Arsenic) | **1.1 s** (140 s), likewise | 1.4 s → **0.3 s** | 4,623 (2026-10-12) | — |
+| `derived-KeyGraphics.sit` | StuffIt 5 (Arsenic) | 0.3 → **0.3 s** | 0.2 s → **0.1 s** | 235 | 0.3 → **0.3 s** |
+| `derived-Expand_Now_1.0.1.sea` | Now Compress | **1.1 s** (6.1 s before the in-block poll, 2026-11-07) | 1.9 s (was 5.4 s) → **0.9 s** | 66 (was 3) | 1.1 → **0.8 s** |
+| `derived-XferIt_1.5b4.sea` | Compact Pro | 4.8 → **1.9 s** | 3.1 → 1.4 s → **0.4 s** | 73 | 1.4 → **0.5 s** |
+| `derived-MacPass390.sea` | DiskDoubler | 4.2 → **1.7 s** | 2.4 → 1.2 s → **0.1 s** | 39 | 1.3 → **0.6 s** |
+| `derived-EmpireBuilderDemo.sit` | StuffIt | 2.5 → **1.0 s** | 2.1 → 1.2 s → **0.1 s** | 68 | 0.9 → **0.6 s** |
+| `derived-MUSFMT10.ZIP` | Zip | 2.4 → **1.2 s** | 2.1 → 0.3 s → **0.3 s** | 49 | 1.2 → **0.9 s** |
+| `PCCTS.tar.gz` | gzip | 1.9 → **1.2 s** | 2.6 → 1.6 s → **0.7 s** | 16 | 1.2 → **0.5 s** |
+| `popper-1.7.tar.Z` | compress | 1.5 → **0.8 s** | 2.5 → 1.8 s → **0.8 s** | 15 | 0.8 → **0.6 s** |
+| `macburger-helper.hqx` | BinHex | 1.1 → **0.6 s** | 4.2 → 3.8 s → **2.8 s** | 75 | 0.3 → **0.3 s** |
+| `derived-PCCTS.tar` | Tar | 0.9 → **0.4 s** | 2.1 → 2.0 s → **1.0 s** | 47 | 0.3 → **0.2 s** |
+| `derived-PackIt.pit` | PackIt | 0.7 → **0.4 s** | 1.2 → 1.0 s → **0.0 s** | 15 | 0.2 → **0.1 s** |
+| `kermitut9test.bin` | MacBinary | 0.0 → **0.0 s** | 1.2 s → **0.1 s** | 37 | 0.0 → **0.0 s** |
+| `derived-Export.sit` | StuffIt | — (none; 1.4 s in all, 1.3 s after one sniff) | — → **0.1 s** | 1 | — (one callback) |
 
 **At 1 MB, under the sampled index**: a2basic **0.6 s** (18.3 s with only the
 block decode ticking), the Barcoder **1.9 s** (24.1 s), inside the walk.
@@ -5941,7 +5944,7 @@ grant (321,740 B; System 6.0.8's is 226,358 B; both 2026-11-04). Needs bisected 
 
 | archive (and its `.hqx`) | needs | block | short, System 3.0 | short, System 6.0.8 |
 |---|---|---|---|---|
-| `derived-Library_ISBN_Barcoder.sit` | 370,360 B | 352,161 B | 48,620 B | 144,002 B |
+| `derived-Library_ISBN_Barcoder.sit` | 370,360 B | 352,161 B | 48,620 B | 144,002 B | — |
 | `derived-YP_Circuits_CC__.sit` | 389,892 B | 371,917 B | 68,152 B | 163,534 B |
 | `derived-Orbit3d_1.0..sit` | 395,751 B | 377,769 B | 74,011 B | 169,393 B |
 | `derived-FloatingNotes.sit` | 420,653 B | 402,496 B | 98,913 B | 194,295 B |

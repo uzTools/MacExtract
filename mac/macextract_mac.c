@@ -962,6 +962,7 @@ typedef struct {
     DialogPtr dlg;
     Boolean   cancelled;
     long      lastTicks;    /* TickCount of the last pump, for the 10 Hz gate */
+    long      pumpTicks;    /* ... and of the last pump from either place */
     long      startTicks;   /* TickCount when this layer began, for the ETA */
     long      callTicks;    /* TickCount of the last callback, for a stall */
     long      stall;        /* ticks in gaps between callbacks, off the ETA */
@@ -1189,7 +1190,12 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
     pr->callTicks = now;
     if (now - pr->lastTicks < 6) return pr->cancelled ? 0 : 1;   /* ~10 Hz */
     pr->lastTicks = now;
-    ProgressPump(pr);
+    /* One 10 Hz gate for the pump wherever it runs: a write may have
+     * just pumped, and twice as many pumps cost 0.5 % of the time. */
+    if (now - pr->pumpTicks >= 6) {
+        pr->pumpTicks = now;
+        ProgressPump(pr);
+    }
     if (pr->cancelled) return 0;
     if (total == UNC_SIZE_UNKNOWN || total == 0 || !pr->dlg)
         return 1;
@@ -2666,6 +2672,26 @@ static void StreamTrim(MacSink *s, int isRsrc)
 
 #endif  /* !UNC_MAC_STAGE_WRITES */
 
+/* The progress window while ExtractOne runs, NULL otherwise. A click is
+ * looked at on every write as well as at every progress callback, under
+ * a gate of its own, so a decoder that spends seconds on 1 KB of input
+ * still answers Cancel at its next write; the bar is still drawn at the
+ * callbacks alone (DECISIONS.md 2026-12-11, *the click a write answers*). */
+static Progress *gPr;
+
+#ifdef UNC_AT_TICKGAP
+/* The widest gap between two places a click is looked at, callbacks and
+ * writes both, past the first callback; and how many writes there were. */
+static long gOppLast, gOppMax, gOppWrites;
+static long gGapCount;
+static void GapOpp(void)
+{
+    long now = TickCount();
+    if (gGapCount && now - gOppLast > gOppMax) gOppMax = now - gOppLast;
+    gOppLast = now;
+}
+#endif
+
 /* Deep decode callback: writes straight through to the File Manager. With
  * UNC_MAC_STAGE_WRITES it instead only copies into RAM (a plain memcpy, no
  * Toolbox call) and sink_end does the writing at shallow depth. */
@@ -2673,6 +2699,20 @@ static int sink_write(void *ctx, UncFork fork, const void *buf, int32_t len)
 {
     StackSample();
     MacSink *s = (MacSink *)ctx;
+#ifndef UNC_SINK_TEST   /* the sink test has no progress window */
+    if (gPr) {
+        long now = TickCount();
+#ifdef UNC_AT_TICKGAP
+        GapOpp();
+        gOppWrites++;
+#endif
+        if (now - gPr->pumpTicks >= 6) {
+            gPr->pumpTicks = now;
+            ProgressPump(gPr);
+        }
+        if (gPr->cancelled) return -1;   /* SINK_END calls it a Cancel */
+    }
+#endif
 #ifndef UNC_MAC_STAGE_WRITES
     uint32_t *pos = fork == UNC_FORK_DATA ? &s->dataPos : &s->rsrcPos;
     uint32_t off = 0, todo = (uint32_t)len;
@@ -3227,6 +3267,10 @@ static int SINK_END(void *ctx, int status)
         DirHold(s, s->curDirID);
         MyHDelete(s->vRefNum, s->curDirID, s->curName);
     }
+    /* A Cancel taken at a write ends the entry as a failed write; it is
+     * the user's Cancel all the same, and is not reported as a failure. */
+    if (status == UNC_ERR_SINK && gPr && gPr->cancelled)
+        status = UNC_ERR_ABORTED;
     if (status != UNC_OK) {
         s->errors++;
 #ifdef UNC_AT_BUDGET
@@ -4816,18 +4860,20 @@ static int at_prog_tick(void *ctx, uint32_t done, uint32_t total)
 
 #ifdef UNC_AT_TICKGAP
 /* How long the user waits for the application to look at a click. The
- * shipped shell pumps events only from the engine's progress callback,
- * and run_ticks.py bounds the gap between two callbacks in INPUT BYTES,
- * which says nothing about seconds (OPEN_ITEMS.md, *A click during an
- * extraction*). This records the widest gap in TICKS, File Manager time
- * included, with the input position either side of it; the gap before
- * the first callback and after the last are kept apart, since the first
- * includes the decoders' load and the last the final close.
+ * shipped shell pumps events from the engine's progress callback and
+ * from sink_write, and run_ticks.py bounds the gap between two callbacks
+ * in INPUT BYTES, which says nothing about seconds. This records the
+ * widest gap between two callbacks in TICKS, File Manager time included,
+ * with the input position either side of it, and GapOpp the widest
+ * counting the writes too, which is the wait; the gap before the first
+ * callback and after the last are kept apart, since the first includes
+ * the decoders' load and the last the final close.
  *
- * Each callback then runs the SHIPPED one, prog_tick, with no dialog:
- * its 10 Hz gate, SystemTask and GetNextEvent, so what the pump costs
- * is in the extraction's time. The bar's redraw is not. */
-static long gGapLast, gGapMax, gGapHead, gGapCount, gGapRun;
+ * Each callback then runs the SHIPPED one, prog_tick, with no dialog,
+ * and each write the shipped pump: the 10 Hz gate, SystemTask and
+ * GetNextEvent, so what the pump costs is in the extraction's time. The
+ * bar's redraw is not. */
+static long gGapLast, gGapMax, gGapHead, gGapRun;
 static uint32_t gGapDone, gGapFrom, gGapTo;
 static Progress gGapPr;
 
@@ -4836,6 +4882,7 @@ static int at_gap_tick(void *ctx, uint32_t done, uint32_t total)
     StackSample();     /* with UNC_AT_STACK: how deep the pump would sit */
     long now = TickCount();
     (void)ctx; (void)total;
+    GapOpp();
     if (gGapCount == 0) gGapHead = now - gGapLast;
     else if (now - gGapLast > gGapMax) {
         gGapMax = now - gGapLast;
@@ -5215,6 +5262,8 @@ int main(void)
         gprog.tick = at_gap_tick;
         long gapStart;
         gGapPr.startTicks = gGapPr.callTicks = gGapRun = gGapLast = gapStart = TickCount();
+        gOppLast = gapStart;
+        gPr = &gGapPr;
         ret = RunExtract(inVol, fsRtDirID, gATName,
                          outVol, fsRtDirID, inVol, fsRtDirID,
                          &gprog, &entries, &errors, NULL);
@@ -5405,7 +5454,7 @@ int main(void)
         /* The grid is left alone, so the run still grades its bytes; the
          * gaps go in the FILE, which run.py prints. Ticks, 60 Hz. */
         {
-            uint32_t gv[19];
+            uint32_t gv[21];
             int k;
             for (k = 0; k < 8; k++) gv[k] = vals[k];
             gv[8]  = (uint32_t)gGapMax;    /* widest gap between two ticks */
@@ -5417,7 +5466,9 @@ int main(void)
             gv[14] = (uint32_t)gGapRun;    /* RunExtract, read-back apart  */
             for (k = 0; k < 4; k++)        /* open, sniff, setup and       */
                 gv[15 + k] = (uint32_t)gGapMark[k]; /* release, from start */
-            at_report_file(gv, 19);        /* file, eject, grid: see above */
+            gv[19] = (uint32_t)gOppMax;    /* ... counting writes as well */
+            gv[20] = (uint32_t)gOppWrites;
+            at_report_file(gv, 21);        /* file, eject, grid: see above */
             (void)Eject(NULL, gATreportVol);
             at_report(vals, 8);
         }
@@ -5938,7 +5989,8 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     ContigSample();
     pr.dlg = NULL;       /* opened by RunExtract, after the destination */
     pr.cancelled = false;
-    pr.lastTicks = 0;
+    pr.lastTicks = pr.pumpTicks = 0;
+    gPr = &pr;
     pr.shownPct = -1;      /* forces the first tick to draw */
     pr.shownRem = -2;
     gBarPct = 0;
@@ -6084,6 +6136,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         }
     }
 
+    gPr = NULL;
     if (pr.dlg) DisposeDialog(pr.dlg);
 
     /* What to do about "Finder info refused", said once for the run and

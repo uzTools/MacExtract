@@ -54,7 +54,7 @@ refusal — the brief has grown before, on request.
 | A read error while the format is still being found | reads **"not a recognized archive"** | the maintainer, 2026-11-08: either way only a good copy helps (DECISIONS.md 2026-11-07, *the read error that read as end of file*) |
 | The wait before the first callback — up to 2.8 s (BinHex), 1.0 s (Tar) on a Mac Plus | **accepted**, 2026-11-08 | the scan that finds a zip behind other bytes (DECISIONS.md 2026-11-08, *the scan made twice*; FORMATS.md, *How long a click waits*) |
 | MacExtract as Internet Config's post-processor | **out**, 2026-11-09; `companion/icsetup` kept at 9e149a5 | Internet Config cannot say where a download goes; those are the post-processor's preferences, and MacExtract has none (DECISIONS.md 2026-11-09, *the helper Internet Config would call*) |
-| A click waiting for the next progress callback — 1–2 s on a Mac Plus at the 1 KB step; a short click on the menu bar lost; a menu held down pauses the extraction | **accepted**, 2026-11-06 | input is queued; Cancel flashes when taken (DECISIONS.md 2026-11-06, *the step a click waits for*) |
+| A click waiting for the next progress callback or write — up to 0.9 s on a Mac Plus (Zip; FORMATS.md, *How long a click waits*); a short click on the menu bar lost; a menu held down pauses the extraction | **accepted**, 2026-11-06; corrected 2026-12-11 | input is queued; Cancel flashes when taken (DECISIONS.md 2026-11-06, *the step a click waits for*; 2026-12-11, *the click a write answers*) |
 
 Nothing is detect-only: an unextractable file is `UNC_FORMAT_UNKNOWN`
 (DECISIONS.md 2026-10-18, *the formats it only named*).

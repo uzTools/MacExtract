@@ -681,6 +681,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-06 (the application icon, redrawn on the maintainer's LC 475) — the large 16-colour icon takes colour and Apple's document dither, the 256-colour tray turns lavender, the large black-and-white icon loses a shadow column, the pages gain text lines, and the small device's two dashes take colour on every icon that carries it; no code
 - 2026-12-11 (the ProDOS file info) — AppleSingle and AppleDouble entry 11 is read: ProDOS's write-enable bit clear locks the file, and a file with no entry 9 takes a type and creator by the AppleShare mapping; in the reader, BinHex's image, not the resident record function
 - 2026-12-11 (LZH 0x46 and 0xff, not read) — the code page and the level-3 attributes header measured redundant on every LZH here; nothing reads them, by the maintainer's call
+- 2026-12-11 (the click a write answers) — the progress window is pumped from the shell's writes as well as the progress callbacks, under one 10 Hz gate; the widest wait for a click halves on the slow formats, for 160 B resident and up to 0.53 % of the time
 
 ---
 
@@ -29020,3 +29021,44 @@ archives, `~/.cache/macextract`):
 
 **Reopens** with a writer that stores 0xff without 0x40 and 0x41, or a
 code-page-1252 LZH whose names have no dirname header.
+
+## 2026-12-11 (the click a write answers) — the progress window is pumped from the shell's writes as well as the progress callbacks, under one 10 Hz gate; the widest wait for a click halves on the slow formats, for 160 B resident and up to 0.53 % of the time
+
+**Claim (measured).** A decoder that spends a second on 1 KB of input
+still writes during it, so `sink_write` runs the same pump as `prog_tick`
+(`ProgressPump`: SystemTask, GetNextEvent, the menu bar, Cancel, Cmd-.).
+The widest wait for a click on a Mac Plus falls from 1.4 to 0.5 s for
+Compact Pro, 1.3 to 0.6 for DiskDoubler, 1.2 to 0.5 for gzip, 1.2 to 0.9
+for Zip, 1.1 to 0.8 for Now Compress (FORMATS.md, *How long a click
+waits*). On `derived-MacPass390.sea` three taps on Cancel lit the button
+0.17–0.21 s after the press, 0.26–0.32 s on v0.47.0, and Cmd-. 0.43 s
+against 1.11 s (`interactive.py --cancel-tap`, one sample each; where a
+tap lands is chance).
+
+**The bar is not drawn from a write.** It stays at the callbacks, under
+`prog_tick`'s own 10 Hz gate (`lastTicks`); the pump has a gate of its
+own (`pumpTicks`) that both places share, so writes never take the bar's
+turn and the window is not pumped more than 10 times a second.
+
+**A Cancel taken at a write** makes `sink_write` fail, which every reader
+already treats as the end of the archive (`unc_fatal`); `SINK_END` turns
+that entry's `UNC_ERR_SINK` into `UNC_ERR_ABORTED`, so the outcome is
+"Extraction cancelled." alone. Shown on a build that pumped from writes
+only: with the line, the cancel alone; without it, "!MacPassword™: write
+error" above it. `--cancel-tap` grades files and the flash, not the
+report, and passed both — the line was checked on its `-2-after.png`.
+
+**Cost (measured).** Shipped resident CODE +156, A5 +4 (28,488 and
+13,944); the all-resident control +160; no tally moved (shipped 74/72/72,
+control 74/70/61); heap 0; the shell's deepest chain 8,454 → 8,458 B
+(`stack_depth.py --shell`). Time, `UNC_AT_TICKGAP` at 1x on System 6.0.8,
+13 fixtures byte-exact: +0 to +23 ticks, at most **+0.53 %** (Compact
+Pro, 4,326 → 4,349). Most of it is the window being looked at where it
+was not: two separate 10 Hz gates cost +26 ticks there, one shared gate
++23.
+
+**Not seen.** System 7's time cost; a real floppy as the destination,
+where a write takes longer and the pump between writes matters more
+(*hypothesis*: a larger gain); a decoder that holds its output for longer
+than it reads 1 KB, which this does not help (Now Compress, three writes,
+polls its own block loop).

@@ -3122,9 +3122,11 @@ def xwd(mac, path):
 def phase_cancel_tap(args, appbin, workdir, shot):
     """A press on Cancel that is over before the application looks at it.
 
-    The progress window's events are read only from the engine's progress
-    callback, seconds apart on a slow format (FORMATS.md, *How long a click
-    waits*), so the mouseDown is dequeued after the button has come up.
+    The progress window's events are read at the engine's progress
+    callbacks and the shell's writes, up to 0.9 s apart on a slow format
+    (FORMATS.md, *How long a click waits*), so the mouseDown is dequeued
+    after the button has come up. Each trial prints how long after the
+    press the button first went dark, in host seconds (at 1x, the Mac's).
     Each trial is its own boot of a fresh volume:
 
     - **tap**: press and release on Cancel, then move the pointer off at
@@ -3140,7 +3142,10 @@ def phase_cancel_tap(args, appbin, workdir, shot):
     writes; "complete" is all of it. The flash is graded on a burst of
     `xwd` frames over CANCEL_INSIDE, any frame darker than half.
 
-    What this CANNOT see: a tap released while the pump happens to run
+    What this CANNOT see: the report window — a Cancel reported as a
+    failed entry as well passes here, and only the `-2-after.png` frame
+    shows it (DECISIONS.md 2026-12-11, *the click a write answers*); a
+    tap released while the pump happens to run
     (the race is a few tenths of a second in seconds); a flash shorter
     than the burst's frame interval, which it prints; and anything about
     a press still held when the pump runs, which is TrackControl's and the
@@ -3196,21 +3201,26 @@ def phase_cancel_tap(args, appbin, workdir, shot):
             # time it returns, and a burst started after it saw neither
             # (System 3.0, 2026-11-06).
             count = [0]
+            stamps = []    # host time each frame was taken
+            pressed = [None]
 
             def burst():
                 t1 = time.time()
                 while time.time() - t1 < args.burst:
                     xwd(mac, os.path.join(frames, f"{count[0]:04d}.xwd"))
+                    stamps.append(time.time())
                     count[0] += 1
             import threading
             grab = threading.Thread(target=burst)
             grab.start()
             time.sleep(0.2)
             if kind == "cmd":
+                pressed[0] = time.time()
                 mac.command_key("period")
             else:
                 mac._xdo("mousemove", str(cx), str(cy))
                 time.sleep(0.3)
+                pressed[0] = time.time()
                 mac._xdo("mousedown", "1")
                 time.sleep(0.05)
                 if kind == "drag":
@@ -3256,6 +3266,12 @@ def phase_cancel_tap(args, appbin, workdir, shot):
                  for f in shots]
         shutil.rmtree(frames, ignore_errors=True)
         flashed = sum(1 for m in means if m < 0.5)
+        # How long the press waited for the button to answer: the first
+        # dark frame taken after the press, in host seconds (a frame's
+        # interval late at most; at 1x, host time is the Mac's).
+        late = next((stamps[i] - pressed[0] for i, m in enumerate(means)
+                     if m < 0.5 and i < len(stamps)
+                     and stamps[i] >= pressed[0]), None)
         got = volume_names(os.path.join(workdir, "boot.hfv"))
         os.remove(bootimg)
         have = want & got
@@ -3270,7 +3286,9 @@ def phase_cancel_tap(args, appbin, workdir, shot):
               f"{flashed} of {len(means)} frames "
               f"(~{interval * 1000:.0f} ms apart, lightest "
               f"{max(means, default=0):.2f}, darkest "
-              f"{min(means, default=0):.2f}) — "
+              f"{min(means, default=0):.2f}"
+              + (f"; first dark {late:.2f} s after the press"
+                 if late is not None else "") + ") — "
               + ("as expected" if good else f"WANTED {expect}"
                  + ("" if kind == "drag" else " and a flash")))
     return ok
