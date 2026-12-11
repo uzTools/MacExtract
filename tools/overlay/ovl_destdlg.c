@@ -53,6 +53,7 @@ static struct {
     unsigned long need;         /* the forks so far, each rounded to k */
     unsigned long freeu;        /* the chosen volume's free space, in 512s */
     unsigned long sliceAt, shownAt;
+    Str255      line;           /* item 12 as drawn */
 #ifdef UNC_AT_DESTCOUNT
     unsigned long startAt, endAt, maxSlice, slices;
 #endif
@@ -132,6 +133,7 @@ static unsigned long RoundUp(unsigned long u, unsigned long k)
 {
     unsigned long d = k, q = 0, bit = 1, r = u;
     if (k < 2) return u;
+    if ((k & (k - 1)) == 0) return (u + k - 1) & ~(k - 1);
     while (d < 0x80000000UL && (d << 1) <= r) { d <<= 1; bit <<= 1; }
     while (bit) {
         if (r >= d) { r -= d; q += bit; }
@@ -166,14 +168,54 @@ static void TakeVolume(void)
         S.need += RoundUp(((const unsigned long *)*S.units)[i], S.k);
 }
 
-/* Item 12: the total, or the total so far, against the chosen volume's
- * free space; the free space alone when there is nothing to count. */
+/* Item 12, a user item, drawn here both when its words change and on an
+ * update. Only from the first character that changed: the characters
+ * before it are left as they are, the rest drawn over what was there in
+ * srcCopy, and only what is left of the line past the new words erased,
+ * so a total that grows is never blanked first. The static text it was
+ * erased its box and drew again three times a second, which flickered.
+ * One line; the probe build's figures go on a second. */
+static void DrawSizeLine(DialogPtr dlg, short from)
+{
+    short ty, n, y, x;
+    Handle h;
+    Rect r, e;
+    FontInfo fi;
+    Point pen;
+    GetDialogItem(dlg, 12, &ty, &h, &r);
+    GetFontInfo(&fi);
+    y = fi.ascent + fi.descent + fi.leading;
+    for (n = 1; n <= S.line[0] && S.line[n] != '['; n++) ;
+    if (from > n) from = n;     /* the words unchanged: only the probe's */
+    x = r.left + TextWidth((Ptr)S.line, 1, from - 1);
+    TextMode(srcCopy);
+    MoveTo(x, r.top + fi.ascent);
+    DrawText((Ptr)S.line, from, n - from);
+    GetPen(&pen);
+    SetRect(&e, pen.h, r.top, r.right, r.top + y);
+    if (e.left < e.right) EraseRect(&e);
+    if (n <= S.line[0]) {       /* the probe's figures */
+        MoveTo(r.left, r.top + y + fi.ascent);
+        DrawText((Ptr)S.line, n, S.line[0] - n + 1);
+        GetPen(&pen);
+        SetRect(&e, pen.h, r.top + y, r.right, r.top + 2 * y);
+        if (e.left < e.right) EraseRect(&e);
+    }
+    TextMode(srcOr);
+}
+static pascal void SizeLineItem(DialogPtr d, short item)
+{
+    (void)item;
+    DrawSizeLine(d, 1);
+}
+
+/* Item 12's words: the total, or the total so far, against the chosen
+ * volume's free space; the free space alone when there is nothing to
+ * count. */
 static void WriteSizeLine(DialogPtr dlg)
 {
     Str255 t;
     short ty;
-    Handle h;
-    Rect r;
     GrafPtr save;
     if (LMGetSFSaveDisk() != S.lastDisk) TakeVolume();
     t[0] = 0;
@@ -195,7 +237,7 @@ static void WriteSizeLine(DialogPtr dlg)
 #ifdef UNC_AT_DESTCOUNT
     /* The probe build's measurements, after the line: the longest slice
      * and the number of slices, the count's ticks, the stack it used. */
-    PutStr(t, " [s");
+    PutStr(t, "[s");
     PutNum(t, S.maxSlice);
     PutStr(t, " n");
     PutNum(t, S.slices);
@@ -209,12 +251,15 @@ static void WriteSizeLine(DialogPtr dlg)
     }
     PutStr(t, "]");
 #endif
+    S.shownAt = LM_TICKS;
+    /* The first character that differs; none: nothing is drawn. */
+    for (ty = 1; ty <= t[0] && ty <= S.line[0] && t[ty] == S.line[ty]; ty++) ;
+    if (ty > t[0] && t[0] == S.line[0]) return;
+    BlockMoveData(t, S.line, t[0] + 1);
     GetPort(&save);
     SetPort((GrafPtr)dlg);
-    GetDialogItem(dlg, 12, &ty, &h, &r);
-    SetDialogItemText(h, t);
+    DrawSizeLine(dlg, ty);
     SetPort(save);
-    S.shownAt = LM_TICKS;
 }
 
 /* The count's side: one fork into the total. */
@@ -594,6 +639,8 @@ static pascal short DestHook(short item, DialogPtr dlg)
         GrafPtr save;
         GetDialogItem(dlg, 10, &t, &h, &r);
         SetDialogItem(dlg, 10, t, (Handle)NewUserItemUPP(NewButtonItem), &r);
+        GetDialogItem(dlg, 12, &t, &h, &r);
+        SetDialogItem(dlg, 12, t, (Handle)NewUserItemUPP(SizeLineItem), &r);
         GetPort(&save);
         SetPort((GrafPtr)dlg);
         InvalRect(&r);
@@ -681,6 +728,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.co = S.stop = S.shown = 0;
     S.n = S.cap = 0;
     S.shownAt = 0;
+    S.line[0] = 0;
 #ifdef UNC_AT_DESTCOUNT
     S.maxSlice = S.slices = S.startAt = S.endAt = 0;
 #endif
