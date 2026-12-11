@@ -53,10 +53,11 @@ static struct {
     unsigned long n, cap;       /* ... forks in it, room for */
     unsigned long k;            /* the chosen volume's block, in 512s */
     unsigned long need;         /* the forks so far, each rounded to k */
+    unsigned long bytes;        /* ... and as they are, in bytes */
     unsigned long freeu;        /* the chosen volume's free space, in 512s */
     unsigned long sliceAt, shownAt;
     /* Item 12's two rows, as drawn: S is .data, carried in the image, so
-     * no Str255. 47 characters is more than the item's 215 pixels hold. */
+     * no Str255. 47 characters is more than the item's 231 pixels hold. */
     unsigned char row[2][48];
 #ifdef UNC_AT_DESTCOUNT
     unsigned long startAt, endAt, maxSlice, slices;
@@ -222,14 +223,23 @@ static void SetRow(DialogPtr dlg, short n, const unsigned char *t)
     DrawRow(dlg, n, i);
 }
 
-/* Item 12's words. Row 0: the total, or the total so far; row 1: the
- * chosen volume's free space. With nothing to count, the free space alone,
- * on row 0. */
+/* Item 12's words. Row 0: what the files hold and, in parentheses, what
+ * they take on the chosen disk, every fork rounded to its blocks: "Needs
+ * 816 K (938 K on disk)"; while counting, the same figures growing. Where
+ * both do not fit the row, the size on disk alone, which is the one the
+ * free space is held to: "Needs 9.7 MB on disk". Row 1: the chosen
+ * volume's free space. With nothing to count, the free space alone, on
+ * row 0. */
 static void WriteSizeLine(DialogPtr dlg)
 {
     Str255 t, f;
     GrafPtr save;
+    short ty, n;
+    Handle ih;
+    Rect r;
     if (LMGetSFSaveDisk() != S.lastDisk) TakeVolume();
+    GetPort(&save);
+    SetPort((GrafPtr)dlg);
     t[0] = f[0] = 0;
     PutSize(f, S.freeu);
     PutStr(f, S_DEST_FREE);
@@ -237,14 +247,18 @@ static void WriteSizeLine(DialogPtr dlg)
         BlockMoveData(f, t, f[0] + 1);
         f[0] = 0;
     } else {
-        /* Paused, the total so far is what is known: a lower bound. */
-        if (S.co != 2 && !S.paused && S.need <= S.freeu)
-            PutStr(t, S_DEST_COUNTING);
-        else {
-            PutStr(t, S.need > S.freeu ? S_DEST_TOOBIG : S_DEST_NEEDS);
-            if (S.kind == 2 || S.co != 2) PutStr(t, S_DEST_OVER);
-        }
+        PutStr(t, S.need > S.freeu ? S_DEST_TOOBIG : S_DEST_NEEDS);
+        n = t[0];
+        PutSize(t, (S.bytes >> 9) + ((S.bytes & 511) != 0));
+        PutStr(t, " (");
         PutSize(t, S.need);
+        PutStr(t, S_DEST_ONDISK ")");
+        GetDialogItem(dlg, 12, &ty, &ih, &r);
+        if (TextWidth((Ptr)t, 1, t[0]) > r.right - r.left) {
+            t[0] = (unsigned char)n;
+            PutSize(t, S.need);
+            PutStr(t, S_DEST_ONDISK);
+        }
     }
 #ifdef UNC_AT_DESTCOUNT
     /* The probe build's figures, after the free space: the longest slice,
@@ -263,8 +277,6 @@ static void WriteSizeLine(DialogPtr dlg)
     }
     PutStr(f, "]");
 #endif
-    GetPort(&save);
-    SetPort((GrafPtr)dlg);
     SetRow(dlg, 0, t);
     SetRow(dlg, 1, f);
     SetPort(save);
@@ -276,6 +288,7 @@ static void CountFork(uint32_t bytes)
 {
     unsigned long u;
     if (bytes == 0 || S.kind == 0) return;
+    S.bytes += bytes;
     if (S.n >= S.cap) {
         if (!S.units) S.units = NewHandle(0);
         if (S.units) SetHandleSize(S.units, (long)(S.cap + 128) * 4);
@@ -783,6 +796,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.kind = a->kind;
     S.co = S.stop = S.shown = S.enough = S.paused = 0;
     S.n = S.cap = 0;
+    S.bytes = 0;
     S.shownAt = 0;
     S.row[0][0] = S.row[1][0] = 0;
 #ifdef UNC_AT_DESTCOUNT
