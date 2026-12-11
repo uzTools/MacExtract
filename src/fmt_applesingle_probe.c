@@ -69,8 +69,10 @@ UncFormat unc_applesingle_probe(const uint8_t *head, int32_t len, UncIO *io)
  *  - 12, ASMsdosInfo: a filler byte, then the attribute, whose 0x01 is
  *    AS_DOS_READONLY — read-only on DOS is how HFS spells locked.
  * Either of 10 or 12 locks the file; neither unlocks one the other
- * locked. Entry 11, ProDOS's access word, is not read: the RFC gives its
- * size and not its bits, and no reference here does. */
+ * locked. Entry 11, ProDOS file info, is read by the AppleSingle reader
+ * alone (fmt_applesingle.c, as_prodos), not here: this function is
+ * resident on the Macintosh, and MIME and the Mac OS X sidecars, its other
+ * callers, have no specimen carrying 11. */
 void unc_as_record(UncEntryInfo *e, uint32_t id, const uint8_t *p, uint32_t n)
 {
     uint32_t k, d;

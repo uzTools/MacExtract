@@ -20,7 +20,9 @@
  * info (three filler bytes, then ioFlAttrib, whose 0x01 is AS_LOCKED),
  * 12 = MS-DOS file info (a filler byte, then the attribute, whose 0x01
  * is AS_DOS_READONLY). Read-only on DOS is how HFS spells locked, so
- * either bit locks the file.
+ * either bit locks the file. 11 = ProDOS file info (access, file type,
+ * aux type: the lock, and a type and creator where entry 9 gives none;
+ * as_prodos, below).
  *
  * ONE tolerance here is not the RFC's, and cannot be, because the RFC
  * forbids what it tolerates: "byte ordering in the file fields follows
@@ -41,9 +43,72 @@
  * and keeps the on-stack table small (64 * 12 = 768 bytes). */
 #define AS_MAX_ENTRIES 64
 
-/* unc_as_record, entries 8 to 12, is in fmt_applesingle_probe.c: MIME's
- * appledouble and the Mac OS X sidecars read it too, so it stays resident
- * on the Macintosh while this reader is an overlay. */
+/* unc_as_record, entries 8, 9, 10 and 12, is in fmt_applesingle_probe.c:
+ * MIME's appledouble and the Mac OS X sidecars read it too, so it stays
+ * resident on the Macintosh while this reader is an overlay. */
+
+/* AppleSingle entry 11, ProDOS File Info: `access`, the file type and the
+ * aux type, as a Macintosh file's lock, type and creator.
+ *
+ * Source: the layout, 8 bytes big-endian — access u16 (ProDOS's access
+ * byte in the low byte), file type u16, aux type u32 — is CiderPress II
+ * 1.2.0's reader and writer (DiskArc/Arc/AppleSingle_FileEntry.cs, read
+ * 527-540, write 972-982); rfc1740.txt gives only the length. The lock:
+ * ProDOS's write-enable bit, 0x02, clear is HFS's locked
+ * (DiskArc/FS/HFS_FileEntry.cs, Access). The type: FileAttribs.cs,
+ * ProDOSToHFS, which follows "GS/OS AppleShare File System Translator
+ * External ERS" (1992) as that file quotes it, creator 'pdos' and
+ * TXT/$0000 'TEXT', SYS 'PSYS', S16 'PS16' unless its aux is $DBxx,
+ * MDI/$0000 'MIDI', SND/$0000 'AIFF' and /$0001 'AIFC', LBR/$0005 a Disk
+ * Copy image, and otherwise 'p', the type byte and the aux word. Two
+ * choices, each held to CiderPress II writing the same files to an HFS
+ * disk (tools/run_meta.py, PRODOS_CP2; DECISIONS.md 2026-12-11, *the
+ * ProDOS file info*): SRC is 'p'-encoded, as its code does, where the
+ * comment it quotes says 'TEXT'; and NON/$0000, which it treats as no
+ * type at all, states none. Entry 9, where present, wins the type and
+ * creator, as there; the lock is the access byte's either way.
+ *
+ * Here, in the reader, and not in unc_as_record: that one is resident on
+ * the Macintosh for MIME's appledouble part and the Mac OS X sidecars,
+ * which this would cost every extraction's budget, and Mac OS X's
+ * copyfile writes no entry 11; MIME and the sidecars leave it unread
+ * (OPEN_ITEMS.md, *The metadata the archives hold and the readers
+ * drop*). */
+/* The named types: file type, how the aux type must match (0 equal to
+ * `aux`, 1 anything, 2 anything but $DBxx), aux, the Macintosh type. */
+static const uint8_t AS_PRODOS_NAMED[7][8] = {
+    { 0x04, 0, 0x00, 0x00, 'T', 'E', 'X', 'T' },
+    { 0xFF, 1, 0x00, 0x00, 'P', 'S', 'Y', 'S' },
+    { 0xB3, 2, 0x00, 0x00, 'P', 'S', '1', '6' },
+    { 0xD7, 0, 0x00, 0x00, 'M', 'I', 'D', 'I' },
+    { 0xD8, 0, 0x00, 0x00, 'A', 'I', 'F', 'F' },
+    { 0xD8, 0, 0x00, 0x01, 'A', 'I', 'F', 'C' },
+    { 0xE0, 0, 0x00, 0x05, 'd', 'I', 'm', 'g' },  /* creator 'dCpy' */
+};
+
+static void as_prodos(UncEntryInfo *e, uint8_t access, uint8_t ft,
+                          uint16_t aux)
+{
+    const uint8_t *r;
+    unsigned i;
+    if (e->locked != UNC_LOCK_YES)
+        e->locked = (access & 0x02) ? UNC_LOCK_NO : UNC_LOCK_YES;
+    if ((e->meta & UNC_META_FINFO) || e->type || e->creator
+        || (ft == 0 && aux == 0))
+        return;
+    e->creator = 0x70646F73u;                          /* 'pdos' */
+    e->type = 0x70000000u | (uint32_t)ft << 16 | aux;  /* 'p' ft aux */
+    for (i = 0; i < 7; i++) {
+        r = AS_PRODOS_NAMED[i];
+        if (r[0] != ft) continue;
+        if (r[1] == 0 ? aux != unc_get_u16be(r + 2)
+                      : r[1] == 2 && (aux >> 8) == 0xDB) continue;
+        e->type = unc_get_u32be(r + 4);
+        if (i == 6) e->creator = 0x64437079u;          /* 'dCpy' */
+        return;
+    }
+}
+
 
 static uint32_t as_get_u32(const uint8_t *p, int be)
 {
@@ -157,6 +222,10 @@ int unc_appledouble_extract(UncCtx *c)
         case 10: /* Macintosh file info: ioFlAttrib in the fourth byte */
         case 12: /* MS-DOS file info: the attribute in the second byte */
             unc_as_record(&e, id, tmp, n32);
+            break;
+        case 11: /* ProDOS file info: access, file type, aux type */
+            if (n32 >= 8)
+                as_prodos(&e, tmp[1], tmp[3], unc_get_u16be(tmp + 6));
             break;
         default:
             break;

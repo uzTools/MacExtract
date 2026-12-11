@@ -679,6 +679,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-06 (the sidecar's metadata, sized from its own table) — a Mac OS X sidecar's entries are read whole from a buffer the table sizes, so a Spotlight comment anywhere in entry 9 is read; the 1,024-byte window, `side_reach` and `tail` are gone
 - 2026-12-06 (the MacExtract folder as a StuffIt archive) — `dist/MacExtract.sit`, the 800K floppy's three items in a "MacExtract" folder with its own icon, as a version-2 classic StuffIt archive in method 2; Expander 4.0.2 on System 7.5.5 and 6.0 on Mac OS 9.2 expand it, draw the icon and launch MacExtract; the floppies take the grey-label icon; `MacExtract.hqx` goes
 - 2026-12-06 (the application icon, redrawn on the maintainer's LC 475) — the large 16-colour icon takes colour and Apple's document dither, the 256-colour tray turns lavender, the large black-and-white icon loses a shadow column, the pages gain text lines, and the small device's two dashes take colour on every icon that carries it; no code
+- 2026-12-11 (the ProDOS file info) — AppleSingle and AppleDouble entry 11 is read: ProDOS's write-enable bit clear locks the file, and a file with no entry 9 takes a type and creator by the AppleShare mapping; in the reader, BinHex's image, not the resident record function
 
 ---
 
@@ -17562,7 +17563,8 @@ comment arriving by `end_entry`); none of 14 readable ZipIt payloads has
 one. *Corrected 2026-11-13:* neither writer stores one — ZipIt (2026-11-06,
 *what ZipIt does with a Macintosh file*) and MacLHA (2026-11-13, *the
 comment MacLHA never wrote*). AppleSingle entry 11 (ProDOS access): no
-reference states its bits.
+reference states its bits. *Corrected 2026-12-11:* CiderPress II 1.2.0
+states them, and the reader takes them (2026-12-11, *the ProDOS file info*).
 
 **Evidence** (TESTING.md, *The Finder metadata*): `tools/run_meta.py` holds
 generated cases (`tools/synth_envelopes.py`) to deark, macunpack, hexbin,
@@ -28940,3 +28942,52 @@ holds every `icl8`/`ics8` pixel to Apple's 34 icon colours.
 **Not seen:** the shipped application's icon on any Finder; the trial
 files carried the family as a custom icon. `docs/screens/0-icon.png`
 changes at the next release, as the floppy's frame does.
+
+## 2026-12-11 (the ProDOS file info) — AppleSingle and AppleDouble entry 11 is read: ProDOS's write-enable bit clear locks the file, and a file with no entry 9 takes a type and creator by the AppleShare mapping; in the reader, BinHex's image, not the resident record function
+
+**Claim.** An AppleSingle or AppleDouble file made from an Apple II file
+(CiderPress II writes entries 3, 8, 11 and the forks, no entry 9) comes
+out locked where ProDOS's access byte lacks write-enable (0x02), and typed:
+TXT/$0000 `TEXT`, SYS `PSYS`, S16 `PS16` (but $DBxx), MDI/$0000 `MIDI`,
+SND/$0000 and /$0001 `AIFF`/`AIFC`, LBR/$0005 `dImg`/`dCpy`, otherwise `p`,
+the type byte and the aux word, creator `pdos`. Until now those files came
+out 0/0 and never locked.
+
+**Source.** CiderPress II 1.2.0: the layout (`AppleSingle_FileEntry.cs`,
+read 527-540, write 972-982), the lock (`HFS_FileEntry.cs`, Access) and
+the mapping (`FileAttribs.cs`, ProDOSToHFS, which quotes "GS/OS AppleShare
+File System Translator External ERS", 1992). RFC 1740 gives only the
+length, 8.
+
+**Choices**, each held to CiderPress II writing the same files to HFS:
+- **SRC ($B0) is `p`-encoded**, as its code does, where the document its
+  comment quotes says `TEXT`; the `p` form keeps the aux type.
+- **NON/$0000 states no type**: CiderPress II treats it as none and gives
+  its own default, `BINA`/`CPII`.
+- **Entry 9 wins** the type and creator; the lock is entry 11's either way,
+  and as with 10 and 12, none unlocks a file another locked.
+- **In the reader (`fmt_applesingle.c`, BinHex's image), not in
+  `unc_as_record`**, which stays resident for MIME's appledouble part and
+  the Mac OS X sidecars (2026-10-25, *the envelopes that left*). Built
+  there first, it cost every extraction 256 B; Mac OS X's `copyfile`
+  writes no entry 11, and no `applefile` part with one is known, so those
+  two leave it unread (OPEN_ITEMS.md, the metadata table). Asked by the
+  maintainer.
+
+**Evidence.** `tools/run_meta.py`, `prodos_expectations`: the 18 files of
+`tools/synth_as.py`'s `PRODOS` (one per mapping rule and access bit, and
+one with entry 9) and CiderPress II's own 14, against what `cp2 add
+--from-as` wrote for each to an 800K HFS disk inside `tools/sandbox.py`,
+read back by `tools/vmac/hfscat.py`: type, creator and lock, recorded in
+`PRODOS_CP2` (CiderPress II runs nowhere else). All agree; the engine
+before this fails 48 fields; every tampered field is caught.
+
+**Price.** Shipped resident CODE and A5 0 (28,332 and 13,940, as before);
+BinHex's image +276 B, charged only while it is held (AppleSingle,
+AppleDouble, MacBinary, BinHex); the all-resident control +288 B. No tally
+moved (shipped 74/72/72, control 74/70/61); heap 0; stack unchanged
+(`unc_appledouble_extract` 1,516 B, the engine's deepest 3,456 B).
+
+**Not seen.** A byte-swapped AppleSingle's entry 11 is read big-endian, as
+8 to 12 are (no specimen); entry 11 on the Macintosh: the shell writes
+type, creator and lock as it always has.

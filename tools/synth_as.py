@@ -71,6 +71,45 @@ CASES = {
 }
 
 
+# AppleSingle entry 11, ProDOS File Info: access, file type, aux type --
+# u16, u16, u32 big-endian, the access byte in the low byte, as CiderPress
+# II 1.2.0 writes and reads it (DiskArc/Arc/AppleSingle_FileEntry.cs,
+# write 972-982, read 527-540; rfc1740.txt gives the size, 8, and no
+# layout). One file per rule of the ProDOS-to-Macintosh mapping and per
+# access bit; tools/run_meta.py holds the engine to what CiderPress II
+# itself makes of these same files (PRODOS_CP2 there).
+PRODOS = [
+    # name, access, type, aux, finfo (entry 9) or None
+    ("PD txt", 0xC3, 0x04, 0x0000, None),
+    ("PD txt aux", 0xC3, 0x04, 0x0001, None),
+    ("PD bin", 0xC3, 0x06, 0x2000, None),
+    ("PD sys", 0xE3, 0xFF, 0xABCD, None),
+    ("PD s16", 0xC3, 0xB3, 0x0000, None),
+    ("PD s16 db", 0xC3, 0xB3, 0xDB07, None),
+    ("PD src", 0xC3, 0xB0, 0x1234, None),
+    ("PD mdi", 0xC3, 0xD7, 0x0000, None),
+    ("PD snd", 0xC3, 0xD8, 0x0000, None),
+    ("PD snd 1", 0xC3, 0xD8, 0x0001, None),
+    ("PD lbr 5", 0xC3, 0xE0, 0x0005, None),
+    ("PD non aux", 0xC3, 0x00, 0x1234, None),
+    ("PD non", 0xC3, 0x00, 0x0000, None),
+    ("PD acc 01", 0x01, 0x00, 0x0000, None),
+    ("PD acc 02", 0x02, 0x00, 0x0000, None),
+    ("PD acc 21", 0x21, 0x06, 0x0000, None),
+    ("PD acc fd", 0xFD, 0x06, 0x0000, None),
+    ("PD with 9", 0x01, 0x06, 0x2000, b"TEXTttxt" + bytes(8)),
+]
+
+
+def prodos_case(name, access, ftype, aux, finfo):
+    return dict(name=name.encode("mac-roman"),
+                data=("ProDOS file %s.\r" % name).encode("ascii"),
+                rsrc=None, comment=None,
+                dates=(0x10000000, 0x10000100, 0x80000000, 0x80000000),
+                finfo=finfo, fxinfo=None if finfo is None else bytes(16),
+                macinfo=None, dos=None, prodos=(access, ftype, aux))
+
+
 def build(c):
     ents = []
     if c["data"] is not None:
@@ -85,6 +124,8 @@ def build(c):
         ents.append((9, c["finfo"] + c["fxinfo"]))
     if c["macinfo"] is not None:
         ents.append((10, b"\0\0\0" + bytes([c["macinfo"]])))
+    if c.get("prodos") is not None:
+        ents.append((11, struct.pack(">HHI", *c["prodos"])))
     if c["dos"] is not None:
         ents.append((12, bytes([0, c["dos"]])))
     head = struct.pack(">II16sH", 0x00051600, 0x00020000, b"\0" * 16, len(ents))

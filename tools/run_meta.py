@@ -36,6 +36,13 @@ other than the engine:
       (`-`) counts as what a host writes on a new file: zero, unlocked.
       An archive Expander did not extract whole is left out, by name, as
       sitmeta.py's model check leaves it out.
+  AppleSingle entry 11, ProDOS File Info (prodos_expectations)
+      tools/synth_as.py's PRODOS files, one per rule of the ProDOS-to-
+      Macintosh type mapping and per access bit, and CiderPress II's own
+      AppleSingle files where its specimens are present, against what
+      CiderPress II made of each on an HFS disk (PRODOS_CP2, recorded:
+      it runs only in the sandbox): type and creator (`l --finder`) and
+      the lock.
   the Mac OS X sidecars (sidecar_expectations)
       zip's `__MACOSX/._name` and tar's `._name`: tools/synth_macosx.py's
       four archives by construction, and every zip with a sidecar — the
@@ -189,6 +196,101 @@ def expectations(cli):
     else:
         print("run_meta: DiskDoubler 3.7's specimen SKIPPED: no %s" % w)
     return out
+
+
+# AppleSingle entry 11, ProDOS File Info (fmt_applesingle_probe.c,
+# unc_as_prodos): the lock, and the type and creator where entry 9 states
+# none. The oracle is CiderPress II 1.2.0 writing these files to an HFS
+# disk — `cp2 cdi pd.po 800k hfs`, `cp2 add --from-as pd.po pd/*.as`,
+# inside tools/sandbox.py (DECISIONS.md 2026-12-11, *the ProDOS file
+# info*) — and tools/vmac/hfscat.py reading back each catalog record's
+# type, creator and locked bit. Recorded 2026-12-11 from the files
+# tools/synth_as.py's PRODOS writes, so the input here is the input it
+# was given; CiderPress II runs nowhere else. 'BINA'/'CPII' is its own
+# default for a file that states no type (FileAttribs.cs, CREATOR_CPII):
+# the engine states none.
+PRODOS_CP2 = {
+    "PD acc 01": ("42494e41/43504949", 1),
+    "PD acc 02": ("42494e41/43504949", 0),
+    "PD acc 21": ("70060000/70646f73", 1),
+    "PD acc fd": ("70060000/70646f73", 1),
+    "PD bin": ("70062000/70646f73", 0),
+    "PD lbr 5": ("64496d67/64437079", 0),
+    "PD mdi": ("4d494449/70646f73", 0),
+    "PD non": ("42494e41/43504949", 0),
+    "PD non aux": ("70001234/70646f73", 0),
+    "PD s16": ("50533136/70646f73", 0),
+    "PD s16 db": ("70b3db07/70646f73", 0),
+    "PD snd": ("41494646/70646f73", 0),
+    "PD snd 1": ("41494643/70646f73", 0),
+    "PD src": ("70b01234/70646f73", 0),
+    "PD sys": ("50535953/70646f73", 0),
+    "PD txt": ("54455854/70646f73", 0),
+    "PD txt aux": ("70040001/70646f73", 0),
+    "PD with 9": ("54455854/74747874", 1),
+}
+# CiderPress II's OWN AppleSingle files (`cp2 extract --preserve=as` off a
+# ProDOS disk, ~/.cache/macextract/specimens/applesingle-prodos/as/), the
+# same tool adding them to HFS (hfst.po, 2026-12-11). F12 has no entry 11:
+# no lock stated. Skipped, and said so, where the specimens are absent.
+PRODOS_CP2_OWN = {
+    "F1": ("54455854/70646f73", 0), "F2": ("70062000/70646f73", 0),
+    "F3": ("42494e41/43504949", 1), "F4": ("42494e41/43504949", 0),
+    "F5": ("42494e41/43504949", 1), "F6": ("42494e41/43504949", 1),
+    "F7": ("42494e41/43504949", 1), "F8": ("42494e41/43504949", 1),
+    "F9": ("42494e41/43504949", 1), "F10": ("42494e41/43504949", 1),
+    "F11": ("42494e41/43504949", 0), "F12": ("42494e41/43504949", None),
+    "F13": ("42494e41/43504949", 0), "F14": ("50535953/70646f73", 0),
+}
+
+
+def prodos_want(tc, locked):
+    if tc.endswith("/43504949"):
+        tc = "00000000/00000000"
+    return {"tc": tc, "lock": "-" if locked is None else "Ln"[not locked]}
+
+
+def finder_tc(cli, path):
+    """`l --finder`'s type/creator hex, keyed by name."""
+    r = subprocess.run([cli, "l", "--finder", path], capture_output=True)
+    out = {}
+    for line in r.stdout.decode("utf-8", "surrogateescape").splitlines():
+        f = line.split(None, 5)
+        if len(f) == 6 and f[0] == "f":
+            out[f[5]] = f[3]
+    return out
+
+
+def prodos_expectations(work):
+    import synth_as
+    out = []
+    d = os.path.join(work, "prodos")
+    os.makedirs(d, exist_ok=True)
+    for row in synth_as.PRODOS:
+        fx = os.path.join(d, row[0].replace(" ", "_") + ".as")
+        open(fx, "wb").write(synth_as.build(synth_as.prodos_case(*row)))
+        out.append((fx, {row[0]: prodos_want(*PRODOS_CP2[row[0]])},
+                    ("tc", "lock")))
+    if len(out) != len(PRODOS_CP2):
+        raise SystemExit("run_meta: synth_as.PRODOS and PRODOS_CP2 differ")
+    own = os.path.join(os.path.expanduser("~"), ".cache", "macextract",
+                       "specimens", "applesingle-prodos", "as")
+    if os.path.isdir(own):
+        for name, (tc, lk) in PRODOS_CP2_OWN.items():
+            out.append((os.path.join(own, name + ".as"),
+                        {name: prodos_want(tc, lk)}, ("tc", "lock")))
+    else:
+        print("run_meta: CiderPress II's own AppleSingle files SKIPPED: "
+              "no %s" % own)
+    return out
+
+
+def rows_for(cli, fx, fields):
+    got = meta_rows(cli, fx)
+    if "tc" in fields:
+        for name, tc in finder_tc(cli, fx).items():
+            got.setdefault(name, {})["tc"] = tc
+    return got
 
 
 def VMAC_HOME():
@@ -1511,6 +1613,7 @@ def main():
     envwork = tempfile.mkdtemp(prefix="meta-env-")
     exp += envelope_expectations(a.cli, envwork, fails)
     exp += sidecar_expectations(a.cli, envwork, fails)
+    exp += prodos_expectations(envwork)
     sn, su = spot_lsar(a.cli, envwork, fails)
     print("run_meta: Spotlight comments, %d case(s) held against lsar, "
           "%d it cannot read" % (sn, su))
@@ -1521,7 +1624,7 @@ def main():
             print("run_meta: %s is missing — generate it (fixtures/SOURCES.md)"
                   % os.path.basename(fx))
             return 1
-        got = meta_rows(a.cli, fx)
+        got = rows_for(a.cli, fx, fields)
         for name, w in want.items():
             g = got.get(name)
             if g is None:
@@ -1535,7 +1638,7 @@ def main():
     caught = 0
     tried = 0
     for fx, want, fields in exp:
-        got = meta_rows(a.cli, fx)
+        got = rows_for(a.cli, fx, fields)
         for name, w in want.items():
             for k in fields:
                 if k not in w or name not in got:
