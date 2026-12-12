@@ -3691,8 +3691,19 @@ fixtures came from (FORMATS.md, *Apple Installer Tomes*).
    `NFNT` byte for byte and its FOND but for the association table's ids
    and order. Controls: a changed font byte, and an association id naming
    nothing. **Made to fail** (2026-11-11): the family rule narrowed (exit 1).
-   It cannot see an `ircp` file's parts (the six `ircp-wild-*` fixtures are restorable but no suite grades them), attributes, or
-   whether the fonts render.
+5. **An `ircp` file's parts**, QuickDraw GX's four font packages
+   (`ircp-wild-{applechancery,hoeflertext,skia,tektonplus}`): one suitcase
+   under the package's name, empty data fork, held to the one GX 1.1.3's
+   Easy Install put in the Fonts folder, by section 4's rule, Tekton Plus
+   RegularSC excepted, which that install leaves out. Skipped, and said so,
+   without that install (`tools/vmac/README.md`, *QuickDraw GX
+   installed*). **Made to fail** (2026-12-12): Skia's suitcase given as
+   Apple Chancery's, the installed files missing, the RegularSC exception
+   removed.
+
+   Sections 4 and 5 cannot see the other two `ircp-wild-*` fixtures
+   (network items, `Actualización Tomo 1`), which no suite grades, the
+   resources' attributes, or whether the fonts render.
 
 **Controls**: a record claiming one byte more than its stream's tokens use
 is refused; deark's fork and the resource comparison each see one changed

@@ -24698,8 +24698,11 @@ given a new id (2012 becomes 9217; Hoefler Text's five 9217-9221), each
 `FOND`'s font association entry rewritten to that id (its bytes 58-59:
 `07dc` to `2401`), and `STR ` -16397 and `vers` 2 left out. The new ids
 are chosen against the target System, so they are not a property of the
-file. Tekton Plus (`Utilidades para Adobe`) and 06's network items were not
-installed by Easy Install and are not graded.
+file. 06's network items were not installed by Easy Install. Tekton Plus
+was not either, here, but it is when Easy Install is given the disk it asks
+for, `Utilidades para Adobe`; it then leaves out the RegularSC family, a
+`FOND` and two `NFNT`s, and installs the shared outline (corrected
+2026-12-12; `run_tome.py` section 5 grades all four).
 
 **Every font resource is renumbered, and only installing needs it
 (measured).** System 7.5.5's own fonts are 64 parts in Installation Tome
@@ -24905,7 +24908,7 @@ lists bold italic before italic), and each file's length equal (`tests/harness/r
 with two controls). deark's `macrsrc` module, run in `tools/sandbox.py`,
 reads every resource of all 14 files the six specimens make (9 suitcases,
 5 files) as `tests/harness/run_tome.py`'s own parser does: an independent reading of
-the map this engine writes. The four GX `ircp` files (`~/.cache/macextract/specimens/ircp/`, not restorable
+the map this engine writes. The three GX `ircp` files installed then (`~/.cache/macextract/specimens/ircp/`, not restorable
 here): every `sfnt` equal to the installed one, each FOND equal but for its
 association ids. `Compressed Network Items` (records against the 7.5.0 disk
 the update was installed on, Easy and Custom Install): 16 of its 32 records

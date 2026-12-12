@@ -1979,6 +1979,36 @@ is in the script's docstring; the results are DECISIONS.md 2026-10-11, *the
 icon that did not darken*, and `docs/screens/0c-icon-selected-256.png`,
 `0d-icon-selected-16.png`.
 
+## QuickDraw GX installed — `run_tome.py`'s fifth section
+
+`tests/harness/run_tome.py` grades the four GX font `ircp` fixtures against
+what Apple's Installer put in the Fonts folder, kept as MacBinary in
+`~/.cache/macextract/specimens/gx113-installed/` (Apple Chancery, Hoefler
+Text, Skia, Tekton Plus; made 2026-12-12). To make them again, on
+`mv-II256` and a sparse copy of `macosinstall755.dsk` (the section above):
+
+- **The Installer wants real disks.** Copied into a folder of the 7.5.5
+  volume it asks for "Instalación" and stalls. So four 6 MB HFS images,
+  `hformat -l` with the names of El Mac 7's four folders under
+  `:Actualiz. 2.0 para Sistema 7.5:Extras Actualiz. 2.0:QuickDraw™ GX
+  1.1.3:` (`Instalación`, `QuickDraw™ GX 1`, `QuickDraw™ GX 2`,
+  `Utilidades para Adobe`), each filled from its folder with `hcopy -m`
+  (strip the `*` that `hls -F` puts after an application's name).
+- **Each disk's creation date must be the script's**: 0xAC6783E1, the
+  Installer document's `incd` resource, in the MDB's `drCrDate` (bytes 2-5,
+  at 1024 and at the alternate MDB) and in the root folder's catalog record
+  (`hfscat.patch`, offset 10). With the MDB's alone it answers "tiene el
+  mismo nombre, pero no es el disco correcto".
+- Boot the 7.5.5 copy and the four disks together; `c:474,355` the "not
+  shut down" alert, open `Instalación`, launch `Instalación QuickDraw™ GX
+  (7.5)`, Continue, Install (Easy Install), Continue past SimpleText's
+  "older version", OK the PowerTalk advice after about five minutes, then
+  `Reiniciar`, the only button; stop the emulator at the blinking disk.
+- `hcopy -m` the four `FFIL`/`DMOV` files out of `:System Folder:Fonts:`.
+
+Easy Install asks for `Utilidades para Adobe` and installs Tekton Plus
+from it, but not its RegularSC family (`run_tome.py`'s `GXLEFT`).
+
 ## Checking a run off the disk instead of off the screen
 
 `run.py`'s grid carries a file count, two summed CRC-32s and two summed

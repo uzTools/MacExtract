@@ -32,6 +32,11 @@ flag word compared.
      the Installer renumbers and sorts — and nothing named after the
      package comes out. Two controls must fail: a changed byte of a font,
      and an association id that names nothing.
+  5. An `ircp` file's parts (QuickDraw GX's four font packages, the
+     `ircp-wild-*` fonts): one suitcase under the package's name, held by
+     section 4's rule to what GX 1.1.3's Easy Install put in the Fonts
+     folder (GXDIR), Tekton Plus RegularSC excepted (GXLEFT). Skipped,
+     LOUDLY, without that install.
   3. Damage: every 61st byte of a fork stream changed, and the file cut at
      every 997th byte. A change that decodes to the right length is
      caught by Apple's checksum unless no output depends on it; what must
@@ -49,10 +54,11 @@ its output complete and no bit of input left.
 forks it was matched on (its start value and final NOT were fitted to them,
 not read from code). An ircp's inner Tomes, if the wrapper hides them (see
 FORMATS.md). The two longest text-codec length codes, which no stream here
-uses. Dates, which run_diff.py does not compare either. In section 4, the
-'part's of an `ircp` file — QuickDraw GX's fonts, AppleTalk's drivers —
-whose fixtures (`ircp-wild-*`) no suite here grades; the source disk is El Mac 7's (DECISIONS.md 2026-11-11, *the parts the
-Installer expands*, has the one-off grading); the resources' attributes,
+uses. Dates, which run_diff.py does not compare either. In sections 4
+and 5, the other two `ircp-wild-*` fixtures — AppleTalk's network items and
+`Actualización Tomo 1` — which no suite here grades (DECISIONS.md
+2026-11-11, *the parts the Installer expands*, has the one-off grading);
+the resources' attributes,
 which a record does not carry; and whether the fonts render, which the
 emulator settled once.
 
@@ -85,6 +91,17 @@ VMAC = os.environ.get("UNC_VMAC_HOME",
 DISK755 = os.path.join(VMAC, "macosinstall755.dsk")
 OS9IMG = os.path.expanduser(os.environ.get(
     "UNC_OS9_IMG", "~/.cache/macextract/qemu-ppc/MacOS9.img"))
+# QuickDraw GX 1.1.3 installed by Apple's Installer (Easy Install) on
+# System 7.5.5: its Fonts folder's four GX suitcases, as MacBinary
+# (tools/vmac/README.md, *QuickDraw GX installed*).
+GXDIR = os.path.expanduser(os.environ.get(
+    "UNC_GX_INSTALLED", "~/.cache/macextract/specimens/gx113-installed"))
+GXFONTS = ("applechancery", "hoeflertext", "skia", "tektonplus")
+# Easy Install leaves Tekton Plus RegularSC out of every file it writes: its
+# FOND and two NFNTs, the outline it shares with Regular installed
+# (measured 2026-12-12; DECISIONS.md 2026-11-11, *what the Installer wrote*).
+GXLEFT = {"tektonplus": {(b"FOND", 15091), (b"NFNT", 25483),
+                         (b"NFNT", 25484)}}
 FAILS = []
 LISTRE = re.compile(rb"^f +(\d+) +(\d+) ([0-9a-f]{8})/([0-9a-f]{8}) "
                     rb"([0-9a-f]{4}) (.*)$")
@@ -569,28 +586,31 @@ def fond_ids(f):
     return [struct.unpack(">hhh", f[54 + 6 * i:60 + 6 * i]) for i in range(n)]
 
 
-def suitcase_verdict(ours, theirs):
-    """None if `ours` is the installed suitcase but for the FOND's ids and
-    their order, or the first difference. Every font resource must be one
-    of the installed ones byte for byte, and every installed one ours."""
+def suitcase_verdict(ours, theirs, left=()):
+    """None if `ours` is the installed suitcase but for the FONDs'
+    association ids and their order, or the first difference. Every font
+    resource must be one of the installed ones byte for byte, and every
+    installed one ours. `left`: resources of ours, by (type, id), that the
+    Installer is known to leave out of every file it installs."""
     A, B = resources(ours), resources(theirs)
     if A is None or B is None:
         return "not a resource fork"
+    A = {k: v for k, v in A.items() if k not in left}
     fa = [v[2] for k, v in A.items() if k[0] == b"FOND"]
     fb = [v[2] for k, v in B.items() if k[0] == b"FOND"]
-    if len(fa) != 1 or len(fb) != 1:
+    if not fa or len(fa) != len(fb):
         return "%d and %d FONDs" % (len(fa), len(fb))
-    if fond_shape(fa[0]) != fond_shape(fb[0]):
-        return "the FOND differs beyond its association ids"
-    named = [(b"sfnt" if e[0] == 0 else b"NFNT", e[2]) for e in fond_ids(fa[0])]
+    if sorted(map(fond_shape, fa)) != sorted(map(fond_shape, fb)):
+        return "a FOND differs beyond its association ids"
+    named = [(b"sfnt" if e[0] == 0 else b"NFNT", e[2])
+             for f in fa for e in fond_ids(f)]
     for k in A:
         if k[0] in (b"sfnt", b"NFNT") and named.count(k) != 1:
             return "%r %d is named by %d association entries" % (
                 k[0], k[1], named.count(k))
-    for ent in fond_ids(fa[0]):
-        ty = b"sfnt" if ent[0] == 0 else b"NFNT"
-        if (ty, ent[2]) not in A:
-            return "association entry %r names no %r" % (ent, ty)
+    for k in named:
+        if k not in A:
+            return "an association entry names no %r %d" % k
     fonts = lambda R: sorted(v[2] for k, v in R.items()
                              if k[0] in (b"sfnt", b"NFNT"))
     if fonts(A) != fonts(B):
@@ -599,6 +619,23 @@ def suitcase_verdict(ours, theirs):
     if extra:
         return "resources beside the family's: %r" % extra
     return None
+
+
+def suitcase_controls(ours, theirs):
+    """Controls: one byte of a font, and one association id."""
+    A = resources(ours)
+    k = next(k for k in A if k[0] == b"sfnt")
+    body = A[k][2]
+    bad = bytearray(ours)
+    bad[bytes(bad).find(body) + len(body) // 2] ^= 1
+    if suitcase_verdict(bytes(bad), theirs) is None:
+        fail("CONTROL: a changed byte in %r is invisible" % (k,))
+    f = next(v[2] for kk, v in A.items() if kk[0] == b"FOND")
+    bad = bytearray(ours)
+    at = bytes(bad).find(f) + 58
+    bad[at] ^= 0x40
+    if suitcase_verdict(bytes(bad), theirs) is None:
+        fail("CONTROL: an association id naming nothing passes")
 
 
 def parts(mx, fixtures, work, vol):
@@ -646,24 +683,59 @@ def parts(mx, fixtures, work, vol):
                 continue
             graded += 1
             if graded == 1:
-                # Controls: one byte of a font, and one association id.
-                A = resources(ours)
-                k = next(k for k in A if k[0] == b"sfnt")
-                body = A[k][2]
-                bad = bytearray(ours)
-                bad[bytes(bad).find(body) + len(body) // 2] ^= 1
-                if suitcase_verdict(bytes(bad), theirs) is None:
-                    fail("CONTROL: a changed byte in %r is invisible" % (k,))
-                f = next(v[2] for kk, v in A.items() if kk[0] == b"FOND")
-                bad = bytearray(ours)
-                at = bytes(bad).find(f) + 58
-                bad[at] ^= 0x40
-                if suitcase_verdict(bytes(bad), theirs) is None:
-                    fail("CONTROL: an association id naming nothing passes")
+                suitcase_controls(ours, theirs)
         print("  %s: %d families out, %d equal what Apple's Installer "
               "installed but for the FOND's ids" % (base, len(made), graded))
         if vol and graded != len(made):
             fail("%s: %d of %d families graded" % (base, graded, len(made)))
+
+
+def ircp_fonts(mx, work):
+    """QuickDraw GX 1.1.3's font packages, `ircp` files whose resource fork
+    holds the parts: each comes out as one suitcase under the package's
+    name, empty data fork, which must be the one Apple's Installer put in
+    the Fonts folder (GXDIR), but for the FOND's association ids and their
+    order, with the package's own STR and vers left out."""
+    if not os.path.isdir(GXDIR):
+        print("  SKIPPED: no QuickDraw GX install at %s "
+              "(tools/vmac/README.md says how it is made)" % GXDIR)
+        return
+    graded = 0
+    for key in GXFONTS:
+        fx = os.path.join(FIXDIR, "ircp-wild-%s.bin" % key)
+        mb = readf(fx)
+        if not mb:
+            fail("no %s" % fx)
+            continue
+        name = mb[2:2 + mb[1]].decode("mac_roman")
+        inst = readf(os.path.join(GXDIR, name + ".bin"))
+        if not inst:
+            fail("%s: no installed %s in %s" % (key, name, GXDIR))
+            continue
+        dl, rl = struct.unpack(">II", inst[83:91])
+        theirs = inst[128 + ((dl + 127) // 128) * 128:][:rl]
+        out = os.path.join(work, "ircp")
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        r = run([mx, "x", "-o", out, fx])
+        if r.returncode != 0:
+            fail("%s: exit %d: %s" % (key, r.returncode, r.stderr[-200:]))
+            continue
+        got = sorted(os.listdir(out))
+        if got != [name, name + ".rsrc"] or \
+                os.path.getsize(os.path.join(out, name)):
+            fail("%s: %r came out, not one suitcase %r" % (key, got, name))
+            continue
+        ours = readf(os.path.join(out, name + ".rsrc"))
+        why = suitcase_verdict(ours, theirs, GXLEFT.get(key, ()))
+        if why:
+            fail("%s: %s" % (key, why))
+            continue
+        graded += 1
+        if graded == 1:
+            suitcase_controls(ours, theirs)
+    print("  %d of %d GX families equal what Apple's Installer installed "
+          "but for the FOND's ids" % (graded, len(GXFONTS)))
 
 
 def write_manifest(mx, deark, t, work, vols):
@@ -788,6 +860,8 @@ def main():
             print("  SKIPPED in section 4: no System 7.5.5 image at %s"
                   % DISK755)
         parts(a.macextract, pf, work, v755)
+        print("5. 'part' resources of an ircp file: QuickDraw GX's fonts")
+        ircp_fonts(a.macextract, work)
     finally:
         for v in vols:
             v.close()

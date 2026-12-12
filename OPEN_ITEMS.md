@@ -54,6 +54,7 @@ refusal — the brief has grown before, on request.
 | A read error while the format is still being found | reads **"not a recognized archive"** | the maintainer, 2026-11-08: either way only a good copy helps (DECISIONS.md 2026-11-07, *the read error that read as end of file*) |
 | The wait before the first callback — up to 2.8 s (BinHex), 1.0 s (Tar) on a Mac Plus | **accepted**, 2026-11-08 | the scan that finds a zip behind other bytes (DECISIONS.md 2026-11-08, *the scan made twice*; FORMATS.md, *How long a click waits*) |
 | MacExtract as Internet Config's post-processor | **out**, 2026-11-09; `companion/icsetup` kept at 9e149a5 | Internet Config cannot say where a download goes; those are the post-processor's preferences, and MacExtract has none (DECISIONS.md 2026-11-09, *the helper Internet Config would call*) |
+| One shared file for the code every helper carries (a "Helper Code" file and a loader in each; 50–60 KB across the set, ESTIMATE) | **not built**; each helper carries its own, about 7 KB | the maintainer, 2026-12-12 |
 | A click waiting for the next progress callback or write — up to 0.9 s on a Mac Plus (Zip; FORMATS.md, *How long a click waits*); a short click on the menu bar lost; a menu held down pauses the extraction | **accepted**, 2026-11-06; corrected 2026-12-11 | input is queued; Cancel flashes when taken (DECISIONS.md 2026-11-06, *the step a click waits for*; 2026-12-11, *the click a write answers*) |
 
 Nothing is detect-only: an unextractable file is `UNC_FORMAT_UNKNOWN`
@@ -278,22 +279,11 @@ grade against.
 
 FORMATS.md, *Apple Installer Tomes*. Left:
 
-- **The six `ircp` fixtures' expansion was graded once by hand**
-  (2026-11-11), in no suite; their forks carry no record checksum, so
-  Apple's per-fork checksum does not reach them (2026-12-05).
+- **Two of the six `ircp` fixtures are in no suite**: network items,
+  graded once by hand against the 7.5.0 disk (2026-11-11), and
+  `Actualización Tomo 1`; their forks carry no record checksum, so Apple's
+  per-fork checksum does not reach them (2026-12-05). The four GX fonts are
+  `run_tome.py`'s (TESTING.md).
 - **deark widens InstaCompOne's long distance one byte early** (1,644; the
   specification and Apple's files say 1,645). No repro written; the
   maintainer posts upstream reports.
-
-## The double-click helpers: what is left
-
-Twenty-five helpers ship in `dist/` and on every disk, twenty-four released
-in v0.47.0 (DECISIONS.md 2026-10-11, *the stub that hands it on*;
-2026-11-04, *the helpers in dist*). Left:
-
-- **One shared file for the code every helper carries.** The helpers, about
-  7 KB each, differ only in creator, bundle and icons; a "Helper Code" file in the
-  Helpers folder, with a small loader in each, would save 50–60 KB across
-  the set (ESTIMATE, not measured). The helpers then stay in one folder,
-  which the maintainer accepts (2026-11-16).
-
