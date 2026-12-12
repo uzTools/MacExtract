@@ -225,44 +225,36 @@ static void SetRow(DialogPtr dlg, short n, const unsigned char *t)
 
 /* Item 12's words. Row 0: what the files hold and, in parentheses, what
  * they take on the chosen disk, every fork rounded to its blocks: "Needs
- * 816 K (938 K on disk)"; while counting, the same figures growing. Where
- * both do not fit the row, the size on disk alone, which is the one the
- * free space is held to: "Needs 9.7 MB on disk". Row 1: the chosen
- * volume's free space. With nothing to count, the free space alone, on
- * row 0. */
+ * 816 K (938 K on disk)", growing while it counts; the longest, 99.9 MB
+ * twice, is 213 of the row's 231 pixels. Row 1: the chosen volume's free
+ * space, "Too big: only 785 K free." when the size on disk is more. With
+ * nothing to count, the free space alone, on row 0. */
 static void WriteSizeLine(DialogPtr dlg)
 {
     Str255 t, f;
     GrafPtr save;
-    short ty, n;
-    Handle ih;
-    Rect r;
+    Boolean big;
     if (LMGetSFSaveDisk() != S.lastDisk) TakeVolume();
-    GetPort(&save);
-    SetPort((GrafPtr)dlg);
+    big = S.kind != 0 && S.need > S.freeu;   /* the volume just taken */
     t[0] = f[0] = 0;
+    if (big) PutStr(f, S_DEST_TOOBIG);
     PutSize(f, S.freeu);
     PutStr(f, S_DEST_FREE);
     if (S.kind == 0) {
         BlockMoveData(f, t, f[0] + 1);
         f[0] = 0;
     } else {
-        PutStr(t, S.need > S.freeu ? S_DEST_TOOBIG : S_DEST_NEEDS);
-        n = t[0];
+        PutStr(t, S_DEST_NEEDS);
         PutSize(t, (S.bytes >> 9) + ((S.bytes & 511) != 0));
         PutStr(t, " (");
         PutSize(t, S.need);
         PutStr(t, S_DEST_ONDISK ")");
-        GetDialogItem(dlg, 12, &ty, &ih, &r);
-        if (TextWidth((Ptr)t, 1, t[0]) > r.right - r.left) {
-            t[0] = (unsigned char)n;
-            PutSize(t, S.need);
-            PutStr(t, S_DEST_ONDISK);
-        }
     }
 #ifdef UNC_AT_DESTCOUNT
     /* The probe build's figures, after the free space: the longest slice,
-     * the slices, the count's ticks, the stack it used. */
+     * the slices, the count's ticks, the stack it used. Not after "Too
+     * big", which they would carry past the row into the buttons. */
+    if (!big) {
     PutStr(f, " [");
     PutNum(f, S.maxSlice);
     PutStr(f, " ");
@@ -276,7 +268,10 @@ static void WriteSizeLine(DialogPtr dlg)
         PutNum(f, (unsigned long)(COUNT_STACK - u));
     }
     PutStr(f, "]");
+    }
 #endif
+    GetPort(&save);
+    SetPort((GrafPtr)dlg);
     SetRow(dlg, 0, t);
     SetRow(dlg, 1, f);
     SetPort(save);

@@ -119,7 +119,7 @@
 #define S_DEST_DRIVE        "Drive"         /* System 7 on relabels it Desktop */
 /* C: the destination dialog's size line (item 12) */
 #define S_DEST_NEEDS        "Needs "
-#define S_DEST_TOOBIG       "Too big: needs "
+#define S_DEST_TOOBIG       "Too big: only "  /* then the free space */
 #define S_DEST_ONDISK       " on disk"  /* the size the disk's blocks make it */
 #define S_DEST_FREE         " free."   /* the size line's second row */
 #define S_DEST_K            " K"
