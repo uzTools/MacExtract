@@ -577,7 +577,13 @@ static void LoadFolderIcon(void)
     }
     if (*(const short *)0x028EL <= 0) return;   /* ROM85: no OpenRFPerm */
     cur = CurResFile();
+    /* Opened, a resource file's preloaded resources are read: the Finder's
+     * are its code, about 78 KB of a System 6.0.8 floppy for this 32-byte
+     * icon (traced on mv-1M-1d, DECISIONS.md 2026-12-12, *the Finder read
+     * for its icon*). */
+    SetResLoad(false);
     ref = OpenRFPerm(LMGetFinderName(), LMGetBootDrive(), fsRdPerm);
+    SetResLoad(true);
     if (ref == -1) return;
     h = Get1Resource('SICN', 128);
     if (h && GetHandleSize(h) >= 32) {

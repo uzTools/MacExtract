@@ -686,6 +686,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-12 (the size the dialog counts) — the destination dialog totals the archive while it is up, on a stack of its own, each fork rounded to the chosen disk's blocks; it opens where the Open dialog was, and Cancel brings the Open dialog back; +248 B resident with the two entries below
 - 2026-12-12 (the dialog that asked for the System) — Standard File's pieces in the System file are held from launch to the destination dialog, so an archive opened from the Finder on one floppy drive costs the System disk once, not twice, and the dialog opens on the archive's disk
 - 2026-12-12 (the read-ahead filled before the first file) — a plain archive's read-ahead is filled when its first entry begins, before that entry's file is created, so floppy to floppy on one drive costs two swaps fewer; +68 B resident
+- 2026-12-12 (the Finder read for its icon) — the Finder's file is opened for the New button's folder icon with resources not loaded, so a launch on System 3 or 6 no longer reads the Finder's preloaded code, about 80 KB, for 32 bytes; 0 B resident
 
 ---
 
@@ -29192,3 +29193,23 @@ which fills it while the archive's disk is still in. `mv-1M-1d`, System
 archive, blank before; archive, blank after. 84 of its 86 files compared
 with the CLI's, resource forks masked as the tiers mask them: none
 differ; the two named with a slash were not looked up. +68 B resident.
+
+## 2026-12-12 (the Finder read for its icon) — the Finder's file is opened for the New button's folder icon with resources not loaded, so a launch on System 3 or 6 no longer reads the Finder's preloaded code, about 80 KB, for 32 bytes; 0 B resident
+
+**Found** in the trace of *the dialog that asked for the System*
+(above): at launch, `LoadFolderIcon` opened the Finder's resource fork
+for its `SICN` 128, and opening a resource file reads every resource
+marked preload, which in the Finder is its code. Systems 3.0 and 6 only:
+System 7 and later give the icon from the System file before the Finder
+is opened.
+
+**Fix:** `SetResLoad(false)` around `OpenRFPerm`, on again before
+`Get1Resource`. `mv-1M-1d`, System 6.0.8 (the stripped boot floppy),
+an archive opened from the Finder, the boot image's reads at the
+launch's request for the System disk: from the Finder's file 86.5 KB
+before, 6.5 KB after (its map and the icon); from the disk in all 156 KB
+before, 74 KB after (Mini vMac reads in 4 KB pieces, so both are the
+emulator's reads, not the Mac's). The folder icon drawn as before.
+`IMAGE_DESTDLG` +12 B, resident 0.
+
+**Not measured:** the seconds this saves on a real floppy.
