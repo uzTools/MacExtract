@@ -800,12 +800,14 @@ static int32_t Ask(OvlDestArgs *a)
     SFPPutFile(where, "\p", "\p" S_SF_DEST_NAME, NewDlgHookUPP(DestHook),
                &dest, 140, NewModalFilterUPP(DestFilter));
     CountEnd();
+    /* Cancelled, the Open dialog may come back and this one after it: the
+     * folder icon is kept, not read again from the startup disk. */
+    if (!dest.good) return 0;
     if (S.cicn) {               /* heap the engine's budget would lose */
         DisposeCIcon(S.cicn);
         S.cicn = NULL;
     }
     S.haveSICN = 0;
-    if (!dest.good) return 0;
     a->vol = dest.vRefNum;
     return 1;
 }

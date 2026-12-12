@@ -3740,8 +3740,11 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
 #ifndef UNC_MAC_AUTOTEST
 /* Where should the files go: asked by RunExtract once the format is known,
  * for the first layer of a file only (gAskDest), and after it the progress
- * window opens (ProgOpen). Cancel ends the launch (ExitToShell). */
+ * window opens (ProgOpen). Cancel goes back to the Open dialog when the
+ * archive was chosen there, and ends the launch when the Finder handed it
+ * over (gDestCancel, read by main). */
 static Boolean gAskDest;
+static Boolean gDestCancel;
 static short gDestVol;
 static Point gDestWhere;
 static void ProgOpen(Progress *pr, ConstStr255Param name);
@@ -4023,8 +4026,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         /* The destination is asked only of a file something here will
          * extract: any other goes on to fail as it always did, writing
          * nothing, and is told so without the question (the maintainer,
-         * 2026-10-18). Cancel there ends the launch on the spot; the
-         * archive is the one file open. */
+         * 2026-10-18). On Cancel the archive is the one file open, and
+         * nothing is allocated or released yet: the decoders go after the
+         * dialog (ovl_release_if_unwanted), so the Open dialog can come
+         * back without reading anything from the disk. */
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
             /* What the dialog counts: nothing for a set or a zip's
@@ -4033,7 +4038,8 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             if (!AskDest(&outVol, kind, extractedAs, refNum, fileSize,
                          inVol)) {
                 if (refNum) FSClose(refNum);
-                ExitToShell();
+                gDestCancel = true;
+                return UNC_ERR_ABORTED;
             }
             outDir = 0;
             gDestVol = outVol;
@@ -6067,6 +6073,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                 r2 = RunExtract(curVol, curDir, curName, outVol, outDir,
                                 vRefNum, dirID, &prog, &e2, &x2,
                                 gFork == 2 ? NULL : &shape);
+#ifndef UNC_MAC_AUTOTEST
+                if (gDestCancel) { gPr = NULL; return; }   /* no window yet */
+#endif
                 if (gFork == 2) {
                     if (r2 != UNC_ERR_FORMAT) {
                         ret = r2;
@@ -6748,7 +6757,8 @@ int main(void)
          * File when the list runs out. The shipped (eager) build reloads
          * its decoders between archives of one list and quits after an
          * archive chosen in Standard File, below. */
-        if (!DropNext(&reply.vRefNum, reply.fName)) {
+        Boolean fromSF = !DropNext(&reply.vRefNum, reply.fName);
+        if (fromSF) {
 #ifdef UNC_AT_STACK
             SFPGetFile(where, "\p", NULL, -1, NULL, NewDlgHookProc(SFHook),
                        &reply, getDlgID, NULL);
@@ -6769,6 +6779,13 @@ int main(void)
          * 2026-10-18). */
         gAskDest = true;
         ExtractOne(reply.vRefNum, 0, reply.fName, 0, 0);
+        /* Cancel in the destination dialog: chosen in the Open dialog, it
+         * comes back; handed over by the Finder, back to the Finder. */
+        if (gDestCancel) {
+            gDestCancel = false;
+            if (fromSF) continue;
+            break;
+        }
 #ifdef UNC_AT_OVERLAY
         /* The decoders this archive did not need are gone, and reading
          * them again is a disk access the eager lifetime exists to avoid.
