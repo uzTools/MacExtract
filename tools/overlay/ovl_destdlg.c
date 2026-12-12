@@ -224,9 +224,9 @@ static void SetRow(DialogPtr dlg, short n, const unsigned char *t)
 }
 
 /* Item 12's words. Row 0: what the files hold and, in parentheses, what
- * they take on the chosen disk, every fork rounded to its blocks: "Needs
+ * they take on the chosen disk, every fork rounded to its blocks: "Size:
  * 816 K (938 K on disk)", growing while it counts; the longest, 99.9 MB
- * twice, is 213 of the row's 231 pixels. Row 1: the chosen volume's free
+ * twice, is 204 of the row's 231 pixels. Row 1: the chosen volume's free
  * space, "Too big: only 785 K free." when the size on disk is more. With
  * nothing to count, the free space alone, on row 0. */
 static void WriteSizeLine(DialogPtr dlg)
@@ -244,7 +244,7 @@ static void WriteSizeLine(DialogPtr dlg)
         BlockMoveData(f, t, f[0] + 1);
         f[0] = 0;
     } else {
-        PutStr(t, S_DEST_NEEDS);
+        PutStr(t, S_DEST_SIZE);
         PutSize(t, (S.bytes >> 9) + ((S.bytes & 511) != 0));
         PutStr(t, " (");
         PutSize(t, S.need);
