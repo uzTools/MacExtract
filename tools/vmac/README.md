@@ -2786,8 +2786,9 @@ mouseDown, presses Drive and opens it; then answers each destination dialog
 until the Finder is back, and grades all three archives on either volume,
 saying which each landed on. System 6
 geometry, at 1x: at full speed `a2basic` is done before the menu is pulled.
-The Open dialog sits 30 points below and right of `SF_DRIVE`'s, where a click
-lands on Eject and ejects the boot disk. `--pad` names the pair `aa.*`/`bb.*`,
+The Open dialog sits where the first one did, at `SF_DRIVE`'s geometry, since
+2026-12-12; until then it sat 30 points below and right, where a click at
+`SF_DRIVE` landed on Eject and ejected the boot disk. `--pad` names the pair `aa.*`/`bb.*`,
 so every record of the Finder's list ends on a pad byte. A `-D
 UNC_AT_HEAPLOG` build logs the list's size against its walked end, and `-D
 UNC_AT_PARMSLACK` appends 16 bytes of slack to it at launch (DECISIONS.md
