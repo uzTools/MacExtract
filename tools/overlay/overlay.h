@@ -190,6 +190,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_DDSEG_PAYLOAD      73  /* a = OvlArgs* (obj desc, in head, len, pos part, extra size, off_out) */
 #define OVL_MIMESEG_HEAD       74  /* a = OvlArgs* (obj desc, in io, pos part, extra size, off_out) */
 #define OVL_SEGRUN_INIT        75  /* a = NULL, b = SegRunFns*; returns its SegRunExports* */
+#define OVL_DEST_RELEASE       76  /* Standard File's System resources, held since
+                                    * OVL_DEST_LOADICON, purgeable again */
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */
 #define OVL_PEEK_UNNAMED       0xFF

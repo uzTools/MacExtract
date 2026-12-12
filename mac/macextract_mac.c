@@ -3755,11 +3755,14 @@ static void ProgOpen(Progress *pr, ConstStr255Param name);
  * bundle and given back with it, so none of it is resident while the engine
  * extracts. Only the eager lifetime keeps the bundle until after the
  * dialog. */
-static void DestIconLoad(void)
+static void DestCall(int32_t which)
 {
     OverlayEntry e = ovl_image(OVL_ID_DESTDLG);
-    if (e) e(NULL, OVL_DEST_LOADICON, NULL, NULL);
+    if (e) e(NULL, which, NULL, NULL);
 }
+/* The New button's folder icon, and Standard File's pieces held until the
+ * dialog (ovl_destdlg.c, HoldSF). */
+#define DestIconLoad() DestCall(OVL_DEST_LOADICON)
 #endif
 
 
@@ -4045,6 +4048,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             gDestVol = outVol;
             ProgOpen((Progress *)prog->ctx, name);
         }
+#ifdef UNC_SHELL_IMAGES
+        /* Not asked: what was held for the dialog goes back. */
+        else if (gAskDest) DestCall(OVL_DEST_RELEASE);
+#endif
         gAskDest = false;
         /* Each layer counts its own bytes from zero, so the rate is timed
          * from where that layer starts, and the first from its progress

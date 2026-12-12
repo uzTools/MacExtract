@@ -777,6 +777,32 @@ static pascal Boolean DestFilter(DialogPtr d, EventRecord *e, short *item)
 
 /* The prompt is the layout's item 11: Standard File writes this call's
  * into item 3, parked off-screen. */
+/* Standard File's pieces in the System file, held from launch to the
+ * dialog. Opened from the Finder, no Open dialog has loaded them, and on one
+ * floppy drive the System disk is out by the time the dialog opens: it was
+ * asked for to read them, the archive's disk went out, and the dialog opened
+ * on the System disk with nothing to count. At launch the System disk is in
+ * for the Toolbox anyway. Measured on mv-1M-1d, System 6.0.8, the reads
+ * traced (DECISIONS.md 2026-12-12, *the dialog that asked for the System*).
+ * Only a resource its file marks purgeable is touched, so nothing the System
+ * keeps is made purgeable; read again with resources not loaded, so the
+ * release reads nothing. */
+static void HoldSF(int hold)
+{
+    static const ResType t[5] = { 'PACK', 'PACK', 'CDEF', 'CDEF', 'PAT ' };
+    static const short id[5] = { 3, 0, 0, 1, 17 };
+    int i;
+    if (!hold) SetResLoad(false);
+    for (i = 0; i < 5; i++) {
+        Handle h = GetResource(t[i], id[i]);
+        if (h && *h && (GetResAttrs(h) & resPurgeable)) {
+            if (hold) HNoPurge(h);
+            else HPurge(h);
+        }
+    }
+    SetResLoad(true);
+}
+
 static int32_t Ask(OvlDestArgs *a)
 {
     SFReply dest;
@@ -801,8 +827,10 @@ static int32_t Ask(OvlDestArgs *a)
                &dest, 140, NewModalFilterUPP(DestFilter));
     CountEnd();
     /* Cancelled, the Open dialog may come back and this one after it: the
-     * folder icon is kept, not read again from the startup disk. */
+     * folder icon and Standard File's pieces are kept, not read again from
+     * the startup disk. */
     if (!dest.good) return 0;
+    HoldSF(0);
     if (S.cicn) {               /* heap the engine's budget would lose */
         DisposeCIcon(S.cicn);
         S.cicn = NULL;
@@ -822,6 +850,10 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return 0x4F4B;
     case OVL_DEST_LOADICON:
         LoadFolderIcon();
+        HoldSF(1);
+        return 0;
+    case OVL_DEST_RELEASE:
+        HoldSF(0);
         return 0;
     case OVL_DEST_ASK:
         return Ask((OvlDestArgs *)a);
