@@ -2288,12 +2288,21 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     uint32_t lost = 0;
     OSErr err;
 
-    /* The decoder is set up: read ahead, and a set as much of it as
-     * fits before the destination is touched (SegFill). */
+    /* The decoder is set up: read ahead before the destination is
+     * touched, a set as much of it as fits (SegFill), a plain archive its
+     * first block, read by asking for one byte through the cache and
+     * putting it back. Read at the decoder's next read instead, after this
+     * entry's file was created, it cost one floppy drive two swaps:
+     * archive, destination, archive, destination (the maintainer's Mac
+     * Plus, 2026-12-12). */
     if (!gCacheOn) {
         gCacheOn = 1;
         if (gCacheHost && gCacheHost->fill)
             gCacheHost->fill(gCacheHost, gCachePart);
+        else if (gCacheIO && gCacheIO->refNum) {
+            uint8_t one;
+            if (fio_read(gCacheIO, &one, 1) == 1) gCacheIO->pos--;
+        }
     }
     s->cur = *info;
     ZoneShift(&s->cur);   /* before StampCat or a folder's held date */
