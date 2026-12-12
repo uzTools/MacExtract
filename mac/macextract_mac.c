@@ -619,12 +619,7 @@ static long gMoveBefore, gMoveAfter;   /* the block's ADDRESS, not MaxBlock:
 #endif
 /* ------------------------------------------------------------------ */
 
-typedef struct {
-    long budget;    /* remaining bytes the engine may hold */
-    long initial;   /* starting budget (taken at the first allocation) */
-    long lowmark;   /* lowest budget ever seen => peak = initial - lowmark */
-    char taken;     /* 0 until the budget has been computed */
-} MacAlloc;
+/* MacAlloc: seg_types.h, which the destination dialog's image shares. */
 
 /* The budget is taken at the engine's FIRST ALLOCATION, not before the
  * extraction starts, and on this branch that is a correctness requirement
@@ -2293,12 +2288,21 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     uint32_t lost = 0;
     OSErr err;
 
-    /* The decoder is set up: read ahead, and a set as much of it as
-     * fits before the destination is touched (SegFill). */
+    /* The decoder is set up: read ahead before the destination is
+     * touched, a set as much of it as fits (SegFill), a plain archive its
+     * first block, read by asking for one byte through the cache and
+     * putting it back. Read at the decoder's next read instead, after this
+     * entry's file was created, it cost one floppy drive two swaps:
+     * archive, destination, archive, destination (the maintainer's Mac
+     * Plus, 2026-12-12). */
     if (!gCacheOn) {
         gCacheOn = 1;
         if (gCacheHost && gCacheHost->fill)
             gCacheHost->fill(gCacheHost, gCachePart);
+        else if (gCacheIO && gCacheIO->refNum) {
+            uint8_t one;
+            if (fio_read(gCacheIO, &one, 1) == 1) gCacheIO->pos--;
+        }
     }
     s->cur = *info;
     ZoneShift(&s->cur);   /* before StampCat or a folder's held date */
@@ -3745,8 +3749,11 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
 #ifndef UNC_MAC_AUTOTEST
 /* Where should the files go: asked by RunExtract once the format is known,
  * for the first layer of a file only (gAskDest), and after it the progress
- * window opens (ProgOpen). Cancel ends the launch (ExitToShell). */
+ * window opens (ProgOpen). Cancel goes back to the Open dialog when the
+ * archive was chosen there, and ends the launch when the Finder handed it
+ * over (gDestCancel, read by main). */
 static Boolean gAskDest;
+static Boolean gDestCancel;
 static short gDestVol;
 static Point gDestWhere;
 static void ProgOpen(Progress *pr, ConstStr255Param name);
@@ -3757,15 +3764,21 @@ static void ProgOpen(Progress *pr, ConstStr255Param name);
  * bundle and given back with it, so none of it is resident while the engine
  * extracts. Only the eager lifetime keeps the bundle until after the
  * dialog. */
-static void DestIconLoad(void)
+static void DestCall(int32_t which)
 {
     OverlayEntry e = ovl_image(OVL_ID_DESTDLG);
-    if (e) e(NULL, OVL_DEST_LOADICON, NULL, NULL);
+    if (e) e(NULL, which, NULL, NULL);
 }
+/* The New button's folder icon, and Standard File's pieces held until the
+ * dialog (ovl_destdlg.c, HoldSF). */
+#define DestIconLoad() DestCall(OVL_DEST_LOADICON)
 #endif
 
 
-static int AskDest(short *vol)
+/* `kind`, `f`, `refNum`, `fileSize`, `avol`: the archive the dialog
+ * counts (OvlDestArgs). */
+static int AskDest(short *vol, int kind, UncFormat f, short refNum,
+                   long fileSize, short avol)
 {
     SFReply dest;
     /* Where should the files go? Standard File keeps ONE current
@@ -3803,6 +3816,15 @@ static int AskDest(short *vol)
             OvlDestArgs a;
             a.v = gDestWhere.v;
             a.h = gDestWhere.h;
+            a.kind = (uint8_t)kind;
+            a.fmt = (int32_t)f;
+            a.ref = refNum;
+            a.size = (int32_t)fileSize;
+            a.avol = avol;
+            a.fns = &gSegSetupFns;
+            a.alloc = mal_alloc;
+            a.free = mal_free;
+            a.shortBy = &gShortBy;
             if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
             *vol = a.vol;
             return 1;
@@ -3810,6 +3832,7 @@ static int AskDest(short *vol)
     }
     /* No image (the bundle could not be read): the dialog without New. */
 #endif
+    (void)kind; (void)f; (void)refNum; (void)fileSize; (void)avol;
     SFPutFile(gDestWhere, "\p" S_SF_DEST_PROMPT,
               "\p" S_SF_DEST_NAME, NULL, &dest);
     if (!dest.good) return 0;
@@ -4015,18 +4038,29 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         /* The destination is asked only of a file something here will
          * extract: any other goes on to fail as it always did, writing
          * nothing, and is told so without the question (the maintainer,
-         * 2026-10-18). Cancel there ends the launch on the spot; the
-         * archive is the one file open. */
+         * 2026-10-18). On Cancel the archive is the one file open, and
+         * nothing is allocated or released yet: the decoders go after the
+         * dialog (ovl_release_if_unwanted), so the Open dialog can come
+         * back without reading anything from the disk. */
         if (gAskDest && (famSplit || famZip || segOK ||
                          unc_format_extractable(extractedAs))) {
-            if (!AskDest(&outVol)) {
+            /* What the dialog counts: nothing for a set or a zip's
+             * family (OvlDestArgs). */
+            int kind = !(famSplit || famZip || segOK);
+            if (!AskDest(&outVol, kind, extractedAs, refNum, fileSize,
+                         inVol)) {
                 if (refNum) FSClose(refNum);
-                ExitToShell();
+                gDestCancel = true;
+                return UNC_ERR_ABORTED;
             }
             outDir = 0;
             gDestVol = outVol;
             ProgOpen((Progress *)prog->ctx, name);
         }
+#ifdef UNC_SHELL_IMAGES
+        /* Not asked: what was held for the dialog goes back. */
+        else if (gAskDest) DestCall(OVL_DEST_RELEASE);
+#endif
         gAskDest = false;
         /* Each layer counts its own bytes from zero, so the rate is timed
          * from where that layer starts, and the first from its progress
@@ -6055,6 +6089,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                 r2 = RunExtract(curVol, curDir, curName, outVol, outDir,
                                 vRefNum, dirID, &prog, &e2, &x2,
                                 gFork == 2 ? NULL : &shape);
+#ifndef UNC_MAC_AUTOTEST
+                if (gDestCancel) { gPr = NULL; return; }   /* no window yet */
+#endif
                 if (gFork == 2) {
                     if (r2 != UNC_ERR_FORMAT) {
                         ret = r2;
@@ -6712,19 +6749,11 @@ int main(void)
     where.h = 82;
     where.v = 90;
 
-    /* The destination dialog is placed 30 points down and right of the
-     * file-open one, so that it visibly MOVES when it replaces it. The
-     * two are otherwise near-identical Standard File boxes at the same
-     * spot — same list, same Eject and Drive, differing in a prompt
-     * line, a name box, and Save where Open was — and a reader who is
-     * not looking for those reads the second as the first redrawn.
-     * Both dialogs are Apple's; their size and internal layout are not
-     * ours to change (that would need SFPPutFile and our own DLOG), so
-     * position is the cue available. Measured: the open dialog is
-     * 366x216 and the destination one 322x200, so at +30 both still sit
-     * whole on a 512x342 Mac Plus screen. */
-    gDestWhere.h = where.h + 30;
-    gDestWhere.v = where.v + 30;
+    /* The destination dialog opens where the file-open one does. It was
+     * placed 30 points down and right while the two were near-identical
+     * Standard File boxes, so that it visibly moved; it is a dialog of its
+     * own now, with New and the size line, and needs no such cue. */
+    gDestWhere = where;
 
     for (;;) {
         SFReply reply;
@@ -6744,7 +6773,8 @@ int main(void)
          * File when the list runs out. The shipped (eager) build reloads
          * its decoders between archives of one list and quits after an
          * archive chosen in Standard File, below. */
-        if (!DropNext(&reply.vRefNum, reply.fName)) {
+        Boolean fromSF = !DropNext(&reply.vRefNum, reply.fName);
+        if (fromSF) {
 #ifdef UNC_AT_STACK
             SFPGetFile(where, "\p", NULL, -1, NULL, NewDlgHookProc(SFHook),
                        &reply, getDlgID, NULL);
@@ -6765,6 +6795,13 @@ int main(void)
          * 2026-10-18). */
         gAskDest = true;
         ExtractOne(reply.vRefNum, 0, reply.fName, 0, 0);
+        /* Cancel in the destination dialog: chosen in the Open dialog, it
+         * comes back; handed over by the Finder, back to the Finder. */
+        if (gDestCancel) {
+            gDestCancel = false;
+            if (fromSF) continue;
+            break;
+        }
 #ifdef UNC_AT_OVERLAY
         /* The decoders this archive did not need are gone, and reading
          * them again is a disk access the eager lifetime exists to avoid.

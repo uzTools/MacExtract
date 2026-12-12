@@ -15,6 +15,15 @@ typedef struct {
     uint32_t pos;
 } FileIO;
 
+/* The engine's allocator's state (macextract_mac.c, mal_alloc): the
+ * destination dialog's count makes one of its own. */
+typedef struct {
+    long budget;    /* remaining bytes the engine may hold */
+    long initial;   /* starting budget (taken at the first allocation) */
+    long lowmark;   /* lowest budget ever seen => peak = initial - lowmark */
+    char taken;     /* 0 until the budget has been computed */
+} MacAlloc;
+
 #define kErrorALRT  130      /* the error alert; the set code uses it too */
 #define kSegMaxKnown 64      /* parts we can remember where to find */
 #define kSegVols 24          /* volumes the part dialog keeps track of */

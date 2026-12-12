@@ -37,7 +37,8 @@ resource 'DITL' (140, purgeable, preload) {
         {  29,  12, 127, 230 }, UserItem   { disabled };
         {  88, 252, 108, 332 }, Button     { enabled,  "" };
         {  88, 251, 120, 334 }, UserItem   { disabled };
-        { 136,  15, 176, 230 }, StaticText { disabled, S_DEST_PROMPT };
+        { 131,  15, 149, 230 }, StaticText { disabled, S_DEST_PROMPT };
+        { 149,  15, 185, 246 }, UserItem   { disabled };  /* the size line */
     }
 };
 
@@ -47,10 +48,11 @@ data 'dctb' (140, purgeable, preload) {
 
 /* The New Folder window. Source: System 7.0.1's System file, DLOG/DITL
  * -6046, Standard File's own, items 1-4 as they are; its item 5, a Balloon
- * Help item (a type System 7 introduced), is left out, and it is placed
- * over the destination dialog rather than at -6046's (40, 40). */
+ * Help item (a type System 7 introduced), is left out, and it is centred
+ * over the destination dialog (DLOG 140 at 82..426 across) rather than at
+ * -6046's (40, 40). */
 resource 'DLOG' (141, purgeable, preload) {
-    { 140, 150, 230, 354 },
+    { 110, 152, 200, 356 },
     dBoxProc, visible, noGoAway, 0, 141, "", noAutoCenter
 };
 

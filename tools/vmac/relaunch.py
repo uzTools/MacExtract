@@ -284,13 +284,14 @@ def main():
                 time.sleep(4.0)
                 shot(mac, "r-3b-open.png")
                 # QueueAsk places its Open dialog at the destination
-                # dialog's spot, 30 points down and right of SF_DRIVE's;
-                # left there, the click lands on Eject — and ejects the
-                # boot disk.
-                mac.click(I.SF_DRIVE[0] + 30, I.SF_DRIVE[1] + 30)
+                # dialog's spot, which since 2026-12-12 is the Open
+                # dialog's own (it was 30 points down and right, where a
+                # click at SF_DRIVE landed on Eject and ejected the boot
+                # disk).
+                mac.click(*I.SF_DRIVE)
                 time.sleep(2.0)
                 shot(mac, "r-3c-drive.png")
-                mac.click(I.SF_FIRST_ROW[0] + 30, I.SF_FIRST_ROW[1] + 30)
+                mac.click(*I.SF_FIRST_ROW)
                 mac.key("Return")
                 time.sleep(2.0)
             # The archives after the first, in whatever order the

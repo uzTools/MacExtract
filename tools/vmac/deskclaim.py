@@ -259,15 +259,19 @@ def desktop_claim(macbin, creator, dirid, name, front=True, bundle=False):
 # --- the run ----------------------------------------------------------------
 
 # Solid black rows (75+ px) that identify each outcome, in Mac pixels,
-# measured off this script's own frames on 2026-10-10/11. The Open dialog's
-# top border is at SFGetFile's `where` (82) and the destination dialog's 30
-# points lower (112); the Finder's "could not be opened/printed (the
+# measured off this script's own frames on 2026-10-10/11. Both MacExtract
+# dialogs have their top border at SFGetFile's `where` (82) since
+# 2026-12-12, when the destination dialog stopped opening 30 points lower
+# (112); they are told apart by the bottom border, the destination dialog's
+# at 281/282/285 and the Open dialog's at 293/294/297 (measured off
+# interactive frames that day), and the destination dialog is tested
+# first, since the Open dialog's three rows are the top of both. The Finder's "could not be opened/printed (the
 # application is busy or missing)" alert has its top border at 72. A frame
 # with none of them is `nothing` — a double-click that missed reads that
 # way, and was read as a refusal until 2026-10-11, when a moved icon made
 # exactly that happen.
-# MacExtract's two dialogs by all three rows of their frame (82/85/86 and
-# 112/115/116): a single row matched StuffIt Deluxe 3.5.1's archive window,
+# MacExtract's two dialogs by all three rows of their frame (82/85/86): a
+# single row matched StuffIt Deluxe 3.5.1's archive window,
 # whose border is at 80 and 82, and read it as the Open dialog (2026-10-12).
 # A helper's own alert (companion/stub/stub.r: all five on one rectangle,
 # 90-200) shares the Open dialog's top three rows: told apart by its
@@ -275,7 +279,8 @@ def desktop_claim(macbin, creator, dirid, name, front=True, bundle=False):
 # a highlighted line of the Open dialog's list would fill (measured on
 # "MacExtract could not be found", 2026-11-13).
 DIALOG_ROWS = (("helper", (82, 85, 86, 203, 204, 207), (205, 206)),
-               ("open", (82, 85, 86)), ("handed", (112, 115, 116)),
+               ("handed", (82, 85, 86, 281, 282, 285)),
+               ("open", (82, 85, 86)),
                ("refused", (72,)),
                # System 7.0.1's "could not be opened, because the
                # application program that created it could not be found":

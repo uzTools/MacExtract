@@ -974,6 +974,12 @@ set(OVL_SHELL_DEFS "")
 if("$ENV{UNC_MAC_AUTOTEST}")
     set(OVL_SHELL_DEFS "-DUNC_MAC_AUTOTEST")
 endif()
+# UNC_AT_DESTCOUNT: the destination dialog's count writes its longest
+# slice, its slices, its ticks and the stack it used after the size line
+# (tools/overlay/ovl_destdlg.c), for the emulator to photograph.
+if("$ENV{UNC_AT_DESTCOUNT}")
+    set(OVL_SHELL_DEFS "${OVL_SHELL_DEFS} -DUNC_AT_DESTCOUNT")
+endif()
 foreach(img destdlg segsetup segrun)
     string(TOUPPER ${img} IMG)
     add_custom_command(

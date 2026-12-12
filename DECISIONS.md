@@ -683,6 +683,9 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-11 (LZH 0x46 and 0xff, not read) — the code page and the level-3 attributes header measured redundant on every LZH here; nothing reads them, by the maintainer's call
 - 2026-12-11 (the click a write answers) — the progress window is pumped from the shell's writes as well as the progress callbacks, under one 10 Hz gate; the widest wait for a click halves on the slow formats, for 160 B resident and up to 0.53 % of the time
 - 2026-12-12 (the swaps after the quit) — on System 7.0.1 with one drive, any application launched from a floppy that is ejected while it runs costs that floppy and the next one once it has quit; `onedrive.py` counts only while MacExtract runs
+- 2026-12-12 (the size the dialog counts) — the destination dialog totals the archive while it is up, on a stack of its own, each fork rounded to the chosen disk's blocks; it opens where the Open dialog was, and Cancel brings the Open dialog back; +248 B resident with the two entries below
+- 2026-12-12 (the dialog that asked for the System) — Standard File's pieces in the System file are held from launch to the destination dialog, so an archive opened from the Finder on one floppy drive costs the System disk once, not twice, and the dialog opens on the archive's disk
+- 2026-12-12 (the read-ahead filled before the first file) — a plain archive's read-ahead is filled when its first entry begins, before that entry's file is created, so floppy to floppy on one drive costs two swaps fewer; +68 B resident
 
 ---
 
@@ -29094,3 +29097,98 @@ nothing while it ran, ME, C after, 5 files, quit 5 s after Save. The
 
 **Not seen.** The same on System 6 or a later System 7; and whether the
 user can avoid it: closing ME's window before ejecting it was not tried.
+
+## 2026-12-12 (the size the dialog counts) — the destination dialog totals the archive while it is up, on a stack of its own, each fork rounded to the chosen disk's blocks; it opens where the Open dialog was, and Cancel brings the Open dialog back; +248 B resident with the two entries below
+
+**Taken up again** (the maintainer, 2026-12-12). The parked prototype
+(tag `archive/dest-size-2`) listed the archive before the dialog, under
+the watch cursor, cut off at 180 ticks, for +716 B resident.
+
+**How it counts.** The engine's listing runs as a coroutine on an 8 KB
+stack of its own in the heap, given a 3-tick slice at each of the dialog's
+null events; the Toolbox runs only between slices, so a click waits a
+slice at most (`tools/overlay/ovl_destdlg.c`). Its reads are
+asynchronous, so the dialog runs while the disk seeks. The count pauses
+while the archive's disk is out and goes on when it is back; an
+envelope's count stops at its first entry. A slice zeroes `StkLowPt`:
+the Mac Plus ROM's VBL task takes a stack below the heap's limit for a
+collision, SysError 28 (disassembled, cited in the source).
+
+**What it shows, in the maintainer's words** (2026-12-12): two rows,
+`Size: 816 K (938 K on disk)` and `15.5 MB free.` or `Too big: only
+785 K free.` The first figure is what the files hold; the second each
+fork rounded up to the chosen volume's allocation block (512 B on a
+floppy, 16 KB on a 1 GB volume), because a total that changed with the
+disk unexplained would confuse someone who knew the real size. No
+"Counting", no "over".
+
+**Also the maintainer's:** the dialog opens where the Open dialog was
+(the 30-point offset was a cue from when the two looked alike), the New
+Folder window centred over it, and Cancel brings the Open dialog back
+when the archive was chosen there: nothing is released before the
+dialog, so nothing is read again, and the dialog keeps the folder icon.
+Opened from the Finder, Cancel ends the launch as before.
+
+**Measured.** Mini vMac, the `UNC_AT_DESTCOUNT` probe,
+`MacburgerHelper.sit` (623 entries): counted in 493 ticks, 128 slices,
+the longest wait for a click 3 ticks, 1,610 B of the 8 KB stack used.
+The maintainer's machines: on an SE/30 (System 6.0.8) its 9.7 MB counted
+in about 4 s from the SSD, 20 s from a floppy; on the Mac Plus, booted
+from a French System floppy, 46 s from a floppy, buttons and menus
+answering at once, the count stopping when
+its disk was ejected and going on when it came back. Cancel, the Open
+dialog, then Extract: Downer's two files written (System 6.0.8, 4 MB).
+
+**Cost** (`retake_budgets.py`, all three changes of the day): resident
+CODE +248 B eager and lazy, +120 B default; A5 −24 B eager;
+`IMAGE_DESTDLG` +2,946 B; the count's stack and fork list are heap while
+the dialog is up only. Of the CODE, Cancel's loop is 70 B, the held
+resources 35 B and the read-ahead 68 B (`CODE 1`, one build against the
+other). Shipped tallies unchanged: 74/74, 72/74, 72/74.
+
+**Not seen** on hardware: System 7 and later.
+
+## 2026-12-12 (the dialog that asked for the System) — Standard File's pieces in the System file are held from launch to the destination dialog, so an archive opened from the Finder on one floppy drive costs the System disk once, not twice, and the dialog opens on the archive's disk
+
+**Reported** on the maintainer's Mac Plus (one drive, booted from a
+French System floppy, its version not recorded): a double-clicked archive asked for the System disk, the
+archive's disk, the System disk again, and the destination dialog opened
+on the System disk with nothing counted.
+
+**Found** on `mv-1M-1d` (System 6.0.8, the Finder) with the emulator run
+under `strace` and each read of the boot image mapped to a resource. The
+first request is the launch: menus and the Finder's file, opened for its
+folder icon. The second is the archive. The third is the destination
+dialog: opened from the Finder, no Open dialog has loaded Standard File,
+so `PACK 3`, `PACK 0` (the List Manager), `CDEF 0` and `CDEF 1` are read
+then, and `PAT ` 17. `PACK 3` held alone changed nothing; a 4 KB block
+still read was halved down to `PAT ` 17.
+
+**Fix:** the five are read with the folder icon at launch, while the
+System disk is in for the Toolbox, made unpurgeable if their file marks
+them purgeable, and given back when the dialog closes, kept on Cancel,
+given back too when no dialog is asked (`HoldSF`, `OVL_DEST_RELEASE`).
+The walk: the System disk, the archive's, and the dialog on the
+archive's disk, counted. +35 B resident, +168 B in the image; about
+18 KB of the heap held from launch to the dialog, which reads them
+anyway.
+
+**Not seen:** the fix on the French System it was reported on, nor on
+System 3.0 or 7 with one drive; whether a System other than 6.0.8 needs
+another resource.
+
+## 2026-12-12 (the read-ahead filled before the first file) — a plain archive's read-ahead is filled when its first entry begins, before that entry's file is created, so floppy to floppy on one drive costs two swaps fewer; +68 B resident
+
+**Reported** on the maintainer's Mac Plus (the same French System):
+extracting onto a blank floppy asked for the archive's disk, the blank one, the archive's again,
+then went on from memory. The cache was switched on at the first entry's
+begin (DECISIONS.md 2026-11-19, *the archive read ahead*) but filled at
+the decoder's next read, after the entry's file had been created on the
+destination. A set already filled it before (`SegFill`).
+
+**Fix:** at that begin one byte is read through the cache and put back,
+which fills it while the archive's disk is still in. `mv-1M-1d`, System
+6.0.8, `derived-CursorAnimator.sit` onto a blank floppy: archive, blank,
+archive, blank before; archive, blank after. 84 of its 86 files compared
+with the CLI's, resource forks masked as the tiers mask them: none
+differ; the two named with a slash were not looked up. +68 B resident.

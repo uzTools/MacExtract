@@ -117,6 +117,13 @@
 #define S_DEST_EXTRACT      "Extract"
 #define S_DEST_EJECT        "Eject"
 #define S_DEST_DRIVE        "Drive"         /* System 7 on relabels it Desktop */
+/* C: the destination dialog's size line (item 12) */
+#define S_DEST_SIZE         "Size: "
+#define S_DEST_TOOBIG       "Too big: only "  /* then the free space */
+#define S_DEST_ONDISK       " on disk"  /* the size the disk's blocks make it */
+#define S_DEST_FREE         " free."   /* the size line's second row */
+#define S_DEST_K            " K"
+#define S_DEST_MB           " MB"
 #define S_NF_ASK            "Name of new folder:"
 #define S_NF_UNTITLED       "untitled folder"
 #define S_NF_CREATE         "Create"
