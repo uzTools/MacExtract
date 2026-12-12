@@ -6724,19 +6724,11 @@ int main(void)
     where.h = 82;
     where.v = 90;
 
-    /* The destination dialog is placed 30 points down and right of the
-     * file-open one, so that it visibly MOVES when it replaces it. The
-     * two are otherwise near-identical Standard File boxes at the same
-     * spot — same list, same Eject and Drive, differing in a prompt
-     * line, a name box, and Save where Open was — and a reader who is
-     * not looking for those reads the second as the first redrawn.
-     * Both dialogs are Apple's; their size and internal layout are not
-     * ours to change (that would need SFPPutFile and our own DLOG), so
-     * position is the cue available. Measured: the open dialog is
-     * 366x216 and the destination one 322x200, so at +30 both still sit
-     * whole on a 512x342 Mac Plus screen. */
-    gDestWhere.h = where.h + 30;
-    gDestWhere.v = where.v + 30;
+    /* The destination dialog opens where the file-open one does. It was
+     * placed 30 points down and right while the two were near-identical
+     * Standard File boxes, so that it visibly moved; it is a dialog of its
+     * own now, with New and the size line, and needs no such cue. */
+    gDestWhere = where;
 
     for (;;) {
         SFReply reply;

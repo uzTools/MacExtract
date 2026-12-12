@@ -511,25 +511,23 @@ def accept_destination(mac, pause=3.0):
     time.sleep(1.5)
 
 
-# SFPutFile's Drive button. Two things move it away from SF_DRIVE: its
-# layout is NOT SFGetFile's (there is a name field along the bottom and
-# the buttons sit lower), and since 2026-08-09 the application opens it 30
-# points down and right of the open dialog, ON PURPOSE, so that the second
-# dialog visibly moves rather than looking like the first one redrawn.
-# Measured off 1b-destination.png; if that offset changes in
-# `mac/macextract_mac.c`, this moves with it.
+# The destination dialog's Drive button. Its layout is NOT SFGetFile's (the
+# buttons sit lower), so it is not SF_DRIVE. From 2026-08-09 the
+# application opened it 30 points down and right of the open dialog; since
+# 2026-12-12 at the open dialog's own `where` (`mac/macextract_mac.c`,
+# gDestWhere), and every coordinate here moved 30 up and left with it.
 # Since v0.45.0 the destination dialog is the application's own (DLOG 140
 # and 141, mac/macextract_destdlg.r), laid out as System 7.0.1's Save dialog
 # on every System: Drive, which System 7 relabels Desktop, measured off the
 # PoC's frames on 3.0, 6.0.8 and 7.0.1 alike.
 SF_EJECT = (378, 166)     # Eject in the Open dialog (dest-5)
-SFPUT_DRIVE = (404, 190)
+SFPUT_DRIVE = (374, 160)
 
 
 # System 7's SFPutFile, as this application places it: the Desktop button
 # and the list's second row. Measured off --diskeject's eject-2 frame.
-SFPUT7_DESKTOP = (404, 190)
-SFPUT7_SECOND_ROW = (200, 173)
+SFPUT7_DESKTOP = (374, 160)
+SFPUT7_SECOND_ROW = (170, 143)
 
 def volume_names(img, dirs=False):
     """Every file on an HFS image, as checkdisk.py's component tuples.

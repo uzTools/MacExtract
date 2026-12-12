@@ -51,7 +51,7 @@ data 'dctb' (140, purgeable, preload) {
  * Help item (a type System 7 introduced), is left out, and it is placed
  * over the destination dialog rather than at -6046's (40, 40). */
 resource 'DLOG' (141, purgeable, preload) {
-    { 140, 150, 230, 354 },
+    { 110, 120, 200, 324 },
     dBoxProc, visible, noGoAway, 0, 141, "", noAutoCenter
 };
 
