@@ -180,18 +180,23 @@ left beside the file*). Left, none with a specimen:
 
 ## uuencode: what is left of the gap
 
-15.7 s on a 7 MHz Mac Plus for `speed-uu-200k.uu` against UUTool 2.3.2's
-9.1 s; 8.1 million 68000 instructions, one pass (DECISIONS.md
-2026-11-20, *the character uuencode touched five times*; 2026-11-21, *the
-banner a binary file was searched for*). Each an ESTIMATE from the
-profile, not built:
-- **The zip end-record search, 0.8 million:** on the uuencoded file
-  before the text probes run (`src/unc_formats.h`), and again on the
-  decoded file when it is checked for another layer. A skip search was
-  built and saved 0.13 million.
-- **A 256-byte table** classing a character: measured 4.0 s for 416 B
-  before the one pass; kept out by the maintainer until it comes
-  cheaper.
+12.0 s on a 7 MHz Mac Plus for `speed-uu-200k.uu` against UUTool 2.3.2's
+9.1 s, both timed the same way (FORMATS.md, *Each format's own program*;
+until 2026-12-12 this said 15.7 s, a tick-probe figure). 5.8 million
+68000 instructions (`tools/m68kprof.py`, 2026-12-12): each line's end
+found and its characters checked 2.36 million, the decode 2.07, the zip
+end-record search 0.52 (DECISIONS.md 2026-11-20, *the character uuencode
+touched five times*; 2026-11-21, *the banner a binary file was searched
+for*). Left:
+- **The zip end-record search**, on the uuencoded file before the text
+  probes run (`src/unc_formats.h`) and on the decoded one when it is
+  checked for another layer. A skip search saved 0.13 million, not worth
+  its bytes (2026-11-20).
+- **Not a table:** four flag bits a character from a 256-byte table, OR-ed
+  in place of the line's lowest and highest byte, took 5.80 → 5.47 million
+  instructions but 11.8 → 12.3 s (`refspeed.py --ref ours`, `mv-4M-1x`,
+  one run each, byte-exact) for +232 B of the text image: an indexed load
+  costs a 68000 more than the two compares (2026-12-12).
 - Parity beyond that is the assembly pass below.
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
