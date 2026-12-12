@@ -209,29 +209,6 @@ and timed together in one pass; they and their ESTIMATES are FORMATS.md's
 - **a timing build that can open an encrypted archive** (a compile-time
   password beside `UNC_AT_TIMING`): the tick probe reaches no cipher today.
 
-## The files' total size in the destination dialog: built, parked
-
-Asked by the maintainer 2026-12-01: the total to be extracted beside the
-chosen disk's free space, a warning when it will not fit. Built on tag
-`archive/dest-size-2` (2026-12-04, on 4e69dde0; the first prototype is
-`archive/dest-size`): a listing before `AskDest` under the watch cursor,
-cut off at 180 ticks, each fork rounded up to the chosen volume's
-allocation block and re-totalled when Drive or Eject changes it. **Parked
-by the maintainer 2026-12-05.**
-
-| what | finding |
-|---|---|
-| cost | resident CODE +648 B default, +716 B eager and lazy; A5 +40/+4 B; `IMAGE_DESTDLG` +710 B (MEASURED, `retake_budgets.py --dry-run`; the first prototype, without rounding or cut-off, +372 B CODE) |
-| listing time, Mac Plus (`mv-4M-1x`, no cut-off) | zip, MacBinary under 0.1 s; tar 0.85 s; a 258-entry StuffIt 5 (12 MB) 2.5 s; a 311-entry classic StuffIt 6.0 s; BinHex 1.65 s for 24 KB, 20.4 s for 306 KB (MEASURED 2026-12-04, `TickCount` in the dialog) |
-| BinHex | its total is known only by decoding the whole file, about 4 s per 100 KB: past ~35 KB a `.sit.hqx` waits the full cut-off and then shows the free space alone |
-| unknown total | gzip, `.Z`, LZ4, btoa, split sets; an envelope gives a lower bound ("Needs over") |
-| seen, System 6.0.8 and 7.0.1 | `Needs 328 K, 15.5 MB free.` / `Too big: needs 30.1 MB, 10.2 MB free.` / `15.5 MB free.` / `Needs over 16 K, 15.5 MB free.`; a forced out-of-memory listing on `mv-512Ke` shows the free space alone; the watch cursor not seen |
-| not done | the need is shown rounded down, so a case one block short can read as fitting; the 30.1 MB total not held against the CLI's sum |
-
-**What would close it:** the maintainer taking it up again; the cheapest
-known change is not counting BinHex, uuencode and MIME at all, which
-leaves the most common download, `.sit.hqx`, without a total.
-
 ## A surrounding folder when an archive holds more than one item at its root, and the intermediate's name
 
 Wanted by the maintainer 2026-12-03, after StuffIt Expander 5.0.1's
