@@ -2506,14 +2506,17 @@ fight over it and one dies in `cmake --build`.
 
 ### A one-drive Mac — `onedrive.py`
 
-    onedrive.py [--app MacExtract.bin]     # 0 = nothing asked for after Save
+    onedrive.py [--app MacExtract.bin]     # 0 = nothing asked for while MacExtract ran
 
 `mv-4M-1d` (setup.sh) has two drives, the boot disk and one floppy, so the
 System asks for disks by name and ejects the one in the drive, as a one-drive
 Mac does. The walk launches MacExtract from floppy ME, ejects it in the Open
 dialog, opens an archive on floppy C and saves to the boot disk, then answers
-every *"Please insert the disk"* and fails if there was any. The build before
-`preload` (2026-10-14) asks ME, C, ME, C and fails; after, nothing.
+every *"Please insert the disk"* and fails if there was any before the
+Finder's menu bar is back, if MacExtract did not quit, or if no file reached
+the boot disk. The ME, C after the quit is the System's, listed and not
+counted (DECISIONS.md 2026-12-12, *the swaps after the quit*). The build
+before `preload` (2026-10-14) asks ME, C, ME, C and fails; after, nothing.
 `onedrive.py --drop` is the drop's list of documents, given by Cmd-O on two
 archives carrying MacExtract's creator; it prints every disk asked for and is
 a measurement, not a check (DECISIONS.md 2026-10-14, *the swaps that are the

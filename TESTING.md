@@ -4484,7 +4484,7 @@ DECISIONS.md, *the character that was touched three times*).
       System 7 no dimmed Floppy A left on the desktop. **Neither can see a
       one-drive Mac** (MANUAL_TESTS.md, *A real 68000 Mac*) — except `onedrive.py`'s, on a
       one-floppy Mini vMac build, which counts the disks the System asks
-      for after Save.
+      for after Save while MacExtract runs.
     - `--wd`: the archive inside a folder, Return accepts the default
       destination; every output must be under that folder, none at the
       root.

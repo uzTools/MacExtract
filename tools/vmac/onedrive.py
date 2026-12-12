@@ -14,15 +14,17 @@ The walk, on System 7.0.1:
   2. in its Open dialog, ME ejected and floppy "C" put in;
   3. an archive on C opened, the destination set to the boot disk, Save;
   4. from then on, every "Please insert the disk" answered with the disk it
-     names, and recorded.
+     names, and recorded, until the Finder's menu bar is back: MacExtract
+     quits after one archive chosen in its Open dialog.
 
-PASSES when step 4 asks for nothing: the archive's floppy is in the drive and
-the output goes to the hard disk, so a request is the application reaching
-back to its own floppy. Measured 2026-10-14: the build before `preload` asked
-ME, C, ME, C — the progress window's and the closing alert's resources read
-from MacExtract's file as each first appeared — and fails here; the build
-after asks for nothing (DECISIONS.md 2026-10-14, *the disk the dialogs were
-on*).
+PASSES when step 4 asks for nothing, MacExtract quits, and files are on the
+boot disk: the archive's floppy is in the drive and the output goes to the
+hard disk, so a request is the application reaching back to its own floppy.
+Measured: the build before `preload` asked ME, C, ME, C — the progress
+window's and the closing alert's resources read from MacExtract's file as
+each first appeared (DECISIONS.md 2026-10-14, *the disk the dialogs were
+on*); the 2026-10-16 build asked the same, its dialogs' layouts purged at
+launch (2026-11-04, *the layouts the release did not hold*). Both fail here.
 
 What it CANNOT see:
   - Archives dropped on an alias of MacExtract, the walk the LC 475 took
@@ -32,6 +34,11 @@ What it CANNOT see:
   - The swaps BEFORE the Open dialog. Launching from ME with C's window open
     costs ME, C, ME on its own; that is the Finder, not counted, and not this
     application's to change.
+  - The swaps AFTER the quit. Any application launched from ME and quit
+    with ME out costs ME, C once the Finder is back: a control that only
+    shows the Open dialog and quits asks the same (DECISIONS.md 2026-12-12,
+    *the swaps after the quit*). A request that comes while the Finder's
+    bar is drawn is listed, not counted, whoever makes it.
   - Which disk is asked for, other than ME or C: the prompt's name is told
     apart by one crop of the "ME" prompt, measured off this walk's frames.
 
@@ -72,7 +79,8 @@ SF_EJECT = (374, 131)        # Standard File's Eject, System 7
 SF_ONLY_ROW = (150, 127)     # the archive: C holds nothing else
 SFPUT_DESKTOP = (410, 189)
 SFPUT_BOOT_ROW = (190, 173)  # under Desktop: C, then the boot disk
-SFPUT_LABEL = ("150x10+128+258", "099b455920dd")   # "Extract into this folder:"
+SFPUT_LABEL = ("150x10+128+258", "099b455920dd")   # "Extract into this folder."
+FINDER_BAR = ("48x14+205+4", "491a575a94ae")         # the Finder's "Special"
 C_ICON = (471, 148)          # floppy C on the desktop, once ME is out
 SECOND = os.path.join(R.REPO, "fixtures", "derived-Education7.1.cpt")
 
@@ -135,7 +143,7 @@ def main():
         mac.shot(p)
         return p
 
-    asked = []
+    asked, after, quit_at = [], [], None
     try:
         if mac.settle(os.path.join(args.outdir, ".s.png"), interval=5.0,
                       timeout=300) is None:
@@ -154,27 +162,42 @@ def main():
         mac.click(*SFPUT_DESKTOP); time.sleep(4)
         mac.click(*SFPUT_BOOT_ROW, double=True); time.sleep(3)
         mac.key("Return")
+        # Counted until the Finder's menu bar is back: MacExtract has quit
+        # after its one archive, and what is asked for from then on is the
+        # System's (the docstring). Those are answered too, and listed, so
+        # that the Mac writes its disks out before the emulator stops.
         t0, quiet = time.time(), 0
         while quiet < 4 and time.time() - t0 < 400:
             time.sleep(5)
             p = shot("t")
+            if quit_at is None and crop(p, FINDER_BAR[0]) == FINDER_BAR[1]:
+                quit_at = round(time.time() - t0)
             if crop(p, PROMPT_ICON[0]) == PROMPT_ICON[1]:
                 disk = "ME" if crop(p, PROMPT_NAME[0]) == PROMPT_NAME[1] else "C"
-                asked.append(disk)
+                (asked if quit_at is None else after).append(disk)
                 quiet = 0
                 I.drop_disk(mac, me if disk == "ME" else c); time.sleep(6)
-            else:
+            elif quit_at is not None:
                 quiet += 1
         shot("end")
     finally:
         mac.close()
+        if not args.drop:
+            # Mac()'s private copy of the boot disk, against the one made.
+            wrote = [n for n in (I.volume_names(os.path.join(work, "boot.hfv"))
+                                 - I.volume_names(boot))
+                     if n[0] != "System Folder"]
         shutil.rmtree(work, ignore_errors=True)
 
-    print("onedrive: asked for after Save: "
+    print("onedrive: asked for while MacExtract ran: "
           + (", ".join(asked) if asked else "nothing"))
-    print("onedrive: screenshots in %s — the last one should read "
-          "\"Extraction complete.\"" % args.outdir)
-    return 0 if not asked else 1
+    print("onedrive: after the quit, the System's (not counted): "
+          + (", ".join(after) if after else "nothing"))
+    print("onedrive: %d files written onto the boot disk; %s" % (
+        len(wrote), "quit %d s after Save" % quit_at if quit_at is not None
+        else "MacExtract had not quit after 400 s"))
+    print("onedrive: screenshots in %s" % args.outdir)
+    return 0 if not asked and wrote and quit_at is not None else 1
 
 
 def drop_walk(mac, me, c, shot):

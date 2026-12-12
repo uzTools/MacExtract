@@ -682,6 +682,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-11 (the ProDOS file info) — AppleSingle and AppleDouble entry 11 is read: ProDOS's write-enable bit clear locks the file, and a file with no entry 9 takes a type and creator by the AppleShare mapping; in the reader, BinHex's image, not the resident record function
 - 2026-12-11 (LZH 0x46 and 0xff, not read) — the code page and the level-3 attributes header measured redundant on every LZH here; nothing reads them, by the maintainer's call
 - 2026-12-11 (the click a write answers) — the progress window is pumped from the shell's writes as well as the progress callbacks, under one 10 Hz gate; the widest wait for a click halves on the slow formats, for 160 B resident and up to 0.53 % of the time
+- 2026-12-12 (the swaps after the quit) — on System 7.0.1 with one drive, any application launched from a floppy that is ejected while it runs costs that floppy and the next one once it has quit; `onedrive.py` counts only while MacExtract runs
 
 ---
 
@@ -29062,3 +29063,34 @@ where a write takes longer and the pump between writes matters more
 (*hypothesis*: a larger gain); a decoder that holds its output for longer
 than it reads 1 KB, which this does not help (Now Compress, three writes,
 polls its own block loop).
+
+## 2026-12-12 (the swaps after the quit) — on System 7.0.1 with one drive, any application launched from a floppy that is ejected while it runs costs that floppy and the next one once it has quit; `onedrive.py` counts only while MacExtract runs
+
+**Claim (measured).** `onedrive.py` had failed on main since the
+2026-11-04 fix (*"asked for after Save: ME, C"*), with no request while
+MacExtract ran.
+The two come once it has quit, over the Finder's menu bar: the Finder
+draws its window on the ejected ME, then C is asked for (whose, past the
+Finder being front, not established). A control application that only
+starts the Toolbox, shows the Open dialog where MacExtract does and
+quits, walked the same way (ME ejected in its Open dialog, C in, Cancel),
+asked **ME, C** too; so did MacExtract cancelled in its Open dialog, with
+nothing extracted.
+
+**Why the walk saw them only now.** Its count ran until four quiet
+frames after Save. Until v0.45.0 the run ended in *"Extraction
+complete."*, which stayed up, and the count stopped under it; since that
+release a run with nothing to report quits, and the count went on into
+the Finder. The old walk on binaries since 2026-10-14: nothing on
+39bb1440; ME, C, ME, C on 73652b22 (2026-10-16) and three later ones
+before the 2026-11-04 fix (*the layouts the release did not hold*); ME, C
+on b7c2fb15 (2026-11-07), after it.
+
+**The walk now** counts until the Finder's menu bar is back, lists what
+comes after uncounted, and also fails if MacExtract has not quit or wrote
+no file onto the boot disk (it had passed with nothing extracted). Main:
+nothing while it ran, ME, C after, 5 files, quit 5 s after Save. The
+73652b22 binary: ME, C, ME, C over MacExtract's own menu bar, exit 1.
+
+**Not seen.** The same on System 6 or a later System 7; and whether the
+user can avoid it: closing ME's window before ejecting it was not tried.
