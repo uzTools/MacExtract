@@ -29456,3 +29456,7 @@ exiting 99): no report.
 **Price** (`retake_budgets.py`): `IMAGE_STUFFIT` 30,442 → 30,446 B, the
 download +4 B; the all-resident control's CODE +4 B and A5 −4 B; no tier
 tally moved.
+
+**The licence text goes too** (the maintainer, the same day): with no
+file under the LGPL, `LICENSE-LGPL-2.1` is deleted and `LICENSE` names
+only the exceptions NOTICE does.

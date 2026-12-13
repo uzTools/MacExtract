@@ -12,7 +12,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 This is the 0BSD licence, and it covers everything in this repository
-except what NOTICE names: the files marked
-"SPDX-License-Identifier: LGPL-2.1-or-later", under LICENSE-LGPL-2.1;
-third_party/zlib, under its own LICENSE; and the SpaceSaver dictionary
-in src/ss_dict.h, which is Aladdin Systems'.
+except what NOTICE names: third_party/zlib, under its own LICENSE; the
+SpaceSaver dictionary in src/ss_dict.h, which is Aladdin Systems'; and
+the floppy and folder outlines in mac/macextract_floppy_icon.r and
+mac/macextract_folder_icon.r, which are Apple's.

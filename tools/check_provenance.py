@@ -36,8 +36,9 @@ do it in the same commit as the re-citation, with NOTICE.
 THE LICENCE FOLLOWS THE CODE, NOT THE FACT (DECISIONS.md 2026-11-08, *the
 code we wrote*). Everything this project wrote is 0BSD, the tree's default
 in LICENSE. A file holding code transcribed from one of these references
-keeps LGPL-2.1-or-later and says so in an SPDX-License-Identifier line:
-CODE below, a subset of CARRIES. A file that carries only facts — a
+would be LGPL-2.1-or-later and say so in an SPDX-License-Identifier line:
+CODE below, a subset of CARRIES, empty since 2026-12-13, when the LGPL's
+text left the tree too (it comes back with the first such file). A file that carries only facts — a
 layout, an offset, a rule — is 0BSD; CARRIES still lists it, because
 leaving XADMaster is about where the knowledge came from, not only the
 licence. Under src/ the LGPL line must be in exactly the CODE files.
