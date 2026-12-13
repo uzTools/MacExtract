@@ -15,8 +15,10 @@ flag word compared.
      engine's byte for byte. deark has no text codec and fails those forks;
      they are counted, and graded by section 2 where Apple's copy exists.
      deark also widens InstaCompOne's long distance one output byte early
-     (position 1644; DECISIONS.md, same entry) — no fork of the corpus's
-     Tomes reaches that, and a disagreement is a failure here either way.
+     (position 1644; DECISIONS.md, same entry): two forks of
+     `tome-wild-install7` reach it, and deark refuses both, so they are
+     counted (2026-12-13, *the bound deark guessed*). A fork deark's own
+     checksum refuses is counted too; a disagreement is a failure.
   2. Installed copies: the System 7.5.5 disk the `tome-wild-install*`
      fixtures came from holds what Apple's Installer installed out of them.
      A file found there by name, type and creator must have the engine's
@@ -191,12 +193,21 @@ def deark_forks(deark, path, out, recs):
     reported failing is not taken, whatever it wrote."""
     r = run([deark, "-m", "tome", "-od", out, "-o", "x", path])
     errs = (r.stdout + r.stderr).decode("utf-8", "replace")
-    failed = {}
+    failed, badsum, last = {}, set(), None
     for line in errs.splitlines():
         m = re.search(r"Decompression failed for file (.*)\[(data|rsrc) fork\]"
                       r": (.*)$", line)
         if m:
             failed[(m.group(1), m.group(2))] = m.group(3).strip()
+        m = re.search(r"Writing .*/(x\.\d{3,}\..*)$", line)
+        if m:
+            last = m.group(1)
+        # deark's own checksum refusing what it wrote, after the file the
+        # fork went to: a text-codec block it read as InstaCompOne
+        # (DECISIONS.md 2026-12-13, *the bound deark guessed*).
+        m = re.search(r"Checksum failed \[(data|rsrc)\]", line)
+        if m and last:
+            badsum.add((last, m.group(1)))
     files = []
     for f in os.listdir(out):
         m = re.match(r"^x\.(\d{3,})\.(.*)$", f)
@@ -215,7 +226,9 @@ def deark_forks(deark, path, out, recs):
                  % (os.path.basename(path), f))
             break
         fork = "rsrc" if adf else "data"
-        if (recs[i]["name"].decode("mac_roman"), fork) not in failed:
+        if (f, fork) in badsum:
+            got.setdefault(i, {})[fork + "_why"] = "deark's checksum failed"
+        elif (recs[i]["name"].decode("mac_roman"), fork) not in failed:
             blob = open(os.path.join(out, f), "rb").read()
             got.setdefault(i, {})[fork] = adf_rsrc(blob) if adf else blob
         if adf:

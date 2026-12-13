@@ -284,6 +284,3 @@ FORMATS.md, *Apple Installer Tomes*. Left:
   `Actualización Tomo 1`; their forks carry no record checksum, so Apple's
   per-fork checksum does not reach them (2026-12-05). The four GX fonts are
   `run_tome.py`'s (TESTING.md).
-- **deark widens InstaCompOne's long distance one byte early** (1,644; the
-  specification and Apple's files say 1,645). No repro written; the
-  maintainer posts upstream reports.

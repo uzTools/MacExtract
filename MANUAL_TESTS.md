@@ -128,6 +128,8 @@ repository submits it** (CLAUDE.md, *Rules*); the maintainer posts it.
 - [ ] **XADMaster reads one byte past a DDn fork's compressed length** —
       `tools/xadmaster-ddn-repro/` (`ISSUE.md`, `make_repro.py`), for
       MacPaw/XADMaster.
+- [ ] **deark's InstaCompOne widens a distance one position early** — a
+      comment for deark issue 71, `tools/deark-tome-1645/COMMENT.md`.
 
 **Record** the issue URL in BLOCKERS.md beside its claim. A rejection is a
 withdrawn claim, filed with what it cost.

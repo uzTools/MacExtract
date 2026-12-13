@@ -687,6 +687,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-12 (the dialog that asked for the System) — Standard File's pieces in the System file are held from launch to the destination dialog, so an archive opened from the Finder on one floppy drive costs the System disk once, not twice, and the dialog opens on the archive's disk
 - 2026-12-12 (the read-ahead filled before the first file) — a plain archive's read-ahead is filled when its first entry begins, before that entry's file is created, so floppy to floppy on one drive costs two swaps fewer; +68 B resident
 - 2026-12-12 (the Finder read for its icon) — the Finder's file is opened for the New button's folder icon with resources not loaded, so a launch on System 3 or 6 no longer reads the Finder's preloaded code, about 80 KB, for 32 bytes; 0 B resident
+- 2026-12-13 (the bound deark guessed) — deark decodes 18 more Tome forks, and loses none, with its long-distance exception starting at 1,645; a comment for its issue 71 is drafted; run_tome stops grading output deark's own checksum refuses
 
 ---
 
@@ -29216,3 +29217,37 @@ emulator's reads, not the Mac's). The folder icon drawn as before.
 `IMAGE_DESTDLG` +12 B, resident 0.
 
 **Not measured:** the seconds this saves on a real floppy.
+
+## 2026-12-13 (the bound deark guessed) — deark decodes 18 more Tome forks, and loses none, with its long-distance exception starting at 1,645; a comment for its issue 71 is drafted; run_tome stops grading output deark's own checksum refuses
+
+**Measured (2026-12-13).** deark 1.7.3 widens InstaCompOne's long distance
+field at output position 1,644 (`ic1_read_distance`, a range its own
+comment calls a guess; the same on deark's master today). This engine
+widens at 1,645 (2026-11-10, *the archive the Installer reads*). A copy of
+deark with only that bound changed, run through `run_tome.py --extra` over
+41 Tomes (the four fixtures, 14 more off the System 7.5.5 disk, 23 off the
+Mac OS 8.6 CD; 2,283 forks): forks equal to this engine's 2,112 → 2,130,
+forks deark cannot decode 168 → 151, and no fork equal before lost.
+`tome-wild-install7`'s Color SW 2200 and Shortcuts data forks, which stock
+deark refuses ("Bad distance code"), come out equal. So the corpus's Tomes
+do reach that position; deark's refusal had hidden it, where `run_tome.py`
+said no fork reached it.
+
+**A comment for deark's issue 71 is drafted, not posted**
+(`tools/deark-tome-1645/COMMENT.md`; MANUAL_TESTS.md, *A bug report,
+written and not posted*).
+
+**run_tome now drops a fork deark's own checksum refuses.** The 8.6 CD's
+`Seoul` has a text-codec block in the middle of its resource fork (the
+92nd, codec byte 0), which deark decodes as InstaCompOne and then reports
+"Checksum failed". `deark_forks` took only "Decompression failed" as a
+refusal, so that output was graded and failed as a disagreement, as was
+AB Baghdad's under the stock bound. Now both count as forks deark cannot
+decode. The fixtures' figures are unchanged (209 equal, 89 not decoded).
+
+**Not explained:** the same `--extra` run fails 41 forks against the
+installed copies, none of them deark's: resources the System rewrites in
+use (`sysz`, `ftag`, MacTCP's `DRVR` 22 and `ctrp` 130) in three 7.5.5
+Tomes, and 38 in the Mac OS 8.5 and 8.6 system Tomes graded against
+System 7.5.5's files. FORMATS.md's 39 Tomes that passed were not listed,
+so the two sets cannot be compared.

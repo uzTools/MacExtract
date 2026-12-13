@@ -3670,7 +3670,9 @@ fixtures came from (FORMATS.md, *Apple Installer Tomes*).
 
 1. **deark**: every fork it decodes, byte for byte, with the names, lengths,
    types, creators and Finder flags read from the record table here. It has
-   no text codec; those forks are counted.
+   no text codec; those forks are counted, as is a fork deark's own
+   checksum refuses (a text-codec block in a fork it reads as
+   InstaCompOne; DECISIONS.md 2026-12-13, *the bound deark guessed*).
 2. **Installed copies**, on two systems, a file found by name, type and
    creator. On the System 7.5.5 disk, what the Installer installed out of
    these Tomes: the engine's data fork byte for byte and its resource fork
