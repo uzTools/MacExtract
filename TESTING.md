@@ -12,7 +12,12 @@
    bit-flipped fixture variants must produce clean per-entry errors —
    never a crash, hang, or sanitizer trip. Run under
    ASan+UBSan+`-fsanitize=alignment` with `-fno-sanitize-recover=all`,
-   so any violation is fatal and caught. **What it cannot see:** a value
+   so any violation is fatal, and `ci.sh` sets both sanitizers' exit code
+   to 99, so it is caught: by default they exit 1, which every suite that
+   reads a trip as "an exit outside 0..2" took for a refusal (until
+   2026-12-13; DECISIONS.md, *the sanitizer that exited 1*). Run outside
+   `ci.sh`, set `ASAN_OPTIONS=exitcode=99 UBSAN_OPTIONS=exitcode=99`
+   yourself. **What it cannot see:** a value
    a random flip cannot build — a code table that gives a large
    alphabet's rare symbol a codeword (four of those were found by review,
    DECISIONS.md 2026-11-03, *the symbols no encoder writes*) — and a wrong

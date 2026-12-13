@@ -1177,6 +1177,16 @@ route, and an item naming the wrong obstacle.
   Finder, ID = 04, when it is opened; no run had opened it on 3.0
   (*the floppy that works locked*). A reason measured on one System is a
   claim about that System.
+- **"Death by signal or an exit outside 0..2 is a sanitizer abort"** —
+  `run_robustness.py`, `run_arc.py`, `run_pak.py`, `fuzz.py` and the other
+  suites that grade damaged input by exit code alone, since 2026-08.
+  **Withdrawn 2026-12-13**: with `-fno-sanitize-recover=all` ASan and UBSan
+  exit **1**, as a refused archive does, and nothing set otherwise; found
+  while fuzzing a rewritten decoder. **Cost: none found** — the whole
+  sanitizer variant re-run with the trip exit at 99 reports nothing — but
+  every "no sanitizer trip" in TESTING.md stood untested for four months
+  (DECISIONS.md, *the sanitizer that exited 1*). A rule about how a
+  failure exits is a claim about the failure; make one and look.
 
 ### Corrected figures and superseded write-ups
 

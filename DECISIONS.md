@@ -690,6 +690,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the bound deark guessed) — deark decodes 18 more Tome forks, and loses none, with its long-distance exception starting at 1,645; a comment for its issue 71 is drafted; run_tome stops grading output deark's own checksum refuses
 - 2026-12-13 (the reader BinHex 2.0 had) — `.hex` and `.hcx` are read as BinHex 2.0's own code reads them, and `.dl` as SUMacC's own reader: fmt_hecx.c leaves hexbin and is 0BSD, the BinHex overlay 250 B smaller
 - 2026-12-13 (the readers SEA and PAK shipped) — ARC's Crunch 5/6/7 is read as SEA's own ARC reads it and PAK's Crushed as PAK 2.51's self-extractor does: fmt_arc.c leaves XADMaster's handles and is 0BSD, its two tables 4,096 B and 1,280 B smaller
+- 2026-12-13 (the sanitizer that exited 1) — ASan and UBSan exit 1, as a refusal does, so the suites that read a trip as an exit outside 0..2 could not see one; ci.sh sets both to 99 and proves it, and nothing had been hiding
 
 ---
 
@@ -29343,3 +29344,22 @@ control's CODE −376 B and A5 +24 B; no tier tally moved.
 before it in ARC's and PAK's readers; neither writer puts a run there
 (ARC 5.21's `ncr_buf`; 357 escaped 0x90s in PAK's streams, none
 followed by one).
+
+## 2026-12-13 (the sanitizer that exited 1) — ASan and UBSan exit 1, as a refusal does, so the suites that read a trip as an exit outside 0..2 could not see one; ci.sh sets both to 99 and proves it, and nothing had been hiding
+
+**Claim: until today no suite that grades damaged input by its exit code
+could see a sanitizer trip.** Built as `ci.sh` builds variant 1
+(`-fno-sanitize-recover=all`), a heap overflow and a signed overflow each
+exit **1** here; nothing set `ASAN_OPTIONS` or `UBSAN_OPTIONS`, and the
+CLI's own refusal of a damaged archive is also 1. `run_robustness.py`,
+`run_arc.py`, `run_pak.py`, `tools/fuzz.py` and the rest that call "an exit
+outside 0..2 or a signal" a sanitizer abort therefore passed one as a
+refusal. Suites that read stderr for a report (`run_implode.py`, the
+package mutants) were never blind. Found fuzzing the ARC rewrite
+(*the readers SEA and PAK shipped*).
+
+**Fix:** `ci.sh` sets both exit codes to 99 before the sanitizer variant
+and first builds two deliberate trips, failing unless each exits 99 — so
+the setting is itself graded. The variant then ran clean: **no trip had
+been hiding**. Outside `ci.sh` the variables must be set by hand
+(TESTING.md, *Robustness tests*).

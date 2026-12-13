@@ -56,6 +56,23 @@ make clean >/dev/null
 make BUILD=build/san \
      CFLAGS="-O1 -g -fsanitize=address,undefined,alignment -fno-sanitize-recover=all" \
      all >/dev/null || fail "sanitizer build"
+# ASan and UBSan exit 1 when they trip, which is also how the CLI refuses
+# a damaged archive, and every suite below that reads "a sanitizer abort"
+# as an exit outside 0..2 could not see one (DECISIONS.md 2026-12-13, *the
+# sanitizer that exited 1*). 99 is outside; the deliberate trip proves it.
+ASAN_OPTIONS="${ASAN_OPTIONS:+$ASAN_OPTIONS:}exitcode=99"
+UBSAN_OPTIONS="${UBSAN_OPTIONS:+$UBSAN_OPTIONS:}exitcode=99"
+export ASAN_OPTIONS UBSAN_OPTIONS
+printf 'int main(int c,char**v){int x=0x7fffffff;(void)v;return (x+c)&1;}\n' \
+    > build/san/trip.c
+printf '#include <stdlib.h>\nint main(int c,char**v){char*p=malloc(4);(void)v;p[c+3]=1;return p[0];}\n' \
+    > build/san/trip2.c
+for t in trip trip2; do
+    cc -O1 -fsanitize=address,undefined,alignment -fno-sanitize-recover=all \
+       build/san/$t.c -o build/san/$t || fail "sanitizer trip build"
+    set +e; ./build/san/$t 2>/dev/null; rc=$?; set -e
+    [ "$rc" -eq 99 ] || fail "a sanitizer trip exits $rc, not 99"
+done
 ./build/san/unit_tests || fail "unit tests (sanitizers)"
 MACEXTRACT=build/san/macextract sh tests/run_diff.sh || fail "diff tests (sanitizers)"
 MACEXTRACT=build/san/macextract sh tests/run_robustness.sh || fail "robustness tests (sanitizers)"

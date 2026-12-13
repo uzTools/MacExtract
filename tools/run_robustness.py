@@ -3,8 +3,9 @@
 
 For every implemented-format fixture: generate truncated and bit-flipped
 variants and require `macextract t` to terminate quickly with a normal
-exit code. Death by signal (sanitizer abort, segfault) or timeout (hang)
-is a failure. Deterministic: RNG seeded per fixture name.
+exit code. Death by signal (segfault), a sanitizer abort (exit 99, which
+ci.sh sets: the sanitizers' own default is 1, a refusal's) or a timeout
+(hang) is a failure. Deterministic: RNG seeded per fixture name.
 """
 import argparse, hashlib, json, os, random, subprocess, sys, tempfile
 from concurrent import futures
