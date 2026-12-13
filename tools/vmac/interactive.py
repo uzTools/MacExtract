@@ -68,6 +68,8 @@ sys.path.insert(0, HERE)
 import run as R                                              # noqa: E402
 from mkboot import LISTING_DATE                              # noqa: E402
 import checkdisk as CD                                       # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(HERE)))
+import vmac_check as VC                                      # noqa: E402
 import guard                                                 # noqa: E402
 from mkboot import FINDER_OWN                                # noqa: E402
 
@@ -656,20 +658,23 @@ def report_archive(path):
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-def volume_text(img, name):
-    """One TEXT file's contents, read off an HFS image as lines."""
+def volume_text(img, name, raw=False):
+    """One TEXT file's contents, read off an HFS image as lines. `raw`:
+    the bytes as they are, MacRoman, split at returns, where `hcopy -t`
+    would translate them."""
     home = tempfile.mkdtemp(prefix="hfs-")
     env = dict(os.environ, HOME=home)
     dst = os.path.join(home, "out.txt")
     try:
         if CD.hfs(env, "hmount", img).returncode != 0:
             return None
-        got = CD.hfs(env, "hcopy", "-t", name, dst)
+        got = CD.hfs(env, "hcopy", "-r" if raw else "-t", name, dst)
         CD.hfs(env, "humount")
         if got.returncode != 0 or not os.path.exists(dst):
             return None
         with open(dst, "rb") as f:
-            return f.read().decode("mac_roman").splitlines()
+            text = f.read().decode("mac_roman")
+        return text.split("\r")[:-1] if raw else text.splitlines()
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
@@ -904,10 +909,20 @@ def read_expected(fixture, workdir):
     CLI: its `l` of the archive, or of the one file an envelope holds when
     that file is itself an archive. Each line as LstAdd writes it."""
     def listing(path):
-        r = subprocess.run([CD.CLI, "l", path], capture_output=True)
+        # The engine's own bytes (`--raw-names`), which are what the shell
+        # lists: MacRoman for a Mac format, and a zip's as they are stored
+        # (an Info-ZIP `Appé` is the bytes C3 A9, listed "App√©" as the
+        # shell names the file). A name the format states in UTF-8 —
+        # StuffIt 5's — the shell folds, and so does this.
+        r = subprocess.run([CD.CLI, "l", "--raw-names", path],
+                           capture_output=True)
+        head = r.stderr.decode("utf-8", "replace")   # "<file>: <format>"
+        utf8 = "StuffIt 5" in head
         # Split at newlines only: a name may hold a return ("Icon\r").
-        out = r.stdout.decode("mac_roman").split("\n")
-        head = r.stderr.decode("mac_roman")     # "<file>: <format>"
+        out = [(l.decode("utf-8", "replace") if utf8 else
+                l.decode("mac_roman")) for l in r.stdout.split(b"\n")]
+        if utf8:
+            out = [l[:34] + VC.fold_macroman(l[34:]) for l in out]
         # Fixed columns (cli/main.c, the list branch): "f %10s %10s
         # %4s/%-4s name", a folder's third field "%-9s"; a type or a
         # creator may hold spaces, so the fields are cut, not split.
@@ -957,6 +972,43 @@ def read_expected(fixture, workdir):
     return lines, outcome
 
 
+def read_compare(lines, want, outcome, tag="interactive"):
+    """A saved Read listing against the CLI's (read_expected): every line,
+    an "…and N more" for what memory could not hold, and the outcome.
+    Prints each difference; True when there is none. Shared with
+    os9.py --read."""
+    ok = True
+    for l in lines:
+        print(f"{tag}: read | " + l)
+    got = lines[:-2] if len(lines) >= 2 and lines[-2] == "" else lines
+    # A listing memory could not hold ends "…and N more": what is listed
+    # must then be the start of the CLI's, and N the rest.
+    # hcopy -t writes MacRoman's ellipsis as three periods.
+    more = re.match(r"^(?:\u2026|\.\.\.)and (\d+) more$", got[-1]) \
+        if got else None
+    if more:
+        got = got[:-1]
+        n = int(more.group(1))
+        print(f"{tag}: {len(got)} lines listed, {n} more counted")
+        if len(got) + n != len(want):
+            ok = False
+            print(f"{tag}: {len(got)} + {n} is not the CLI's "
+                  f"{len(want)} entries")
+        want = want[:len(got)]
+    if got != want:
+        ok = False
+        for i in range(max(len(got), len(want))):
+            g = got[i] if i < len(got) else "<none>"
+            w = want[i] if i < len(want) else "<none>"
+            if g != w:
+                print(f"{tag}: line {i + 1}: got {g!r}, want {w!r}")
+    if not lines or lines[-1] != outcome:
+        ok = False
+        print(f"{tag}: outcome {lines[-1] if lines else None!r}, "
+              f"want {outcome!r}")
+    return ok
+
+
 def phase_read(args, appbin, workdir, shot):
     """Read: Option held in the destination dialog turns Extract into Read,
     and Option-Return lists the archive in the report window instead of
@@ -974,8 +1026,17 @@ def phase_read(args, appbin, workdir, shot):
     stock = os.path.join(R.VMAC_HOME, args.system)
     bootimg = os.path.join(workdir, "boot-read.hfv")
     name = os.path.basename(args.fixture)[:31]
+    # --read-parts: every file of a set beside the one opened, as the CLI
+    # finds them beside its input; the fixture is the part opened, which
+    # must sort first on the volume (Standard File's first row).
+    files = ([os.path.join(args.read_parts, n)
+              for n in sorted(os.listdir(args.read_parts))]
+             if args.read_parts else [args.fixture])
+    data = []
+    for f in files:
+        data += ["--data", f"{f}:{os.path.basename(f)[:31]}"]
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
-         bootimg, "--data", f"{args.fixture}:{name}")
+         bootimg, *data)
     before = {CD.mac_path(n) for n in volume_names(bootimg)}
     want, outcome = read_expected(args.fixture, workdir)
 
@@ -1001,6 +1062,12 @@ def phase_read(args, appbin, workdir, shot):
         mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
                    timeout=args.complete_timeout)
         shot(mac, "read-3-box.png")             # the listing, the outcome last
+        # The scroll box dragged to the bottom (a Mac Plus keyboard has no
+        # End key): the last rows, "and N more" if there is one.
+        mac.drag(REPORT_DOWN[0], 66, REPORT_DOWN[0], REPORT_DOWN[1] - 12,
+                 steps=24)
+        time.sleep(2.0)
+        shot(mac, "read-4-end.png")
         mac.click(*REPORT_SAVE)
         time.sleep(4.0)
         mac.key("Return")
@@ -1014,25 +1081,14 @@ def phase_read(args, appbin, workdir, shot):
 
     written = os.path.join(workdir, "boot.hfv")
     after = {CD.mac_path(n) for n in volume_names(written)}
-    lines = volume_text(written, REPORT_FILE)
+    # Raw, not `hcopy -t`, which spells a MacRoman π "[pi]" and an
+    # ellipsis "...": the document's own bytes, lines ending in returns.
+    lines = volume_text(written, REPORT_FILE, raw=True)
     ok = True
     if lines is None:
         print("interactive: NO saved report on the volume")
         return False
-    for l in lines:
-        print("interactive: read | " + l)
-    got = lines[:-2] if len(lines) >= 2 and lines[-2] == "" else lines
-    if got != want:
-        ok = False
-        for i in range(max(len(got), len(want))):
-            g = got[i] if i < len(got) else "<none>"
-            w = want[i] if i < len(want) else "<none>"
-            if g != w:
-                print(f"interactive: line {i + 1}: got {g!r}, want {w!r}")
-    if not lines or lines[-1] != outcome:
-        ok = False
-        print(f"interactive: outcome {lines[-1] if lines else None!r}, "
-              f"want {outcome!r}")
+    ok = read_compare(lines, want, outcome)
     extra = sorted(after - before - {":" + REPORT_FILE})
     if extra:
         ok = False
@@ -3572,6 +3628,9 @@ def main():
                          "the fixture instead of extracting it; the saved "
                          "listing is checked against the CLI's, and the "
                          "volume for anything written.")
+    ap.add_argument("--read-parts", metavar="DIR",
+                    help="with --read: put every file in DIR on the volume, "
+                         "a set's parts; the fixture is the one opened.")
     ap.add_argument("--read-click", action="store_true",
                     help="with --read: Option-click the button rather than "
                          "Option-Return.")

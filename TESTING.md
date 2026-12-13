@@ -4512,12 +4512,15 @@ DECISIONS.md, *the character that was touched three times*).
       output name must be on it and none on the archive's volume.
     - `--read`: Option held in the destination dialog, Extract must read
       Read, and Option-Return (`--read-click`: Option-click) lists the
-      fixture. It **ends on the saved document**, which must equal the
-      CLI's `l` of the same archive — of the archive inside an envelope —
-      line for line with the outcome, and on the volume, which must hold
-      nothing new but that document (fails with the last layer's delete
-      taken out). It cannot see a listing that runs out of memory ("and N
-      more"), scrolling, or Mac OS 9.
+      fixture; `--read-parts DIR` puts a set's parts beside it. It **ends
+      on the saved document**, which must equal the CLI's `l --raw-names`
+      of the same archive — of the archive inside an envelope — line for
+      line with the outcome, or its start and an "…and N more" for the
+      rest, and on the volume, which must hold nothing new but that
+      document (fails with the last layer's delete taken out). The
+      scrolled end is a photograph only. `os9.py --launch --read` is the
+      same on Mac OS 9.2. Neither can see the rows running out after the
+      text has stopped, which no run reached.
     - `--diskswap`: the harness **inserts the disk while the alert is up**
       (`tools/vmac/xdnd_insert.c`), a decoy disk first that must not dismiss
       anything; ends on the joined bytes, so its fixture must not be an

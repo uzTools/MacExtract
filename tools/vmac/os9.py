@@ -549,6 +549,12 @@ VOLUME_WINDOW = (460, 260, 0, 18)
 # Since v0.45.0 it has: 'DLOG' 146 at (80,80), item 1 of 'DITL' 146 at local
 # (211,51)-(270,71) (mac/macextract_colorbar.r), so (80+240, 80+61).
 CANCEL_BUTTON = (320, 141)
+# --read: the destination dialog's Extract button, which reads Read while
+# Option is down, and the report window's Save as Text. Measured off
+# 14-destination.png and 16-result.png (2026-12-13), the same global
+# positions as on Mini vMac: the dialogs are placed, not centred.
+READ_BUTTON = (374, 260)
+REPORT_SAVE = (322, 304)
 
 # The password dialog's MESSAGE area — item 4 of 'DITL' 132, local
 # (20,10)-(372,64) inside a 'DLOG' at global (60,80)-(452,214), so
@@ -565,7 +571,7 @@ PASSWORD_MSG = (352, 54, 80, 90)
 
 def launch_by_keyboard(q, outdir, wait=240.0, cancel=False, click=False,
                        click_at=CANCEL_BUTTON, password=None,
-                       wrong_first="wrongone", gesture="hold"):
+                       wrong_first="wrongone", gesture="hold", read=False):
     """Drive the Finder to launch the application and extract, using no mouse.
 
     Every step here was measured by tools/vmac/os9probe.py on 2026-08-02 and
@@ -737,6 +743,41 @@ def launch_by_keyboard(q, outdir, wait=240.0, cancel=False, click=False,
         q.key("ret")
         time.sleep(5)
         dest = shot("14n-inside")
+
+    if read:
+        # Read: Option held, the button must say Read, and a click on it
+        # lists the archive. HMP's sendkey queues its presses and releases
+        # in order, so Option cannot be held across a Return sent after it;
+        # a mouse button is not in that queue, so Option is held by one
+        # sendkey with a hold time and the click lands inside it.
+        sys.path.insert(0, HERE)
+        import os9mouse
+        ptr = os9mouse.Pointer(q.burst, lambda t: q.frame(t, outdir))
+        got = ptr.goto(*READ_BUTTON)
+        print(f"os9: pointer at {got} for Extract")
+        shot("14r-parked")
+        q.burst(["sendkey alt 9000"], wait=2.5)
+        shot("14r-read")                         # must say Read
+        q.burst(["mouse_button 1"], wait=0.2)
+        q.burst(["mouse_button 0"], wait=1.0)
+        still("listed", wait)
+        shot("16-result")                        # the listing
+        time.sleep(8.0)                          # Option released
+        got = ptr.goto(*REPORT_SAVE)
+        print(f"os9: pointer at {got} for Save as Text")
+        ptr.press()
+        time.sleep(6.0)
+        shot("16r-save")                         # Standard File's Save
+        q.key("ret")
+        time.sleep(8.0)
+        alert = shot("16r-saved")
+        q.key("ret")                             # OK
+        step(alert, "SFGetFile repainted", 20.0)
+        back = shot("17-back")
+        chord("meta_l-dot")
+        step(back, "application quit", 20.0)
+        shot("18-finder")
+        return shots
 
     ptr = None
     if click:
@@ -1031,6 +1072,34 @@ def _mac_path(rel):
 def mac_dir_to_rel(mac_dir):
     """`:bin:` back to `bin`."""
     return mac_dir.strip(":").replace(":", "/")
+
+
+def verify_read(xfer, fixture, workdir):
+    """--read: the listing saved on the transfer volume against the CLI's
+    (interactive.read_expected and read_compare, as on Mini vMac), and the
+    volume, which must hold nothing but what it was given and the saved
+    document. Returns (ok, [])."""
+    import interactive as I
+    import checkdisk as CD
+    hfs = hfs_partition(xfer, os.path.join(workdir, "xfer.hfs"))
+    lines = I.volume_text(hfs, I.REPORT_FILE, raw=True)
+    names = {CD.mac_path(n) for n in I.volume_names(hfs)}
+    want, outcome = I.read_expected(fixture, workdir)
+    if lines is None:
+        print("os9: NO saved listing on the transfer volume")
+        return False, []
+    ok = I.read_compare(lines, want, outcome, tag="os9")
+    extra = sorted(n for n in names
+                   if n not in (":MacExtract", ":archive.sit",
+                                ":" + I.REPORT_FILE)
+                   and not n.startswith((":Desktop", ":Trash",
+                                         ":TheVolumeSettingsFolder")))
+    if extra:
+        ok = False
+        print("os9: written by a Read: " + ", ".join(extra))
+    print(f"\nos9: {'PASS' if ok else 'FAIL'} — Read of "
+          f"{os.path.basename(fixture)} on Mac OS 9.2")
+    return ok, []
 
 
 def verify_output(xfer, fixture, workdir, partial=False, password=None):
@@ -2051,7 +2120,7 @@ def run_one(fixture, appbin, outdir, args):
     q = None
     try:
         q = Qemu([boot, xfer], os.path.join(outdir, "mon.sock"),
-                 pointer=args.cancel_click)
+                 pointer=args.cancel_click or args.read)
         # use_absolute_pointer() is deliberately NOT called. It succeeds — QEMU
         # really does offer the tablet and really does select it — and it buys
         # nothing, because the guest does not position the cursor from it
@@ -2080,7 +2149,8 @@ def run_one(fixture, appbin, outdir, args):
                                click=args.cancel_click,
                                click_at=args.click_at,
                                gesture=args.gesture,
-                               password=ENCRYPTED_PW if args.encrypted else None)
+                               password=ENCRYPTED_PW if args.encrypted else None,
+                               read=args.read)
         if os.path.exists(scratch):
             os.remove(scratch)
     finally:
@@ -2103,6 +2173,8 @@ def run_one(fixture, appbin, outdir, args):
     # what the same engine writes on Linux. This is also the check on whether
     # the guest flushed — an unflushed volume shows up here as a failed mount
     # or a missing file, not as a silent pass.
+    if args.read:
+        return verify_read(xfer, fixture, outdir)
     cancelled = (args.cancel or args.cancel_click) and args.gesture != "drag"
     ok, lines = verify_output(xfer, fixture, outdir, partial=cancelled,
                               password=ENCRYPTED_PW if args.encrypted else None)
@@ -2179,6 +2251,11 @@ def main():
                          "entry fails as a useless test rather than passing. "
                          "Needs an archive slow enough to catch — seconds is "
                          "not enough on this machine")
+    ap.add_argument("--read", action="store_true",
+                    help="with --launch: Option-click Extract (Read), save "
+                         "the listing as text on the transfer volume, and "
+                         "check it against the CLI's and the volume against "
+                         "anything written.")
     ap.add_argument("--cancel-click", action="store_true",
                     help="like --cancel, but through the progress dialog's "
                          "Cancel BUTTON instead of Cmd-. — a different branch "

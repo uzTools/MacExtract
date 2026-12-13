@@ -693,7 +693,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the sanitizer that exited 1) — ASan and UBSan exit 1, as a refusal does, so the suites that read a trip as an exit outside 0..2 could not see one; ci.sh sets both to 99 and proves it, and nothing had been hiding
 - 2026-12-13 (the reader LHa kept) — `-lh2-` and `-lh3-` are read as LHa for UNIX 1.14i-ac reads them: unc_lzdyn.c leaves libxad and is 0BSD, `-lh2-`'s heap 5,720 B smaller; one LGPL file is left
 - 2026-12-13 (the decoder the Installer kept in memory) — StuffIt's method 14 is read as Aladdin's own Installer reads it, its code taken from RAM: sit14.c leaves libxad and is 0BSD, and no file holds transcribed code
-- 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 256 B
+- 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 128 B
 
 ---
 
@@ -29462,7 +29462,7 @@ tally moved.
 file under the LGPL, `LICENSE-LGPL-2.1` is deleted and `LICENSE` names
 only the exceptions NOTICE does.
 
-## 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 256 B
+## 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 128 B
 
 **Asked for** (the maintainer, 2026-12-13): list an archive without
 extracting it, from an Option-click on the destination dialog's Extract
@@ -29493,24 +29493,34 @@ no archive (a MacBinary INIT).
 
 **The text and its rows are in the heap.** The listing goes into a handle
 as it is read, stopping, and counting the rest as "and N more", where
-taking more would leave less than `kMemReserveMax` free; the pool's lines
-follow it when the window opens. The window's rows — 320 in A5 until now,
+taking more would leave less than `kMemReserveMax` free and 8 B a line for
+its rows; the pool's lines follow it when the window opens. **A listed
+layer reads no archive ahead**: the read-ahead block, all that is free but
+`kCacheKeep`, saves disk swaps a listing does not make, and it left a
+512 KB Mac's listing of 4,000 entries 184 lines; without it, 1,771
+(measured, `interactive.py --read --emu mv-512Ke`, a generated zip). Rows
+that still find no room end the text at their line, the rest counted, so
+the box and Save as Text agree. The window's rows — 320 in A5 until now,
 1,920 B — are built in a handle when it opens, as many as the text makes:
 the run is over by then. A control character in a listed name is left
 out: a custom icon's file is `Icon` and a return, which ended the line in
 Save as Text (measured, `3d-terrain-modeling-017.hqx`).
 
-**Price** (`retake_budgets.py`): shipped resident CODE +1,544 B, A5
-−1,800 B, so every extraction's budget gains 256 B; the destination
+**Price** (`retake_budgets.py`): shipped resident CODE +1,668 B, A5
+−1,796 B, so every extraction's budget gains 128 B (+1,544 and −1,800
+as first landed; the read-ahead skip and the rows' margin, after the
+512 KB run, +128 B); the destination
 dialog's image +226 B, the bundle +224 B. The line builder is kept out of
 `sink_begin` (`noinline`): inlined, its Str255 put +140 B on every chain
 through it (`tools/stack_depth.py --shell`); not inlined, none.
 
-**Graded** by `interactive.py --read` (TESTING.md): the saved listing
-equals the CLI's, line for line with the outcome, and the volume holds
-nothing new but the saved document — Option-Return on System 6.0.8 and
-7.0.1 (`derived-BitMap11.sit`, 38 lines), Option-click on 6.0.8, a
-`.sit.hqx`, a MacBinary INIT, and 623 lines on the 1 MB Mac Plus
-(`derived-MacburgerHelper.sit`). The volume check fails with the last
-layer's delete taken out (measured). Not run: Mac OS 9, a listing that
-runs out of memory.
+**Graded** by `interactive.py --read` and `os9.py --read` (TESTING.md):
+the saved listing equals the CLI's, line for line with the outcome, and
+the volume holds nothing new but the saved document — Option-Return on
+System 6.0.8 and 7.0.1 (`derived-BitMap11.sit`, 38 lines), Option-click
+on 6.0.8 and on Mac OS 9.2, a `.sit.hqx`, a MacBinary INIT, a StuffIt 5
+archive with kana names, a four-part Compact Pro set and a three-part
+spanned zip, 623 lines on the 1 MB Mac Plus
+(`derived-MacburgerHelper.sit`), and 4,000 entries on a 512 KB Mac, 1,771
+listed and "…and 2229 more", scrolled to the end. The volume check fails
+with the last layer's delete taken out (measured).

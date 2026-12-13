@@ -1531,6 +1531,7 @@ static long    gLstMore;       /* entries there was no memory to list */
  * for the Toolbox and the File Manager (kMemReserveMax) is never taken. */
 static Handle gRepText;
 static long   gRepTextLen, gRepTextCap;
+static long   gRepLines;       /* lines in it: each keeps 8 B for its rows */
 
 /* One line onto gRepText: `n` bytes of `b`, then `tail`. With `swap`, an
  * engine path ('/' between components, ':' for a '/' inside one): the two
@@ -1545,7 +1546,8 @@ static int TextLine(const uint8_t *b, long n, short brk,
     unsigned char *p;
     if (gRepTextLen + need > gRepTextCap) {
         long cap = gRepTextLen + need + 2048;
-        if (FreeMem() < kMemReserveMax + cap - gRepTextCap) return 0;
+        if (FreeMem() < kMemReserveMax + cap - gRepTextCap + 8L * gRepLines)
+            return 0;
         if (!gRepText) gRepText = NewHandle(cap);
         else SetHandleSize(gRepText, cap);
         if (!gRepText || MemError() != noErr) return 0;
@@ -1567,6 +1569,7 @@ static int TextLine(const uint8_t *b, long n, short brk,
     p[2] = (unsigned char)(brk >> 8);
     p[3] = (unsigned char)brk;
     gRepTextLen += 4 + j;
+    gRepLines++;
     return 1;
 }
 
@@ -1574,7 +1577,7 @@ static void TextDrop(void)
 {
     if (gRepText) DisposeHandle(gRepText);
     gRepText = NULL;
-    gRepTextLen = gRepTextCap = 0;
+    gRepTextLen = gRepTextCap = gRepLines = 0;
 }
 
 /* A size as the destination dialog writes one: whole K, rounded up, under
@@ -2427,8 +2430,11 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
      * putting it back. Read at the decoder's next read instead, after this
      * entry's file was created, it cost one floppy drive two swaps:
      * archive, destination, archive, destination (the maintainer's Mac
-     * Plus, 2026-12-12). */
-    if (!gCacheOn) {
+     * Plus, 2026-12-12). A layer a Read lists writes nothing, so it has
+     * no swap to save and no read-ahead: the block, all that is free but
+     * kCacheKeep, left a 512 KB Mac's listing 184 entries of 4,000
+     * (interactive.py --read, 2026-12-13). */
+    if (!gCacheOn && !gLstOnly) {   /* a Read's listing writes nothing */
         gCacheOn = 1;
         if (gCacheHost && gCacheHost->fill)
             gCacheHost->fill(gCacheHost, gCachePart);
@@ -4380,7 +4386,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                    lf != UNC_FORMAT_SPLIT;
         opt.list_only = gLstOnly;
         if (gFork != 2) {
-            gRepTextLen = 0;
+            gRepTextLen = gRepLines = 0;
             gLstFiles = gLstDirs = gLstMore = 0;
             gLstBytes = 0;
         }
@@ -5843,6 +5849,7 @@ static void RepBuildRows(short width)
         const unsigned char *p = (const unsigned char *)*gRepText + at;
         short len = (short)((p[0] << 8) | p[1]);
         short brk = (short)((p[2] << 8) | p[3]), off = 0;
+        short first = gRowN;
         p += 4;
         do {
             short avail = (short)(off ? width - kRepIndent : width);
@@ -5857,7 +5864,21 @@ static void RepBuildRows(short width)
             if (gRowN >= cap) {
                 cap += 64;
                 SetHandleSize(gRows, cap * (long)sizeof(RepRow));
-                if (MemError() != noErr) return;
+                if (MemError() != noErr) {
+                    /* No room for its rows: the text ends before this
+                     * line and the rest are counted, so that the box and
+                     * Save as Text say the same. */
+                    long end = gRepTextLen;
+                    gRowN = first;
+                    gRepTextLen = at;
+                    while (at < end) {
+                        const unsigned char *q =
+                            (const unsigned char *)*gRepText + at;
+                        at += 4 + ((q[0] << 8) | q[1]);
+                        gLstMore++;
+                    }
+                    return;
+                }
             }
             r = (RepRow *)*gRows + gRowN++;
             r->off = at + 4 + off;

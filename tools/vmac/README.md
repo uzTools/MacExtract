@@ -2478,6 +2478,8 @@ Saving a SECOND time puts both records in the catalog: the first was
 ### Read — `interactive.py --read`
 
     tools/vmac/interactive.py --read [--read-click] [--system Sys7.img] -o shots fixtures/derived-BitMap11.sit
+    tools/vmac/interactive.py --read --read-parts DIR -o shots DIR/first-part
+    tools/vmac/os9.py fixtures/derived-BitMap11.sit --launch --read -o <dir>
 
 Photographs the destination dialog without and with Option (Super, which
 Mini vMac maps to Option), then Option-Return — or with `--read-click` an
@@ -2485,7 +2487,19 @@ Option-click on `SFPUT_EXTRACT` — and the listing; saves it as text and
 reads the document back. The expected lines are the CLI's `l`, cut at its
 fixed columns (a type or creator may hold spaces), of the archive inside
 when the fixture is an envelope (`x -nr`, one layer). The window's
-targets are `--report`'s.
+targets are `--report`'s; the scroll box is dragged to the bottom for the
+last rows (a Mac Plus keyboard has no End key). `--read-parts DIR` puts
+every file in DIR on the volume, a set's parts; the fixture is the part
+opened and must sort first. The expected names are the engine's bytes
+(`l --raw-names`), MacRoman, StuffIt 5's folded (`vmac_check.fold_macroman`),
+and the document is read raw: `hcopy -t` spells π "[pi]".
+
+On Mac OS 9 (`os9.py --read`) Option is one `sendkey alt 9000`: HMP queues
+a sendkey's presses and releases in order, so a Return sent after it would
+land after the release, but a `mouse_button` is not in that queue, so the
+click on `READ_BUTTON` lands inside the hold. Save as Text is a pointer
+click on `REPORT_SAVE`; the volume check ignores the Finder's
+`TheVolumeSettingsFolder`.
 
 ### Driving the real UI
 
