@@ -13,7 +13,7 @@
  ],
  "fixture": "lhasa-unix114i-h2_lh7.lzh",
  "format": "LZH",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "LHa for UNIX 1.14i, the writer, reproduces this archive's data fork (tools/sandbox.py; TESTING.md, *PackIt and LZH against their own programs*): its one data fork equal to this manifest's (it has no resource fork); MacLHa 2.00 refuses -lh7-; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "9583432d69fe54dc705b87144a4f7a638f4df5843a0e79e769d962680b5a0d5c",
  "size": 6884
 }

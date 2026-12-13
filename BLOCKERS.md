@@ -1187,6 +1187,15 @@ route, and an item naming the wrong obstacle.
   every "no sanitizer trip" in TESTING.md stood untested for four months
   (DECISIONS.md, *the sanitizer that exited 1*). A rule about how a
   failure exits is a claim about the failure; make one and look.
+- **"StuffIt Expander 4.0.2 reads `.pit`"** — TESTING.md's inventory of
+  what `unar` alone vouches for, since 2026-11-07, as PackIt's second
+  reader "present, not yet a fork oracle". **Withdrawn 2026-12-13**, the
+  first time it was run: Expander's Open dialog does not list a `PIT ` file,
+  and typed `SIT!` it calls `derived-PackIt.pit` corrupted. **Cost:** five
+  weeks of PackIt filed as one step from a second reader, and two emulator
+  runs; the writer, PackIt III 1.3, was in the corpus all along and agrees
+  on all four archives (TESTING.md, *PackIt and LZH against their own
+  programs*). A reader named in an inventory is a claim until it has read.
 
 ### Corrected figures and superseded write-ups
 

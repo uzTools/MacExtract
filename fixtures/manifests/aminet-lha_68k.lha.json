@@ -53,7 +53,7 @@
  ],
  "fixture": "aminet-lha_68k.lha",
  "format": "LZH",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "MacLHa 2.00 reproduces this archive's forks, and LHa for UNIX 1.14i its data forks (tools/vmac/refspeed.py --ref maclha; tools/sandbox.py; TESTING.md, *PackIt and LZH against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "b1e9ce416a84c4e2b53c70fd51d434df09eb11fe110014d86c0bea76147d1899",
  "size": 167691
 }
