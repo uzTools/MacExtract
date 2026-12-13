@@ -692,6 +692,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the readers SEA and PAK shipped) — ARC's Crunch 5/6/7 is read as SEA's own ARC reads it and PAK's Crushed as PAK 2.51's self-extractor does: fmt_arc.c leaves XADMaster's handles and is 0BSD, its two tables 4,096 B and 1,280 B smaller
 - 2026-12-13 (the sanitizer that exited 1) — ASan and UBSan exit 1, as a refusal does, so the suites that read a trip as an exit outside 0..2 could not see one; ci.sh sets both to 99 and proves it, and nothing had been hiding
 - 2026-12-13 (the reader LHa kept) — `-lh2-` and `-lh3-` are read as LHa for UNIX 1.14i-ac reads them: unc_lzdyn.c leaves libxad and is 0BSD, `-lh2-`'s heap 5,720 B smaller; one LGPL file is left
+- 2026-12-13 (the decoder the Installer kept in memory) — StuffIt's method 14 is read as Aladdin's own Installer reads it, its code taken from RAM: sit14.c leaves libxad and is 0BSD, and no file holds transcribed code
 
 ---
 
@@ -29403,3 +29404,55 @@ mutated archives under ASan and UBSan (trips exiting 99): no report.
 **Price** (`retake_budgets.py`): `IMAGE_LZH` 10,722 → 10,170 B, the
 download −552 B; the all-resident control's CODE −556 B and A5 −20 B; no
 tier tally moved.
+
+## 2026-12-13 (the decoder the Installer kept in memory) — StuffIt's method 14 is read as Aladdin's own Installer reads it, its code taken from RAM: sit14.c leaves libxad and is 0BSD, and no file holds transcribed code
+
+**Claim: `src/sit14.c` no longer holds libxad's code, and every method-14
+fork in reach decodes as before.** It is written from
+`docs/formats/stuffit-method-14.md`, read in the 68000 code of Aladdin
+Expander 5.5 Installer's own decoder. `CODE` in
+`tools/check_provenance.py` is empty: what is left of XADMaster and
+libxad here is facts.
+
+**Where the code was.** Not on disk: the installer keeps its engine in
+resources packed with Aladdin's `ADCR` (`CODE` 1–5 and 103 more; CODE
+14, the loader, holds the unpacker, its window primed with 6,510 bytes
+of its own code). Run alone under `qemu-m68k` that unpacker reproduced
+~45 bytes of every resource and then diverged, cause not found. The
+running installer has no such trouble, so its RAM was read instead:
+Mac OS 9.2 under QEMU, the installer launched, the guest paused with the
+monitor's `stop` a second into extraction and written out with
+`pmemsave` (a dump taken after installing had the code's first kilobyte
+freed and reused). Found by its two alphabet sizes pushed as
+immediates; kept in `~/.cache/macextract/specimens/sit14-installer-ram/`.
+
+**What it says.** libxad's reading was faithful: the same ladders, tree
+header, quicksort partition, reversed canonical codes and array trie.
+Three things it did not say: the packed size counts from the block's
+first byte, its eight header bytes included, and the next block starts
+there (all 877 blocks of 234 forks in three payloads add up); a match
+past the block's end is an error; and the nested tree is read by the
+same routine calling itself with its own arrays, so a nested tree that
+nests again is legal (libxad shares one array between the levels, the
+reason this file refused it; it still does, not recursing, and no fork
+has one).
+
+**Two consequences.** The rewrite moves to the next block by its packed
+size and refuses a match past a block, a distance before the fork or
+past the window; and `tools/synth_sit14.py` wrote the packed size
+without its eight bytes, which libxad and the old reader, skipping the
+field, never saw — **a generator written from the same reading as the
+decoder tested the reading** (2026-08-15 said so of ARC). Fixed;
+`synth-sit14.sit` regenerated, `unar`'s output unchanged entry for
+entry, its hash in SOURCES.md and the manifest.
+
+**Graded.** `t` passes every fork of 7.0.3's payload, 5.5's and the
+Expander installer's (their own CRCs); `run_diff` 234 StuffIt and 33
+StuffIt 5 fixtures; `run_sit14wrap.py` 18 checks; `-DSIT14_SORTSTACK=4`
+refuses all five entries and 7 is the depth the fixture needs, as
+before; 2,000 mutated `synth-sit14.sit` under ASan and UBSan (trips
+exiting 99): no report.
+
+**Price** (`retake_budgets.py`): `IMAGE_STUFFIT` 30,442 → 30,446 B, the
+download +4 B; the all-resident control's CODE +4 B and A5 −4 B; no tier
+tally moved.

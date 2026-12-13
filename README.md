@@ -115,7 +115,7 @@ PowerPC only.
 | Icon positions, folder windows, Get Info comments, the Locked box | ✅ for StuffIt | partial: windows ✅, some icons one folder down misplaced | partial: comments and custom icons ✅, icon positions and StuffIt windows lost | ✅ |
 | A zip made by the Mac OS X Finder (`__MACOSX`) | 🔴 | 🔴 refused | 🔴 forks, types and creators lost, `__MACOSX` left behind | ✅ |
 | What you install | an application and an extension | an installer, seven applications, the StuffIt Engine, Magic Menu and seventeen translators | an installer, twelve applications, CarbonLib and twenty-three format plug-ins | one application |
-| Source | free, closed | paid, closed | paid, closed | free, open (0BSD; one decoder LGPL) |
+| Source | free, closed | paid, closed | paid, closed | free, open (0BSD) |
 
 \* StuffIt discards the type and creator a MacZip archive stores, and guesses
 from the name instead (seen with Expander 3.5.2; the three 🔴 are from
@@ -210,10 +210,8 @@ coffee at [ko-fi.com/khaz1](https://ko-fi.com/khaz1).
 
 ## License
 
-0BSD: everything this project wrote itself. One decoder, transcribed from
-libxad (which [XADMaster](https://github.com/MacPaw/XADMaster) carries),
-is LGPL-2.1-or-later and says so in its header, and zlib's inflate keeps
-the zlib licence; `NOTICE` lists them.
+0BSD: everything this project wrote itself. zlib's inflate keeps the zlib
+licence; `NOTICE` lists it and the other exceptions.
 
 One exception, marked as one in `NOTICE`: `src/ss_dict.h` holds about 9.7 KB
 that are **copyright Aladdin Systems, Inc.** — the tables SpaceSaver primes its

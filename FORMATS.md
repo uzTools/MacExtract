@@ -1762,9 +1762,11 @@ encrypts*).
 256 KB, both alphabets canonically Huffman-coded with a fresh pair of
 trees per block — 308 symbols for literals and match lengths, 75 for
 distances, and a `1<<j` alphabet the code lengths themselves may be coded
-in. **Both real payloads are the classic StuffIt container (`ST65`), not StuffIt 5's** (measured 2026-11-29: no banner, no `A5A5A5A5` entries); the 32 real StuffIt 5 fixtures use only methods 0 and 15 for data. Transcribed from libxad's `SIT_14` (inventoried in NOTICE); **no other
-implementation exists** — deark names method 14 "installer" with a NULL
-decompressor, and `lsar` reports *"Installer"*.
+in. **Both real payloads are the classic StuffIt container (`ST65`), not StuffIt 5's** (measured 2026-11-29: no banner, no `A5A5A5A5` entries); the 32 real StuffIt 5 fixtures use only methods 0 and 15 for data. Written since 2026-12-13 from `docs/formats/stuffit-method-14.md`, read in
+the 68000 code of Aladdin Expander 5.5 Installer's own decoder out of a RAM
+image of it running (transcribed from libxad's `SIT_14` until then); deark
+names method 14 "installer" with a NULL decompressor, and `lsar` reports
+*"Installer"*.
 
 ### The two subjects, and what adjudicates them
 
@@ -4341,7 +4343,7 @@ between the shipped pair against 116,720 B between the probe pair**, both
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **228,052 B** — the twenty images sum to 227,792 B, so its
+The bundle is **228,056 B** — the twenty images sum to 227,796 B, so its
 index costs **260 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
@@ -4449,11 +4451,11 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | MAR | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no MAR fixture is in the Mac sample) |
 | Apple Backup | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no Apple Backup set is in the Mac sample) |
 | Installer Tome | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+152,142 B** (measured), and <!-- gain: stuffit codecs -->**+161,414 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+152,138 B** (measured), and <!-- gain: stuffit codecs -->**+161,410 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
 | Zip, spanned zip | exo, zipold, ciphers, codecs | <!-- gain: exo zipold crypt codecs -->+125,958 B (arithmetic), <!-- gain: exo zipold codecs -->**+135,230 B** unencrypted (measured) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+116,322 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+146,702 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+125,566 B** for a StuffIt archive in BinHex or MacBinary (measured) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+116,322 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+146,702 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+125,562 B** for a StuffIt archive in BinHex or MacBinary (measured) |
 | an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cptdd and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cptdd superdisk crypt codecs -->**+110,262 B** for a `.gz` or `.Z`, <!-- gain: zipold sniff cptdd superdisk crypt codecs -->+114,382 B for an `.lz4`, <!-- gain: binhex sniff cptdd superdisk crypt codecs -->+132,974 B for BinHex or MacBinary, <!-- gain: text sniff cptdd superdisk crypt codecs -->+128,098 B for uuencode or base64, <!-- gain: btoa sniff cptdd superdisk crypt codecs -->+138,134 B for btoa (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,078 B** (−29,118 B measured, before 2026-11-07) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,082 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4464,12 +4466,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-228,052 B held against 198,384 B saved. Until 2026-11-12 that was every
+228,056 B held against 198,384 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->47,702 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->47,698 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -6494,7 +6496,7 @@ StuffIt Engine to work with this archive."*
 | Self-mounting disk images (`.img`, `.smi`) | **no, read from its own files 2026-10-11**: the `open` 128 resource lists the 21 types it accepts (`SIT!`, `SITD`, `PACT`, `HBSF`, `TEXT`, five segment types, `SPSV`, `mArc`, `m@rc`, `ZIVU`, `ZIVM`, `Gzip`, `pZIP`, `ZIP `, `fold`, `disk`, `****`) and none is a disk image; no disk-image string occurs in the application or its documents. Not run on a `.img` | no — disk images are out of scope (OPEN_ITEMS.md, Part 1) |
 | StuffIt Deluxe 2.0's Optimizers and ciphers | **measured 2026-10-11**: `Text 1` extracts, byte-identical to this engine's; the other four Optimizers and all five ciphers are refused with *"Unable to decompress some items due to use of optimizers."* | all ten (*StuffIt 2.0's pluggable modules*, above) |
 | Verification | none published | 1,001 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
-| Licence | free, closed | free, 0BSD; the files NOTICE lists LGPL-2.1-or-later |
+| Licence | free, closed | free, 0BSD; zlib's inflate and the few files NOTICE lists are their owners' |
 | Memory partition | **512 KB preferred, 384 KB minimum** (`SIZE` (-1), measured 2026-08-29; BLOCKERS.md) | 2,048 KB preferred, 400 KB minimum (`SIZE` (-1) of `dist/MacExtract.bin`, re-read 2026-10-25); engine peak heap per format in the matrix above |
 
 ### The paid box: StuffIt Deluxe 3.5.1 (2026-09-27)

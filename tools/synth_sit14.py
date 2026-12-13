@@ -338,8 +338,13 @@ def write_block(bo, script, nested, litlens=None):
     body.align()
     blob = body.bytes()
 
-    bo.put(len(blob) & 0xFFFF, 16)      # crunched size: the decoder skips
-    bo.put(len(blob) >> 16, 16)         # it, and so does libxad
+    # The packed size counts from the block's first byte, these eight
+    # included: the next block starts there (docs/formats/
+    # stuffit-method-14.md; every real block measures so). Until
+    # 2026-12-13 this wrote the bytes after the eight, which libxad,
+    # skipping the field, never saw.
+    bo.put((len(blob) + 8) & 0xFFFF, 16)
+    bo.put((len(blob) + 8) >> 16, 16)
     bo.put(len(out) & 0xFFFF, 16)
     bo.put(len(out) >> 16, 16)
     for b in blob:

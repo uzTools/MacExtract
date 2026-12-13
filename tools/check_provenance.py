@@ -62,7 +62,6 @@ NOTICE = ROOT / "NOTICE"
 # summary of WHAT. The detail is NOTICE's; OPEN_ITEMS.md holds only the
 # ones with a route left.
 CARRIES = {
-    "sit14.c":          "StuffIt's method 14, the whole file (libxad's SIT_14)",
     "fmt_dd.c":         "the per-method rules and the DDAR 0x20 raw-fork shape (libxad's DiskDoubler.c)",
     "fmt_arc.c":        "the method numbers and the name trim (XADARCParser.m)",
     "fmt_macbinary_probe.c": "the CRC-16/0xA001 fallback and the nonzero-date test",
@@ -75,9 +74,7 @@ CARRIES = {
 
 # The CARRIES files whose borrowing is CODE, transcribed, rather than facts:
 # these, and only these, are LGPL-2.1-or-later (read 2026-11-08; NOTICE).
-CODE = {
-    "sit14.c",      # libxad's SIT_14, the whole file
-}
+CODE = set()
 
 # Mentions a reference only to say what it no longer owes, or to
 # compare against it. Nothing here is borrowed.
@@ -204,9 +201,9 @@ def main():
         if probe:
             raise SystemExit("check_provenance: SELFTEST: tree is already "
                              "unclassified, fix that first")
-        if "sit14.c" not in found:
+        if "fmt_arc.c" not in found:
             raise SystemExit("check_provenance: SELFTEST FAILED — the scan "
-                             "found no mention in sit14.c, so it is not "
+                             "found no mention in fmt_arc.c, so it is not "
                              "scanning anything")
         # Liveness must be strictly narrower than mention, or the check
         # has collapsed back into the version that missed fmt_mime.c.
@@ -215,8 +212,11 @@ def main():
                              "mention counts as live, so a file that sheds "
                              "its last citation and keeps a historical note "
                              "would pass")
-        # The licence scan must see the carriers, or it passes on nothing.
-        if not tagged or not out_live:
+        # The licence scan must see a tag when there is one, or it passes
+        # on nothing. Since 2026-12-13 no file holds transcribed code, so
+        # the pattern is shown a tag instead of being trusted to find one.
+        if not LGPL_TAG.search(" * SPDX-License-Identifier: "
+                               "LGPL-2.1-or-later\n") or not out_live:
             raise SystemExit("check_provenance: SELFTEST FAILED — the "
                              "licence scan found no LGPL line under src/ or "
                              "no citation outside it, so it reads nothing")

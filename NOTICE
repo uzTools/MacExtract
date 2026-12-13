@@ -2,14 +2,14 @@ MacExtract — a universal unarchiver for Classic Mac OS formats
 0BSD (see LICENSE): everything this project wrote itself, the maintainer's
 decision of 2026-11-08 (DECISIONS.md, *the code we wrote*), facts read in
 somebody else's code included: a layout, an offset or a rule is not theirs to
-license, only its expression is (btoa and MAR, below). The exception: one
-file holds code transcribed from the references below and is
-LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
-SPDX-License-Identifier line — src/sit14.c; third_party/zlib is zlib's;
-src/ss_dict.h holds Aladdin's bytes, mac/macextract_floppy_icon.r
-Apple's floppy outline and mac/macextract_folder_icon.r Apple's folder
-outline (all three below). The application and the CLI
-link the LGPL file and zlib, so a binary carries their licences too.
+license, only its expression is (btoa and MAR, below). No file holds code
+transcribed from the references below since 2026-12-13, when the last
+one, src/sit14.c, was written from Aladdin's own decoder. The exceptions:
+third_party/zlib is zlib's; src/ss_dict.h holds Aladdin's bytes,
+mac/macextract_floppy_icon.r Apple's floppy outline and
+mac/macextract_folder_icon.r Apple's folder outline (all three below).
+The application and the CLI link zlib, so a binary carries its licence
+too.
 
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
 -------------------------------------
@@ -38,21 +38,6 @@ hand.
                        self-extractor PAK.EXE carries
                        (docs/formats/arc-container-and-coders.md). No
                        code of SEA's or NoGate's is in this project.
-  src/sit14.c          StuffIt 5's method 14, the whole file, from
-                       SIT_14/SIT14_ReadTree/SIT14_Update in libxad's
-                       clients/StuffIt.c, which XADStuffItOldHandles.m
-                       carries unchanged. Nothing in libxad says where
-                       its author took the method from. No
-                       other implementation of the method exists to
-                       rewrite it from: deark names method 14
-                       "installer" and leaves its decompressor NULL,
-                       and `lsar` calls it "Installer" off the same
-                       lore. What is NOT transcribed is listed at the
-                       top of the file — the two recursions, the 17 KB
-                       of tables the reference builds and never reads,
-                       and the block-length wrap — and the four
-                       departures are measured against `unar` over
-                       every fork in reach.
   src/fmt_lzh.c        one fact, since 2026-11-27: the OS/2 0x7f extended
                        header's creation time sits 8 bytes in, after four
                        u16s (XADLZHParser.m, case 0x7f). Nothing is
@@ -183,7 +168,12 @@ This project's decoders are transcriptions/ports of algorithms from:
     libxad's clients/LhA.c until 2026-12-13, are written since from
     `docs/formats/lzh-lh2-lh3.md`, read in LHa for UNIX 1.14i-ac's own
     reader (`dhuf.c`, Yoshizaki's, and `shuf.c`): facts, and no code of
-    LHa's is in this project. And
+    LHa's is in this project. StuffIt's method 14 (`src/sit14.c`),
+    transcribed whole from libxad's clients/StuffIt.c until the same
+    day, is written from `docs/formats/stuffit-method-14.md`, read in
+    the 68000 code of Aladdin Expander 5.5 Installer's own decoder, out
+    of a RAM image of the installer running: facts, and no code of
+    Aladdin's or libxad's is in this project. And
     **Compact Pro** is
     `docs/formats/compact-pro.md` since the same day — the format's
     own published description, three pages of The Unarchiver's format
@@ -284,11 +274,11 @@ This project's decoders are transcriptions/ports of algorithms from:
     takes its older formats from — LGPL-2.1-or-later. Fetched from
     https://github.com/ashang/libxad, a one-commit copy of its
     SourceForge CVS tree, since the project page no longer serves
-    files. Where XADMaster carries libxad's code unchanged — -lh2- and
-    -lh3- (clients/LhA.c), StuffIt method 14 (clients/StuffIt.c;
-    method 8's rules left it on 2026-11-22) — and where it restates a libxad rule
-    (DiskDoubler's DDAR records, clients/DiskDoubler.c), the files here
-    credit libxad, with a "Source: reference/libxad/<file>" comment.
+    files. Where XADMaster restates a libxad rule (DiskDoubler's DDAR
+    records, clients/DiskDoubler.c), the files here credit libxad, with
+    a "Source: reference/libxad/<file>" comment. -lh2- and -lh3-
+    (clients/LhA.c) and StuffIt method 14 (clients/StuffIt.c) were
+    transcribed from it until 2026-12-13 (above).
     Compared function by function on 2026-11-06: the seventeen -lh2-
     and -lh3- functions, SIT14_ReadTree, SIT14_Update and SITMW_out are
     identical to XADMaster's copies, SIT_14 and SIT_mw differ by one
@@ -945,10 +935,10 @@ DATA THAT IS NOT OURS AND IS SHIPPED ANYWAY
     front, which is ours. It is not linked into the application; only
     dist/MacExtract.sit carries it.
 
-    Everything else in this repository is either ours (0BSD), LGPL,
-    zlib's, CC0, or fetched rather than committed. These are the
-    exceptions, they are marked as such, and they are not covered by
-    either of this project's licences.
+    Everything else in this repository is either ours (0BSD), zlib's,
+    CC0, or fetched rather than committed. These are the exceptions,
+    they are marked as such, and they are not covered by this
+    project's licence.
 
 The `DDA2` entry that carries no file header of its own — DiskDoubler
 Pro's form for a file it could not compress — and the whole of the

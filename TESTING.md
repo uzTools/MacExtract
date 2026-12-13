@@ -1102,10 +1102,12 @@ What this CANNOT see:
 
 ## StuffIt method 14 (`tools/synth_sit14.py`, in `ci.sh` via `run_diff`)
 
-Method 14 appears in no corpus archive; the two real payloads are
-Aladdin's installers, neither committable nor restorable (FORMATS.md,
-*StuffIt's method 14*). `tools/synth_sit14.py` is an ENCODER (from
-libxad's `SIT_14`), and `fixtures/synth-sit14.sit` (2,149 B) is graded
+One real payload is a corpus fixture, 7.0.3's (`sit14-wild-sitdlx703.sit`,
+since 2026-11-28); 5.5's is not committable (FORMATS.md, *StuffIt's method
+14*). `tools/synth_sit14.py` is an ENCODER (from libxad's `SIT_14`; its
+block's packed size corrected on 2026-12-13 to count the block's own
+eight header bytes, as every real block does and as the Installer reads
+it), and `fixtures/synth-sit14.sit` (2,149 B) is graded
 against `unar` by `run_diff`, five entries one per shape: literals across
 two blocks, the shortest match at distance 1, extra bits on both ladders
 plus the **longest match the format can code** (16,387 B), a **nested
