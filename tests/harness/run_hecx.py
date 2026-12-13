@@ -3,9 +3,9 @@
 adjudicated by hexbin.
 
 `unar` cannot read either encoding, so the reader graded against is
-macutils' `hexbin` (hecx.c), which is also what src/fmt_hecx.c is
-transcribed from. That is one implementation agreeing with its own
-transcription, and it is not all that is here: the four `derived-bh2-*`
+macutils' `hexbin` (hecx.c). src/fmt_hecx.c is written from BinHex 2.0's
+own code (docs/formats/binhex2.md) since 2026-12-13, so hexbin is a second
+reading, not its source; and the four `derived-bh2-*`
 fixtures were WRITTEN by BinHex 2.0 itself on an emulated Mac from a
 two-fork subject whose bytes are known (tools/vmac/binhex2.py), so their
 forks are also checked against that subject — the writer, not a reader,
@@ -35,6 +35,7 @@ on purpose, the departure is asserted rather than hidden:
   no sum line                refused                    hexbin refuses
   cut inside a fork          refused, never exit 0
   lower-case hex digits      refused                    hexbin refuses
+  a .hcx character over 0x5F refused, as BinHex 2.0     hexbin masks it, reads
   the same fork twice        refused                    hexbin appends them,
                                                         and its CRC refuses
   a '#..$hhhh' line + prose  not recognised as this format
@@ -270,6 +271,15 @@ def variants(cli, base, problems):
         low = base[:j] + base[j:e].lower() + base[e:]
         if low != base:
             refused("lower-case hex digits", low); ran += 1
+    else:
+        # A character 0x40 above one of the line's, with the same low six
+        # bits: BinHex 2.0 ends the line at any above 0x5F (docs/formats/
+        # binhex2.md), hexbin masks it to the same value and reads the file.
+        j = first_body_line(base)
+        e = base.index(b"\r", j)
+        k = next(x for x in range(j + 2, e) if base[x] < 0x40)
+        hi = base[:k] + bytes([base[k] + 0x40]) + base[k + 1:]
+        refused("a character above 0x5F", hi, hb_refuses=False); ran += 1
     k = base.index(b"***END")
     k = base.index(b"\r", k) + 1
     first = base[base.index(b"***", base.index(b"#")):k]

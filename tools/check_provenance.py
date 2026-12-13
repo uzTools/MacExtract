@@ -70,8 +70,8 @@ CARRIES = {
     "fmt_applesingle.c": "the byte-swapped header",
     "fmt_dd_probe.c":   "the zero header CRC old files carry (XADDiskDoublerParser.m)",
     "fmt_lzh.c":        "the OS/2 0x7f extended header's creation-date offset (XADLZHParser.m)",
-    "fmt_hecx.c":       "BinHex before 4.0 and .dl, the whole decoder (hexbin's hecx.c, dl.c)",
-    "fmt_binhex_probe.c": "the .hex/.hcx header-line rule and the .dl first line (hexbin's hecx.c, hexbin.c)",
+    "fmt_hecx.c":       "the .dl first-line rule (hexbin's hexbin.c)",
+    "fmt_binhex_probe.c": "the .dl first-line rule (hexbin's hexbin.c)",
 }
 
 # The CARRIES files whose borrowing is CODE, transcribed, rather than facts:
@@ -79,7 +79,6 @@ CARRIES = {
 CODE = {
     "unc_lzdyn.c",  # libxad's -lh2-/-lh3-, the whole file
     "sit14.c",      # libxad's SIT_14, the whole file
-    "fmt_hecx.c",   # hexbin's hecx.c and dl.c, the whole decoder
     "fmt_arc.c",    # XADMaster's Crunch and Crush handles
 }
 

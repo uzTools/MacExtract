@@ -1394,9 +1394,15 @@ against hexbin; then forty variants of three of them (endings, mail in
 front, the banner removed, fork order, a byte or the sum changed, cut,
 lower-case digits, the same fork twice), each with what must happen and
 hexbin asked where it can be — a deliberate departure from it is asserted,
-not skipped. Shown to fail: a build that ignores the sum fails six checks;
+not skipped: a `.hcx` character above 0x5F is refused, as BinHex 2.0's own
+reader ends a line there, where hexbin masks it. Shown to fail: a build that ignores the sum fails six checks;
 one that does not restore the space a one-character `.hcx` line lost fails
-the stripped-spaces variant.
+the stripped-spaces variant; the reader before 2026-12-13 fails the
+character above 0x5F on both `.hcx` fixtures it runs on. Since then the
+reader is written from BinHex 2.0's code (`docs/formats/binhex2.md`), so
+hexbin is a second reading, not the reader's source; the old reader and
+the new one were run on 3,200 mutated copies of the eight fixtures, and
+differ on two, both that character.
 
 `.dl`: graded by hexbin and by SUMacC's own `tohex` (the writer) and
 `fromhex` (its reader), built from `reference/sumacc` at run time. The

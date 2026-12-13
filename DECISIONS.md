@@ -688,6 +688,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-12 (the read-ahead filled before the first file) — a plain archive's read-ahead is filled when its first entry begins, before that entry's file is created, so floppy to floppy on one drive costs two swaps fewer; +68 B resident
 - 2026-12-12 (the Finder read for its icon) — the Finder's file is opened for the New button's folder icon with resources not loaded, so a launch on System 3 or 6 no longer reads the Finder's preloaded code, about 80 KB, for 32 bytes; 0 B resident
 - 2026-12-13 (the bound deark guessed) — deark decodes 18 more Tome forks, and loses none, with its long-distance exception starting at 1,645; a comment for its issue 71 is drafted; run_tome stops grading output deark's own checksum refuses
+- 2026-12-13 (the reader BinHex 2.0 had) — `.hex` and `.hcx` are read as BinHex 2.0's own code reads them, and `.dl` as SUMacC's own reader: fmt_hecx.c leaves hexbin and is 0BSD, the BinHex overlay 250 B smaller
 
 ---
 
@@ -29251,3 +29252,50 @@ use (`sysz`, `ftag`, MacTCP's `DRVR` 22 and `ctrp` 130) in three 7.5.5
 Tomes, and 38 in the Mac OS 8.5 and 8.6 system Tomes graded against
 System 7.5.5's files. FORMATS.md's 39 Tomes that passed were not listed,
 so the two sets cannot be compared.
+
+## 2026-12-13 (the reader BinHex 2.0 had) — `.hex` and `.hcx` are read as BinHex 2.0's own code reads them, and `.dl` as SUMacC's own reader: fmt_hecx.c leaves hexbin and is 0BSD, the BinHex overlay 250 B smaller
+
+**Claim, evidence, consequence (measured).** BinHex 2.0's one code segment
+(`CODE` 1, 3,732 B) holds both its writer and its reader; disassembled,
+they are described with offsets in `docs/formats/binhex2.md`, and `.dl`
+from SUMacC's own `tohex.c` and `fromhex.c`. `src/fmt_hecx.c`, until now a
+transcription of macutils' `hecx.c` and `dl.c`, is rewritten from that
+description: a `.hcx` line is a bit stream six bits a character into an
+accumulator, as BinHex 2.0 reads it, not four characters to three bytes.
+The one fact left of hexbin is the rule a `.dl` document's first line is
+found by. The file leaves `CODE` and is 0BSD; three files stay LGPL.
+
+**What BinHex 2.0's reader does that was not known.** It needs no banner
+(the departure of 2026-10-14, *the BinHex before 4.0*, is its own rule);
+it tests every marker as a line's start; it ends a fork at any `***`
+line; it keeps both sums for either encoding and never refuses a file,
+showing the stored and the computed value in an alert; it ends a `.hcx`
+line at the first character above 0x5F or below 0x20, the CR included, so
+it does NOT put back spaces a mailer stripped; and it appends a fork
+named twice. The CRC is the one this engine had: add the byte unsigned,
+rotate left three.
+
+**Where this reader departs from it, each with its reason**
+(`docs/formats/binhex2.md` lists them): stripped spaces are put back; the
+sum is checked; a fork named twice is refused; lines naming no fork are
+passed over; a fork must end with a line starting `***END`, since a
+fork's line taken as the end of the one before is invisible to a CRC
+that runs over the bytes in order (an inserted `***DATA FORK` would split
+a fork, and an early `***CRC:0000` give an empty file, exit 0 — both
+seen in the differential run below, both refused); only the sum line of
+the encoding counts; the header's `$` is found from the end, so the 1985
+`#COBJ$0000` reads type `COBJ` and no creator, where BinHex 2.0 would take
+`$000` for one; `***COMPRESSED` is taken on any line before the first
+fork.
+
+**One change of behaviour, BinHex 2.0's.** A `.hcx` character above 0x5F
+is refused; hexbin masked it to six bits, so `a` read as `!`. Old reader
+against new on 3,200 mutated copies of the eight fixtures (a character
+changed, a line deleted, doubled, cut, stripped, or a `***` or junk line
+inserted): the exit status differs on 2, both that. `run_hecx.py` asserts
+it (a new variant, failed by the old reader on both `.hcx` fixtures it
+runs on); 8 fixtures and 66 variants pass.
+
+**Price** (`retake_budgets.py`): `IMAGE_BINHEX` 7,906 → 7,656 B, the
+download −252 B; shipped resident unchanged; the all-resident control's
+CODE −108 and A5 −20.

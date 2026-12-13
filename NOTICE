@@ -2,11 +2,11 @@ MacExtract — a universal unarchiver for Classic Mac OS formats
 0BSD (see LICENSE): everything this project wrote itself, the maintainer's
 decision of 2026-11-08 (DECISIONS.md, *the code we wrote*), facts read in
 somebody else's code included: a layout, an offset or a rule is not theirs to
-license, only its expression is (btoa and MAR, below). The exceptions: four
+license, only its expression is (btoa and MAR, below). The exceptions: three
 files hold code transcribed from the references below and are
 LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
-SPDX-License-Identifier line — src/unc_lzdyn.c, src/sit14.c, src/fmt_hecx.c
-and src/fmt_arc.c; third_party/zlib is zlib's;
+SPDX-License-Identifier line — src/unc_lzdyn.c, src/sit14.c and
+src/fmt_arc.c; third_party/zlib is zlib's;
 src/ss_dict.h holds Aladdin's bytes, mac/macextract_floppy_icon.r
 Apple's floppy outline and mac/macextract_folder_icon.r Apple's folder
 outline (all three below). The application and the CLI
@@ -78,21 +78,18 @@ hand.
                        84- and 78-byte headers are no longer macutils'
                        since 2026-10-23: every field the probe tests is
                        measured in docs/formats/diskdoubler-container.md.
-  src/fmt_hecx.c,      BinHex before 4.0, `.hex` and `.hcx`: the
-  src/fmt_binhex_probe.c  layout, both line codings and both sums, from
-                       macutils' hexbin/hecx.c, and the header-line
-                       rule the probe shares. No other reader of
-                       either encoding is in reference/; what grades
-                       the transcription is BinHex 2.0's own output
-                       from known input (tools/vmac/binhex2.py) and
-                       three 1985 files whose sums verify. SUMacC's
-                       `.dl` in the same file: its coding and first-line
-                       rule from macutils' hexbin/dl.c and hexbin.c, and
-                       the 32-bit sum comparison from SUMacC's own
-                       readers (reference/sumacc, cmd/fromhex.c,
-                       etc/fromhex.c and fromhex.p; Bill Croft, SUMEX,
-                       Stanford). No code of SUMacC's is in this
-                       project; its tohex and fromhex are built from
+  src/fmt_hecx.c,      BinHex before 4.0, `.hex` and `.hcx`: one fact,
+  src/fmt_binhex_probe.c  the rule macutils' hexbin.c finds a `.dl`
+                       document's first line by. 0BSD since 2026-12-13,
+                       when the reader, transcribed from hexbin's
+                       hecx.c and dl.c until then, was written from
+                       BinHex 2.0's own code, its writer and its reader
+                       (docs/formats/binhex2.md), and `.dl` from
+                       SUMacC's own writer and readers (reference/
+                       sumacc, cmd/tohex.c and fromhex.c, etc/fromhex.c
+                       and fromhex.p; Bill Croft, SUMEX, Stanford). No
+                       code of SUMacC's or BinHex's is in this project;
+                       hexbin, tohex and fromhex are built from
                        reference/ only to grade against.
 
 Everything else this engine does that these references also do is

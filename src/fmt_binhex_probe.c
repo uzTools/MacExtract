@@ -14,11 +14,11 @@
 const char bh_banner[40] = "(This file must be converted with BinHex";
 
 /* The "#TYPECREA$FFFF" line that opens a `.hex` or `.hcx` document.
- * Source: reference/macutils/hexbin/hecx.c, which takes the type when the
- * line is at least 10 long and the creator at 14, and wants '$' five from
- * the end. The four flag digits are required here and not there: BinHex
- * 2.0 writes all four (tools/vmac/binhex2.py), and they are what lets a
- * probe trust one line. Shared with fmt_hecx.c, which is compiled into
+ * Source: BinHex 2.0's own writer, which puts '#', the type, the creator,
+ * '$' and the flags as four hex digits on that line (docs/formats/
+ * binhex2.md); the '$' is found five from the end, so a line with a type
+ * and no creator, as one 1985 file has, is one too. The four digits are
+ * what lets a probe trust one line. Shared with fmt_hecx.c, which is compiled into
  * the overlay beside a copy of this file. */
 int unc_hecx_is_header(const uint8_t *l, int32_t n)
 {
@@ -51,8 +51,9 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
      *
      * And SUMacC's `.dl`, which has no marker at all: before any banner,
      * a line of 41 to 1,022 characters, even in length, every one of them
-     * '@'..'O' or '|', is one, as hexbin.c's find_header has it (its line
-     * buffer cuts at 1,023, which is odd) — and, which hexbin does not
+     * '@'..'O' or '|', is one (Source: reference/macutils/hexbin/hexbin.c,
+     * find_header; its line buffer cuts at 1,023, which is odd) — and,
+     * which hexbin does not
      * ask, opening "@@", the zero high byte of the resource fork's data
      * offset (fmt_hecx.c). Without that, base64 of a run of zeros is a
      * line of 'A' and was claimed. Only the FIRST such line is looked at,

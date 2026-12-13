@@ -2,9 +2,10 @@
  * fmt_hecx.c — the two BinHex encodings before 4.0, `.hex` and `.hcx`, and
  * SUMacC's `.dl` before them.
  *
- * The BinHex ones are line-oriented text with no file name in them:
+ * BinHex 2.0 (Yves Lempereur, 1984) writes both of the first two, `.hcx`
+ * with File > Compressed checked and `.hex` without:
  *
- *   (This file must be converted with BinHex.Hex)    optional banner
+ *   (This file must be converted with BinHex.Hex)    not needed to read
  *   #TYPECREA$FFFF                                   type, creator, flags
  *   ***COMPRESSED                                    .hcx only
  *   ***RESOURCE FORK                                 either fork, any order
@@ -14,42 +15,19 @@
  *   <lines>
  *   ***END OF DATA
  *   ***CHECKSUM:hh            .hex: an 8-bit sum of every byte of both forks
- *   ***CRC:hhhh               .hcx: a 16-bit add-and-rotate over the same
+ *   ***CRC:hhhh               .hcx: add each byte, rotate left 3, 16 bits
  *
- * A `.hex` line is pairs of upper-case hex digits. A `.hcx` line is six bits
- * a character, value = (ch - 0x20) & 0x3F, decoded four characters to three
- * bytes; the first decoded byte is the count of bytes the line holds, and a
- * line shorter than its count implies was cut by a mailer stripping
- * trailing spaces, which are value 0 and are put back.
+ * A `.hex` line is two upper-case hex digits a byte. A `.hcx` line is a bit
+ * stream six bits a character, value = character - 0x20, most significant
+ * first: a count byte, then that many bytes.
  *
- * Source: reference/macutils/hexbin/hecx.c (do_o_forks, make_file,
- * comp_to_bin, hex_to_bin, hexit, comp_c_crc, comp_e_crc) and crc.c
- * (verify_crc), the only implementation there is. Its author did not know
- * which BinHex wrote which ("Is it BinHex 2.0?", macutils/README), and the
- * version numbers disagree between sources (reference/notes/BinHex.md has
- * .hcx as 2.0). Measured instead: BinHex 2.0 itself (Yves Lempereur, 1984)
- * writes BOTH, `.hcx` with File ▸ Compressed checked and `.hex` without,
- * and every marker above is a string in its code (tools/vmac/binhex2.py).
- *
- * The CRC adds each byte UNSIGNED. hecx.c passes a plain `char` and so
- * leaves the sign to the compiler; BinHex 2.0's own output and the three
- * 1985 files this was graded on all hold bytes above 0x7F, and every one
- * of their CRCs agrees with the unsigned sum and none with the signed one
- * (DECISIONS.md 2026-10-14, *the BinHex before 4.0*).
- *
- * Two departures from hecx.c, each a file it refuses and this reads or the
- * reverse:
- *  - The banner is NOT required. hexbin will not look for a '#' line until
- *    it has seen "(This file", so it cannot read two of the three `.hcx`
- *    files in the 1985 mactosh archive, which have none; their CRCs verify.
- *  - A `.hcx` line cut to ONE character is restored from its second, which
- *    holds half the count: hexbin reads the count before it puts the
- *    spaces back, takes the NUL after that character as data, and gets a
- *    count 2 too high — so a mailer stripping trailing spaces from a line
- *    of zeros costs it the file (tests/harness/run_hecx.py, "trailing spaces").
- *  - A line of 1,023 characters or more is refused as corrupt; hexbin
- *    carries the rest over as a line of its own. No writer here produces
- *    one (64 characters for `.hex`, 44 for `.hcx`).
+ * Source: BinHex 2.0's own code, its writer and its reader, described with
+ * offsets in docs/formats/binhex2.md, which also lists where this departs
+ * from that reader: a `.hcx` line short of its count is filled out with
+ * spaces (a mailer strips them), the sum is checked rather than shown, a
+ * fork named twice is refused, and lines naming no fork are passed over.
+ * The CRC adds each byte unsigned, as BinHex 2.0's code does and every
+ * file here agrees (DECISIONS.md 2026-10-14, *the BinHex before 4.0*).
  *
  * The fork sizes are not in the header, so the document is read twice:
  * once to count, and once to write — the shape fmt_uu.c already has.
@@ -58,27 +36,21 @@
  * creator, four bits a character — '@'..'O' are 0..15, high nibble first,
  * and every other character is skipped — ended by '|' and eight more
  * characters whose low four bits are a sum, high nibble first: the byte
- * count plus every byte. Its first line is the first one longer than 40,
- * of even length, made of nothing but '@'..'O' and '|'; and here, not in
- * hexbin, one that opens "@@". That is the high byte of the first long of
- * a resource fork, the offset of its data, which is under 16 MB in any
- * fork (Inside Macintosh: More Macintosh Toolbox, "Resource File Format",
- * as unc_crypt.c reads it); without it base64 of a run of zeros, a line of
+ * count plus every byte, all 32 bits. Source: SUMacC's own writer and
+ * reader, reference/sumacc/cmd/tohex.c and fromhex.c (docs/formats/
+ * binhex2.md; DECISIONS.md 2026-10-25, *the writer that was in 4.3BSD*).
+ * The type and creator given are APPL and ????. Its first line is the
+ * first one longer than 40, of even length, made of nothing but '@'..'O'
+ * and '|' (Source: reference/macutils/hexbin/hexbin.c, find_header, the
+ * one rule here that is hexbin's); and here one that opens "@@",
+ * the high byte of the first long of a resource fork, the offset of its
+ * data, under 16 MB in any fork (Inside Macintosh: More Macintosh Toolbox,
+ * "Resource File Format"); without it base64 of a run of zeros, a line of
  * 'A', is a `.dl` (DECISIONS.md 2026-10-24, *the format before BinHex*).
- * Source: reference/macutils/hexbin/dl.c (dl, dl_fork) and hexbin.c
- * (find_header); macutils/README has the format as SUMacC's, the first
- * hexified one, and dl.c as based on its original distribution. The type
- * and creator are dl.c's, APPL and ????. The sum is compared on all 32
- * bits, as SUMacC's own readers do — reference/sumacc/cmd/fromhex.c,
- * etc/fromhex.c and etc/fromhex.p — and not on dl.c's 16, which is its
- * shared verify_crc masking a 32-bit sum; cmd/tohex.c, the writer, writes
- * all 32 (DECISIONS.md 2026-10-25, *the writer that was in 4.3BSD*). It
- * goes through the same driver below: one document, counted, then
- * written.
  *
  * Harness: tests/harness/run_hecx.py
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: 0BSD
  */
 #include "unc_internal.h"
 #include "fmt_binhex_priv.h"
@@ -92,9 +64,9 @@ typedef struct HxDoc {
     uint32_t size[2];        /* data, rsrc */
 } HxDoc;
 
-/* 'line' starts with "***" and then `tag`, compared byte by byte: a string
- * constant would be A5 world, resident for the life of the application
- * (the same reason fmt_binhex.c spells out "--- end of part"). */
+/* 1 if the line starts "***" and then `tag`, as BinHex 2.0 tests a
+ * marker: by its start only. Spelt byte by byte: a string constant would
+ * be A5 world, resident for the life of the application. */
 static int hx_is(const uint8_t *l, int32_t n, const char *tag, int32_t tn)
 {
     int32_t i;
@@ -103,67 +75,68 @@ static int hx_is(const uint8_t *l, int32_t n, const char *tag, int32_t tn)
     return 1;
 }
 
+/* A hex digit, upper case only as BinHex 2.0 reads its body; -1 if not. */
 static int hx_hexit(int ch)
 {
     if (ch >= '0' && ch <= '9') return ch - '0';
     if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
-    return -1;                     /* hexit() takes upper case only */
+    return -1;
 }
 
-/* A value after a marker, as sscanf("%lx") reads it: leading blanks, then
- * hex digits of either case. -1 if there are none. */
-static int32_t hx_value(const uint8_t *p, int32_t n)
+/* `n` hex digits at `p`, either case; -1 if any is not one. */
+static int32_t hx_digits(const uint8_t *p, int32_t n)
 {
-    int32_t i = 0, any = 0;
-    uint32_t v = 0;
-    while (i < n && (p[i] == ' ' || p[i] == '\t')) i++;
-    for (; i < n; i++) {
-        int d = p[i];
+    int32_t v = 0, d;
+    while (n-- > 0) {
+        d = *p++;
         if (d >= 'a' && d <= 'f') d -= 'a' - 'A';
         d = hx_hexit(d);
-        if (d < 0) break;
-        v = (v << 4) | (uint32_t)d;
-        any = 1;
+        if (d < 0) return -1;
+        v = (v << 4) | d;
     }
-    return any ? (int32_t)(v & 0xFFFFu) : -1;
+    return v;
 }
 
 /* One body line decoded in place; returns its byte count, or -1. */
 static int32_t hx_decode(uint8_t *l, int32_t n, int compressed)
 {
-    int32_t i, k, cnt, need;
+    int32_t i, k, cnt;
+    uint32_t acc, v;
+    int bits;
+
     if (!compressed) {
         cnt = n >> 1;              /* an odd last character is dropped */
-        for (i = 0; i < cnt; i++) {
-            int hi = hx_hexit(l[2 * i]), lo = hx_hexit(l[2 * i + 1]);
+        for (k = 0; k < cnt; k++) {
+            int hi = hx_hexit(l[2 * k]), lo = hx_hexit(l[2 * k + 1]);
             if (hi < 0 || lo < 0) return -1;
-            l[i] = (uint8_t)((hi << 4) | lo);
+            l[k] = (uint8_t)((hi << 4) | lo);
         }
         return cnt;
     }
-#define SIXB(ch) ((uint32_t)((ch) - 0x20) & 0x3Fu)
+    /* Six bits a character into `acc`, a byte out of every eight: the
+     * count, then the bytes, written behind where they are read. Past the
+     * line's end the characters are the spaces a mailer stripped, 0. */
     if (n < 1) return -1;
-    if (n < 2) l[1] = ' ';         /* the count's own second character */
-    cnt = (int32_t)((SIXB(l[0]) << 2) | (SIXB(l[1]) >> 4));
-    need = (cnt / 3 + 1) * 4;
-    for (i = n; i < need; i++) l[i] = ' ';        /* restore lost spaces */
-    /* Four characters to three bytes, written behind where they are read;
-     * the first byte is the count itself and is dropped below. */
-    for (i = 0, k = 0; k <= cnt; i += 4, k += 3) {
-        uint32_t a = SIXB(l[i]), b = SIXB(l[i + 1]);
-        uint32_t c = SIXB(l[i + 2]), d = SIXB(l[i + 3]);
-        l[k]     = (uint8_t)((a << 2) | (b >> 4));
-        l[k + 1] = (uint8_t)((b << 4) | (c >> 2));
-        l[k + 2] = (uint8_t)((c << 6) | d);
+    acc = 0;
+    bits = 0;
+    cnt = -1;
+    for (i = 0, k = 0; k != cnt; i++) {
+        v = i < n ? (uint32_t)l[i] - 0x20 : 0;
+        if (v > 63) return -1;
+        acc = (acc << 6) | v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            v = (acc >> bits) & 0xFFu;
+            if (cnt < 0) cnt = (int32_t)v;
+            else l[k++] = (uint8_t)v;
+        }
     }
-#undef SIXB
-    for (i = 0; i < cnt; i++) l[i] = l[i + 1];
     return cnt;
 }
 
-/* The next non-empty line: its length, or an error. A line that cannot
- * be followed by another is UNC_ERR_TRUNCATED unless the caller says the
- * document may end there, which only its last line may. */
+/* The next non-empty line: its length, or an error. A document that ends
+ * before its sum line is UNC_ERR_TRUNCATED. */
 static int32_t hx_line(UncBufIn *in, uint8_t *line, int *eof)
 {
     int32_t n;
@@ -182,17 +155,20 @@ static int hx_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
                    uint32_t ocap, HxDoc *doc, int write)
 {
     int compressed = 0, seen = 0, eof = 0;
-    uint32_t sum = 0;
+    uint32_t sum = 0, crc = 0;
     int32_t n, want;
 
+    n = hx_line(in, line, &eof);
     for (;;) {
         UncFork fork;
         uint32_t got = 0, have = 0;
 
-        n = hx_line(in, line, &eof);
         if (n < 0) return (int)n;
-        if (seen == 0 && hx_is(line, n, "COMPRESSED", 10)) {
+        if (!seen && hx_is(line, n, "COMPRESSED", 10)) {
+            /* BinHex 2.0 looks for it on the next line only; here on any
+             * before the first fork. */
             compressed = 1;
+            n = hx_line(in, line, &eof);
             continue;
         }
         if (hx_is(line, n, "DATA", 4)) {
@@ -201,38 +177,36 @@ static int hx_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
             fork = UNC_FORK_RSRC;
         } else if (compressed ? hx_is(line, n, "CRC:", 4)
                               : hx_is(line, n, "CHECKSUM:", 9)) {
-            int32_t at = compressed ? 7 : 12;
-            want = hx_value(line + at, n - at);
+            /* The sum line the writer puts after its encoding; the other
+             * is passed over, and so is no proof of an empty document. */
+            int32_t at = compressed ? 7 : 12, nd = compressed ? 4 : 2;
+            want = n >= at + nd ? hx_digits(line + at, nd) : -1;
             if (want < 0) return UNC_ERR_CORRUPT;
-            if (!compressed) { want &= 0xFF; sum &= 0xFFu; }
-            return (uint32_t)want == sum ? UNC_OK : UNC_ERR_CRC;
+            return (uint32_t)want == (compressed ? crc : (sum & 0xFFu))
+                   ? UNC_OK : UNC_ERR_CRC;
         } else {
-            continue;                       /* hecx.c ignores the rest */
+            n = hx_line(in, line, &eof);    /* names no fork: passed over */
+            continue;
         }
-        /* The same fork twice: hecx.c appends the second to the first and
-         * its sum then fails. Refused here before anything is written. */
+        /* A fork named twice: BinHex 2.0 adds the second to the first.
+         * Refused here before anything is written. */
         if (seen & (1 << fork)) return UNC_ERR_CORRUPT;
         seen |= 1 << fork;
 
+        /* Its lines run to one that starts "***". */
         for (;;) {
             int32_t k, cnt;
             n = hx_line(in, line, &eof);
             if (n < 0) return (int)n;
-            if (hx_is(line, n, "END", 3)) break;
+            if (hx_is(line, n, "", 0)) break;
             cnt = hx_decode(line, n, compressed);
             if (cnt < 0) return UNC_ERR_CORRUPT;
             for (k = 0; k < cnt; k++) {
-                if (compressed) {
-                    sum = (sum + line[k]) & 0xFFFFu;
-                    sum = ((sum << 3) & 0xFFFFu) | (sum >> 13);
-                } else {
-                    sum += line[k];
-                }
+                sum += line[k];
+                crc = (crc + line[k]) & 0xFFFFu;
+                crc = ((crc << 3) & 0xFFFFu) | (crc >> 13);
                 /* Gathered, not handed over a line at a time: a .hcx line
-                 * is 33 bytes, and the Mac sink is an FSWrite per call.
-                 * By hand rather than through UncForkOut, which does the
-                 * same and costs this overlay 54 B more: its two calls go
-                 * through the host vector (measured 2026-10-14). */
+                 * is 32 bytes, and the Mac sink is an FSWrite per call. */
                 if (write) {
                     obuf[have++] = line[k];
                     if (have == ocap) {
@@ -249,14 +223,21 @@ static int hx_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
             c->sink->write(c->sink->ctx, fork, obuf, (int32_t)have) < 0)
             return UNC_ERR_SINK;
         doc->size[fork == UNC_FORK_RSRC] = got;
+        /* Ended by "***END OF DATA", or a line damaged after its "END".
+         * By any other "***" line the fork is refused, where BinHex 2.0
+         * would take a fork's line as the next fork, unseen by the CRC,
+         * and any other as the end of the file. */
+        if (!hx_is(line, n, "END", 3)) return UNC_ERR_CORRUPT;
+        n = hx_line(in, line, &eof);
     }
 }
 
-/* `.dl` from its first line: count the fork and check the sum, and when
- * `write` is set hand the bytes to the sink. hexbin reads line by line and
- * so never sees a line end; here they are skipped like any other character
- * in the body, and in the sum, where a mailer may have broken the line.
- * The seven-bit mask is dl.c's (nchar). */
+/* `.dl` from its first line, as SUMacC's fromhex.c reads it: count the
+ * fork and check the sum, and when `write` is set hand the bytes to the
+ * sink. Every character is masked to seven bits, '|' ends the fork, and
+ * only '@'..'O' count in it. In the sum, line ends and NULs are passed
+ * over too, where fromhex.c takes the next eight characters as they come:
+ * a mailer may have broken the line. */
 static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
                    HxDoc *doc, int write)
 {
@@ -296,9 +277,9 @@ static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
     return want - sum == doc->size[1] ? UNC_OK : UNC_ERR_CRC;
 }
 
-/* hexbin.c's find_header test for a `.dl` document's first line: 1 if
- * the line passes it. A line of 1,023 or more is cut there and here, and
- * is odd once cut. The "@@" it does not ask for is the caller's. */
+/* A `.dl` document's first line, as macutils' hexbin finds one: longer
+ * than 40, even, and nothing but '@'..'O' and '|'. A line of 1,023 or
+ * more is cut here, and is odd once cut. The "@@" is the caller's. */
 static int dl_is_start(const uint8_t *l, int32_t n)
 {
     int32_t i;
@@ -317,6 +298,7 @@ int unc_hecx_extract(UncCtx *c)
     uint32_t base = c->ps.done;
     uint32_t at;
     int32_t n;
+    int32_t d;
     int eof = 0, err, sret, pass;
     int dl = c->fmt == UNC_FORMAT_DL;
 
@@ -335,22 +317,26 @@ int unc_hecx_extract(UncCtx *c)
         }
         if (dl ? dl_is_start(line, n) : unc_hecx_is_header(line, n)) break;
     }
-    /* The first line hexbin would decode from, and it must open "@@". */
+    /* The first line of the fork, and it must open "@@". */
     if (dl && (line[0] != '@' || line[1] != '@')) {
         err = UNC_ERR_FORMAT;
         goto out;
     }
     doc.size[0] = doc.size[1] = 0;
     if (dl) {
-        doc.type = 0x4150504CUL;        /* 'APPL' and '????', dl.c's */
+        doc.type = 0x4150504CUL;        /* 'APPL' and '????' */
         doc.creator = 0x3F3F3F3FUL;
         doc.flags = 0;
         doc.start = at;                 /* the first line is data */
     } else {
-        doc.type = doc.creator = 0;
-        if (n >= 10) doc.type = unc_get_u32be(line + 1);
-        if (n >= 14) doc.creator = unc_get_u32be(line + 5);
-        doc.flags = (uint16_t)hx_value(line + n - 4, 4);
+        /* '#', the type, the creator, '$' and four digits, as BinHex 2.0
+         * writes it; the '$' is the probe's, five from the end. A type
+         * with no creator, as one 1985 file has, reads no creator, where
+         * BinHex 2.0 would take the '$' and three digits for one. */
+        d = n - 5;
+        doc.type = d >= 5 ? unc_get_u32be(line + 1) : 0;
+        doc.creator = d >= 9 ? unc_get_u32be(line + 5) : 0;
+        doc.flags = (uint16_t)hx_digits(line + d + 1, 4);
         doc.start = unc_bufin_tell(&in);
     }
 
