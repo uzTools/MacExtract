@@ -157,12 +157,22 @@ TIERS_CONTROL = budgets.get("TIERS_CONTROL")
 # base nobody re-took*). The shipped build's budget is one of these PLUS what
 # the overlay release gives back for the sniffed format, which is the
 # `--shipped` lane below.
+# The report's first block, taken before the budget (mac/macextract_mac.c,
+# kRepFirst, RepReset) by the interactive application and by no autotest
+# build, which is what TIERS_MACHINE was read with: a handle, so its 8 B of
+# header too. Read from the source, so the two cannot drift (2026-12-13,
+# *the report the heap holds*).
+REPORT_FIRST = int(re.search(
+    r"#define kRepFirst\s+(\d+)",
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                      "mac", "macextract_mac.c")).read()).group(1)) + 8
+
 TIERS = {
-    "sys3-512K": (TIERS_MACHINE["sys3-512K"] - TIERS_CONTROL,
+    "sys3-512K": (TIERS_MACHINE["sys3-512K"] - TIERS_CONTROL - REPORT_FIRST,
                   "System 3.0, Macintosh 512Ke (204,168 B free)"),
-    "sys6-512K": (TIERS_MACHINE["sys6-512K"] - TIERS_CONTROL,
+    "sys6-512K": (TIERS_MACHINE["sys6-512K"] - TIERS_CONTROL - REPORT_FIRST,
                   "System 6.0.8, Macintosh 512Ke (108,764 B free)"),
-    "floor-1M":  (TIERS_MACHINE["floor-1M"] - TIERS_CONTROL,
+    "floor-1M":  (TIERS_MACHINE["floor-1M"] - TIERS_CONTROL - REPORT_FIRST,
                   "System 6.0.8, 1 MB Mac Plus — the floor target"),
 }
 
@@ -205,6 +215,9 @@ SHORT = re.compile(r"at least (\d+) bytes more memory")
 # DERIVED: it joined again with MIME's decode, the maintainer's call (below).
 # 62 -> 61 on 2026-11-22, DERIVED: `derived-unshar_1.11_folder.sit` joined
 # with StuffIt methods 3 and 5's speed work, the maintainer's call (below).
+# 61 -> 62 on 2026-12-13, DERIVED: it left again when the report's pool
+# left A5 for the heap (+6,524 B less the 2,056 B block RepReset takes;
+# DECISIONS.md 2026-12-13, *the report the heap holds*).
 EXPECT = {
     "floor-1M": (),
     "sys3-512K": ("derived-Cool_Tools__.sit",
@@ -247,13 +260,7 @@ EXPECT = {
                   # gives 83,060 since MIME and base64 decode a run of
                   # characters at a time (DECISIONS.md 2026-11-21, *the
                   # mail read twice*). The shipped lane does not move.
-                  "derived-PuzzleGetter_0.8.sit",
-                  # Joined 2026-11-22, DERIVED, and let go by the
-                  # maintainer: 252 B short once methods 3 and 5 decode
-                  # from locals (+228 B StuffIt, +164 B codecs; DECISIONS.md
-                  # 2026-11-22, *the count that ran into its sentinel*).
-                  # The shipped lane does not move.
-                  "derived-unshar_1.11_folder.sit"),
+                  "derived-PuzzleGetter_0.8.sit"),
                   # Five more were refused from 2026-11-12 while Installer
                   # VISE was resident in the control, and left with it the
                   # same day (DECISIONS.md 2026-11-12, *VISE parked*).

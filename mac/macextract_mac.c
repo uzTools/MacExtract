@@ -1362,39 +1362,82 @@ typedef struct {
 /* Names go in WHOLE. The list exists to say which file became which, */
 /* and eighteen photographs whose names differ at character 34 are    */
 /* one line repeated eighteen times if the names are cut to fit a     */
-/* row (2026-08-29). So the text is packed end to end in one pool     */
+/* row (2026-08-29). So the text is packed end to end in one block    */
 /* and the box wraps it; what a line costs is what its names are,     */
 /* not a per-line ceiling every short line pays for.                  */
 /*                                                                    */
-/* A fixed pool rather than the heap: the engine's budget is derived  */
-/* from FreeMem() once, at the start of the run, so anything          */
-/* allocated during it is taken out of the reserve the Toolbox and    */
-/* File Manager are holding. When either the lines or the bytes run   */
-/* out the rest are COUNTED and the count is shown, so the report     */
+/* In the heap, as many lines as memory allows (the maintainer,      */
+/* 2026-12-13): until then a fixed pool, 6 KB and 64 lines, which     */
+/* every extraction paid 6,528 B of A5 for whether it reported        */
+/* anything or not. kRepFirst bytes are taken before the engine's     */
+/* budget is (RepReset), so a run always has them; past them the text */
+/* grows in kRepStep blocks charged to the engine's budget as a       */
+/* decoder's block is, while the budget has room, so the reserve the  */
+/* Toolbox and the File Manager hold is never taken. When no more     */
+/* fits the rest are COUNTED and the count is shown, so the report    */
 /* never presents itself as complete when it is not.                  */
 /* ------------------------------------------------------------------ */
 
-#define kRepMax    64          /* lines */
-#define kRepPool   6144        /* bytes of text, packed end to end */
-/* The last lines and the last bytes are FAILURES' to take. An archive
- * with more long names than the pool holds is ordinary — the crowd of
- * renames would otherwise fill it and push out the one line the user
- * has to act on, which is what happened the first time this ran against
- * 100 alike names. */
-#define kRepKeep   16          /* lines held back */
+#define kRepFirst  2048        /* taken before the budget: always there */
+#define kRepStep   2048        /* each block the text grows by */
+#define kRepLine   160         /* asked for when a line starts */
+/* The last bytes are FAILURES' to take. An archive with more long names
+ * than memory holds is ordinary — the crowd of renames would otherwise
+ * fill it and push out the one line the user has to act on, which is
+ * what happened the first time this ran against 100 alike names. */
 #define kRepKeepB  1024        /* bytes held back */
 
-static unsigned char gRepBuf[kRepPool];
-static short gRepStart[kRepMax];    /* first byte of line i, in gRepBuf */
-static short gRepLen[kRepMax];
-/* Where the line would rather be broken if it has to be: after the
- * archive's own name, so a wrapped line reads as the name on one row
- * and what became of it on the next. 0 = anywhere. */
-static short gRepBreak[kRepMax];
-static short gRepN;                 /* lines kept */
-static short gRepUsed;              /* bytes of the pool in use */
-static short gRepCur;               /* the line being appended to, or -1 */
-static long  gRepMore;              /* lines there was no room for */
+/* The text, line after line: a 2-byte length and a 2-byte preferred
+ * break, big-endian, then the line's bytes. The break is where a line
+ * would rather wrap: after the archive's own name, so a wrapped line
+ * reads as the name on one row and what became of it on the next; 0,
+ * anywhere. A Read's listing goes in the same text (LstAdd), so the
+ * window, its rows and Save as Text read one thing. */
+static Handle gRepText;
+static long   gRepTextLen, gRepTextCap;
+static long   gRepLines;       /* lines in it: each keeps 8 B for its rows */
+static long   gRepCur;         /* the report line being appended to, or -1 */
+static long   gRepN;           /* report lines kept */
+static long   gRepMore;        /* report lines there was no room for */
+static MacAlloc *gMal;         /* the running layer's allocator, or NULL */
+
+static void TextDrop(void)
+{
+    if (gRepText) DisposeHandle(gRepText);
+    gRepText = NULL;
+    gRepTextLen = gRepTextCap = gRepLines = 0;
+}
+
+/* Room for `need` more bytes of text, growing it if it must: while a
+ * layer runs, out of the engine's budget, as mal_alloc's blocks are, and
+ * the archive cache dropped as for them; outside one, out of what is
+ * free above kMemReserveMax. Either way 8 B a line are left for the
+ * window's rows, which are built when it opens. */
+static int TextRoom(long need)
+{
+    long cap, grow;
+    if (gRepTextLen + need <= gRepTextCap) return 1;
+    cap = gRepTextLen + need + kRepStep;
+    grow = cap - gRepTextCap;
+    if (gMal && gMal->taken
+            ? grow + 16 + 8L * gRepLines > gMal->budget
+            : FreeMem() < kMemReserveMax + grow + 8L * gRepLines)
+        return 0;
+    if (!gRepText) gRepText = NewHandle(cap);
+    else SetHandleSize(gRepText, cap);
+    if ((!gRepText || MemError() != noErr) && gCache) {
+        cache_drop();
+        if (!gRepText) gRepText = NewHandle(cap);
+        else SetHandleSize(gRepText, cap);
+    }
+    if (!gRepText || MemError() != noErr) return 0;
+    if (gMal && gMal->taken) {
+        gMal->budget -= grow;
+        if (gMal->budget < gMal->lowmark) gMal->lowmark = gMal->budget;
+    }
+    gRepTextCap = cap;
+    return 1;
+}
 
 /* Folders this run created: which directory id, and a hash of the whole
  * component name it was made for. It answers one question, asked at
@@ -1441,10 +1484,46 @@ static short gDirMemoN;
  * One flag rather than a table of its own: a table was 64 B of A5. */
 static Boolean gTopLost;
 
+#ifdef UNC_SINK_TEST
+/* Line i of the report's text and its length, for tests/mac_sink_test.c. */
+static const char *RepLineAt(long i, int *len)
+{
+    long at = 0;
+    const unsigned char *p = gRepText ? (const unsigned char *)*gRepText : NULL;
+    *len = 0;
+    while (p && at + 4 <= gRepTextLen) {
+        int n = (p[at] << 8) | p[at + 1];
+        if (i-- == 0) { *len = n; return (const char *)p + at + 4; }
+        at += 4 + n;
+    }
+    return "";
+}
+
+/* The first report line, NUL-terminated, for tests/mac_sink_test.c. */
+static const char *RepFirstLine(void)
+{
+    static char line[512];
+    const unsigned char *p;
+    long n;
+    line[0] = 0;
+    if (!gRepText || gRepTextLen < 4) return line;
+    p = (const unsigned char *)*gRepText;
+    n = (p[0] << 8) | p[1];
+    if (n > (long)sizeof line - 1) n = sizeof line - 1;
+    memcpy(line, p + 4, (size_t)n);
+    line[n] = 0;
+    return line;
+}
+#endif
+
+/* This file's report, empty, its first kRepFirst bytes taken now:
+ * before the engine's budget is, which is measured from what is free. */
 static void RepReset(void)
 {
+    TextDrop();
+    gRepText = NewHandle(kRepFirst);
+    gRepTextCap = gRepText ? kRepFirst : 0;
     gRepN = 0;
-    gRepUsed = 0;
     gRepCur = -1;
     gRepMore = 0;
     gDirMemoN = 0;
@@ -1454,24 +1533,31 @@ static void RepReset(void)
 /* Start a line. `urgent` is a failure, which may take from the reserve. */
 static int RepNew(int urgent)
 {
+    unsigned char *p;
     gRepCur = -1;
-    if (gRepN >= (urgent ? kRepMax : kRepMax - kRepKeep) ||
-        gRepUsed >= (urgent ? kRepPool - 16 : kRepPool - kRepKeepB)) {
+    if (!TextRoom(urgent ? kRepLine : kRepLine + kRepKeepB)) {
         gRepMore++;
         return 0;
     }
-    gRepStart[gRepN] = gRepUsed;
-    gRepLen[gRepN] = 0;
-    gRepBreak[gRepN] = 0;
-    gRepCur = gRepN++;
+    p = (unsigned char *)*gRepText + gRepTextLen;
+    p[0] = p[1] = p[2] = p[3] = 0;
+    gRepCur = gRepTextLen;
+    gRepTextLen += 4;
+    gRepLines++;
+    gRepN++;
     return 1;
 }
 
 static void RepPut(unsigned char c)
 {
-    if (gRepCur < 0 || gRepUsed >= kRepPool) return;
-    gRepBuf[gRepUsed++] = c;
-    gRepLen[gRepCur]++;
+    unsigned char *p;
+    long n;
+    if (gRepCur < 0 || !TextRoom(1)) return;
+    p = (unsigned char *)*gRepText;
+    p[gRepTextLen++] = c;
+    n = gRepTextLen - gRepCur - 4;
+    p[gRepCur] = (unsigned char)(n >> 8);
+    p[gRepCur + 1] = (unsigned char)n;
 }
 
 static void RepCat(const char *s)
@@ -1492,7 +1578,12 @@ static void RepCatP(const unsigned char *p)
 /* Mark the end of the name: where this line prefers to wrap. */
 static void RepMarkBreak(void)
 {
-    if (gRepCur >= 0) gRepBreak[gRepCur] = gRepLen[gRepCur];
+    if (gRepCur >= 0) {
+        unsigned char *p = (unsigned char *)*gRepText + gRepCur;
+        long n = gRepTextLen - gRepCur - 4;
+        p[2] = (unsigned char)(n >> 8);
+        p[3] = (unsigned char)n;
+    }
 }
 
 static void RepCatBytes(const uint8_t *b, int len)
@@ -1522,17 +1613,6 @@ static long    gLstFiles, gLstDirs;
 static uint32_t gLstBytes;     /* the files' forks together, saturating */
 static long    gLstMore;       /* entries there was no memory to list */
 
-/* The text the report window shows, line after line: a 2-byte length
- * and a 2-byte preferred break, big-endian, then the line's bytes. A
- * Read's listing goes in as the entries are read, and the pool's lines
- * after it when the window opens, so that the window, its rows and Save
- * as Text read one thing. In the heap, and as long as memory allows: a
- * Read decodes nothing, so the heap is otherwise idle, but what is held
- * for the Toolbox and the File Manager (kMemReserveMax) is never taken. */
-static Handle gRepText;
-static long   gRepTextLen, gRepTextCap;
-static long   gRepLines;       /* lines in it: each keeps 8 B for its rows */
-
 /* One line onto gRepText: `n` bytes of `b`, then `tail`. With `swap`, an
  * engine path ('/' between components, ':' for a '/' inside one): the two
  * are swapped, and a control character is left out — a custom icon's file
@@ -1542,17 +1622,10 @@ static long   gRepLines;       /* lines in it: each keeps 8 B for its rows */
 static int TextLine(const uint8_t *b, long n, short brk,
                     const unsigned char *tail, int swap)
 {
-    long need = 4 + n + tail[0], i, j = 0;
+    long i, j = 0;
     unsigned char *p;
-    if (gRepTextLen + need > gRepTextCap) {
-        long cap = gRepTextLen + need + 2048;
-        if (FreeMem() < kMemReserveMax + cap - gRepTextCap + 8L * gRepLines)
-            return 0;
-        if (!gRepText) gRepText = NewHandle(cap);
-        else SetHandleSize(gRepText, cap);
-        if (!gRepText || MemError() != noErr) return 0;
-        gRepTextCap = cap;
-    }
+    gRepCur = -1;                /* a report line ends where this begins */
+    if (!TextRoom(4 + n + tail[0])) return 0;
     p = (unsigned char *)*gRepText + gRepTextLen;
     for (i = 0; i < n; i++) {
         unsigned char c = b[i];
@@ -1571,13 +1644,6 @@ static int TextLine(const uint8_t *b, long n, short brk,
     gRepTextLen += 4 + j;
     gRepLines++;
     return 1;
-}
-
-static void TextDrop(void)
-{
-    if (gRepText) DisposeHandle(gRepText);
-    gRepText = NULL;
-    gRepTextLen = gRepTextCap = gRepLines = 0;
 }
 
 /* A size as the destination dialog writes one: whole K, rounded up, under
@@ -4336,6 +4402,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     al.ctx = &ma;
     al.alloc = mal_alloc;
     al.free = mal_free;
+    gMal = &ma;                 /* the report's growth is charged to it */
 
     sink.vRefNum = outVol;
     sink.rootDirID = outDir;
@@ -4385,8 +4452,13 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                    lf != UNC_FORMAT_SITSEG && lf != UNC_FORMAT_DDSEG &&
                    lf != UNC_FORMAT_SPLIT;
         opt.list_only = gLstOnly;
+        /* A Read's report starts again with each layer too: what an
+         * earlier layer said was of a file now deleted. */
+        if (gRead && gFork != 2) {
+            gRepTextLen = gRepLines = gRepN = gRepMore = 0;
+            gRepCur = -1;
+        }
         if (gFork != 2) {
-            gRepTextLen = gRepLines = 0;
             gLstFiles = gLstDirs = gLstMore = 0;
             gLstBytes = 0;
         }
@@ -4519,6 +4591,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         GAP_MARK(3);
         ret = unc_extract_as(extractedAs, &io, &sk, &al, prog, &opt);
     }
+    gMal = NULL;
     gPeakUsage = ma.initial - ma.lowmark;   /* engine heap high-water mark */
     cache_drop();
     gCacheIO = NULL;
@@ -5764,7 +5837,7 @@ static void ShowNote(short alrtID, const unsigned char *msg)
 /* familiar one, would be a worse answer to the common case.          */
 /*                                                                    */
 /* The list is drawn rather than built out of TextEdit: the lines are */
-/* already Pascal strings in a fixed pool, nothing here is editable   */
+/* already packed in one block, nothing here is editable             */
 /* or selectable, and a TERec would put a second copy of the text in  */
 /* a heap the engine has just finished stretching.                    */
 /* ------------------------------------------------------------------ */
@@ -6130,14 +6203,6 @@ static void ShowReport(const unsigned char *outcome)
     ModalFilterUPP filter;
 
     BlockMoveData(outcome, gRepOutcome, outcome[0] + 1);
-    /* The pool's lines after a Read's, into the text the window reads. */
-    {
-        short i;
-        for (i = 0; i < gRepN; i++)
-            if (!TextLine(gRepBuf + gRepStart[i], gRepLen[i], gRepBreak[i],
-                          (const unsigned char *)"", 0))
-                gRepMore++;
-    }
     if (!gRepText) gRepText = NewHandle(0);
     gRows = NewHandle(0);
     WaitForFront();
@@ -6237,7 +6302,6 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     ExtractShape shape;  /* the last layer's, which the outcome reads too */
 
     RepReset();          /* this file's report, not the last one's */
-    TextDrop();
     gRead = false;       /* until the destination dialog says otherwise */
     ContigSample();
     pr.dlg = NULL;       /* opened by RunExtract, after the destination */

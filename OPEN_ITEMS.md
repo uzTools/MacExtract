@@ -50,7 +50,6 @@ refusal — the brief has grown before, on request.
 | A MIME part's `Content-MD5` | **not checked**; a wrong `message/partial` anchor comes out wrong with exit 0, as from munpack | declined by the maintainer (DECISIONS.md 2026-10-11, *the digest our own oracle could not compute*) |
 | Zip64 past 4 GB | **over-4-GB fields refused** (per archive, or per entry) | a format change, not a type change (DECISIONS.md 2026-08-28, *what a width costs*; FORMATS.md, *Size limits*) |
 | Archives opened in a quick burst while MacExtract is busy | **dropped silently**; one more at a time is queued | the maintainer (DECISIONS.md 2026-11-01, *the Open item MultiFinder looks for*) |
-| The report window's fixed buffers | **kept** until something needs the bytes | the maintainer (DECISIONS.md 2026-11-08, *the report pool that stays*) |
 | A read error while the format is still being found | reads **"not a recognized archive"** | the maintainer: either way only a good copy helps (DECISIONS.md 2026-11-07, *the read error that read as end of file*) |
 | The wait before the first callback — up to 2.8 s (BinHex) on a Mac Plus | **accepted** | the scan that finds a zip behind other bytes (DECISIONS.md 2026-11-08, *the scan made twice*; FORMATS.md, *How long a click waits*) |
 | MacExtract as Internet Config's post-processor | **out**; `companion/icsetup` kept at 9e149a5 | Internet Config cannot say where a download goes; those are the post-processor's preferences, and MacExtract has none (DECISIONS.md 2026-11-09, *the helper Internet Config would call*) |

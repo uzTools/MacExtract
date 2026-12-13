@@ -694,6 +694,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the reader LHa kept) — `-lh2-` and `-lh3-` are read as LHa for UNIX 1.14i-ac reads them: unc_lzdyn.c leaves libxad and is 0BSD, `-lh2-`'s heap 5,720 B smaller; one LGPL file is left
 - 2026-12-13 (the decoder the Installer kept in memory) — StuffIt's method 14 is read as Aladdin's own Installer reads it, its code taken from RAM: sit14.c leaves libxad and is 0BSD, and no file holds transcribed code
 - 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 128 B
+- 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
 
 ---
 
@@ -23199,6 +23200,9 @@ for 6,539 B to matter: `synth-dd-m5.dd` peaks at 401,408 B against a
 KB machines*), and Library_ISBN's first refused request alone is 77,203 B
 on the 64K ROM (FORMATS.md, *A true Macintosh 512K*), a lower bound.
 
+The maintainer asked for the bytes on 2026-12-13: *the report the heap
+holds*.
+
 ## 2026-11-08 (the code we wrote) — everything this project wrote is 0BSD, facts read in somebody else's code included; only the six files holding transcribed code stay LGPL-2.1-or-later (four since 2026-11-09)
 
 **The maintainer's decision, 2026-11-08**, the question *What still holds
@@ -29524,3 +29528,37 @@ spanned zip, 623 lines on the 1 MB Mac Plus
 (`derived-MacburgerHelper.sit`), and 4,000 entries on a 512 KB Mac, 1,771
 listed and "…and 2229 more", scrolled to the end. The volume check fails
 with the last layer's delete taken out (measured).
+
+## 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
+
+**Asked for** (the maintainer, 2026-12-13): the report's 64 lines as many
+as memory allows, and fewer when it does not, the bytes going back to
+extraction — reversing 2026-11-08, *the report pool that stays*, whose
+6,539 B moved no refusal.
+
+**How.** The report's lines go, as they happen, into the heap text a Read's
+listing already used: a 2-byte length and break, then the bytes.
+`RepReset` takes its first 2 KB (`kRepFirst`) before the engine's budget is
+measured, so every run has them: about 25 lines. Past them the text grows
+in 2 KB blocks charged to the engine's budget as a decoder's block is
+(`gMal`, `TextRoom`), the archive cache dropped for one as `mal_alloc`
+drops it, and only while the budget has room, so the Toolbox's reserve is
+never taken; what does not fit is counted, "and N more", as before. A
+rename still leaves the last 1 KB to the failures. The window, its rows and
+Save as Text are unchanged: they read that text since the Read entry.
+
+**Price** (`retake_budgets.py`): shipped A5 −6,524 B, CODE +140 B, and the
+2,056 B block (the handle's header included) out of every run's free
+memory: the `{bundle}` grant at System 6.0.8 / 512Ke 47,602 → 51,930 B,
++4,328. `tools/run_tiers.py` subtracts the block (`REPORT_FIRST`, read
+from the source): the machine budgets were read with autotest builds,
+which take none. The resident control lane passes
+`derived-unshar_1.11_folder.sit` again at 512 KB, 62/74; no shipped tally
+moves — `synth-dd-m5.dd` is still refused, by a single request's
+shortfall, not its need.
+
+**Graded.** `mac_sink_test`: with free memory held at `kMemReserveMax`, so
+the text cannot grow past its first block, 70 Finder-info refusals stop at
+34 lines and a failure's line still starts; renames allowed into the
+failures' 1 KB fail it. `interactive.py --report` on 6.0.8 at 4 MB and at
+512 KB, and `--read`, pass.

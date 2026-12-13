@@ -85,7 +85,10 @@ static int alloc_slot(int fd)
 Ptr NewPtr(Size n)      { return (Ptr)malloc((size_t)n); }
 Ptr NewPtrClear(Size n) { return (Ptr)calloc(1, (size_t)n); }
 void DisposePtr(Ptr p)  { free(p); }
-long FreeMem(void)       { return 3800L * 1024; }   /* pretend 3.8 MB */
+/* 3.8 MB; lowered by the report's reserve test, so that the report's
+ * text cannot grow past the block RepReset takes. */
+static long gMockFree = 3800L * 1024;
+long FreeMem(void)       { return gMockFree; }
 #ifndef UNC_AT_OVERLAY   /* tests/ovlbox/ovlbox.c has its own */
 /* The archive cache takes MaxBlock() less 36 KB (kCacheKeep): this leaves
  * it 5,000 B, so an archive longer than that is read through refills. */
@@ -1168,21 +1171,22 @@ int main(int argc, char **argv)
                 ok = 0;
             }
             if (gRepN != 1 ||
-                strcmp((char *)gRepBuf + gRepStart[0],
+                strcmp(RepFirstLine(),
                        "App" S_REP_FINFO_REFUSED) != 0) {
                 fprintf(stderr, "meta [Finder info refused]: %d report "
                         "line(s), first \"%s\"\n", (int)gRepN,
-                        gRepN ? (char *)gRepBuf + gRepStart[0] : "");
+                        gRepN ? RepFirstLine() : "");
                 ok = 0;
             } else
                 fprintf(stderr, "meta [Finder info refused]: \"%s\"\n",
-                        (char *)gRepBuf + gRepStart[0]);
+                        RepFirstLine());
             /* Refused on every entry of a big archive, the lines must
              * leave the reserve alone: the one that says what to do
              * comes after them, and was dropped at 64 entries. */
             {
                 int k;
                 RepReset();
+                gMockFree = 20L * 1024;   /* kMemReserveMax: no growth */
                 gSetCatErr = paramErr;
                 for (k = 0; k < 70; k++) {
                     memset(&sk2, 0, sizeof sk2);
@@ -1194,6 +1198,14 @@ int main(int argc, char **argv)
                     if (sink_begin(&sk2, &info) == 0) sink_end(&sk2, UNC_OK);
                 }
                 gSetCatErr = 0;
+                gMockFree = 3800L * 1024;
+                if (!gRepMore) {
+                    fprintf(stderr, "meta [Finder info refused]: 70 refusals "
+                            "all fitted in %d B: the reserve is not tested\n",
+                            (int)gRepTextCap);
+                    ok = 0;
+                }
+                gMockFree = 20L * 1024;
                 if (!RepNew(1)) {
                     fprintf(stderr, "meta [Finder info refused]: 70 refusals "
                             "took the reserve (%d lines)\n", (int)gRepN);
@@ -1201,9 +1213,7 @@ int main(int argc, char **argv)
                 } else
                     fprintf(stderr, "meta [Finder info refused]: 70 refusals "
                             "leave the reserve, %d lines\n", (int)gRepN);
-                /* The checks after this read lines as C strings, out of
-                 * a pool that was all zeros until now. */
-                memset(gRepBuf, 0, sizeof gRepBuf);
+                gMockFree = 3800L * 1024;
                 RepReset();
             }
         }
@@ -1218,15 +1228,15 @@ int main(int argc, char **argv)
             memcpy(info.name, "part3", 5); info.name_len = 5;
             if (sink_begin(&sk2, &info) == 0) sink_end(&sk2, UNC_ERR_NESTED);
             if (gRepN != 1 ||
-                strcmp((char *)gRepBuf + gRepStart[0],
+                strcmp(RepFirstLine(),
                        "part3: nested too deep to open") != 0) {
                 fprintf(stderr, "meta [nested too deep]: %d report "
                         "line(s), first \"%s\"\n", (int)gRepN,
-                        gRepN ? (char *)gRepBuf + gRepStart[0] : "");
+                        gRepN ? RepFirstLine() : "");
                 ok = 0;
             } else
                 fprintf(stderr, "meta [nested too deep]: \"%s\"\n",
-                        (char *)gRepBuf + gRepStart[0]);
+                        RepFirstLine());
         }
         /* A comment the engine marks as UTF-8 (UNC_META_CMT_UTF8): the
          * Desktop Manager is handed it folded into MacRoman — e-acute,
@@ -1319,17 +1329,16 @@ int main(int argc, char **argv)
                 snprintf(path, sizeof path, "%s/Doc", dir);
                 r = cat_rec(path, 0);
                 got = r ? r->clen : -1;
-                line = gRepN == 1 && gRepLen[0] == 3 + sizeof S_REP_CMT_CUT - 1
-                       && memcmp(gRepBuf + gRepStart[0],
-                                 "Doc" S_REP_CMT_CUT, gRepLen[0]) == 0;
+                line = gRepN == 1 &&
+                       strcmp(RepFirstLine(), "Doc" S_REP_CMT_CUT) == 0;
                 if (got != cs[i].want || line != cs[i].line ||
                     (int)gRepN != cs[i].line) {
                     fprintf(stderr, "meta [comment cut, %d B, case %d]: the "
                             "Desktop Manager got %d byte(s), wanted %d; %d "
                             "report line(s), wanted %d (\"%.*s\")\n", cs[i].len,
                             i, got, cs[i].want, (int)gRepN, cs[i].line,
-                            gRepN ? (int)gRepLen[0] : 0,
-                            gRepN ? (char *)gRepBuf + gRepStart[0] : "");
+                            (int)strlen(RepFirstLine()),
+                            gRepN ? RepFirstLine() : "");
                     ok = 0;
                 } else
                     fprintf(stderr, "meta [comment cut, %d B, case %d]: %d "
@@ -1567,10 +1576,12 @@ int main(int argc, char **argv)
             if (sink_begin(&s, &info) == 0) sink_end(&s, UNC_OK);
         }
         {
-            short i;
-            for (i = 0; i < gRepN; i++)
-                fprintf(stderr, "report: %.*s\n", (int)gRepLen[i],
-                        gRepBuf + gRepStart[i]);
+            long i;
+            int n;
+            for (i = 0; i < gRepN; i++) {
+                const char *l = RepLineAt(i, &n);
+                fprintf(stderr, "report: %.*s\n", n, l);
+            }
         }
         return 0;
     }
@@ -1640,8 +1651,8 @@ int main(int argc, char **argv)
         DirFlush(&sink);
         IconFlush(&sink);
         for (i = 0; i < gRepN; i++) {
-            const char *l = gRepBuf + gRepStart[i];
-            int n = (int)gRepLen[i];
+            int n;
+            const char *l = RepLineAt(i, &n);
             fprintf(stderr, "ioerr report: %.*s\n", n, l);
             if (memmem(l, (size_t)n, S_REP_IO, strlen(S_REP_IO))) sawIO = 1;
             if (memmem(l, (size_t)n, S_REP_TRUNCATED,
@@ -1889,10 +1900,12 @@ int main(int argc, char **argv)
      * cannot be tested here — its lines can, and they are the half that
      * says something wrong (tools/run_macnames.py). */
     {
-        short i;
-        for (i = 0; i < gRepN; i++)
-            fprintf(stderr, "report: %.*s\n", (int)gRepLen[i],
-                    gRepBuf + gRepStart[i]);
+        long i;
+        int n;
+        for (i = 0; i < gRepN; i++) {
+            const char *l = RepLineAt(i, &n);
+            fprintf(stderr, "report: %.*s\n", n, l);
+        }
         if (gRepMore)
             fprintf(stderr, "report-more: %ld\n", gRepMore);
     }
