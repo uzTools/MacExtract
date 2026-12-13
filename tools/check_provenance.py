@@ -65,7 +65,7 @@ CARRIES = {
     "unc_lzdyn.c":      "-lh2- and -lh3- (libxad's LhA.c), whole file",
     "sit14.c":          "StuffIt's method 14, the whole file (libxad's SIT_14)",
     "fmt_dd.c":         "the per-method rules and the DDAR 0x20 raw-fork shape (libxad's DiskDoubler.c)",
-    "fmt_arc.c":        "Crunch 5/6/7 and Crush, and the method numbers",
+    "fmt_arc.c":        "the method numbers and the name trim (XADARCParser.m)",
     "fmt_macbinary_probe.c": "the CRC-16/0xA001 fallback and the nonzero-date test",
     "fmt_applesingle.c": "the byte-swapped header",
     "fmt_dd_probe.c":   "the zero header CRC old files carry (XADDiskDoublerParser.m)",
@@ -79,7 +79,6 @@ CARRIES = {
 CODE = {
     "unc_lzdyn.c",  # libxad's -lh2-/-lh3-, the whole file
     "sit14.c",      # libxad's SIT_14, the whole file
-    "fmt_arc.c",    # XADMaster's Crunch and Crush handles
 }
 
 # Mentions a reference only to say what it no longer owes, or to

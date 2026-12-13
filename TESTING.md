@@ -1431,7 +1431,9 @@ holding all nine; each must agree three ways: the bytes that went in,
 encoder/decoder pairs shared a misreading and the CRC-16 agreed too,
 because it covers the DECODED bytes (DECISIONS.md 2026-08-15). When
 `tools/get_arc.sh` has fetched Debian's `arc` 5.21q, three archives from
-a real encoder are checked too; its absence is printed. Also asserted: a
+a real encoder are checked too, and every archive is also extracted by
+that program, SEA's own reader: the second reader for methods 5, 6 and
+7, which it reads and does not write; its absence is printed. Also asserted: a
 flipped payload byte is a per-entry CRC error and the next entry still
 extracts.
 
@@ -1588,7 +1590,7 @@ neither the corpus nor a `.pak` fixture is present.
 4. PAK 2.51 extracting under DOSBox — by hand, not in `ci.sh`; it verified
    the nine members of the PAK distribution.
 
-**Reach:** `pak-crushed-big.pak` fills the 8,192-symbol table and fires
+**Reach:** `pak-crushed-big.pak` fills the 7,935-string table and fires
 the replacement scan 49,751 times and the inverted-literal framing 13,009
 times; `REPEAT.TXT` makes matches reach into the space-filled window.
 Truncations and bit flips run over every archive under 120 KB: a damaged

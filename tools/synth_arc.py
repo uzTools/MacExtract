@@ -12,11 +12,12 @@ methods macutils says ArcMac actually used are 1..7:
 
 So the missing methods are GENERATED here, and the point of generating
 them is that `unar` — which implements every one of them, in
-XADARCCrunchHandle.m and XADSqueezeHandle.m — adjudicates the result.
-A generator alone would be our own code grading our own code.
+XADARCCrunchHandle.m and XADSqueezeHandle.m — and ARC 5.21q, SEA's own
+reader (run_arc.py), adjudicate the result. A generator alone would be
+our own code grading our own code.
 
-Layouts and algorithms come from the same two references the decoder
-was transcribed from:
+Layouts and algorithms come from XADMaster (src/fmt_arc.c's own
+sources are docs/formats/arc-container-and-coders.md since 2026-12-13):
     reference/XADMaster/XADARCParser.m        (header, method numbers)
     reference/XADMaster/XADRLE90Handle.m      (the 0x90 run filter)
     reference/XADMaster/XADSqueezeHandle.m    (method 4's tree)

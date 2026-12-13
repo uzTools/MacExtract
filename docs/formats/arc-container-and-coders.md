@@ -1,4 +1,4 @@
-# ARC — the member header, and three of its coders
+# ARC — the member header, and its coders
 
 ARC (System Enhancement Associates, 1985) is a stream of members, each
 a fixed header and then the bytes of one file. PAK and ARC 7 extend it
@@ -11,7 +11,10 @@ with the parameters of each coder searched and scored against the
 input it was given. No implementation of the format was read.
 `tools/derive_arc.py --grid` re-runs the derivation against that
 encoder; without `--grid` it re-reads the corpus fixture with the rules
-below and checks every member against `unar`'s sha256.
+below and checks every member against `unar`'s sha256. Methods 5, 6, 7
+and 10, which no encoder here writes to order, were read on
+2026-12-13 in the original programs' own readers: SEA's source for the
+first three, PAK's 8086 code for the fourth (their sections below).
 
 ## The member header
 
@@ -76,26 +79,103 @@ skewed byte distribution, one with long runs:
 And over `synth-arc-mixed.arc`, one member per method, against
 `unar`'s sha256: **methods 1, 2, 3, 4, 8 and 9 all reproduced**.
 
-## Methods 5 and 6, read in two implementations — 2026-09-22
+## Methods 5, 6 and 7 — SEA's own reader, 2026-12-13
 
-Neither is implemented here and neither has a specimen, but the two readings
-of the algorithm AGREE, which is worth recording because it is the only
-evidence these methods have:
+ARC 5.21q reads all three and writes none of them; its source is SEA's
+(`reference/arc/arclzw.c`, "All that follows is for the sole purpose of
+unpacking files which were packed using an older method", and
+`arcunp.c`). **Read in that source**:
 
-- `reference/deark/src/fmtutil-lzw.c`'s `DE_LZWFMT_ARC5` is a **hashed** table
-  of 4,096 entries at a fixed 12-bit code size, seeded with 256 roots under
-  parent `0xffff`, hashing `((code + value) | 0x0800) & 0xffff` then
-  `(h*h) >> 6`, and probing a collision by walking the chain, then `+101`,
-  then `+1`.
-- `src/fmt_arc.c`'s non-`fast` branch is the same arithmetic term for term,
-  and came from XADMaster.
+- **Twelve-bit codes, most significant bit first**, two to three bytes:
+  the first of a pair is a byte and the top four bits of the next, the
+  second the low four bits of that byte and the byte after (`GOCODE`).
+- **A table of 4,096 slots, addressed by hash.** A string is
+  `(prefix, last byte)`; its slot is the hash of `prefix + byte` taken
+  to 16 bits, and the code that names it is that slot. Method 5 and 6
+  hash by `oldh`: OR in `0x0800`, square, keep bits 6–17. Method 7
+  hashes by `newh`: multiply by 15,073, keep the low 12 bits ("tried
+  because it makes ARC about 23% faster … inadvertent release of a
+  developmental copy forces us to leave this in").
+- **A taken slot** (`hash`): follow its chain of duplicates (`next`) to
+  the last, then look from 101 slots past that one, one slot at a
+  time and round from 4,095 to 0, for a free slot; the last duplicate's
+  `next` becomes it. `next` of 0 is no duplicate, so a chain that
+  reaches slot 0 ends there.
+- **The table starts** with the 256 single bytes, each added as
+  `(NO_PRED, byte)` in byte order, so where each lands is the hash's
+  doing; then 3,840 more strings fit, and after that none are added
+  and the table is never cleared.
+- **The first code** is a single byte and is output. **Each code
+  after it** is looked up: a slot nothing is in means the string the
+  previous code named plus its own first byte; otherwise the string in
+  the slot, walked back to its first byte. While there is room,
+  `(previous code, first byte of this string)` is added.
+- **Method 5's output is the file; 6 and 7 run into RLE90** (`arcunp.c`,
+  `putb_unp` against `putb_ncr`).
 
-So there are **two independent statements that agree**, and deark's
-`arc5_has_stop_code` — the one parameter that would differ — is set by its
-LBR module and never by its ARC one, exactly as here. That is evidence about
-two READERS and not about a stream: what an encoder would cost is the hash
-insertion ORDER, which it must reproduce exactly for the codes to land where
-either decoder looks.
+deark (`fmtutil-lzw.c`, `DE_LZWFMT_ARC5`) reads 5 and 6 the same way,
+term for term (2026-09-22), and does not implement 7. **Graded**:
+`tests/harness/run_arc.py` hands every generated archive, a method 5, 6
+and 7 member included, to ARC 5.21q's own `x` as well as to `unar`.
+
+## Method 10, Crushed — PAK's own reader, 2026-12-13
+
+PAK 2.51 (NoGate Consulting; `PAK.EXE` from `PAK251.EXE`, SHA-1
+`63d5a0bfcf768654f66b2925fde34cb00c0ecab7`, `tools/pak.py`) carries its
+self-extractor inside itself: a second `MZ` executable, 6,867 bytes,
+at file offset 0x17d02. Its member loop calls one decoder for method 10
+(stub offset 0x6c7) and its decoder is compiled C, 1.3 KB of 8086 code
+at stub segment 0xa8, offset 0x0b3, resumable between input buffers.
+**Read in that code**:
+
+- **Codes are LSB-first.** A string is numbered 1 to 7,935 (0x1eff); a
+  byte `b` is the code `~b`, negative; **0 ends the member**.
+- **The width starts at 1 bit** and the next bump at 2.
+- **The window**: a ring of the last 500 codes, each marked string or
+  not. While fewer than 375 of them were strings, every code has a
+  **flag bit** first: 0, then a byte in 8 bits; 1, then a string number
+  in the current width. From 375 strings up, there is no flag: the
+  code is the width's bits, less 0x100, so a byte arrives as `0xff - b`
+  and a string as its number plus 0x100. Each time the framing changes,
+  the bump becomes `2^width`, less 0x100 in the unflagged framing.
+- **A code is decoded first**: its string walked back through the
+  parent links, each string on the way marked used with 4, ending at
+  the byte the chain's root names. That first byte, and the string,
+  come out through RLE90 (the same filter as method 3, inline).
+- **The very first code** only becomes the previous one: no window
+  step, no table entry. **Every later code** moves the window on, then
+  makes a table entry `(previous code, this string's first byte)`,
+  used 2:
+  - with room, the next number; when that number reaches the bump,
+    the width goes up by one and the bump is recomputed;
+  - with 7,935 taken, **the table is not cleared**: from the slot after
+    the last one replaced, round from 7,935 to 1, each count is looked
+    at and then decremented as a byte (0 goes to 255), until one
+    reaches 0 or the scan is back where it began; the least count seen,
+    the first of equals, is the slot the entry goes in.
+- **Its state** is 40,214 bytes: four tables of 0x1f00 (parents as
+  16-bit codes, last bytes, counts, one string's bytes) and the ring.
+
+**Measured** (`tools/pak_crush.py`, a model of the above, over every
+Crushed member here: eight PAK 2.51 wrote under DOSBox, `tools/pak.py`'s
+three Crushed archives, and the three of `arc2pak1.pak`): all eleven
+decode to their stored CRC and length (two, the same 300 KB file in two
+archives, fill the table and replace 49,751 entries each);
+**no code names a string past the last one numbered**, and **no entry
+replaced lies on the current code's own chain**. Those are the two
+places PAK's reader and XADMaster's differ — PAK's writes a 0xFF where
+XADMaster reads the classic "next string not yet in the table", and
+XADMaster replaces before it decodes — so on every stream here that
+PAK wrote, the two give the same bytes. `src/fmt_arc.c` follows PAK's and refuses
+a code past the table.
+
+**RLE90 after `0x90 0x00`.** Both PAK's reader and ARC 5.21's
+(`arcunp.c`, `putb_ncr`) leave the byte a run repeats as it was when an
+escaped 0x90 is written; the filter here (`unc_internal.h`) makes it
+0x90. No stream here has a run there: ARC 5.21's encoder forgets its last
+byte after an escape (`arcpack.c`, `ncr_buf`), and PAK's streams above
+hold 357 escaped 0x90s and no run after any (measured, the same tool).
+Left as it is.
 
 ## The garble — 2026-11-09
 
@@ -122,33 +202,12 @@ leaves the header alone; the password is **upper-cased** first.
 
 ## What this note does NOT establish
 
-- **Methods 5, 6 and 7** — the older Crunch variants. ARC 5.21q will
-  not write them, so nothing here can be fed to derive them; the
-  corpus fixture has one member of each and they are read by
-  `src/fmt_arc.c` on `XADARCCrunchHandle.m`'s authority, which is
-  where that row stays.
-- **Method 10 in either dialect.** PAK's **Crushed** is not an LZW of
-  the shape above, and that is now measured rather than assumed: a
-  grid of **288 combinations** — bytes inverted or not, codes read
-  either bit order, widths from 9 to 14 with five starting points,
-  with and without a clear code, two first-free codes, three leading
-  skips, and RLE90 either applied or not — produces **not one correct
-  byte** of `RUNS.TXT`, a 12,692-byte file that PAK itself crushed to
-  261 bytes from input this project chose
-  (`tools/pak.py --make`). Whatever it is, its dictionary is not
-  addressed by sequence, which is consistent with the hash table
-  `src/fmt_arc.c` describes — and that file still reads it on
-  `XADARCCrushHandle.m` and `LZW.c`, the only implementation of
-  Crushed anywhere.
-- **Methods 5, 6 and 7 are the same kind of no.** The same search
-  over the corpus fixture's members reads none of them. deark (MIT)
-  implements 5, 6 and 8 and calls 5 and 6 "static LZW", so a
-  description exists in a permissive implementation even though the
-  wiki has no page for them; what does not exist is a derivation, and
-  a parameter search is not going to supply one for a hash-addressed
-  table. ARC 7's **Trimmed** and PAK's
-  **Distilled** share the number; Distilled is deark's (MIT) already
-  and needs nothing from here.
+- **Method 10 as ARC 7's Trimmed** is read on deark's (MIT) authority,
+  not in ARC 7's own code. Until 2026-12-13 this section also held
+  methods 5, 6, 7 and PAK's Crushed, read on XADMaster's authority alone:
+  a grid of 288 LZW shapes had read no byte of a Crushed member, which
+  the reader above explains — a width that starts at one bit, the flag
+  bit, and bytes as negative codes.
 - **Which case the password was typed in.** ARC upper-cases it, so an
   archive garbled by a reader that does not cannot be told apart by
   anything in the file; `src/fmt_arc.c` tries both.

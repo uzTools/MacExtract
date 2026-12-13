@@ -89,7 +89,7 @@ below it. Per-format detail is under *Table notes*.
 | Split file (plain .001/.002) | extract | — (join only; the joined file is the next layer) | 3 generated sets, adjudicated against the bytes that were cut, `unar` where it can join, and our unsplit read | 8 KB | full |
 | DiskDoubler (DD, DDAR, DDA2) | extract | **all eleven**: 0 store, 1 Unix compress, 2/5 splay Huffman, 3 RLE90, 4 StuffIt Huffman, 6/9 AD LZSS, 7 Stac LZS, 8 Compact Pro, 10 DDn✦ | 88 fixtures (6 harvested + 82 CC0 files graded against their own originals) + 19 BinHexed copies + 28 specimens (2 written by DiskDoubler 3.7 under Mini vMac, 2 off its distribution disk, 24 off Salient's 3.1.2 disk)✦ + 1 written by **MacCompress 3.2** (1989) in the 1990 header (`tools/vmac/maccompress.py`; DECISIONS.md 2026-10-23, *the probes next door*) | 8–392 KB✦ | full |
 | Now Compress | extract | stored, LZSS, Huffman, Huffman+LZSS, "new" LZSS✧ | 2 real fixtures + 14 generated archives (all five shapes, adjudicated by `unar`); `synth-now-mixed.now` also has an `unar` manifest and is in the differential suite | 137 KB with one block slot, 235 KB with four✧ | full |
-| ARC / ArcMac (.arc) | extract | 1/2 store, 3 RLE90, 4 squeeze+RLE90, 5/6/7 crunch, 8 12-bit LZW+RLE90, 9 13-bit LZW, **0x0a crushed (PAK), 0x0b distilled, 0x0a trimmed (ARC 7.x) and the ARC 7 container**, 0x7f compress; ArcMac's two-fork payload★★★; **garbled (password-XORed) members decrypted** | 10 generated archives (methods 1-9, adjudicated by `unar`) + 3 written by Debian's `arc` 5.21q; **2 real PAK specimens + 7 archives PAK 2.51 wrote under DOSBox** (`tools/pak.py`); `synth-arc-mixed.arc`, `arc2pak1.pak` and `derived-INTRECHO.pak` have manifests and are in the differential suite | 4–46.5 KB★ | full |
+| ARC / ArcMac (.arc) | extract | 1/2 store, 3 RLE90, 4 squeeze+RLE90, 5/6/7 crunch, 8 12-bit LZW+RLE90, 9 13-bit LZW, **0x0a crushed (PAK), 0x0b distilled, 0x0a trimmed (ARC 7.x) and the ARC 7 container**, 0x7f compress; ArcMac's two-fork payload★★★; **garbled (password-XORed) members decrypted** | 10 generated archives (methods 1-9, adjudicated by `unar`) + 3 written by Debian's `arc` 5.21q; **2 real PAK specimens + 7 archives PAK 2.51 wrote under DOSBox** (`tools/pak.py`); `synth-arc-mixed.arc`, `arc2pak1.pak` and `derived-INTRECHO.pak` have manifests and are in the differential suite | 4–45.3 KB★ | full |
 | btoa (`xbtoa`/`.ascii`) | extract | — (base-85 ASCII armour; both the `xbtoa5` and the older `xbtoa Begin` framings)◆ | no corpus file and no second reader: graded against **btoa 5.2.1 itself**, which encodes the subjects `tests/harness/run_btoa.py` decodes, **plus a stream written by Aladdin's own `btoa/atob Translator`** on an emulated Mac (`sitcrypt.py --btoa-send`)◆ | 12 KB | full |
 | base64 (`.b64`, `.mime`) | extract | — (bare, and the `begin-base64`/`====` framing sharutils writes; several documents in one file)◇ | no corpus file and no Macintosh specimen: graded against **deark** and, through the messages that carry it, **munpack 1.6** | 5 KB◇ | full |
 | MIME message (`.mim`, `.eml`) | extract | — (multipart to 4 levels, base64, quoted-printable and 7bit/8bit parts, a uuencoded part pasted into one, **multipart/appledouble**, which carries both forks and the Finder info, and `message/partial` across several files)◇ | no corpus file: graded against **munpack 1.6**, the implementation `src/fmt_mime.c` is transcribed from, over 65 generated cases | 8 KB◇ | full |
@@ -761,27 +761,29 @@ pairs, then RLE90), 5/6/7 crunch (12-bit LZW, table addressed **by hash**),
 8 (12-bit compress LZW + RLE90) and 9 (13-bit), the last two over the
 shared `unc_lzw.c`; CRC-16 per entry. **0x0a (Crushed) and 0x0b
 (Distilled), since 2026-08-25, are PAK's** (NoGate Consulting's, not
-PKARC's — BLOCKERS.md). Crushed is LZW over 8,192 symbols with a
+PKARC's — BLOCKERS.md). Crushed is LZW over 7,935 strings with a
 usage-count replacement policy and a code framing that switches,
-unannounced, on how many of the last 500 symbols were strings; Distilled
+unannounced, on how many of the last 500 codes were strings; Distilled
 is LZ77 with a stored prefix code, a fixed 64-entry offset code, an
 offset width growing with the output, and an 8 KB window **pre-filled
 with spaces**. Container and coders: `docs/formats/arc-container-and-coders.md`.
 
 Peak heap per method: stored and RLE90 4,096 B, squeeze 5,124 B, the
-compress methods 6,660–6,664 B, crunch **32,768 B** (a 4096-entry table at
-6 B plus a 4 KB stack), Distilled 14,764 B, Trimmed 20,628 B, Crushed
-**46,520 B**, the format's ceiling (five 8,192-entry arrays plus a
-500-byte window). uuencode is a flat 4,096 B: it decodes a line at a time.
+compress methods 6,660–6,664 B, crunch **28,672 B** (a 4096-entry table at
+5 B plus a 4 KB stack), Distilled 14,764 B, Trimmed 20,628 B, Crushed
+**45,240 B**, the format's ceiling (four 7,936-entry tables at 5 B plus a
+500-byte window). Crunch and Crushed were 4,096 B and 1,280 B more until
+2026-12-13, when they were written from the original programs' readers
+(`--stats`, every generated and PAK-written archive). uuencode is a flat 4,096 B: it decodes a line at a time.
 
 **On an emulated Mac Plus, byte-exact at 4 MB and at 1 MB** — the same
 peak at both sizes, Linux plus the shell's constant 32 B:
 
 | fixture | what | peak |
 |---|---|---|
-| `synth-arc-mixed.arc` (2026-08-15) | all nine methods, 9 files | 32,800 B |
+| `synth-arc-mixed.arc` (2026-08-15) | all nine methods, 9 files | 28,704 B (4,096 B less since 2026-12-13, measured on Linux) |
 | `synth-uu-mac.uu` (2026-08-15) | both forks and its type, 1 file | 4,112 B |
-| `arc2pak1.pak` (2026-08-25) | 0x0a Crushed, 3 files | **46,546 B**, the format's largest |
+| `arc2pak1.pak` (2026-08-25) | 0x0a Crushed, 3 files | **45,266 B**, the format's largest (1,280 B less since 2026-12-13, measured on Linux) |
 | `derived-INTRECHO.pak` (2026-08-25, `--out-kb 1600` for its 918,631 B) | 0x0b, 10 files | **14,790 B** |
 | `derived-ARCDOS.arc` (2026-08-25) | 0x0a as ARC 7 means it, 3 files, 232,668 B out | **20,642 B** |
 
@@ -826,7 +828,7 @@ does not implement Crushed (BLOCKERS.md). The real specimens,
 members, 0x0b, six adjudicated by deark), are in the differential suite.
 
 **What only the generated corpus reaches**: neither real archive fills
-Crushed's 8,192-symbol table; `pak-crushed-big.pak` (300 KB, one member)
+Crushed's 7,935-string table; `pak-crushed-big.pak` (300 KB, one member)
 fires the replacement scan **49,751 times** and the same-length-code mode
 **13,009 times**. Distilled matches into the space-filled window — what
 separates a correct decoder from XADMaster's — occur 10 times in
@@ -4331,12 +4333,12 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **199,312 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **198,960 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **228,992 B** — the twenty images sum to 228,732 B, so its
+The bundle is **228,604 B** — the twenty images sum to 228,344 B, so its
 index costs **260 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
@@ -4397,7 +4399,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 199,312 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 198,960 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4431,24 +4433,24 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+191,050 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now, codecs | <!-- gain: now codecs -->**+187,838 B** (measured) |
-| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+186,158 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+182,062 B** (measured) |
-| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+181,234 B** (measured) |
-| DiskDoubler | cptdd, codecs | <!-- gain: cptdd codecs -->**+176,390 B** (measured) |
-| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+176,550 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+175,590 B** (measured) |
-| Compact Pro, Compact Pro segment | cptdd, ciphers, codecs | <!-- gain: cptdd crypt codecs -->+167,118 B (arithmetic), and <!-- gain: cptdd codecs -->**+176,390 B** where the directory says no entry is encrypted (measured) |
-| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+166,538 B** (measured) |
-| MAR | zipold, codecs | <!-- gain: zipold codecs -->+166,538 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | zipold, codecs | <!-- gain: zipold codecs -->+166,538 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | zipold, codecs | <!-- gain: zipold codecs -->+166,538 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+153,070 B** (measured), and <!-- gain: stuffit codecs -->**+162,342 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | exo, zipold, ciphers, codecs | <!-- gain: exo zipold crypt codecs -->+126,886 B (arithmetic), <!-- gain: exo zipold codecs -->**+136,158 B** unencrypted (measured) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+117,250 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+147,630 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+126,494 B** for a StuffIt archive in BinHex or MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cptdd and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cptdd superdisk crypt codecs -->**+111,190 B** for a `.gz` or `.Z`, <!-- gain: zipold sniff cptdd superdisk crypt codecs -->+115,310 B for an `.lz4`, <!-- gain: binhex sniff cptdd superdisk crypt codecs -->+133,902 B for BinHex or MacBinary, <!-- gain: text sniff cptdd superdisk crypt codecs -->+129,026 B for uuencode or base64, <!-- gain: btoa sniff cptdd superdisk crypt codecs -->+139,062 B for btoa (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,090 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+190,698 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now, codecs | <!-- gain: now codecs -->**+187,486 B** (measured) |
+| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+185,806 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+181,710 B** (measured) |
+| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+180,882 B** (measured) |
+| DiskDoubler | cptdd, codecs | <!-- gain: cptdd codecs -->**+176,038 B** (measured) |
+| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+176,198 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+175,626 B** (measured) |
+| Compact Pro, Compact Pro segment | cptdd, ciphers, codecs | <!-- gain: cptdd crypt codecs -->+166,766 B (arithmetic), and <!-- gain: cptdd codecs -->**+176,038 B** where the directory says no entry is encrypted (measured) |
+| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+166,186 B** (measured) |
+| MAR | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+152,718 B** (measured), and <!-- gain: stuffit codecs -->**+161,990 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | exo, zipold, ciphers, codecs | <!-- gain: exo zipold crypt codecs -->+126,534 B (arithmetic), <!-- gain: exo zipold codecs -->**+135,806 B** unencrypted (measured) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+116,898 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+147,278 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+126,142 B** for a StuffIt archive in BinHex or MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cptdd and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cptdd superdisk crypt codecs -->**+110,838 B** for a `.gz` or `.Z`, <!-- gain: zipold sniff cptdd superdisk crypt codecs -->+114,958 B for an `.lz4`, <!-- gain: binhex sniff cptdd superdisk crypt codecs -->+133,550 B for BinHex or MacBinary, <!-- gain: text sniff cptdd superdisk crypt codecs -->+128,674 B for uuencode or base64, <!-- gain: btoa sniff cptdd superdisk crypt codecs -->+138,710 B for btoa (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,054 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4459,12 +4461,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-228,992 B held against 199,312 B saved. Until 2026-11-12 that was every
+228,604 B held against 198,960 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->46,762 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->47,150 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.

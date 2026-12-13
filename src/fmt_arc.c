@@ -16,16 +16,18 @@
  *       the header walk itself is the note above since 2026-09-20.
  *   reference/notes/rle90_theunarchiver.md  — the 0x90 run filter,
  *       superseded by the note above, which derives the same rule.
- *   reference/XADMaster/XADSqueezeHandle.m   — method 4's Huffman
- *       tree, likewise superseded.
- *   reference/XADMaster/XADARCCrunchHandle.m — methods 5/6/7, an LZW
- *       whose table is addressed by hash rather than by sequence.
- *   reference/XADMaster/XADARCCrushHandle.m + LZW.c — method 0x0a, the
- *       only implementation of Crushed anywhere.
+ *   reference/arc/arclzw.c, arcunp.c        — SEA's own reader for
+ *       methods 5, 6 and 7, which ARC 5.21q reads and no longer
+ *       writes: the hashed table, its two hash functions and the
+ *       12-bit codes (docs/formats/arc-container-and-coders.md,
+ *       *Methods 5, 6 and 7*).
+ *   PAK 2.51's own reader for method 0x0a — the method-10 decoder in
+ *       the self-extractor PAK.EXE carries, read in 8086 code
+ *       (docs/formats/arc-container-and-coders.md, *Method 10,
+ *       Crushed*).
  *   reference/deark/src/fmtutil-lzh.c        — method 0x0b, the
- *       "PAK/ARC Distilled" section, which is a SECOND reading of that
- *       method and the one this file follows.
- *   reference/XADMaster/XADARCDistillHandle.m — the first reading of
+ *       "PAK/ARC Distilled" section, the reading this file follows.
+ *   reference/XADMaster/XADARCDistillHandle.m — a second reading of
  *       0x0b, which agrees with deark everywhere except the window.
  *   reference/arc/arccode.c, arc.c           — ARC 5.21q's own source:
  *       the garble (codebuf(), reset per member by setcode()) and the
@@ -59,15 +61,14 @@
  *     reaches back past the start of the data to the wrong bytes —
  *     6 of the 10 members of a real archive (DECISIONS.md).
  *   - Method 0x0a is AMBIGUOUS: ARC 7.x ("ARC Plus") uses the same
- *     number for Trimmed, a different algorithm. This file decodes
- *     0x0a as Crushed, which is what PAK wrote; a Trimmed member is
- *     caught by its CRC rather than by its header (OPEN_ITEMS.md).
+ *     number for Trimmed, a different algorithm. arc_dialect()
+ *     decides which, once per archive (ARC_F_TRIMMED below).
  *
  * Harness: tests/harness/run_arc.py
  * Harness: tests/harness/run_pak.py
  * Harness: tests/harness/run_arcplus.py
  *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: 0BSD
  */
 #include "unc_internal.h"
 #include "fmt_arc_priv.h"
@@ -93,21 +94,21 @@
 
 /* ArcMac field offsets. Source: reference/macutils/macunpack/arc.h. */
 
-/* Crunch: a 4096-entry table, addressed by hash. */
+/* Crunch: a 4096-entry table, addressed by hash (TABSIZE, arclzw.c). */
 #define ARC_CRUNCH_SIZE  4096
 #define ARC_STACK_SIZE   4096
+#define ARC_CRUNCH_FREE  (-2)         /* a slot nothing was put in      */
+#define ARC_CRUNCH_ROOT  (-1)         /* NO_PRED: a string of one byte  */
 
 /* Squeeze: at most 257 leaves, so 257 node pairs. */
 #define ARC_SQ_MAXNODES  (257 * 2)
 
-/* Crushed: AllocLZW(8192,1) — 8192 symbols, one reserved for the EOF
- * code, and a 500-symbol window that decides how codes are framed. */
-#define ARC_CRUSH_SIZE     8192
-#define ARC_CRUSH_FIRST    257        /* 256 literals + the EOF code   */
+/* Crushed, as PAK's own reader holds it: strings 1..0x1eff, a byte b
+ * as the code ~b, 0 the end; a window of the last 500 codes. */
+#define ARC_CRUSH_SLOTS    0x1f00     /* slot 0 unused                  */
 #define ARC_CRUSH_RING     500
-#define ARC_CRUSH_STRINGS  375        /* strings in the window above
-                                       * which the literal bit goes    */
-#define ARC_CRUSH_MAXBITS  13
+#define ARC_CRUSH_STRINGS  375        /* fewer strings than this in the
+                                       * window: codes carry a flag bit */
 
 /* Distilled: an 8 KB window, at most 628 tree nodes (314 internal for
  * 315 codes), and a fixed 64-entry prefix code for the offsets. */
@@ -129,42 +130,40 @@ typedef struct ArcDec {
 
     uint32_t   left;         /* stored: input bytes still to copy    */
 
-    /* RLE90 filter state (XADRLE90Handle). */
+    /* RLE90 filter state. */
     int        rle;          /* filter enabled                        */
     UncRle90   rle90;
 
-    /* Squeeze (XADSqueezeHandle). */
+    /* Squeeze (method 4). */
     UncBitIn   bit;
     int16_t   *nodes;
     uint16_t  *sq_fast;   /* first-bits table over `nodes`   */
     int32_t    numnodes;
     int        sq_eof;
 
-    /* Crunch (XADARCCrunchHandle). */
-    int16_t   *parent;       /* [4096], -1 = root                     */
-    uint8_t   *cbyte;        /* [4096]                                */
-    uint16_t  *next;         /* [4096]                                */
-    uint8_t   *used;         /* [4096]                                */
-    uint8_t   *stack;        /* [4096]                                */
+    /* Crunch (methods 5, 6, 7). */
+    int16_t   *parent;       /* [4096], ARC_CRUNCH_FREE / _ROOT / slot  */
+    uint8_t   *cbyte;        /* [4096]                                  */
+    uint16_t  *next;         /* [4096], the next slot of the same hash  */
+    uint8_t   *stack;        /* [4096]                                  */
     int32_t    sp;
     int32_t    numfree;
     int32_t    lastcode;
     int        lastbyte;
-    int        fast;         /* method 7's hash                       */
+    int        fast;         /* method 7's hash                         */
     int        started;
 
-    /* Crushed (method 0x0a). The LZW tree is XADMaster's LZW.c: a
-     * parent link and one byte per symbol, walked leaf to root. */
-    int16_t   *cr_parent;    /* [8192], -1 = root                      */
-    uint8_t   *cr_chr;       /* [8192]                                 */
-    uint8_t   *cr_usage;     /* [8192], the replacement policy's counts */
-    uint8_t   *cr_out;       /* [8192], one symbol's string, leaf first */
-    uint8_t   *cr_ring;      /* [500], string-or-literal window        */
+    /* Crushed (method 0x0a). */
+    int16_t   *cr_parent;    /* [ARC_CRUSH_SLOTS], a string or ~byte    */
+    uint8_t   *cr_chr;       /* [ARC_CRUSH_SLOTS]                       */
+    uint8_t   *cr_usage;     /* [ARC_CRUSH_SLOTS]                       */
+    uint8_t   *cr_out;       /* [ARC_CRUSH_SLOTS], one string, leaf first */
+    uint8_t   *cr_ring;      /* [500], 1 where that code was a string   */
     int32_t    cr_numsym, cr_prev;
-    int32_t    cr_symsize, cr_bump;
-    int32_t    cr_recent, cr_ringidx, cr_usageidx;
+    int32_t    cr_width, cr_bump;
+    int32_t    cr_strings, cr_ringidx, cr_scan;
     int32_t    cr_outlen;
-    int        cr_litbit;
+    int        cr_flagged;
 
     /* Distilled (method 0x0b). */
     uint16_t  *di_nodes;     /* [628], the stored decode tree          */
@@ -300,94 +299,88 @@ static int arc_squeeze_byte(ArcDec *d)
 
 /* ------------------------------------------------------------------ */
 /* Crunch (methods 5, 6, 7)                                           */
+/*                                                                    */
+/* Source: reference/arc/arclzw.c, SEA's own reader — init_ucr(),     */
+/* getb_ucr(), upd_tab(), hash(), oldh(), newh(), eolist() — and      */
+/* arcunp.c, which runs 5 alone, 6 into RLE90 and 7 into RLE90 with   */
+/* the other hash; docs/formats/arc-container-and-coders.md, *Methods */
+/* 5, 6 and 7*. Twelve-bit codes, the first of each pair taking a     */
+/* byte and the top half of the next: most significant bit first.     */
+/* A code is a SLOT: the encoder put each new string where the hash of */
+/* (its prefix + its last byte) lands, so the reader must put it in    */
+/* the same place or every later code reads another string.           */
 /* ------------------------------------------------------------------ */
 
-static void arc_crunch_update(ArcDec *d, int32_t parentcode, int byte)
+static void arc_crunch_add(ArcDec *d, int32_t pred, int foll)
 {
-    uint32_t index;
+    uint32_t key = (uint32_t)(pred + foll) & 0xffffu, slot, last;
 
     if (d->fast) {
-        index = (((uint32_t)(parentcode + byte) & 0xffffu) * 15073u) & 0xfffu;
+        slot = (key * 15073u) & 0xfffu;
     } else {
-        index = ((uint32_t)(parentcode + byte) | 0x0800u) & 0xffffu;
-        index = ((index * index) >> 6) & 0xfffu;
+        key |= 0x0800u;                  /* the middle twelve bits of */
+        slot = ((key * key) >> 6) & 0xfffu;     /* the key squared    */
     }
-
-    if (d->used[index]) {
-        uint32_t nx;
-        while (d->next[index]) index = d->next[index];
-        nx = (index + 101u) & 0xfffu;
-        while (d->used[nx]) nx = (nx + 1u) & 0xfffu;
-        d->next[index] = (uint16_t)nx;
-        index = nx;
+    if (d->parent[slot] != ARC_CRUNCH_FREE) {
+        /* Taken: the end of this slot's chain, then the first free
+         * slot from 101 past it, and the chain extended to it. */
+        while (d->next[slot]) slot = d->next[slot];
+        last = slot;
+        slot = (slot + 101u) & 0xfffu;
+        while (d->parent[slot] != ARC_CRUNCH_FREE)
+            slot = (slot + 1u) & 0xfffu;
+        d->next[last] = (uint16_t)slot;
     }
-
-    d->used[index]   = 1;
-    d->next[index]   = 0;
-    d->parent[index] = (int16_t)parentcode;
-    d->cbyte[index]  = (uint8_t)byte;
-}
-
-static int arc_crunch_start(ArcDec *d)
-{
-    int32_t i, code;
-
-    for (i = 0; i < ARC_CRUNCH_SIZE; i++) {
-        d->used[i] = 0;
-        d->next[i] = 0;
-        d->parent[i] = -1;
-        d->cbyte[i] = 0;
-    }
-    d->sp = 0;
-    d->numfree = ARC_CRUNCH_SIZE - 256;
-    for (i = 0; i < 256; i++) arc_crunch_update(d, -1, (int)i);
-
-    /* MSB-first: XADARCCrunchHandle reads CSInputNextBitString, and it
-     * is the LE-suffixed variant that means LSB-first (CSInputBuffer.h).
-     * Reading these 12-bit codes the other way round decodes to
-     * plausible-looking garbage that still satisfies our own CRC, so
-     * the mistake only surfaced against `unar`. */
-    unc_bitin_init(&d->bit, d->in);
-    code = unc_bitin_bits(&d->bit, 12);
-    if (code < 0) return UNC_ERR_TRUNCATED;
-    d->lastcode = code;
-    d->lastbyte = d->cbyte[code];
-    d->stack[d->sp++] = (uint8_t)d->lastbyte;
-    d->started = 1;
-    return UNC_OK;
+    d->parent[slot] = (int16_t)pred;
+    d->cbyte[slot] = (uint8_t)foll;
+    d->next[slot] = 0;
 }
 
 static int arc_crunch_byte(ArcDec *d)
 {
+    int32_t code, slot, p;
+
     if (!d->started) {
-        if (arc_crunch_start(d) != UNC_OK) return -1;
+        for (slot = 0; slot < ARC_CRUNCH_SIZE; slot++) {
+            d->parent[slot] = ARC_CRUNCH_FREE;
+            d->next[slot] = 0;
+        }
+        for (slot = 0; slot < 256; slot++)
+            arc_crunch_add(d, ARC_CRUNCH_ROOT, (int)slot);
+        d->numfree = ARC_CRUNCH_SIZE - 256;
+        unc_bitin_init(&d->bit, d->in);
+        code = unc_bitin_bits(&d->bit, 12);
+        if (code < 0) return -1;
+        if (d->parent[code] != ARC_CRUNCH_ROOT) return -2;
+        d->lastcode = code;
+        d->lastbyte = d->cbyte[code];
+        d->sp = 0;
+        d->started = 1;
+        return d->lastbyte;
     }
     if (!d->sp) {
-        int32_t code = unc_bitin_bits(&d->bit, 12);
-        int32_t entry;
-        int byte;
-
+        code = unc_bitin_bits(&d->bit, 12);
         if (code < 0) return -1;                 /* end of input */
-        entry = code;
-        if (!d->used[entry]) {
-            entry = d->lastcode;
-            if (d->sp >= ARC_STACK_SIZE) return -2;
+        slot = code;
+        if (d->parent[slot] == ARC_CRUNCH_FREE) {
+            /* Not yet in the table: the previous string and its own
+             * first byte. */
+            slot = d->lastcode;
             d->stack[d->sp++] = (uint8_t)d->lastbyte;
         }
-        while (d->parent[entry] != -1) {
+        while ((p = d->parent[slot]) >= 0) {
             if (d->sp >= ARC_STACK_SIZE - 1) return -2;
-            d->stack[d->sp++] = d->cbyte[entry];
-            entry = d->parent[entry];
+            d->stack[d->sp++] = d->cbyte[slot];
+            slot = p;
         }
-        byte = d->cbyte[entry];
-        d->stack[d->sp++] = (uint8_t)byte;
-
-        if (d->numfree != 0) {
-            arc_crunch_update(d, d->lastcode, byte);
+        if (p != ARC_CRUNCH_ROOT) return -2;
+        d->lastbyte = d->cbyte[slot];
+        d->stack[d->sp++] = (uint8_t)d->lastbyte;
+        if (d->numfree) {
+            arc_crunch_add(d, d->lastcode, d->lastbyte);
             d->numfree--;
         }
         d->lastcode = code;
-        d->lastbyte = byte;
     }
     return d->stack[--d->sp];
 }
@@ -395,165 +388,100 @@ static int arc_crunch_byte(ArcDec *d)
 /* ------------------------------------------------------------------ */
 /* Crushed (method 0x0a, PAK)                                         */
 /*                                                                    */
-/* LZW over 8192 symbols, with two features ordinary LZW has not.     */
-/*                                                                    */
-/* Codes are framed one of two ways, and the stream switches between  */
-/* them without saying so: a 500-symbol window counts how many recent */
-/* symbols were strings rather than literals, and while literals are  */
-/* common every code carries a leading bit that says which it is.     */
-/* Once strings dominate, both share one code length — and literals   */
-/* then arrive with their bits INVERTED, which XADMaster attributes   */
-/* to an optimisation in the original decruncher.                     */
-/*                                                                    */
-/* When the table fills it is not cleared. Each symbol carries a      */
-/* usage count, and a rotating scan decrements counts until it finds  */
-/* one that reaches zero; that symbol is overwritten.                 */
-/*                                                                    */
-/* Source: XADARCCrushHandle.m, with the tree from LZW.c.             */
+/* Source: PAK 2.51's own reader — the method-10 decoder of the       */
+/* self-extractor PAK.EXE carries, segment 0xa8 offset 0x0b3 —        */
+/* described in docs/formats/arc-container-and-coders.md, *Method 10, */
+/* Crushed*. LZW whose strings are numbered 1..0x1eff, a byte b being */
+/* the code ~b and 0 the end, read least significant bit first. While */
+/* fewer than 375 of the last 500 codes were strings, each code has a */
+/* flag bit before it: 0, a byte in 8 bits; 1, a string in the        */
+/* current width. Otherwise every code is width bits, less 0x100. A   */
+/* full table is not cleared: a rotating scan takes the entry least   */
+/* used and puts the new string there.                                */
 /* ------------------------------------------------------------------ */
 
-/* The first byte of a symbol's string, i.e. the root's byte.
- * Guarded because replacement can point a parent at a descendant and
- * make a cycle, which no amount of valid input does but corrupt input
- * does readily. Source: FindFirstByte(), LZW.c. */
-static int arc_crush_firstbyte(ArcDec *d, int32_t sym)
-{
-    int32_t guard = 0;
-    while (d->cr_parent[sym] >= 0) {
-        sym = d->cr_parent[sym];
-        if (++guard > ARC_CRUSH_SIZE) return -1;
-    }
-    return d->cr_chr[sym];
-}
-
-/* One symbol, framed as the current mode says. -1 = input ran out. */
-static int32_t arc_crush_readsym(ArcDec *d)
+/* The next code, framed as the window says. -1 = input ran out. */
+static int arc_crush_code(ArcDec *d, int32_t *code)
 {
     int32_t v;
 
-    if (d->cr_litbit) {
+    if (d->cr_flagged) {
         int b = unc_bitin_bit(&d->bit);
         if (b < 0) return -1;
-        if (b) {
-            v = unc_bitin_bits_le(&d->bit, (int)d->cr_symsize);
-            if (v < 0) return -1;
-            return v + 256;
-        }
-        v = unc_bitin_bits_le(&d->bit, 8);
+        v = unc_bitin_bits_le(&d->bit, b ? (int)d->cr_width : 8);
         if (v < 0) return -1;
-        return v;
+        *code = b ? v : -v - 1;
+        return 0;
     }
-
-    v = unc_bitin_bits_le(&d->bit, (int)d->cr_symsize);
+    v = unc_bitin_bits_le(&d->bit, (int)d->cr_width);
     if (v < 0) return -1;
-    if (v < 0x100) v ^= 0xff;
-    return v;
+    *code = v - 0x100;
+    return 0;
 }
 
-/* Decode one symbol into cr_out. 0 = ok, -1 = end, -2 = corrupt. */
+/* One code's string into cr_out. 0 = ok, -1 = end, -2 = corrupt. */
 static int arc_crush_step(ArcDec *d)
 {
-    int32_t symbol, s, n, guard;
-    int manyliterals;
+    int32_t code, s, n, slot;
+    int first, flagged;
 
-    symbol = arc_crush_readsym(d);
-    if (symbol < 0) return -1;
-    if (symbol == 0x100) return -1;              /* the EOF code */
-    if (symbol >= ARC_CRUSH_SIZE) return -2;
+    if (arc_crush_code(d, &code)) return -1;
+    if (code == 0) return -1;                    /* the end code */
+    /* PAK's reader writes a 0xFF for a string not yet in the table,
+     * and no stream PAK wrote here sends one (tools/pak_crush.py):
+     * here it is damage. */
+    if (code > d->cr_numsym) return -2;
 
-    /* This string and every parent count as freshly used. */
-    s = symbol;
-    guard = 0;
-    while (s >= 0) {
-        d->cr_usage[s] = 4;
-        s = d->cr_parent[s];
-        if (++guard > ARC_CRUSH_SIZE) return -2;
-    }
-
-    /* Move the string-versus-literal window on by one. */
-    if (d->cr_ring[d->cr_ringidx]) d->cr_recent--;
-    if (symbol < 0x100) {
-        d->cr_ring[d->cr_ringidx] = 0;
-    } else {
-        d->cr_ring[d->cr_ringidx] = 1;
-        d->cr_recent++;
-    }
-    if (++d->cr_ringidx == ARC_CRUSH_RING) d->cr_ringidx = 0;
-
-    manyliterals = (d->cr_recent < ARC_CRUSH_STRINGS);
-    if (manyliterals != d->cr_litbit) {
-        d->cr_litbit = manyliterals;
-        d->cr_bump = (int32_t)1 << d->cr_symsize;
-        if (!d->cr_litbit) d->cr_bump -= 0x100;
-    }
-
-    if (d->cr_numsym != ARC_CRUSH_SIZE) {
-        /* Room left: add a symbol. Source: NextLZWSymbol(). */
-        if (d->cr_prev < 0) {
-            if (symbol >= d->cr_numsym) return -2;
-            d->cr_prev = symbol;
-        } else {
-            int post;
-            if (symbol < d->cr_numsym)       post = arc_crush_firstbyte(d, symbol);
-            else if (symbol == d->cr_numsym) post = arc_crush_firstbyte(d, d->cr_prev);
-            else return -2;
-            if (post < 0) return -2;
-            d->cr_parent[d->cr_numsym] = (int16_t)d->cr_prev;
-            d->cr_chr[d->cr_numsym]    = (uint8_t)post;
-            d->cr_prev = symbol;
-            d->cr_numsym++;
-        }
-        d->cr_usage[d->cr_numsym - 1] = 2;
-    } else {
-        /* Full: overwrite the least-used symbol the scan reaches.
-         * Source: XADARCCrushHandle.m, and the counts are bytes there
-         * too, so a count of zero wraps to 255 exactly as it does
-         * upstream rather than ending the scan. */
-        int32_t minindex = 0, minusage = 0x7fffffff;
-        int32_t index = d->cr_usageidx;
-        int post;
-
-        for (;;) {
-            index++;
-            if (index == ARC_CRUSH_SIZE) index = ARC_CRUSH_FIRST;
-            if ((int32_t)d->cr_usage[index] < minusage) {
-                minindex = index;
-                minusage = (int32_t)d->cr_usage[index];
-            }
-            d->cr_usage[index]--;
-            if (d->cr_usage[index] == 0) break;
-            if (index == d->cr_usageidx) break;
-        }
-        d->cr_usageidx = index;
-
-        if (symbol >= d->cr_numsym) return -2;
-        /* The parent link is written BEFORE the first byte is looked
-         * up, as ReplaceLZWSymbol() does — the lookup can walk through
-         * the symbol just overwritten, and does. */
-        d->cr_parent[minindex] = (int16_t)d->cr_prev;
-        post = arc_crush_firstbyte(d, symbol);
-        if (post < 0) return -2;
-        d->cr_chr[minindex] = (uint8_t)post;
-        d->cr_prev = symbol;
-        d->cr_usage[minindex] = 2;
-    }
-
-    /* The string, leaf first; it comes back out root first below. */
     n = 0;
-    s = d->cr_prev;
-    while (s >= 0) {
-        if (n >= ARC_CRUSH_SIZE) return -2;
+    for (s = code; s > 0; s = d->cr_parent[s]) {
+        if (n >= ARC_CRUSH_SLOTS - 1) return -2;          /* a cycle */
+        d->cr_usage[s] = 4;
         d->cr_out[n++] = d->cr_chr[s];
-        s = d->cr_parent[s];
     }
+    first = (int)(~s & 0xff);
+    d->cr_out[n++] = (uint8_t)first;
     d->cr_outlen = n;
 
-    if (d->cr_numsym - ARC_CRUSH_FIRST >= d->cr_bump) {
-        d->cr_symsize++;
-        if (d->cr_symsize > ARC_CRUSH_MAXBITS) return -2;
-        d->cr_bump = (int32_t)1 << d->cr_symsize;
-        if (!d->cr_litbit) d->cr_bump -= 0x100;
+    if (!d->cr_prev) {                           /* the first code */
+        d->cr_prev = code;
+        return 0;
     }
+
+    if (d->cr_ring[d->cr_ringidx]) d->cr_strings--;
+    d->cr_ring[d->cr_ringidx] = (uint8_t)(code > 0);
+    if (code > 0) d->cr_strings++;
+    if (++d->cr_ringidx == ARC_CRUSH_RING) d->cr_ringidx = 0;
+    flagged = d->cr_strings < ARC_CRUSH_STRINGS;
+    if (flagged != d->cr_flagged) {
+        d->cr_flagged = flagged;
+        d->cr_bump = ((int32_t)1 << d->cr_width) - (flagged ? 0 : 0x100);
+    }
+
+    if (d->cr_numsym == ARC_CRUSH_SLOTS - 1) {
+        /* Full: from the slot after the last one taken, each count is
+         * looked at and then taken down by one (a byte, so 0 goes to
+         * 255), until one reaches 0 or the scan is back where it
+         * began; the least count seen, the first of equals, goes. */
+        int32_t best = 0x101;
+        s = d->cr_scan;
+        slot = 0;
+        do {
+            if (++s == ARC_CRUSH_SLOTS) s = 1;
+            if (d->cr_usage[s] < best) { slot = s; best = d->cr_usage[s]; }
+        } while (--d->cr_usage[s] != 0 && s != d->cr_scan);
+        d->cr_scan = s;
+    } else {
+        slot = ++d->cr_numsym;
+        if (d->cr_numsym >= d->cr_bump) {
+            d->cr_width++;
+            d->cr_bump = ((int32_t)1 << d->cr_width)
+                         - (d->cr_flagged ? 0 : 0x100);
+        }
+    }
+    d->cr_parent[slot] = (int16_t)d->cr_prev;
+    d->cr_chr[slot] = (uint8_t)first;
+    d->cr_usage[slot] = 2;
+    d->cr_prev = code;
     return 0;
 }
 
@@ -926,49 +854,42 @@ static int arc_dec_init(ArcDec *d, UncCtx *c, UncBufIn *in, int method,
     case ARC_M_CRUNCH5:
     case ARC_M_CRUNCH6:
     case ARC_M_CRUNCH7:
-        /* parent[4096] u16 | next[4096] u16 | cbyte[4096] | used[4096]
-         * | stack[4096] — one block, 2-aligned first for the u16s. */
-        d->mem = (uint8_t *)unc_alloc(c->al, ARC_CRUNCH_SIZE * 6u + ARC_STACK_SIZE);
+        /* parent[4096] i16 | next[4096] u16 | cbyte[4096] | stack[4096]
+         * — one block, 2-aligned first for the 16-bit arrays. */
+        d->mem = (uint8_t *)unc_alloc(c->al, ARC_CRUNCH_SIZE * 5u + ARC_STACK_SIZE);
         if (!d->mem) return UNC_ERR_MEM;
         d->parent = (int16_t *)(void *)d->mem;
         d->next   = (uint16_t *)(void *)(d->mem + ARC_CRUNCH_SIZE * 2u);
         d->cbyte  = d->mem + ARC_CRUNCH_SIZE * 4u;
-        d->used   = d->mem + ARC_CRUNCH_SIZE * 5u;
-        d->stack  = d->mem + ARC_CRUNCH_SIZE * 6u;
+        d->stack  = d->mem + ARC_CRUNCH_SIZE * 5u;
         d->rle = (d->method != ARC_M_CRUNCH5);
         break;
     case ARC_M_CRUSHED:
-        /* parent[8192] u16 | chr | usage | out | ring[500].
-         * The u16 array goes first so the block's own alignment is the
-         * only one that matters. */
-        d->mem = (uint8_t *)unc_alloc(c->al, ARC_CRUSH_SIZE * 5u + ARC_CRUSH_RING);
+        /* parent i16 | chr | usage | out, ARC_CRUSH_SLOTS each, then
+         * ring[500]. Only the ring is cleared: an entry is read only
+         * once it has been written. */
+        d->mem = (uint8_t *)unc_alloc(c->al, ARC_CRUSH_SLOTS * 5u + ARC_CRUSH_RING);
         if (!d->mem) return UNC_ERR_MEM;
         d->cr_parent = (int16_t *)(void *)d->mem;
-        d->cr_chr    = d->mem + ARC_CRUSH_SIZE * 2u;
-        d->cr_usage  = d->mem + ARC_CRUSH_SIZE * 3u;
-        d->cr_out    = d->mem + ARC_CRUSH_SIZE * 4u;
-        d->cr_ring   = d->mem + ARC_CRUSH_SIZE * 5u;
+        d->cr_chr    = d->mem + ARC_CRUSH_SLOTS * 2u;
+        d->cr_usage  = d->mem + ARC_CRUSH_SLOTS * 3u;
+        d->cr_out    = d->mem + ARC_CRUSH_SLOTS * 4u;
+        d->cr_ring   = d->mem + ARC_CRUSH_SLOTS * 5u;
         {
             int32_t i;
-            for (i = 0; i < ARC_CRUSH_SIZE; i++) {
-                d->cr_parent[i] = -1;
-                d->cr_chr[i]    = 0;
-                d->cr_usage[i]  = 0;
-            }
-            for (i = 0; i < 256; i++) d->cr_chr[i] = (uint8_t)i;
             for (i = 0; i < ARC_CRUSH_RING; i++) d->cr_ring[i] = 0;
         }
-        d->cr_numsym   = ARC_CRUSH_FIRST;
-        d->cr_prev     = -1;
-        d->cr_symsize  = 1;
-        d->cr_bump     = 2;
-        d->cr_litbit   = 1;
-        d->cr_recent   = 0;
-        d->cr_ringidx  = 0;
-        d->cr_usageidx = ARC_CRUSH_FIRST;
-        d->cr_outlen   = 0;
+        d->cr_numsym  = 0;
+        d->cr_prev    = 0;
+        d->cr_width   = 1;
+        d->cr_bump    = 2;
+        d->cr_flagged = 1;
+        d->cr_strings = 0;
+        d->cr_ringidx = 0;
+        d->cr_scan    = 1;
+        d->cr_outlen  = 0;
         unc_bitin_init_le(&d->bit, in);
-        d->rle = 1;                    /* XADARCParser chains RLE90 */
+        d->rle = 1;                    /* PAK's reader, inline */
         break;
     case ARC_M_DISTILLED:
         /* nodes[628] u16 | offtree[64*2] i16 | win[8192] */

@@ -2,15 +2,16 @@ MacExtract — a universal unarchiver for Classic Mac OS formats
 0BSD (see LICENSE): everything this project wrote itself, the maintainer's
 decision of 2026-11-08 (DECISIONS.md, *the code we wrote*), facts read in
 somebody else's code included: a layout, an offset or a rule is not theirs to
-license, only its expression is (btoa and MAR, below). The exceptions: three
+license, only its expression is (btoa and MAR, below). The exceptions: two
 files hold code transcribed from the references below and are
 LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
-SPDX-License-Identifier line — src/unc_lzdyn.c, src/sit14.c and
-src/fmt_arc.c; third_party/zlib is zlib's;
+SPDX-License-Identifier line — src/unc_lzdyn.c and src/sit14.c;
+third_party/zlib is zlib's;
 src/ss_dict.h holds Aladdin's bytes, mac/macextract_floppy_icon.r
 Apple's floppy outline and mac/macextract_folder_icon.r Apple's folder
 outline (all three below). The application and the CLI
-link the first three, so a binary carries their licences too.
+link the two LGPL files and zlib, so a binary carries their licences
+too.
 
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
 -------------------------------------
@@ -33,9 +34,17 @@ hand.
                        unchanged. No permissive implementation
                        of either method exists: lhasa has neither and
                        LHa for UNIX is under its own licence.
-  src/fmt_arc.c        Crunch 5/6/7 and Crush (PAK's LZW), the method
-                       numbers and the CRC contract —
-                       XADARCCrunchHandle.m and XADARCCrushHandle.m.
+  src/fmt_arc.c        facts: the method numbers, which methods run
+                       into RLE90, the CRC contract and the name trim
+                       (XADARCParser.m). 0BSD since 2026-12-13, when
+                       Crunch 5/6/7, transcribed from
+                       XADARCCrunchHandle.m until then, was written from
+                       SEA's own reader (reference/arc, arclzw.c), and
+                       Crush, from XADARCCrushHandle.m and LZW.c, from
+                       PAK 2.51's own, read in the 8086 code of the
+                       self-extractor PAK.EXE carries
+                       (docs/formats/arc-container-and-coders.md). No
+                       code of SEA's or NoGate's is in this project.
   src/sit14.c          StuffIt 5's method 14, the whole file, from
                        SIT_14/SIT14_ReadTree/SIT14_Update in libxad's
                        clients/StuffIt.c, which XADStuffItOldHandles.m
@@ -175,8 +184,9 @@ This project's decoders are transcriptions/ports of algorithms from:
     member header, its RLE90 filter and its methods 4, 8 and 9 are
     `docs/formats/arc-container-and-coders.md` since the same day,
     derived from archives ARC 5.21q wrote to order
-    (`tools/derive_arc.py`); XADARCCrunchHandle.m still has methods
-    5/6/7 and XADARCCrushHandle.m method 10. And **Compact Pro** is
+    (`tools/derive_arc.py`); methods 5/6/7 and 10 followed on
+    2026-12-13, from SEA's and PAK's own readers (above). And
+    **Compact Pro** is
     `docs/formats/compact-pro.md` since the same day — the format's
     own published description, three pages of The Unarchiver's format
     wiki, plus the six corrections it needs; a reader written from

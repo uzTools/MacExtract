@@ -7,10 +7,12 @@ tools/synth_arc.py — one per compression method, plus one holding every
 method at once — and each is required to agree THREE ways:
 
   1. the bytes that went into the generator;
-  2. what `unar` extracts (XADARCParser and its handles are the
-     reference fmt_arc.c was transcribed from, so this is the check
-     that a transcription error cannot survive);
-  3. what our CLI extracts.
+  2. what `unar` extracts (XADARCParser and its handles, an
+     implementation that owes nothing to this project);
+  3. what our CLI extracts;
+  4. where Debian's `arc` 5.21q is present (tools/get_arc.sh), what
+     SEA's own reader extracts — methods 1 to 9, and so the original
+     program's reading of 5, 6 and 7, which it reads and does not write.
 
 Point 2 is not a formality. The first version of the crunch decoder read
 its 12-bit codes LSB-first, and because the generator mirrored the same
@@ -62,11 +64,20 @@ def run(cmd):
 
 
 def check(archive, want, macextract, problems):
-    for who, cmd in (("unar", ["unar", "-q", "-f", "-o", None, archive]),
-                     ("us", [macextract, "x", "-o", None, archive])):
+    readers = [("unar", ["unar", "-q", "-f", "-o", None, archive]),
+               ("us", [macextract, "x", "-o", None, archive])]
+    if ARC_BIN:
+        # SEA's own reader, which extracts into the directory it is run
+        # in: the only one besides `unar` for methods 5, 6 and 7, which
+        # it reads and will not write (fmt_arc.c's source for them).
+        readers.append(("arc", [ARC_BIN, "x", os.path.abspath(archive)]))
+    for who, cmd in readers:
         out = tempfile.mkdtemp()
         try:
-            r = run([c if c is not None else out for c in cmd])
+            if who == "arc":
+                r = subprocess.run(cmd, cwd=out, capture_output=True)
+            else:
+                r = run([c if c is not None else out for c in cmd])
             for name, content in want.items():
                 got = extracted(out, name)
                 if got is None:

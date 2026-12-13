@@ -689,6 +689,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-12 (the Finder read for its icon) — the Finder's file is opened for the New button's folder icon with resources not loaded, so a launch on System 3 or 6 no longer reads the Finder's preloaded code, about 80 KB, for 32 bytes; 0 B resident
 - 2026-12-13 (the bound deark guessed) — deark decodes 18 more Tome forks, and loses none, with its long-distance exception starting at 1,645; a comment for its issue 71 is drafted; run_tome stops grading output deark's own checksum refuses
 - 2026-12-13 (the reader BinHex 2.0 had) — `.hex` and `.hcx` are read as BinHex 2.0's own code reads them, and `.dl` as SUMacC's own reader: fmt_hecx.c leaves hexbin and is 0BSD, the BinHex overlay 250 B smaller
+- 2026-12-13 (the readers SEA and PAK shipped) — ARC's Crunch 5/6/7 is read as SEA's own ARC reads it and PAK's Crushed as PAK 2.51's self-extractor does: fmt_arc.c leaves XADMaster's handles and is 0BSD, its two tables 4,096 B and 1,280 B smaller
 
 ---
 
@@ -29299,3 +29300,46 @@ runs on); 8 fixtures and 66 variants pass.
 **Price** (`retake_budgets.py`): `IMAGE_BINHEX` 7,906 → 7,656 B, the
 download −252 B; shipped resident unchanged; the all-resident control's
 CODE −108 and A5 −20.
+
+## 2026-12-13 (the readers SEA and PAK shipped) — ARC's Crunch 5/6/7 is read as SEA's own ARC reads it and PAK's Crushed as PAK 2.51's self-extractor does: fmt_arc.c leaves XADMaster's handles and is 0BSD, its two tables 4,096 B and 1,280 B smaller
+
+**Claim: the last two pieces of `fmt_arc.c` transcribed from XADMaster
+are rewritten from the original programs' own readers, and nothing PAK
+or the generator wrote decodes differently.** Crunch 5/6/7 from SEA's
+`arclzw.c` and `arcunp.c` (`reference/arc`, ARC 5.21q, which reads the
+three and writes none); Crushed from PAK 2.51's self-extractor, a
+6,867-byte EXE inside `PAK.EXE` whose method-10 decoder is 1.3 KB of
+compiled 8086 code, read in the disassembly. Both are described in
+`docs/formats/arc-container-and-coders.md`; the file leaves `CODE` and
+is 0BSD, and two files stay LGPL.
+
+**What PAK's reader does that XADMaster's does not.** Bytes are the
+negative codes `~b`, strings are numbered from 1 and 0 ends the member,
+and the width starts at one bit — which is why the 288-shape grid of
+2026-09-20 read no byte. It decodes a code before it replaces an entry,
+and it writes a 0xFF for a code past the table instead of reading the
+string not yet added. `tools/pak_crush.py`, a model of it over all eleven
+Crushed members here (eight PAK wrote under DOSBox, three of
+`arc2pak1.pak`): every member to its CRC and length, 49,751 replacements
+in each 300 KB one, and neither difference reached once. So the
+rewrite follows PAK's order and refuses a code past the table.
+
+**Graded:** `run_arc.py` now also extracts every archive with ARC 5.21q
+itself, the one reader of methods 5–7 besides `unar` (it reports a
+flipped byte in a method 7 member, exit 1); 222 archives, `run_pak.py`
+9, `run_arcplus.py` 4 and the differential suite's 4 ARC fixtures pass
+on the release and the sanitizer builds; 1,800 mutated Crunch and
+Crushed archives under ASan and UBSan give no report (with
+`ASAN_OPTIONS`/`UBSAN_OPTIONS` `exitcode=99`: both exit 1 by default, as
+an ordinary refusal does).
+
+**Smaller, measured (`--stats`):** Crunch's `used[]` becomes a parent
+value, 4,096 B; Crushed's table is PAK's 7,936 slots instead of 8,192,
+and is not cleared, 1,280 B. **Price** (`retake_budgets.py`):
+`IMAGE_ARC` 7,924 → 7,536 B, the download −388 B; the all-resident
+control's CODE −376 B and A5 +24 B; no tier tally moved.
+
+**Not changed:** RLE90 after `0x90 0x00` repeats 0x90 here and the byte
+before it in ARC's and PAK's readers; neither writer puts a run there
+(ARC 5.21's `ncr_buf`; 357 escaped 0x90s in PAK's streams, none
+followed by one).
