@@ -15,7 +15,7 @@ MacExtract runs from this disk as it is. To keep it, drag it to your hard
 To open an archive, double-click it, or open MacExtract and choose Open
 from the File menu. MacExtract then asks where the files should go. That
 window opens in the archive's own folder, so Extract puts them next to
-it; Drive (Desktop on System 7) goes to another disk, and New makes a
+it, in a folder of their own when there are several; Drive (Desktop on System 7) goes to another disk, and New makes a
 folder. Files can be written to a hard disk or an 800K disk, not to a
 400K one.
 

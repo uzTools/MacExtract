@@ -2535,6 +2535,7 @@ click on `REPORT_SAVE`; the volume check ignores the Finder's
     interactive.py --wrapped        # a set whose parts are each in an envelope
     interactive.py --wd             # output lands in the archive's folder, not at /
     interactive.py --dest           # output lands on the volume the user CHOSE
+    interactive.py --surround       # --dest, several root items: in one folder
     interactive.py --diskswap       # insert the missing part's disk mid-run
                                     # — needs a fixture that is NOT an archive
     interactive.py --diskeject      # part 1 on its own floppy: is that floppy
@@ -2660,9 +2661,11 @@ before reading it. With that, 9e9dafca's build passes (2026-11-30,
 *the root folder record that stayed zeros*).
 Since the same day it **ejects Dest before reading it** (Return on the
 report, then the Open dialog's Eject, `SF_EJECT`) and fails on a file left
-there that the CLI did not write; a missing `name` is accepted as `name~1`,
-said on a line of its own (DECISIONS.md 2026-11-30, *the intermediate that
-stayed*). A kill without the eject read a deleted intermediate as left.
+there that the CLI did not write (DECISIONS.md 2026-11-30, *the intermediate
+that stayed*); a kill without the eject read a deleted intermediate as left.
+Since 2026-12-13 every name must be the CLI's: the `name~1` it accepted for
+an `ircp` file's suitcase is gone with the numbering (DECISIONS.md
+2026-12-13, *the folder around the root*).
 Can-fail: a build without the layer delete leaves `Downer.sit` and fails.
 **Cannot see:** type, creator, dates and Finder flags (only forks);
 folders that hold no file; a file the CLI names differently from the
@@ -2670,6 +2673,19 @@ Mac shell (matched through `mac_component` only); anything the Mac
 holds in RAM and has not flushed when the emulator is closed (after the
 eject above, nothing) is not
 distinguished from a run that never wrote it.
+
+**The surrounding folder: `--surround`, `--taken`, `--stage-name NAME`.**
+`--surround` is `--dest` on an archive with more than one item at its root
+(it fails on one with a single item, which proves nothing), expecting all
+of it in a folder named after the staged archive, its suffixes stripped as
+`SurMake` strips them, and `Comments` beside that folder. `--stage-name`
+is the name the archive has on the Mac (default `archive.sit`); `--taken`
+makes a folder of that name on Dest first, so the new one must be `~1` and
+the old one stay empty. With `--read-parts DIR`, every file in DIR is
+staged beside the archive, a set's parts, and the CLI's reference is
+extracted from them all. **Cannot see:** a root that is an empty folder
+(the CLI's listing names files), and a single item whose name is taken on
+Dest, which stays in its folder.
 
 **`--dest-from IMG` starts that floppy as a copy of IMG** (named `Dest`), to
 reach the disk-full outcome of a create (DECISIONS.md 2026-11-07, *the

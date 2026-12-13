@@ -65,6 +65,8 @@ and `.Z`.
   whose program is missing asks which to use, and MacExtract is on the list.
 - **Nested files** (`.sit.hqx`, `.tar.Z`) are unwrapped by looking inside,
   not by trusting the name. **Self-extracting archives** open as archives.
+- **Several items at an archive's top** come out in a folder named after
+  the archive, so they do not scatter among your own.
 - **See what is inside first:** hold Option and Extract becomes Read. Each
   file and folder is listed with its size, nothing is extracted, and Save as
   Text keeps the list. A `.sit.hqx` is decoded on the way and the `.sit`

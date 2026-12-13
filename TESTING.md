@@ -4593,9 +4593,9 @@ under two hours, one emulator at a time; results append to
   `ircp` file, MacBinary-wrapped): read as a fail by this round's harness,
   which killed the emulator with Dest's last catalog block unwritten and so saw
   the envelope's output the shell had deleted. Since the harness ejects Dest
-  before it reads it, Dest holds the suitcase alone, as `Tekton Plus~1`; the
-  harness accepts that one numbered name and says so (OPEN_ITEMS.md, *Apple
-  Installer Tomes*). `ircp-wild-hoeflertext` and `tomeparts-wild-install3` do
+  before it reads it, Dest holds the suitcase alone, as `Tekton Plus` since
+  2026-12-13 (`Tekton Plus~1` before, which the harness then accepted;
+  DECISIONS.md 2026-12-13, *the folder around the root*). `ircp-wild-hoeflertext` and `tomeparts-wild-install3` do
   not fit a 1.4 MB Dest ("Disk full", the envelope kept as it must be): not
   drivable here.
 - **not driven:** `sit14-classic` (the only classic-container method-14

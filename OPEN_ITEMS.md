@@ -204,37 +204,6 @@ together in one pass; they and their ESTIMATES are FORMATS.md's
 - **a timing build that can open an encrypted archive** (a compile-time
   password beside `UNC_AT_TIMING`): the tick probe reaches no cipher today.
 
-## A surrounding folder when an archive holds more than one item at its root, and the intermediate's name
-
-Wanted by the maintainer, after StuffIt Expander 5.0.1's *Create
-Surrounding Folder: When the archive contains multiple items*. Today every
-entry goes straight into the folder chosen in the destination dialog.
-**Prototyped, held by the maintainer** (tag `archive/surround-folder`):
-
-| what | finding |
-|---|---|
-| design | the folder made when a second root arrives, the first root moved in (`PBCatMoveSync`); named after the archive (layer 0) or the set, archive suffixes stripped, a taken name numbered `~1`; nothing read ahead |
-| run | System 6.0.8, `interactive.py --surround`: several roots, one root (unchanged), a taken name (`archive~1`) and a `.sit.hqx`, each byte-exact against the CLI (measured); a set, a cancel, a failed first entry and the Comments file not run |
-| cost | resident CODE +728 B, A5 +84/+88 B, stack +48 B (measured 2026-12-04, `retake_budgets.py --dry-run`, `stack_depth.py --shell`); an overlay cannot carry it, since the folder is made mid-extraction (hypothesis) |
-| suffixes | no list of archive extensions exists in the engine or the CLI; the prototype's table is the 18 extensions of `fixtures/` |
-
-**The intermediate's name, decided with it.** An envelope's output keeps
-its name while the next layer extracts, so an output of the same name is
-numbered: a MacBinary-wrapped `ircp` file's suitcase comes out `Tekton
-Plus~1`, the CLI's `Tekton Plus` (measured, six `ircp` fixtures;
-DECISIONS.md 2026-11-30, *the intermediate that stayed*), and `Foo.bin`'s
-surrounding folder would be `Foo~1`. Priced 2026-12-04
-(`retake_budgets.py --dry-run`; built, not run):
-
-| fix | on `main` | on the folder prototype |
-|---|---|---|
-| the intermediate under a temporary name while the next layer runs (tag `archive/intermediate-temp-name`) | CODE +224 to +268 B, A5 +80/+84 B | CODE +272 to +284 B, A5 +64/+68 B |
-| the `~1` renamed back after the delete, report line held back (tag `archive/intermediate-rename-back`) | CODE +640 to +652 B, A5 +144/+164 B | not priced |
-| the `~1` renamed back, nothing else | CODE +88 B, A5 +8 B | CODE +108 to +112 B; the report still says `~1`, and a `~1` numbered for another file would be renamed too |
-
-**What would close it:** a cost the maintainer accepts for the folder and
-for the collision fix that goes with it.
-
 ## Formats classic Mac programs wrote that nothing here opens — leads, not findings
 
 From Macintosh Repository's *Compression & Archiving* category

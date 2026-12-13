@@ -556,7 +556,32 @@ def volume_names(img, dirs=False):
         shutil.rmtree(home, ignore_errors=True)
 
 
-def expected_names(fixture, workdir):
+def set_parts(args):
+    """`--read-parts DIR` with --dest: every file of DIR, a set's parts."""
+    if not args.read_parts:
+        return None
+    return [os.path.join(args.read_parts, n)
+            for n in sorted(os.listdir(args.read_parts))]
+
+
+def stage_as_seen(fixture, parts, into):
+    """Copy the archive as the Mac saw it into `into`; return the opened
+    file's path. One file: `archive.sit`. A set (`parts`): every part under
+    its own name beside the others, so the CLI joins them as the app does,
+    and the opened one is `fixture`'s own name. What this CANNOT see: a
+    set's parts are all present and untouched, so a missing-part prompt
+    (disk swap) is not exercised."""
+    os.makedirs(into, exist_ok=True)
+    if not parts:
+        dst = os.path.join(into, "archive.sit")
+        shutil.copyfile(fixture, dst)
+        return dst
+    for f in parts:
+        shutil.copyfile(f, os.path.join(into, os.path.basename(f)))
+    return os.path.join(into, os.path.basename(fixture))
+
+
+def expected_names(fixture, workdir, parts=None):
     """The names the Mac should have written, as component tuples.
 
     The same mapping checkdisk.py makes, less one difference that matters:
@@ -585,9 +610,8 @@ def expected_names(fixture, workdir):
     if not os.path.exists(CD.CLI):
         print(f"interactive: no CLI at {CD.CLI} — run `make BUILD=build/rel`")
         return set()
-    asmac = os.path.join(workdir, "as-the-mac-saw-it", "archive.sit")
-    os.makedirs(os.path.dirname(asmac), exist_ok=True)
-    shutil.copyfile(fixture, asmac)
+    asmac = stage_as_seen(fixture, parts,
+                          os.path.join(workdir, "as-the-mac-saw-it"))
     ref = os.path.join(workdir, "linux-out")
     subprocess.run([CD.CLI, "x", "--forks", "hidden", asmac, "-o", ref],
                    capture_output=True)
@@ -1294,14 +1318,13 @@ def _walk_forks(ref, utf8):
     return out
 
 
-def cli_forks(fixture, workdir):
+def cli_forks(fixture, workdir, parts=None):
     """{component tuple: (data, rsrc)} of the Linux CLI's extraction of
     `fixture`, named as the Mac shell names them (`expected_names`'s
     mapping). Type and creator are not read: `phase_dest` compares forks.
     """
-    asmac = os.path.join(workdir, "forks-as-the-mac-saw-it", "archive.sit")
-    os.makedirs(os.path.dirname(asmac), exist_ok=True)
-    shutil.copyfile(fixture, asmac)
+    asmac = stage_as_seen(fixture, parts,
+                          os.path.join(workdir, "forks-as-the-mac-saw-it"))
     ref = os.path.join(workdir, "forks-ref")
     subprocess.run([CD.CLI, "x", "-o", ref, asmac], capture_output=True)
     lst = subprocess.run([CD.CLI, "l", asmac], capture_output=True
@@ -1374,15 +1397,42 @@ def phase_dest(args, appbin, workdir, shot):
     """
     stock = os.path.join(R.VMAC_HOME, args.system)
     bootimg = os.path.join(workdir, "boot-dest.hfv")
+    # --read-parts DIR: a set; the fixture is the part opened, under its own
+    # name, and must sort first on the volume (Standard File's first row).
+    parts = set_parts(args)
+    if parts:
+        args.stage_name = os.path.basename(args.fixture)[:31]
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin, bootimg,
-         "--data", f"{args.fixture}:archive.sit")
+         *(sum((["--data", f"{f}:{os.path.basename(f)[:31]}"] for f in parts),
+               []) if parts else ["--data",
+                                  f"{args.fixture}:{args.stage_name}"]))
     destdsk = os.path.join(workdir, "dest.dsk")
+    # The surrounding folder's name: the archive's, less its suffixes, each
+    # 1 to 3 characters after the last '.' not starting with a digit
+    # (mac/macextract_mac.c, SurMake).
+    folder = args.stage_name
+    while True:
+        i = folder.rfind(".")
+        ext = folder[i + 1:]
+        if i < 1 or not 1 <= len(ext) <= 3 or ext[0].isdigit():
+            break
+        folder = folder[:i]
     if args.dest_from:
         # A destination that is not blank — one already full, to drive the
         # disk-full outcome (`--dest-from`). Copied sparse.
         R.sh("cp", "--sparse=always", args.dest_from, destdsk)
     else:
         R.make_floppy(destdsk, "Dest")
+    if args.taken:
+        home = tempfile.mkdtemp(prefix="hfs-")
+        env = dict(os.environ, HOME=home)
+        try:
+            CD.hfs(env, "hmount", destdsk)
+            if CD.hfs(env, "hmkdir", "Dest:" + folder).returncode:
+                raise SystemExit("interactive: could not make the taken folder")
+            CD.hfs(env, "humount")
+        finally:
+            shutil.rmtree(home, ignore_errors=True)
 
     scratch = os.path.join(args.outdir, ".settle.png")
     elapsed = None
@@ -1425,14 +1475,30 @@ def phase_dest(args, appbin, workdir, shot):
             os.remove(scratch)
 
     written = os.path.join(workdir, "boot.hfv")     # Mac()'s private copy
-    want = expected_names(args.fixture, workdir)
+    want = expected_names(args.fixture, workdir, parts)
     if not want:
         return False
+    # More than one item at the archive's root: the Mac leaves all of it in
+    # the folder each layer is written to (numbered past one already
+    # there); one item is moved out of it. The archive's comment,
+    # `Comments`, is written before the first entry, so beside the folder,
+    # and is no root item. What this CANNOT see: the root count is the
+    # CLI's listing of FILES, so a root that is an empty folder is not
+    # counted.
+    multi = len({n[0] for n in want if n != ("Comments",)}) > 1
+    if args.surround and not multi:
+        print("interactive: --surround needs an archive with more than one "
+              "item at its root; this one has one")
+        return False
+    pre = ()
+    if multi:
+        pre = (folder + ("~1" if args.taken else ""),)
+        want = {n if n == ("Comments",) else pre + n for n in want}
+        print(f"interactive: expecting everything inside {pre[0]!r}")
     on_dest = volume_names(destdsk)
     on_boot = volume_names(written)
 
-    missing = sorted(n for n in want if n not in on_dest
-                     and n[:-1] + (n[-1] + "~1",) not in on_dest)
+    missing = sorted(n for n in want if n not in on_dest)
     leaked = sorted(n for n in want if n in on_boot)
     print(f"interactive: chosen volume holds "
           f"{sorted(CD.mac_path(n) for n in on_dest)}")
@@ -1453,7 +1519,7 @@ def phase_dest(args, appbin, workdir, shot):
     lists = root_lists(destdsk)
     if not lists:
         print("interactive: hfsutils CANNOT LIST the chosen volume's root")
-    want_f = cli_forks(args.fixture, workdir)
+    want_f = cli_forks(args.fixture, workdir, parts)
     # `cli_forks` reads the OUTER layer's listing, which names one file of
     # an `ircp` package's several; everything the CLI wrote is the reference
     # here, so that what the Mac left over is told from what it should hold.
@@ -1461,22 +1527,30 @@ def phase_dest(args, appbin, workdir, shot):
                                 CD.names_are_utf8(args.fixture, CD.CLI)
                                 ).items():
         want_f.setdefault(comps, v[:2])
+    # The CLI writes the archive's comment as `archive.sit.comment.txt`, the
+    # Mac as `Comments` (as expected_names maps it). What this CANNOT see:
+    # whether the two texts' line endings are meant to differ; they are
+    # compared as written, byte for byte.
+    cname = (args.stage_name if parts else "archive.sit") + ".comment.txt"
+    want_f = {(("Comments",) if k == (cname,) else k): v
+              for k, v in want_f.items()}
+    want_f = {(k if k == ("Comments",) else pre + k): v
+              for k, v in want_f.items()}
     got_f = mac_forks(destdsk, workdir) if lists else {}
+    taken_ok = True
+    if args.taken:
+        # The folder that was already there is not touched: empty still.
+        if any(c[0] == folder for c in got_f):
+            print(f"interactive: something went into the old {folder!r}")
+            taken_ok = False
+        if (folder,) not in volume_names(destdsk, dirs=True):
+            print(f"interactive: the old {folder!r} folder is gone")
+            taken_ok = False
     differ = []
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     from vmac_check import mask_reserved                   # noqa: E402
-    numbered = []
     for comps, (wd, wr) in sorted(want_f.items()):
         g = got_f.get(comps)
-        if g is None:
-            # A MacBinary-wrapped `ircp` file's one suitcase is written
-            # while the envelope's output still holds the package's name, so
-            # it is numbered, and stays so (OPEN_ITEMS.md, *Apple Installer
-            # Tomes*). Accepted only as `name~1`, and said.
-            alt = comps[:-1] + (comps[-1] + "~1",)
-            g = got_f.get(alt)
-            if g is not None:
-                numbered.append(CD.mac_path(alt))
         if g is None:
             differ.append(CD.mac_path(comps) + " (absent)")
             continue
@@ -1485,10 +1559,7 @@ def phase_dest(args, appbin, workdir, shot):
     # Nothing may be left that the CLI did not write: an envelope's output
     # the shell should have deleted is a file on Dest the comparison above
     # never looks for.
-    extra = sorted(CD.mac_path(c) for c in got_f
-                   if c not in want_f and CD.mac_path(c) not in numbered)
-    if numbered:
-        print("interactive: numbered, not the CLI's name: " + ", ".join(numbered))
+    extra = sorted(CD.mac_path(c) for c in got_f if c not in want_f)
     if extra:
         print("interactive: left on the chosen volume: " + ", ".join(extra))
     if not want_f:
@@ -1497,7 +1568,7 @@ def phase_dest(args, appbin, workdir, shot):
         print("interactive: forks differ from the CLI's: "
               + ", ".join(differ))
     ok = (not missing and not leaked and lists and bool(want_f)
-          and not differ and not extra)
+          and not differ and not extra and taken_ok)
     print("interactive: destination " + ("HONOURED" if ok else "WRONG"))
     return ok
 
@@ -3547,6 +3618,24 @@ def main():
                          "dialog to a second volume and check on the HOST "
                          "that the files landed there and not beside the "
                          "archive. Asserts; does not just photograph.")
+    ap.add_argument("--surround", action="store_true",
+                    help="--dest, asserting the SURROUNDING FOLDER: the "
+                         "archive must hold more than one item at its root "
+                         "(else this fails: a single-root run proves "
+                         "nothing about the folder), and the Mac must have "
+                         "left everything in a folder named after the "
+                         "archive. The autotest build keeps the flat "
+                         "layout; only this shipping-build phase sees the "
+                         "folder (DECISIONS.md 2026-12-13, the folder "
+                         "around the root)")
+    ap.add_argument("--stage-name", default="archive.sit",
+                    help="with --dest/--surround: the name the archive has "
+                         "on the Mac, e.g. archive.sit.hqx for a chain; the "
+                         "folder is that name less its archive suffixes")
+    ap.add_argument("--taken", action="store_true",
+                    help="with --dest/--surround: the destination already "
+                         "holds a folder of the surrounding folder's name, "
+                         "so the new one must be numbered `~1`")
     ap.add_argument("--dest-from", metavar="IMG",
                     help="with --dest: start the second volume as a copy of "
                          "IMG (its name must be Dest) instead of a blank "
@@ -3815,7 +3904,7 @@ def main():
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
         return 0 if ok else 1
 
-    if args.dest:
+    if args.dest or args.surround:
         try:
             ok = phase_dest(args, appbin, workdir, shot)
         finally:

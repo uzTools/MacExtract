@@ -695,6 +695,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the decoder the Installer kept in memory) — StuffIt's method 14 is read as Aladdin's own Installer reads it, its code taken from RAM: sit14.c leaves libxad and is 0BSD, and no file holds transcribed code
 - 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 128 B
 - 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
+- 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
 
 ---
 
@@ -29562,3 +29563,65 @@ the text cannot grow past its first block, 70 Finder-info refusals stop at
 34 lines and a failure's line still starts; renames allowed into the
 failures' 1 KB fail it. `interactive.py --report` on 6.0.8 at 4 MB and at
 512 KB, and `--read`, pass.
+
+
+## 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
+
+**Asked for** (the maintainer): StuffIt Expander 5.0.1's *Create
+Surrounding Folder: When the archive contains multiple items*, with the
+intermediate's `~1` fixed by a rename after its delete (OPEN_ITEMS.md
+priced it at +88 B). The December 4 prototype (tag
+`archive/surround-folder`) made the folder when a second root name arrived
+and moved the first item in; re-applied to today's code with the rename it
+measured **+888 B CODE, +120 B A5** (eager), most of it not the folder: its
+call into `EnsureDir` put `EnsureDir`, `ComponentToStr63` and `DirHash`
+out of line, and the per-entry root test and name capture sat in
+`sink_begin`. The maintainer: too much code to make a folder; the other
+way round, the folder always made and taken away at the end if it holds
+one item.
+
+**How.** `SurMake`, at a layer's first entry, makes a folder named after
+the file the user opened (`gArcName`), its suffixes off: each 1 to 3
+characters after the last '.' not starting with a digit, so `Foo.sit.hqx`
+is `Foo`, `Source.cpt.#1` is `Source` and `Foo 1.2` stays (hypothesis:
+right for the names users have; the prototype's 18-extension table cost
+68 B of A5). A taken name is numbered by `BumpName`, as `MyDirCreate`
+refuses it; a refusal of any other kind leaves the layer flat. `SurEnd`,
+after the layer and after the layer before it is deleted, reads the
+folder's valence: one item is moved to the folder's parent and the folder
+deleted, none and it is deleted, and an item whose name is taken there
+stays in it. The state is static, not the sink's, so a Tome's pass over its
+resource fork writes into its first pass's folder. A Read's listed layer
+makes none. The archive's comment is delivered before the first entry
+(`fmt_cpt.c`, `fmt_sit5.c`), so `Comments` sits beside the folder.
+
+**What it changes besides.** The intermediate needs no rename: the
+suitcase is written inside a folder, and moves out once `Tekton Plus` is
+gone. A single item whose name is taken where it is extracted, which was
+numbered `Foo~1` beside it, now stays inside the archive's folder (read in
+the code, not run). Nothing is reported: the folder's numbering is on the
+disk to see. **The case it leaves:** an envelope named `X.bin` whose file
+`X` holds several items gets `X~1`, made while the intermediate still had
+the name (measured, below); renaming it back priced +104 B, not taken.
+
+**Fixed with it:** a Read of an archive with a comment wrote `Comments` on
+the disk (measured, HEAD's application too); `sink_comment` writes nothing
+in a listed layer, +8 B.
+
+**Price** (`retake_budgets.py`): CODE +512 B eager, A5 +0 B; the deepest
+stack chain with the shell unchanged at 6,830 B (`stack_depth.py
+--shell`).
+
+**Graded** (`interactive.py`, System 6.0.8, `mv-4M`; `--surround`,
+`--taken` and `--stage-name` are the prototype's, `--read-parts` now
+stages a set for `--dest`): `ircp-wild-tektonplus.bin` leaves `Tekton
+Plus`, and HEAD's application fails the same run with `Tekton Plus~1`
+(the harness no longer accepts it); `derived-Downer.sit` and `downer.hqx`
+leave `Downerƒ` and nothing else; `derived-DigSim_RAM_Circuit.cpt`'s ten
+items are in `archive`, `Comments` beside it, and in `archive~1` with an
+`archive` already there, left empty; `ircp-wild-networkitems.bin`'s three,
+the resource fork's included, in `archive`; staged as `Compressed Network
+Items.bin`, in `Compressed Network Items~1`; the same DigSim cut into a
+two-part Compact Pro set (`synth_cptsplit.py --size 2500`) in `Source`;
+every fork equal to the CLI's. `--read` on DigSim lists its ten files and writes nothing, where HEAD left `Comments`. Not run: a cancel, a failed
+first entry, System 7 (the phase's clicks are System 6's).

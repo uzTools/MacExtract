@@ -2239,6 +2239,47 @@ static OSErr MyHDelete(short vol, long dir, ConstStr255Param name)
     pb.fileParam.ioDirID = dir;
     return PBHDeleteSync(&pb);
 }
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+/* The surrounding folder (DECISIONS.md 2026-12-13, *the folder around the
+ * root*): each layer is written into a new folder named after the archive
+ * the user opened, and SurEnd takes out the one item of a folder that
+ * holds one. gSurState: 0 not made yet, 1 made (gSurDir), 2 none. Statics,
+ * not the sink's: a Tome's pass over its resource fork (ExtractOne, gFork
+ * 2) is a new sink whose parts go in the same folder. */
+static ConstStr255Param gArcName;   /* what the user opened (layer 0) */
+static long gSurDir;
+static unsigned char gSurState;
+
+__attribute__((noinline)) static void SurMake(MacSink *s)
+{
+    Str63 nm;
+    long dir;
+    int n, i, attempt;
+    OSErr err;
+
+    gSurState = 2;
+    /* An HFS name already: its suffixes come off, ".sit.hqx" as two, a
+     * suffix being 1 to 3 characters after the last '.' that do not start
+     * with a digit ("Foo 1.2" keeps its ".2"; a part's ".#1" goes). */
+    n = gArcName[0];
+    for (;;) {
+        for (i = n; i > 1 && gArcName[i] != '.'; i--) ;
+        if (i <= 1 || n - i > 3 ||
+            (gArcName[i + 1] >= '0' && gArcName[i + 1] <= '9')) break;
+        n = i - 1;
+    }
+    for (attempt = 0; ; attempt++) {
+        BlockMoveData(gArcName, nm, n + 1);
+        nm[0] = (unsigned char)n;
+        if (attempt) BumpName(nm, attempt);
+        err = MyDirCreate(s->vRefNum, s->rootDirID, nm, &dir);
+        if (err == noErr) break;
+        if (err != dupFNErr || attempt >= 99) return;   /* flat, as before */
+    }
+    s->rootDirID = gSurDir = dir;
+    gSurState = 1;
+}
+#endif
 
 /* Unlock one file (PBHRstFLock): an envelope layer the archive locked has
  * to be unlocked before the unwrap can delete it. StampCat does the
@@ -2539,6 +2580,12 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
         LstAdd(&s->cur);
         if (gLstOnly) return 1;
     }
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    if (!gSurState) {
+        SurMake(s);
+        dir = s->rootDirID;
+    }
+#endif
 #ifndef UNC_MAC_STAGE_WRITES
     s->openRef = 0;
     s->openIsRsrc = 0;
@@ -3579,6 +3626,7 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     int i, attempt;
     OSErr err;
 
+    if (gLstOnly) return 0;      /* a Read writes nothing, this either */
     for (i = 0; kName[i]; i++) name[i + 1] = (unsigned char)kName[i];
     name[0] = (unsigned char)i;
     BlockMoveData(name, base, name[0] + 1);
@@ -4406,6 +4454,12 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
 
     sink.vRefNum = outVol;
     sink.rootDirID = outDir;
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    if (gFork != 2)
+        gSurState = 0;                 /* a new layer, a new folder */
+    else if (gSurState == 1)
+        sink.rootDirID = gSurDir;      /* a Tome's parts: the same one */
+#endif
     sink.entries = sink.errors = sink.unsupported = sink.vetoed = 0;
     gUnsupported = 0;
     sink.fileCount = 0;
@@ -6291,6 +6345,46 @@ static void ProgOpen(Progress *pr, ConstStr255Param name)
     }
 }
 
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+/* After a layer: a folder holding one item gives it up, to the folder it
+ * was made in, and goes; so does an empty one. If that item's name is
+ * taken there, the folder stays. Called after the layer before has been
+ * deleted, so `Tekton Plus` inside `Tekton Plus` moves out under its own
+ * name. */
+static void SurEnd(short vol, ExtractShape *sh)
+{
+    CInfoPBRec pb;
+    CMovePBRec mv;
+    Str63 fn, nm;
+    long parent, z;
+
+    if (gSurState != 1) return;
+    gSurState = 2;
+    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    pb.dirInfo.ioNamePtr = fn;
+    pb.dirInfo.ioVRefNum = vol;
+    pb.dirInfo.ioFDirIndex = -1;           /* the folder itself */
+    pb.dirInfo.ioDrDirID = gSurDir;
+    if (PBGetCatInfoSync(&pb) != noErr || pb.dirInfo.ioDrNmFls > 1) return;
+    parent = pb.dirInfo.ioDrParID;
+    if (pb.dirInfo.ioDrNmFls) {
+        pb.hFileInfo.ioNamePtr = nm;
+        pb.hFileInfo.ioFDirIndex = 1;
+        pb.hFileInfo.ioDirID = gSurDir;
+        if (PBGetCatInfoSync(&pb) != noErr) return;
+        mv.ioCompletion = NULL;
+        mv.ioNamePtr = nm;
+        mv.ioVRefNum = vol;
+        mv.ioNewName = NULL;
+        mv.ioNewDirID = parent;
+        mv.ioDirID = gSurDir;
+        if (PBCatMoveSync(&mv) != noErr) return;
+        if (sh->dirID == gSurDir) sh->dirID = parent;
+    }
+    MyHDelete(vol, parent, fn);
+}
+#endif
+
 static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                        short outVol, long outDir)
 {
@@ -6302,6 +6396,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     ExtractShape shape;  /* the last layer's, which the outcome reads too */
 
     RepReset();          /* this file's report, not the last one's */
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+    gArcName = name;
+#endif
     gRead = false;       /* until the destination dialog says otherwise */
     ContigSample();
     pr.dlg = NULL;       /* opened by RunExtract, after the destination */
@@ -6409,6 +6506,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                  * exactly that reason. */
                 FlushVol(NULL, delVol);
             }
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+            SurEnd(outVol, &shape);
+#endif
             if (ret != UNC_OK || errors || pr.cancelled) break;
             if (shape.fileCount != 1 || !shape.name[0]) break;
             /* Only an envelope — or a segmented set, which yields the

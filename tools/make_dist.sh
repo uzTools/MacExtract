@@ -82,6 +82,7 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 
 ## New
 
+- An archive with more than one file or folder at its top comes out in a folder of its own, named after the archive ("Foo.sit.hqx" gives "Foo", numbered "Foo~1" if a "Foo" is already there), as StuffIt Expander's "Create Surrounding Folder" does. An archive with one comes out as before.
 - Read: hold Option in the window that asks where to extract, and Extract becomes Read. The archive is listed instead of extracted, every file and folder with its size, in the window that reports renamed and damaged files, which Save as Text keeps. A file wrapped around the archive (a .sit.hqx) is decoded into the chosen folder on the way and deleted afterwards.
 - A new download, MacExtract.sit: MacExtract, its Read Me and its helpers in a folder with its own icon, as a classic StuffIt archive, for a Mac that already has StuffIt Expander. MacExtract.hqx is gone; take MacExtract.sit or MacExtract.bin instead.
 - Three more double-click helpers, 24 in all: for btoa files (the btoa/atob Translator), for the MacBinary Translator 3.0 and for UUTool 2.3.2.
@@ -98,6 +99,7 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 
 ## Fixed
 
+- A file inside a file of the same name (the "Tekton Plus" in Apple's "Tekton Plus.bin") came out as "Tekton Plus~1"; it keeps its name now.
 - Japanese (Shift-JIS) names in LZH archives were cut into folders where a character's second byte was a backslash; they come out as one name.
 - On a Mac with one floppy drive, a split set extracted onto a floppy other than the System disk wrote nothing ("folder could not be created"): the window asking for a part took the destination disk away. It stays now; a 1.2 MB spanned zip on three floppies came out whole onto a fourth at 1 MB.
 - The window asking for a split set's part names the set, "Big.zip" or "Education.cpt", not the part that was opened.
