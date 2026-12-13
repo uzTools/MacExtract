@@ -207,6 +207,7 @@ typedef struct {
     int16_t v, h;
     int16_t vol;
     uint8_t kind;      /* 0 nothing to count, 1 the listing */
+    uint8_t read;      /* out: 1, Option ended it (Read), 0 Extract */
     int16_t ref;
     int16_t avol;      /* the archive's volume (or working directory) */
     int32_t fmt;

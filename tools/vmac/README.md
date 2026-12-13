@@ -2475,6 +2475,18 @@ Saving a SECOND time puts both records in the catalog: the first was
 **unflushed, not lost** (both live in one leaf). Exit 0 (DECISIONS.md
 2026-09-22, *the entry a second write placed*).
 
+### Read — `interactive.py --read`
+
+    tools/vmac/interactive.py --read [--read-click] [--system Sys7.img] -o shots fixtures/derived-BitMap11.sit
+
+Photographs the destination dialog without and with Option (Super, which
+Mini vMac maps to Option), then Option-Return — or with `--read-click` an
+Option-click on `SFPUT_EXTRACT` — and the listing; saves it as text and
+reads the document back. The expected lines are the CLI's `l`, cut at its
+fixed columns (a type or creator may hold spaces), of the archive inside
+when the fixture is an envelope (`x -nr`, one layer). The window's
+targets are `--report`'s.
+
 ### Driving the real UI
 
     interactive.py                  # progress dialog, Cancel, Cmd-., at 1x

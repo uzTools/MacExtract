@@ -5,6 +5,7 @@ Which file to download, how to get it onto your Mac and what it opens: https://g
 
 ## New
 
+- Read: hold Option in the window that asks where to extract, and Extract becomes Read. The archive is listed instead of extracted, every file and folder with its size, in the window that reports renamed and damaged files, which Save as Text keeps. A file wrapped around the archive (a .sit.hqx) is decoded into the chosen folder on the way and deleted afterwards.
 - A new download, MacExtract.sit: MacExtract, its Read Me and its helpers in a folder with its own icon, as a classic StuffIt archive, for a Mac that already has StuffIt Expander. MacExtract.hqx is gone; take MacExtract.sit or MacExtract.bin instead.
 - Three more double-click helpers, 24 in all: for btoa files (the btoa/atob Translator), for the MacBinary Translator 3.0 and for UUTool 2.3.2.
 - A btoa file made by the btoa/atob Translator opens as the file inside it; before, it stopped at a 256-byte MacBinary.

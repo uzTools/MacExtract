@@ -115,6 +115,7 @@
  * New Folder window, whose words are System 7's (DITL -6046). */
 #define S_DEST_PROMPT       "Extract into this folder."
 #define S_DEST_EXTRACT      "Extract"
+#define S_DEST_READ         "Read"      /* item 1 while Option is down */
 #define S_DEST_EJECT        "Eject"
 #define S_DEST_DRIVE        "Drive"         /* System 7 on relabels it Desktop */
 /* C: the destination dialog's size line (item 12) */
@@ -147,6 +148,7 @@
  * hex digit of the escape. */
 #define S_REP_MORE          "\xC9" "and "
 #define S_REP_MORE_END      " more"
+#define S_LST_RSRC          " resource"   /* a Read's line: "48 K + 210 K resource" */
 
 /* "[Folder ]<name> renamed to <new>", "Folder <name> combined with <other>" */
 #define S_REP_FOLDER        "Folder "
@@ -214,5 +216,11 @@
 /* Instead of the two above when the report lists the entries. */
 #define S_OUT_FINISHED      "Extraction finished."
 #define S_OUT_COMPLETE      "Extraction complete."
+/* A Read's last line: "12 files, 3 folders, 1.2 MB." */
+#define S_OUT_READ_NONE     "No files."
+#define S_OUT_READ_FILE     " file"
+#define S_OUT_READ_FILES    " files"
+#define S_OUT_READ_FOLDER   " folder"
+#define S_OUT_READ_FOLDERS  " folders"
 
 #endif

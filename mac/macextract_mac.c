@@ -1010,6 +1010,22 @@ static long ProgressShown(long rem, short pct, short shownPct, long shownRem)
     return rem;
 }
 
+/* Pascal-string builders. NumToString is the only number formatter the
+ * Toolbox offers and it writes a whole Str255, so appending needs these;
+ * outside the sink test's #ifndef, since a Read's lines use them. */
+static void PStrCat(Str255 d, const char *s)
+{
+    while (*s && d[0] < 255) d[++d[0]] = (unsigned char)*s++;
+}
+
+static void PStrCatNum(Str255 d, long n)
+{
+    Str255 t;
+    short i;
+    NumToString(n, t);
+    for (i = 1; i <= (short)t[0] && d[0] < 255; i++) d[++d[0]] = t[i];
+}
+
 #ifndef UNC_SINK_TEST
 /* ---- progress bar -------------------------------------------------
  * The bar is a DITL userItem. The Dialog Manager will not draw it, so
@@ -1069,21 +1085,6 @@ static pascal void BarUserItem(WindowPtr w, short item)
     StackSample();   /* inside ModalDialog: the Toolbox's frames are below us */
     (void)item;      /* the bar is the only userItem it is installed on */
     BarDraw((DialogPtr)w);
-}
-
-/* Pascal-string builders. NumToString is the only number formatter the
- * Toolbox offers and it writes a whole Str255, so appending needs these. */
-static void PStrCat(Str255 d, const char *s)
-{
-    while (*s && d[0] < 255) d[++d[0]] = (unsigned char)*s++;
-}
-
-static void PStrCatNum(Str255 d, long n)
-{
-    Str255 t;
-    short i;
-    NumToString(n, t);
-    for (i = 1; i <= (short)t[0] && d[0] < 255; i++) d[++d[0]] = t[i];
 }
 
 /* One event path on every System, 3.0 to 9: GetNextEvent and SystemTask,
@@ -1502,6 +1503,138 @@ static void RepCatBytes(const uint8_t *b, int len)
         return;
     }
     for (i = 0; i < len; i++) RepPut(b[i] == ':' ? '/' : b[i]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Read: the archive listed, not extracted                            */
+/*                                                                    */
+/* Option-click on Extract, or Option-Return, lists the archive in    */
+/* the report window instead (the maintainer, 2026-12-13): each entry */
+/* its path and its size, a folder its path and a colon. An envelope  */
+/* is decoded into the chosen folder as for an extraction and deleted */
+/* afterwards, whatever happened, so that what is listed is the       */
+/* archive inside it; only the last layer is read with `list_only`.   */
+/* ------------------------------------------------------------------ */
+
+static Boolean gRead;          /* this run lists */
+static Boolean gLstOnly;       /* this layer: lines only, nothing written */
+static long    gLstFiles, gLstDirs;
+static uint32_t gLstBytes;     /* the files' forks together, saturating */
+static long    gLstMore;       /* entries there was no memory to list */
+
+/* The text the report window shows, line after line: a 2-byte length
+ * and a 2-byte preferred break, big-endian, then the line's bytes. A
+ * Read's listing goes in as the entries are read, and the pool's lines
+ * after it when the window opens, so that the window, its rows and Save
+ * as Text read one thing. In the heap, and as long as memory allows: a
+ * Read decodes nothing, so the heap is otherwise idle, but what is held
+ * for the Toolbox and the File Manager (kMemReserveMax) is never taken. */
+static Handle gRepText;
+static long   gRepTextLen, gRepTextCap;
+
+/* One line onto gRepText: `n` bytes of `b`, then `tail`. With `swap`, an
+ * engine path ('/' between components, ':' for a '/' inside one): the two
+ * are swapped, and a control character is left out — a custom icon's file
+ * is "Icon" and a return, which the Finder and Expander show as "Icon",
+ * and which would end the line in Save as Text. 0 when there is no memory
+ * for it. */
+static int TextLine(const uint8_t *b, long n, short brk,
+                    const unsigned char *tail, int swap)
+{
+    long need = 4 + n + tail[0], i, j = 0;
+    unsigned char *p;
+    if (gRepTextLen + need > gRepTextCap) {
+        long cap = gRepTextLen + need + 2048;
+        if (FreeMem() < kMemReserveMax + cap - gRepTextCap) return 0;
+        if (!gRepText) gRepText = NewHandle(cap);
+        else SetHandleSize(gRepText, cap);
+        if (!gRepText || MemError() != noErr) return 0;
+        gRepTextCap = cap;
+    }
+    p = (unsigned char *)*gRepText + gRepTextLen;
+    for (i = 0; i < n; i++) {
+        unsigned char c = b[i];
+        if (swap) {
+            if (c < 0x20) continue;
+            c = c == '/' ? ':' : c == ':' ? '/' : c;
+        }
+        p[4 + j++] = c;
+    }
+    BlockMoveData(tail + 1, p + 4 + j, tail[0]);
+    j += tail[0];
+    p[0] = (unsigned char)(j >> 8);
+    p[1] = (unsigned char)j;
+    p[2] = (unsigned char)(brk >> 8);
+    p[3] = (unsigned char)brk;
+    gRepTextLen += 4 + j;
+    return 1;
+}
+
+static void TextDrop(void)
+{
+    if (gRepText) DisposeHandle(gRepText);
+    gRepText = NULL;
+    gRepTextLen = gRepTextCap = 0;
+}
+
+/* A size as the destination dialog writes one: whole K, rounded up, under
+ * 1 MB; then MB with a tenth under 100. */
+static void LstSize(Str255 d, uint32_t n)
+{
+    uint32_t k = (n >> 10) + ((n & 1023) != 0);
+    if (k < 1024) {
+        PStrCatNum(d, (long)k);
+        PStrCat(d, S_DEST_K);
+    } else {
+        uint32_t mb = k >> 10, rem = k & 1023;
+        PStrCatNum(d, (long)mb);
+        if (mb < 100) {
+            d[++d[0]] = '.';
+            d[++d[0]] = (unsigned char)('0' + (((rem << 3) + (rem << 1)) >> 10));
+        }
+        PStrCat(d, S_DEST_MB);
+    }
+}
+
+static void LstSum(uint32_t n)
+{
+    gLstBytes = gLstBytes + n < gLstBytes ? 0xFFFFFFFFUL : gLstBytes + n;
+}
+
+/* An entry's line: "Folder:Read Me: 12 K", "Tool: 48 K + 210 K resource",
+ * "Folder:". A size the archive does not give is left out. Not inlined:
+ * its Str255 would sit in sink_begin's frame under every chain through
+ * it, +140 B (tools/stack_depth.py --shell), where it is needed only
+ * before the rest of sink_begin runs. */
+static __attribute__((noinline)) void LstAdd(const UncEntryInfo *e)
+{
+    Str255 tail;
+    long n = e->name_len;
+    tail[0] = 0;
+    if (n && e->name[n - 1] == '/') n--;
+    if (e->is_dir) {
+        PStrCat(tail, ":");
+        gLstDirs++;
+    } else {
+        uint32_t d = e->data_size, r = e->rsrc_size;
+        int hasR = r != UNC_SIZE_UNKNOWN && r != 0;
+        gLstFiles++;
+        if (d != UNC_SIZE_UNKNOWN && (d || !hasR)) {
+            PStrCat(tail, ": ");
+            LstSize(tail, d);
+            LstSum(d);
+        }
+        if (hasR) {
+            PStrCat(tail, tail[0] ? " + " : ": ");
+            LstSize(tail, r);
+            PStrCat(tail, S_LST_RSRC);
+            LstSum(r);
+        }
+    }
+    if (n == 0 ? !TextLine((const uint8_t *)S_REP_UNNAMED,
+                           sizeof S_REP_UNNAMED - 1, 0, tail, 0)
+               : !TextLine(e->name, n, 0, tail, 1))
+        gLstMore++;
 }
 
 /* "<archive's name> renamed to <what is on the disk>" — the line this
@@ -2329,6 +2462,11 @@ static int SINK_BEGIN(void *ctx, const UncEntryInfo *info)
     }
     nm = s->cur.name;
     nlen = (int)s->cur.name_len;
+    /* A Read: the line, and on the last layer nothing else. */
+    if (gRead) {
+        LstAdd(&s->cur);
+        if (gLstOnly) return 1;
+    }
 #ifndef UNC_MAC_STAGE_WRITES
     s->openRef = 0;
     s->openIsRsrc = 0;
@@ -3827,6 +3965,7 @@ static int AskDest(short *vol, int kind, UncFormat f, short refNum,
             a.shortBy = &gShortBy;
             if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
             *vol = a.vol;
+            gRead = a.read;
             return 1;
         }
     }
@@ -4229,8 +4368,23 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
      * did, and why every instrument that touched the stack made it
      * vanish (DECISIONS.md 2026-09-04, *the field nobody assigned*). */
     { long z; for (z = 0; z < (long)sizeof opt; z++) ((char *)&opt)[z] = 0; }
-    opt.list_only = 0;
-    opt.test_only = 0;
+    /* A Read lists the layer that is an archive; one that yields a file
+     * for the next layer to read (an envelope, or a set joined into the
+     * file it was cut from) is decoded as for an extraction. Each layer's
+     * lines replace the last's, but for a Tome's resource fork, whose
+     * parts are listed after its data fork's. */
+    {
+        UncFormat lf = sh ? sh->desc.scheme : extractedAs;
+        gLstOnly = gRead && !unc_format_is_envelope(lf) &&
+                   lf != UNC_FORMAT_SITSEG && lf != UNC_FORMAT_DDSEG &&
+                   lf != UNC_FORMAT_SPLIT;
+        opt.list_only = gLstOnly;
+        if (gFork != 2) {
+            gRepTextLen = 0;
+            gLstFiles = gLstDirs = gLstMore = 0;
+            gLstBytes = 0;
+        }
+    }
     /* SpaceSaver's preset dictionary is Aladdin's and this application
      * does not carry one, so entries whose stream reaches into it fail
      * cleanly rather than decoding to something wrong (OPEN_ITEMS.md). */
@@ -5626,13 +5780,17 @@ static void ShowNote(short alrtID, const unsigned char *msg)
 /* A name goes into the report whole, so a line is as long as the two
  * names in it and the box wraps it over as many rows as that takes.
  * The rows are worked out once, when the box opens, because measuring
- * text is a Toolbox call and scrolling must not pay for it. */
-#define kRepRowMax    320
+ * text is a Toolbox call and scrolling must not pay for it. They are in
+ * the heap, as many as the text makes: a Read's listing has no ceiling
+ * but memory, and the run is over by then. */
+typedef struct {
+    long  off;      /* the row's first byte in gRepText */
+    short len;      /* its bytes; negative, a wrapped line's continuation */
+} RepRow;
+#define kRepRowCap    0x7F00   /* rows a scroll bar's short can reach */
 
-static short gRowLine[kRepRowMax];   /* which report line the row is from */
-static short gRowOff[kRepRowMax];    /* its first byte within that line */
-static short gRowLen[kRepRowMax];
-static short gRowN;
+static Handle gRows;
+static short  gRowN;
 
 static Str255        gRepOutcome;   /* the run's result: the last line */
 static short         gRepTop;       /* index of the first row shown */
@@ -5642,14 +5800,14 @@ static DialogPtr     gRepDlg;       /* the scroll action proc's only route */
 /* Rows, not lines: the "and N more" line is one of them. */
 static short RepRows(void)
 {
-    return (short)(gRowN + (gRepMore ? 1 : 0));
+    return (short)(gRowN + (gRepMore || gLstMore ? 1 : 0));
 }
 
 static void RepMoreLine(Str255 out)
 {
     out[0] = 0;
     PStrCat(out, S_REP_MORE);
-    PStrCatNum(out, gRepMore);
+    PStrCatNum(out, gRepMore + gLstMore);
     PStrCat(out, S_REP_MORE_END);
 }
 
@@ -5678,28 +5836,36 @@ static short RepFit(const unsigned char *p, short len, short width)
  * the dialog is up. */
 static void RepBuildRows(short width)
 {
-    short i;
+    long at = 0, cap = 0;
     gRowN = 0;
-    for (i = 0; i < gRepN && gRowN < kRepRowMax; i++) {
-        const unsigned char *p = gRepBuf + gRepStart[i];
-        short len = gRepLen[i], off = 0;
+    while (at < gRepTextLen && gRowN < kRepRowCap) {
+        /* gRepText is locked; TextWidth may move memory. */
+        const unsigned char *p = (const unsigned char *)*gRepText + at;
+        short len = (short)((p[0] << 8) | p[1]);
+        short brk = (short)((p[2] << 8) | p[3]), off = 0;
+        p += 4;
         do {
             short avail = (short)(off ? width - kRepIndent : width);
             short fit = RepFit(p + off, (short)(len - off), avail);
+            RepRow *r;
             if (fit <= 0) fit = 1;
             /* A line that has to wrap wraps after the name, when the
              * name itself fits a row: "<what the archive calls it>" and
              * then "renamed to <what is on the disk>". */
-            if (off == 0 && fit < len && gRepBreak[i] > 0 &&
-                gRepBreak[i] <= fit)
-                fit = gRepBreak[i];
-            gRowLine[gRowN] = i;
-            gRowOff[gRowN] = off;
-            gRowLen[gRowN] = fit;
-            gRowN++;
+            if (off == 0 && fit < len && brk > 0 && brk <= fit)
+                fit = brk;
+            if (gRowN >= cap) {
+                cap += 64;
+                SetHandleSize(gRows, cap * (long)sizeof(RepRow));
+                if (MemError() != noErr) return;
+            }
+            r = (RepRow *)*gRows + gRowN++;
+            r->off = at + 4 + off;
+            r->len = off ? (short)-fit : fit;
             off = (short)(off + fit);
             while (off < len && p[off] == ' ') off++;   /* the break ate it */
-        } while (off < len && gRowN < kRepRowMax);
+        } while (off < len && gRowN < kRepRowCap);
+        at += 4 + len;
     }
 }
 
@@ -5734,7 +5900,7 @@ static void RepListDraw(DialogPtr dlg)
     fits = (short)(total + 2 <= kRepVisible);
     rows = fits ? total : (short)kRepScroll;
     for (i = 0; i < rows && gRepTop + i < total; i++) {
-        short r = (short)(gRepTop + i), line;
+        short r = (short)(gRepTop + i);
         MoveTo(box.left + 5, box.top + 2 + (i + 1) * kRepLineH);
         if (r >= gRowN) {                      /* the "and N more" row */
             Str255 more;
@@ -5742,10 +5908,15 @@ static void RepListDraw(DialogPtr dlg)
             DrawString(more);
             continue;
         }
-        line = gRowLine[r];
-        if (gRowOff[r]) Move(kRepIndent, 0);   /* a wrapped continuation */
-        DrawText((Ptr)gRepBuf, (short)(gRepStart[line] + gRowOff[r]),
-                 gRowLen[r]);
+        {
+            long off = ((RepRow *)*gRows)[r].off;
+            short len = ((RepRow *)*gRows)[r].len;
+            if (len < 0) {                     /* a wrapped continuation */
+                Move(kRepIndent, 0);
+                len = (short)-len;
+            }
+            DrawText(*gRepText + off, 0, len);
+        }
     }
     TextFace(bold);              /* the verdict, in the document's font */
     MoveTo(box.left + 5,
@@ -5822,6 +5993,7 @@ static void RepSaveAsText(void)
     Point where;
     SFReply reply;
     short ref = 0, i;
+    long at = 0;
     char cr = '\r';
 
     where.h = 100;
@@ -5838,23 +6010,30 @@ static void RepSaveAsText(void)
         MyHDelete(reply.vRefNum, 0, reply.fName);
         return;
     }
-    for (i = 0; i < gRepN + (gRepMore ? 1 : 0) + 2; i++) {
+    /* The text's lines, then "and N more" if there is one, a blank line
+     * and the outcome: i counts the three after the text. */
+    for (i = (gRepMore || gLstMore) ? 0 : 1; i < 3; ) {
         Str255 line;
         const unsigned char *p;
         long count;
-        if (i < gRepN) {
-            p = gRepBuf + gRepStart[i];
-            count = gRepLen[i];
-        } else if (i == gRepN && gRepMore) {
+        if (at < gRepTextLen) {
+            p = (const unsigned char *)*gRepText + at;  /* locked */
+            count = (p[0] << 8) | p[1];
+            at += 4 + count;
+            p += 4;
+        } else if (i == 0) {
             RepMoreLine(line);
             p = line + 1;
             count = line[0];
-        } else if (i == gRepN + (gRepMore ? 1 : 0)) {
+            i++;
+        } else if (i == 1) {
             p = line;                     /* the blank line */
             count = 0;
+            i++;
         } else {
             p = gRepOutcome + 1;
             count = gRepOutcome[0];
+            i++;
         }
         if (count && FSWrite(ref, &count, (Ptr)p) != noErr) break;
         count = 1;
@@ -5930,13 +6109,27 @@ static void ShowReport(const unsigned char *outcome)
     ModalFilterUPP filter;
 
     BlockMoveData(outcome, gRepOutcome, outcome[0] + 1);
+    /* The pool's lines after a Read's, into the text the window reads. */
+    {
+        short i;
+        for (i = 0; i < gRepN; i++)
+            if (!TextLine(gRepBuf + gRepStart[i], gRepLen[i], gRepBreak[i],
+                          (const unsigned char *)"", 0))
+                gRepMore++;
+    }
+    if (!gRepText) gRepText = NewHandle(0);
+    gRows = NewHandle(0);
     WaitForFront();
     ContigSample();
-    dlg = GetNewDialog(kReportDLOG, NULL, (WindowPtr)-1);
+    dlg = (gRepText && gRows) ? GetNewDialog(kReportDLOG, NULL, (WindowPtr)-1)
+                              : NULL;
     if (!dlg) {                       /* no room for it: the line still gets said */
+        if (gRows) DisposeHandle(gRows);
+        gRows = NULL;
         ShowNote(kDoneALRT, outcome);
         return;
     }
+    HLock(gRepText);
     gRepDlg = dlg;
     gRepTop = 0;
     SetPort((GrafPtr)dlg);
@@ -5978,6 +6171,9 @@ static void ShowReport(const unsigned char *outcome)
     DisposeDialog(dlg);
     gRepBar = NULL;
     gRepDlg = NULL;
+    DisposeHandle(gRows);
+    gRows = NULL;
+    HUnlock(gRepText);
 }
 
 /* The progress window, opened once the destination is known. */
@@ -6020,6 +6216,8 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     ExtractShape shape;  /* the last layer's, which the outcome reads too */
 
     RepReset();          /* this file's report, not the last one's */
+    TextDrop();
+    gRead = false;       /* until the destination dialog says otherwise */
     ContigSample();
     pr.dlg = NULL;       /* opened by RunExtract, after the destination */
     pr.cancelled = false;
@@ -6112,7 +6310,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             /* This layer worked, so the envelope it came out of is
              * litter now. Removed before the next layer runs, so a
              * chain does not leave a trail of intermediates. */
-            if (ret == UNC_OK && !errors && delName[0]) {
+            if ((gRead || (ret == UNC_OK && !errors)) && delName[0]) {
                 /* A layer the archive locked (an AppleSingle's entry 10)
                  * refuses to be deleted until it is unlocked. */
                 MyHUnlock(delVol, delDir, delName);
@@ -6170,6 +6368,14 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             curVol = outVol;
             curDir = shape.dirID;
             BlockMoveData(shape.name, curName, shape.name[0] + 1);
+        }
+        /* A Read that stopped on a layer it decoded — an envelope whose
+         * file is no archive, or one that failed — leaves nothing behind
+         * either. */
+        if (gRead && !gLstOnly && shape.fileCount == 1 && shape.name[0]) {
+            MyHUnlock(outVol, shape.dirID, shape.name);
+            MyHDelete(outVol, shape.dirID, shape.name);
+            FlushVol(NULL, outVol);
         }
     }
 
@@ -6280,6 +6486,25 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         PStrCat(outcome, gRepN ? S_OUT_FINISHED : S_OUT_SOME_UNSUPP);
     else if (errors)
         PStrCat(outcome, gRepN ? S_OUT_FINISHED : S_OUT_SOME_FAILED);
+    else if (gRead) {
+        /* "12 files, 3 folders, 1.2 MB." */
+        if (!gLstFiles && !gLstDirs)
+            PStrCat(outcome, S_OUT_READ_NONE);
+        else {
+            PStrCatNum(outcome, gLstFiles);
+            PStrCat(outcome, gLstFiles == 1 ? S_OUT_READ_FILE
+                                            : S_OUT_READ_FILES);
+            if (gLstDirs) {
+                PStrCat(outcome, ", ");
+                PStrCatNum(outcome, gLstDirs);
+                PStrCat(outcome, gLstDirs == 1 ? S_OUT_READ_FOLDER
+                                               : S_OUT_READ_FOLDERS);
+            }
+            PStrCat(outcome, ", ");
+            LstSize(outcome, gLstBytes);
+            PStrCat(outcome, ".");
+        }
+    }
     else {
         PStrCat(outcome, S_OUT_COMPLETE);
         alrt = kDoneALRT;
@@ -6408,8 +6633,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         for (i = 0; i <= tmp[0]; i++) outcome[i] = tmp[i];
     }
 #endif
-    if (gRepN) ShowReport(outcome);
+    if (gRepN || gRead) ShowReport(outcome);
     else ShowNote(alrt, outcome);
+    TextDrop();
 }
 
 /* ---------------------------------------------------------------- */

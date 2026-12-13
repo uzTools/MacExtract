@@ -4510,6 +4510,14 @@ DECISIONS.md, *the character that was touched three times*).
       is wrong (DECISIONS.md, 2026-08-09).
     - `--dest`: the DESTINATION dialog switched to an empty floppy; every
       output name must be on it and none on the archive's volume.
+    - `--read`: Option held in the destination dialog, Extract must read
+      Read, and Option-Return (`--read-click`: Option-click) lists the
+      fixture. It **ends on the saved document**, which must equal the
+      CLI's `l` of the same archive — of the archive inside an envelope —
+      line for line with the outcome, and on the volume, which must hold
+      nothing new but that document (fails with the last layer's delete
+      taken out). It cannot see a listing that runs out of memory ("and N
+      more"), scrolling, or Mac OS 9.
     - `--diskswap`: the harness **inserts the disk while the alert is up**
       (`tools/vmac/xdnd_insert.c`), a decoy disk first that must not dismiss
       anything; ends on the joined bytes, so its fixture must not be an

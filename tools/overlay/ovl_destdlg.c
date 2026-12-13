@@ -47,6 +47,7 @@ static struct {
     unsigned char shown;        /* the ended count has been written */
     unsigned char enough;       /* an envelope's entry: the count stops */
     unsigned char paused;       /* the archive's disk is out: no slices */
+    unsigned char read;         /* item 1 reads Read */
     long        mainSP, coSP;   /* each side's stack while the other runs */
     Ptr         stack;          /* the count's */
     Handle      units;          /* each fork's size in 512-byte units */
@@ -744,11 +745,48 @@ static pascal short DestHook(short item, DialogPtr dlg)
     return sfHookRebuildList;
 }
 
+/* Item 1 reads Read while Option is down, and Extract again when it comes
+ * up (the maintainer, 2026-12-13). No event says that a modifier went
+ * down or up, but every event Standard File hands the filter, null ones
+ * included, carries the keys held when it was posted, so the title follows
+ * them; it is set only when it differs, and only from one of these two
+ * words to the other, so a title Standard File gives the button itself is
+ * left alone. What the dialog was ended with is the word the button
+ * showed, not the ending event's keys: decided by those, an Option-Return
+ * extracted under System 7.0.1 (2026-12-13; that Standard File handles
+ * Return before the filter sees it is a hypothesis). */
+static Boolean PSame(const unsigned char *a, const unsigned char *b)
+{
+    short i;
+    for (i = 0; i <= a[0]; i++)
+        if (a[i] != b[i]) return false;
+    return true;
+}
+
+static void ReadTitle(DialogPtr d, Boolean opt)
+{
+    static const unsigned char kRead[] = "\p" S_DEST_READ;
+    static const unsigned char kExtract[] = "\p" S_DEST_EXTRACT;
+    const unsigned char *to = opt ? kRead : kExtract;
+    short t;
+    Handle h;
+    Rect r;
+    Str255 now;
+    GetDialogItem(d, 1, &t, &h, &r);
+    GetControlTitle((ControlHandle)h, now);
+    if (PSame(now, opt ? kExtract : kRead))
+        SetControlTitle((ControlHandle)h, to);
+    else if (!PSame(now, to))
+        return;
+    S.read = opt;
+}
+
 /* A press on New is tracked here so the word and folder are drawn again
  * after it: Mac OS 8 and 9 repaint a pressed button outside any update.
  * Cmd-N presses it too. */
 static pascal Boolean DestFilter(DialogPtr d, EventRecord *e, short *item)
 {
+    ReadTitle(d, (e->modifiers & optionKey) != 0);
     if (e->what == mouseDown) {
         short t;
         Handle h;
@@ -821,7 +859,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.a = a;
     S.lastDisk = 0;
     S.kind = a->kind;
-    S.co = S.stop = S.shown = S.enough = S.paused = 0;
+    S.co = S.stop = S.shown = S.enough = S.paused = S.read = 0;
     S.n = S.cap = 0;
     S.bytes = 0;
     S.shownAt = 0;
@@ -843,6 +881,7 @@ static int32_t Ask(OvlDestArgs *a)
     }
     S.haveSICN = 0;
     a->vol = dest.vRefNum;
+    a->read = S.read;
     return 1;
 }
 

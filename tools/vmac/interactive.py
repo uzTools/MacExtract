@@ -522,6 +522,9 @@ def accept_destination(mac, pause=3.0):
 # PoC's frames on 3.0, 6.0.8 and 7.0.1 alike.
 SF_EJECT = (378, 166)     # Eject in the Open dialog (dest-5)
 SFPUT_DRIVE = (374, 160)
+# Extract, which reads Read while Option is down (read-2-read.png, 6.0.8 and
+# 7.0.1 alike).
+SFPUT_EXTRACT = (374, 261)
 
 
 # System 7's SFPutFile, as this application places it: the Desktop button
@@ -882,6 +885,159 @@ def phase_report(args, appbin, workdir, shot):
             print(f"interactive: the report names {n}, the volume does not")
     ok = not missing
     print("interactive: report " + ("COMPLETE" if ok else "WRONG"))
+    return ok
+
+
+def read_size(n):
+    """A size as the application writes one in a Read's line: whole K,
+    rounded up, under 1 MB; then MB with a tenth, truncated, under 100
+    (mac/macextract_mac.c, LstSize)."""
+    k = (n >> 10) + (1 if n & 1023 else 0)
+    if k < 1024:
+        return f"{k} K"
+    mb, rem = k >> 10, k & 1023
+    return f"{mb}.{(rem * 10) >> 10} MB" if mb < 100 else f"{mb} MB"
+
+
+def read_expected(fixture, workdir):
+    """The lines a Read of `fixture` should give, and its outcome, from the
+    CLI: its `l` of the archive, or of the one file an envelope holds when
+    that file is itself an archive. Each line as LstAdd writes it."""
+    def listing(path):
+        r = subprocess.run([CD.CLI, "l", path], capture_output=True)
+        # Split at newlines only: a name may hold a return ("Icon\r").
+        out = r.stdout.decode("mac_roman").split("\n")
+        head = r.stderr.decode("mac_roman")     # "<file>: <format>"
+        # Fixed columns (cli/main.c, the list branch): "f %10s %10s
+        # %4s/%-4s name", a folder's third field "%-9s"; a type or a
+        # creator may hold spaces, so the fields are cut, not split.
+        rows = [(l[0], l[2:12].strip(), l[13:23].strip(), l[34:])
+                for l in out if l[:2] in ("f ", "d ")]
+        return head, rows
+    head, rows = listing(fixture)
+    if len(rows) == 1 and rows[0][0] == "f" and \
+            re.search(r": (BinHex|MacBinary|AppleSingle|gzip|uuencode)", head):
+        inner = os.path.join(workdir, "read-inner")
+        os.makedirs(inner, exist_ok=True)
+        subprocess.run([CD.CLI, "x", "-nr", "-o", inner, fixture],
+                       capture_output=True)
+        got = [os.path.join(inner, n) for n in os.listdir(inner)
+               if not n.startswith("._")]
+        if len(got) == 1:
+            h2, r2 = listing(got[0])
+            if r2:
+                rows = r2
+    lines, files, dirs, total = [], 0, 0, 0
+    for kind, d, r, name in rows:
+        # A control character is left out of the line (TextLine).
+        path = "".join(c for c in name if c >= " ").translate(
+            str.maketrans({"/": ":", ":": "/"}))
+        if kind == "d":
+            dirs += 1
+            lines.append(path + ":")
+            continue
+        files += 1
+        tail = ""
+        dn = None if d == "?" else int(d)
+        rn = None if r == "?" else int(r)
+        if dn is not None and (dn or not rn):
+            tail = ": " + read_size(dn)
+            total += dn
+        if rn:
+            tail += (" + " if tail else ": ") + read_size(rn) + " resource"
+            total += rn
+        lines.append(path + tail)
+    if not files and not dirs:
+        outcome = "No files."
+    else:
+        outcome = f"{files} file" + ("" if files == 1 else "s")
+        if dirs:
+            outcome += f", {dirs} folder" + ("" if dirs == 1 else "s")
+        outcome += ", " + read_size(min(total, 0xFFFFFFFF)) + "."
+    return lines, outcome
+
+
+def phase_read(args, appbin, workdir, shot):
+    """Read: Option held in the destination dialog turns Extract into Read,
+    and Option-Return lists the archive in the report window instead of
+    extracting it (the maintainer, 2026-12-13).
+
+    Photographed: the dialog with Option down (the button must say Read),
+    the window, Standard File over it after Save as Text. Asserted, off
+    the volume the Mac wrote to: the saved document is the CLI's listing
+    of the same archive, line for line, sizes and outcome included — of
+    the archive INSIDE when the fixture is an envelope — and the volume
+    holds nothing new but that document: nothing was extracted, and an
+    envelope's decoded file was deleted. The photograph of the button
+    cannot fail; the document and the volume can.
+    """
+    stock = os.path.join(R.VMAC_HOME, args.system)
+    bootimg = os.path.join(workdir, "boot-read.hfv")
+    name = os.path.basename(args.fixture)[:31]
+    R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
+         bootimg, "--data", f"{args.fixture}:{name}")
+    before = {CD.mac_path(n) for n in volume_names(bootimg)}
+    want, outcome = read_expected(args.fixture, workdir)
+
+    scratch = os.path.join(args.outdir, ".settle.png")
+    mac = Mac(bootimg, args.emu, workdir)
+    try:
+        if mac.settle(scratch, interval=5.0, timeout=args.boot_timeout) is None:
+            raise SystemExit("interactive: the machine never settled")
+        sf_to_volume_root(mac, args.system)
+        mac.click(*SF_FIRST_ROW)
+        mac.key("Return")
+        time.sleep(4.0)
+        shot(mac, "read-1-extract.png")         # no Option: Extract
+        mac._xdo("keydown", "super")            # Mini vMac: Super is Option
+        time.sleep(1.5)
+        shot(mac, "read-2-read.png")            # Option down: Read
+        if args.read_click:
+            mac.click(*SFPUT_EXTRACT)           # Option-click
+        else:
+            mac.key("Return")                   # Option-Return
+        time.sleep(0.5)
+        mac._xdo("keyup", "super")
+        mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
+                   timeout=args.complete_timeout)
+        shot(mac, "read-3-box.png")             # the listing, the outcome last
+        mac.click(*REPORT_SAVE)
+        time.sleep(4.0)
+        mac.key("Return")
+        time.sleep(5.0)
+        mac.click(*REPORT_OK)
+        time.sleep(FLUSH_WAIT)
+    finally:
+        mac.close()
+        if os.path.exists(scratch):
+            os.remove(scratch)
+
+    written = os.path.join(workdir, "boot.hfv")
+    after = {CD.mac_path(n) for n in volume_names(written)}
+    lines = volume_text(written, REPORT_FILE)
+    ok = True
+    if lines is None:
+        print("interactive: NO saved report on the volume")
+        return False
+    for l in lines:
+        print("interactive: read | " + l)
+    got = lines[:-2] if len(lines) >= 2 and lines[-2] == "" else lines
+    if got != want:
+        ok = False
+        for i in range(max(len(got), len(want))):
+            g = got[i] if i < len(got) else "<none>"
+            w = want[i] if i < len(want) else "<none>"
+            if g != w:
+                print(f"interactive: line {i + 1}: got {g!r}, want {w!r}")
+    if not lines or lines[-1] != outcome:
+        ok = False
+        print(f"interactive: outcome {lines[-1] if lines else None!r}, "
+              f"want {outcome!r}")
+    extra = sorted(after - before - {":" + REPORT_FILE})
+    if extra:
+        ok = False
+        print("interactive: written by a Read: " + ", ".join(extra))
+    print("interactive: read " + ("COMPLETE" if ok else "WRONG"))
     return ok
 
 
@@ -3411,6 +3567,14 @@ def main():
                          "photograph the report box, scroll it, save it as "
                          "a document, and read that document back off the "
                          "volume. Ignores the fixture argument.")
+    ap.add_argument("--read", action="store_true",
+                    help="Read: Option held in the destination dialog lists "
+                         "the fixture instead of extracting it; the saved "
+                         "listing is checked against the CLI's, and the "
+                         "volume for anything written.")
+    ap.add_argument("--read-click", action="store_true",
+                    help="with --read: Option-click the button rather than "
+                         "Option-Return.")
     ap.add_argument("--report-utf8", action="store_true",
                     help="the report line a generated archive cannot make: "
                          "a StuffIt 5 archive whose names are UTF-8 and "
@@ -3531,6 +3695,14 @@ def main():
     if args.report:
         try:
             ok = phase_report(args, appbin, workdir, shot)
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+        print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
+        return 0 if ok else 1
+
+    if args.read:
+        try:
+            ok = phase_read(args, appbin, workdir, shot)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")

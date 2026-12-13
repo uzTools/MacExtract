@@ -65,6 +65,10 @@ and `.Z`.
   whose program is missing asks which to use, and MacExtract is on the list.
 - **Nested files** (`.sit.hqx`, `.tar.Z`) are unwrapped by looking inside,
   not by trusting the name. **Self-extracting archives** open as archives.
+- **See what is inside first:** hold Option and Extract becomes Read. Each
+  file and folder is listed with its size, nothing is extracted, and Save as
+  Text keeps the list. A `.sit.hqx` is decoded on the way and the `.sit`
+  deleted afterwards, so the disk needs room for it.
 - **Passwords:** StuffIt, StuffIt 5, Compact Pro, PackIt, Private File, zip
   (including AES) and ARC. An encrypted StuffIt keeps half its key in the
   resource fork, so a copy that lost the fork cannot be opened by anything.
