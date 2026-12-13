@@ -691,6 +691,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the reader BinHex 2.0 had) — `.hex` and `.hcx` are read as BinHex 2.0's own code reads them, and `.dl` as SUMacC's own reader: fmt_hecx.c leaves hexbin and is 0BSD, the BinHex overlay 250 B smaller
 - 2026-12-13 (the readers SEA and PAK shipped) — ARC's Crunch 5/6/7 is read as SEA's own ARC reads it and PAK's Crushed as PAK 2.51's self-extractor does: fmt_arc.c leaves XADMaster's handles and is 0BSD, its two tables 4,096 B and 1,280 B smaller
 - 2026-12-13 (the sanitizer that exited 1) — ASan and UBSan exit 1, as a refusal does, so the suites that read a trip as an exit outside 0..2 could not see one; ci.sh sets both to 99 and proves it, and nothing had been hiding
+- 2026-12-13 (the reader LHa kept) — `-lh2-` and `-lh3-` are read as LHa for UNIX 1.14i-ac reads them: unc_lzdyn.c leaves libxad and is 0BSD, `-lh2-`'s heap 5,720 B smaller; one LGPL file is left
 
 ---
 
@@ -12230,9 +12231,9 @@ generated archive first) and caught two encoder errors:
   per code); a literals-only stream cannot tell.
 - **The longest match is 31, not 32.** Both decoders read `c - (256 -
   3)`, making symbol 285 a 32-match, and both refuse it (LHa a CRC error,
-  this engine truncation) while 3..31 round-trip at every distance. **Why
-  285 is not a length-32 code is not established**; the ceiling is
-  measured and labelled.
+  this engine truncation) while 3..31 round-trip at every distance.
+  (Explained 2026-12-13, *the reader LHa kept*: 285 takes 8 more bits,
+  32 to 287, and the encoder sent none.)
 
 **Seeds split**: in a ten-entry archive a mutant breaks an earlier entry
 first. One archive per case: `unc_lzst0_decode` 100 %, `lzs_decode_p`
@@ -29363,3 +29364,42 @@ and first builds two deliberate trips, failing unless each exits 99 — so
 the setting is itself graded. The variant then ran clean: **no trip had
 been hiding**. Outside `ci.sh` the variables must be set by hand
 (TESTING.md, *Robustness tests*).
+
+## 2026-12-13 (the reader LHa kept) — `-lh2-` and `-lh3-` are read as LHa for UNIX 1.14i-ac reads them: unc_lzdyn.c leaves libxad and is 0BSD, `-lh2-`'s heap 5,720 B smaller; one LGPL file is left
+
+**Claim: `src/unc_lzdyn.c` no longer holds libxad's code, and decodes
+everything LHa wrote here as before.** It is written from
+`docs/formats/lzh-lh2-lh3.md`, read in LHa for UNIX 1.14i-ac (the pinned
+copy `run_lzh.py` already grades against): `dhuf.c`, Yoshizaki's dynamic
+Huffman, and `shuf.c`. The OPEN_ITEMS row asked for a description from
+the DOS LHA's output; LHa's source states the methods outright, and
+reading facts there carries none of its licence (*the code we wrote*,
+2026-11-08), so the DOSBox route was not needed. The file is 0BSD;
+`sit14.c` is the one LGPL file left.
+
+**What `-lh2-`'s tree is, said plainly.** Counts never increase with the
+index; to count a node, the first node of its count takes its place
+and the increment. `dhuf.c` keeps three more arrays, `block`, `edge` and
+`stock`, so as not to scan for that node; they decide nothing, and the
+rewrite scans, as `unc_lzah.c`'s tree for `-lh1-` already did: 5,720 B
+less heap (`--stats`, `tools/seeds/lh2.lzh`).
+
+**What the reading turned up.** Symbol 285 takes 8 more bits, so
+`-lh3-` matches run to 287 bytes — the "not established" ceiling of
+2026-09-27. LHa 1.14i and XADMaster both misread two `-lh3-` paths that
+1.14i-ac reads right: a single-symbol position tree (read in 9 and 10
+bits, into the wrong table) and position codes longer than 8 bits
+(compared with 512 and 1,024 where the tree has 128 symbols). Measured:
+a match 7,000 bytes back under the fixed code is read right by 1.14i-ac
+and here, and `unar` aborts on it (`free(): invalid size`).
+
+**Graded.** `run_lzh.py` gains five cases: a 260 KB `-lh2-` file that
+reaches the position tree's rebuild (gcov: never reached before), and
+`-lh3-` matches of 32 to 287 bytes and the fixed position code near and
+far; 21 `-lh2-` and 13 `-lh3-` entries pass, and halving a rebuilt count
+without rounding up fails both rebuild cases at all three levels. 800
+mutated archives under ASan and UBSan (trips exiting 99): no report.
+
+**Price** (`retake_budgets.py`): `IMAGE_LZH` 10,722 → 10,170 B, the
+download −552 B; the all-resident control's CODE −556 B and A5 −20 B; no
+tier tally moved.

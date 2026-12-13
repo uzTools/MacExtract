@@ -2667,7 +2667,11 @@ clean` once deleted a `build/`-only encoder and the grading went quiet.
 **The data is the reference implementation's**, and each archive is
 verified by that program's own decoder before this engine sees it.
 
-Nine subjects at three header levels, **15 `-lh2-` entries** per run.
+Eleven subjects at three header levels, **21 `-lh2-` entries** per run;
+`rebuild.txt` reaches the literal/length tree's rebuild and
+`positions.txt` (260 KB of words) the position tree's, which nothing
+reached before 2026-12-13 (gcov). Demonstrated failing: halving a
+rebuilt count without rounding up fails both, at all three levels.
 Against vacuous passes: **the method of every entry is read out of the
 headers** and fewer than three `-lh2-` entries in an archive fails the run
 (LHa falls back to `-lh0-`); and **the encoder's own decoder runs first**.
@@ -2684,9 +2688,12 @@ boundary these specimens never reach.
 
 `-lh3-` is a STATIC code rebuilt per block; the encoder is in `run_lzh.py`,
 whose only job is streams **LHa accepts**, and LHa extracts every archive
-before this engine is handed it. Six entries per run (plus the match cases,
-*M9 additions*), including the "this block is one symbol" form and an
-explicitly sent position tree. Breaking the block's symbol count by one
+before this engine is handed it. Thirteen entries per run, including the
+"this block is one symbol" form, an explicitly sent position tree, symbol
+285 and its 8 more bits (matches of 32 to 287 bytes), and the fixed
+position code near and far — a 9-bit code past the 8-bit table, which
+LHa 1.14i and `unar` misread and this LHa, 1.14i-ac, does not
+(docs/formats/lzh-lh2-lh3.md). Breaking the block's symbol count by one
 fails it: `one.bin missing`, `single.bin differs`, `ptree.txt differs`.
 
 **A difference recorded rather than tested:** LHa refuses an INCOMPLETE

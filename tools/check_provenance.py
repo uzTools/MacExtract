@@ -62,7 +62,6 @@ NOTICE = ROOT / "NOTICE"
 # summary of WHAT. The detail is NOTICE's; OPEN_ITEMS.md holds only the
 # ones with a route left.
 CARRIES = {
-    "unc_lzdyn.c":      "-lh2- and -lh3- (libxad's LhA.c), whole file",
     "sit14.c":          "StuffIt's method 14, the whole file (libxad's SIT_14)",
     "fmt_dd.c":         "the per-method rules and the DDAR 0x20 raw-fork shape (libxad's DiskDoubler.c)",
     "fmt_arc.c":        "the method numbers and the name trim (XADARCParser.m)",
@@ -77,7 +76,6 @@ CARRIES = {
 # The CARRIES files whose borrowing is CODE, transcribed, rather than facts:
 # these, and only these, are LGPL-2.1-or-later (read 2026-11-08; NOTICE).
 CODE = {
-    "unc_lzdyn.c",  # libxad's -lh2-/-lh3-, the whole file
     "sit14.c",      # libxad's SIT_14, the whole file
 }
 
@@ -206,9 +204,9 @@ def main():
         if probe:
             raise SystemExit("check_provenance: SELFTEST: tree is already "
                              "unclassified, fix that first")
-        if "unc_lzdyn.c" not in found:
+        if "sit14.c" not in found:
             raise SystemExit("check_provenance: SELFTEST FAILED — the scan "
-                             "found no mention in unc_lzdyn.c, so it is not "
+                             "found no mention in sit14.c, so it is not "
                              "scanning anything")
         # Liveness must be strictly narrower than mention, or the check
         # has collapsed back into the version that missed fmt_mime.c.

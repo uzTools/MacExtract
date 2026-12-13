@@ -106,7 +106,7 @@ and the source.
 
 ### What still holds the licence
 
-LGPL-2.1-or-later, through the two files in `CODE`
+LGPL-2.1-or-later, through the one file in `CODE`
 (`tools/check_provenance.py`; **code** below); the other rows are facts,
 0BSD already (DECISIONS.md 2026-11-08, *the code we wrote*). **A
 re-citation does not close a row**: the code is rewritten from facts this
@@ -115,7 +115,6 @@ same commit (NOTICE).
 
 | what | known | what would close it |
 |---|---|---|
-| `unc_lzdyn.c` — `-lh2-` and `-lh3-`, libxad's, **code** | lhasa implements neither; LHa for UNIX has its own licence (DECISIONS.md, *the 3,504 bytes that stay*) | a description written from what the original DOS LHA emits under DOSBox |
 | `src/sit14.c` — StuffIt's method 14, libxad's, **code** | libxad's `SIT_14` is the only implementation | a description from StuffIt 5's own engine; the largest row, not priced |
 | `fmt_dd.c` — the per-method rules and the DDAR 0x20 raw-fork shape, libxad's, facts | methods 2, 5 and 7 left for DiskDoubler 3.1.2's own decoders (DECISIONS.md 2026-11-09, *the decoders DiskDoubler shipped*) | the rules: DiskDoubler's expander on each; the 0x20 test: the maintainer's call (DECISIONS.md 2026-11-22, *the flag DiskDoubler never read*) |
 | four tolerances no specification supports: the MacBinary CRC-16/0xA001 fallback and its nonzero-date test, the byte-swapped AppleSingle header, DiskDoubler's stored header CRC of zero | deark is a checked negative for all four; the two MacBinary ones are unexercised; kept, the maintainer, 2026-10-23 (DECISIONS.md 2026-10-23, *the probes next door*; 2026-11-21, *the MacBinary with no dates*) | the writer that made such files, or the tolerance dropped |

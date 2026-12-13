@@ -12,16 +12,16 @@
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=206340   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=35276
+UNC_MAC_CODE_DEFAULT=205784   # the resident control (UNC_OVL_RESIDENT)
+UNC_MAC_A5_DEFAULT=35256
 UNC_MAC_CODE_EAGER=28736      # the shipped build
 UNC_MAC_A5_EAGER=13920
 UNC_MAC_CODE_LAZY=27884       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-TIERS_CONTROL=241616          # the control's CODE + A5
-OVL_SAVED=198960              # the control's CODE + A5 less the shipped build's
-BUNDLE=228604                 # ovl_bundle.bin
+TIERS_CONTROL=241040          # the control's CODE + A5
+OVL_SAVED=198384              # the control's CODE + A5 less the shipped build's
+BUNDLE=228052                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=7536
 IMAGE_BINHEX=7656
@@ -30,7 +30,7 @@ IMAGE_CODECS=6088
 IMAGE_CPTDD=16396
 IMAGE_CRYPT=9260
 IMAGE_EXO=30368
-IMAGE_LZH=10722
+IMAGE_LZH=10170
 IMAGE_NOW=4948
 IMAGE_PACKIT=2278
 IMAGE_SPACESAVER=16236
@@ -46,7 +46,7 @@ IMAGE_SEGRUN=9918
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=35200           # MacExtract.code.bin
-APP_BUNDLE_FILE=228604        # ovl_bundle.bin
+APP_BUNDLE_FILE=228052        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build
 TIERS_MACHINE_SYS3_512K=414224   # System 3.0, Macintosh 512Ke

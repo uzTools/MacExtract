@@ -1,69 +1,33 @@
 /*
  * unc_lzdyn.c — LHarc's two old coders, -lh2- and -lh3-.
  *
- * -lh2-: an 8 KB-window LZSS in which BOTH
- * codes are adaptive. The literal/length code is the dynamic Huffman
- * tree -lh1- also uses; the position code is a second dynamic tree that
- * GROWS as output is produced — a new leaf every 64 bytes, so an offset
- * can only be expressed once the output is long enough to hold it.
+ * Source: docs/formats/lzh-lh2-lh3.md, this project's description of
+ * them, read on 2026-12-13 in LHa for UNIX 1.14i-ac's own reader
+ * (reference/lha-lh2-<rev>.tar.gz, the copy run_lzh.py grades against):
+ * dhuf.c, Yoshizaki's dynamic Huffman routine, for -lh2-; shuf.c and
+ * maketbl.c for -lh3-; slide.c's decode() for the window both share.
+ * Where this file departs from that reader, the description says so.
  *
- * Source: reference/libxad/libxad/portable/clients/LhA.c (Dirk
- * Stöcker's libxad) — `LHAdecode_start_dyn`, `LHAdecode_c_dyn`,
- * `LHAdecode_p_dyn` and the tree machinery they share (`LHAreconst`,
- * `LHAswap_inc`, `LHAupdate_c`, `LHAupdate_p`, `LHAmake_new_node`), with
- * the main loop from `LhA_Decrunch`. XADMaster's XADLZHOldHandles.m
- * carries every one of these functions unchanged. LGPL, see NOTICE.
- * Cross-read against LHa for UNIX's own `dhuf.c`, which is the original
- * this descends from.
+ * -lh2-: an 8 KB-window LZSS whose literal/length code and position
+ * code are both ADAPTIVE trees, the second GROWING a leaf for every 64
+ * bytes of output, so that an offset can only be sent once the output
+ * is long enough to hold it.
  *
- * The two trees are one array pair: symbols live at ROOT_C..TREESIZE_C-1
- * and positions from ROOT_P up, which is why `reconst` and `swap_inc`
- * take a range rather than a tree.
+ * -lh3-: the same window and alphabet, with STATIC canonical codes sent
+ * per block.
  *
- * Nothing in the corpus uses -lh2- and no reachable tool writes one, so
- * this is graded against LHa for UNIX itself: tests/harness/run_lzh.py builds
- * archives with a locally patched copy of that program (which can encode
- * -lh2- where the stock one cannot) and requires this decoder and LHa's
- * to return the same bytes. TESTING.md, "LZH's old methods".
+ * Nothing in the corpus uses either. tests/harness/run_lzh.py grades
+ * -lh2- against LHa for UNIX itself, patched to write it, and -lh3-
+ * against streams its own encoder writes, which LHa reads back
+ * (TESTING.md, "LZH's old methods").
  *
- * -lh3- is the other half of this file and shares only the outer loop:
- * a STATIC code, rebuilt per block, where -lh2- adapts continuously. Its
- * block head is a 16-bit symbol count, then a literal/length tree sent as
- * one 4-bit length per symbol, then either a position tree in the same
- * shape or a fixed one the format keeps for the purpose. Source: the same
- * libxad file (`LHAdecode_start_st0`, `_c_st0`, `_p_st0`,
- * `LHAread_tree_c`, `LHAread_tree_p`, `LHAready_made`), cross-read against
- * LHa's `shuf.c`.
- *
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: 0BSD
  */
 #include "unc_internal.h"
 
 #define LZD_THRESHOLD  3
-#define LZD_N_CHAR     (256 + 60 - LZD_THRESHOLD + 1)   /* 314 */
-#define LZD_TREESIZE_C (LZD_N_CHAR * 2)                 /* 628 */
-#define LZD_TREESIZE_P (128 * 2)                        /* 256 */
-#define LZD_TREESIZE   (LZD_TREESIZE_C + LZD_TREESIZE_P)
-#define LZD_ROOT_C     0
-#define LZD_ROOT_P     LZD_TREESIZE_C
-#define LZD_NMAX       286              /* -lh2-'s alphabet             */
 #define LZD_DICBIT     13
 #define LZD_DICSIZ     (1u << LZD_DICBIT)
-#define LZD_MAXMATCH   256
-
-typedef struct Lzdyn {
-    uint16_t freq[LZD_TREESIZE];
-    int16_t  child[LZD_TREESIZE];
-    int16_t  stock[LZD_TREESIZE];
-    int16_t  block[LZD_TREESIZE];
-    int16_t  parent[LZD_TREESIZE];
-    int16_t  edge[LZD_TREESIZE];
-    int16_t  s_node[LZD_TREESIZE / 2];
-    int32_t  avail, most_p, n1, nn;
-    uint16_t total_p;
-    uint32_t count, nextcount;
-    uint8_t  window[LZD_DICSIZ];
-} Lzdyn;
 
 /* Fill a window with spaces a long at a time: a byte at a time it was
  * ~28 cycles a byte on the 68000. Both structs' `window` sits at an
@@ -74,178 +38,11 @@ static void lzd_spaces(uint8_t *w)
     for (n = LZD_DICSIZ >> 2; n; n--) *p++ = 0x20202020u;
 }
 
-/* Rebuild a range of the tree, halving every frequency. @LHAreconst. */
-static void lzd_reconst(Lzdyn *h, int32_t start, int32_t end)
-{
-    int32_t i, j, k, l, b = 0;
-    uint32_t f, g;
-
-    for (i = j = start; i < end; i++) {
-        if ((k = h->child[i]) < 0) {
-            h->freq[j] = (uint16_t)((h->freq[i] + 1) / 2);
-            h->child[j] = (int16_t)k;
-            j++;
-        }
-        if (h->edge[b = h->block[i]] == i) h->stock[--h->avail] = (int16_t)b;
-    }
-    j--;
-    i = end - 1;
-    l = end - 2;
-    while (i >= start) {
-        while (i >= l) {
-            h->freq[i] = h->freq[j];
-            h->child[i] = h->child[j];
-            i--; j--;
-        }
-        f = (uint32_t)h->freq[l] + h->freq[l + 1];
-        for (k = start; f < h->freq[k]; k++)
-            ;
-        while (j >= k) {
-            h->freq[i] = h->freq[j];
-            h->child[i] = h->child[j];
-            i--; j--;
-        }
-        h->freq[i] = (uint16_t)f;
-        h->child[i] = (int16_t)(l + 1);
-        i--;
-        l -= 2;
-    }
-    f = 0;
-    for (i = start; i < end; i++) {
-        if ((j = h->child[i]) < 0) h->s_node[~j] = (int16_t)i;
-        else h->parent[j] = h->parent[j - 1] = (int16_t)i;
-        if ((g = h->freq[i]) == f) {
-            h->block[i] = (int16_t)b;
-        } else {
-            h->edge[b = h->block[i] = h->stock[h->avail++]] = (int16_t)i;
-            f = g;
-        }
-    }
-}
-
-/* Increment a node's frequency, keeping the ordering. @LHAswap_inc. */
-static int32_t lzd_swap_inc(Lzdyn *h, int32_t p)
-{
-    int32_t b, q, r, s;
-
-    b = h->block[p];
-    if ((q = h->edge[b]) != p) {                  /* swap for leader */
-        r = h->child[p];
-        s = h->child[q];
-        h->child[p] = (int16_t)s;
-        h->child[q] = (int16_t)r;
-        if (r >= 0) h->parent[r] = h->parent[r - 1] = (int16_t)q;
-        else        h->s_node[~r] = (int16_t)q;
-        if (s >= 0) h->parent[s] = h->parent[s - 1] = (int16_t)p;
-        else        h->s_node[~s] = (int16_t)p;
-        p = q;
-        h->edge[b]++;
-        if (++h->freq[p] == h->freq[p - 1]) h->block[p] = h->block[p - 1];
-        else h->edge[h->block[p] = h->stock[h->avail++]] = (int16_t)p;
-    } else if (b == h->block[p + 1]) {
-        h->edge[b]++;
-        if (++h->freq[p] == h->freq[p - 1]) h->block[p] = h->block[p - 1];
-        else h->edge[h->block[p] = h->stock[h->avail++]] = (int16_t)p;
-    } else if (++h->freq[p] == h->freq[p - 1]) {
-        h->stock[--h->avail] = (int16_t)b;        /* delete block */
-        h->block[p] = h->block[p - 1];
-    }
-    return h->parent[p];
-}
-
-static void lzd_update_p(Lzdyn *h, int32_t p)
-{
-    int32_t q;
-
-    if (h->total_p == 0x8000) {
-        lzd_reconst(h, LZD_ROOT_P, h->most_p + 1);
-        h->total_p = h->freq[LZD_ROOT_P];
-        h->freq[LZD_ROOT_P] = 0xffff;
-    }
-    q = h->s_node[p + LZD_N_CHAR];
-    while (q != LZD_ROOT_P) q = lzd_swap_inc(h, q);
-    h->total_p++;
-}
-
-/* One more position symbol becomes expressible. @LHAmake_new_node. */
-static void lzd_make_new_node(Lzdyn *h, int32_t p)
-{
-    int32_t q, r;
-
-    r = h->most_p + 1;
-    q = r + 1;
-    h->s_node[~(h->child[r] = h->child[h->most_p])] = (int16_t)r;
-    h->child[q] = (int16_t)(~(p + LZD_N_CHAR));
-    h->child[h->most_p] = (int16_t)q;
-    h->freq[r] = h->freq[h->most_p];
-    h->freq[q] = 0;
-    h->block[r] = h->block[h->most_p];
-    if (h->most_p == LZD_ROOT_P) {
-        h->freq[LZD_ROOT_P] = 0xffff;
-        h->edge[h->block[LZD_ROOT_P]]++;
-    }
-    h->parent[r] = h->parent[q] = (int16_t)h->most_p;
-    h->edge[h->block[q] = h->stock[h->avail++]] =
-        h->s_node[p + LZD_N_CHAR] = (int16_t)(h->most_p = q);
-    lzd_update_p(h, p);
-}
-
-static void lzd_update_c(Lzdyn *h, int32_t p)
-{
-    int32_t q;
-
-    if (h->freq[LZD_ROOT_C] == 0x8000)
-        lzd_reconst(h, 0, LZD_NMAX * 2 - 1);
-    h->freq[LZD_ROOT_C]++;
-    q = h->s_node[p];
-    do { q = lzd_swap_inc(h, q); } while (q != LZD_ROOT_C);
-}
-
-static void lzd_start(Lzdyn *h)
-{
-    int32_t i, j;
-    uint32_t f;
-
-    /* start_c_dyn */
-    h->n1 = (LZD_NMAX >= 256 + LZD_MAXMATCH - LZD_THRESHOLD + 1)
-                ? 512 : LZD_NMAX - 1;
-    for (i = 0; i < LZD_TREESIZE_C; i++) { h->stock[i] = (int16_t)i; h->block[i] = 0; }
-    for (i = 0, j = LZD_NMAX * 2 - 2; i < LZD_NMAX; i++, j--) {
-        h->freq[j] = 1;
-        h->child[j] = (int16_t)~i;
-        h->s_node[i] = (int16_t)j;
-        h->block[j] = 1;
-    }
-    h->avail = 2;
-    h->edge[1] = (int16_t)(LZD_NMAX - 1);
-    i = LZD_NMAX * 2 - 2;
-    while (j >= 0) {
-        f = h->freq[j] = (uint16_t)(h->freq[i] + h->freq[i - 1]);
-        h->child[j] = (int16_t)i;
-        h->parent[i] = h->parent[i - 1] = (int16_t)j;
-        if (f == h->freq[j + 1]) h->edge[h->block[j] = h->block[j + 1]] = (int16_t)j;
-        else h->edge[h->block[j] = h->stock[h->avail++]] = (int16_t)j;
-        i -= 2;
-        j--;
-    }
-
-    /* start_p_dyn */
-    h->freq[LZD_ROOT_P] = 1;
-    h->child[LZD_ROOT_P] = (int16_t)~LZD_N_CHAR;
-    h->s_node[LZD_N_CHAR] = LZD_ROOT_P;
-    h->edge[h->block[LZD_ROOT_P] = h->stock[h->avail++]] = LZD_ROOT_P;
-    h->most_p = LZD_ROOT_P;
-    h->total_p = 0;
-    h->nn = 1 << LZD_DICBIT;
-    h->nextcount = 64;
-    h->count = 0;
-}
-
 /* Output leaves through the window, a run at a time, for both coders
  * in this file: `done` counts every byte written and `loc` is that
  * count masked, so [flushed, done) is what has not been handed over
  * yet. Flushing every LZD_FLUSH bytes keeps that span, plus the longest
- * match that can land on top of it (LZD_MAXMATCH), inside the 8 KB
+ * match that can land on top of it (287 bytes), inside the 8 KB
  * window. Same arrangement, and the same one-call-site shape, as
  * unc_lzah.c. */
 #define LZD_FLUSH 4096u
@@ -265,16 +62,132 @@ static int lzd_flush(const uint8_t *window, uint32_t *flushed, uint32_t done,
     return UNC_OK;
 }
 
-static int lzd_walk(Lzdyn *h, UncBitIn *bi, int32_t root, int32_t *out)
+/* ------------------------------------------------------------------ */
+/* -lh2-: two adaptive trees                                          */
+/*                                                                    */
+/* One node array holds both trees, the literal/length tree from 0    */
+/* and the position tree after it. In each, counts never increase     */
+/* with the index and the root comes first; an internal node's child  */
+/* value k names the pair (k, k - 1), bit 0 taking k; a leaf's is the */
+/* complement of its symbol, position symbols numbered after the 286  */
+/* literal/length ones. docs/formats/lzh-lh2-lh3.md, *-lh2-*.         */
+/* ------------------------------------------------------------------ */
+
+#define LZD_NC     286                    /* literal/length symbols      */
+#define LZD_NP     128                    /* position symbols, 8 KB / 64 */
+#define LZD_ROOT_P (2 * LZD_NC - 1)       /* 571: the position tree's root */
+#define LZD_NODES  (LZD_ROOT_P + 2 * LZD_NP - 1)
+#define LZD_PINNED 0xffffu                /* the grown position root's count */
+
+typedef struct Lzdyn {
+    uint16_t freq[LZD_NODES];
+    int16_t  child[LZD_NODES];
+    int16_t  up[LZD_NODES];               /* each node's parent           */
+    int16_t  leaf[LZD_NC + LZD_NP];       /* each symbol's node           */
+    int32_t  plast;                       /* the position tree's last node */
+    uint32_t pcount;                      /* positions since its rebuild  */
+    uint32_t count, grow;                 /* bytes out; the next leaf's   */
+    uint8_t  window[LZD_DICSIZ];
+} Lzdyn;
+
+/* Put a child value at node n and point what it names back at n. */
+static void lzd_hold(Lzdyn *h, int32_t n, int32_t v)
+{
+    h->child[n] = (int16_t)v;
+    if (v < 0) {
+        h->leaf[~v] = (int16_t)n;
+    } else {
+        h->up[v] = (int16_t)n;
+        h->up[v - 1] = (int16_t)n;
+    }
+}
+
+/* Count one more at node p of the tree rooted at `root`: the first node
+ * of the same count takes p's place and the count; that node's parent
+ * is next. The root itself is never reached here. */
+static int32_t lzd_bump(Lzdyn *h, int32_t p, int32_t root)
+{
+    int32_t q = p;
+    uint16_t f = h->freq[p];
+
+    while (q - 1 > root && h->freq[q - 1] == f) q--;
+    if (q != p) {
+        int32_t v = h->child[p];
+        lzd_hold(h, p, h->child[q]);
+        lzd_hold(h, q, v);
+    }
+    h->freq[q]++;
+    return h->up[q];
+}
+
+/* Halve every leaf of [start, end), keeping their order, and rebuild
+ * the tree over them from its far end: each parent goes after every
+ * remaining leaf of greater count, before the rest. */
+static void lzd_rebuild(Lzdyn *h, int32_t start, int32_t end)
+{
+    int32_t i, j, k, l;
+    uint32_t f;
+
+    for (i = j = start; i < end; i++) {
+        if (h->child[i] < 0) {
+            h->freq[j] = (uint16_t)((h->freq[i] + 1u) >> 1);
+            h->child[j] = h->child[i];
+            j++;
+        }
+    }
+    j--;
+    for (i = end - 1, l = end - 2; i >= start; l -= 2) {
+        for (; i >= l; i--, j--) {
+            h->freq[i] = h->freq[j];
+            h->child[i] = h->child[j];
+        }
+        f = (uint32_t)h->freq[l] + h->freq[l + 1];
+        for (k = start; k <= j && f < h->freq[k]; k++) ;
+        for (; j >= k; i--, j--) {
+            h->freq[i] = h->freq[j];
+            h->child[i] = h->child[j];
+        }
+        h->freq[i] = (uint16_t)f;
+        h->child[i] = (int16_t)(l + 1);
+        i--;
+    }
+    for (i = start; i < end; i++) lzd_hold(h, i, h->child[i]);
+}
+
+static void lzd_start(Lzdyn *h)
+{
+    int32_t i, j;
+
+    /* 286 leaves counted 1, symbol s at 570 - s; each internal node from
+     * 284 down takes the next two nodes from the end. */
+    for (i = 0; i < LZD_NC; i++) {
+        h->freq[2 * LZD_NC - 2 - i] = 1;
+        lzd_hold(h, 2 * LZD_NC - 2 - i, ~i);
+    }
+    for (i = LZD_NC - 2, j = 2 * LZD_NC - 2; i >= 0; i--, j -= 2) {
+        h->freq[i] = (uint16_t)(h->freq[j] + h->freq[j - 1]);
+        lzd_hold(h, i, j);
+    }
+    /* One leaf, position 0, counted 1, which is also the root. */
+    h->freq[LZD_ROOT_P] = 1;
+    lzd_hold(h, LZD_ROOT_P, ~LZD_NC);
+    h->plast = LZD_ROOT_P;
+    h->pcount = 0;
+    h->count = 0;
+    h->grow = 64;
+}
+
+/* Walk from a root to a leaf: its symbol, or an error. */
+static int lzd_walk(const Lzdyn *h, UncBitIn *bi, int32_t root, int32_t *out)
 {
     int32_t c = h->child[root];
     int steps = 0;
 
-    while (c > 0) {
+    while (c >= 0) {
         int bit = unc_bitin_bit(bi);
         if (bit < 0) return bi->err;
         c = h->child[c - bit];
-        if (++steps > LZD_TREESIZE) return UNC_ERR_CORRUPT;
+        if (++steps > LZD_NODES) return UNC_ERR_CORRUPT;
     }
     *out = ~c;
     return UNC_OK;
@@ -282,12 +195,16 @@ static int lzd_walk(Lzdyn *h, UncBitIn *bi, int32_t root, int32_t *out)
 
 static int lzd_decode_c(Lzdyn *h, UncBitIn *bi, int32_t *out)
 {
-    int32_t c = 0;
-    int e = lzd_walk(h, bi, LZD_ROOT_C, &c);
+    int32_t c = 0, q;
+    int e = lzd_walk(h, bi, 0, &c);
+
     if (e != UNC_OK) return e;
-    if (c < 0 || c >= LZD_TREESIZE) return UNC_ERR_CORRUPT;
-    lzd_update_c(h, c);
-    if (c == h->n1) {
+    if (c >= LZD_NC) return UNC_ERR_CORRUPT;
+    if (h->freq[0] == 0x8000u) lzd_rebuild(h, 0, LZD_ROOT_P);
+    h->freq[0]++;
+    q = h->leaf[c];
+    do q = lzd_bump(h, q, 0); while (q != 0);
+    if (c == LZD_NC - 1) {              /* 8 more bits: 32..287 bytes */
         int32_t extra = unc_bitin_bits(bi, 8);
         if (extra < 0) return bi->err;
         c += extra;
@@ -296,20 +213,43 @@ static int lzd_decode_c(Lzdyn *h, UncBitIn *bi, int32_t *out)
     return UNC_OK;
 }
 
+static void lzd_count_p(Lzdyn *h, int32_t s)
+{
+    int32_t q;
+
+    if (h->pcount == 0x8000u && h->plast > LZD_ROOT_P) {
+        lzd_rebuild(h, LZD_ROOT_P, h->plast + 1);
+        h->pcount = h->freq[LZD_ROOT_P];
+        h->freq[LZD_ROOT_P] = LZD_PINNED;
+    }
+    for (q = h->leaf[LZD_NC + s]; q != LZD_ROOT_P; )
+        q = lzd_bump(h, q, LZD_ROOT_P);
+    h->pcount++;
+}
+
 static int lzd_decode_p(Lzdyn *h, UncBitIn *bi, int32_t *out)
 {
     int32_t c = 0, low;
     int e;
 
-    /* The tree grows on the OUTPUT's schedule, not the input's. */
-    while (h->count > h->nextcount) {
-        lzd_make_new_node(h, (int32_t)(h->nextcount / 64));
-        if ((h->nextcount += 64) >= (uint32_t)h->nn) h->nextcount = 0xffffffffu;
+    /* A leaf for every 64 bytes written, up to the window's 128: the
+     * last node, always a leaf, splits into itself and the new one. */
+    while (h->count > h->grow && h->grow < LZD_DICSIZ) {
+        int32_t m = h->plast;
+        h->freq[m + 1] = h->freq[m];
+        lzd_hold(h, m + 1, h->child[m]);
+        h->freq[m + 2] = 0;
+        lzd_hold(h, m + 2, ~(int32_t)(LZD_NC + h->grow / 64));
+        lzd_hold(h, m, m + 2);
+        if (m == LZD_ROOT_P) h->freq[m] = LZD_PINNED;
+        h->plast = m + 2;
+        lzd_count_p(h, (int32_t)(h->grow / 64));
+        h->grow += 64;
     }
     if ((e = lzd_walk(h, bi, LZD_ROOT_P, &c)) != UNC_OK) return e;
-    c -= LZD_N_CHAR;
-    if (c < 0 || c >= LZD_TREESIZE / 2) return UNC_ERR_CORRUPT;
-    lzd_update_p(h, c);
+    c -= LZD_NC;
+    if (c < 0 || c >= LZD_NP) return UNC_ERR_CORRUPT;
+    lzd_count_p(h, c);
     low = unc_bitin_bits(bi, 6);
     if (low < 0) return bi->err;
     *out = (c << 6) + low;
@@ -325,25 +265,9 @@ int unc_lzdyn_decode(UncAlloc *al, UncBitIn *bi, uint32_t outlen,
 
     h = (Lzdyn *)unc_alloc(al, (uint32_t)sizeof *h);
     if (!h) return UNC_ERR_MEM;
-    {   /* no libc in the engine: clear by hand, as unc_lzah.c does */
-        uint32_t i;
-        for (i = 0; i < LZD_TREESIZE; i++) {
-            h->freq[i] = 0;
-            h->child[i] = h->stock[i] = h->block[i] = 0;
-            h->parent[i] = h->edge[i] = 0;
-        }
-        for (i = 0; i < LZD_TREESIZE / 2; i++) h->s_node[i] = 0;
-        /* The window starts full of spaces, as every reference does, so
-         * that a match reaching back past the start of the output finds
-         * something defined. **Unexercised**: zero-filling it instead
-         * changes nothing that `tests/harness/run_lzh.py` can see, because LHa's
-         * encoder never emits such a match — its match search only knows
-         * positions it has actually inserted. Kept because it is what
-         * the reference does, not because a test would catch its loss. */
-        lzd_spaces(h->window);
-    }
-    h->avail = h->most_p = h->n1 = h->nn = 0;
-    h->total_p = 0;
+    /* Only what lzd_start does not write is read before it is written:
+     * nothing. The window starts full of spaces, as slide.c's does. */
+    lzd_spaces(h->window);
     lzd_start(h);
 
     for (;;) {
@@ -362,7 +286,6 @@ int unc_lzdyn_decode(UncAlloc *al, UncBitIn *bi, uint32_t outlen,
             int32_t len = c - (0x100 - LZD_THRESHOLD);
             int32_t pos = 0;
             uint32_t from;
-            if (len <= 0) { err = UNC_ERR_CORRUPT; goto out; }
             if ((err = lzd_decode_p(h, bi, &pos)) != UNC_OK) goto out;
             from = (loc - (uint32_t)pos - 1) & (LZD_DICSIZ - 1);
             h->count += (uint32_t)len;
@@ -401,7 +324,7 @@ typedef struct Lzst0 {
 } Lzst0;
 
 /* The position code the format keeps for blocks that send none.
- * @LHAready_made, table 1 ("8K buf"). */
+ * shuf.c ready_made(1), the "8K buf" table. */
 static void lzs_ready_made(Lzst0 *h)
 {
     static const int tbl[] = { 0x01, 0x01, 0x03, 0x06, 0x0D, 0x1F, 0x4E, -1 };
@@ -415,7 +338,7 @@ static void lzs_ready_made(Lzst0 *h)
 
 /* One 4-bit length per symbol, with a bit ahead of each saying whether
  * the symbol occurs at all. Three lengths of 1 in a row is not a code:
- * it means the block holds ONE symbol, named next. @LHAread_tree_c. */
+ * it means the block holds ONE symbol, named next. shuf.c read_tree_c. */
 static int lzs_read_tree_c(Lzst0 *h, UncBitIn *bi)
 {
     int32_t i = 0, v;
@@ -443,7 +366,9 @@ static int lzs_read_tree_c(Lzst0 *h, UncBitIn *bi)
 }
 
 /* The same shape for positions, minus the presence bit and the +1.
- * @LHAread_tree_p. */
+ * shuf.c read_tree_p, which writes a single symbol into the wrong
+ * table; here it is the block's one position symbol, in 7 bits, the
+ * width of one (docs/formats/lzh-lh2-lh3.md, *Where ... departs*). */
 static int lzs_read_tree_p(Lzst0 *h, UncBitIn *bi)
 {
     int32_t i = 0, v;

@@ -96,7 +96,7 @@ below it. Per-format detail is under *Table notes*.
 | uuencode (.uu, incl. UUTool) | extract | — (plain uu, UUTool's two-fork "MU" shape, **all three of its alphabets**✦ and documents posted in several parts★★) | 8 generated shapes and 25 cases in `tests/harness/run_uu.py`, the two-fork ones adjudicated by macutils' `hexbin`; `synth-uu-mac.uu` and **two wild specimens** are in the differential suite | 4 KB | full |
 | Alysis SuperDisk! (.X, .x) | extract | **both containers** (record-stream archive and single file); methods 1-4 and 5-8 (a finite-context predictor over a 13- or 16-bit context, with the flag bitmap and/or the literals Huffman-coded), 9 Huffman, 10 SlowFastA and 11 SlowFastB (LZSS); 13 declined per entry, and 20 is an encoder for 11 rather than a method of its own✧✧ | 2 fixtures, 5 forks, adjudicated by the archives' OWN self-extractors on an emulated Mac, + 11 single-file specimens written by Alysis's own control panel (methods 1 and 6) and graded against their inputs, + every method 1..9 through Alysis's own Add-In Modules under qemu-m68k (`tools/sdmodule/`), + 4 record streams written here and read back by an archive's own self-extractor (paths past the cap, and a stored block) | 72–84 KB✧✧ | full |
 | StuffIt SpaceSaver (`SPSV`) | extract | **every method the format has**: 0 stored, 1 and 2 (the "Original" LZSS pair), 3 "Alg 3" (Huffman + LZ77), 4 "Alg 4" — the last two starting their window loaded with a preset dictionary that ships inside SpaceSaver✦✦ | **48 files SpaceSaver itself wrote**, off five CD-ROM series; **46 byte-exact against the uncompressed original** on an earlier pressing (`tools/fetch_specimens.py`, `tests/harness/run_spacesaver.py`), plus 2,784 corrupted variants; **44 forks written by Aladdin's own compressors under `qemu-m68k`** read back byte-exact (`tools/ssmodule/`); a synthetic round-trip and unit tests✦✦ | 4 KB stored, 8 KB method 1, 84 KB method 2, 41 KB method 3, **36 KB** for what SpaceSaver writes (Mac Plus); 68 KB ceiling from the width byte; the 9.7 KB dictionary is static data, not heap | full |
-| LZH / LHA (.lzh, .lha) | extract | -lh0- store, -lh1- (LHarc's adaptive Huffman, shared with StuffIt method 5), **-lh2- (both codes adaptive, the position tree growing with the output)**, **-lh3- (static, rebuilt per block)**, -lh4-/-lh5-/-lh6-/-lh7- (static Huffman over a 4/8/32/64 KB window), -lhd- directories, LArc's -lz4-/-lz5-/-lzs-; header levels 0, 1, 2 and 3; **MacLHA's MacBinary payload unwrapped into two forks**; every method the format has except PMarc✵ | 8 fixtures (1 real Amiga archive + 7 of lhasa's) + **182 archives from fourteen writers**, each graded against `unar` and against lhasa, + 12 sets written by LHa 1.14i itself, + 15 -lh2- and 6 -lh3- entries generated for the purpose✵ | 4–74 KB✵ | full |
+| LZH / LHA (.lzh, .lha) | extract | -lh0- store, -lh1- (LHarc's adaptive Huffman, shared with StuffIt method 5), **-lh2- (both codes adaptive, the position tree growing with the output)**, **-lh3- (static, rebuilt per block)**, -lh4-/-lh5-/-lh6-/-lh7- (static Huffman over a 4/8/32/64 KB window), -lhd- directories, LArc's -lz4-/-lz5-/-lzs-; header levels 0, 1, 2 and 3; **MacLHA's MacBinary payload unwrapped into two forks**; every method the format has except PMarc✵ | 8 fixtures (1 real Amiga archive + 7 of lhasa's) + **182 archives from fourteen writers**, each graded against `unar` and against lhasa, + 12 sets written by LHa 1.14i itself, + 21 -lh2- and 13 -lh3- entries generated for the purpose✵ | 4–74 KB✵ | full |
 | AppleLink package (.pkg) | extract | LZW (Unix `compress` at 13 bits) and stored, both forks, versions 0 and 1, folders★★★★ | **67 forks of 8 real packages** — every path the format has — against `derive_sqp.py`'s independent reading and each record's own declared length, 4 of them against a recorded sha256, + 6 synthesised packages (22 forks) in the differential suite, + **every LZW fork decoded by `gzip` through a `.Z` header**★★★★ | 8–41 KB★★★★ | full |
 | Private File (.pf) | extract (envelope) | RC4 under the first 5 (export build) or up to 16 bytes of MD5(password); the payload is the StuffIt archive PF Encrypt makes first | no corpus file and no other reader: **3 files Private File 2.0 itself wrote**, graded byte-exact through every layer against the subjects that went in (*Private File*, below) | 5 KB | full |
 
@@ -1008,8 +1008,8 @@ LHa for UNIX 1.14i, compiled here as an ENCODER. Header walk:
 **Three graders, not interchangeable** (TESTING.md), and since 2026-09-19
 which is independent depends on the method: `-lh4-`..`-lh7-` and LArc's
 `-lz5-`/`-lzs-` are written FROM lhasa, so `unar` is the independent one;
-the header walk, `-lh1-` and `-lh2-`/`-lh3-` follow `XADLZHParser.m`, so
-lhasa is. LHa 1.14i is independent of both and writes archives of known
+the header walk and `-lh1-` follow `XADLZHParser.m`, so
+lhasa is; `-lh2-`/`-lh3-` are graded by LHa for UNIX itself. LHa 1.14i is independent of both and writes archives of known
 plain text. 137 archives are graded against `unar`, 142 against lhasa, 12
 generated sets against their own input.
 
@@ -1055,13 +1055,16 @@ as its output buffer.
 
 **`-lh2-` since 2026-08-25, with this project's encoder.** Both codes
 adaptive — `-lh1-`'s literal/length tree plus a position tree that GROWS
-with the output, one leaf per 64 bytes. Transcribed from libxad's
-`clients/LhA.c` (`LHAdecode_start_dyn`, `_c_dyn`, `_p_dyn`), which
-`XADLZHOldHandles.m` carries unchanged, cross-read against LHa's `dhuf.c`, in `src/unc_lzdyn.c`. Nothing writes
-one, so `tools/build_lha_lh2.sh` teaches the maintained LHa fork to, and
-its own decoder verifies each archive first: **15 `-lh2-` entries across
-three header levels in `ci.sh`**, the run failing if fewer than three
-entries of an archive used the method (TESTING.md).
+with the output, one leaf per 64 bytes. Written since 2026-12-13 from
+`docs/formats/lzh-lh2-lh3.md`, read in LHa for UNIX 1.14i-ac's own
+reader (`dhuf.c`); transcribed from libxad's `clients/LhA.c` until
+then. Nothing writes one, so `tools/build_lha_lh2.sh` teaches the
+maintained LHa fork to, and its own decoder verifies each archive first:
+**21 `-lh2-` entries across three header levels in `ci.sh`**, both
+trees' rebuilds reached, the run failing if fewer than three entries of
+an archive used the method (TESTING.md). Peak heap 18,088 B for
+`tools/seeds/lh2.lzh`, 5,720 B less than the transcription's three
+bookkeeping arrays took (`--stats`).
 
 **`-lh3-` since 2026-08-25**: STATIC, rebuilt per block, so
 `tests/harness/run_lzh.py` writes the streams and LHa's decoder vets each. A block
@@ -4333,12 +4336,12 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **198,960 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **198,384 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **228,604 B** — the twenty images sum to 228,344 B, so its
+The bundle is **228,052 B** — the twenty images sum to 227,792 B, so its
 index costs **260 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
@@ -4399,7 +4402,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 198,960 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 198,384 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4433,24 +4436,24 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+190,698 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now, codecs | <!-- gain: now codecs -->**+187,486 B** (measured) |
-| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+185,806 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+181,710 B** (measured) |
-| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+180,882 B** (measured) |
-| DiskDoubler | cptdd, codecs | <!-- gain: cptdd codecs -->**+176,038 B** (measured) |
-| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+176,198 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+175,626 B** (measured) |
-| Compact Pro, Compact Pro segment | cptdd, ciphers, codecs | <!-- gain: cptdd crypt codecs -->+166,766 B (arithmetic), and <!-- gain: cptdd codecs -->**+176,038 B** where the directory says no entry is encrypted (measured) |
-| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+166,186 B** (measured) |
-| MAR | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | zipold, codecs | <!-- gain: zipold codecs -->+166,186 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+152,718 B** (measured), and <!-- gain: stuffit codecs -->**+161,990 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | exo, zipold, ciphers, codecs | <!-- gain: exo zipold crypt codecs -->+126,534 B (arithmetic), <!-- gain: exo zipold codecs -->**+135,806 B** unencrypted (measured) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+116,898 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+147,278 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+126,142 B** for a StuffIt archive in BinHex or MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cptdd and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cptdd superdisk crypt codecs -->**+110,838 B** for a `.gz` or `.Z`, <!-- gain: zipold sniff cptdd superdisk crypt codecs -->+114,958 B for an `.lz4`, <!-- gain: binhex sniff cptdd superdisk crypt codecs -->+133,550 B for BinHex or MacBinary, <!-- gain: text sniff cptdd superdisk crypt codecs -->+128,674 B for uuencode or base64, <!-- gain: btoa sniff cptdd superdisk crypt codecs -->+138,710 B for btoa (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,054 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+190,122 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now, codecs | <!-- gain: now codecs -->**+186,910 B** (measured) |
+| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+185,230 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+181,686 B** (measured) |
+| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+180,306 B** (measured) |
+| DiskDoubler | cptdd, codecs | <!-- gain: cptdd codecs -->**+175,462 B** (measured) |
+| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+175,622 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+175,050 B** (measured) |
+| Compact Pro, Compact Pro segment | cptdd, ciphers, codecs | <!-- gain: cptdd crypt codecs -->+166,190 B (arithmetic), and <!-- gain: cptdd codecs -->**+175,462 B** where the directory says no entry is encrypted (measured) |
+| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+165,610 B** (measured) |
+| MAR | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | zipold, codecs | <!-- gain: zipold codecs -->+165,610 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+152,142 B** (measured), and <!-- gain: stuffit codecs -->**+161,414 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | exo, zipold, ciphers, codecs | <!-- gain: exo zipold crypt codecs -->+125,958 B (arithmetic), <!-- gain: exo zipold codecs -->**+135,230 B** unencrypted (measured) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+116,322 B** for a `.tar.Z` or `.tar.gz`, and an LZW-compressed MAR, which keeps the same (arithmetic), <!-- gain: zipold sniff codecs -->**+146,702 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+125,566 B** for a StuffIt archive in BinHex or MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cptdd and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cptdd superdisk crypt codecs -->**+110,262 B** for a `.gz` or `.Z`, <!-- gain: zipold sniff cptdd superdisk crypt codecs -->+114,382 B for an `.lz4`, <!-- gain: binhex sniff cptdd superdisk crypt codecs -->+132,974 B for BinHex or MacBinary, <!-- gain: text sniff cptdd superdisk crypt codecs -->+128,098 B for uuencode or base64, <!-- gain: btoa sniff cptdd superdisk crypt codecs -->+138,134 B for btoa (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−30,078 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4461,12 +4464,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-228,604 B held against 198,960 B saved. Until 2026-11-12 that was every
+228,052 B held against 198,384 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->47,150 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff zipold codecs -->194,102 B there instead of <!-- grant: sys6-512K bundle -->47,702 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.

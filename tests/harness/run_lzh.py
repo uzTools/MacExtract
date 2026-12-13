@@ -546,6 +546,18 @@ def lh2(macextract, problems):
             _x = (1103515245 * _x + 12345) & 0xFFFFFFFF
             _b.append(0x41 + ((_x >> 16) % 64))
         data["rebuild.txt"] = bytes(_b)
+        # And the POSITION tree's rebuild, after 0x8000 positions: words
+        # from a 300-word vocabulary, so nearly every code is a match.
+        # Nothing reached it until 2026-12-13 (gcov over this suite).
+        _w = []
+        for _ in range(300):
+            _x = (1103515245 * _x + 12345) & 0xFFFFFFFF
+            _w.append(bytes(0x61 + ((_x >> (16 + k)) % 26) for k in range(5)))
+        _b = bytearray()
+        while len(_b) < 260000:
+            _x = (1103515245 * _x + 12345) & 0xFFFFFFFF
+            _b += _w[(_x >> 16) % 300] + b" "
+        data["positions.txt"] = bytes(_b)
         for name, content in sorted(data.items()):
             open(os.path.join(work, name), "wb").write(content)
         for level in (0, 1, 2):
@@ -599,15 +611,14 @@ def lh2(macextract, problems):
 
 LH3_N1, LH3_NP, LH3_CBIT, LH3_LENFIELD, LH3_BUFBITS = 286, 128, 9, 4, 16
 LH3_THRESHOLD = 3          # the shortest match the format expresses
-# The LONGEST is 31, measured 2026-09-27 and not derived. The alphabet is
-# 286 symbols and the decoders read a length as `c - (256 - 3)`, which
-# makes symbol 285 a match of 32 — and BOTH readers refuse it: LHa
-# reports a CRC error and this engine reports a truncated file, on the
-# same stream, while 3..31 round-trip through both at every distance
-# tried. Why 285 is not a length-32 code is NOT established; what is
-# established is where the ceiling sits (DECISIONS.md 2026-09-27, *the
-# encoder that only wrote literals*).
+# Symbol 285 is followed by 8 more bits, added to it (shuf.c,
+# decode_c_st0: `if (j == N1 - 1) j += getbits(EXTRABITS)`), so it is
+# a match of 32 to 287 bytes; sent without them, both readers refused it
+# (2026-09-27, when 31 was measured as a ceiling and not explained;
+# explained 2026-12-13, docs/formats/lzh-lh2-lh3.md). The default stays
+# 31; `maxmatch` above it sends 285 and the extra bits.
 LH3_MAXMATCH = 31
+LH3_LONGEST = 287
 
 
 class _Bits:
@@ -749,7 +760,7 @@ def _lz_tokens(data, maxmatch=LH3_MAXMATCH, maxdist=8192):
     return tokens
 
 
-def lh3_lz_stream(data):
+def lh3_lz_stream(data, maxmatch=LH3_MAXMATCH, fixed_p=False):
     """One -lh3- block that carries MATCHES.
 
     The length alphabet is 256..285, symbol = length + 253 for lengths
@@ -763,10 +774,14 @@ def lh3_lz_stream(data):
     LHa adjudicates this: `lh3()` extracts the archive with LHa before
     it asks this engine, so a stream LHa reads back wrong is the
     encoder's fault and says so."""
-    tokens = _lz_tokens(data)
+    tokens = _lz_tokens(data, maxmatch=maxmatch)
+
+    def sym_of(t):
+        return min(t[1] + 253, LH3_N1 - 1) if t[0] == "m" else t[1]
+
     freqs = [0] * LH3_N1
     for t in tokens:
-        freqs[t[1] + 253 if t[0] == "m" else t[1]] += 1
+        freqs[sym_of(t)] += 1
     lens = _huff_lengths(freqs, 15)
     codes = _canon(lens)
 
@@ -785,17 +800,34 @@ def lh3_lz_stream(data):
             out.put(lens[i] - 1, LH3_LENFIELD)
         else:
             out.put(0, 1)
-    out.put(1, 1)                        # an explicit position tree
-    for _ in range(LH3_NP):
-        out.put(7, LH3_LENFIELD)
+    if fixed_p:
+        # The fixed position code (shuf.c ready_made(1)): length 2 for
+        # symbol 0, one more from each of 1, 1, 3, 6, 13, 31 and 78.
+        out.put(0, 1)
+        plen, j, steps = [], 2, [1, 1, 3, 6, 13, 31, 78]
+        for i in range(LH3_NP):
+            while steps and steps[0] == i:
+                j += 1
+                steps.pop(0)
+            plen.append(j)
+        pcodes = _canon(plen)
+    else:
+        out.put(1, 1)                    # an explicit position tree
+        for _ in range(LH3_NP):
+            out.put(7, LH3_LENFIELD)
     for t in tokens:
         if t[0] == "l":
             out.put(codes[t[1]], lens[t[1]])
         else:
-            sym = t[1] + 253
+            sym = sym_of(t)
             out.put(codes[sym], lens[sym])
+            if sym == LH3_N1 - 1:
+                out.put(t[1] - 32, 8)
             pos = t[2] - 1
-            out.put(pos >> 6, 7)
+            if fixed_p:
+                out.put(pcodes[pos >> 6], plen[pos >> 6])
+            else:
+                out.put(pos >> 6, 7)
             out.put(pos & 63, 6)
     return out.bytes()
 
@@ -814,8 +846,9 @@ def lh3_archive(entries):
     out = b""
     for name, data, kw in entries:
         kw = dict(kw)
-        packed = (lh3_lz_stream(data) if kw.pop("lz", False)
-                  else lh3_stream(data, **kw))
+        packed = (lh3_lz_stream(data, **{k: v for k, v in kw.items()
+                                         if k != "lz"})
+                  if kw.get("lz") else lh3_stream(data, **kw))
         nb = name.encode("latin1")
         head = (b"-lh3-" + struct.pack("<I", len(packed))
                 + struct.pack("<I", len(data))
@@ -832,6 +865,11 @@ def lh3(macextract, problems):
         print("run_lzh: no LHa that decodes -lh3- — those cases are skipped")
         return 0
     text = b"LHarc 1.13 wrote -lh3- and almost nothing else ever did.\n" * 40
+    _x, _far = 0x1234, bytearray()
+    for _ in range(7000):
+        _x = (1103515245 * _x + 12345) & 0xFFFFFFFF
+        _far.append((_x >> 16) & 0xFF)
+    _far = bytes(_far) + bytes(_far[:2000])
     cases = [
         ("text.txt", text, {}),
         ("runs.bin", b"=" * 400 + b"\0" * 600 + b"ab" * 300, {}),
@@ -851,6 +889,19 @@ def lh3(macextract, problems):
                               for i in range(1500)) + b"tail" * 50,
          {"lz": True}),
         ("lzoverlap.bin", b"XY" + b"Z" * 400, {"lz": True}),
+        # Symbol 285 and its 8 more bits: matches of 32 to 287 bytes,
+        # which nothing here sent until 2026-12-13.
+        ("lzlong.bin", (b"=" * 700 + b"0123456789" * 40 + b"tail") * 3,
+         {"lz": True, "maxmatch": LH3_LONGEST}),
+        # The fixed position code, near and FAR: a 2,000-byte repeat
+        # 7,000 bytes back needs position symbol 109, a 9-bit code read
+        # past the 8-bit table. LHa 1.14i and XADMaster misread it (they
+        # compare a tree node with 512 and 1,024 where the tree has 128
+        # symbols); the LHa here, 1.14i-ac, does not, and `unar` aborts
+        # on it (docs/formats/lzh-lh2-lh3.md). Nothing sent the fixed
+        # code with a match until 2026-12-13.
+        ("lzfixed.txt", text, {"lz": True, "fixed_p": True}),
+        ("lzfar.bin", _far, {"lz": True, "fixed_p": True}),
     ]
     graded = 0
     work = tempfile.mkdtemp()

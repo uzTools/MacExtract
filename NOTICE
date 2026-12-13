@@ -2,16 +2,14 @@ MacExtract — a universal unarchiver for Classic Mac OS formats
 0BSD (see LICENSE): everything this project wrote itself, the maintainer's
 decision of 2026-11-08 (DECISIONS.md, *the code we wrote*), facts read in
 somebody else's code included: a layout, an offset or a rule is not theirs to
-license, only its expression is (btoa and MAR, below). The exceptions: two
-files hold code transcribed from the references below and are
+license, only its expression is (btoa and MAR, below). The exception: one
+file holds code transcribed from the references below and is
 LGPL-2.1-or-later (see LICENSE-LGPL-2.1), saying so in an
-SPDX-License-Identifier line — src/unc_lzdyn.c and src/sit14.c;
-third_party/zlib is zlib's;
+SPDX-License-Identifier line — src/sit14.c; third_party/zlib is zlib's;
 src/ss_dict.h holds Aladdin's bytes, mac/macextract_floppy_icon.r
 Apple's floppy outline and mac/macextract_folder_icon.r Apple's folder
 outline (all three below). The application and the CLI
-link the two LGPL files and zlib, so a binary carries their licences
-too.
+link the LGPL file and zlib, so a binary carries their licences too.
 
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
 -------------------------------------
@@ -29,11 +27,6 @@ here. A file that gains a citation fails the check; so does one that
 sheds its last, which is how a row leaves without anybody noticing by
 hand.
 
-  src/unc_lzdyn.c      -lh2- and -lh3-, the whole file, from libxad's
-                       clients/LhA.c, which XADLZHOldHandles.m carries
-                       unchanged. No permissive implementation
-                       of either method exists: lhasa has neither and
-                       LHa for UNIX is under its own licence.
   src/fmt_arc.c        facts: the method numbers, which methods run
                        into RLE90, the CRC contract and the name trim
                        (XADARCParser.m). 0BSD since 2026-12-13, when
@@ -185,7 +178,12 @@ This project's decoders are transcriptions/ports of algorithms from:
     `docs/formats/arc-container-and-coders.md` since the same day,
     derived from archives ARC 5.21q wrote to order
     (`tools/derive_arc.py`); methods 5/6/7 and 10 followed on
-    2026-12-13, from SEA's and PAK's own readers (above). And
+    2026-12-13, from SEA's and PAK's own readers (above). LZH's
+    `-lh2-` and `-lh3-` (`src/unc_lzdyn.c`), transcribed whole from
+    libxad's clients/LhA.c until 2026-12-13, are written since from
+    `docs/formats/lzh-lh2-lh3.md`, read in LHa for UNIX 1.14i-ac's own
+    reader (`dhuf.c`, Yoshizaki's, and `shuf.c`): facts, and no code of
+    LHa's is in this project. And
     **Compact Pro** is
     `docs/formats/compact-pro.md` since the same day — the format's
     own published description, three pages of The Unarchiver's format
