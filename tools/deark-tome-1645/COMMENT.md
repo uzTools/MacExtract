@@ -1,4 +1,7 @@
-# A comment for deark issue 71, drafted, not posted
+# A comment for deark issue 71, posted 2026-12-13
+
+Posted as https://github.com/jsummers/deark/issues/71#issuecomment-7667131028,
+identical to the body below.
 
 Where: https://github.com/jsummers/deark/issues/71 (*Classic Mac OS Tome
 File support*, open; deark's author asked there for failing files with
@@ -6,7 +9,7 @@ their expected output). Measured 2026-12-13 with deark 1.7.3 from
 `reference/` and the same file on deark's master (identical); the Tomes
 are the System 7.5.5 disk's and the Mac OS 8.6 CD's (tools/vmac/README.md
 names both), run through `tests/harness/run_tome.py --extra` with the
-stock and the patched build. The maintainer posts it.
+stock and the patched build.
 
 ## Body
 

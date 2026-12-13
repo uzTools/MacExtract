@@ -64,8 +64,9 @@ zeroed HFS param blocks (`PBHOpenSync` and siblings) are what ships. Measured
 glue fails 0/4, a verbatim copy fails 0/4, the copy with `ioMisc = NULL`
 alone passes 4/4 (DECISIONS.md 2026-10-13, *the bug was the footnote*).
 
-**Upstream, filed by the maintainer** (`tools/retro68-hopen-repro/`);
-MacExtract is unaffected by all three (its own zeroed param blocks, and
+**Upstream, filed by the maintainer** (`tools/retro68-hopen-repro/`;
+deark's, last, in `tools/deark-tome-1645/`). MacExtract is unaffected by
+the three Retro68 ones (its own zeroed param blocks, and
 `DropNext` reads `AppParmHandle` itself):
 
 - Retro68's `HOpen`/`HOpenRF`/`HOpenDF` glue leaves `ioMisc` as stack
@@ -88,6 +89,12 @@ MacExtract is unaffected by all three (its own zeroed param blocks, and
   https://github.com/autc04/multiversal/pull/22. MacExtract keeps its own
   blocks either way (DECISIONS.md 2026-11-09, *the glue that was measured
   inline*).
+- deark's InstaCompOne widens its long distance field at 1,644, not
+  1,645: 18 more Tome forks decode with the bound moved, none lost
+  (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
+  2026-12-13 as a comment on deark's open issue 71,
+  https://github.com/jsummers/deark/issues/71#issuecomment-7667131028
+  (`tools/deark-tome-1645/COMMENT.md`).
 
 **`HideCursor()` before drawing the grid — confirmed by reproduction**:
 without it a pointer dragged through the grid flips one bit of the result

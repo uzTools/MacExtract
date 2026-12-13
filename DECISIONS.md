@@ -29233,9 +29233,9 @@ deark refuses ("Bad distance code"), come out equal. So the corpus's Tomes
 do reach that position; deark's refusal had hidden it, where `run_tome.py`
 said no fork reached it.
 
-**A comment for deark's issue 71 is drafted, not posted**
-(`tools/deark-tome-1645/COMMENT.md`; MANUAL_TESTS.md, *A bug report,
-written and not posted*).
+**A comment for deark's issue 71**, `tools/deark-tome-1645/COMMENT.md`,
+posted by the maintainer the same day (BLOCKERS.md, *Upstream, filed by
+the maintainer*).
 
 **run_tome now drops a fork deark's own checksum refuses.** The 8.6 CD's
 `Seoul` has a text-codec block in the middle of its resource fork (the
