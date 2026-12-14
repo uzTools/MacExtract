@@ -103,7 +103,7 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 
 | forks | fixture | tried | what would close it |
 |---|---|---|---|
-| 168 | `sit14-wild-sitdlx703.sit`: 167 empty data forks, StuffIt Engine's resource fork | its own Installer installed the rest | StuffIt Expander 7.0.3 through `compat9.py`'s Finder route, not yet run on it |
+| 168 | `sit14-wild-sitdlx703.sit`: 167 empty data forks, StuffIt Engine's resource fork | its own Installer installed the rest; Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` | a reader of method 14 other than the Installer; none is known (hypothesis: it is the Installer's alone) |
 | 10 | `synth-sit14.sit` | Expander 7.0.3 writes nothing | a method-14 reader that takes it |
 | 12 | `synth-sit-rle90.sit` | Expander 4.0.2 "damaged", 7.0.3 nothing | another classic StuffIt reader |
 | 33 | four DiskDoubler self-extractors' data forks | DD Expand 3.7.7: "smaller than it should be" | each whole self-extractor, run as itself |

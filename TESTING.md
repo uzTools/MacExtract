@@ -497,7 +497,7 @@ manifest does not show.
 |---|---|---|---|
 | StuffIt | 2,731 | 12 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`); `sitopt-wild-Phantom.sit`'s resource fork **StuffIt Expander 7.0.3**, 2026-12-14. Left: `synth-sit-rle90.sit`, which 4.0.2 calls damaged and 7.0.3 writes nothing for |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 167 empty data forks and StuffIt Engine's resource fork of that archive, which Expander 7.0.3 has not been run on, and `synth-sit14.sit`'s 10, which 7.0.3 writes nothing for (2026-12-14) |
+| StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 167 empty data forks and StuffIt Engine's resource fork of that archive, for which Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` (2026-12-14), and `synth-sit14.sit`'s 10, which 7.0.3 writes nothing for (2026-12-14) |
 | Zip | 646 | 0 | **Info-ZIP UnZip 6.00** reproduces 15 archives' forks, **UnZip 1.01** for the Macintosh `shrink-wild-titanic.zip`'s (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; 48 forks deark |
 | MacBinary | 474 | 0 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. the six unpadded MacBinary I files' data forks deark too (*The last readers*) |
 | BinHex (4.0) | 408 | 0 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes, deark (*The last readers*) |
@@ -3383,7 +3383,9 @@ Expander launched once from its volume first, or the Finder does not know
 it): on `sitopt-wild-Phantom.sit` it writes the resource fork byte-identical
 to the record and stops on the data fork with "Format error" #17540, so that
 fork is recorded as a `rsrc_oracle`; on `synth-sit14.sit` and
-`synth-sit-rle90.sit` it writes nothing and says nothing. `sit5exp.py
+`synth-sit-rle90.sit` it writes nothing and says nothing, nor on
+`sit14-wild-sitdlx703.sit` (on an 80 MB transfer volume, its output being
+31.5 MB), typed `SIT5` or `SIT!`. `sit5exp.py
 --expander 703`'s Navigation Services route expanded nothing on all three,
 with the Choose click held 0.9 s or 0.08 s.
 
