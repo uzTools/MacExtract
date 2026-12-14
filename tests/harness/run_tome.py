@@ -39,6 +39,11 @@ flag word compared.
      section 4's rule to what GX 1.1.3's Easy Install put in the Fonts
      folder (GXDIR), Tekton Plus RegularSC excepted (GXLEFT). Skipped,
      LOUDLY, without that install.
+  6. The other two `ircp` files, AppleTalk's network items and `Actualización
+     Tomo 1`: each output resource Apple shipped stored plain elsewhere
+     (IRCP_REFS: 22 and 53, the System 7.5.5 disk's and El Mac 7's) must
+     equal that copy byte for byte, and the CLI must write the same names
+     under NAME.rsrc and ._NAME. Skipped, LOUDLY, without both images.
   3. Damage: every 61st byte of a fork stream changed, and the file cut at
      every 997th byte. A change that decodes to the right length is
      caught by Apple's checksum unless no output depends on it; what must
@@ -56,11 +61,10 @@ its output complete and no bit of input left.
 forks it was matched on (its start value and final NOT were fitted to them,
 not read from code). An ircp's inner Tomes, if the wrapper hides them (see
 FORMATS.md). The two longest text-codec length codes, which no stream here
-uses. Dates, which run_diff.py does not compare either. In sections 4
-and 5, the other two `ircp-wild-*` fixtures — AppleTalk's network items and
-`Actualización Tomo 1` — which no suite here grades (DECISIONS.md
-2026-11-11, *the parts the Installer expands*, has the one-off grading);
-the resources' attributes,
+uses. Dates, which run_diff.py does not compare either. In section 6,
+the network items' 153 resources Apple shipped nowhere plain here (A/ROSE
+1.2.1's 99, TokenTalk 2.5.2's 36, 18 of the package's own) and 13 of
+`Actualización Tomo 1`'s 66; in sections 4 to 6, the resources' attributes,
 which a record does not carry; and whether the fonts render, which the
 emulator settled once.
 
@@ -751,6 +755,200 @@ def ircp_fonts(mx, work):
           "but for the FOND's ids" % (graded, len(GXFONTS)))
 
 
+# --- section 6: the two ircp packages no install here holds whole ----------
+
+# El Mac 7's CD (`~/.cache/macextract/elmac7/`), the source of every
+# `ircp-wild-*` fixture: its other files carry many of these resources
+# stored plain, as the System 7.5.5 disk's do. Partition 1 is its HFS volume.
+ELMAC7 = os.path.expanduser(os.environ.get(
+    "UNC_ELMAC7", "~/.cache/macextract/elmac7/El Mac 7.iso"))
+
+# Each resource of the two packages' output that Apple shipped stored
+# plain elsewhere, by (output file, type, id), under the file that holds
+# that copy: found by indexing every resource of both volumes (2026-12-14;
+# DECISIONS.md, *the network items Apple shipped twice*). The fixture's own
+# file on the CD is not a source; the other package, `Actualización Tomo 1`,
+# is, its resources being stored plain. The rest have no plain copy here:
+# A/ROSE 1.2.1 and TokenTalk 2.5.2 exist only installed.
+IRCP_REFS = {
+    'networkitems': {
+        ('755', ':System Folder:Extensions:Apple Guide'): [
+            ('A:ROSE', 'FREF', 128),
+        ],
+        ('755', ':System Folder:System'): [
+            ('Compressed Network Items', 'ltlk', 4),
+            ('Compressed Network Items', 'ltlk', 5),
+            ('Compressed Network Items', 'lefT', 0),
+            ('Compressed Network Items', 'iopc', 127),
+            ('Compressed Network Items', 'iopc', 128),
+            ('Compressed Network Items', 'STR#', -16408),
+            ('Compressed Network Items', 'STR#', -16504),
+            ('Compressed Network Items', 'STR#', -16503),
+            ('Compressed Network Items', 'DRVR', 127),
+            ('Compressed Network Items', 'AINI', 30),
+            ('Compressed Network Items', 'AINI', 30000),
+            ('Compressed Network Items', 'AINI', 32000),
+            ('Compressed Network Items', 'ROvr', 0),
+        ],
+        ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 1:Actualización Tomo 1'): [
+            ('Compressed Network Items', 'DRVR', 9),
+        ],
+        ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 13:Network Software Installer:AppleTalk Files:Compressed Network Items'): [
+            ('Compressed Network Items', 'vers', 1),
+        ],
+        ('755', ':files:Updates:System 7.5.5 Update - 1:Tome1'): [
+            ('Compressed Network Items', 'ics8', -16455),
+            ('Compressed Network Items', 'ics4', -16455),
+            ('Compressed Network Items', 'ics#', -16455),
+            ('Compressed Network Items', 'ICN#', -16455),
+            ('Compressed Network Items', 'icl8', -16455),
+            ('Compressed Network Items', 'icl4', -16455),
+        ],
+    },
+    'update1': {
+        ('755', ':System Folder:System'): [
+            ('Actualización Tomo 1', 'DRVR', 126),
+            ('Actualización Tomo 1', 'DRVR', 10),
+            ('Actualización Tomo 1', 'DRVR', -20066),
+            ('Actualización Tomo 1', 'drvr', 9),
+            ('Actualización Tomo 1', 'lmgr', 0),
+            ('Actualización Tomo 1', 'lmgr', 1),
+            ('Actualización Tomo 1', 'AINI', 30),
+            ('Actualización Tomo 1', 'AINI', 32000),
+            ('Actualización Tomo 1', 'AINI', 30000),
+            ('Actualización Tomo 1', 'otdr', 9),
+            ('Actualización Tomo 1', 'otlm', 9),
+            ('Actualización Tomo 1', 'lefT', 0),
+            ('Actualización Tomo 1', 'STR#', -16503),
+            ('Actualización Tomo 1', 'atlk', 1),
+            ('Actualización Tomo 1', 'atlk', 3),
+            ('Actualización Tomo 1', 'iopc', 128),
+            ('Actualización Tomo 1', 'iopc', 127),
+            ('Actualización Tomo 1', 'ltlk', 0),
+            ('Actualización Tomo 1', 'ltlk', 1),
+            ('Actualización Tomo 1', 'ltlk', 2),
+            ('Actualización Tomo 1', 'ltlk', 3),
+            ('Actualización Tomo 1', 'ltlk', 6),
+            ('Actualización Tomo 1', 'ltlk', 7),
+            ('Actualización Tomo 1', 'ltlk', 8),
+            ('Actualización Tomo 1', 'ltlk', 9),
+            ('Actualización Tomo 1', 'itlk', 11),
+            ('Actualización Tomo 1', 'itlk', 28),
+            ('Actualización Tomo 1', 'KCHR', 8),
+            ('Actualización Tomo 1', 'KCHR', 11),
+            ('Actualización Tomo 1', 'KCHR', 28),
+            ('Actualización Tomo 1', 'KCHR', 80),
+            ('Actualización Tomo 1', 'KCHR', 87),
+            ('Actualización Tomo 1', 'kcs#', 8),
+            ('Actualización Tomo 1', 'kcs#', 11),
+            ('Actualización Tomo 1', 'kcs#', 28),
+            ('Actualización Tomo 1', 'kcs#', 80),
+            ('Actualización Tomo 1', 'kcs#', 87),
+            ('Actualización Tomo 1', 'kcs4', 8),
+            ('Actualización Tomo 1', 'kcs4', 11),
+            ('Actualización Tomo 1', 'kcs4', 28),
+            ('Actualización Tomo 1', 'kcs4', 80),
+            ('Actualización Tomo 1', 'kcs4', 87),
+            ('Actualización Tomo 1', 'DLOG', -20065),
+            ('Actualización Tomo 1', 'wart', 1),
+            ('Actualización Tomo 1', 'wart', 2),
+        ],
+        ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 2:Actualización Tomo 2'): [
+            ('Actualización Tomo 1', 'vers', 1),
+        ],
+        ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 3:General'): [
+            ('Actualización Tomo 1', 'vers', 2),
+        ],
+        ('755', ':files:Updates:System 7.5.5 Update - 1:Tome1'): [
+            ('Actualización Tomo 1', 'ics8', -16455),
+            ('Actualización Tomo 1', 'ics4', -16455),
+            ('Actualización Tomo 1', 'ics#', -16455),
+            ('Actualización Tomo 1', 'ICN#', -16455),
+            ('Actualización Tomo 1', 'icl8', -16455),
+            ('Actualización Tomo 1', 'icl4', -16455),
+        ],
+    },
+}
+
+
+class PartitionVolume(Volume):
+    """One partition of a partitioned image, through hfsutils."""
+
+    def __init__(self, img, home, part, name):
+        self.name = name
+        self.env = dict(os.environ, HOME=home)
+        self.ok = run(["hmount", img, part], env=self.env).returncode == 0
+        self.index = {}
+
+
+def ircp_refs(mx, work, vols):
+    """The network items' and `Actualización Tomo 1`'s output, resource
+    for resource, against Apple's plain copies (IRCP_REFS); and the names
+    the same under both of the CLI's sidecar layouts."""
+    v755 = next((v for v in vols if v.name == "System 7.5.5"), None)
+    if not v755 or not os.path.exists(ELMAC7):
+        print("  SKIPPED: needs both %s and %s (tools/vmac/README.md says "
+              "where they come from)" % (DISK755, ELMAC7))
+        return
+    home = os.path.join(work, "home-elmac7")
+    os.makedirs(home, exist_ok=True)
+    vel = PartitionVolume(ELMAC7, home, "1", "El Mac 7")
+    if not vel.ok:
+        fail("cannot mount %s" % ELMAC7)
+        return
+    byvol = {"755": v755, "elmac7": vel}
+    try:
+        for key, groups in IRCP_REFS.items():
+            fx = os.path.join(FIXDIR, "ircp-wild-%s.bin" % key)
+            names = []
+            for layout in ([], ["--forks", "hidden"]):
+                out = os.path.join(work, "ircp6")
+                shutil.rmtree(out, ignore_errors=True)
+                os.makedirs(out)
+                r = run([mx, "x"] + layout + ["-o", out, fx])
+                if r.returncode != 0:
+                    fail("%s: exit %d: %s" % (key, r.returncode,
+                                              r.stderr[-200:]))
+                names.append(sorted(f for f in os.listdir(out)
+                                    if not f.endswith(".rsrc")
+                                    and not f.startswith("._")))
+                if not layout:
+                    mine = {f[:-5]: resources(readf(os.path.join(out, f)))
+                            for f in os.listdir(out) if f.endswith(".rsrc")}
+            if names[0] != names[1]:
+                fail("%s: %r under NAME.rsrc, %r under ._NAME" %
+                     (key, names[0], names[1]))
+            graded = 0
+            for (vol, path), rows in groups.items():
+                _d, ref = byvol[vol].forks(path.encode("mac_roman"),
+                                           os.path.join(work))
+                theirs = resources(ref)
+                if not theirs:
+                    fail("%s: no resource fork in %s's %s" % (key, vol, path))
+                    continue
+                for row in rows:
+                    out, ty, rid = row[:3]
+                    rty, rrid = row[3:] if len(row) > 3 else (ty, rid)
+                    a = (mine.get(out) or {}).get((ty.encode("mac_roman"),
+                                                   rid))
+                    b = theirs.get((rty.encode("mac_roman"), rrid))
+                    if not a or not b or a[2] != b[2]:
+                        fail("%s: %s %s %d is not %s's %s %d in %s" %
+                             (key, out, ty, rid, vol, rty, rrid, path))
+                        continue
+                    graded += 1
+                    if graded == 1:
+                        bad = bytearray(a[2])
+                        bad[len(bad) // 2] ^= 1
+                        if bytes(bad) == b[2]:
+                            fail("%s: the control (one byte changed) "
+                                 "compared equal" % key)
+            print("  %s: %d resources equal Apple's plain copies; names "
+                  "the same in both layouts" % (key, graded))
+    finally:
+        vel.close()
+
+
 def write_manifest(mx, deark, t, work, vols):
     """fixtures/manifests/<fixture>.json from deark and Apple's installed
     copies; a fork neither grades is unadjudicated, with the reason."""
@@ -875,6 +1073,9 @@ def main():
         parts(a.macextract, pf, work, v755)
         print("5. 'part' resources of an ircp file: QuickDraw GX's fonts")
         ircp_fonts(a.macextract, work)
+        print("6. 'part' resources of an ircp file: AppleTalk's network "
+              "items, and Actualización Tomo 1")
+        ircp_refs(a.macextract, work, vols)
     finally:
         for v in vols:
             v.close()

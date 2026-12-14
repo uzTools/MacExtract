@@ -3943,9 +3943,19 @@ fixtures came from (FORMATS.md, *Apple Installer Tomes*).
    Apple Chancery's, the installed files missing, the RegularSC exception
    removed.
 
-   Sections 4 and 5 cannot see the other two `ircp-wild-*` fixtures
-   (network items, `Actualización Tomo 1`), which no suite grades, the
-   resources' attributes, or whether the fonts render.
+6. **The other two `ircp` files**, AppleTalk's network items and
+   `Actualización Tomo 1`: each output resource Apple shipped stored plain
+   in another file, on the System 7.5.5 disk or El Mac 7's CD, is held to
+   that copy byte for byte (`IRCP_REFS`, 22 and 53), and the CLI must write
+   the same names under `NAME.rsrc` and `._NAME`. Skipped, and said so,
+   without both images. **Made to fail** (2026-12-14): the CLI before that
+   day names the package's own file `._Compressed Network Items` under
+   `._NAME`; one changed byte of a resource compares unequal.
+
+   Sections 4 to 6 cannot see the network items' 153 resources no plain
+   copy here holds (A/ROSE 1.2.1's 99, TokenTalk 2.5.2's 36, 18 of the
+   package's own), 13 of `Actualización Tomo 1`'s 66, the resources'
+   attributes, or whether the fonts render.
 
 **Controls**: a record claiming one byte more than its stream's tokens use
 is refused; deark's fork and the resource comparison each see one changed

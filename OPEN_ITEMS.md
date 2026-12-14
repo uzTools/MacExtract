@@ -217,8 +217,12 @@ grade against.
 
 ## Apple Installer Tomes: what is not graded
 
-FORMATS.md, *Apple Installer Tomes*. **Two of the six `ircp` fixtures are
-in no suite**: network items, graded once by hand against the 7.5.0 disk,
-and `Actualización Tomo 1`; their forks carry no record checksum, so
-Apple's per-fork checksum does not reach them. The four GX fonts are
-`run_tome.py`'s (TESTING.md).
+FORMATS.md, *Apple Installer Tomes*. Their forks carry no record checksum,
+so Apple's per-fork checksum does not reach the `ircp` files; the four GX
+fonts are graded whole by `run_tome.py`'s section 5, the other two in part
+by section 6 (TESTING.md):
+
+| fixture | graded | not graded | what would close it |
+|---|---|---|---|
+| `ircp-wild-networkitems.bin` | 22 of 175 resources, by Apple's plain copies on the System 7.5.5 disk and El Mac 7's CD | A/ROSE 1.2.1 (99), TokenTalk 2.5.2 (36) and 18 of the package's own: no plain copy reachable; Network Software Installer 1.5.1, the release that names them, ships them compressed too | those files as Apple's Installer installs them: NSI 1.5.1's (`~/.cache/macextract/specimens/nsi151/`) on System 7.5.5, or on 7.5.0 from Apple's System 7.5 CD |
+| `ircp-wild-update1.bin` | 53 of 66 | 13, among them the package's own `vers` and `STR ` -16397, which an install drops | the Spanish 7.5 Update 2.0 installed on 7.5.0, as on 2026-11-11 (not kept) |

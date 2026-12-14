@@ -701,6 +701,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f creation date is LHA for OS/2's own
 - 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback, MacBinary I's date test and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays
 - 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
+- 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, 75 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 
 ---
 
@@ -29833,3 +29834,42 @@ decode from the file's first byte, skipping every character outside
 and the broken sum. With this no file under `src/` carries a fact read
 only in XADMaster, libxad or macutils (NOTICE; `check_provenance.py`
 holds none).
+
+## 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, 75 of 241; the CLI named a package's own file after its sidecar under --forks hidden
+
+**Asked by the maintainer**: grade the two `ircp` fixtures no suite covered.
+deark has no `part` reader, and the System 7.5.0 disk the Spanish 7.5
+Update was installed on for the one-off of 2026-11-11 was not kept.
+
+**What was measured.** Every resource on the System 7.5.5 disk and on El
+Mac 7's CD (the fixtures' source; about 50,000) was hashed and the two
+packages' output looked up among them. A resource stored plain anywhere
+grades the decoding: those bytes owe nothing to this engine. The fixture's
+own file is not a source; the other package, whose 66 resources are
+stored plain, is. Network items: 22 of 175 found (21 of the package's 39,
+1 of `A:ROSE`'s 100, none of `TokenTalk Parts`' 36). `Actualización Tomo
+1`: 53 of 66, 45 of them installed on the 7.5.5 disk. Each is pinned to
+its copy in `run_tome.py`'s section 6 (`IRCP_REFS`), which fails on one
+changed byte.
+
+**What is not reachable.** `A:ROSE` is A/ROSE 1.2.1, its `vers` 2
+"Network Software Installer ZM-1.5.1"; `TokenTalk Parts` is TokenTalk
+2.5.2. NSI 1.5.1 (Macintosh Repository, `NSI_1.5.1.sit`, sha256
+f911f326…0844, kept in `~/.cache/macextract/specimens/nsi151/`) is a
+1,440 KB floppy that ships them as the same compressed package, its data
+fork equal to the fixture's and its resource fork another build (93,662
+against 96,232 B). El Mac 7's own installer has TokenTalk 2.5.7, which
+shares no bytes with 2.5.2. So those files exist plain only once an
+Installer has installed them (OPEN_ITEMS.md, *Apple Installer Tomes*).
+
+**A CLI bug, found on the way.** The network items' data fork is itself a
+Tome, so its resource fork is read beside it as a side layer, and that
+layer named the package's own file after its input: under `--forks
+hidden` the sidecar `._Compressed Network Items`, which has no extension
+to strip, so the file came out as `._Compressed Network Items` beside a
+sidecar `._._Compressed Network Items`. Under `NAME.rsrc` the `.rsrc` was
+stripped as an extension and the name came out right by accident. The
+side layer now takes the Tome's own file as its name hint, as the empty
+data fork's case already did. Section 6 compares the names under both
+layouts, and the CLI before failed it. The Mac shell names after the
+package and was not affected.

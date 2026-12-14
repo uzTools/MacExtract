@@ -2728,6 +2728,8 @@ typedef struct {
     int      side_ret;          /* a Tome's resource fork, read beside it:
                                  * its exit code, 0 if none or clean     */
     int      is_side;
+    char     sidename[PATHBUF]; /* that side layer's name hint: the Tome's
+                                 * own file, the package's name           */
 } LayerState;
 
 /* One layer's own plumbing: the engine's callbacks and what they hold. */
@@ -3778,6 +3780,11 @@ static int run_layer(const CliArgs *a, LayerState *st)
 
     memset(&L, 0, sizeof L);
     L.file = st->curfile;
+    /* A Tome's resource fork read beside it is named after the Tome's
+     * file, not after the sidecar it is read from: `._NAME` has no
+     * extension to strip (measured 2026-12-14, `ircp-wild-networkitems`
+     * under --forks hidden came out as `._Compressed Network Items`). */
+    if (st->is_side && st->sidename[0]) L.hint = st->sidename;
     /* An empty data fork whose resource fork holds parts: that fork is
      * the archive (an 'ircp' file), under the file's own name. */
     if (!st_forced(a, st) && stat(L.file, &st_in) == 0 &&
@@ -3816,6 +3823,7 @@ static int run_layer(const CliArgs *a, LayerState *st)
             side.kept = st->kept;
             side.longname = st->longname;
             side.is_side = 1;
+            snprintf(side.sidename, sizeof side.sidename, "%s", L.file);
             /* Under an envelope, the file both forks came out of is
              * litter now, and its archive-named file is the parts' to
              * replace: the deletion is the side layer's, which defers a
