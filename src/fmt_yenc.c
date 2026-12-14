@@ -135,9 +135,9 @@ static uint32_t ye_num(YeRun *r, const char *t, int hex)
     for (; i < r->klen; i++) {
         uint8_t ch = r->key[i];
         uint32_t d;
-        if (ch >= '0' && ch <= '9') d = ch - '0';
+        if (ch >= '0' && ch <= '9') d = (uint32_t)(ch - '0');
         else if (hex && (ch | 0x20) >= 'a' && (ch | 0x20) <= 'f')
-            d = (ch | 0x20) - 'a' + 10;
+            d = (uint32_t)((ch | 0x20) - 'a' + 10);
         else break;
         if (hex ? v > 0x0FFFFFFFu : v > 429496729u || (v == 429496729u && d > 5))
             r->over = 1;
@@ -267,9 +267,13 @@ int unc_yenc_extract(UncCtx *c)
                                    + 1 + YE_CHUNK
                                    + YE_PARTS * sizeof(YePart));
     if (!r.iobuf) return UNC_ERR_MEM;
+    /* The parts first, where the allocation is aligned: after the
+     * keyword line they sat at an odd address, which a 68000 faults on
+     * and Mini vMac does not (found by fuzzing under UBSan). */
+    early = (YePart *)(void *)r.iobuf;
+    r.iobuf += YE_PARTS * sizeof(YePart);
     r.key = r.iobuf + UNC_IOBUF + UNC_IOBUF;
     r.chunk = r.key + YE_KEY_MAX + 1;
-    early = (YePart *)(void *)(r.chunk + YE_CHUNK);
     r.c = c;
     r.over = 0;
     r.done0 = c->ps.done;
@@ -393,7 +397,7 @@ int unc_yenc_extract(UncCtx *c)
         k = err == UNC_OK ? ye_next_key(&r) : err;
     }
     if (k < 0 && err == UNC_OK && !any) err = k;
-    unc_free(c->al, r.iobuf);
+    unc_free(c->al, early);
     if (!any && err == UNC_OK) return UNC_ERR_FORMAT;
     return err;
 }

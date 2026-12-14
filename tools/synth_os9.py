@@ -12,6 +12,7 @@ into `fixtures/`.
     tools/synth_os9.py --kind mime -o fixtures/synth-os9-mime.mim
     tools/synth_os9.py --kind rar  -o fixtures/synth-os9-rar.rar
     tools/synth_os9.py --kind btoa -o fixtures/synth-os9-btoa.btoa
+    tools/synth_os9.py --kind yenc -o fixtures/synth-os9-yenc.yenc
 
 Deterministic, because `fixtures/SOURCES.md` records the SHA-256 and
 `tools/check_docs.py` regenerates every `synthetic:` row in `ci.sh`.
@@ -97,7 +98,20 @@ def kind_btoa():
         return r.stdout
 
 
-KINDS = {"mime": kind_mime, "rar": kind_rar, "btoa": kind_btoa}
+def kind_yenc():
+    """tests/harness/run_yenc.py's writer, from the yEnc draft 1.3: two
+    files, the first in three parts saved out of order, so one fixture
+    reaches every path of the reader (the early part read back, the second
+    name started again). Pure Python: no reference is needed."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "harness"))
+    import run_yenc
+    data = DATA + bytes(range(256))
+    p = run_yenc.parts(data, 3, b"os9-yenc.dat")
+    return p[1] + p[0] + p[2] + run_yenc.single(DATA, b"os9-yenc.txt")
+
+
+KINDS = {"mime": kind_mime, "rar": kind_rar, "btoa": kind_btoa,
+         "yenc": kind_yenc}
 
 
 def main():

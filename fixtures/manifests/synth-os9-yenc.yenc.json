@@ -1,0 +1,23 @@
+{
+ "entries": [
+  {
+   "data_sha256": "e33b16789bc03cc896ef4291f53a630acc9d2e009548db33c5797e4544c1e55c",
+   "data_size": 576,
+   "name": "os9-yenc.dat",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "1e3287c069a453f9fe9bef932d3aa5ac045cdb9b580473f4794359c93e86cfc4",
+   "data_size": 320,
+   "name": "os9-yenc.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "synth-os9-yenc.yenc",
+ "format": "yEnc",
+ "oracle": "the bytes that went in: tools/synth_os9.py --kind yenc's input, two files, the first in three parts saved out of order; J\u00fcrgen Helbing's own yDecoder agrees on the shapes it reads and yEnc TZ 1.13 wrote the same bytes for parts out of order (tests/harness/run_yenc.py; TESTING.md, *yEnc*)",
+ "sha256": "4ca78471d22e49e299c5127cd41f1b21f66a64168540430314ff52f311964a6a",
+ "size": 1382
+}

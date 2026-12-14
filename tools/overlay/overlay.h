@@ -100,12 +100,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * AppleSingle/AppleDouble beside it,
                                     * 7,158 B: the envelopes, which keep
                                     * the whole bundle anyway */
-#define OVL_ID_BTOA          141   /* btoa/atob and, since 2026-12-14,
-                                    * yEnc: small text envelopes that
-                                    * nothing calls into and that call
-                                    * nothing, kept together (DECISIONS.md
-                                    * 2026-12-14, *the encoding Usenet
-                                    * took up*)                         */
+#define OVL_ID_BTOA          141   /* btoa/atob, which nothing calls into
+                                    * and which calls nothing            */
 #define OVL_ID_SQP           142   /* AppleLink packages. Its own image for
                                     * the same reason as the two above: it
                                     * calls into the codecs image for LZW
@@ -138,7 +134,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                    * setup, before the join (seg_setup.inc.c). */
 #define OVL_ID_SEGRUN        147   /* a set's run-time shell code
                                    * (seg_run.inc.c): kept by a set */
-#define OVL_IMAGE_MAX         20
+#define OVL_ID_YENC          148   /* yEnc, which nothing calls into and
+                                    * which calls nothing: its own image,
+                                    * as btoa has, for the reader of the
+                                    * code (DECISIONS.md 2026-12-14, *the
+                                    * encoding Usenet took up*)         */
+#define OVL_IMAGE_MAX         21
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31

@@ -1712,7 +1712,11 @@ inputs must be those bytes, and its refusal of the one with no `crc32=`
 is asserted (tools/vmac/README.md, *yEnc TZ 1.13*). Shown to fail: the
 build before yEnc fails the ten reads, a decoder that drops the escape's
 64 fails them too, one that ignores `pcrc32=` fails that case, and one
-changed byte in yEnc TZ's output fails its check.
+changed byte in yEnc TZ's output fails its check. `synth-os9-yenc.yenc`
+puts the reader in the differential and robustness suites and the overlay
+lane besides; 9,000 mutated runs under the sanitizers, by hand and not in
+`ci.sh`, found the one misaligned table (DECISIONS.md 2026-12-14, *the
+encoding Usenet took up*).
 
 **What it cannot see.** No yEnc file from the wild. Helbing's decoder reads
 parts only in order and lines only up to LF, and neither it nor yEnc TZ's
@@ -4638,7 +4642,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,023 files, and the
+- **Any file it is not handed**: the corpus is 1,024 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

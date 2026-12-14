@@ -969,6 +969,7 @@ stamps the time it ran, so the bytes cannot be made again; a
 | synth-os9-btoa.btoa | 084b016918298e544fe23e403799cf44979bf87f7d1d2dd88cba5496eb5cc24c | 731 | synthetic:tools/synth_os9.py --kind btoa |
 | synth-os9-mime.mim | 394ebaa16ef4a21a972f69bfdde73ef3a44038b72041c6742413b2d12ffcefd6 | 1248 | synthetic:tools/synth_os9.py --kind mime |
 | synth-os9-rar.rar | 0f3a316838cf548420de828977df1bfa5fe20a667a05446aaab7d0251c8401ad | 71 | synthetic:tools/synth_os9.py --kind rar |
+| synth-os9-yenc.yenc | 4ca78471d22e49e299c5127cd41f1b21f66a64168540430314ff52f311964a6a | 1382 | synthetic:tools/synth_os9.py --kind yenc |
 | synth-packit-1.pit | 97e30f742867f12346937fae54cb9b274328602a5a9ee6801810e5e004183879 | 3385 | synthetic:tools/synth_pit.py --seed 1 |
 | synth-packit-2.pit | 8c9fbb2e5a777c11937624ed5ed6885c59b730d27d8092a9dc7a9c0f6d877f7a | 3367 | synthetic:tools/synth_pit.py --seed 2 |
 | synth-packit-3.pit | 3102287e41ab3fa714b8a2a0a62e00319773b95f7333f169dbb7769c1e5c35f5 | 3381 | synthetic:tools/synth_pit.py --seed 3 |

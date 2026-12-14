@@ -841,12 +841,27 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_btoa.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
-            ${ENGINE_DIR}/src/fmt_yenc.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_btoa.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_btoa.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
+            ${OVL_DEPS})
+
+# yEnc. Its own image, as btoa has: nothing calls into it and it calls
+# nothing. The PROBE stays out, with every other probe.
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_yenc.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_YENC
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_yenc.r
+            ${ENGINE_DIR}/tools/overlay/ovl_yenc.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_yenc.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_yenc.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_yenc.c
             ${OVL_DEPS})
 

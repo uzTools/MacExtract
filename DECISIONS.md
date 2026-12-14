@@ -703,7 +703,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
-- 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; in btoa's image, 0 B resident
+- 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
 
 ---
 
@@ -29933,7 +29933,7 @@ decodes a file the transcription wrote to the bytes, `Junk` and `Test`.
 (CORRECTED the same day from "not run: Microsoft BASIC is not on this
 machine": it was one download away.)
 
-## 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; in btoa's image, 0 B resident
+## 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
 
 **Claim (measured).** yEnc was a lead in OPEN_ITEMS (*Formats classic Mac
 programs wrote that nothing here opens*), named only by yEnc TZ's entry at
@@ -29948,18 +29948,36 @@ inputs, the same bytes for seven, and the eighth, with no `crc32=`, written
 as an empty `four-nocrc.bin.broken` after "No ` crc32=' tag found" — the
 departure the reader states, measured.
 
-**Where it lives.** In btoa's image rather than an image of its own: both
-are small text envelopes that call nothing, and the maintainer would
-rather keep them together than add an image, heap not being what they are
-short of. Opening a btoa or yEnc file loads 5,520 B (btoa alone was
-2,496). A 21st image was never priced: `OVL_IMAGE_MAX` sizes 6 B a slot in
-the lazy loader, the rest unmeasured.
+**Where it lives.** In an image of its own, the 21st (`OVL_ID_YENC`, 148;
+`OVL_IMAGE_MAX` 21), the maintainer's call: decoders that are separate in
+the code stay separate in the images, for whoever reads them. It was
+first put in btoa's image, which needed no new image; built both ways and
+measured, the own image costs 0 B resident in all three builds (the lazy
+loader's 6 B a slot fell into padding: its A5 is 5,720 B either way) and
+116 B more of bundle on disk, and btoa's image stays 2,496 B instead of
+loading yEnc's 3 KB with it. The KEEP byte's five low bits take image 21.
 
-**Cost.** Shipped resident CODE and A5: 0, eager and lazy. The image +3,024
-B, the sniffer's +452, the bundle +3,476; the all-resident control +3,412 B
-CODE and +124 B A5, which costs it `derived-unshar_1.11_folder.sit` at
-sys6-512K (short by 3,428 B): PENDING the maintainer's call. Peak heap
-9,133 B.
+**Cost.** Shipped resident CODE and A5: 0, eager and lazy. The yEnc image
+3,124 B, the sniffer's +452, the bundle +3,588; the all-resident control
++3,408 B CODE and +96 B A5, which costs it `derived-unshar_1.11_folder.sit`
+at sys6-512K (short by 3,396 B): PENDING the maintainer's call. Peak heap
+9,133 B, one allocation whatever the input.
+
+**A misaligned table, found by fuzzing.** The 32 early parts first sat
+after the keyword line, at an odd address: UBSan's alignment check
+stopped the first of 9,000 mutated runs of the CLI. A 68000 takes an
+address error there, and Mini vMac raises none, so yEnc TZ's run and every
+emulator tier would have passed it; the table is now first in the
+allocation, and the 9,000 runs are clean. A fixture,
+`synth-os9-yenc.yenc` (two files, the first in three parts out of order),
+puts the reader in the differential suite (1,002), the robustness suite
+(10,020 variants clean) and the overlay lane under qemu-m68k.
+
+**A count corrected, found on the way.** FORMATS.md's whole-corpus tier
+run said "over all 1,001 fixtures" with its tallies out of 992: two
+commits had moved the population (to 993, then 1,001) to quiet
+`check_docs` without re-running it. It reads 992 again, declared
+historical in `check_docs`' CORPUS_HISTORICAL.
 
 **Not done.** A set split across several files is not joined, and no yEnc
 file from the wild is here (OPEN_ITEMS.md, *yEnc: what is left*).

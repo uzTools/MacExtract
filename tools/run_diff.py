@@ -71,6 +71,10 @@ IMPLEMENTED = {
     # Apple's Installer's own output on the System 7.5.5 disk where it has
     # no codec (tests/harness/run_tome.py).
     "Installer Tome": "Installer Tome",
+    # Nor yEnc: the bytes tools/synth_os9.py encoded, with Helbing's own
+    # yDecoder and yEnc TZ's output agreeing on the shapes they read
+    # (tests/harness/run_yenc.py).
+    "yEnc": "yEnc",
 }
 
 # A fixture whose oracle names a format this engine does not have. Until
