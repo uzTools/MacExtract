@@ -68,7 +68,7 @@
  ],
  "fixture": "synth-sit14.sit",
  "format": "StuffIt 5",
- "oracle": "unar -nr -D -f -q -k hidden -e utf-8 (v1.10.8)",
+ "oracle": "the bytes that went in: tools/synth_sit14.py's symbol scripts expanded, each entry's data fork equal to this manifest's and its resource fork empty (2026-12-14; TESTING.md, *What `unar` alone vouches for, per format*). The encoder was written from the decoder's own reading of method 14, so this grades what comes out and not that reading, which StuffIt Deluxe 7.0.3's Installer grades on sit14-wild-sitdlx703.sit; the bytes recorded by unar -nr -D -f -q -k hidden -e utf-8 (v1.10.8).",
  "sha256": "dcd0d9ba3a466d32e01e0045b84ed819e28a655a5892914aba32edcdc14372e0",
  "size": 2149
 }

@@ -495,9 +495,9 @@ manifest does not show.
 
 | format | forks | `unar` sole | writer/expander ON THIS MACHINE |
 |---|---|---|---|
-| StuffIt | 2,731 | 12 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`); `sitopt-wild-Phantom.sit`'s resource fork **StuffIt Expander 7.0.3**, 2026-12-14. Left: `synth-sit-rle90.sit`, which 4.0.2 calls damaged and 7.0.3 writes nothing for |
+| StuffIt | 2,731 | 0 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`); `sitopt-wild-Phantom.sit`'s resource fork **StuffIt Expander 7.0.3**, 2026-12-14. `synth-sit-rle90.sit`, which 4.0.2 calls damaged and 7.0.3 writes nothing for, `tools/synth_sit1.py`'s input (the bytes that went in), recorded 2026-12-14 |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 167 empty data forks and StuffIt Engine's resource fork of that archive, for which Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` (2026-12-14), and `synth-sit14.sit`'s 10, which 7.0.3 writes nothing for (2026-12-14) |
+| StuffIt 5 | 1,132 | 168 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 168 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 167 empty data forks and StuffIt Engine's resource fork of that archive, for which Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` (2026-12-14). `synth-sit14.sit`, which 7.0.3 writes nothing for, `tools/synth_sit14.py`'s input, recorded 2026-12-14 |
 | Zip | 646 | 0 | **Info-ZIP UnZip 6.00** reproduces 15 archives' forks, **UnZip 1.01** for the Macintosh `shrink-wild-titanic.zip`'s (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; 48 forks deark |
 | MacBinary | 474 | 0 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. the six unpadded MacBinary I files' data forks deark too (*The last readers*) |
 | BinHex (4.0) | 408 | 0 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes, deark (*The last readers*) |
@@ -509,7 +509,7 @@ manifest does not show.
 | Self-extracting Zip | 26 | 0 | **PKSFX 1.01**, `pkz101.exe`'s own extractor (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; deark (12) |
 | Compress / Gzip | 14 | 0 | **gzip 1.13**, `.gz` and `.Z` (*The last readers*); recorded 2026-12-14 |
 | AppleSingle | 4 | 0 | `tools/synth_as.py` (the bytes that went in); **deark** (*The last readers*), recorded 2026-12-14 |
-| Now Compress | 4 | 4 | `derived-SyntheticReferences2.0.sea`'s own extractor adjudicates its forks (`nowcompress.py --adjudicate`); the four left are `derived-Expand_Now_1.0.1.sea` and `synth-now-mixed.now`, which Now QuickFiler 5.0.1's Dearchive does nothing visible with (2026-12-14) |
+| Now Compress | 4 | 0 | `derived-SyntheticReferences2.0.sea`'s and `derived-Expand_Now_1.0.1.sea`'s own extractors adjudicate their forks (`nowcompress.py --adjudicate`), the second recorded 2026-12-14 (*Formats against their own programs*); `synth-now-mixed.now` `tools/synth_now.py`'s input, recorded 2026-12-14 |
 | MAR | 216 | 0 | mar 0.2.0 / liblz4 (`run_mar.py`, `synth_lz4.py`) |
 | StuffIt SpaceSaver | — | — | Aladdin's own expander (`run_spacesaver.py`); specimens, no committed fixtures |
 | SqueezePlay (SuperDisk!) | 38 | 0 | the DCMP modules (`tools/sdmodule/`) |
@@ -519,14 +519,16 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 195 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 169 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
 LZH's 24, 2026-12-13 − 164 of tar's 172 and Zip's 612, 2026-12-14 − 406 of BinHex's 408 and
 460 of MacBinary's 466, the same day − `l1_subdir`'s 2 − the 68 forks *The last readers*
 grade − DD Expand's 16 and Phantom's resource fork − Norton DiskDoubler Pro's 37 and
-Salient's code's one of `dd37`). The largest block is StuffIt 5's
-178.
+Salient's code's one of `dd37` − the 24 forks of `synth-sit-rle90.sit`, `synth-sit14.sit`
+and `synth-now-mixed.now`, whose generators' inputs were never recorded as theirs − Expand Now's
+own self-extractor's 2). The largest block is StuffIt 5's
+168.
 Every cross-platform format has a reader of record besides `unar` since
 2026-12-14 (corrected that day): Info-ZIP's UnZip, a Mac UnZip and PKSFX
 read Zip, tar 4.0b reads tar, deark MacBinary, macutils' `hexbin` BinHex,
@@ -3406,7 +3408,16 @@ with the Choose click held 0.9 s or 0.08 s.
 
 **Now Compress, 2026-12-14:** QuickFiler 5.0.1's Dearchive (`nowcompress.py
 --dearchive`, the archives typed `NCar`/`NCdc`) shows no alert and writes no
-file for `derived-Expand_Now_1.0.1.sea` or `synth-now-mixed.now`.
+file for `derived-Expand_Now_1.0.1.sea` or `synth-now-mixed.now`. **The
+self-extractor that shipped with Expand Now agrees**: `nowcompress.py
+--adjudicate` with the fixture as the data fork and
+`now-compress-expander-101.hqx`'s resource fork (`hexbin -3`'s) as
+MacBinary writes Expand Now, its resource fork equal to the engine's
+masked and its data fork empty; recorded. The harness had skipped every
+application it read back, Expand Now with them, until 2026-12-14.
+`synth-now-mixed.now` is recorded from its generator's input instead
+(*What `unar` alone vouches for, per format*): it lacks the trailer and the
+32,768-byte blocks Now requires (*The rungs*).
 
 **What these runs cannot see:** a resource fork LHa for UNIX writes (it
 writes none); a file the program writes outside the volume's new names

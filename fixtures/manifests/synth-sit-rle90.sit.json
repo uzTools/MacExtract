@@ -75,7 +75,7 @@
  ],
  "fixture": "synth-sit-rle90.sit",
  "format": "StuffIt",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "the bytes that went in: tools/synth_sit1.py's input, each entry's two forks equal to this manifest's (2026-12-14; TESTING.md, *What `unar` alone vouches for, per format*). No StuffIt program has read it: Expander 4.0.2 calls the archive damaged and 7.0.3 writes nothing (TESTING.md, *Formats against their own programs*); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "cdd044dcabffafe20f7dc54c9b9b28b0890330c528543e09cfe37e4e0b9d1b47",
  "size": 1287
 }

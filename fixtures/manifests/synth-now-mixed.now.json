@@ -15,7 +15,7 @@
  ],
  "fixture": "synth-now-mixed.now",
  "format": "Now Compress",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "the bytes that went in: tools/synth_now.py's input for this archive, both forks equal to this manifest's, and the engine's output held to them in ci.sh (tests/harness/run_now.py; TESTING.md, *Now Compress: the archives the corpus does not have*); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "e87810e9df1e0a663436531cc7ab2f34153b81fffcefd10b467ccbd7dc6f89ae",
  "size": 7803
 }

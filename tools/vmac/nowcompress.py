@@ -1178,8 +1178,11 @@ def read_forks(img, invisible=True):
             dlen = struct.unpack(">I", blob[0x53:0x57])[0]
             rlen = struct.unpack(">I", blob[0x57:0x5B])[0]
             roff = 128 + ((dlen + 127) & ~127)
-            if blob[65:69] == b"APPL":
-                continue                    # the self-extracting archive itself
+            # The self-extracting archive itself, `APPL`/`NCse` as both the
+            # corpus's are; not every APPL, or an archive holding an
+            # application (Expand Now 1.0.1's) compares nothing.
+            if blob[65:73] == b"APPLNCse":
+                continue
             out[prefix + name] = (blob[128:128 + dlen], blob[roff:roff + rlen])
     try:
         subprocess.run(["hmount", img], check=True, capture_output=True, env=env)

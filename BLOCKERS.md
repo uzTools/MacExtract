@@ -1196,6 +1196,17 @@ route, and an item naming the wrong obstacle.
   runs; the writer, PackIt III 1.3, was in the corpus all along and agrees
   on all four archives (TESTING.md, *Formats against their own
   programs*). A reader named in an inventory is a claim until it has read.
+- **"`unar` is the sole oracle" of four fixtures** — their manifests, and
+  OPEN_ITEMS.md's *What grades a fork*, which asked for a method-14 reader
+  for `synth-sit14.sit`, another StuffIt reader for `synth-sit-rle90.sit`
+  and Now's own program for `synth-now-mixed.now`. **Withdrawn
+  2026-12-14**: each generator's input equals its manifest fork for fork,
+  and `dd37-IACUtilities-A4.lib.dd`'s resource fork is one of the 26
+  `run_ddcode.py` grades with Salient's own decoder. **Cost:** emulator
+  time that day, StuffIt Expander 7.0.3 on the two StuffIt files and
+  Norton DiskDoubler Pro on `dd37`, asking programs what was already
+  settled. A manifest's `oracle` is what was recorded, not what
+  exists; read the fixture's provenance line before asking an emulator.
 
 ### Corrected figures and superseded write-ups
 
