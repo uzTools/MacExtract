@@ -696,6 +696,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the archive read, not extracted) — Option turns Extract into Read, which lists the archive in the report window, every entry's path and size, as long as memory allows; an envelope is decoded and deleted; the report's rows move to the heap, so the shell's resident total falls 128 B
 - 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
 - 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
+- 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
 
 ---
 
@@ -29625,3 +29626,25 @@ Items.bin`, in `Compressed Network Items~1`; the same DigSim cut into a
 two-part Compact Pro set (`synth_cptsplit.py --size 2500`) in `Source`;
 every fork equal to the CLI's. `--read` on DigSim lists its ten files and writes nothing, where HEAD left `Comments`. Not run: a cancel, a failed
 first entry, System 7 (the phase's clicks are System 6's).
+
+## 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
+
+**The disagreement** (TESTING.md, *PackIt, LZH and tar against their own
+programs*). MacLHa 2.24 wrote `lhasa-maclha-l1_subdir.lzh` (lhasa's
+`test/archives/maclha_224`): one `-lh0-` entry, level 1, its folders
+`subdir/subdir2` in an extended header, holding a 256-byte MacBinary
+stream: a header naming `hello.txt`, `TEXT`/`ttxt`, data length **11**,
+then "hello world" padded to 128. The engine, `unar` and LHa for UNIX 1.14i
+(whose output is that stream, split by its own header) give the 11 bytes.
+MacLHa 2.00 writes a 128-byte file: the header block with its first 11
+bytes overwritten by "hello world" (measured, `refspeed.py --ref maclha
+--keep`).
+
+**The maintainer's decision, 2026-12-14:** the record stays "hello world",
+LHa for UNIX is its second reader, and MacLHa 2.00's output is an older
+reader's misreading of a 2.24 archive: it contradicts the archive's own
+length field. 2.00 reads the 2.24 archives without folders correctly
+(`l1_lh5`, `l2_lh1`), so the folder header is the likely trigger
+(hypothesis; the corpus has no second 2.24 archive with folders). A MacLHa
+2.00 archive is read byte-exact on both forks (`maclha.py --check`); one
+with folders has never been made.
