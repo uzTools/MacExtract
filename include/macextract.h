@@ -137,6 +137,10 @@ typedef enum UncFormat {
     UNC_FORMAT_VISE,
     /* Brought in scope 2026-12-14; appended for the same ABI reason. */
     UNC_FORMAT_YENC,          /* yEnc, Usenet's 8-bit encoding        */
+    /* Brought in scope 2026-12-14; appended for the same ABI reason. One
+     * part of a yEnc post saved as a file of its own: joined, never
+     * extracted on its own (see UNC_FORMAT_YENCSEG below). */
+    UNC_FORMAT_YENCSEG,       /* one part of a yEnc post in several files */
 
     UNC_FORMAT__COUNT
 } UncFormat;
@@ -776,6 +780,23 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /*      joined is the part BODIES, in number order; part 1's body      */
 /*      begins with the enclosed message's own headers, so the joined  */
 /*      stream is a message and the MIME walk reads it directly.       */
+/*                                                                    */
+/*  UNC_FORMAT_YENCSEG A yEnc post saved as one file a part. Like      */
+/*      message/partial, a part is text that names its set and numbers */
+/*      itself, so it is identified BY CONTENT: the set is the file's  */
+/*      NAME and SIZE, which every part repeats (the fingerprint holds */
+/*      the size, a CRC-32 of the name and the name's length), and a   */
+/*      part's number is its `part=`, `total=` the part count. A part  */
+/*      is too long to be matched in 100 bytes, so unc_segment_match   */
+/*      answers 0 and a host identifies a candidate with               */
+/*      unc_segment_describe. Nothing is dropped from a part: the      */
+/*      joined stream is the part FILES, each whole, in number order,  */
+/*      and the reader that reads a post held in one file reads it.    */
+/*      That reader places every part by the `begin=` its `=ypart`     */
+/*      line states, so the order is the joiner's and the byte         */
+/*      positions are the post's. A file that holds more than one part */
+/*      is not a part of a set (src/fmt_yencseg_probe.c), and each     */
+/*      part file has to end its last line.                            */
 /*                                                                    */
 /* The engine sequences the parts; the host opens them. That keeps     */
 /* every file operation on the caller's side (engine discipline) and   */

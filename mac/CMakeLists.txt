@@ -904,6 +904,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${ENGINE_DIR}/src/fmt_yenc_probe.c
+            ${ENGINE_DIR}/src/fmt_yencseg_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c
             ${ENGINE_DIR}/src/fmt_dd_probe.c
@@ -948,6 +949,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${ENGINE_DIR}/src/fmt_yenc_probe.c
+            ${ENGINE_DIR}/src/fmt_yencseg_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c
             ${ENGINE_DIR}/src/fmt_dd_probe.c

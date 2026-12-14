@@ -92,7 +92,7 @@ below it. Per-format detail is under *Table notes*.
 | Now Compress | extract | stored, LZSS, Huffman, Huffman+LZSS, "new" LZSS✧ | 2 real fixtures + 14 generated archives (all five shapes, adjudicated by `unar`); `synth-now-mixed.now` also has an `unar` manifest and is in the differential suite | 137 KB with one block slot, 235 KB with four✧ | full |
 | ARC / ArcMac (.arc) | extract | 1/2 store, 3 RLE90, 4 squeeze+RLE90, 5/6/7 crunch, 8 12-bit LZW+RLE90, 9 13-bit LZW, **0x0a crushed (PAK), 0x0b distilled, 0x0a trimmed (ARC 7.x) and the ARC 7 container**, 0x7f compress; ArcMac's two-fork payload★★★; **garbled (password-XORed) members decrypted** | 10 generated archives (methods 1-9, adjudicated by `unar`) + 3 written by Debian's `arc` 5.21q; **2 real PAK specimens + 7 archives PAK 2.51 wrote under DOSBox** (`tools/pak.py`); `synth-arc-mixed.arc`, `arc2pak1.pak` and `derived-INTRECHO.pak` have manifests and are in the differential suite | 4–45.3 KB★ | full |
 | btoa (`xbtoa`/`.ascii`) | extract | — (base-85 ASCII armour; both the `xbtoa5` and the older `xbtoa Begin` framings)◆ | no corpus file and no second reader: graded against **btoa 5.2.1 itself**, which encodes the subjects `tests/harness/run_btoa.py` decodes, **plus a stream written by Aladdin's own `btoa/atob Translator`** on an emulated Mac (`sitcrypt.py --btoa-send`)◆ | 12 KB | full |
-| yEnc (`=ybegin`) | extract | each byte + 42, four escaped; one part or several, in any order, in one file; two files in one; `size=`, `pcrc32=` and `crc32=` checked | no corpus file: graded against the bytes written from the draft, by **Jürgen Helbing's own yDecoder** in a box, and by what **yEnc TZ 1.13** wrote decoding eight of them on System 7.0.1 | 9 KB | full |
+| yEnc (`=ybegin`) | extract | each byte + 42, four escaped; one part or several, in any order, in one file or **a file a part** (joined by name and size); two files in one; `size=`, `pcrc32=` and `crc32=` checked | no corpus file: graded against the bytes written from the draft, by **Jürgen Helbing's own yDecoder** in a box, and by what **yEnc TZ 1.13** wrote decoding eight of them on System 7.0.1; the joined sets by the harness and Helbing's decoder only | 9 KB | full |
 | base64 (`.b64`, `.mime`) | extract | — (bare, and the `begin-base64`/`====` framing sharutils writes; several documents in one file)◇ | no corpus file and no Macintosh specimen: graded against **deark** and, through the messages that carry it, **munpack 1.6** | 5 KB◇ | full |
 | MIME message (`.mim`, `.eml`) | extract | — (multipart to 4 levels, base64, quoted-printable and 7bit/8bit parts, a uuencoded part pasted into one, **multipart/appledouble**, which carries both forks and the Finder info, and `message/partial` across several files)◇ | no corpus file: graded against **munpack 1.6**, the implementation `src/fmt_mime.c` is transcribed from, over 65 generated cases | 8 KB◇ | full |
 | uuencode (.uu, incl. UUTool) | extract | — (plain uu, UUTool's two-fork "MU" shape, **all three of its alphabets**✦ and documents posted in several parts★★) | 8 generated shapes and 25 cases in `tests/harness/run_uu.py`, the two-fork ones adjudicated by macutils' `hexbin`; `synth-uu-mac.uu` and **two wild specimens** are in the differential suite | 4 KB | full |
@@ -1152,6 +1152,29 @@ end of its run. A second name starts a second entry. A part missing,
 `size=` against the bytes, a `pcrc32=`, a whole file's `crc32=`, an escape
 at a line's end and a number past 32 bits each fail the entry.
 
+**A post saved a file a part** (`UNC_FORMAT_YENCSEG`,
+`src/fmt_yencseg_probe.c`; DECISIONS.md 2026-12-14, *the post in several
+files*) is a set scheme beside message/partial's, joined by the joiner and
+read by the reader above over the part files, each whole, in part-number
+order. Identity is what every part repeats: the whole file's `name=` and
+`size=`, and `total=`, so the same file cut another way is another set.
+Order is the joiner's, `part=`; place is the post's, each part's `begin=`,
+which the reader already writes by, so part numbers that run against the
+bytes still extract. The set is found by content, not by file name: the CLI
+and the Macintosh shell describe each file beside the one opened and keep
+those with the same fingerprint, so a post opens from any of its parts. A
+file is a part of a set only if it holds ONE part (its `=ybegin` and its
+last `=yend` name the same `part=`) and states `total=` (the draft makes it
+optional) of at most 256; a file that holds several is read as before,
+alone, and a post split over files that each hold several is refused
+("part N of T is missing"), not read wrong. A missing part is refused by
+name before anything is read, and again by the reader's own size check; a
+part file has to end its last line (`=yend ... =ybegin ...` run together
+would lose the next header), refused as truncated where it is a middle one.
+◇ Measured on the CLI and nowhere else: the Macintosh shell's set code is
+the same descriptor and the same test with a yEnc branch beside MIME's,
+built and not run on an emulator.
+
 **Where it departs from yEnc TZ**, measured against the program: a single
 part with no `crc32=` is read (the draft's own sample has none), where yEnc
 TZ writes nothing and renames the file `.broken`; and a `size=` that
@@ -1165,11 +1188,16 @@ bytes for CR LF, LF and CR lines, parts in and out of order, two files in
 one and mail headers in front (DECISIONS.md 2026-12-14, *the encoding
 Usenet took up*).
 
-**Costs.** Resident CODE and A5: 0. Its own image, 3,124 B, kept apart
-from btoa's for the reader of the code (DECISIONS.md 2026-12-14, *the
-encoding Usenet took up*); its probe is 452 B of the sniffer's image. Peak
-heap 9,133 B, one allocation whatever the input: 32 parts that may come
-early, two 4 KB buffers and the keyword line.
+**Costs.** Its own image, 3,124 B, kept apart from btoa's for the reader of
+the code (DECISIONS.md 2026-12-14, *the encoding Usenet took up*); its probe
+is 452 B of the sniffer's image. Peak heap 9,133 B, one allocation whatever
+the input: 32 parts that may come early, two 4 KB buffers and the keyword
+line. The set scheme (measured, `tools/retake_budgets.py`): the sniffer's
+image +1,572 B (the probe and the set's identity), the bundle +1,584 B,
+the set shell's two images +8 and +2 B, and the shipped application's
+resident CODE +40 B and A5 +40 B (a format's rows in the dispatch, release
+and join tables); the all-resident control +1,624 B CODE and +56 B A5. No
+tier's tally moves (`tools/run_tiers.py --check`).
 
 ## base64 and MIME, the armour that replaced the others
 
@@ -2728,7 +2756,7 @@ the engine table's row and name and the keep set's two bytes; the `idcp`
 type in the bundle is a map entry outside that unit, 12 B by LZ4's
 measurement, not re-measured on the probe. `ovl_zipold` 18,720 → 21,934 B,
 `ovl_sniff` +168, the bundle 204,520 B. A Tome keeps `ovl_zipold` and the
-codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->247,462 B at System 6.0.8 / 512 KB,
+codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->247,382 B at System 6.0.8 / 512 KB,
 three times its peak. Deepest chain 944 B (`tools/stack_depth.py`).
 
 **'part' resources** (since 2026-11-11; DECISIONS.md 2026-11-11, *the

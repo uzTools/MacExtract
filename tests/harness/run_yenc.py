@@ -30,6 +30,28 @@ case: it reads parts only in order, and lines only up to an LF.
   the draft's prose about =ybegin   not this format
                                       * CR alone: Helbing reads by fgets, not run
 
+A post saved a part to a file (src/fmt_yencseg_probe.c) is written to a
+directory of its own, one file a part under names that say nothing, and
+opened from one file:
+
+  four files, opened from part 1    the bytes                Helbing agrees*
+  opened from part 3, from part 4   the bytes
+  names that say nothing, shuffled  the bytes
+  mail headers in front of each     the bytes                Helbing agrees*
+  LF, and CR, line ends             the bytes
+  a copy of one part beside         the bytes
+  a part file missing               refused, from any part   Helbing refuses*
+  the missing part's number in      refused (not borrowed)
+    another post beside it
+  another post, another size, the   not joined: the bytes
+    same file cut another way, beside
+  a byte of one part changed        refused
+  a file with no final line end     refused (the join's limit, DECISIONS)
+  two parts in one file, a third    refused from either, never wrong
+    in another
+  one part, total=1                 the bytes
+                                      * on the parts concatenated in order
+
 Then, when the cache has them, what yEnc TZ 1.13 itself wrote decoding
 these files on an emulated Mac (driven by hand with drive.py, System
 7.0.1; tools/vmac/README.md, *yEnc TZ 1.13*) must equal the bytes.
@@ -37,11 +59,16 @@ these files on an emulated Mac (driven by hand with drive.py, System
 What it cannot see: no yEnc file from the wild; every input here is this
 file's writer, so a misreading of the draft shared by writer and reader is
 caught only by Helbing's decoder and yEnc TZ, and neither checks names.
+The sets are joined by this program's own directory scan, and Helbing's
+decoder is handed the parts concatenated by this file, so what neither can
+say is whether a real newsreader's saved articles look like these; and
+yEnc TZ joining parts across files (decoded_file_lookup) is not run here.
 
 In ci.sh (tests/harness/, run by its one loop).
 """
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -148,6 +175,101 @@ def cases():
         ("an escape at a line's end", good.replace(b"\r\n", b"=\r\n")
          .replace(b"name=file.bin=", b"name=file.bin", 1), None, None),
     ]
+
+
+def set_cases():
+    """(label, {file name: bytes}, the file opened, {name: bytes} or None
+    for refused, the parts in order for Helbing's decoder or None, what a
+    refusal for a part not found says or None)."""
+    d = subjects()
+    mp = parts(d, 4)
+    nm = ["a.ntx", "zz", "part-three", "004.dat"]
+    files = dict(zip(nm, mp))
+    inorder = b"".join(mp)
+    other = parts(bytes(reversed(d)), 4, b"other.bin")
+    sized = parts(d + b"x", 4, b"file.bin")
+    cut3 = parts(d, 3)
+    hdr = [b"From: a@b\r\nSubject: \"file.bin\" yEnc (%d/4)\r\n\r\n" % (i + 1)
+           + mp[i] for i in range(4)]
+    out = []
+    def add(row, why=None):
+        out.append(row + (why,))
+
+    add(("set, opened from part 1", files, "a.ntx", {"file.bin": d}, inorder))
+    add(("set, opened from part 3", files, "part-three", {"file.bin": d},
+         inorder))
+    add(("set, opened from the last part", files, "004.dat",
+         {"file.bin": d}, inorder))
+    add(("set, files in a shuffled order", dict(zip(nm, [mp[i] for i in
+         (2, 0, 3, 1)])), "a.ntx", {"file.bin": d}, None))
+    add(("set, mail headers in front", dict(zip(nm, hdr)), "zz",
+         {"file.bin": d}, b"".join(hdr)))
+    for label, eol in (("LF", b"\n"), ("CR", b"\r")):
+        m = parts(d, 4, eol=eol)
+        add(("set, %s line ends" % label, dict(zip(nm, m)), "zz",
+             {"file.bin": d}, b"".join(m) if eol == b"\n" else None))
+    add(("set, a copy of a part beside", dict(files, copy=mp[1]), "a.ntx",
+         {"file.bin": d}, None))
+    # A part's number is the joiner's order and its begin= is its place:
+    # numbered against the bytes, the files join out of order and the
+    # reader still puts each where its begin= says.
+    swapped = [re.sub(rb"part=\d+", b"part=%d" % n, b) for n, b in
+               zip((2, 1, 4, 3), mp)]
+    add(("set, part numbers against the byte order", dict(zip(nm, swapped)),
+         "a.ntx", {"file.bin": d}, None))
+    miss = {k: v for k, v in files.items() if k != "part-three"}
+    add(("set, part 3 missing, from part 1", miss, "a.ntx", None,
+         mp[0] + mp[1] + mp[3]), "part 3 of 4 is missing")
+    add(("set, part 3 missing, from part 4", miss, "004.dat", None, None), "part 3 of 4 is missing")
+    add(("set, the last part missing", {k: v for k, v in files.items()
+         if k != "004.dat"}, "a.ntx", None, None), "part 4 of 4 is missing")
+    # Another post beside it, whose part 3 has the number ours lacks.
+    add(("set, part 3 only in another post", dict(miss, o3=other[2],
+         o1=other[0], o2=other[1], o4=other[3]), "a.ntx", None, None), "part 3 of 4 is missing")
+    add(("another post beside a whole set", dict(files, o1=other[0],
+         o2=other[1], o3=other[2], o4=other[3]), "a.ntx",
+         {"file.bin": d}, None))
+    add(("another size beside a whole set", dict(files, s1=sized[0],
+         s3=sized[2]), "zz", {"file.bin": d}, None))
+    add(("part 3 only of another size", dict(miss, s3=sized[2]), "a.ntx",
+         None, None), "part 3 of 4 is missing")
+    add(("the same file cut in three beside a whole set", dict(files,
+         c1=cut3[0], c2=cut3[1], c3=cut3[2]), "a.ntx", {"file.bin": d},
+         None))
+    add(("part 3 only of a cut in three", dict(miss, c3=cut3[2]), "a.ntx",
+         None, None), "part 3 of 4 is missing")
+    bad = bytearray(mp[1])
+    bad[300] ^= 1
+    add(("set, a byte of part 2 changed", dict(files, zz=bytes(bad)),
+         "a.ntx", None, None))
+    add(("set, part 2 has no final line end", dict(files, zz=mp[1].rstrip(
+         b"\r\n")), "a.ntx", None, None))
+    add(("set, the last part has no final line end", dict(files, **{
+         "004.dat": mp[3].rstrip(b"\r\n")}), "a.ntx", {"file.bin": d}, None))
+    two = {"ab": mp[0] + mp[1], "c": mp[2], "d": mp[3]}
+    add(("set, two parts in one file, from it", two, "ab", None, None))
+    add(("set, two parts in one file, from a part", two, "c", None, None), "is missing")
+    one = parts(d, 1)
+    add(("a post of one part, total=1", {"x": one[0]}, "x",
+         {"file.bin": d}, one[0]))
+    return out
+
+
+def ours_set(cli, files, opener):
+    w = tempfile.mkdtemp(dir=os.path.join(ROOT, ".tmp"))
+    try:
+        ind, out = os.path.join(w, "in"), os.path.join(w, "o")
+        os.mkdir(ind)
+        os.mkdir(out)
+        for k, v in files.items():
+            open(os.path.join(ind, k), "wb").write(v)
+        r = subprocess.run([cli, "x", "-nr", "--forks", "hidden", "-o", out,
+                            os.path.join(ind, opener)], capture_output=True)
+        got = {f: open(os.path.join(out, f), "rb").read()
+               for f in os.listdir(out) if not f.startswith("._")}
+        return r.returncode, got, r.stderr.decode("latin-1")
+    finally:
+        shutil.rmtree(w, ignore_errors=True)
 
 
 PROSE = [
@@ -257,6 +379,29 @@ def main():
                 problems.append("%s: Helbing's decoder says %d, %s" % (
                     label, hrc, {k: len(v) for k, v in hgot.items()}))
             if hb == "refuses" and hrc == 0:
+                problems.append("%s: Helbing's decoder reads it" % label)
+    for label, files, opener, want, hbblob, why in set_cases():
+        rc, got, err = ours_set(cli, files, opener)
+        ran += 1
+        if want is None:
+            if rc == 0:
+                problems.append("%s: read, exit 0" % label)
+            elif why and why not in err:
+                problems.append("%s: refused, but not for %r: %s" % (
+                    label, why, err.strip()[:120]))
+        elif rc != 0 or got != want:
+            problems.append("%s: exit %d, %s" % (
+                label, rc, {k: len(v) for k, v in got.items()}))
+        # Helbing's decoder reads what the joined parts would be: the
+        # files in order, which is all a set is to a reader that has no
+        # directory to look in.
+        if binp and hbblob is not None:
+            hrc, hgot = helbing(binp, hbblob)
+            hb_ran += 1
+            if want is not None and (hrc != 0 or hgot != want):
+                problems.append("%s: Helbing's decoder says %d, %s" % (
+                    label, hrc, {k: len(v) for k, v in hgot.items()}))
+            if want is None and hrc == 0:
                 problems.append("%s: Helbing's decoder reads it" % label)
     draft = os.path.join(ROOT, "reference", "notes", "yenc_draft_1.3.txt")
     for label, blob in PROSE:

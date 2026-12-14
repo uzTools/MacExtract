@@ -220,6 +220,14 @@
            RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, RUN_CODECS), NOKEEP, \
            JOIN_READ(SEG_HOOK_MIME, unc_mime_extract)) \
     \
+    /* A yEnc part saved as a file of its own: the parts join into the \
+     * stream one file would hold, read by yEnc's own reader, which places \
+     * each by its `begin`. What it joins into is unknown until it is read, \
+     * so the release keeps the whole bundle. */ \
+    FORMAT(UNC_FORMAT_YENCSEG, "yEnc part", PART, 0, \
+           RUN(OVL_ID_YENC, OVL_YENC_EXTRACT, RUN_CODECS), NOKEEP, \
+           JOIN_READ(SEG_PLAIN, unc_yenc_extract)) \
+    \
     /* A part of a plain NAME.001 split is an anonymous slice of bytes: no \
      * header to read it as, so unc_extract_as has no case for it, and the \
      * host's names and sizes are the whole map. The host decides by name and \
@@ -379,6 +387,9 @@
     PROBE(unc_btoa_probe, ENVELOPE) \
     /* yEnc's "=ybegin " carries three keywords no prose has together, \
      * and its body is 8-bit, which no other text probe here reads. */ \
+    /* One part of a post saved a file each, before the whole it resembles: \
+     * the same rule as the probe for message/partial above. */ \
+    PROBE(unc_yencseg_probe, ARCHIVE) \
     PROBE(unc_yenc_probe, ENVELOPE) \
     PROBE(unc_uu_probe, ENVELOPE) \
     PROBE(unc_binhex_probe, ENVELOPE) \
@@ -424,7 +435,10 @@
     /* message/partial, whose describe() reads a mail header block and is \
      * therefore the dearest of them: it goes after every scheme that decides \
      * on a magic at offset 0. */ \
-    SEGID(UNC_FORMAT_MIMESEG, unc_mimeseg_describe, 0)
+    SEGID(UNC_FORMAT_MIMESEG, unc_mimeseg_describe, 0) \
+    /* yEnc's last: a file that neither starts like a post nor holds one \
+     * part ends its scan at the first line or the tail. */ \
+    SEGID(UNC_FORMAT_YENCSEG, unc_yencseg_describe, 0)
 
 /* ------------------------------------------------------------------ */
 /* The extractors the overlay images carry, each once: on the         */
