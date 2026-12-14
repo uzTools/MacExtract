@@ -39,7 +39,7 @@
  ],
  "fixture": "synth-exo-tar.tar",
  "format": "Tar",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "tar 4.0b reproduces this archive's forks (tools/vmac/refspeed.py --ref tar40; TESTING.md, *PackIt, LZH and tar against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "5dc48193652cd26ca6920a3154e9a83c6f62ea13ca00df8bccda905e722b4abe",
  "size": 20480
 }

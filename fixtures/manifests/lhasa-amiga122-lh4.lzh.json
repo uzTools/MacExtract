@@ -13,7 +13,7 @@
  ],
  "fixture": "lhasa-amiga122-lh4.lzh",
  "format": "LZH",
- "oracle": "MacLHa 2.00 reproduces this archive's forks, and LHa for UNIX 1.14i its data forks (tools/vmac/refspeed.py --ref maclha; tools/sandbox.py; TESTING.md, *PackIt and LZH against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
+ "oracle": "MacLHa 2.00 reproduces this archive's forks, and LHa for UNIX 1.14i its data forks (tools/vmac/refspeed.py --ref maclha; tools/sandbox.py; TESTING.md, *PackIt, LZH and tar against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "287586d14f052cb1e128cc87f6277a3da6e88431369e65c815666a67718e065c",
  "size": 7125
 }

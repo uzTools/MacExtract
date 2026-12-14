@@ -60,7 +60,7 @@
  ],
  "fixture": "synth-packit-3.pit",
  "format": "PackIt",
- "oracle": "PackIt III 1.3, the writer, reproduces this archive's forks (tools/vmac/refspeed.py --ref packit3; TESTING.md, *PackIt and LZH against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
+ "oracle": "PackIt III 1.3, the writer, reproduces this archive's forks (tools/vmac/refspeed.py --ref packit3; TESTING.md, *PackIt, LZH and tar against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "3102287e41ab3fa714b8a2a0a62e00319773b95f7333f169dbb7769c1e5c35f5",
  "size": 3381
 }

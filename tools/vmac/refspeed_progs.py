@@ -69,6 +69,15 @@ REFS["unzip101"] = dict(
     act=("cmd", "e"),
     post=[("key", "Return"), ("sleep", 2.0), ("cmd", "q"), ("sleep", 10.0)])
 
+# UnZip 2.0.1 (Peter Maika, 1993; `pZIP`, as 1.01), which reads Deflate, out
+# of ~/.cache/macextract/vmac/speed/UnZip201.bin: 1.01's drive plus Select All, measured
+# off its first run's frames (TESTING.md, *Zip against UnZip 2.0.1*).
+REFS["unzip201"] = dict(REFS["unzip101"],
+                        app=os.path.join(S, "UnZip201.bin"))
+# 2.0.1 extracts only what is selected: its window's Select All button.
+REFS["unzip201"]["pre"] = REFS["unzip101"]["pre"] + [
+    ("click", 141, 273), ("sleep", 1.0)]
+
 # MacLHa 2.00 (Kazuaki Ishizaki), out of the corpus's
 # `derived-MacLHa_2.00.sit` (specimens/maclha/MacLHa.bin). File > Open
 # Archive; Edit > Select All; the window's Extract button; "Save All" in its

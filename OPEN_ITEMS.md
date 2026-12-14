@@ -94,7 +94,7 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 
 ### What grades a fork
 
-- **1,962 forks have `unar` as their sole oracle**, Zip's 598 the largest
+- **1,798 forks have `unar` as their sole oracle**, Zip's 598 the largest
   block (TESTING.md, *What `unar` alone vouches for, per format*). No
   writer is missing for any format with committed fixtures.
 - **Closes per format:** manifests re-recorded with the writer's own reader

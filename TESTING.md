@@ -501,11 +501,11 @@ manifest does not show.
 | Zip | 646 | 598 | cross-platform (Info-ZIP, ZipIt); 48 forks deark |
 | MacBinary | 474 | 466 | lossless framing; 8 forks by container arithmetic, payloads by `unar` |
 | BinHex (4.0) | 408 | 408 | macutils `hexbin` (second impl, present); not a Mac writer |
-| Tar | 172 | 172 | cross-platform (bsdtar) |
+| Tar | 172 | 8 | **tar 4.0b** reproduces three of four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-14. Left: `synth-macosx.tar`, whose `._` AppleDouble members tar 4.0b writes as files of their own |
 | DiskDoubler | 472 | 55 | **DD 3.7.7 / Salient 3.1.2** — 417 forks already its own (`ddencode.py`, methods 3–5 and the own-expander fixtures) |
-| PackIt | 38 | 0 | **PackIt III 1.3**, the writer, reproduces all four archives' forks (*PackIt and LZH against their own programs*); recorded 2026-12-13 |
+| PackIt | 38 | 0 | **PackIt III 1.3**, the writer, reproduces all four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13 |
 | ARC | 50 | 32 | deark (18); `arcmac.py` writes ARC |
-| LZH | 24 | 4 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*PackIt and LZH against their own programs*); recorded 2026-12-13. Left: OS/2's level-3 header, which both refuse, and `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees |
+| LZH | 24 | 4 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13. Left: OS/2's level-3 header, which both refuse, and `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees |
 | Self-extracting Zip | 26 | 14 | deark (12); as Zip |
 | Compress / Gzip | 14 | 14 | cross-platform |
 | AppleSingle | 4 | 4 | `tools/synth_as.py` (the bytes that went in) |
@@ -519,10 +519,10 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 1,962 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 1,798 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
-LZH's 24, 2026-12-13). The largest block is Zip's 598.
+LZH's 24, 2026-12-13 − 164 of tar's 172, 2026-12-14). The largest block is Zip's 598.
 The cross-platform formats — Zip, Tar, Compress, Gzip, MacBinary payloads,
 AppleSingle — have no Mac writer and `unar` is their natural oracle. The
 formats already carrying a writer's own fork grade (Compact Pro, DiskDoubler,
@@ -3314,7 +3314,7 @@ manifests' `oracle` leads with Expander 4.0.2 and names `unar` second, so
 `make_manifests.py` keeps them and 2,695 forks leave `unar`-sole (*What
 `unar` alone vouches for, per format*).
 
-## PackIt and LZH against their own programs (`tools/vmac/refspeed.py`, by hand)
+## PackIt, LZH and tar against their own programs (`tools/vmac/refspeed.py`, by hand)
 
 `refspeed.py` drives each format's own program over a fixture and grades
 what it wrote: both forks pulled off the volume, compared as multisets with
@@ -3325,6 +3325,7 @@ answers) from holding a run for 50 minutes.
 
     tools/vmac/refspeed.py --ref packit3 --emu mv-4M --repeat 1 --json o.json FIXTURE.pit ...
     tools/vmac/refspeed.py --ref maclha --emu mv-4M --repeat 1 --timeout 600 --json o.json FIXTURE.lzh ...
+    tools/vmac/refspeed.py --ref tar40 --emu mv-4M --repeat 1 --timeout 600 --quiet 30 --json o.json FIXTURE.tar ...
 
 **PackIt, 2026-12-13: PackIt III 1.3** (the writer, out of
 `packit.pit_.bin`) **agrees on all four archives**, 19 files, both forks.
@@ -3348,6 +3349,18 @@ writes the MacBinary stream MacLHa stored, whose data fork is the record's
 (split by container arithmetic). It refuses the level-3 header and writes an
 empty file for LArc's `-lz5-`. Recorded only where MacLHa agrees too, and on
 the `-lh7-` archive, its own.
+
+**Tar, 2026-12-14: tar 4.0b agrees on three of four** (`derived-PCCTS.tar`,
+49 files; `derived-popper-1.7.tar`, 29; `synth-exo-tar.tar`, 4). On
+`synth-macosx.tar` it writes 9 files where the engine writes 4: it predates
+Mac OS X and keeps each `._` AppleDouble member as a file, so that archive's
+forks stay `unar`'s.
+
+**Zip, 2026-12-14: UnZip 2.0.1** (`--ref unzip201`, `pZIP` as 1.01, out of
+`speed/UnZip201.bin`) reads Deflate, but needs Select All before Extract,
+writes each entry flat under its whole path (`Folder/file` one name), and
+writes nothing for a path past 31 characters: on `MrTs_Paint_Folder.zip` two
+of three files. Not recorded.
 
 **What these runs cannot see:** a resource fork LHa for UNIX writes (it
 writes none); a file the program writes outside the volume's new names
