@@ -93,7 +93,7 @@
  ],
  "fixture": "synth-arc-mixed.arc",
  "format": "ARC",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "ARC 5.21q reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "db36b85b5f3a923adf2e6788414752d9112a9fa34ce2c4a03c7496ac6ff6ae78",
  "size": 9312
 }

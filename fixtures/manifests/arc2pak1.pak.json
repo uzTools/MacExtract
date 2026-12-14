@@ -33,7 +33,7 @@
  ],
  "fixture": "arc2pak1.pak",
  "format": "ARC",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "PAK 2.51 under DOSBox reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "ab24d2b79298784c3b4c1d21eae71976385006eb5d7f1f950b14ff68c613df54",
  "size": 4986
 }

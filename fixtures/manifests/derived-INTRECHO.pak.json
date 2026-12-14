@@ -115,7 +115,7 @@
  ],
  "fixture": "derived-INTRECHO.pak",
  "format": "ARC",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "PAK 2.51 under DOSBox reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "ab32da9f42d88b4a8a3f52b0e158570acb1f093242f574374f4db118b32f6b41",
  "size": 413417
 }
