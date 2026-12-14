@@ -13,7 +13,7 @@
  ],
  "fixture": "synth-exo-tar-Z.tar.Z",
  "format": "Compress",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "gzip 1.13 reading .Z (uncompress -c) reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "ef13c8a0dc3d1ffb378c33d7acce5272547ea3d5875b4b8289a10a96eb5cb9f9",
  "size": 5476
 }

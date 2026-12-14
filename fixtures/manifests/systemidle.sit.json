@@ -2,6 +2,7 @@
  "entries": [
   {
    "creator": "SIT!",
+   "data_oracle": "deark -m macbinary (tools/run_readers.py; TESTING.md, *The last readers*)",
    "data_sha256": "8fd96d72fad3f599710b187834dd57fcd24fcc103491a47119d07556198603f2",
    "data_size": 18509,
    "finder_flags": 0,

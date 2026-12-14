@@ -13,7 +13,7 @@
  ],
  "fixture": "PCCTS.tar.gz",
  "format": "Gzip",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "gzip -dc 1.13 reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "7174d13afe287ff7c6f28affa70b78c3679fa5171fe5a63b051b2cf91efb184a",
  "size": 63807
 }

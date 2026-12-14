@@ -499,15 +499,15 @@ manifest does not show.
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
 | StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
 | Zip | 646 | 0 | **Info-ZIP UnZip 6.00** reproduces 15 archives' forks, **UnZip 1.01** for the Macintosh `shrink-wild-titanic.zip`'s (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; 48 forks deark |
-| MacBinary | 474 | 6 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. Left: the data forks of the six unpadded MacBinary I files |
-| BinHex (4.0) | 408 | 2 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. Left: `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes |
+| MacBinary | 474 | 0 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. the six unpadded MacBinary I files' data forks deark too (*The last readers*) |
+| BinHex (4.0) | 408 | 0 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes, deark (*The last readers*) |
 | Tar | 172 | 8 | **tar 4.0b** reproduces three of four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-14. Left: `synth-macosx.tar`, whose `._` AppleDouble members tar 4.0b writes as files of their own |
 | DiskDoubler | 472 | 55 | **DD 3.7.7 / Salient 3.1.2** — 417 forks already its own (`ddencode.py`, methods 3–5 and the own-expander fixtures) |
 | PackIt | 38 | 0 | **PackIt III 1.3**, the writer, reproduces all four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13 |
 | ARC | 50 | 32 | deark (18); `arcmac.py` writes ARC |
-| LZH | 24 | 2 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13. Left: OS/2's level-3 header, which both refuse; `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees, recorded from LHa for UNIX 2026-12-14 |
+| LZH | 24 | 0 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13. OS/2's level-3 header, which both refuse, deark (*The last readers*); `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees, recorded from LHa for UNIX 2026-12-14 |
 | Self-extracting Zip | 26 | 0 | **PKSFX 1.01**, `pkz101.exe`'s own extractor (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; deark (12) |
-| Compress / Gzip | 14 | 14 | cross-platform |
+| Compress / Gzip | 14 | 0 | **gzip 1.13**, `.gz` and `.Z` (*The last readers*); recorded 2026-12-14 |
 | AppleSingle | 4 | 4 | `tools/synth_as.py` (the bytes that went in) |
 | Now Compress | 4 | 4 | **own extractor adjudicates the forks** (`nowcompress.py --adjudicate`), not in the manifest oracle |
 | MAR | 216 | 0 | mar 0.2.0 / liblz4 (`run_mar.py`, `synth_lz4.py`) |
@@ -519,16 +519,17 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 318 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 294 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
 LZH's 24, 2026-12-13 − 164 of tar's 172 and Zip's 612, 2026-12-14 − 406 of BinHex's 408 and
-460 of MacBinary's 466, the same day − `l1_subdir`'s 2). The largest block is StuffIt 5's
+460 of MacBinary's 466, the same day − `l1_subdir`'s 2 − the 24 forks *The last readers*
+grade). The largest block is StuffIt 5's
 178.
-The cross-platform formats left — Compress, Gzip, AppleSingle — have no
-Mac writer and `unar` is their oracle; Zip, Tar, MacBinary and BinHex were
-(corrected 2026-12-14): Info-ZIP's UnZip, a Mac UnZip and PKSFX read Zip,
-tar 4.0b reads tar, deark MacBinary and macutils' `hexbin` BinHex. The formats already carrying a writer's own fork
+Every cross-platform format has a reader of record besides `unar` since
+2026-12-14 (corrected that day): Info-ZIP's UnZip, a Mac UnZip and PKSFX
+read Zip, tar 4.0b reads tar, deark MacBinary, macutils' `hexbin` BinHex,
+gzip `.gz` and `.Z`. The formats already carrying a writer's own fork
 grade (Compact Pro, DiskDoubler, SuperDisk!, SpaceSaver, Now Compress, MAR,
 PackIt, Zip) are at or near zero `unar`-sole.
 **No writer is missing from this machine for any format with committed
@@ -3447,6 +3448,24 @@ which deark says.
 
 **What it cannot see:** an empty fork; type, creator, dates and Finder
 flags; the name.
+
+## The last readers (`tools/run_readers.py`, by hand)
+
+The fixtures left after the per-format graders, each with the reader that
+grades it, named in the script's table and run only inside
+`tools/sandbox.py`: `gzip -dc` on the three `.gz` files; `uncompress -c`,
+which on this machine is gzip 1.13 reading `.Z`, on the four `.Z`; deark on
+`gantt-chart-fmpro-20.hqx` (which `hexbin` crashes on), on
+`lhasa-os2_208-h3_lh5.lzh` (level 3: lhasa reads it, but the engine's
+level-3 walk came from lhasa) and on the data forks of the six unpadded
+MacBinary I files (their resource forks are the container's). Forks are
+compared with the manifest as multisets, empty forks on neither side. Can
+fail: one changed hash fails it (measured 2026-12-14).
+
+    tools/run_readers.py [--json out.json]
+
+**2026-12-14: 15 of 15 agree**; recorded, the MacBinary six as a
+`data_oracle` on their one entry.
 
 ## StuffIt 5 against StuffIt Expander 5.5 (`tools/vmac/sit5exp.py`, by hand)
 

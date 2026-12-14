@@ -13,7 +13,7 @@
  ],
  "fixture": "lhasa-os2_208-h3_lh5.lzh",
  "format": "LZH",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m lha reproduces this file's forks (tools/run_readers.py; TESTING.md, *The last readers*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "d980d1ddc47323fc860b0fb7829d72ce26afbe1f3f59f89e52f0eda54f425212",
  "size": 7075
 }

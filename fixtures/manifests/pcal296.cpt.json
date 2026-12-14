@@ -2,6 +2,7 @@
  "entries": [
   {
    "creator": "EXTR",
+   "data_oracle": "deark -m macbinary (tools/run_readers.py; TESTING.md, *The last readers*)",
    "data_sha256": "20e08ee085f778607c689dd78a72e0769361cf7b3362baffa0f6148a1d615d0d",
    "data_size": 29506,
    "finder_flags": 8448,
