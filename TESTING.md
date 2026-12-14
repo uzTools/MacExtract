@@ -1718,9 +1718,37 @@ lane besides; 9,000 mutated runs under the sanitizers, by hand and not in
 `ci.sh`, found the one misaligned table (DECISIONS.md 2026-12-14, *the
 encoding Usenet took up*).
 
+**Sets.** A post saved a part to a file is written to a directory of its
+own, one file a part under names that say nothing, and opened from one
+file (24 cases): from part 1, from part 3 and from the last part; files in
+a shuffled order; part numbers against the byte order (the reader still
+places each by its `begin=`); mail headers in front; LF and CR lines; a
+copy of a part beside; one part, `total=1`; and the last part with no final
+line end. Refused, and for the right reason (stderr must say "part N of 4
+is missing" where a file is not there): a part missing, opened from part 1,
+from part 4 or the last part gone; the missing part's number held by
+another post of the same size, by the same name in another size, and by the
+same file cut in three; a byte of a part changed; a middle part with no
+final line end (the join's limit); two parts in one file, opened from it
+or from another part. Never joined: another post, another size and the
+same file cut another way, each beside a whole set. Helbing's decoder reads
+the parts concatenated in order for the seven it can. Shown to fail: the
+build before the scheme fails twenty of the 24 (every join, and every
+refusal that has to say which part is missing); one rule bent at a time,
+the identity without the name, without the size, without the part count
+fails two cases each (one reads the other post, one says "truncated"
+where the host should have said which part is missing), the part number
+fixed at 1 fails eighteen, and a claim of every file that names a part
+fails the three posts held in one file. Not run: yEnc TZ joining parts
+across files (`decoded_file_lookup`), which needs the emulator.
+
 **What it cannot see.** No yEnc file from the wild. Helbing's decoder reads
 parts only in order and lines only up to LF, and neither it nor yEnc TZ's
-output says anything about names. yEnc TZ's run is by hand, not in `ci.sh`.
+output says anything about names. yEnc TZ's run is by hand, not in `ci.sh`,
+and has not been run on a set. The directory scan is this program's own, so
+how a newsreader names, saves or terminates its part files is the harness's
+guess; so is that a part file ends in a line end, which a real saved
+article may not.
 
 ## base64 and MIME (`tests/harness/run_mime.py`, in `ci.sh`)
 

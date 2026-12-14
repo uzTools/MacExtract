@@ -214,10 +214,13 @@ grade against.
 
 ## yEnc: what is left
 
-- **A file posted in parts across several files** is not joined: each is
-  read alone, and a part that does not start at 1 leaves the entry
-  truncated (`src/fmt_yenc.c`). Closes with a set scheme beside `.001`'s
-  (`src/unc_formats.h`, *SEGID*), graded against yEnc TZ, which joins them.
+- **A joined set is not graded by yEnc TZ**: the parts are joined and
+  read, and graded by the harness's writer and by Helbing's decoder on the
+  parts in order (`tests/harness/run_yenc.py`); yEnc TZ, which joins parts
+  across files by name, has not been run on one (FORMATS.md, *yEnc*). Nor
+  has the Macintosh shell's set code (`mac/seg_run.inc.c`), which no
+  emulator has opened a yEnc set with. Closes with both: yEnc TZ's output
+  for a set of files, and the emulator tiers' (tools/vmac/README.md).
 - **No yEnc file from the wild**: every input is written here from the
   draft. Closes with one, decoded by yEnc TZ (tools/vmac/README.md, *yEnc
   TZ 1.13*).

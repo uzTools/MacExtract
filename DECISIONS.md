@@ -704,6 +704,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
 - 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
+- 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; +40 B resident, +1,572 B of the sniffer, no tier moves; yEnc TZ not run on a set
 
 ---
 
@@ -29984,3 +29985,79 @@ historical in `check_docs`' CORPUS_HISTORICAL.
 file from the wild is here (OPEN_ITEMS.md, *yEnc: what is left*).
 Installing uudeview, a second reader from Debian, was refused by this
 session's permissions twice; Helbing's decoder and yEnc TZ stand in for it.
+
+## 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; +40 B resident, +1,572 B of the sniffer, no tier moves; yEnc TZ not run on a set
+
+**Claim (measured).** OPEN_ITEMS.md's first yEnc item said a post saved
+across several files was read a file at a time, and a file that did not
+start at part 1 left the entry truncated. It is now joined:
+`UNC_FORMAT_YENCSEG`, a `PART` format with a `JOIN_READ(SEG_PLAIN,
+unc_yenc_extract)` row, a probe (`unc_yencseg_probe`, before yEnc's) and a
+describe (`unc_yencseg_describe`, last in *SEGID*), all in
+`src/fmt_yencseg_probe.c`. The reader is `src/fmt_yenc.c`, unchanged.
+
+**What is identity, what is order, what is place.** From the draft: every
+part's `=ybegin` repeats the whole file's `size=` and `name=`; `part=` and
+`total=` number the part and the post; `=ypart begin=` says where the part
+goes. yEnc TZ's `decoded_file_lookup` finds a part's file by NAME among all
+it was given and `read_yenc` writes at `begin` - 1, so for it the part
+number orders nothing. Here the set is name + size + `total=` (the
+fingerprint: size, a CRC-32 of the name, the name's length and the count,
+11 of the 26 bytes), the joiner's order is `part=` (a missing file is
+named before anything is read, and a host numbers slots by it), and the
+place is `begin=`, which the reader already used: a case with the numbers
+swapped against the bytes extracts. `total=` is in the identity so that
+the same file posted twice, cut differently, is two sets (measured: with
+it left out the second cut's part is taken for the first's).
+
+**One part a file, `total=` required.** A file is claimed only when its
+`=ybegin` names a part and the LAST `=yend` in its final 512 bytes names
+the same one. Without that every post held whole in one file (the cases
+the reader has always read) would be claimed as part 1 of N and refused for
+parts it already holds; the check reads the tail, not the file, so a part
+costs a few small reads however long it is. Hypothesis, not measured on a
+real newsreader: that its saved part ends in `=yend`, a line end and at most
+512 bytes of footer. A file of several parts, in a post split over files that
+each hold several, is therefore refused as "part N of T is missing", where
+it was read as truncated: both are failures, the second now says which.
+`total=` absent is not claimed (read as before): the draft makes it
+optional and nothing else says how many files there are. More than 256
+parts is past the joiner's limit and is not claimed either.
+
+**Nothing is dropped from a part.** Unlike message/partial, whose parts are
+mail with headers, a yEnc part file is read whole: `head_len` 0, no
+`hdr` hook, so no resident hook and no new overlay entry. The cost is that
+a part file's last line has to end: `=yend ...` and the next file's
+`=ybegin ...` run together lose the next header (measured: the entry is
+refused as truncated). The last part may lack its line end.
+
+**Not a keep row.** The release keeps the whole bundle for it (`NOKEEP`),
+as for message/partial: what a post joins into is unknown until it is read,
+and the payload may be any archive. The Macintosh shell treats a joined
+post as the envelope yEnc is (the layer under it is read next), in the two
+places that name the sets that yield a file (`mac/macextract_mac.c`) and
+in the CLI's `layer_unwraps`.
+
+**Cost (measured, `tools/retake_budgets.py`).** Shipped CODE +40 B, A5 +40
+B (hypothesis: the new format's rows in the tables indexed by format, and in the join's); the
+sniffer's image +1,572 B, which is the 512K lanes' grants -1,652 B at
+`sys6-512K`; the bundle +1,584 B; the all-resident control +1,624 B CODE
+and +56 B A5. `tools/run_tiers.py --check` exits 0: no tier's tally moves,
+and the control lane is 61/74 at sys6-512K as before (its short-by figures
+grow, `derived-unshar_1.11_folder.sit` to 5,076 B, which it already did
+not pass).
+
+**Graded.** `tests/harness/run_yenc.py` (TESTING.md, *yEnc*): 24 set cases
+written to a directory of their own, opened from the first, a middle and
+the last part, each shown able to fail against the build before and with
+one rule bent. Helbing's decoder reads the parts concatenated in order for
+the seven cases it can. The unit checks of `test_yencseg` (15) fix the
+descriptor.
+
+**Not done.** yEnc TZ joining parts across files was not run (no emulator:
+another session owns them), and the Macintosh shell's set path has not
+opened a yEnc set on one: `SegPartOf` describes a yEnc candidate as it does
+a MIME one, and the rest is the generic set code. A post whose part files
+hold several parts each is not joined. No yEnc file from the wild (OPEN_ITEMS.md,
+*yEnc: what is left*, now two items: the set unverified by yEnc TZ, the
+wild file).

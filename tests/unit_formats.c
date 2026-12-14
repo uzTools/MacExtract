@@ -5255,6 +5255,75 @@ static void fgn_sig(const char *sig, int32_t siglen)
     fgn_sig_at(sig, siglen, 0);
 }
 
+/* One part of a yEnc post in a file of its own (src/fmt_yencseg_probe.c):
+ * what the probe claims and what describe says. Every part states the
+ * file's name and size, so two parts agree on the fingerprint; a file of
+ * another name, another size or another cut does not. Source: the layout
+ * is yEnc draft 1.3's (reference/notes/yenc_draft_1.3.txt). */
+static int yseg_desc(const char *text, UncSegmentDesc *d, UncFormat *probed)
+{
+    MemIO m;
+    UncIO io;
+    uint32_t n = (uint32_t)strlen(text);
+    test_make_memio(&io, &m, (const uint8_t *)text, n);
+    *probed = unc_yencseg_probe((const uint8_t *)text, (int32_t)n, &io);
+    return unc_segment_describe_as(&io, UNC_FORMAT_YENCSEG, d);
+}
+
+/* P2 with every `from` replaced by `to`, of the same length. */
+static const char *yseg_with(const char *from, const char *to)
+{
+    static char t[512];
+    static const char p2[] =
+        "=ybegin part=2 total=3 line=128 size=300 name=ab.bin\r\n"
+        "=ypart begin=101 end=200\r\nxxxx\r\n"
+        "=yend size=100 part=2 pcrc32=00000000\r\n";
+    char *w;
+    memcpy(t, p2, sizeof p2);
+    for (w = strstr(t, from); w && *from; w = strstr(w + 1, from))
+        memcpy(w, to, strlen(to));
+    return t;
+}
+
+static void test_yencseg(void)
+{
+    UncSegmentDesc a, b;
+    UncFormat pr;
+
+    CHECK(UNC_FORMAT_YENCSEG == UNC_FORMAT_YENC + 1);
+    CHECK(!unc_format_is_envelope(UNC_FORMAT_YENCSEG));
+    CHECK(yseg_desc(yseg_with("", ""), &a, &pr) == UNC_OK &&
+          pr == UNC_FORMAT_YENCSEG);
+    CHECK(a.scheme == UNC_FORMAT_YENCSEG && a.part == 2 && a.nparts == 3);
+    CHECK(a.data_size == 300 && a.name_len == 6 &&
+          memcmp(a.name, "ab.bin", 6) == 0);
+    CHECK(a.total == UNC_SIZE_UNKNOWN && a.head_len == 0);
+
+    /* Another part of the same post: the same fingerprint. */
+    CHECK(yseg_desc(yseg_with("part=2", "part=1"), &b, &pr) == UNC_OK &&
+          b.part == 1 && memcmp(a.fp, b.fp, UNC_SEG_FP_LEN) == 0);
+    /* Another size, another name, another cut: another set. */
+    CHECK(yseg_desc(yseg_with("size=300", "size=301"), &b, &pr) == UNC_OK &&
+          memcmp(a.fp, b.fp, UNC_SEG_FP_LEN) != 0);
+    CHECK(yseg_desc(yseg_with("ab.bin", "cb.bin"), &b, &pr) == UNC_OK &&
+          memcmp(a.fp, b.fp, UNC_SEG_FP_LEN) != 0);
+    CHECK(yseg_desc(yseg_with("total=3", "total=4"), &b, &pr) == UNC_OK &&
+          memcmp(a.fp, b.fp, UNC_SEG_FP_LEN) != 0);
+
+    /* Not a part of a set: the last =yend names another part (a post
+     * held in one file), no total=, no part=, a part past the total. */
+    CHECK(yseg_desc(yseg_with("size=100 part=2", "size=100 part=3"), &b,
+                    &pr) != UNC_OK && pr == UNC_FORMAT_UNKNOWN);
+    CHECK(yseg_desc(yseg_with("total=3", "totl=3 "), &b, &pr) != UNC_OK &&
+          pr == UNC_FORMAT_UNKNOWN);
+    CHECK(yseg_desc(yseg_with("part=2 total", "prt=2 total"), &b, &pr) !=
+          UNC_OK && pr == UNC_FORMAT_UNKNOWN);
+    CHECK(yseg_desc(yseg_with("part=2", "part=4"), &b,
+                    &pr) != UNC_OK && pr == UNC_FORMAT_UNKNOWN);
+    CHECK(yseg_desc("Subject: not a post\r\n\r\nhello, world, hello\r\n",
+                    &b, &pr) != UNC_OK && pr == UNC_FORMAT_UNKNOWN);
+}
+
 static void test_foreign(void)
 {
     uint8_t buf[128];
@@ -7586,6 +7655,7 @@ void run_format_tests(void)
     test_applelink();
     test_sqp();
     test_foreign();
+    test_yencseg();
     test_spacesaver();
     test_spacesaver_alg4();
     test_path_depth();

@@ -28,8 +28,11 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
      * headers, which are longer than the 100 bytes unc_segment_match
      * is given — so the candidate is DESCRIBED instead. Still identity
      * by content: what is compared is the `id` every part repeats. The
-     * Linux CLI does the same (macextract.h, UNC_FORMAT_MIMESEG). */
-    if (h->desc.scheme == UNC_FORMAT_MIMESEG) {
+     * Linux CLI does the same (macextract.h, UNC_FORMAT_MIMESEG). A yEnc
+     * part is described for the same reason: its name is a line longer
+     * than 100 bytes can promise. */
+    if (h->desc.scheme == UNC_FORMAT_MIMESEG ||
+        h->desc.scheme == UNC_FORMAT_YENCSEG) {
         UncSegmentDesc cand;
         FileIO probe;
         UncIO pio;
@@ -44,7 +47,7 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
         pio.seek = fio_seek;
         pio.tell = fio_tell;
         pio.size = fio_size;
-        ok = unc_segment_describe_as(&pio, UNC_FORMAT_MIMESEG,
+        ok = unc_segment_describe_as(&pio, h->desc.scheme,
                                      &cand) == UNC_OK;
         if (ok)
             for (i = 0; i < UNC_SEG_FP_LEN; i++)

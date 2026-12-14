@@ -1955,7 +1955,8 @@ static int seg_part_of(const SegHost *h, const char *path)
      * candidate is DESCRIBED instead, which reads as much of it as it
      * needs. Still identity by content: what is compared is the set's
      * `id`, and the filename decides nothing (macextract.h). */
-    if (h->desc.scheme == UNC_FORMAT_MIMESEG) {
+    if (h->desc.scheme == UNC_FORMAT_MIMESEG ||
+        h->desc.scheme == UNC_FORMAT_YENCSEG) {
         UncSegmentDesc cand;
         FileIO cf;
         UncIO cio;
@@ -1968,7 +1969,7 @@ static int seg_part_of(const SegHost *h, const char *path)
         cio.seek = fio_seek;
         cio.tell = fio_tell;
         cio.size = fio_size;
-        ok = unc_segment_describe_as(&cio, UNC_FORMAT_MIMESEG,
+        ok = unc_segment_describe_as(&cio, h->desc.scheme,
                                      &cand) == UNC_OK &&
              memcmp(cand.fp, h->desc.fp, UNC_SEG_FP_LEN) == 0;
         fclose(f);
@@ -2591,6 +2592,9 @@ static UncFormat format_by_name(const char *s)
 static int layer_unwraps(UncFormat f)
 {
     if (unc_format_is_envelope(f)) return 1;
+    /* A yEnc post saved a part to a file is the envelope yEnc is, joined
+     * first: its reader runs over the joined parts and yields one file. */
+    if (f == UNC_FORMAT_YENCSEG) return 1;
     switch (f) {
     UNC_FORMATS(CLI_EMITS_ROW)      /* the JOIN_EMIT rows */
         return 1;
@@ -3464,7 +3468,7 @@ static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
 }
 
 /* A set whose parts identify themselves: StuffIt, DiskDoubler `SPLT`,
- * MIME message/partial. */
+ * MIME message/partial, a yEnc post saved a part to a file. */
 static int seg_setup_content(const CliArgs *a, const LayerState *st,
                              Layer *L, SegHost *seg)
 {
@@ -3529,8 +3533,9 @@ static int seg_setup_content(const CliArgs *a, const LayerState *st,
      * set that is complete never opens a single file beside it,
      * and one that is short pays a hundred decoded bytes per
      * envelope rather than failing. */
-    if (L->fmt == UNC_FORMAT_MIMESEG) {
-        /* The count, from whichever part carries it, and then
+    if (L->fmt == UNC_FORMAT_MIMESEG || L->fmt == UNC_FORMAT_YENCSEG) {
+        /* The count, from whichever part carries it (a yEnc part
+         * always does: `total=` is what makes it one), and then
          * the gap check the joiner would otherwise report as
          * "a part the host could not produce". No envelope
          * scan: nothing wraps one of these, and a wrapped part

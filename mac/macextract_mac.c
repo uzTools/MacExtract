@@ -4504,7 +4504,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         UncFormat lf = sh ? sh->desc.scheme : extractedAs;
         gLstOnly = gRead && !unc_format_is_envelope(lf) &&
                    lf != UNC_FORMAT_SITSEG && lf != UNC_FORMAT_DDSEG &&
-                   lf != UNC_FORMAT_SPLIT;
+                   lf != UNC_FORMAT_SPLIT && lf != UNC_FORMAT_YENCSEG;
         opt.list_only = gLstOnly;
         /* A Read's report starts again with each layer too: what an
          * earlier layer said was of a file now deleted. */
@@ -6516,6 +6516,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             if (!unc_format_is_envelope(shape.fmt) &&
                 shape.fmt != UNC_FORMAT_SITSEG &&
                 shape.fmt != UNC_FORMAT_DDSEG &&
+                shape.fmt != UNC_FORMAT_YENCSEG &&
                 shape.fmt != UNC_FORMAT_SPLIT) break;
             /* An application is where the chain stops, whatever its data
              * fork holds: an installer or a self-extracting archive is run,
