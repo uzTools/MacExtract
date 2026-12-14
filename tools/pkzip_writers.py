@@ -32,6 +32,11 @@ reader of ours:
      PKZIP literal tree gives either (step 1 checks that every one they
      store is `synth_implode.PKZIP_LITERAL_TREE`). DECISIONS.md
      2026-10-09, *the run PKZIP never codes at distance one*.
+  5. **The fixture, extracted by its own extractor.** `pkz101.exe` is
+     PKSFX 1.01: run as itself, every file it writes is compared, by
+     sha256 as a multiset, with the fixture's manifest — the three
+     entries both Info-ZIP UnZips misread included (TESTING.md, *Zip
+     against Info-ZIP's UnZip*).
 
     tools/pak.py --setup                    # DOSBox, no root
     tools/fetch_specimens.py --only implode
@@ -59,6 +64,9 @@ run exits 1 on any difference; until 2026-10-09 it printed counts and
 exited 0 whatever they said, so a changed row was caught only by a reader.
 """
 import argparse
+import hashlib
+import json
+from collections import Counter
 import os
 import random
 import shutil
@@ -353,6 +361,19 @@ def main():
                                 % (v, what, ok, bad,
                                    "a failure" if fails else "no failure"))
         print("PKUNZIP on %s: %s" % (what, ", ".join(row)))
+    # 5. PKZ101.EXE run as itself: PKSFX 1.01's bytes against the manifest.
+    sfx = os.path.join(top, "s")
+    os.mkdir(sfx)
+    shutil.copy(DISTS["101"], os.path.join(sfx, "PKZ101.EXE"))
+    dosbox(sfx, ["PKZ101.EXE > SFX.LOG"])
+    got = Counter(hashlib.sha256(open(os.path.join(sfx, f), "rb").read()).hexdigest()
+                  for f in os.listdir(sfx) if f not in ("PKZ101.EXE", "SFX.LOG"))
+    man = json.load(open(os.path.join(REPO, "fixtures", "manifests", "pkz101.exe.json")))
+    want = Counter(e["data_sha256"] for e in man["entries"] if e.get("data_sha256"))
+    print("PKSFX 1.01 on PKZ101.EXE: %d files, %s the manifest"
+          % (sum(got.values()), "equal to" if got == want else "DIFFERENT from"))
+    if got != want:
+        problems.append("PKSFX 1.01's own extraction of PKZ101.EXE")
     shutil.rmtree(top)
     for p in problems:
         print("pkzip_writers: FAIL %s" % p)

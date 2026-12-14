@@ -61,7 +61,7 @@
  ],
  "fixture": "synth-macosx.zip",
  "format": "Zip",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "Info-ZIP UnZip 6.00 reproduces this archive's forks (tools/run_infozip.py; TESTING.md, *Zip against Info-ZIP's UnZip*): every data fork and every non-empty resource fork equal to this manifest's, MacBinary and AppleDouble split by their published layouts; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "f86330893620a05b79d243db7de96fc1303a82977af2efed571cc54063f661bc",
  "size": 1887
 }

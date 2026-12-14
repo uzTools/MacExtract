@@ -498,7 +498,7 @@ manifest does not show.
 | StuffIt | 2,731 | 13 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`) |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
 | StuffIt 5 | 1,132 | 178 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 178 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5* |
-| Zip | 646 | 598 | cross-platform (Info-ZIP, ZipIt); 48 forks deark |
+| Zip | 646 | 0 | **Info-ZIP UnZip 6.00** reproduces 15 archives' forks, **UnZip 1.01** for the Macintosh `shrink-wild-titanic.zip`'s (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; 48 forks deark |
 | MacBinary | 474 | 466 | lossless framing; 8 forks by container arithmetic, payloads by `unar` |
 | BinHex (4.0) | 408 | 408 | macutils `hexbin` (second impl, present); not a Mac writer |
 | Tar | 172 | 8 | **tar 4.0b** reproduces three of four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-14. Left: `synth-macosx.tar`, whose `._` AppleDouble members tar 4.0b writes as files of their own |
@@ -506,7 +506,7 @@ manifest does not show.
 | PackIt | 38 | 0 | **PackIt III 1.3**, the writer, reproduces all four archives' forks (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13 |
 | ARC | 50 | 32 | deark (18); `arcmac.py` writes ARC |
 | LZH | 24 | 4 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*PackIt, LZH and tar against their own programs*); recorded 2026-12-13. Left: OS/2's level-3 header, which both refuse, and `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees |
-| Self-extracting Zip | 26 | 14 | deark (12); as Zip |
+| Self-extracting Zip | 26 | 0 | **PKSFX 1.01**, `pkz101.exe`'s own extractor (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; deark (12) |
 | Compress / Gzip | 14 | 14 | cross-platform |
 | AppleSingle | 4 | 4 | `tools/synth_as.py` (the bytes that went in) |
 | Now Compress | 4 | 4 | **own extractor adjudicates the forks** (`nowcompress.py --adjudicate`), not in the manifest oracle |
@@ -519,14 +519,17 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 1,798 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 1,186 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
-LZH's 24, 2026-12-13 − 164 of tar's 172, 2026-12-14). The largest block is Zip's 598.
-The cross-platform formats — Zip, Tar, Compress, Gzip, MacBinary payloads,
-AppleSingle — have no Mac writer and `unar` is their natural oracle. The
-formats already carrying a writer's own fork grade (Compact Pro, DiskDoubler,
-SuperDisk!, SpaceSaver, Now Compress, MAR) are at or near zero `unar`-sole.
+LZH's 24, 2026-12-13 − 164 of tar's 172 and Zip's 612, 2026-12-14). The largest block is
+MacBinary's 466.
+The cross-platform formats left — Compress, Gzip, MacBinary payloads,
+AppleSingle — have no Mac writer and `unar` is their oracle; Zip and Tar
+were (corrected 2026-12-14): Info-ZIP's UnZip, a Mac UnZip and PKSFX read
+Zip, tar 4.0b reads tar. The formats already carrying a writer's own fork
+grade (Compact Pro, DiskDoubler, SuperDisk!, SpaceSaver, Now Compress, MAR,
+PackIt, Zip) are at or near zero `unar`-sole.
 **No writer is missing from this machine for any format with committed
 fixtures** — the "writer this machine has no copy of" case (OPEN_ITEMS.md)
 does not arise in the corpus as it stands.
@@ -3365,6 +3368,38 @@ of three files. Not recorded.
 **What these runs cannot see:** a resource fork LHa for UNIX writes (it
 writes none); a file the program writes outside the volume's new names
 (`ignore`); the alert's text, which is photographed, not read.
+
+## Zip against Info-ZIP's UnZip (`tools/run_infozip.py`, by hand)
+
+The inventory names Info-ZIP as Zip's natural second reader. This runs the
+system's UnZip 6.00 (`/usr/bin/unzip`) only inside `tools/sandbox.py`, over
+every Zip and Self-extracting Zip fixture with a manifest, and compares both
+forks with the manifest as multisets. Two containers are split by their
+published layouts and nothing else is interpreted: Mac OS X's
+`__MACOSX/._name` AppleDouble files (entry 2, the resource fork) and an entry
+that is a MacBinary stream, which the engine and `unar` unwrap
+(`NPWritersKit.zip`). Can fail: the AppleDouble reader disabled, one data
+hash or one resource hash changed, each fails it (measured 2026-12-14).
+
+    tools/run_infozip.py [FIXTURE ...] [--json out.json]
+
+**2026-12-14: 15 of 23 archives agree on both forks**, `Aqua_Candy_Two.zip`'s
+190 data and 174 resource forks among them; recorded. The other eight:
+the five Reduce archives (Debian's UnZip is built without Reduce; they are
+graded by their writers already), `arcplus712.zip` (UnZip's CRC error on the
+one file the manifest holds no hash for), and two of PKZIP 1.x's own:
+`shrink-wild-titanic.zip` (UnZip 6: "invalid compressed data to unshrink" on
+one file of 17) and `pkz101.exe` (bad CRC on three of 13). Both are recorded from the
+programs of their own era: **UnZip 1.01** for the Macintosh (`refspeed.py
+--ref unzip101 --free 3`) agrees on all 17 of titanic's files, and
+**PKSFX 1.01**, `pkz101.exe`'s own extractor run under DOSBox
+(`tools/pkzip_writers.py`, step 5), on all 13 of its own — the three both
+UnZips misread are PKZIP 1.01's minimum-match-length entries (*PKZIP's own
+distributions*). UnZip 1.01 writes the same wrong three; our bytes equal
+the CRC-32 PKZIP stored for every one.
+
+**What it cannot see:** type, creator, dates and Finder flags; which name a
+fork has; a fork the manifest holds no hash for.
 
 ## StuffIt 5 against StuffIt Expander 5.5 (`tools/vmac/sit5exp.py`, by hand)
 

@@ -185,7 +185,7 @@
  ],
  "fixture": "shrink-wild-titanic.zip",
  "format": "Zip",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "UnZip 1.01 for the Macintosh reproduces this archive's forks, and Info-ZIP UnZip 6.00 16 of its 17 data forks (tools/vmac/refspeed.py --ref unzip101; tools/run_infozip.py; TESTING.md, *Zip against Info-ZIP's UnZip*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "36da01a0137fa5bf71b38c4becfb0ee45db1ad980c460dccfbeda9395ddd6ad9",
  "size": 172972
 }

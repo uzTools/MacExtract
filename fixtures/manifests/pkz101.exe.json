@@ -146,7 +146,7 @@
  ],
  "fixture": "pkz101.exe",
  "format": "Self-extracting Zip",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "PKSFX 1.01, the archive's own extractor, reproduces every data fork (tools/pkzip_writers.py, step 5, under DOSBox; TESTING.md, *Zip against Info-ZIP's UnZip*): all 13 files equal to this manifest's, the six deark recorded included; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "f36d9551c1917a7990db2b4582191656d748179ea2bd15499294388e9c4fa458",
  "size": 131517
 }
