@@ -86,7 +86,8 @@ the three Retro68 ones (its own zeroed param blocks, and
   https://github.com/autc04/Retro68/issues/323 (`ISSUE-appfiles.md`).
 - multiversal's File Manager glue for `HOpen`, `HOpenRF` and `HDelete`,
   inline for 68K through a `body` field in the defs: opened 2026-12-05 as
-  https://github.com/autc04/multiversal/pull/22. MacExtract keeps its own
+  https://github.com/autc04/multiversal/pull/22; **merged upstream
+  2026-12-05** (multiversal `c834df7`). MacExtract keeps its own
   blocks either way (DECISIONS.md 2026-11-09, *the glue that was measured
   inline*).
 - deark's InstaCompOne widens its long distance field at 1,644, not
