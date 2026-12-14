@@ -12,7 +12,7 @@
  ],
  "fixture": "mystic_8-ball.sit.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "0c5ee245fdfae554c4fe0ef17f2892c3ac36201d180986d5d1df7688ea06bc35",
  "size": 219520
 }

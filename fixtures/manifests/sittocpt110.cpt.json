@@ -12,7 +12,7 @@
  ],
  "fixture": "sittocpt110.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "acc8214b4bcdf5b21818e300b4a15f1ec3978267d016d586ef0d153f2c3d19bc",
  "size": 18560
 }

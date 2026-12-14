@@ -12,7 +12,7 @@
  ],
  "fixture": "SyntheticReferences2.0.sea.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "7f93b5f8eb2d7fd84bdd70bc9e677914be07e5ad73b423f5e0a92bada1e4ecb1",
  "size": 2960000
 }

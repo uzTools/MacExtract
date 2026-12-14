@@ -12,7 +12,7 @@
  ],
  "fixture": "mombasa.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "18f162982795d99db703a3461d2d8819b1fcadeaa1bd787b38e850d3aef7a549",
  "size": 94094
 }

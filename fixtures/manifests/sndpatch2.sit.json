@@ -12,7 +12,7 @@
  ],
  "fixture": "sndpatch2.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "cc8c3b7ea94c658a0f23727d68f79df44222c6850f450e4805acef8a0f9890e9",
  "size": 64511
 }

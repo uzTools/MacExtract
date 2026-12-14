@@ -12,7 +12,7 @@
  ],
  "fixture": "clickshow.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "b4983847aa9a22c2be00a1a0d0b3a1e8187f76cebbecb4feb50f40b8b7df6ad6",
  "size": 8064
 }

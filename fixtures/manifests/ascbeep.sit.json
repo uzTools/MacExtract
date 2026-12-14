@@ -12,7 +12,7 @@
  ],
  "fixture": "ascbeep.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "1873c9fdd955cdda0c1ffa397278fad1df1174378f6ce636e1171c2c388d0628",
  "size": 16971
 }

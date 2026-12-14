@@ -12,7 +12,7 @@
  ],
  "fixture": "remember212.sea",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "5d3c83c5e4f271b5adf63e9c39285864874ce4d001d06ab10448c586089f4a38",
  "size": 164736
 }

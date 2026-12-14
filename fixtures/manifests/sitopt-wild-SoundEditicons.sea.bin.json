@@ -13,7 +13,7 @@
  ],
  "fixture": "sitopt-wild-SoundEditicons.sea.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "f482df2a1385c4b631b678b8ff7bf95ab3bdb4072f96bb8438e6a6eced4f1b34",
  "size": 27264
 }

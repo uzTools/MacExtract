@@ -12,7 +12,7 @@
  ],
  "fixture": "firstclassdemo.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "0cfd5001062f36b0295ecf68f741803c3c9716a2c2f8db1753fcd9085b7deedc",
  "size": 249088
 }

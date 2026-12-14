@@ -12,7 +12,7 @@
  ],
  "fixture": "telnet24tcp.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "c1301cda665821583d59f4952840a9a89e619f57aed9ddfacac69402fe1efa8d",
  "size": 172800
 }

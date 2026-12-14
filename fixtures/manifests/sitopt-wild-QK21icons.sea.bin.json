@@ -13,7 +13,7 @@
  ],
  "fixture": "sitopt-wild-QK21icons.sea.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "30a84ccecabc638c32bf7cdfd0327fcba93e27e5d21cb0ef925c6ba1cfd595de",
  "size": 29696
 }

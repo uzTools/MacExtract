@@ -12,7 +12,7 @@
  ],
  "fixture": "initloader.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "202a9f8f3c94c986fc24bfc324496b80f9421abadf3cdfe4cf51fc09e48b1008",
  "size": 28928
 }

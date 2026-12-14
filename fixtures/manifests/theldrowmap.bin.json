@@ -12,7 +12,7 @@
  ],
  "fixture": "theldrowmap.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "9b6f734435c10b003682933414c06e3a683feea4bd5f23058720c1add7fb82f2",
  "size": 38560
 }

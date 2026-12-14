@@ -12,7 +12,7 @@
  ],
  "fixture": "helium10.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "aa5c2e4def8a8aeb5b63183ca37b117078f384c41debf01ec0db57751474e898",
  "size": 27136
 }

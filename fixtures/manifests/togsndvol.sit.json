@@ -12,7 +12,7 @@
  ],
  "fixture": "togsndvol.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "6e2377bea2a6ad0575a17cadfb1da03a3cb4ed09aa537f12967f5a23ffe722b9",
  "size": 31616
 }

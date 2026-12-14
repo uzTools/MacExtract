@@ -12,7 +12,7 @@
  ],
  "fixture": "eudora12qa.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "46a3853abe8cf0b4b815c9c319645f8adf2bc3839f5c9dd35db0bf168099fb00",
  "size": 41088
 }

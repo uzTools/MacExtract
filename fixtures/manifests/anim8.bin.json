@@ -12,7 +12,7 @@
  ],
  "fixture": "anim8.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "af7b060e31c327fce0a0e4de6535a3c178d88be563352027ebb62f2105aa3786",
  "size": 29698
 }

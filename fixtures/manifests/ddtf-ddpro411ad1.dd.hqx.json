@@ -12,7 +12,7 @@
  ],
  "fixture": "ddtf-ddpro411ad1.dd.hqx",
  "format": "BinHex",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "macutils hexbin -3 reproduces this file's forks (tools/run_hexbin.py; TESTING.md, *BinHex against macutils' hexbin*): both forks equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "df34c0d5d49b9e4a39b574d6dbbff5cd402729483144163326a57d503a62258c",
  "size": 21124
 }

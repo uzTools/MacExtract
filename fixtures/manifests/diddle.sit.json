@@ -12,7 +12,7 @@
  ],
  "fixture": "diddle.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "a5635815b0dd11fe73d9770ec18dfd2f7a517bcb545947c95e4386eea7ad1aa4",
  "size": 7402
 }

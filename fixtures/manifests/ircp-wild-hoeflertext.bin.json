@@ -13,7 +13,7 @@
  ],
  "fixture": "ircp-wild-hoeflertext.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "bb3813f9cb068999c3c945e345d9c73db8a7ce1320e799ef658771f0772e454a",
  "size": 579328
 }

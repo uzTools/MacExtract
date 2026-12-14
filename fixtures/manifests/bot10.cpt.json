@@ -12,7 +12,7 @@
  ],
  "fixture": "bot10.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "666a64980251aab5135db9cb054c1cc2ea607a95d9337643e5b8b3551294b51e",
  "size": 241664
 }

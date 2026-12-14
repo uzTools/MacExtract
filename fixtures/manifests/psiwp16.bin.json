@@ -12,7 +12,7 @@
  ],
  "fixture": "psiwp16.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "3d6153193f52a70b6754a96c5e46f8ac28144c1cf2faa85072d248e0fb7dbfdd",
  "size": 72064
 }

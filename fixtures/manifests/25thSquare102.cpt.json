@@ -12,7 +12,7 @@
  ],
  "fixture": "25thSquare102.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "270c9f7827ccf3fca3dddf5cd6b66e9118fe972196b104e7d9c8692b8d1d53b7",
  "size": 79232
 }

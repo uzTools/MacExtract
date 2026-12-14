@@ -12,7 +12,7 @@
  ],
  "fixture": "sitexpand101.sea",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "26ddd9a5390446bebcb2f11196a38e7a1ecd7222a7e6e0d19bbef960f263575c",
  "size": 23296
 }

@@ -12,7 +12,7 @@
  ],
  "fixture": "dfaultd22.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "9a54c17416d677637611b92d37ed5d6bbf30cd77b6715d987c5c93d66387d785",
  "size": 43008
 }

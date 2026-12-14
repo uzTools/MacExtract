@@ -12,7 +12,7 @@
  ],
  "fixture": "deskzap131.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "4a1322e073d110ece70903b67c569ca74e7c2f5d40a17f104683161beb14453e",
  "size": 24704
 }

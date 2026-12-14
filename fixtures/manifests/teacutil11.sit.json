@@ -12,7 +12,7 @@
  ],
  "fixture": "teacutil11.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "80d334ead63db303403af85a642efd7b5c5d02ad357e69f472fefed3f6e8afa5",
  "size": 12761
 }

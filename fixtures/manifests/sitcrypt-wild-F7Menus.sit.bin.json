@@ -13,7 +13,7 @@
  ],
  "fixture": "sitcrypt-wild-F7Menus.sit.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "8c7b967380756013b63bcd5c32e19018ec0596c89abf4069e07d5bc0d0956717",
  "size": 5120
 }

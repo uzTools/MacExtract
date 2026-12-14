@@ -12,7 +12,7 @@
  ],
  "fixture": "kysw193.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "9ad5e0c3e937d76429e7c871fd46ea91dd870914b9f94a8cde467ef172b9eafb",
  "size": 41472
 }

@@ -12,7 +12,7 @@
  ],
  "fixture": "tads.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "2f9241c98bbc293bee3f6a3950972648645ffac6a30500cca9c5f4d5ecab5672",
  "size": 177280
 }

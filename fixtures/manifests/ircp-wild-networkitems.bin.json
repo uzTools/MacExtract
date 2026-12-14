@@ -13,7 +13,7 @@
  ],
  "fixture": "ircp-wild-networkitems.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "b02585e365d6d6317dabc4cbe8e65ab43e221edd0cfbaa468858829744d0b15d",
  "size": 170112
 }

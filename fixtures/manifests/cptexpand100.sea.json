@@ -12,7 +12,7 @@
  ],
  "fixture": "cptexpand100.sea",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "c34d8b03ab63aa33857ce73f19a9de719f129064d6618a37eb014e10b0502b28",
  "size": 23296
 }

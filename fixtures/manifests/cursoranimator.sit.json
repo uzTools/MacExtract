@@ -12,7 +12,7 @@
  ],
  "fixture": "cursoranimator.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "3d3e916208c8a4266bc74ec3cf5e695250cce23c1492b739fa443ae2af7eabc7",
  "size": 112512
 }

@@ -12,7 +12,7 @@
  ],
  "fixture": "kermit09863.cpt",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "cd4b04c4cecb0a33425e229cafa7429295e57bfe800512430c0efcebf042f745",
  "size": 145536
 }

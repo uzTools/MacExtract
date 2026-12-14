@@ -13,7 +13,7 @@
  ],
  "fixture": "ircp-wild-applechancery.bin",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "cd2d1f579d0c2bb6cf6506d12f417a10d451a2afd75fc55b6bdc892b86dfc2fd",
  "size": 157184
 }

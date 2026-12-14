@@ -12,7 +12,7 @@
  ],
  "fixture": "macpostmanager10b1.sit",
  "format": "MacBinary",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "deark -m macbinary reproduces this file's forks (tools/run_deark_macbinary.py; TESTING.md, *MacBinary against deark*): every non-empty fork equal to this manifest's; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "2354011d3cb0896469015a30876f67949feb5f48ea69f491dd75e60f110907d5",
  "size": 71424
 }
