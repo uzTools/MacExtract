@@ -121,6 +121,8 @@
            RUN(OVL_ID_TEXT, OVL_UU_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BTOA, "btoa", ENVELOPE, unc_btoa_extract, \
            RUN(OVL_ID_BTOA, OVL_BTOA_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
+    FORMAT(UNC_FORMAT_YENC, "yEnc", ENVELOPE, unc_yenc_extract, \
+           RUN(OVL_ID_BTOA, OVL_YENC_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BASE64, "base64", ENVELOPE, unc_b64_extract, \
            RUN(OVL_ID_TEXT, OVL_B64_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     \
@@ -375,6 +377,9 @@
     PROBE(unc_mimeseg_probe, ARCHIVE) \
     PROBE(unc_mime_probe_multipart, ARCHIVE) \
     PROBE(unc_btoa_probe, ENVELOPE) \
+    /* yEnc's "=ybegin " carries three keywords no prose has together, \
+     * and its body is 8-bit, which no other text probe here reads. */ \
+    PROBE(unc_yenc_probe, ENVELOPE) \
     PROBE(unc_uu_probe, ENVELOPE) \
     PROBE(unc_binhex_probe, ENVELOPE) \
     /* Last of all, and deliberately: base64 has no marker at all in its \
@@ -442,6 +447,7 @@
     DECODER(unc_mime_extract) \
     DECODER(unc_uu_extract) \
     DECODER(unc_btoa_extract) \
+    DECODER(unc_yenc_extract) \
     DECODER(unc_b64_extract) \
     DECODER(unc_binhex_extract) \
     DECODER(unc_macbinary_extract) \

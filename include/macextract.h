@@ -135,6 +135,8 @@ typedef enum UncFormat {
      * in `parked/vise/` (DECISIONS.md 2026-11-12, *VISE
      * parked*). Kept so that no later number moves; nothing returns it. */
     UNC_FORMAT_VISE,
+    /* Brought in scope 2026-12-14; appended for the same ABI reason. */
+    UNC_FORMAT_YENC,          /* yEnc, Usenet's 8-bit encoding        */
 
     UNC_FORMAT__COUNT
 } UncFormat;

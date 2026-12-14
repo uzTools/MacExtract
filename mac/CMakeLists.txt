@@ -132,6 +132,7 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_mime\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_uu\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_btoa\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_yenc\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_b64\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_binhex\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_hecx\\.c$")
@@ -840,11 +841,13 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_btoa.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
+            ${ENGINE_DIR}/src/fmt_yenc.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_btoa.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_btoa.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
+            ${ENGINE_DIR}/src/fmt_yenc.c
             ${OVL_DEPS})
 
 # AppleLink packages. The PROBE is not in the image — it is resident, like
@@ -885,6 +888,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_b64_probe.c
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
+            ${ENGINE_DIR}/src/fmt_yenc_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c
             ${ENGINE_DIR}/src/fmt_dd_probe.c
@@ -928,6 +932,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_b64_probe.c
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
+            ${ENGINE_DIR}/src/fmt_yenc_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c
             ${ENGINE_DIR}/src/fmt_dd_probe.c

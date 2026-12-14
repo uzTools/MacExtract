@@ -100,8 +100,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * AppleSingle/AppleDouble beside it,
                                     * 7,158 B: the envelopes, which keep
                                     * the whole bundle anyway */
-#define OVL_ID_BTOA          141   /* btoa/atob, which nothing calls into
-                                    * and which calls nothing            */
+#define OVL_ID_BTOA          141   /* btoa/atob and, since 2026-12-14,
+                                    * yEnc: text envelopes that nothing
+                                    * calls into and that call nothing,
+                                    * together because a 21st image
+                                    * would pass OVL_IMAGE_MAX          */
 #define OVL_ID_SQP           142   /* AppleLink packages. Its own image for
                                     * the same reason as the two above: it
                                     * calls into the codecs image for LZW
@@ -192,6 +195,7 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_SEGRUN_INIT        75  /* a = NULL, b = SegRunFns*; returns its SegRunExports* */
 #define OVL_DEST_RELEASE       76  /* Standard File's System resources, held since
                                     * OVL_DEST_LOADICON, purgeable again */
+#define OVL_YENC_EXTRACT       77
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */
 #define OVL_PEEK_UNNAMED       0xFF

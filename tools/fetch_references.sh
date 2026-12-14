@@ -694,3 +694,18 @@ done
 [ -f reference/notes/binhex_lempereur_1997.txt ] || \
     curl -sSfL -o reference/notes/binhex_lempereur_1997.txt \
         "http://www.tim-mann.org/trs80/yves.txt"
+
+# yEnc (src/fmt_yenc.c): Jürgen Helbing's draft 1.3 (2002, public domain),
+# and yEnc TZ 1.13's source (David Phillip Oster, Tony Nelson, 2004), the
+# decoder a classic Mac had, from its author's site as the Wayback Machine
+# kept it on 2005-11-09. Its YEncDecode.c is GPL: read for how it reads a
+# file, never transcribed (fmt_yenc.c, NOTICE).
+[ -f reference/notes/yenc_draft_1.3.txt ] || \
+    curl -sSfL -o reference/notes/yenc_draft_1.3.txt \
+        "http://www.yenc.org/yenc-draft.1.3.txt"
+if [ ! -d reference/yenctz ]; then
+    mkdir -p reference/yenctz
+    curl -sSfL -o reference/yenctz/yenctzsrc.sit.hqx \
+        "http://web.archive.org/web/20051109052312id_/http://www.turbozen.com:80/mac/yenc/yenctzsrc.sit.hqx"
+    unar -q -o reference/yenctz reference/yenctz/yenctzsrc.sit.hqx >/dev/null
+fi

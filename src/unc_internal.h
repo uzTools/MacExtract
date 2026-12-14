@@ -1578,6 +1578,10 @@ int unc_abk_match(const UncSegmentDesc *desc, const uint8_t *head,
  * needs no io: a uu file identifies itself in its first lines. */
 UncFormat unc_btoa_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_btoa_extract(UncCtx *c);
+/* yEnc (fmt_yenc.c); its probe reads past the head, for a saved article's
+ * headers. */
+UncFormat unc_yenc_probe(const uint8_t *head, int32_t len, UncIO *io);
+int unc_yenc_extract(UncCtx *c);
 UncFormat unc_uu_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_uu_extract(UncCtx *c);
 
