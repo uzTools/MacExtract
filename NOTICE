@@ -27,15 +27,17 @@ here. A file that gains a citation fails the check; so does one that
 sheds its last, which is how a row leaves without anybody noticing by
 hand.
 
-  src/fmt_macbinary_probe.c,  four things no specification supports:
-  src/fmt_applesingle.c  the MacBinary CRC-16/0xA001 fallback and its
-  src/fmt_dd_probe.c   nonzero-date test, the byte-swapped AppleSingle
-                       header, and DiskDoubler's stored header CRC of
-                       zero, which XADDiskDoublerParser.m accepts for
-                       "really old files" and none of the 91 headers
-                       here has. Checked against deark on 2026-09-27
-                       for the first three: it states none of them. Kept, the
-                       maintainer's decision 2026-10-23. DiskDoubler's
+  src/fmt_macbinary_probe.c,  two things no specification supports:
+  src/fmt_dd_probe.c   MacBinary I's nonzero-date test, and
+                       DiskDoubler's stored header CRC of zero, which
+                       XADDiskDoublerParser.m accepts for "really old
+                       files" and none of the 91 headers here has.
+                       deark states neither (checked 2026-09-27 for the
+                       first). The zero CRC kept by the maintainer
+                       2026-12-14, the date test his call; the MacBinary CRC-16/
+                       0xA001 fallback and the byte-swapped AppleSingle
+                       header went 2026-12-14 (DECISIONS.md, *the
+                       tolerances only XADMaster had*). DiskDoubler's
                        84- and 78-byte headers are no longer macutils'
                        since 2026-10-23: every field the probe tests is
                        measured in docs/formats/diskdoubler-container.md.
@@ -81,13 +83,12 @@ transcribed any more:
     NOT BinHex, MacBinary, AppleSingle/AppleDouble, zip, tar or gzip:
     since 2026-09-19 each of those container parsers cites the public
     document its facts are written in instead (the "CONTAINER FORMAT
-    SPECIFICATIONS" section below). Four things that no public
-    document supports are marked as XADMaster's at the line that makes
-    them, and stay — the MacBinary CRC-16/0xA001 fallback for files
-    written with the wrong table, the nonzero-date test that stands in
-    for a MacBinary I header's missing checksum, the byte-swapped
-    AppleSingle header, and DiskDoubler's stored header CRC of zero
-    (`src/fmt_dd_probe.c`). Not the StuffIt split header since
+    SPECIFICATIONS" section below). Two things that no public document
+    supports are marked as XADMaster's at the line that makes them, and
+    stay — the nonzero-date test that stands in for a MacBinary I
+    header's missing checksum, and DiskDoubler's stored header CRC of
+    zero (`src/fmt_dd_probe.c`). The MacBinary CRC-16/0xA001 fallback
+    and the byte-swapped AppleSingle header went 2026-12-14. Not the StuffIt split header since
     2026-11-22 (`src/fmt_sitseg.c`, `src/fmt_sitseg_probe.c`): Aladdin
     never published it, and every offset is measured off twelve sets
     StuffIt cut, its B0 56 magic a per-set value since 2026-10-24. The engine has no detect-only

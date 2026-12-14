@@ -114,7 +114,7 @@ goes.
 
 | what | known | what would close it |
 |---|---|---|
-| four tolerances no specification supports: the MacBinary CRC-16/0xA001 fallback and its nonzero-date test, the byte-swapped AppleSingle header, DiskDoubler's stored header CRC of zero | deark is a checked negative for all four; the two MacBinary ones are unexercised; kept by the maintainer (DECISIONS.md 2026-10-23, *the probes next door*; 2026-11-21, *the MacBinary with no dates*) | the writer that made such files, or the tolerance dropped |
+| two tolerances no specification supports: MacBinary I's nonzero-date test and DiskDoubler's stored header CRC of zero | the zero CRC kept by the maintainer (DECISIONS.md 2026-12-14, *the tolerances only XADMaster had*); the date test's replacement, the stream's length alone, priced on branch `macbinary-length-rule` (+76 B in two overlays, every suite agreeing) and the maintainer's call | the writer that made such files, or the tolerance dropped |
 
 ## The metadata the archives hold and the readers drop
 

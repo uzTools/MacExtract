@@ -24,16 +24,11 @@
  * aux type: the lock, and a type and creator where entry 9 gives none;
  * as_prodos, below).
  *
- * ONE tolerance here is not the RFC's, and cannot be, because the RFC
- * forbids what it tolerates: "byte ordering in the file fields follows
- * MC68000 conventions, most significant byte first". The byte-swapped
- * magics 0x00160500 / 0x07160500 and version 0x00000200 below accept a
- * header written the other way round, and read the entry table to
- * match. XADMaster is the sole source of that (NOTICE).
- * Source: reference/XADMaster/XADAppleSingleParser.m. It stops at the table:
- * the CONTENTS of entries 8 and 9 are read big-endian whatever the
- * header said, because the RFC defines them as Macintosh structures
- * rather than as header fields.
+ * Every header field is big-endian: "byte ordering in the file fields
+ * follows MC68000 conventions, most significant byte first". A header
+ * written the other way round was accepted until 2026-12-14, on
+ * XADAppleSingleParser.m's word alone; no file here had one (DECISIONS.md,
+ * *the tolerances only XADMaster had*).
  *
  * SPDX-License-Identifier: 0BSD
  */
@@ -110,11 +105,6 @@ static void as_prodos(UncEntryInfo *e, uint8_t access, uint8_t ft,
 }
 
 
-static uint32_t as_get_u32(const uint8_t *p, int be)
-{
-    return be ? unc_get_u32be(p) : unc_get_u32le(p);
-}
-
 static int as_stream_fork(UncCtx *c, UncFork fork, uint32_t offs,
                           uint32_t size, uint8_t *buf, uint32_t bufsz)
 {
@@ -132,7 +122,7 @@ int unc_appledouble_extract(UncCtx *c)
     uint8_t tmp[UNC_NAME_MAX + 1];
     UncEntryInfo e;
     uint32_t magic, filesize;
-    int be, i, n, err, sret;
+    int i, n, err, sret;
     uint32_t dataoffs = 0, datalen = 0, rsrcoffs = 0, rsrclen = 0;
     int have_data = 0, have_rsrc = 0;
     uint32_t cmtoffs = 0, cmtlen = 0, n32;
@@ -143,13 +133,12 @@ int unc_appledouble_extract(UncCtx *c)
     if (err != UNC_OK) return err;
 
     magic = unc_get_u32be(hdr);
-    if (magic == AS_MAGIC_SINGLE || magic == AS_MAGIC_DOUBLE) be = 1;
-    else if (magic == AS_MAGIC_SINGLE_LE || magic == AS_MAGIC_DOUBLE_LE) be = 0;
-    else return UNC_ERR_FORMAT;
+    if (magic != AS_MAGIC_SINGLE && magic != AS_MAGIC_DOUBLE)
+        return UNC_ERR_FORMAT;
 
     filesize = unc_io_size32(c->io);
 
-    n = be ? unc_get_u16be(hdr + 24) : unc_get_u16le(hdr + 24);
+    n = unc_get_u16be(hdr + 24);
     if (n > AS_MAX_ENTRIES) n = AS_MAX_ENTRIES;  /* ignore the excess */
     err = unc_read_full(c->io, etab, n * 12);
     if (err != UNC_OK) return err;
@@ -158,9 +147,9 @@ int unc_appledouble_extract(UncCtx *c)
 
     for (i = 0; i < n; i++) {
         const uint8_t *ent = etab + i * 12;
-        uint32_t id   = as_get_u32(ent, be);
-        uint32_t offs = as_get_u32(ent + 4, be);
-        uint32_t elen = as_get_u32(ent + 8, be);
+        uint32_t id   = unc_get_u32be(ent);
+        uint32_t offs = unc_get_u32be(ent + 4);
+        uint32_t elen = unc_get_u32be(ent + 8);
 
         /* An entry that runs past the end of the file means the file was
          * CUT: the table states every entry's offset and length (RFC 1740,

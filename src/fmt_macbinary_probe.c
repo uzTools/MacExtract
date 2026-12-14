@@ -27,29 +27,11 @@
  *     standard asks for. It is XADMaster's test and it is kept: a
  *     MacBinary I header has no checksum, so without it the whole of
  *     the evidence is a handful of zero bytes.
+ *     Source: reference/XADMaster/XADMacArchiveParser.m; see NOTICE.
  *
  * SPDX-License-Identifier: 0BSD
  */
 #include "fmt_macbinary_priv.h"
-
-/* CRC-16 with reflected polynomial 0xA001 (CRC-16/USB when init and
- * final xor are 0xFFFF). The standard specifies one checksum and this
- * is not it: XADMaster is the sole source, accepting this as a fallback
- * for files made by encoders that reached for the wrong table.
- * Source: reference/XADMaster/XADMacArchiveParser.m (XADCRCTable_a001
- * use, and the nonzero-date test above); see NOTICE. Bitwise form; runs over 124 bytes only, speed is
- * irrelevant. */
-static uint16_t mb_crc16_a001(uint16_t crc, const uint8_t *buf, int32_t len)
-{
-    int32_t i;
-    int b;
-    for (i = 0; i < len; i++) {
-        crc ^= buf[i];
-        for (b = 0; b < 8; b++)
-            crc = (crc & 1) ? (uint16_t)((crc >> 1) ^ 0xA001) : (uint16_t)(crc >> 1);
-    }
-    return crc;
-}
 
 /* Returns MacBinary version 1..3, or 0 if the header is not MacBinary.
  *
@@ -78,8 +60,11 @@ int mb_version(const uint8_t *b, int32_t len)
 
     /* MacBinary II/III: header CRC at 124 (CRC-16/XMODEM over 0..123). */
     stored = unc_get_u16be(b + 124);
-    if (unc_crc16_xmodem(0, b, 124) == stored ||
-        (mb_crc16_a001(0xFFFF, b, 124) ^ 0xFFFF) == stored) {
+    /* The II standard's CRC alone: XADMaster's fallback to the 0xA001
+     * table, which no standard and no file here supports, went
+     * 2026-12-14 (the maintainer's call; DECISIONS.md, *the tolerances
+     * only XADMaster had*). */
+    if (unc_crc16_xmodem(0, b, 124) == stored) {
         if (b[102] == 'm' && b[103] == 'B' && b[104] == 'I' && b[105] == 'N')
             return 3;
         return 2;

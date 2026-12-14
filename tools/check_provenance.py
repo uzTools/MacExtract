@@ -63,8 +63,7 @@ NOTICE = ROOT / "NOTICE"
 # summary of WHAT. The detail is NOTICE's; OPEN_ITEMS.md holds only the
 # ones with a route left.
 CARRIES = {
-    "fmt_macbinary_probe.c": "the CRC-16/0xA001 fallback and the nonzero-date test",
-    "fmt_applesingle.c": "the byte-swapped header",
+    "fmt_macbinary_probe.c": "the nonzero-date test",
     "fmt_dd_probe.c":   "the zero header CRC old files carry (XADDiskDoublerParser.m)",
     "fmt_hecx.c":       "the .dl first-line rule (hexbin's hexbin.c)",
     "fmt_binhex_probe.c": "the .dl first-line rule (hexbin's hexbin.c)",
@@ -92,6 +91,7 @@ HISTORICAL = {
     "unc_lzah.c", "unc_internal.h",  # the preload: spaces, 2026-11-22
     "fmt_arc.c",  # left 2026-12-14 for ARC 5.21q's reader, ArcMac.DOC and deark
     "fmt_dd.c",  # left 2026-12-14 for Salient's code and DiskDoubler's own files
+    "fmt_applesingle.c", "fmt_applesingle_probe.c",  # the byte-swapped header dropped 2026-12-14
 }
 
 MENTION = re.compile(r"XAD|libxad|macutils")

@@ -699,6 +699,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
 - 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
 - 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f header is not read
+- 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays; MacBinary I's date test is priced, not landed
 
 ---
 
@@ -29709,3 +29710,33 @@ creation date, as lhasa states none. `run_meta.py --corpus` took `lsar`'s
 creation date as the record for LZH; where lhasa's header dump covers an
 entry, lhasa's answer is now the record, MacLHA's MacBinary dates aside,
 and the engine that read 0x7f fails it on exactly those seven.
+
+## 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays; MacBinary I's date test is priced, not landed
+
+**The maintainer's decisions, 2026-12-14**, leaving XADMaster: of the four
+tolerances only XADMaster states (2026-10-23, *the probes next door*),
+two go and one stays.
+
+- **Gone: MacBinary's CRC-16/0xA001 fallback.** No standard has it, no
+  file here needed it (zero hits over 933 fixtures and 9,330 robustness
+  variants, 2026-09-28). A header checksummed with that table is now not
+  MacBinary; the unit test that pinned it accepted now pins it refused,
+  and fails against the old probe.
+- **Gone: the byte-swapped AppleSingle header.** RFC 1740 has every field
+  big-endian; no file here was written otherwise. A unit case swaps a
+  valid file's header and table, and both the probe and the reader
+  refuse it (the old code accepted it).
+- **Stays: DiskDoubler's stored header CRC of zero**, 6 B of the probe
+  image, the maintainer's call.
+- **Priced, not landed: MacBinary I's nonzero-date test.** Its
+  replacement, a I header accepted when the stream is as long as its
+  two forks make it (the rule zero-date headers have had since
+  2026-11-21), and inside an LZH entry MacLHA's own name-and-length rule,
+  is on branch `macbinary-length-rule`: the ZipIt image +44 B, the LZH
+  image +32 B, every suite reading MacBinary agreeing (244 MacBinary
+  fixtures, `run_lzh`'s 182 archives, `run_zipit`, `run_meta`). MacLHA's
+  rule compared the entry's whole path with the header's name until
+  then; it takes the leaf there, which the 2.24 archives with folders
+  need.
+
+**What the two drops bought** (`retake_budgets.py`): resident CODE −196 B and A5 +4 (its 32-byte step; −192 B together), the probe image −116 B, AppleSingle's reader (the BinHex image) −84 B.

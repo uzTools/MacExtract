@@ -7,9 +7,8 @@
  * bundle*). What a probe and its reader share is defined once, here, and
  * stays resident for the reader.
  *
- * The magics and the byte-swapped pair it also accepts are
- * fmt_applesingle_priv.h's; what accepting them rests on is
- * fmt_applesingle.c's file comment.
+ * The magics are fmt_applesingle_priv.h's, big-endian as RFC 1740 has
+ * every header field.
  *
  * SPDX-License-Identifier: 0BSD
  */
@@ -18,8 +17,8 @@
 /* The magics and versions of fmt_applesingle_priv.h, compared as the
  * bytes they are: a probe that compares fields with small constants
  * should compare bytes (DECISIONS.md 2026-10-09, *the specimen was one
- * search away*). Either byte order of the magic goes with either of the
- * version, exactly as the word compares before 2026-10-20 had it. */
+ * search away*). Big-endian only since 2026-12-14: XADMaster's byte-
+ * swapped pair went (DECISIONS.md, *the tolerances only XADMaster had*). */
 UncFormat unc_applesingle_probe(const uint8_t *head, int32_t len, UncIO *io)
 {
     int single;
@@ -28,14 +27,10 @@ UncFormat unc_applesingle_probe(const uint8_t *head, int32_t len, UncIO *io)
     if (head[0] == 0x00 && head[1] == 0x05 && head[2] == 0x16 &&
         (head[3] == 0x00 || head[3] == 0x07))
         single = head[3] == 0x00;                 /* 00 05 16 00 / 07 */
-    else if (head[1] == 0x16 && head[2] == 0x05 && head[3] == 0x00 &&
-             (head[0] == 0x00 || head[0] == 0x07))
-        single = head[0] == 0x00;                 /* 00 / 07 16 05 00 */
     else
         return UNC_FORMAT_UNKNOWN;
-    if (head[4] != 0x00 || head[7] != 0x00 ||
-        !((head[5] == 0x02 && head[6] == 0x00) ||  /* 00 02 00 00 */
-          (head[5] == 0x00 && head[6] == 0x02)))   /* 00 00 02 00 */
+    if (head[4] != 0x00 || head[5] != 0x02 ||     /* 00 02 00 00 */
+        head[6] != 0x00 || head[7] != 0x00)
         return UNC_FORMAT_UNKNOWN;
     return single ? UNC_FORMAT_APPLESINGLE : UNC_FORMAT_APPLEDOUBLE;
 }
