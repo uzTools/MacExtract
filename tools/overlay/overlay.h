@@ -101,10 +101,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * 7,158 B: the envelopes, which keep
                                     * the whole bundle anyway */
 #define OVL_ID_BTOA          141   /* btoa/atob and, since 2026-12-14,
-                                    * yEnc: text envelopes that nothing
-                                    * calls into and that call nothing,
-                                    * together because a 21st image
-                                    * would pass OVL_IMAGE_MAX          */
+                                    * yEnc: small text envelopes that
+                                    * nothing calls into and that call
+                                    * nothing, kept together (DECISIONS.md
+                                    * 2026-12-14, *the encoding Usenet
+                                    * took up*)                         */
 #define OVL_ID_SQP           142   /* AppleLink packages. Its own image for
                                     * the same reason as the two above: it
                                     * calls into the codecs image for LZW

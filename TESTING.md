@@ -1695,6 +1695,29 @@ The independent specimen (`tools/vmac/sitcrypt.py --btoa-send`, Aladdin's
 `btoa/atob Translator`) decodes byte-exact (FORMATS.md, *btoa*) but is
 made on demand under an emulator; nothing in `ci.sh` replays it.
 
+## yEnc (`tests/harness/run_yenc.py`, in `ci.sh`)
+
+No corpus file is yEnc, so every input is written by the harness from the
+draft 1.3 and must extract to the bytes it was written from: one part with
+CR LF, LF and CR lines, mail headers in front, no `crc32=`, a quoted name,
+four parts in order, out of order and with one twice, two files in one;
+refused: a part missing, a changed byte, `crc32=` or `pcrc32=`, a nine-digit
+CRC, a `size=` one too many, a file cut half way, an escape at a line's
+end; and the draft's prose about `=ybegin` is not sniffed as yEnc. Jürgen
+Helbing's own example yDecoder (yEnc TZ's `src/ydecode.c`, public domain,
+with `tests/harness/yenc_helbing_glue.c`) runs in `tools/sandbox.py`'s box
+on the eleven cases it can read and must say the same. Then, when the
+cache has it, what yEnc TZ 1.13 wrote on System 7.0.1 for eight of the
+inputs must be those bytes, and its refusal of the one with no `crc32=`
+is asserted (tools/vmac/README.md, *yEnc TZ 1.13*). Shown to fail: the
+build before yEnc fails the ten reads, a decoder that drops the escape's
+64 fails them too, one that ignores `pcrc32=` fails that case, and one
+changed byte in yEnc TZ's output fails its check.
+
+**What it cannot see.** No yEnc file from the wild. Helbing's decoder reads
+parts only in order and lines only up to LF, and neither it nor yEnc TZ's
+output says anything about names. yEnc TZ's run is by hand, not in `ci.sh`.
+
 ## base64 and MIME (`tests/harness/run_mime.py`, in `ci.sh`)
 
 The differential suite has neither: re-measured 2026-10-11 over all 983

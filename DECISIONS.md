@@ -703,6 +703,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
+- 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; in btoa's image, 0 B resident
 
 ---
 
@@ -29931,3 +29932,36 @@ transcription's byte for byte, the empty last line included; its reader
 decodes a file the transcription wrote to the bytes, `Junk` and `Test`.
 (CORRECTED the same day from "not run: Microsoft BASIC is not on this
 machine": it was one download away.)
+
+## 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; in btoa's image, 0 B resident
+
+**Claim (measured).** yEnc was a lead in OPEN_ITEMS (*Formats classic Mac
+programs wrote that nothing here opens*), named only by yEnc TZ's entry at
+Macintosh Repository. Its draft 1.3 is public domain, and yEnc TZ 1.13's
+source is on the Wayback Machine (2005), so `src/fmt_yenc.c` reads it from
+the draft and from how that program reads a file (FORMATS.md, *yEnc*).
+
+**Graded by** the bytes the harness wrote, by Jürgen Helbing's own example
+yDecoder in a box (11 cases, all agreeing), and by yEnc TZ 1.13 itself,
+68K, on System 7.0.1 (Mini vMac's Plus, driven with `drive.py`): eight
+inputs, the same bytes for seven, and the eighth, with no `crc32=`, written
+as an empty `four-nocrc.bin.broken` after "No ` crc32=' tag found" — the
+departure the reader states, measured.
+
+**Where it lives.** In btoa's image rather than an image of its own: both
+are small text envelopes that call nothing, and the maintainer would
+rather keep them together than add an image, heap not being what they are
+short of. Opening a btoa or yEnc file loads 5,520 B (btoa alone was
+2,496). A 21st image was never priced: `OVL_IMAGE_MAX` sizes 6 B a slot in
+the lazy loader, the rest unmeasured.
+
+**Cost.** Shipped resident CODE and A5: 0, eager and lazy. The image +3,024
+B, the sniffer's +452, the bundle +3,476; the all-resident control +3,412 B
+CODE and +124 B A5, which costs it `derived-unshar_1.11_folder.sit` at
+sys6-512K (short by 3,428 B): PENDING the maintainer's call. Peak heap
+9,133 B.
+
+**Not done.** A set split across several files is not joined, and no yEnc
+file from the wild is here (OPEN_ITEMS.md, *yEnc: what is left*).
+Installing uudeview, a second reader from Debian, was refused by this
+session's permissions twice; Helbing's decoder and yEnc TZ stand in for it.

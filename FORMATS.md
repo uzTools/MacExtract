@@ -17,6 +17,7 @@ below it. Per-format detail is under *Table notes*.
 - StuffIt SpaceSaver
 - LZH / LHA
 - btoa, the other ASCII armour
+- yEnc, Usenet's 8-bit encoding
 - base64 and MIME, the armour that replaced the others
 - StuffIt 2.0's pluggable modules, and what an "Optimizer" was
 - StuffIt's method 14
@@ -91,6 +92,7 @@ below it. Per-format detail is under *Table notes*.
 | Now Compress | extract | stored, LZSS, Huffman, Huffman+LZSS, "new" LZSS✧ | 2 real fixtures + 14 generated archives (all five shapes, adjudicated by `unar`); `synth-now-mixed.now` also has an `unar` manifest and is in the differential suite | 137 KB with one block slot, 235 KB with four✧ | full |
 | ARC / ArcMac (.arc) | extract | 1/2 store, 3 RLE90, 4 squeeze+RLE90, 5/6/7 crunch, 8 12-bit LZW+RLE90, 9 13-bit LZW, **0x0a crushed (PAK), 0x0b distilled, 0x0a trimmed (ARC 7.x) and the ARC 7 container**, 0x7f compress; ArcMac's two-fork payload★★★; **garbled (password-XORed) members decrypted** | 10 generated archives (methods 1-9, adjudicated by `unar`) + 3 written by Debian's `arc` 5.21q; **2 real PAK specimens + 7 archives PAK 2.51 wrote under DOSBox** (`tools/pak.py`); `synth-arc-mixed.arc`, `arc2pak1.pak` and `derived-INTRECHO.pak` have manifests and are in the differential suite | 4–45.3 KB★ | full |
 | btoa (`xbtoa`/`.ascii`) | extract | — (base-85 ASCII armour; both the `xbtoa5` and the older `xbtoa Begin` framings)◆ | no corpus file and no second reader: graded against **btoa 5.2.1 itself**, which encodes the subjects `tests/harness/run_btoa.py` decodes, **plus a stream written by Aladdin's own `btoa/atob Translator`** on an emulated Mac (`sitcrypt.py --btoa-send`)◆ | 12 KB | full |
+| yEnc (`=ybegin`) | extract | each byte + 42, four escaped; one part or several, in any order, in one file; two files in one; `size=`, `pcrc32=` and `crc32=` checked | no corpus file: graded against the bytes written from the draft, by **Jürgen Helbing's own yDecoder** in a box, and by what **yEnc TZ 1.13** wrote decoding eight of them on System 7.0.1 | 9 KB | full |
 | base64 (`.b64`, `.mime`) | extract | — (bare, and the `begin-base64`/`====` framing sharutils writes; several documents in one file)◇ | no corpus file and no Macintosh specimen: graded against **deark** and, through the messages that carry it, **munpack 1.6** | 5 KB◇ | full |
 | MIME message (`.mim`, `.eml`) | extract | — (multipart to 4 levels, base64, quoted-printable and 7bit/8bit parts, a uuencoded part pasted into one, **multipart/appledouble**, which carries both forks and the Finder info, and `message/partial` across several files)◇ | no corpus file: graded against **munpack 1.6**, the implementation `src/fmt_mime.c` is transcribed from, over 65 generated cases | 8 KB◇ | full |
 | uuencode (.uu, incl. UUTool) | extract | — (plain uu, UUTool's two-fork "MU" shape, **all three of its alphabets**✦ and documents posted in several parts★★) | 8 generated shapes and 25 cases in `tests/harness/run_uu.py`, the two-fork ones adjudicated by macutils' `hexbin`; `synth-uu-mac.uu` and **two wild specimens** are in the differential suite | 4 KB | full |
@@ -1128,6 +1130,46 @@ subject on an emulated Mac Plus (`tools/vmac/README.md`):
   byte-exact through both layers in one pass;
 - against btoa 5.2.1 `-o` on the same payload, the streams are
   **identical but for the width of `R`** — twelve lines, one difference.
+
+## yEnc, Usenet's 8-bit encoding
+
+In scope since 2026-12-14, from the leads table of OPEN_ITEMS: the
+encoding Usenet took up in 2001, decoded on a Macintosh by yEnc TZ (68K
+and PowerPC, 2002-2004) and from 2003 by StuffIt Deluxe 8. Each byte is
+written + 42; NUL, LF, CR and `=` as `=` and + 64 more, so the overhead is
+1-2 % against uuencode's 33 %.
+
+**Sources** (`src/fmt_yenc.c` names the rule each gives): Helbing's draft
+1.3 (`reference/notes/yenc_draft_1.3.txt`), and yEnc TZ 1.13's own source
+(`reference/yenctz/`, from its author's site as the Wayback Machine kept
+it in 2005), read for how it finds a marker, a keyword and the name, and
+not transcribed: it is GPL (NOTICE).
+
+**What it reads.** A run of blocks with one name is one entry: a single
+part, or parts in any order, each placed by its `begin=`; parts that come
+in order are written as read, and one that comes early is read back at the
+end of its run. A second name starts a second entry. A part missing,
+`size=` against the bytes, a `pcrc32=`, a whole file's `crc32=`, an escape
+at a line's end and a number past 32 bits each fail the entry.
+
+**Where it departs from yEnc TZ**, measured against the program: a single
+part with no `crc32=` is read (the draft's own sample has none), where yEnc
+TZ writes nothing and renames the file `.broken`; and a `size=` that
+disagrees fails the entry, as the draft says, where yEnc TZ warns and keeps
+it when the CRC agrees.
+
+**Graded** (TESTING.md, *yEnc*): no corpus file is yEnc. Helbing's own
+example yDecoder, which yEnc TZ's source carries, agrees on every case it
+can read (in order, LF-ended); yEnc TZ 1.13 on System 7.0.1 wrote the same
+bytes for CR LF, LF and CR lines, parts in and out of order, two files in
+one and mail headers in front (DECISIONS.md 2026-12-14, *the encoding
+Usenet took up*).
+
+**Costs.** Resident CODE and A5: 0. It shares btoa's image (5,520 B, from
+2,496), the maintainer's call: the two are small text envelopes that call
+nothing; its probe is 452 B of the sniffer's image. Peak heap 9,133 B, one
+allocation whatever the input: two 4 KB buffers, the keyword line, and 32
+parts that may come early.
 
 ## base64 and MIME, the armour that replaced the others
 

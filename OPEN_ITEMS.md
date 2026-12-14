@@ -205,13 +205,22 @@ program's name and description; none has been held against a file.**
 |---|---|---|
 | ShrinkIt / NuFX (`.shk`, `.bxy`), Apple II | ShrinkIt | named nowhere. On an HFS disk a NuFX file is `p` E0 8002/`pdos`, and Binary II `p` E0 8000/`pdos` (CiderPress II 1.2.0, `AppCommon/FileTypes.cs` and `FileAttribs.cs`, ProDOSToHFS); a `pdos` helper whose `FREF`s name only those two would leave every other `pdos` file to the Finder's no-owner alert, as today (`AllOpenable`, `companion/stub/stub.c`) |
 | shell archives (`shar`) | unshar | named nowhere |
-| yEnc | yEnc TZ | named nowhere |
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit, Diamond | named nowhere |
 | splitters that may add a header | MacHacha, SplitIt!, SplitsVille, Split & Join, Split&Concat | plain `.001` and DiskDoubler `SPLT` only |
 | unidentified | GIF Blast, MacSQZ!, The Parer, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
 
 Closing a row: a specimen written by the program, then a second reader to
 grade against.
+
+## yEnc: what is left
+
+- **A file posted in parts across several files** is not joined: each is
+  read alone, and a part that does not start at 1 leaves the entry
+  truncated (`src/fmt_yenc.c`). Closes with a set scheme beside `.001`'s
+  (`src/unc_formats.h`, *SEGID*), graded against yEnc TZ, which joins them.
+- **No yEnc file from the wild**: every input is written here from the
+  draft. Closes with one, decoded by yEnc TZ (tools/vmac/README.md, *yEnc
+  TZ 1.13*).
 
 ## BinHex before 4.0: what is not graded
 
