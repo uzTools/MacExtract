@@ -18,6 +18,7 @@ look at what it produces.
     diskdoubler.py --beta-verify     grade what ß05 wrote
     diskdoubler.py --verify          decode every specimen and grade it
     diskdoubler.py --ddar ARCHIVE    DD Expand 3.7.7 on a DDAR archive, against ours
+    diskdoubler.py --expand FIX ...  3.7's own Expand on single files, against ours
 
 **The answer, measured 2026-08-20.** The Settings dialog's "How To
 Compress" popup has four items, and between them they write two methods:
@@ -1194,6 +1195,121 @@ def make(which="A", keep=False):
 
 
 # ------------------------------------------------------------------
+# Expand, on fixtures: a program's output against the manifest
+# ------------------------------------------------------------------
+
+DD_EXPAND_Y = 44         # measured off probe/04-dd-menu.png, like the rest
+
+
+def grade_expanded(tag, img, before, subjects, work):
+    """Grade what a program expanded on volume `img`, against each
+    fixture's manifest; 0 when every subject agrees.
+
+    `before` is `superdisk.read_forks(img)` taken before the run, and
+    `subjects` is [(name on the volume, fixture)]: a file that changed or
+    appeared is that subject's when the first component of its path is
+    the subject's name, which holds both for Expand, which replaces a
+    file in place, and for an archive expanded into a folder of its name.
+    Data forks are compared by sha256 with the manifest; resource forks by
+    sha256 with bytes 16..127 masked (`vmac_check.mask_reserved`) against
+    the engine's `--forks hidden` output, whose raw forks must equal the
+    manifest's first. Multisets per subject, so names do not count.
+
+    What it CANNOT see: names, folders, type, creator and dates; empty
+    forks beyond their count; bytes 16..127 of a resource fork."""
+    import collections
+    from superdisk import read_forks                   # noqa: E402
+    from vmac_check import mask_reserved               # noqa: E402
+    fix = os.path.join(REPO, "fixtures")
+    new = {p: v for p, v in read_forks(img).items() if before.get(p) != v}
+    H = lambda b: hashlib.sha256(b or b"").hexdigest()     # noqa: E731
+    rc = 0
+    for vol, fx in subjects:
+        man = json.load(open(os.path.join(fix, "manifests", fx + ".json")))
+        ents = [e for e in man["entries"] if not e.get("is_dir")]
+        ref = os.path.join(work, "ref-" + vol[0])
+        subprocess.run([cli(), "x", "-nr", "--forks", "hidden",
+                        os.path.join(fix, fx), "-o", ref], capture_output=True)
+        eng_r, raw = collections.Counter(), collections.Counter()
+        for root, _d, files in os.walk(ref):
+            for f in files:
+                if f.startswith("._"):
+                    continue
+                rp = os.path.join(root, "._" + f)
+                r = open(rp, "rb").read() if os.path.exists(rp) else b""
+                eng_r[H(mask_reserved(r))] += 1
+                raw[H(r)] += 1
+        mine = [v for p, v in new.items() if p[0] == vol]
+        got_d = collections.Counter(H(v[2]) for v in mine)
+        got_r = collections.Counter(H(mask_reserved(v[3] or b"")) for v in mine)
+        want_d = collections.Counter(e["data_sha256"] for e in ents)
+        recorded = raw == collections.Counter(e["rsrc_sha256"] for e in ents)
+        ok = bool(mine) and recorded and got_d == want_d and got_r == eng_r
+        print("%s: %-34s %2d files  data %s  rsrc %s%s"
+              % (tag, fx, len(mine), "agree" if got_d == want_d else "DIFFER",
+                 "agree" if got_r == eng_r else "DIFFER",
+                 "" if recorded else "  (engine's raw rsrc != manifest)"))
+        rc |= 0 if ok else 1
+    return rc
+
+
+def expand(fixtures, keep=False):
+    """DiskDoubler 3.7's own Expand, from its Finder menu, on single-file
+    containers, typed `DD01`/`DDAP` as 3.7's disk types its own; graded by
+    `grade_expanded`. Settings is opened first, because the INIT asks to be
+    personalized on its first command (`personalize`)."""
+    from superdisk import read_forks                   # noqa: E402
+    work = R.work_tmp("ddexp-")
+    apps = extract_app(work)
+    subj, mbs = [], []
+    for i, fx in enumerate(fixtures):
+        fx = os.path.basename(fx)
+        vol = "%s %s" % ("abcdefghij"[i],
+                         "".join(c for c in fx.split(".")[0] if c.isalnum())[:16])
+        p = os.path.join(work, "s%d.bin" % i)
+        open(p, "wb").write(macbinary(vol, "DD01", "DDAP",
+                                      open(os.path.join(REPO, "fixtures", fx),
+                                           "rb").read(), b""))
+        mbs.append(p)
+        subj.append((vol, fx))
+    img = os.path.join(work, "ddwork.img")
+    make_volume(img, "DDwork", apps + mbs)
+    before = read_forks(img)
+    if not os.path.exists(BOOT):
+        install()
+    s = Session(BOOT, [img], os.path.join(SPECIMENS, "expand"))
+    try:
+        s.boot()
+        s.shot("desktop", wait=5.0)
+        s.mac.click(*VOLUME_ICON, double=True)
+        s.shot("volume", wait=10.0)
+        s.menu(DD_MENU_X, DD_SETTINGS_Y, "pick-settings")
+        personalize(s)
+        s.shot("settings", wait=15.0)
+        s.mac.click(*SETTINGS_OK)
+        time.sleep(2.0)
+        for vol, _fx in subj:
+            tag = vol[0]
+            s.mac.key("Escape")
+            time.sleep(0.5)
+            s.mac.key(tag)                              # type-select
+            s.shot("selected-" + tag, wait=2.0)
+            s.menu(DD_MENU_X, DD_EXPAND_Y, "pick-expand-" + tag)
+            s.shot("expanding-" + tag, wait=30.0)
+            s.shot("done-" + tag, wait=10.0)
+        s.mac.click(*VOLUME_ICON)
+        s.mac.command_key("y")                          # Put Away: flush
+        s.shot("ejected", wait=15.0)
+    finally:
+        time.sleep(5)
+        s.close()
+    rc = grade_expanded("diskdoubler", img, before, subj, work)
+    if not keep:
+        shutil.rmtree(work, ignore_errors=True)
+    return rc
+
+
+# ------------------------------------------------------------------
 # The forks neither oracle can decode, graded by DiskDoubler itself
 # ------------------------------------------------------------------
 
@@ -1708,6 +1824,9 @@ def main():
     ap.add_argument("--ddar", metavar="ARCHIVE",
                     help="expand a DDAR archive with DD Expand 3.7.7 under "
                          "System 7 and compare every fork and Finder field")
+    ap.add_argument("--expand", metavar="FIXTURE", nargs="+",
+                    help="DiskDoubler 3.7's Expand on single-file fixtures, "
+                         "both forks graded against the manifests")
     ap.add_argument("--keep", action="store_true", help="keep the work dir")
     args = ap.parse_args()
     if args.keep:      # guard deletes images at exit otherwise
@@ -1742,11 +1861,13 @@ def main():
         return verify()
     if args.ddar:
         return ddar(args.ddar, args.keep)
+    if args.expand:
+        return expand(args.expand, args.keep)
     if not (args.setup or args.install or args.wild or args.probe
             or args.probe_split or args.make or args.verify
             or args.combine or args.verify_combine or args.adjudicate
             or args.beta or args.beta_probe or args.beta_verify
-            or args.ddar):
+            or args.ddar or args.expand):
         ap.print_help()
     return 0
 

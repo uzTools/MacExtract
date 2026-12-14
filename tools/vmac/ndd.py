@@ -65,7 +65,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 import run as R                                        # noqa: E402
 from arcmac import macbinary                           # noqa: E402
 from diskdoubler import (Session, cli, header, describe, make_volume,
-                         make_rsrc, VOLUME_ICON)       # noqa: E402
+                         make_rsrc, VOLUME_ICON, grade_expanded)       # noqa: E402
 from superdisk import read_forks                       # noqa: E402
 import hfscat                                          # noqa: E402
 
@@ -1323,16 +1323,8 @@ ALERT_OK = (400, 170)
 
 def expand_fixtures(names=(), keep=False, which="norton"):
     """Each fixture expanded by the application, then graded fork for fork
-    against its manifest: data forks by sha256, resource forks by sha256
-    with bytes 16..127 masked (`vmac_check.mask_reserved`) against the
-    engine's `--forks hidden` output, whose raw forks must equal the
-    manifest's first. Multisets per fixture, so names do not count.
-
-    What it CANNOT see: names, folders, type, creator and dates; empty
-    forks beyond their count; bytes 16..127 of a resource fork."""
-    import collections
-    import json
-    from vmac_check import mask_reserved
+    against its manifest (`diskdoubler.grade_expanded`, which says what it
+    cannot see)."""
     names = [os.path.basename(n) for n in names] or list(EXPAND_FIXTURES)
     fix = os.path.join(REPO, "fixtures")
     work = R.work_tmp("nddexp-")
@@ -1382,39 +1374,7 @@ def expand_fixtures(names=(), keep=False, which="norton"):
     finally:
         time.sleep(5)
         s.close()
-    got = read_forks(img)
-    # Expand replaces a file in place, under its own name; Expand Archive…
-    # puts the archive's contents in a folder of the archive's name.
-    new = {p: v for p, v in got.items() if before.get(p) != v}
-    H = lambda b: hashlib.sha256(b or b"").hexdigest()     # noqa: E731
-    rc = 0
-    for vol, fx, _item in subj:
-        man = json.load(open(os.path.join(fix, "manifests", fx + ".json")))
-        ents = [e for e in man["entries"] if not e.get("is_dir")]
-        ref = os.path.join(work, "ref-" + vol[0])
-        subprocess.run([cli(), "x", "-nr", "--forks", "hidden",
-                        os.path.join(fix, fx), "-o", ref], capture_output=True)
-        eng_d, eng_r, raw = (collections.Counter() for _ in range(3))
-        for root, _d, files in os.walk(ref):
-            for f in files:
-                if f.startswith("._"):
-                    continue
-                rp = os.path.join(root, "._" + f)
-                r = open(rp, "rb").read() if os.path.exists(rp) else b""
-                eng_d[H(open(os.path.join(root, f), "rb").read())] += 1
-                eng_r[H(mask_reserved(r))] += 1
-                raw[H(r)] += 1
-        mine = [v for p, v in new.items() if p[0] == vol]
-        got_d = collections.Counter(H(v[2]) for v in mine)
-        got_r = collections.Counter(H(mask_reserved(v[3] or b"")) for v in mine)
-        want_d = collections.Counter(e["data_sha256"] for e in ents)
-        recorded = raw == collections.Counter(e["rsrc_sha256"] for e in ents)
-        ok = bool(mine) and recorded and got_d == want_d and got_r == eng_r
-        print("ndd: %-34s %2d files  data %s  rsrc %s%s"
-              % (fx, len(mine), "agree" if got_d == want_d else "DIFFER",
-                 "agree" if got_r == eng_r else "DIFFER",
-                 "" if recorded else "  (engine's raw rsrc != manifest)"))
-        rc |= 0 if ok else 1
+    rc = grade_expanded("ndd", img, before, [(v, fx) for v, fx, _ in subj], work)
     if not keep:
         shutil.rmtree(work, ignore_errors=True)
     return rc

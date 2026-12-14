@@ -16,7 +16,7 @@
  ],
  "fixture": "dd8-hermes-docs.dd",
  "format": "DiskDoubler",
- "oracle": "Norton DiskDoubler Pro 1.1 (the application's vers 4.1.1) reproduces this file's forks through Expand (tools/vmac/ndd.py --expand-fixtures; TESTING.md, *Formats against their own programs*): the data fork and the masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
+ "oracle": "Norton DiskDoubler Pro 1.1 (the application's vers 4.1.1) reproduces this file's forks through Expand (tools/vmac/ndd.py --expand-fixtures; TESTING.md, *Formats against their own programs*): the data fork and the masked resource fork equal to the engine's, which this manifest holds; DiskDoubler 3.7's own Expand too (tools/vmac/diskdoubler.py --expand); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "c5add1291d15a65af4d25ff1bea926f27a492dd8814d3c63fc6a0ad8bdf4348f",
  "size": 84141
 }

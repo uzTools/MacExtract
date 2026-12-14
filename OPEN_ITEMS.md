@@ -94,8 +94,8 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 
 ### What grades a fork
 
-- **149 forks have `unar` as their sole oracle**, StuffIt 5's 148 the largest
-  block (TESTING.md, *What `unar` alone vouches for, per format*). No
+- **148 forks have `unar` as their sole oracle**, all of them in one StuffIt 5
+  archive (TESTING.md, *What `unar` alone vouches for, per format*). No
   writer is missing for any format with committed fixtures.
 - Each disagreement is decided on its own (DECISIONS.md 2026-11-08, *the
   reader that disagrees*). What is left, and what would close it
@@ -104,7 +104,6 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 | forks | fixture | tried | what would close it |
 |---|---|---|---|
 | 148 | `sit14-wild-sitdlx703.sit`: 147 empty data forks (144 of them entries it never writes), StuffIt Engine's resource fork | its own Installer installed the rest; Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` | a reader of method 14 other than the Installer; none is known (hypothesis: it is the Installer's alone) |
-| 1 | `dd37-IACUtilities-A4.lib.dd`'s empty data fork | Norton DiskDoubler Pro 1.1: "Unknown compression method"; Salient's decoder graded the resource fork alone | DiskDoubler 3.7 itself expanding the file (`diskdoubler.py`) |
 
 ### What is still read in XADMaster or libxad
 
