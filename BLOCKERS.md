@@ -1194,8 +1194,8 @@ route, and an item naming the wrong obstacle.
   and typed `SIT!` it calls `derived-PackIt.pit` corrupted. **Cost:** five
   weeks of PackIt filed as one step from a second reader, and two emulator
   runs; the writer, PackIt III 1.3, was in the corpus all along and agrees
-  on all four archives (TESTING.md, *PackIt and LZH against their own
-  programs*). A reader named in an inventory is a claim until it has read.
+  on all four archives (TESTING.md, *PackIt, LZH and tar against
+  their own programs*). A reader named in an inventory is a claim until it has read.
 
 ### Corrected figures and superseded write-ups
 
