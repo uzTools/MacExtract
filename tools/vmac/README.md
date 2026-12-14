@@ -3743,8 +3743,11 @@ Japanese ROM is needed. Frames: `.tmp/kt6-shots/`.
    `f1be15427825c259472a83214d1c5b92ab0e2f573a010cbb63945a768c9020e4`.
    `tools/vmac/drive.py <img> mv-4M <outdir>`.
 
-Not done: the Mac II or a 1 MB Plus, an installed hard disk, MacExtract
-itself on it (15K free on the floppy; a second volume is needed).
+MacExtract runs from a second volume: a copy of
+`dist/MacExtract-800K.img` with the archives under test added by
+`hcopy`, `mv-4M`, `drive.py` (measured 2026-12-06 and 2026-12-14; names
+read back with `hls -1 | xxd` under `LC_ALL=C`). Not done: the Mac II or a
+1 MB Plus, an installed hard disk.
 
 ## A KanjiTalk 7.5 boot volume
 
