@@ -554,7 +554,11 @@ static int zip_mb_peek(UncCtx *c, uint32_t part, uint32_t lhoffs,
     c->ps.done = done0;
     if (err == UNC_ERR_ABORTED) return UNC_ERR_ABORTED;
     if (es.headgot != 128) return 0;
-    if (!unc_macbinary_probe(mb, 128, 0)) return 0;
+    {
+        UncIO lio;
+        unc_len_io(&lio, &usize);
+        if (!unc_macbinary_probe(mb, 128, &lio)) return 0;
+    }
     {
         uint32_t ds, rs;
         return unc_macbinary_layout(mb, usize, &ds, &rs);

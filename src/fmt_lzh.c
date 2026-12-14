@@ -1056,7 +1056,12 @@ static int lzh_maclha_header(const uint8_t *mb, uint32_t origsize,
     if (mb[0] != 0 || mb[74] != 0 || mb[82] != 0) return 0;
     for (i = 108; i <= 115; i++) if (mb[i] != 0) return 0;
     if (mb[1] == 0 || mb[1] > 63) return 0;
-    /* The name, and nothing but the name, in the 63-byte field. */
+    /* The entry's LEAF name, and nothing but it, in the 63-byte field:
+     * the entry's name carries its folders (MacLHA 2.24's l1_subdir:
+     * subdir/subdir2/hello.txt, the header hello.txt). */
+    for (i = namelen; i > 0 && name[i - 1] != '/'; i--) ;
+    name += i;
+    namelen -= i;
     if (mb[1] != namelen) return 0;
     for (i = 0; i < namelen; i++) if (mb[2 + i] != name[i]) return 0;
     for (i = namelen; i < 63; i++) if (mb[2 + i] != 0) return 0;
@@ -1164,6 +1169,9 @@ int unc_lzh_extract(UncCtx *c)
             if (unc_fork_pos(&o) == 128) {
                 uint32_t k;
                 for (k = 0; k < 128; k++) mb[k] = o.buf[k];
+                /* No stream: a MacBinary I header here, which has no
+                 * CRC, is one only on MacLHA's own evidence, the name
+                 * and the exact length (lzh_maclha_header). */
                 mac = unc_macbinary_probe(mb, 128, 0) ||
                       lzh_maclha_header(mb, e.origsize, info.name,
                                         info.name_len);

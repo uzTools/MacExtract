@@ -23,33 +23,16 @@
  *     the standard's 0x007FFFFF. The smaller figure is a 1987 statement
  *     about how large a Macintosh file could be, not about the format,
  *     and this engine already refuses what it cannot address.
- *   - nonzero creation and modification dates are required, which no
- *     standard asks for. It is XADMaster's test and it is kept: a
- *     MacBinary I header has no checksum, so without it the whole of
- *     the evidence is a handful of zero bytes.
+ *   - and, having no checksum, a I header is MacBinary only when the
+ *     stream is as long as its two forks make it (mb_length_fits): the
+ *     file's length, or an archive entry's for a header inside one.
+ *     XADMaster's test, that both dates be nonzero, went 2026-12-14
+ *     (DECISIONS.md, *the tolerances only XADMaster had*): no standard
+ *     asks for it, and the length is the evidence a I file carries.
  *
  * SPDX-License-Identifier: 0BSD
  */
 #include "fmt_macbinary_priv.h"
-
-/* CRC-16 with reflected polynomial 0xA001 (CRC-16/USB when init and
- * final xor are 0xFFFF). The standard specifies one checksum and this
- * is not it: XADMaster is the sole source, accepting this as a fallback
- * for files made by encoders that reached for the wrong table.
- * Source: reference/XADMaster/XADMacArchiveParser.m (XADCRCTable_a001
- * use, and the nonzero-date test above); see NOTICE. Bitwise form; runs over 124 bytes only, speed is
- * irrelevant. */
-static uint16_t mb_crc16_a001(uint16_t crc, const uint8_t *buf, int32_t len)
-{
-    int32_t i;
-    int b;
-    for (i = 0; i < len; i++) {
-        crc ^= buf[i];
-        for (b = 0; b < 8; b++)
-            crc = (crc & 1) ? (uint16_t)((crc >> 1) ^ 0xA001) : (uint16_t)(crc >> 1);
-    }
-    return crc;
-}
 
 /* Returns MacBinary version 1..3, or 0 if the header is not MacBinary.
  *
@@ -78,8 +61,11 @@ int mb_version(const uint8_t *b, int32_t len)
 
     /* MacBinary II/III: header CRC at 124 (CRC-16/XMODEM over 0..123). */
     stored = unc_get_u16be(b + 124);
-    if (unc_crc16_xmodem(0, b, 124) == stored ||
-        (mb_crc16_a001(0xFFFF, b, 124) ^ 0xFFFF) == stored) {
+    /* The II standard's CRC alone: XADMaster's fallback to the 0xA001
+     * table, which no standard and no file here supports, went
+     * 2026-12-14 (the maintainer's call; DECISIONS.md, *the tolerances
+     * only XADMaster had*). */
+    if (unc_crc16_xmodem(0, b, 124) == stored) {
         if (b[102] == 'm' && b[103] == 'B' && b[104] == 'I' && b[105] == 'N')
             return 3;
         return 2;
@@ -93,20 +79,17 @@ int mb_version(const uint8_t *b, int32_t len)
      * set, and a date is zero when its four bytes are. */
     if (b[83] & 0x80) return 0;                        /* data fork size */
     if (b[87] & 0x80) return 0;                        /* rsrc fork size */
-    /* Zero dates: everything else is a MacBinary I header, and only the
-     * file's length can settle it (unc_macbinary_probe). */
-    if ((b[91] | b[92] | b[93] | b[94]) == 0) return -1; /* creation date */
-    if ((b[95] | b[96] | b[97] | b[98]) == 0) return -1; /* mod date      */
-    return 1;
+    /* A MacBinary I header so far: only the stream's length can settle
+     * it (unc_macbinary_probe). */
+    return -1;
 }
 
-/* A MacBinary I header with zero dates is one when the file is as long as
- * its two forks make it: from the header and the two forks unpadded (a
- * writer left the padding out, fmt_macbinary.c mb_unpadded) to both
- * padded to 128. The btoa/atob Translator 3.0 writes
- * such a header (MacStamp's specimen, 2026-11-21); without the length,
- * the dates were the test (XADMaster's), and its file was refused
- * (DECISIONS.md 2026-11-21, *the MacBinary with no dates*). */
+/* A MacBinary I header is one when the stream is as long as its two forks
+ * make it: from the header and the two forks unpadded (a writer left the
+ * padding out, fmt_macbinary.c mb_unpadded) to both padded to 128. Since
+ * 2026-11-21 for a header with zero dates, which the btoa/atob Translator
+ * 3.0 writes (DECISIONS.md, *the MacBinary with no dates*); since
+ * 2026-12-14 for every I header. */
 static int mb_length_fits(const uint8_t *b, UncIO *io)
 {
     uint32_t d = unc_get_u32be(b + 83), r = unc_get_u32be(b + 87);

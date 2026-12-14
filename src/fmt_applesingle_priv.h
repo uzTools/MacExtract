@@ -7,13 +7,9 @@
 
 #include "unc_internal.h"
 
-/* The byte-swapped pair is a tolerance the RFC forbids; fmt_applesingle.c's
- * file comment says whose it is. */
+/* RFC 1740's magics and version, big-endian as it has every header field. */
 #define AS_MAGIC_SINGLE     0x00051600u
 #define AS_MAGIC_DOUBLE     0x00051607u
-#define AS_MAGIC_SINGLE_LE  0x00160500u
-#define AS_MAGIC_DOUBLE_LE  0x07160500u
 #define AS_VERSION          0x00020000u
-#define AS_VERSION_LE       0x00000200u
 
 #endif

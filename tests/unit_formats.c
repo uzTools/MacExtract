@@ -191,15 +191,11 @@ static void test_macbinary(void)
     CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
     arc[124] ^= 0xFF;
 
-    /* THE 0xA001 FALLBACK, pinned here because nothing else reaches it.
-     * fmt_macbinary.c accepts a header whose CRC was computed with the
-     * reflected 0xA001 table instead of CRC-16/XMODEM — XADMaster's
-     * tolerance, supported by no standard. Measured 2026-09-28: it
-     * fires ZERO times across 933 fixtures and 9,330 robustness
-     * variants, and removing it changes nothing any suite grades. So
-     * it was uncited AND unexercised, which is the pair OPEN_ITEMS
-     * calls the `unc_lzah.c` shape. This case does not make it right —
-     * only noticed, so a change to it cannot pass silently. */
+    /* A header whose CRC was computed with the reflected 0xA001 table
+     * instead of CRC-16/XMODEM is NOT MacBinary: XADMaster accepted one,
+     * no standard does, and the fallback went 2026-12-14 (DECISIONS.md,
+     * *the tolerances only XADMaster had*). Pinned so that it cannot come
+     * back silently. */
     {
         uint16_t a = 0xFFFF;
         uint32_t i, j;
@@ -212,7 +208,7 @@ static void test_macbinary(void)
         a ^= 0xFFFF;
         arc[124] = (uint8_t)(a >> 8); arc[125] = (uint8_t)a;
         test_make_memio(&io, &m, arc, len);
-        CHECK(unc_sniff(&io) == UNC_FORMAT_MACBINARY);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
     }
 }
 
@@ -619,6 +615,30 @@ static void test_applesingle(void)
     /* entry 2: rsrc fork */
     put32(arc + 62, 2); put32(arc + 66, off); put32(arc + 70, 6);
     memcpy(arc + off, "RSRC!!", 6); off += 6;
+
+    /* The same header written little-endian is not AppleSingle (RFC 1740
+     * fields are big-endian; XADMaster's tolerance of the other order went
+     * 2026-12-14): neither the probe nor the reader takes it. */
+    {
+        /* magic, version, then the four entries' id, offset and length */
+        static const uint32_t at[] = { 0, 4, 26, 30, 34, 38, 42, 46,
+                                       50, 54, 58, 62, 66, 70 };
+        uint8_t sw[512];
+        uint32_t q;
+        memcpy(sw, arc, sizeof sw);
+        for (q = 0; q < sizeof at / sizeof at[0]; q++) {
+            uint32_t w = at[q];
+            sw[w] = arc[w + 3]; sw[w + 1] = arc[w + 2];
+            sw[w + 2] = arc[w + 1]; sw[w + 3] = arc[w];
+        }
+        sw[24] = arc[25]; sw[25] = arc[24];          /* the entry count */
+        test_make_memio(&io, &m, sw, off);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
+        test_make_alloc(&al);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_APPLESINGLE, &io, &sk, &al, NULL, NULL)
+              == UNC_ERR_FORMAT);
+    }
 
     test_make_memio(&io, &m, arc, off);
     CHECK(unc_sniff(&io) == UNC_FORMAT_APPLESINGLE);
