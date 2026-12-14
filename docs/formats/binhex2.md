@@ -92,8 +92,11 @@ strings are Pascal strings in the same segment (@0x0c55 the banner,
 Source: `reference/notes/binhex_davis_1984.txt`, the MS-BASIC listing of
 "Version 1.0.0 - 16-April-1984" as Joel M. Heller posted it to INFO-MAC
 in June 1984; Mac-Source July 1994's `Basic/source/BINHEX.BAS` is the same
-program, upper-cased (compared line by line, 2026-12-14). **Read from the
-listing; it has not been run.**
+program, upper-cased (compared line by line, 2026-12-14). **Run** under
+Microsoft BASIC 1.0, the interpreter of 24 January 1984, on Mini vMac's
+1 MB Plus (`tools/vmac/davis_basic.py`, 2026-12-14): what it wrote for 313
+and 248 bytes is byte for byte what the writer below says, and its reader
+decoded such a file to its bytes, type and creator.
 
 ```
 #TYPECREA

@@ -1439,11 +1439,14 @@ a line of an odd count, a character not a digit and lower-case digits are
 refused; five look-alikes (`#define X` then hex, a 64-digit line, …) must
 not sniff as it. Shown to fail: the build before it fails the 14 reads,
 one without the odd-count check fails that case, and probes that pass
-over an empty line or take a 64-digit line fail theirs.
+over an empty line or take a 64-digit line fail theirs. What Davis's
+program itself wrote, run under Microsoft BASIC 1.0 by
+`tools/vmac/davis_basic.py` and kept in the cache, must equal the
+transcribed writer's output and extract (one changed digit fails both).
 
-**What it cannot see.** Only BinHex 2.0 has written anything here; Davis's
-writer is transcribed from its listing, not run, and a `.hex` from BinHex
-1.0 or the BASIC versions after Davis's would be graded by hexbin alone;
+**What it cannot see.** Only BinHex 2.0 and Davis's 1.0.0 have written
+anything here, Davis's for two sizes; a `.hex` from BinHex 1.0 or the
+BASIC versions after Davis's would be graded by hexbin alone;
 `tohex` is compiled here, not run on the VAX it was written for,
 and one wild file is all its output there is. CLI only; the application's
 runs (System 6.0.8 and System 3.0, 1 MB) are `tools/vmac/run.py` and

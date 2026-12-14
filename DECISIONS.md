@@ -29923,5 +29923,11 @@ sniffer's +272 B, the bundle +608 B; the all-resident control +588 B CODE,
 −12 B A5. No tier's tally moved (`run_tiers.py --check`).
 
 **Graded against** the listing's writer, transcribed into `run_hecx.py`
-(TESTING.md, *BinHex before 4.0 and `.dl`*), not run: Microsoft BASIC is
-not on this machine. That is what keeps the open item open.
+(TESTING.md, *BinHex before 4.0 and `.dl`*), and what the program itself
+wrote: Microsoft BASIC 1.0 (WinWorld's floppy of the 24 January 1984
+interpreter) runs the listing unchanged on Mini vMac's 1 MB Plus
+(`tools/vmac/davis_basic.py`), and its `.hex` of 313 and 248 bytes is the
+transcription's byte for byte, the empty last line included; its reader
+decodes a file the transcription wrote to the bytes, `Junk` and `Test`.
+(CORRECTED the same day from "not run: Microsoft BASIC is not on this
+machine": it was one download away.)

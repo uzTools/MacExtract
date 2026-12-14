@@ -72,7 +72,9 @@ What it cannot see: only BinHex 2.0 has been run as a writer; for `.dl`,
 SUMacC's tohex is compiled on this machine, not run as it ran on a VAX,
 and the one wild file is all the output of theirs there is. William
 Davis's BinHex 1.0.0 (1984) is graded against its listing's writer,
-transcribed below and never run (davis_variants); BinHex 1.0 and the
+transcribed below (davis_variants), which equals what the program wrote
+under Microsoft BASIC 1.0 for two sizes (davis_specimens, from
+tools/vmac/davis_basic.py, skipped when the cache has none); BinHex 1.0 and the
 BASIC versions after Davis's wrote `.hex` too, and none of their output
 has been found to grade against.
 
@@ -499,6 +501,35 @@ def davis(data, tc=b"TEXTMACA", eol=b"\r"):
     return out
 
 
+# What tools/vmac/davis_basic.py has Davis's program, run under Microsoft
+# BASIC 1.0, encode: a short last line, and a multiple of 31 (an empty one).
+DAVIS_SUBJECTS = {"SUBJ1": bytes(range(256)) + b"Davis, April 1984.\r" * 3,
+                  "SUBJ2": bytes(range(248))}
+DAVIS_SPECIMENS = os.path.expanduser(os.path.join(
+    os.environ.get("UNC_VMAC_HOME", "~/.cache/macextract/vmac"),
+    "specimens", "davis-binhex"))
+
+
+def davis_specimens(cli, problems):
+    """What Davis's own program wrote (tools/vmac/davis_basic.py): it must
+    be what davis() writes, and extract to the subject, Junk/Test."""
+    ran = 0
+    for name, data in DAVIS_SUBJECTS.items():
+        blob = read(os.path.join(DAVIS_SPECIMENS, name + ".HEX"))
+        if blob is None:
+            print("run_hecx: SKIP Davis's own %s.HEX (davis_basic.py)" % name)
+            continue
+        if blob != davis(data, b"JunkTest"):
+            problems.append("davis, BASIC's own %s.HEX: not what davis() "
+                            "writes" % name)
+        us = ours(cli, blob)
+        if us[0] != 0 or us[1] != data or us[3] + us[4] != b"JunkTest":
+            problems.append("davis, BASIC's own %s.HEX: exit %d, %s bytes"
+                            % (name, us[0], len(us[1] or b"")))
+        ran += 1
+    return ran
+
+
 def davis_variants(cli, problems):
     """Davis's `.hex`, which hexbin cannot read ("unexpected EOF"): graded
     against the bytes given to the writer above, as BinHex 2.0's reader
@@ -625,6 +656,7 @@ def main():
             problems[problems.index(p)] = "%s, %s" % (name, p)
     ran += dl_variants(cli, problems)
     ran += davis_variants(cli, problems)
+    ran += davis_specimens(cli, problems)
     for p in problems:
         print("HECX FAIL " + p)
     print("run_hecx: %d fixtures graded against hexbin, %d variants, %d "

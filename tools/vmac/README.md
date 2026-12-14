@@ -3703,6 +3703,27 @@ five ciphers here show the prompt, the masked password, then the refusal.
 with DropStuff with Expander Enhancer, which this machine does not have
 installed. And a wrong password, which it never types.
 
+## Davis's BinHex 1.0.0 under Microsoft BASIC 1.0 — `davis_basic.py`
+
+Measured 2026-12-14, Mini vMac `mv-1M` (Plus, `vMac.ROM`): Microsoft
+BASIC 1.0's own floppy boots as it is and runs Davis's 1984 listing
+unchanged, typed in nowhere: `LOAD "D:BINHEX"` reads it as text from a
+second, HFS disk, and the program's file names take a `D:` prefix.
+
+1. WinWorld, *Microsoft BASIC 1.0 for Mac*: `Microsoft BASIC Interpreter
+   1.0 for Mac (1-24-1984) (3.5-400k).7z`, sha256
+   `0a3fe81e6ac4da5c9c814b4901ce3603589935df0823dcbede6ccbe65bcef75e`,
+   into `$UNC_VMAC_HOME/specimens/msbasic10/`, its `MS BASIC v1.00.img` as
+   `msbasic10.img`: 400K of sectors and then 9,600 bytes of tags, an MFS
+   volume ("MS-BASIC Master") that boots as its first 409,600 bytes.
+2. `davis_basic.py`: about four minutes. The output and the frames land in
+   `$UNC_VMAC_HOME/specimens/davis-binhex/`, where `run_hecx.py` grades
+   them.
+
+Two things learned: Command-Q does not quit MS-BASIC 1.0 (`SYSTEM` does),
+and a settle must sample every 5 s, not 3, or the Command window's caret
+never lets two frames match.
+
 ## A KanjiTalk 6.0.7 boot floppy: a Japanese System
 
 Measured 2026-12-06, Mini vMac `mv-4M` (Plus, `vMac.ROM`): the Finder's
