@@ -2009,6 +2009,32 @@ Text, Skia, Tekton Plus; made 2026-12-12). To make them again, on
 Easy Install asks for `Utilidades para Adobe` and installs Tekton Plus
 from it, but not its RegularSC family (`run_tome.py`'s `GXLEFT`).
 
+## Network Software Installer 1.5.1 installed — `run_tome.py`'s sixth section
+
+`tests/harness/run_tome.py` grades AppleTalk's network items (`ircp-wild-networkitems.bin`)
+against, among others, what Network Software Installer 1.5.1's own Installer
+writes, kept as MacBinary in `~/.cache/macextract/specimens/nsi151-installed/`
+(made 2026-12-14; its README.txt says the same). To make them again:
+
+- `NSI_1.5.1.sit` from Macintosh Repository's *Network Software Installer
+  1.x* page, by the form POST `ndd.py`'s `fetch_norton` makes (kept in
+  `~/.cache/macextract/specimens/nsi151/`, sha256 f911f326…0844). It holds a
+  DiskCopy 4.2 image of a 1,440 KB floppy: the HFS volume is the 1,474,560
+  bytes after its 84-byte header.
+- On `mv-II256`: a sparse copy of `macosinstall755.dsk` to boot, the floppy,
+  and a copy of `Sys7.img` (System 7.0.1) as a third disk. **On 7.5.5 itself
+  the Installer refuses**: "has a later version of AppleTalk installed".
+- `c:474,355` the "not shut down" alert; double-click *Network Software
+  Installer* on the floppy; Continue; Switch Disk twice, to `System_7_0_1`;
+  hold the *Easy Install* pop-up and release on *Custom Install*; scroll,
+  check the four TokenTalk items; Install ("Installation was successful");
+  Quit; select the 7.0.1 disk and Put Away from the File menu (Command
+  keys do not reach Mini vMac here as `ctrl`).
+- `hcopy -m` the files new or changed on the 7.0.1 disk: the System, the
+  Network and Token Ring control panels, the A/ROSE, Apple Token Ring NB,
+  TokenTalk Phase 2 and TokenTalk Prep extensions; a '/' in a name is
+  written ':'.
+
 ## Checking a run off the disk instead of off the screen
 
 `run.py`'s grid carries a file count, two summed CRC-32s and two summed

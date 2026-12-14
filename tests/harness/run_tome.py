@@ -40,10 +40,11 @@ flag word compared.
      folder (GXDIR), Tekton Plus RegularSC excepted (GXLEFT). Skipped,
      LOUDLY, without that install.
   6. The other two `ircp` files, AppleTalk's network items and `Actualización
-     Tomo 1`: each output resource Apple shipped stored plain elsewhere
-     (IRCP_REFS: 22 and 53, the System 7.5.5 disk's and El Mac 7's) must
-     equal that copy byte for byte, and the CLI must write the same names
-     under NAME.rsrc and ._NAME. Skipped, LOUDLY, without both images.
+     Tomo 1`: each output resource Apple shipped stored plain (IRCP_REFS:
+     162 of 175 and 53 of 66; what NSI 1.5.1's Installer installed, the
+     System 7.5.5 disk's, El Mac 7's) must equal that copy byte for byte,
+     and the CLI must write the same names under NAME.rsrc and ._NAME.
+     Skipped, LOUDLY, without the three sources.
   3. Damage: every 61st byte of a fork stream changed, and the file cut at
      every 997th byte. A change that decodes to the right length is
      caught by Apple's checksum unless no output depends on it; what must
@@ -62,9 +63,9 @@ forks it was matched on (its start value and final NOT were fitted to them,
 not read from code). An ircp's inner Tomes, if the wrapper hides them (see
 FORMATS.md). The two longest text-codec length codes, which no stream here
 uses. Dates, which run_diff.py does not compare either. In section 6,
-the network items' 153 resources Apple shipped nowhere plain here (A/ROSE
-1.2.1's 99, TokenTalk 2.5.2's 36, 18 of the package's own) and 13 of
-`Actualización Tomo 1`'s 66; in sections 4 to 6, the resources' attributes,
+13 of the network items' resources (AppleTalk 58.2.2's own, where NSI
+1.5.1 installs 58.1.5) and 13 of `Actualización Tomo 1`'s 66; in sections
+4 to 6, the resources' attributes,
 which a record does not carry; and whether the fonts render, which the
 emulator settled once.
 
@@ -763,17 +764,123 @@ def ircp_fonts(mx, work):
 ELMAC7 = os.path.expanduser(os.environ.get(
     "UNC_ELMAC7", "~/.cache/macextract/elmac7/El Mac 7.iso"))
 
+# What Network Software Installer 1.5.1's own Installer wrote on System
+# 7.0.1, A/ROSE and TokenTalk included, as MacBinary
+# (`~/.cache/macextract/specimens/nsi151-installed/README.txt` says how).
+NSIDIR = os.path.expanduser(os.environ.get(
+    "UNC_NSI_INSTALLED", "~/.cache/macextract/specimens/nsi151-installed"))
+
 # Each resource of the two packages' output that Apple shipped stored
-# plain elsewhere, by (output file, type, id), under the file that holds
-# that copy: found by indexing every resource of both volumes (2026-12-14;
-# DECISIONS.md, *the network items Apple shipped twice*). The fixture's own
-# file on the CD is not a source; the other package, `Actualización Tomo 1`,
-# is, its resources being stored plain. The rest have no plain copy here:
-# A/ROSE 1.2.1 and TokenTalk 2.5.2 exist only installed.
+# plain, by (output file, type, id), under the file that holds that copy:
+# what NSI 1.5.1's Installer installed first, then the System 7.5.5 disk's
+# System Folder, then El Mac 7's other files (2026-12-14; DECISIONS.md, *the
+# network items Apple shipped twice*). The fixture's own file on the CD is
+# not a source; the other package, `Actualización Tomo 1`, is, its
+# resources being stored plain.
 IRCP_REFS = {
     'networkitems': {
-        ('755', ':System Folder:Extensions:Apple Guide'): [
+        ('nsi151', 'A:ROSE.bin'): [
+            ('A:ROSE', 'DRVR', 52),
+            ('A:ROSE', 'INIT', 1),
+            ('A:ROSE', 'aipc', 2),
+            ('A:ROSE', 'aipc', 1),
+            ('A:ROSE', 'dwnl', 1),
+            ('A:ROSE', 'tslo', 1),
+            ('A:ROSE', 'cnfg', 0),
+            ('A:ROSE', 'rt0a', 10),
+            ('A:ROSE', 'rt0a', 11),
+            ('A:ROSE', 'rt0a', 13),
+            ('A:ROSE', 'rt0a', 25),
+            ('A:ROSE', 'rt0a', 24),
+            ('A:ROSE', 'rt0a', 30),
+            ('A:ROSE', 'rt0a', 38),
+            ('A:ROSE', 'rt0a', 52),
+            ('A:ROSE', 'rt0a', 105),
+            ('A:ROSE', 'rt0a', 28),
+            ('A:ROSE', 'rt0a', 261),
+            ('A:ROSE', 'rt0a', 441),
+            ('A:ROSE', 'rt1a', 10),
+            ('A:ROSE', 'rt1a', 11),
+            ('A:ROSE', 'rt1a', 13),
+            ('A:ROSE', 'rt1a', 25),
+            ('A:ROSE', 'rt1a', 24),
+            ('A:ROSE', 'rt1a', 30),
+            ('A:ROSE', 'rt1a', 38),
+            ('A:ROSE', 'rt1a', 52),
+            ('A:ROSE', 'rt1a', 105),
+            ('A:ROSE', 'rt1a', 28),
+            ('A:ROSE', 'rt1a', 261),
+            ('A:ROSE', 'rt1a', 441),
+            ('A:ROSE', 'rt2a', 10),
+            ('A:ROSE', 'rt2a', 11),
+            ('A:ROSE', 'rt2a', 13),
+            ('A:ROSE', 'rt2a', 25),
+            ('A:ROSE', 'rt2a', 24),
+            ('A:ROSE', 'rt2a', 30),
+            ('A:ROSE', 'rt2a', 38),
+            ('A:ROSE', 'rt2a', 52),
+            ('A:ROSE', 'rt2a', 105),
+            ('A:ROSE', 'rt2a', 28),
+            ('A:ROSE', 'rt2a', 261),
+            ('A:ROSE', 'rt2a', 441),
+            ('A:ROSE', 'stra', 10),
+            ('A:ROSE', 'stra', 11),
+            ('A:ROSE', 'stra', 13),
+            ('A:ROSE', 'stra', 25),
+            ('A:ROSE', 'stra', 24),
+            ('A:ROSE', 'stra', 30),
+            ('A:ROSE', 'stra', 38),
+            ('A:ROSE', 'stra', 52),
+            ('A:ROSE', 'stra', 105),
+            ('A:ROSE', 'stra', 28),
+            ('A:ROSE', 'stra', 261),
+            ('A:ROSE', 'stra', 441),
+            ('A:ROSE', 'hlta', 10),
+            ('A:ROSE', 'hlta', 11),
+            ('A:ROSE', 'hlta', 13),
+            ('A:ROSE', 'hlta', 25),
+            ('A:ROSE', 'hlta', 24),
+            ('A:ROSE', 'hlta', 30),
+            ('A:ROSE', 'hlta', 38),
+            ('A:ROSE', 'hlta', 52),
+            ('A:ROSE', 'hlta', 105),
+            ('A:ROSE', 'hlta', 28),
+            ('A:ROSE', 'hlta', 261),
+            ('A:ROSE', 'hlta', 441),
+            ('A:ROSE', 'adma', 10),
+            ('A:ROSE', 'adma', 11),
+            ('A:ROSE', 'adma', 13),
+            ('A:ROSE', 'adma', 25),
+            ('A:ROSE', 'adma', 24),
+            ('A:ROSE', 'adma', 30),
+            ('A:ROSE', 'adma', 38),
+            ('A:ROSE', 'adma', 52),
+            ('A:ROSE', 'adma', 105),
+            ('A:ROSE', 'adma', 28),
+            ('A:ROSE', 'adma', 261),
+            ('A:ROSE', 'adma', 441),
+            ('A:ROSE', 'DMRP', 0),
+            ('A:ROSE', 'DMRP', 1),
+            ('A:ROSE', 'DMRP', 2),
+            ('A:ROSE', 'DMRP', 3),
+            ('A:ROSE', 'BNDL', 128),
             ('A:ROSE', 'FREF', 128),
+            ('A:ROSE', 'ICN#', 128),
+            ('A:ROSE', 'icl8', 128),
+            ('A:ROSE', 'icl4', 128),
+            ('A:ROSE', 'ics#', 128),
+            ('A:ROSE', 'ics8', 128),
+            ('A:ROSE', 'ics4', 128),
+            ('A:ROSE', 'fnml', 128),
+            ('A:ROSE', 'AIPC', 0),
+            ('A:ROSE', 'aipn', 4866),
+            ('A:ROSE', 'aipn', 4860),
+            ('A:ROSE', 'aipn', 4870),
+            ('A:ROSE', 'STR#', 128),
+            ('A:ROSE', 'sysz', 0),
+            ('A:ROSE', 'vers', 1),
+            ('A:ROSE', 'vers', 2),
+            ('TokenTalk Parts', 'vers', 2),
         ],
         ('755', ':System Folder:System'): [
             ('Compressed Network Items', 'ltlk', 4),
@@ -782,13 +889,57 @@ IRCP_REFS = {
             ('Compressed Network Items', 'iopc', 127),
             ('Compressed Network Items', 'iopc', 128),
             ('Compressed Network Items', 'STR#', -16408),
-            ('Compressed Network Items', 'STR#', -16504),
-            ('Compressed Network Items', 'STR#', -16503),
             ('Compressed Network Items', 'DRVR', 127),
             ('Compressed Network Items', 'AINI', 30),
             ('Compressed Network Items', 'AINI', 30000),
             ('Compressed Network Items', 'AINI', 32000),
             ('Compressed Network Items', 'ROvr', 0),
+        ],
+        ('nsi151', 'TokenTalk Prep.bin'): [
+            ('Compressed Network Items', 'ttut', 11),
+            ('Compressed Network Items', 'ttut', 52),
+            ('Compressed Network Items', 'llc ', 11),
+            ('Compressed Network Items', 'llc ', 52),
+            ('TokenTalk Parts', 'vers', 1),
+            ('TokenTalk Parts', 'ttpp', 0),
+            ('TokenTalk Parts', 'BNDL', -4032),
+            ('TokenTalk Parts', 'FREF', -4031),
+            ('TokenTalk Parts', 'FREF', -4030),
+            ('TokenTalk Parts', 'ICN#', -4031),
+            ('TokenTalk Parts', 'ICN#', -4030),
+            ('TokenTalk Parts', 'icl8', -4031),
+            ('TokenTalk Parts', 'icl8', -4030),
+            ('TokenTalk Parts', 'icl4', -4031),
+            ('TokenTalk Parts', 'icl4', -4030),
+            ('TokenTalk Parts', 'ics8', -4031),
+            ('TokenTalk Parts', 'ics8', -4030),
+            ('TokenTalk Parts', 'ics4', -4031),
+            ('TokenTalk Parts', 'ics4', -4030),
+            ('TokenTalk Parts', 'ics#', -4031),
+            ('TokenTalk Parts', 'ics#', -4030),
+            ('TokenTalk Parts', 'STR ', -4030),
+            ('TokenTalk Parts', 'llcp', -1),
+            ('TokenTalk Parts', 'llc1', 0),
+            ('TokenTalk Parts', 'llc1', 1),
+            ('TokenTalk Parts', 'llc1', 2),
+            ('TokenTalk Parts', 'llc1', 3),
+            ('TokenTalk Parts', 'llc2', 0),
+            ('TokenTalk Parts', 'llc2', 1),
+            ('TokenTalk Parts', 'llc2', 2),
+            ('TokenTalk Parts', 'llc2', 3),
+            ('TokenTalk Parts', 'llc2', 4),
+            ('TokenTalk Parts', 'llc2', 5),
+            ('TokenTalk Parts', 'llc2', 6),
+            ('TokenTalk Parts', 'llc2', 7),
+            ('TokenTalk Parts', 'tnd1', 0),
+            ('TokenTalk Parts', 'tnd1', 1),
+            ('TokenTalk Parts', 'tnd1', 2),
+            ('TokenTalk Parts', 'ttut', 0),
+        ],
+        ('nsi151', 'System.bin'): [
+            ('Compressed Network Items', 'STR#', -16504),
+            ('Compressed Network Items', 'STR#', -16503),
+            ('Compressed Network Items', 'DRVR', 125),
         ],
         ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 1:Actualización Tomo 1'): [
             ('Compressed Network Items', 'DRVR', 9),
@@ -819,7 +970,6 @@ IRCP_REFS = {
             ('Actualización Tomo 1', 'otdr', 9),
             ('Actualización Tomo 1', 'otlm', 9),
             ('Actualización Tomo 1', 'lefT', 0),
-            ('Actualización Tomo 1', 'STR#', -16503),
             ('Actualización Tomo 1', 'atlk', 1),
             ('Actualización Tomo 1', 'atlk', 3),
             ('Actualización Tomo 1', 'iopc', 128),
@@ -853,6 +1003,9 @@ IRCP_REFS = {
             ('Actualización Tomo 1', 'wart', 1),
             ('Actualización Tomo 1', 'wart', 2),
         ],
+        ('nsi151', 'System.bin'): [
+            ('Actualización Tomo 1', 'STR#', -16503),
+        ],
         ('elmac7', ':Actualiz. 2.0 para Sistema 7.5:Actualiz. 2.0 para Sistema 7.5:Inst 7.5 Update 2.0 E :Actualización 2.0 - 2:Actualización Tomo 2'): [
             ('Actualización Tomo 1', 'vers', 1),
         ],
@@ -870,6 +1023,23 @@ IRCP_REFS = {
     },
 }
 
+class DirVolume:
+    """A directory of MacBinary files, NAME.bin each."""
+
+    def __init__(self, d, name):
+        self.d, self.name = d, name
+        self.ok = os.path.isdir(d)
+
+    def forks(self, hpath, tmp):
+        mb = readf(os.path.join(self.d, hpath.decode("mac_roman")))
+        if not mb or len(mb) < 128:
+            return None, None
+        dl, rl = struct.unpack(">II", mb[83:91])
+        return mb[128:128 + dl], mb[128 + ((dl + 127) // 128) * 128:][:rl]
+
+    def close(self):
+        pass
+
 
 class PartitionVolume(Volume):
     """One partition of a partitioned image, through hfsutils."""
@@ -886,9 +1056,9 @@ def ircp_refs(mx, work, vols):
     for resource, against Apple's plain copies (IRCP_REFS); and the names
     the same under both of the CLI's sidecar layouts."""
     v755 = next((v for v in vols if v.name == "System 7.5.5"), None)
-    if not v755 or not os.path.exists(ELMAC7):
-        print("  SKIPPED: needs both %s and %s (tools/vmac/README.md says "
-              "where they come from)" % (DISK755, ELMAC7))
+    if not v755 or not os.path.exists(ELMAC7) or not os.path.isdir(NSIDIR):
+        print("  SKIPPED: needs %s, %s and %s (tools/vmac/README.md says "
+              "where they come from)" % (DISK755, ELMAC7, NSIDIR))
         return
     home = os.path.join(work, "home-elmac7")
     os.makedirs(home, exist_ok=True)
@@ -896,7 +1066,8 @@ def ircp_refs(mx, work, vols):
     if not vel.ok:
         fail("cannot mount %s" % ELMAC7)
         return
-    byvol = {"755": v755, "elmac7": vel}
+    byvol = {"755": v755, "elmac7": vel,
+             "nsi151": DirVolume(NSIDIR, "NSI 1.5.1 installed")}
     try:
         for key, groups in IRCP_REFS.items():
             fx = os.path.join(FIXDIR, "ircp-wild-%s.bin" % key)

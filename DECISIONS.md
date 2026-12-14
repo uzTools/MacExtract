@@ -701,7 +701,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f creation date is LHA for OS/2's own
 - 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback, MacBinary I's date test and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays
 - 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
-- 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, 75 of 241; the CLI named a package's own file after its sidecar under --forks hidden
+- 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 
 ---
 
@@ -29835,7 +29835,7 @@ and the broken sum. With this no file under `src/` carries a fact read
 only in XADMaster, libxad or macutils (NOTICE; `check_provenance.py`
 holds none).
 
-## 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, 75 of 241; the CLI named a package's own file after its sidecar under --forks hidden
+## 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 
 **Asked by the maintainer**: grade the two `ircp` fixtures no suite covered.
 deark has no `part` reader, and the System 7.5.0 disk the Spanish 7.5
@@ -29850,7 +29850,7 @@ stored plain, is. Network items: 22 of 175 found (21 of the package's 39,
 1 of `A:ROSE`'s 100, none of `TokenTalk Parts`' 36). `Actualización Tomo
 1`: 53 of 66, 45 of them installed on the 7.5.5 disk. Each is pinned to
 its copy in `run_tome.py`'s section 6 (`IRCP_REFS`), which fails on one
-changed byte.
+changed byte (the counts here are before the install below).
 
 **What is not reachable.** `A:ROSE` is A/ROSE 1.2.1, its `vers` 2
 "Network Software Installer ZM-1.5.1"; `TokenTalk Parts` is TokenTalk
@@ -29860,7 +29860,23 @@ f911f326…0844, kept in `~/.cache/macextract/specimens/nsi151/`) is a
 fork equal to the fixture's and its resource fork another build (93,662
 against 96,232 B). El Mac 7's own installer has TokenTalk 2.5.7, which
 shares no bytes with 2.5.2. So those files exist plain only once an
-Installer has installed them (OPEN_ITEMS.md, *Apple Installer Tomes*).
+Installer has installed them.
+
+**So the Installer was run** (`tools/vmac/README.md`, *Network Software
+Installer 1.5.1 installed*). On System 7.5.5 it refuses: "has a later
+version of AppleTalk installed". With System 7.0.1 (`Sys7.img`) as a third
+disk and the destination, Custom Install of the four TokenTalk items says
+"Installation was successful". Of what it wrote, A/ROSE equals `A:ROSE`'s
+100 resources and TokenTalk Prep with the Network control panel
+`TokenTalk Parts`' 36, and 7 more of the package's own are in TokenTalk
+Prep and the System file. With the earlier sources, 162 of the network
+items' 175 resources are pinned. The 13 left are AppleTalk 58.2.2's own:
+NSI 1.5.1 installs 58.1.5, and El Mac 7's 58.2.2 is installed only by the
+Spanish update's main script, which wants System 7.5.0. Not pursued: they
+are AppleTalk resources decoded by the same code, in the same part shapes,
+as the 162 graded, so a 7.5.0 install would add cost and no evidence (the
+maintainer, 2026-12-14); TESTING.md names them among what section 6
+cannot see.
 
 **A CLI bug, found on the way.** The network items' data fork is itself a
 Tome, so its resource fork is read beside it as a side layer, and that

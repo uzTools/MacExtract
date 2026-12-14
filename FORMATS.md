@@ -2700,7 +2700,7 @@ after its data fork, on both hosts.
 |---|---|---|---|
 | `tomeparts-wild-install3.bin` (Installation Tome 3, both forks) | 64 | 9 suitcases | the 7.5.5 disk's Fonts folder: every `sfnt` and `NFNT`, each FOND but for its association ids and their order |
 | 4 GX `ircp` files (`ircp-wild-{applechancery,skia,hoeflertext,tektonplus}.bin`; El Mac 7) | 12 | 4 files | QuickDraw GX 1.1.3's Easy Install, all four suitcases but for Tekton Plus RegularSC, which it leaves out (`run_tome.py` section 5, since 2026-12-12) |
-| `Compressed Network Items` (`ircp-wild-networkitems.bin`, same source) | 15, 32 records | 3 files | 16 records equal what the update installed, 15 installed from another file's newer copy, 1 not installed |
+| `Compressed Network Items` (`ircp-wild-networkitems.bin`, same source) | 15, 32 records | 3 files | 162 of the 3 files' 175 resources equal Apple's plain copies, A/ROSE and TokenTalk whole as Network Software Installer 1.5.1's Installer installs them (`run_tome.py` section 6, since 2026-12-14); 13, AppleTalk 58.2.2's own, by the one-off of 2026-11-11 against the 7.5.0 disk the update was installed on |
 
 **Peak heap** 79,397 B (Tome 3's fork), 72,500 B (Hoefler Text's). **Cost**
 `ovl_zipold` +4,100, `ovl_sniff` +400, shipped CODE +272 and A5 +16: 288 B
