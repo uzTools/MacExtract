@@ -1432,9 +1432,19 @@ line break inside the sum refused, as `fromhex` refuses it (the build
 before 2026-12-14 fails the first and the last). Shown to fail: the build before `.dl` fails 14 checks, and the 16-bit
 sum of 2026-10-24 fails the high-half case.
 
-**What it cannot see.** Only BinHex 2.0 has written anything here; a
-`.hex` from BinHex 1.0 or the BASIC BinHexes would be graded by hexbin
-alone; `tohex` is compiled here, not run on the VAX it was written for,
+William Davis's BinHex 1.0.0 `.hex`, which hexbin cannot read: files made
+by its listing's writer, transcribed into the harness, must extract to the
+bytes given (seven sizes, LF and CR LF, an empty or `.` line inside), and
+a line of an odd count, a character not a digit and lower-case digits are
+refused; five look-alikes (`#define X` then hex, a 64-digit line, …) must
+not sniff as it. Shown to fail: the build before it fails the 14 reads,
+one without the odd-count check fails that case, and probes that pass
+over an empty line or take a 64-digit line fail theirs.
+
+**What it cannot see.** Only BinHex 2.0 has written anything here; Davis's
+writer is transcribed from its listing, not run, and a `.hex` from BinHex
+1.0 or the BASIC versions after Davis's would be graded by hexbin alone;
+`tohex` is compiled here, not run on the VAX it was written for,
 and one wild file is all its output there is. CLI only; the application's
 runs (System 6.0.8 and System 3.0, 1 MB) are `tools/vmac/run.py` and
 `sys30.py`, not `ci.sh`.

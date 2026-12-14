@@ -234,12 +234,55 @@ static int hx_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
     }
 }
 
+/* A `.hex` as William Davis's BinHex 1.0.0 wrote it (MS-BASIC, 16 April
+ * 1984; Source: reference/notes/binhex_davis_1984.txt, lines 3140-3260):
+ * after the '#' line, every line to the end of the file is the data fork,
+ * two upper-case hex digits a byte, 31 a line; no resource fork, no
+ * marker, no sum. An empty line, or one starting '.', adds nothing, as
+ * Davis's reader (lines 2220-2280) skips them; BinHex 2.0's reader opens
+ * the data fork with such a document's first line, ends it at the end of
+ * the file and says "No checksum present" (docs/formats/binhex2.md). A
+ * line of an odd count is refused: with no sum, it is the one sign of
+ * damage. */
+static int davis_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
+                      uint32_t ocap, HxDoc *doc, int write)
+{
+    uint32_t got = 0, have = 0;
+    int32_t n, k, cnt;
+    int eof = 0;
+
+    while (!eof) {
+        int r = unc_readline(in, line, HX_LINE, &n, &eof);
+        if (r == UNC_ERR_TRUNCATED && eof) break;   /* the end is the end */
+        if (r != UNC_OK) return r;
+        if (n >= HX_LINE - 1) return UNC_ERR_CORRUPT;
+        if (n == 0 || line[0] == '.') continue;
+        if (n & 1) return UNC_ERR_CORRUPT;  /* no sum: the one check */
+        cnt = hx_decode(line, n, 0);
+        if (cnt < 0) return UNC_ERR_CORRUPT;
+        got += (uint32_t)cnt;
+        for (k = 0; write && k < cnt; k++) {
+            obuf[have++] = line[k];
+            if (have == ocap) {
+                if (c->sink->write(c->sink->ctx, UNC_FORK_DATA, obuf,
+                                   (int32_t)have) < 0)
+                    return UNC_ERR_SINK;
+                have = 0;
+            }
+        }
+    }
+    if (have > 0 &&
+        c->sink->write(c->sink->ctx, UNC_FORK_DATA, obuf, (int32_t)have) < 0)
+        return UNC_ERR_SINK;
+    doc->size[0] = got;
+    return UNC_OK;
+}
+
 /* `.dl` from its first line, as SUMacC's fromhex.c reads it: count the
  * fork and check the sum, and when `write` is set hand the bytes to the
  * sink. Every character is masked to seven bits, '|' ends the fork, and
- * only '@'..'O' count in it. In the sum, line ends and NULs are passed
- * over too, where fromhex.c takes the next eight characters as they come:
- * a mailer may have broken the line. */
+ * only '@'..'O' count in it; the eight characters after '|' are the sum,
+ * as they come. */
 static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
                    HxDoc *doc, int write)
 {
@@ -302,7 +345,7 @@ int unc_hecx_extract(UncCtx *c)
     uint32_t at;
     int32_t n;
     int32_t d;
-    int eof = 0, err, sret, pass;
+    int eof = 0, err, sret, pass, davis = 0;
     int dl = c->fmt == UNC_FORMAT_DL;
 
     iobuf = (uint8_t *)unc_alloc(c->al, UNC_IOBUF + HX_LINE + UNC_IOBUF);
@@ -319,6 +362,10 @@ int unc_hecx_extract(UncCtx *c)
             goto out;
         }
         if (dl ? dl_is_start(line, n) : unc_hecx_is_header(line, n)) break;
+        /* Davis's header: '#', the type and the creator, nothing else
+         * (binhex_davis_1984.txt, line 3140), the probe having seen a hex
+         * line follow it. */
+        if (!dl && n == 9 && line[0] == '#') { davis = 1; break; }
     }
     /* The first line of the fork, and it must open "@@". */
     if (dl && (line[0] != '@' || line[1] != '@')) {
@@ -331,6 +378,11 @@ int unc_hecx_extract(UncCtx *c)
         doc.creator = 0x3F3F3F3FUL;
         doc.flags = 0;
         doc.start = at;                 /* the first line is data */
+    } else if (davis) {
+        doc.type = unc_get_u32be(line + 1);
+        doc.creator = unc_get_u32be(line + 5);
+        doc.flags = 0;
+        doc.start = unc_bufin_tell(&in);
     } else {
         /* '#', the type, the creator, '$' and four digits, as BinHex 2.0
          * writes it; the '$' is the probe's, five from the end. A type
@@ -372,7 +424,8 @@ int unc_hecx_extract(UncCtx *c)
         }
         unc_bufin_init(&in, c->io, &c->ps, iobuf, UNC_IOBUF);
         err = dl ? dl_walk(c, &in, obuf, UNC_IOBUF, &doc, pass)
-                 : hx_walk(c, &in, line, obuf, UNC_IOBUF, &doc, pass);
+            : davis ? davis_walk(c, &in, line, obuf, UNC_IOBUF, &doc, pass)
+                    : hx_walk(c, &in, line, obuf, UNC_IOBUF, &doc, pass);
     }
     if (c->sink->end_entry(c->sink->ctx, err) < 0) { err = UNC_ERR_SINK; goto out; }
     if (err != UNC_ERR_SINK && err != UNC_ERR_ABORTED && err != UNC_ERR_IO)

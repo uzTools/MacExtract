@@ -57,11 +57,24 @@ its UNIX reader. The wild file must be tohex's output for its fork:
   a first byte that is not 0 not this format            both read it
   base64 of a run of zeros   base64, not `.dl`
 
+William Davis's BinHex 1.0.0 `.hex` (davis_variants), which hexbin cannot
+read: what its listing's writer makes must extract to the bytes given.
+
+  7 sizes, 2 type/creators   the data fork, the type and creator
+  lf / crlf endings          the same
+  an empty or '.' line       passed over, as Davis's reader does
+  a line of an odd count     refused: there is no sum
+  a character not a digit    refused
+  lower-case digits          refused, as BinHex 2.0
+  #define X, then hex, etc.  not this format
+
 What it cannot see: only BinHex 2.0 has been run as a writer; for `.dl`,
 SUMacC's tohex is compiled on this machine, not run as it ran on a VAX,
-and the one wild file is all the output of theirs there is. BinHex 1.0
-and the BASIC BinHexes before it wrote `.hex` too (reference/notes/
-BinHex.md), and none of their output has been found to grade against.
+and the one wild file is all the output of theirs there is. William
+Davis's BinHex 1.0.0 (1984) is graded against its listing's writer,
+transcribed below and never run (davis_variants); BinHex 1.0 and the
+BASIC versions after Davis's wrote `.hex` too, and none of their output
+has been found to grade against.
 
 In ci.sh (tests/harness/, run by its one loop since 2026-11-13).
 """
@@ -472,6 +485,74 @@ def dl_cases(cli, tools, problems):
     return ran
 
 
+def davis(data, tc=b"TEXTMACA", eol=b"\r"):
+    """William Davis's BinHex 1.0.0 (MS-BASIC, 16 April 1984), lines
+    3140-3260 of its listing: '#', the type and the creator; then 31 bytes
+    a line as HEX$ pads them, two upper-case digits; every line ended by
+    PRINT. A partial last line is ended by line 3260's PRINT; after a full
+    one that PRINT makes an empty line."""
+    out = b"#" + tc + eol
+    for i in range(0, len(data), 31):
+        out += b"".join(b"%02X" % x for x in data[i:i + 31]) + eol
+    if len(data) % 31 == 0:
+        out += eol
+    return out
+
+
+def davis_variants(cli, problems):
+    """Davis's `.hex`, which hexbin cannot read ("unexpected EOF"): graded
+    against the bytes given to the writer above, as BinHex 2.0's reader
+    takes such a file (docs/formats/binhex2.md) and Davis's own does."""
+    ran = 0
+    body = bytes(range(256)) + b"Davis, April 1984.\r" * 3
+
+    def same(label, blob, data, tc=b"TEXTMACA"):
+        us = ours(cli, blob)
+        if us[0] != 0 or us[1] != data or us[2] != b"" or \
+                us[3] + us[4] != tc:
+            problems.append("davis, %s: exit %d, %s bytes, %r/%r"
+                            % (label, us[0], len(us[1] or b""), us[3], us[4]))
+
+    def refused(label, blob):
+        us = ours(cli, blob)
+        if us[0] == 0:
+            problems.append("davis, %s: read, exit 0" % label)
+
+    for size in (1, 10, 30, 31, 62, 313, 5120):
+        data = (body * 20)[:size]
+        same("%d bytes" % size, davis(data), data); ran += 1
+    same("another type/creator", davis(body, b"APPLMACA"), body,
+         b"APPLMACA"); ran += 1
+    for name, eol in (("lf", b"\n"), ("crlf", b"\r\n")):
+        same(name + " endings", davis(body, eol=eol), body); ran += 1
+        same(name + ", a short file", davis(body[:9], eol=eol), body[:9])
+        ran += 1
+    ls = davis(body).split(b"\r")
+    # Davis's reader passes over an empty line and one starting '.'.
+    same("an empty line inside", b"\r".join(ls[:3] + [b""] + ls[3:]), body)
+    same("a '.' line inside", b"\r".join(ls[:3] + [b".x"] + ls[3:]), body)
+    ran += 2
+    refused("a line of an odd count",
+            b"\r".join(ls[:3] + [ls[3][:-1]] + ls[4:])); ran += 1
+    refused("a character not a hex digit",
+            b"\r".join(ls[:3] + [ls[3][:9] + b"G" + ls[3][10:]] + ls[4:]))
+    refused("lower-case digits", davis(body).lower().replace(
+        b"#textmaca", b"#TEXTMACA")); ran += 2
+    # Not this format: what a C file or prose can look like.
+    for label, blob in (
+            ("'#define X', an empty line, hex",
+             b"#define X\n\nDEADBEEF\n"),
+            ("'#define X', a short hex line, more",
+             b"#define X\nABCD\nint x;\n"),
+            ("a '#' line, then prose", b"#TEXTMACA\rNot hex at all.\r"),
+            ("a 64-digit line", b"#TEXTMACA\r" + b"00" * 32 + b"\r"),
+            ("an odd first line", b"#TEXTMACA\r" + b"0" * 61 + b"\r")):
+        if sniff(cli, blob) not in ("unknown", ""):
+            problems.append("davis, %s: sniffed %r" % (label, sniff(cli, blob)))
+        ran += 1
+    return ran
+
+
 def manifests(cli):
     for name in FIXTURES:
         p = os.path.join(FIXDIR, name)
@@ -543,6 +624,7 @@ def main():
         for p in problems[before:]:
             problems[problems.index(p)] = "%s, %s" % (name, p)
     ran += dl_variants(cli, problems)
+    ran += davis_variants(cli, problems)
     for p in problems:
         print("HECX FAIL " + p)
     print("run_hecx: %d fixtures graded against hexbin, %d variants, %d "

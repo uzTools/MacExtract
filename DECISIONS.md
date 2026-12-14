@@ -702,6 +702,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback, MacBinary I's date test and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays
 - 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
+- 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
 
 ---
 
@@ -29889,3 +29890,38 @@ side layer now takes the Tome's own file as its name hint, as the empty
 data fork's case already did. Section 6 compares the names under both
 layouts, and the CLI before failed it. The Mac shell names after the
 package and was not affected.
+
+## 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
+
+**Claim (measured).** The open item "no `.hex` from any writer but
+BinHex 2.0" sent a search for the BinHexes before it. Tim Mann's BinHex
+pages keep William Davis's MS-BASIC BinHex 1.0.0 (16 April 1984) as posted
+to INFO-MAC, and Mac-Source July 1994 has the same program upper-cased;
+both are now in `reference/notes/` (`binhex_davis_1984.txt`,
+`binhex_lempereur_1997.txt`). Its `.hex` is not BinHex 2.0's: a header of
+`#`, the type and the creator alone, then the data fork in upper-case hex,
+31 bytes a line, to the end of the file — no marker, no resource fork, no
+sum (`docs/formats/binhex2.md`, *William Davis's BinHex 1.0.0*). BinHex
+2.0's own reader takes such a file: the line after the header opens the
+data fork and the end of the file ends it. The build before refused it
+("format not recognized"); hexbin refuses it ("unexpected EOF").
+
+**Done.** The probe takes a `#` line of nine characters whose very next
+line is upper-case hex, 62 digits or fewer and even on the last line; the
+reader (`davis_walk`) writes every line after it to the data fork, passes
+over empty and `.` lines as Davis's reader does, and refuses a line of an
+odd count, the one sign of damage a format with no sum leaves. The probe's
+rule is that narrow because a C file's `#define X` is a nine-character `#`
+line too: passing over the empty line after it, which an early draft did,
+took `#define X`, an empty line, `DEADBEEF` for a `.hex`. A two-line file
+of `#define X` and `ABCD` is still taken: it is byte for byte what Davis's
+writer makes of two bytes typed `defi`, creator `ne X`. None of the 1,024
+fixtures or the 5,503 files under `reference/` changes its sniff.
+
+**Cost.** Shipped resident CODE and A5: 0 B. The BinHex image +338 B, the
+sniffer's +272 B, the bundle +608 B; the all-resident control +588 B CODE,
+−12 B A5. No tier's tally moved (`run_tiers.py --check`).
+
+**Graded against** the listing's writer, transcribed into `run_hecx.py`
+(TESTING.md, *BinHex before 4.0 and `.dl`*), not run: Microsoft BASIC is
+not on this machine. That is what keeps the open item open.

@@ -680,3 +680,17 @@ done
 [ -f reference/notes/splay_jones_minunsplay.c ] || \
     curl -sL -o reference/notes/splay_jones_minunsplay.c \
         "https://homepage.cs.uiowa.edu/~dwjones/compress/minunsplay.c"
+
+# BinHex before Lempereur's (src/fmt_hecx.c, davis_walk; docs/formats/
+# binhex2.md, *William Davis's BinHex 1.0.0*): William B. Davis's MS-BASIC
+# BinHex 1.0.0 of 16 April 1984, as Joel M. Heller posted it to INFO-MAC
+# that June, in Tim Mann's copy (the same program, upper-cased, is
+# Mac-Source July 1994's Basic/source/BINHEX.BAS); and Yves Lempereur's
+# account to Tim Mann (1997) of BinHex 1.0 and 2.0 keeping BinHex 3.0's
+# format.
+[ -f reference/notes/binhex_davis_1984.txt ] || \
+    curl -sSfL -o reference/notes/binhex_davis_1984.txt \
+        "http://www.tim-mann.org/binhex/mac-1984"
+[ -f reference/notes/binhex_lempereur_1997.txt ] || \
+    curl -sSfL -o reference/notes/binhex_lempereur_1997.txt \
+        "http://www.tim-mann.org/trs80/yves.txt"

@@ -1,4 +1,4 @@
-# BinHex 2.0's `.hex` and `.hcx`, as its own code reads and writes them; SUMacC's `.dl`
+# BinHex 2.0's `.hex` and `.hcx`, as its own code reads and writes them; William Davis's BinHex 1.0.0; SUMacC's `.dl`
 
 What Yves Lempereur's BinHex 2.0 (1984; `binhex_2.0.bin`, Macintosh
 Repository id 1799, SHA-1 `8c074b758d9daad345a9531598c4dcb409a0b435`,
@@ -87,6 +87,40 @@ strings are Pascal strings in the same segment (@0x0c55 the banner,
   the sum computed; with neither, "No checksum present in file". **It never
   refuses a file**: the user compares the two.
 
+## William Davis's BinHex 1.0.0 (1984)
+
+Source: `reference/notes/binhex_davis_1984.txt`, the MS-BASIC listing of
+"Version 1.0.0 - 16-April-1984" as Joel M. Heller posted it to INFO-MAC
+in June 1984; Mac-Source July 1994's `Basic/source/BINHEX.BAS` is the same
+program, upper-cased (compared line by line, 2026-12-14). **Read from the
+listing; it has not been run.**
+
+```
+#TYPECREA
+<lines>
+```
+
+- **The writer** (lines 3140-3260): `#`, then the type and the creator as
+  the Toolbox gives them, and nothing else on the line. Then the data fork,
+  31 bytes a line, each as `HEX$` writes it, upper case, a `0` put before a
+  single digit. Every line is ended by `PRINT`, CR on the Mac. Line 3260
+  ends the last line, so a fork whose length is a multiple of 31 ends with
+  an empty line. **No resource fork** ("MS-BASIC will NOT read the
+  Resource fork of a file"), **no marker, no length, no sum.**
+- **The reader** (lines 2090-2290): lines are read until one starts `#`;
+  its next eight characters are the type and the creator. Every line after
+  it, to the end of the file, is the data fork, two digits a byte, except
+  an empty line or one starting `.`.
+- **BinHex 2.0 reads it** (its reader above): the line after the `#` line
+  is not `***COMPRESSED`, so it opens the data fork; the end of the file
+  ends it, and with no trailer the alert says "No checksum present in
+  file".
+- **The versions after it**, to BinHex 3.0, are not found. Yves Lempereur
+  wrote that his BinHex 1.0 was BinHex 3.0 rewritten in assembly language,
+  and that 2.0 "retained backward compatibility with the previous format"
+  (`reference/notes/binhex_lempereur_1997.txt`): that 3.0's `.hex` is
+  2.0's is a **hypothesis** from that sentence.
+
 ## SUMacC's `.dl`
 
 Source: `reference/sumacc/cmd/tohex.c` (the writer) and `cmd/fromhex.c`
@@ -122,6 +156,13 @@ the user; measured, and graded by `tests/harness/run_hecx.py`.
 - **Lines that name no fork are passed over** between forks and before the
   first, rather than opening the data fork or ending the file.
 - **A line of 1,023 characters or more is refused**; no writer makes one.
+- **Davis's `.hex` is taken only when the line after its `#` line is upper-
+  case hex**, 62 digits, or fewer and even on the file's last line, where
+  both readers take any `#` line: the sniffer needs the evidence, and a C
+  file's `#define X` is nine characters too. **A line of an odd count of
+  digits is refused**, where Davis's reader makes a byte of the last digit
+  and BinHex 2.0 drops it: with no sum, it is the one sign of damage. A
+  character that is not a digit is refused, as in a `.hex` above.
 - **`.dl` starts at its first line of 32 characters or more, all
   `@`..`O`, opening `@@`**, where SUMacC's readers start at the file's
   first byte: they were run on a file their user knew was a `.dl`, and the

@@ -47,7 +47,9 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
      * none at all, so what tells them apart is the document: a header
      * line (unc_hecx_is_header) whose next non-empty line is a "***"
      * marker. After a banner, the first line that is not such a header
-     * settles it as BinHex 4.
+     * settles it as BinHex 4. Before any banner, a `#` line of the type
+     * and the creator alone, then a line of upper-case hex, is William
+     * Davis's 1984 `.hex` (fmt_hecx.c).
      *
      * And SUMacC's `.dl`, which has no marker at all: before any banner,
      * a line of 32 characters or more, every one '@'..'O', opening "@@":
@@ -61,6 +63,7 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
     int32_t have = 0, w = 0, scanned = 0, pos = 0, clen = 0, cpos = 0;
     int32_t ll = 0;
     int banner = 0, in_banner = 0, hdr = 0, dl = 1, dlseen = 0;
+    int dav = 0, hexl = 1, cr = 0;
 
     /* Earlier probes may have moved the position; continue after head. */
     if (io->seek(io->ctx, (uint32_t)len) < 0) return UNC_FORMAT_UNKNOWN;
@@ -73,7 +76,10 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
         } else {
             if (cpos >= clen) {
                 clen = io->read(io->ctx, chunk, (int32_t)sizeof chunk);
-                if (clen <= 0) break;
+                if (clen <= 0) {
+                    if (dav == 2 && !banner) return UNC_FORMAT_BINHEX_OLD;
+                    break;
+                }
                 cpos = 0;
             }
             ch = chunk[cpos++];
@@ -89,7 +95,9 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
          * instructions (DECISIONS.md 2026-11-21, *the banner a binary
          * file was searched for*). */
         if (ch == 0) break;
-        if (ch == '\r' || ch == '\n') {
+        if (ch == '\n' && cr && ll == 0) {
+            /* the LF of a CR LF: one line end, not an empty line */
+        } else if (ch == '\r' || ch == '\n') {
             if (!banner && !dlseen && dl && ll >= 32) {
                 if (ln[0] == '@' && ln[1] == '@') return UNC_FORMAT_DL;
                 dlseen = 1;
@@ -102,14 +110,30 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
                 if (banner && !is) return UNC_FORMAT_BINHEX;
                 hdr = is;
             }
+            /* William Davis's BinHex 1.0.0 (1984; Source: reference/notes/
+             * binhex_davis_1984.txt, lines 3140-3260; fmt_hecx.c):
+             * a '#' line of the type and the creator alone, and on the
+             * very next line upper-case hex, 62 digits (31 bytes), or
+             * fewer and even on the last line of the file. */
+            if (!banner && dav == 1 && ll > 0 && ll <= 62 && hexl &&
+                !(ll & 1)) {
+                if (ll == 62) return UNC_FORMAT_BINHEX_OLD;
+                dav = 2;
+            } else if (ll > 0 || dav == 1) {
+                dav = ll == 9 && ln[0] == '#';
+            }
             if (ll > 0) in_banner = 0;
             ll = 0;
             dl = 1;
+            hexl = 1;
         } else {
             if (ch < '@' || ch > 'O') dl = 0;
+            if (!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F')))
+                hexl = 0;
             if (ll < HX_PROBE_LINE) ln[ll] = (uint8_t)ch;
             if (ll < 0x7FFF) ll++;
         }
+        cr = ch == '\r';
         window[w] = (uint8_t)ch;
         if (++w == 40) w = 0;
         if (have < 40) have++;

@@ -212,5 +212,9 @@ grade against.
 
 ## BinHex before 4.0: what is not graded
 
-- **No `.hex` from any writer but BinHex 2.0.** BinHex 1.0 and the BASIC
-  BinHexes wrote it too (`reference/notes/BinHex.md`); closes with a specimen.
+- **No `.hex` from any writer but BinHex 2.0.** William Davis's BinHex
+  1.0.0 (1984) is read from its listing, and graded against that listing's
+  writer transcribed, never run (`docs/formats/binhex2.md`, *William
+  Davis's BinHex 1.0.0*); closes with the listing run under Microsoft BASIC
+  on an emulated Mac, which this machine has no copy of. The BASIC versions
+  after it, to 3.0, are not found.
