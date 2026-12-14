@@ -2,8 +2,9 @@
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
- * (tools/overlay/mkforwards.py). Private File's reader is here too. The PROBE is not here: it stays resident, or
- * sniffing a file would load the decoder in order to decide it is not one.
+ * (tools/overlay/mkforwards.py). Private File's reader is here too. The PROBE is not here: it is in the
+ * sniffer's image with every other probe (DECISIONS.md 2026-10-21, *the
+ * probes that left with the bundle*).
  *
  * SPDX-License-Identifier: 0BSD
  */
