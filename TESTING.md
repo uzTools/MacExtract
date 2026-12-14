@@ -3542,7 +3542,7 @@ stored. Every result also holds a control, one
 reference hash replaced, which must read as a difference: it did in 33 of
 33. About 9 minutes an archive; run in chunks of 11 (under two hours each).
 
-**2026-11-28, 33 archives: 32 agree on both forks (818 forks), 1 differs.** `sit14-wild-sitdlx703.sit` (added later, 2026-11-28) is not among them: Expander 7.0.3 wrote nothing (below).
+**2026-11-28, 33 archives: 32 agree on both forks (818 forks), 1 differs.** `sit14-wild-sitdlx703.sit` (added later, 2026-11-28) is not among them: Expander 7.0.3 wrote nothing (below), and 5.5, run on it 2026-12-14 on an 80 MB transfer volume, wrote no file either (control detected).
 Five of the 32 differ in NAMES only, contents equal (Japanese and French
 names come back as MacRoman mojibake, a 31-character name cut, a `/` in
 `ReadMe/Leerme`, a wrapper folder `Rsentinel Folder` for an archive with no

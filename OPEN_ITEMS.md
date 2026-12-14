@@ -103,7 +103,7 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 
 | forks | fixture | tried | what would close it |
 |---|---|---|---|
-| 146 | `sit14-wild-sitdlx703.sit`: 145 empty data forks (144 of them entries it never writes), StuffIt Engine's resource fork | its own Installer installed the rest; Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` | a reader of method 14 other than the Installer; none is known (hypothesis: it is the Installer's alone) |
+| 146 | `sit14-wild-sitdlx703.sit`: 145 empty data forks (144 of them entries it never writes), StuffIt Engine's resource fork | its own Installer installed the rest; Expanders 7.0.3 and 5.5 write nothing, typed `SIT5` or `SIT!`; deark has no StuffIt 5 reader | a reader of method 14 other than the Installer; none is known (hypothesis: it is the Installer's alone) |
 
 ### What is still read in XADMaster or libxad
 
