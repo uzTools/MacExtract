@@ -697,6 +697,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
 - 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
 - 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
+- 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
 
 ---
 
@@ -29648,3 +29649,22 @@ length field. 2.00 reads the 2.24 archives without folders correctly
 (hypothesis; the corpus has no second 2.24 archive with folders). A MacLHa
 2.00 archive is read byte-exact on both forks (`maclha.py --check`); one
 with folders has never been made.
+
+## 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
+
+**The maintainer's decision, 2026-12-14:** leave XADMaster. `fmt_arc.c`
+read four facts there. Three are stated in ARC 5.21q's own reader
+(`reference/arc`): methods 1 to 9 in `unpack()`, which of them run
+through the 0x90 filter (`putb_ncr`), and the CRC (`crcbuf()` from 0
+over the decoded bytes). The methods ARC 5.21q does not know are
+deark's table, and ArcMac's offsets its own specification, where they
+had been macutils'.
+
+**The fourth had no other source.** XADARCParser.m cuts a member's name
+at its NUL and then drops one trailing space and one trailing dot. ARC
+5.21q extracts under the stored name (`arcext.c`, `strcpy(i + 1,
+hdr->name)`) and deark reads it to the NUL; neither trims. The name now
+runs to its NUL: an archive holding `DOT.` and `SPACE ` gives those two
+names from this CLI and from ARC 5.21q, where `unar` gives `DOT` and
+`SPACE` (measured; `run_arc.py` holds it, and fails with the old trim).
+No corpus fixture has such a name, so no extraction here changed.

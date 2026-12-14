@@ -64,7 +64,6 @@ NOTICE = ROOT / "NOTICE"
 # ones with a route left.
 CARRIES = {
     "fmt_dd.c":         "the per-method rules and the DDAR 0x20 raw-fork shape (libxad's DiskDoubler.c)",
-    "fmt_arc.c":        "the method numbers and the name trim (XADARCParser.m)",
     "fmt_macbinary_probe.c": "the CRC-16/0xA001 fallback and the nonzero-date test",
     "fmt_applesingle.c": "the byte-swapped header",
     "fmt_dd_probe.c":   "the zero header CRC old files carry (XADDiskDoublerParser.m)",
@@ -93,6 +92,7 @@ HISTORICAL = {
     "fmt_sitseg.c", "fmt_sitseg_probe.c",  # measured off StuffIt's sets 2026-11-22
     "fmt_sit.c",  # method 8's edge left libxad 2026-11-22 for Expander 4.0.2
     "unc_lzah.c", "unc_internal.h",  # the preload: spaces, 2026-11-22
+    "fmt_arc.c",  # left 2026-12-14 for ARC 5.21q's reader, ArcMac.DOC and deark
 }
 
 MENTION = re.compile(r"XAD|libxad|macutils")

@@ -27,17 +27,6 @@ here. A file that gains a citation fails the check; so does one that
 sheds its last, which is how a row leaves without anybody noticing by
 hand.
 
-  src/fmt_arc.c        facts: the method numbers, which methods run
-                       into RLE90, the CRC contract and the name trim
-                       (XADARCParser.m). 0BSD since 2026-12-13, when
-                       Crunch 5/6/7, transcribed from
-                       XADARCCrunchHandle.m until then, was written from
-                       SEA's own reader (reference/arc, arclzw.c), and
-                       Crush, from XADARCCrushHandle.m and LZW.c, from
-                       PAK 2.51's own, read in the 8086 code of the
-                       self-extractor PAK.EXE carries
-                       (docs/formats/arc-container-and-coders.md). No
-                       code of SEA's or NoGate's is in this project.
   src/fmt_lzh.c        one fact, since 2026-11-27: the OS/2 0x7f extended
                        header's creation time sits 8 bytes in, after four
                        u16s (XADLZHParser.m, case 0x7f). Nothing is
@@ -90,7 +79,13 @@ transcribed any more:
     https://github.com/MacPaw/XADMaster — LGPL-2.1.
     StuffIt (classic + SIT5), Compact Pro, PackIt and related handles
     were used as the primary reference. PackIt is none of it any more,
-    container, ciphers or resync (below).
+    container, ciphers or resync (below). Nor ARC since 2026-12-14
+    (`src/fmt_arc.c`): its method numbers, run filter and CRC are
+    ARC 5.21q's own reader's (reference/arc), the methods it does not
+    know deark's, ArcMac's header ArcMac's own specification
+    (reference/notes/ArcMac.DOC), and a name runs to its NUL as ARC
+    5.21q takes it, where XADARCParser.m trimmed a trailing space and
+    dot.
     NOT BinHex, MacBinary, AppleSingle/AppleDouble, zip, tar or gzip:
     since 2026-09-19 each of those container parsers cites the public
     document its facts are written in instead (the "CONTAINER FORMAT

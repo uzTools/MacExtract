@@ -63,7 +63,7 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True)
 
 
-def check(archive, want, macextract, problems):
+def check(archive, want, macextract, problems, skip=()):
     readers = [("unar", ["unar", "-q", "-f", "-o", None, archive]),
                ("us", [macextract, "x", "-o", None, archive])]
     if ARC_BIN:
@@ -72,6 +72,8 @@ def check(archive, want, macextract, problems):
         # it reads and will not write (fmt_arc.c's source for them).
         readers.append(("arc", [ARC_BIN, "x", os.path.abspath(archive)]))
     for who, cmd in readers:
+        if who in skip:
+            continue
         out = tempfile.mkdtemp()
         try:
             if who == "arc":
@@ -123,6 +125,16 @@ def main():
                 want = data
             check(os.path.join(tmp, f), want, macextract, problems)
             ran += 1
+
+        # A name's trailing dot or space is the name's, as ARC 5.21's own
+        # extractor writes it (fmt_arc.c, arc_name_len). `unar` trims both
+        # (XADARCParser.m), so it sits this one out; without `arc` the
+        # generator's names are the only other side.
+        names = os.path.join(tmp, "names.arc")
+        synth_arc.build(names, [(2, "DOT.", b"dot\n"), (2, "SPACE ", b"space\n")])
+        check(names, {"DOT.": b"dot\n", "SPACE ": b"space\n"}, macextract,
+              problems, skip=("unar",))
+        ran += 1
 
         # Damage every generated archive, systematically.
         #

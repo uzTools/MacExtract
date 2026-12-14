@@ -10,12 +10,18 @@
  *       leading width byte and LZW, and method 9's LZW without
  *       either. Methods 1, 2, 3, 4, 8 and 9 of the corpus fixture
  *       are read back by that note's rules alone.
- *   reference/XADMaster/XADARCParser.m       — the method numbers
- *       this file names, which methods chain RLE90, and the CRC-16
- *       contract (IBM CRC-16 over the DECODED bytes, unconditioned);
- *       the header walk itself is the note above since 2026-09-20.
- *   reference/notes/rle90_theunarchiver.md  — the 0x90 run filter,
- *       superseded by the note above, which derives the same rule.
+ *   reference/arc/arcunp.c, arcsvc.c         — ARC 5.21q's own reader:
+ *       methods 1 to 9 (unpack()'s switch), which of them run through
+ *       the 0x90 run filter (putb_ncr: 3, 4, 6, 7 and 8; 1, 2, 5 and 9
+ *       do not), method 8's width byte of 12 (arclzw.c, decomp(), CRBITS),
+ *       and the CRC: crcbuf() from 0 over the DECODED bytes, the 0xA001
+ *       table. The header walk itself is the note above since 2026-09-20.
+ *   reference/deark/modules/arc.c            — the methods ARC 5.21q
+ *       does not know, as deark's table names them: 0x14..0x16, ARC 7's
+ *       informational items; 0x1e and 0x1f, a subdirectory and its end;
+ *       Spark's high bit, 12 more header bytes, its 0x80 end marker and
+ *       its 0xff, Unix compress behind one byte whose low five bits are
+ *       the width (src/fmtutil-lzw.c, the ARC 1-byte header).
  *   reference/arc/arclzw.c, arcunp.c        — SEA's own reader for
  *       methods 5, 6 and 7, which ARC 5.21q reads and no longer
  *       writes: the hashed table, its two hash functions and the
@@ -27,22 +33,15 @@
  *       Crushed*).
  *   reference/deark/src/fmtutil-lzh.c        — method 0x0b, the
  *       "PAK/ARC Distilled" section, the reading this file follows.
- *   reference/XADMaster/XADARCDistillHandle.m — a second reading of
- *       0x0b, which agrees with deark everywhere except the window.
  *   reference/arc/arccode.c, arc.c           — ARC 5.21q's own source:
  *       the garble (codebuf(), reset per member by setcode()) and the
  *       upper-casing of `g`'s password; measured against its output by
  *       tools/derive_arc.py --garble since 2026-11-09.
- *   reference/macutils/macunpack/arc.h       — the ArcMac header, and
- *       the note that its second size field is a copy of the first
- *       ("this is wrong for Arc!"), which is why the uncompressed
- *       length of an ArcMac entry comes from the fork lengths.
- *   reference/macutils/README                — "ArcMac: nearly PC-Arc
- *       compatible", and the method list this file implements.
  *   reference/notes/ArcMac.DOC               — ArcMac's own specification,
  *       section "ArcMac File Structure": the header as a Pascal record,
- *       and the only statement anywhere of the fork lengths' byte order
- *       ("stored in archive using Intel 80xxx byte sex").
+ *       every offset fmt_arc_priv.h names, the fork lengths as the
+ *       "unarced" sizes an entry's length is taken from, and their byte
+ *       order ("stored in archive using Intel 80xxx byte sex").
  *
  * What no document states is which fork an ArcMac payload starts with.
  * That was MEASURED — ArcMac 1.3c archiving a two-fork file under an
@@ -74,7 +73,8 @@
 #include "fmt_arc_priv.h"
 #include "unc_date.h"
 
-/* Methods. Source: XADARCParser.m and macutils' arc.h, which agree. */
+/* Methods. Source: ARC 5.21q's arcunp.c for 1..9, PAK's (below) for
+ * 0x0a and 0x0b, deark's modules/arc.c for the rest. */
 
 /* Informational items, not members: an ordinary header whose payload
  * is metadata. ARC 7.x writes 0x14 first in every archive it makes,
@@ -92,7 +92,8 @@
 #define ARC_F_TRIMMED     0x1000
 
 
-/* ArcMac field offsets. Source: reference/macutils/macunpack/arc.h. */
+/* ArcMac field offsets. Source: reference/notes/ArcMac.DOC, "ArcMac
+ * File Structure". */
 
 /* Crunch: a 4096-entry table, addressed by hash (TABSIZE, arclzw.c). */
 #define ARC_CRUNCH_SIZE  4096
@@ -513,8 +514,9 @@ static int arc_crush_byte(ArcDec *d)
 /* ------------------------------------------------------------------ */
 
 /* The fixed offset code, as bit lengths and low-bit-first codes.
- * Source: XADARCDistillHandle.m's offsetlengths/offsetcodes, which are
- * LZHUF.C's p_len/p_code and agree bit for bit with deark's table. */
+ * Source: deark src/fmtutil-lzh.c, distilled_offsetcodes and
+ * get_lzhuf_p_len (LZHUF.C's p_code and p_len): the same 64 codes, which
+ * deark writes high bit first. */
 static const uint8_t arc_dist_offlen[ARC_DIST_OFFSYMS] = {
     3,4,4,4, 5,5,5,5, 5,5,5,5, 6,6,6,6,
     6,6,6,6, 6,6,6,6, 7,7,7,7, 7,7,7,7,
@@ -950,14 +952,14 @@ static void arc_dec_free(ArcDec *d)
 /* ------------------------------------------------------------------ */
 
 
-/* Trim as XADARCParser does: to the NUL, then one trailing space, then
- * one trailing dot. */
+/* The name runs to its NUL, as ARC 5.21's own extractor takes it
+ * (reference/arc/arcext.c, strcpy(i + 1, hdr->name)) and deark reads it
+ * (modules/arc.c, DE_CONVFLAG_STOP_AT_NUL): a trailing space or dot is
+ * the name's. */
 static uint32_t arc_name_len(const uint8_t *p)
 {
     uint32_t n = 0;
     while (n < ARC_NAME_LEN - 1 && p[n] != 0) n++;
-    if (n > 1 && p[n - 1] == ' ') n--;
-    if (n > 1 && p[n - 1] == '.') n--;
     return n;
 }
 
