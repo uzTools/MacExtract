@@ -114,7 +114,6 @@ goes.
 
 | what | known | what would close it |
 |---|---|---|
-| `fmt_dd.c` — the per-method rules and the DDAR 0x20 raw-fork shape, libxad's | the decoders are DiskDoubler 3.1.2's own (DECISIONS.md 2026-11-09, *the decoders DiskDoubler shipped*) | the rules: DiskDoubler's expander on each; the 0x20 test: the maintainer's call (DECISIONS.md 2026-11-22, *the flag DiskDoubler never read*) |
 | four tolerances no specification supports: the MacBinary CRC-16/0xA001 fallback and its nonzero-date test, the byte-swapped AppleSingle header, DiskDoubler's stored header CRC of zero | deark is a checked negative for all four; the two MacBinary ones are unexercised; kept by the maintainer (DECISIONS.md 2026-10-23, *the probes next door*; 2026-11-21, *the MacBinary with no dates*) | the writer that made such files, or the tolerance dropped |
 
 ## The metadata the archives hold and the readers drop

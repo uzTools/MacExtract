@@ -12,12 +12,11 @@
  * measured 2026-09-22 against archives DiskDoubler 3.7's own Combine
  * command wrote from a known tree (7 entries, 0 disagreements;
  * docs/formats/diskdoubler-container.md, "The folder records,
- * measured"). What no specimen here reaches is the 0x20 raw-fork shape,
- * still
- *   Source: reference/libxad/libxad/portable/clients/DiskDoubler.c
- *           (DDAR_FNDRFLAGS, DDAR_DATACRC, DDAR_RSRCCRC), which
- *           XADDiskDoublerParser.m restates
- * and the note says what would settle it.
+ * measured"). The per-method rules below are DiskDoubler's own code's or
+ * measured on what DiskDoubler wrote, each where it is used. A DDAR
+ * record's 0x20 Finder flag is not read: DD Expand 3.7.7 expands a DDAP
+ * record whatever it says (DECISIONS.md 2026-11-22, *the flag DiskDoubler
+ * never read*; 2026-12-14, *the rules DiskDoubler wrote down*).
  *
  * The coders are this project's own. The AD and DD coders, since
  * 2026-09-21, are written from the format's own published description,
@@ -376,7 +375,13 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
  *    the sum to compare against is `crc - m1 - m2 - flags`;
  *  - the fork's length is what ends the stream, not the stream itself.
  *
- * Source: XADDiskDoublerParser.m handleForEntryWithDictionary, case 1.
+ * Source: compress(1)'s own header for the three bytes, which DiskDoubler
+ * ß05 writes in clear (`1f 9d 90`; docs/formats/diskdoubler-container.md,
+ * *The header size, and the 1990 header*); the XOR's gate is Salient's
+ * 3.1.2 code (dd_xorval). The rest is measured: the 19 method-1 forks
+ * DiskDoubler wrote here decode to the bytes they were made from and pass
+ * the adjusted sum, which they cannot without it (`1f + 9d` alone is
+ * never 0).
  */
 static int dd_lzc(DdFork *o, UncCtx *c, UncBufIn *in, uint32_t complen,
                   int xorval, uint8_t *obuf, uint32_t ocap)
@@ -521,15 +526,13 @@ out:
  * is the format's own published description
  * (reference/notes/rle90_theunarchiver.md), and to macutils' `dd_rle`.
  *
- * **The escape byte is derived, not transcribed, and it is the one
- * thing here a specimen has never confirmed.** macutils declares it
+ * **The escape byte is derived, not transcribed.** macutils declares it
  * `#define ESC 0x144` — 324, which no byte can equal, so its own escape
  * branch is unreachable and its method 3 copies input to output. Read as
  * decimal 144 the algorithm becomes RLE90 exactly, escape byte 0x90,
  * which is what the surrounding code computes (`n = *data++ - 1`, then
- * n copies; a count of 0 emits the escape itself). Labelled a
- * HYPOTHESIS until an expander that was there agrees — DECISIONS.md
- * 2026-08-21 (methods 3, 4 and 5).
+ * n copies; a count of 0 emits the escape itself). Salient's own 1991
+ * expander agrees, below.
  *
  * **No 0x5a XOR**, unlike methods 1, 2 and 5, and this is measured
  * rather than transcribed: Salient's own 1991 expander turned a
@@ -539,10 +542,10 @@ out:
  * `dd_rle` never touches its `dd_xor`. DECISIONS.md 2026-08-21
  * (methods 3, 4 and 5).
  *
- * Source: reference/macutils/macunpack/dd.c dd_rle (the algorithm),
- * reference/notes/rle90_theunarchiver.md (the same filter, and the
- * escape byte — re-cited from XADRLE90Handle.m on 2026-09-21, the
- * page having been in reference/notes/ all along).
+ * Source: ARC 5.21q's own reader for the filter (reference/arc/arcunp.c,
+ * putb_ncr), measured on Salient's own 1991 expander, which turns this
+ * codec's method 3 forks into their input (tools/vmac/ddencode.py
+ * --expand; DECISIONS.md 2026-08-21, methods 3, 4 and 5).
  */
 static int dd_rle(DdFork *o, UncBufIn *in, uint32_t complen, int xorval)
 {
@@ -1020,7 +1023,9 @@ static uint32_t dd_window_for(uint32_t size)
  * DdFork — Compact Pro's stage carries its own writer and its own
  * checksum — which is why it sits outside dd_fork's dispatch instead
  * of inside it.
- * Source: XADDiskDoublerParser.m handleForEntryWithDictionary, case 8. */
+ * Measured: of the 30 method-8 forks DiskDoubler 3.7.7 wrote here, 25
+ * take the LZH stage and 5 do not, and every one decodes to the file it
+ * was made from (tools/run_ddtf.py) through this rule and that check. */
 static int dd_fork_cpt(UncCtx *c, UncFork fork, uint32_t complen,
                        uint32_t uncomplen, uint16_t crc)
 {
@@ -1131,7 +1136,8 @@ static int dd_fork(UncCtx *c, UncFork fork, uint32_t at, uint32_t complen,
         if (m == 5) {
             /* Method 5 is method 2 with the tree count in front of the
              * bit stream, 0 meaning 256.
-             * Source: XADDiskDoublerParser.m case 5. */
+             * Source: Salient's 3.1.2 code, CODE 11 @0x2250 and @0x228c
+             * (docs/formats/diskdoubler-splay-stac.md). */
             int nb = unc_bufin_next(&in);
             if (nb < 0) { err = in.err; break; }
             ntrees = nb == 0 ? 256 : nb;
@@ -1172,7 +1178,9 @@ static int dd_fork(UncCtx *c, UncFork fork, uint32_t at, uint32_t complen,
     if (err == UNC_OK && o.left != 0) err = UNC_ERR_TRUNCATED;
     /* Methods 0..5 carry a 16-bit sum of the decompressed bytes; the
      * AD and DD methods carry per-block XORs instead and store 0 here.
-     * Source: XADDiskDoublerParser.m handleForEntryWithDictionary. */
+     * Source: Salient's 3.1.2 code for methods 2 and 5, CODE 11 @0x240e
+     * (docs/formats/diskdoubler-splay-stac.md); measured on the rest:
+     * 123 forks of methods 6, 9 and 10 here, every one storing 0. */
     if (err == UNC_OK && !xorsum && m <= 5 && crc != 0 &&
         o.sum != (uint16_t)(crc - o.sumadj))
         err = UNC_ERR_CRC;
@@ -1185,8 +1193,7 @@ static int dd_fork(UncCtx *c, UncFork fork, uint32_t at, uint32_t complen,
         err = UNC_ERR_CRC;
     /* Method 7 carries a one-byte XOR of the fork instead, complemented
      * when the fork's length is even.
-     * Source: XADDiskDoublerParser.m handleForEntryWithDictionary, case 7;
-     * measured in Salient's decoder too (docs/formats/diskdoubler-splay-
+     * Source: Salient's own decoder (docs/formats/diskdoubler-splay-
      * stac.md, "The check"). */
     if (err == UNC_OK && m == 7 && crc != 0) {
         uint8_t want = (uint8_t)crc;
@@ -1255,9 +1262,11 @@ static void dd_entry_from(UncEntryInfo *e, const DdFile *f)
 
 /* The obfuscation methods 1..5 apply to their three header bytes and to
  * the bytes they decode. It is on when info1 has reached 0x2a and info2's
- * high bit is clear; every specimen seen has info1 == 0x2a exactly, so
- * no fixture here tells the >= from an ==.
- * Source: docs/formats/diskdoubler-container.md, "The XOR garbling". */
+ * high bit is clear.
+ * Source: Salient's 3.1.2 code, CODE 5 @0x1170..0x118e: clr.w A5-1544;
+ * info1, unsigned, below 42 (bcs) keeps it 0, else 0x5a; info2's bit 7
+ * set clears it (docs/formats/diskdoubler-container.md, "The XOR
+ * garbling"). */
 static int dd_xorval(const DdFile *f)
 {
     return (f->info1 >= 0x2a && (f->info2 & 0x80) == 0) ? 0x5a : 0;
@@ -1444,19 +1453,13 @@ static int dd_archive(UncCtx *c)
          * 78,268-byte data fork and the 6,374-byte resource fork +78
          * states, and expands the seven DDAP records beside it
          * (docs/formats/diskdoubler-container.md, "DDAR"). */
-        if ((unc_get_u16be(hdr + 94) & 0x20) ||
-            unc_get_u32be(hdr + 90) != DD_CREATOR_DDAP) {
-            /* The 0x20 flag itself has NO SPECIMEN: five shapes were
-             * offered to DiskDoubler 3.7 to provoke it and every one
-             * came back with a full file header. Source: libxad's
-             * clients/DiskDoubler.c, DiskDoubler1's GETINFO (restated by
-             * XADDiskDoublerParser.m parseArchive), with macutils'
-             * macunpack/dd.h stating the same offsets under its own
-             * names — two readers agreeing, not a specimen.
-             * docs/formats/diskdoubler-container.md, "The 0x20 flag,
-             * which nothing here has ever set": measured 2026-11-22, DD
-             * Expand 3.7.7 IGNORES it on a DDAP record and expands the
-             * file header behind it; no record here sets it. */
+        /* Two 16-bit words: with one 32-bit compare GCC -Os allocated
+         * this function 12 B worse (measured 2026-12-14, 68000). */
+        if (unc_get_u16be(hdr + 90) != (DD_CREATOR_DDAP >> 16) ||
+            unc_get_u16be(hdr + 92) != (DD_CREATOR_DDAP & 0xFFFF)) {
+            /* Both fork checksums at +114/+116 are 16-bit sums, measured
+             * on the one such record here (DD Expand's self-extractor in
+             * im2-DD3.7.7AuxFiles.dd: 0x5475 and 0x9de3, its forks' sums). */
             DdFile f;
             uint8_t *fp = (uint8_t *)&f;
             uint32_t fi;

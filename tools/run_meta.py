@@ -1080,16 +1080,30 @@ def archive_corpus(cli):
             inst = None                 # cannot be paired by position
         for i, (name, r) in enumerate(rows.items()):
             o = oracle.get(name)
-            if (fmt == "LZH" and o is not None and not o["mac"]
-                    and o.get("ctime", "-") != "-"
-                    and r.get("ctime", "-") == "-"):
-                # A creation date lsar gives and the engine drops (the
-                # 0x7f read disabled passed every other check here).
-                bad.append("%s: %s: ctime dropped, lsar %s"
-                           % (os.path.relpath(p, REPO), name, o["ctime"]))
             # lhasa lower-cases a name that is all capitals (fix_msdos_allcaps).
             if lha is not None and name not in lha and name.lower() in lha:
                 lha[name] = lha[name.lower()]
+            if (fmt == "LZH" and lha is not None and name in lha
+                    and not (o is not None and o["mac"])):
+                # lhasa's dump decides whether there is a creation date:
+                # OS/2's 0x7f, which lsar reads one from, is read by
+                # neither lhasa nor the engine (DECISIONS.md 2026-12-14,
+                # *the rules DiskDoubler wrote down*). Either side
+                # stating one the other does not is a failure. Not where
+                # the dates are a MacBinary header's (MacLHA), which
+                # lhasa's dump does not cover.
+                has = lha[name].get("ctime", "-") != "-"
+                if has != (r.get("ctime", "-") != "-"):
+                    bad.append("%s: %s: ctime %s, lhasa %s"
+                               % (os.path.relpath(p, REPO), name,
+                                  r.get("ctime", "-"),
+                                  lha[name].get("ctime", "-")))
+            elif (fmt == "LZH" and o is not None and not o["mac"]
+                    and o.get("ctime", "-") != "-"
+                    and r.get("ctime", "-") == "-"):
+                # A creation date lsar gives and the engine drops.
+                bad.append("%s: %s: ctime dropped, lsar %s"
+                           % (os.path.relpath(p, REPO), name, o["ctime"]))
             if lha is not None and name in lha:
                 # lhasa's dump, where it has one, in place of lsar's
                 # dates and POSIX lock: XADMaster reads neither level 0's

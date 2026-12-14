@@ -698,6 +698,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
 - 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
 - 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
+- 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f header is not read
 
 ---
 
@@ -29668,3 +29669,43 @@ runs to its NUL: an archive holding `DOT.` and `SPACE ` gives those two
 names from this CLI and from ARC 5.21q, where `unar` gives `DOT` and
 `SPACE` (measured; `run_arc.py` holds it, and fails with the old trim).
 No corpus fixture has such a name, so no extraction here changed.
+
+## 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f header is not read
+
+**Leaving XADMaster** (the maintainer, 2026-12-14). `fmt_dd.c` cited
+XADDiskDoublerParser.m for six rules and libxad for one; `fmt_lzh.c` cited
+XADLZHParser.m for one fact.
+
+**DiskDoubler, each rule to a DiskDoubler source:**
+- the 0x5a XOR's gate: DiskDoubler 3.1.2's expand path, `CODE` 5
+  @0x1170..0x118e: `info1` unsigned `>= 0x2a`, cleared by `info2`'s bit 7
+  (docs/formats/diskdoubler-container.md, *The XOR garbling*), which
+  settles the `>=` no specimen could;
+- method 1's three bytes: compress(1)'s own header, in clear in ß05's file;
+  its sum adjusted by them: the 19 method-1 forks DiskDoubler wrote here
+  pass it and could not without it;
+- method 5's tree count and the 2/5 sum: Salient's code (CODE 11 @0x2250,
+  @0x228c, @0x240e); methods 6, 9 and 10 store 0, on 123 forks;
+- method 7's check: Salient's decoder, as the splay-stac note had it;
+- method 8's 16-byte branch: both sides measured, 25 and 5 of 30 forks
+  DiskDoubler 3.7.7 wrote, each decoding to its source file
+  (`run_ddtf.py`);
+- a stored record's fork checksums at +118/+120: 16-bit sums, measured on
+  the self-extractor stored raw in `im2-DD3.7.7AuxFiles.dd`.
+
+**`DDAR`'s 0x20 flag goes.** Only libxad and macutils read it, and DD
+Expand 3.7.7 expands a flagged `DDAP` record from its file header
+(*the flag DiskDoubler never read*, where dropping it was left to the
+maintainer). No record here sets it, so no extraction changed.
+
+**LZH's 0x7f is no longer read.** Nothing but XADLZHParser.m states its
+layout. In the four records OS/2 LHA 2.08 wrote with times (lhasa's
+`lha_os2_208`), the u32 it calls the creation date is the header's own
+modification time (three equal, one 2 s off), and the u32 at +12 is
+1.5 hours later, clustered at archive time: a creation date of a copied
+file or the last access, which nothing here tells apart. LHA for OS/2's
+download refuses this machine. The seven OS/2 entries now carry no
+creation date, as lhasa states none. `run_meta.py --corpus` took `lsar`'s
+creation date as the record for LZH; where lhasa's header dump covers an
+entry, lhasa's answer is now the record, MacLHA's MacBinary dates aside,
+and the engine that read 0x7f fails it on exactly those seven.

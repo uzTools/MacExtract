@@ -27,21 +27,6 @@ here. A file that gains a citation fails the check; so does one that
 sheds its last, which is how a row leaves without anybody noticing by
 hand.
 
-  src/fmt_lzh.c        one fact, since 2026-11-27: the OS/2 0x7f extended
-                       header's creation time sits 8 bytes in, after four
-                       u16s (XADLZHParser.m, case 0x7f). Nothing is
-                       transcribed; lsar agrees on the lhasa-os2 fixture.
-  src/fmt_dd.c         XADDiskDoublerParser.m's per-method rules for
-                       methods 1, 2, 5, 7 and 8; and the `DDAR` 0x20
-                       raw-fork shape, four offsets nothing reachable
-                       sets — libxad's clients/DiskDoubler.c, which
-                       XADDiskDoublerParser.m restates. Facts, so 0BSD
-                       since 2026-11-09, when method 7's Stac LZS
-                       (transcribed from XADStacLZSHandle.m) and method
-                       2's tree and splay step (from
-                       XADDiskDoublerMethod2Handle.m) were rewritten from
-                       DiskDoubler 3.1.2's own decoders (below). Listed as
-                       the raw-fork shape alone until 2026-11-08.
   src/fmt_macbinary_probe.c,  four things no specification supports:
   src/fmt_applesingle.c  the MacBinary CRC-16/0xA001 fallback and its
   src/fmt_dd_probe.c   nonzero-date test, the byte-swapped AppleSingle
@@ -85,7 +70,14 @@ transcribed any more:
     know deark's, ArcMac's header ArcMac's own specification
     (reference/notes/ArcMac.DOC), and a name runs to its NUL as ARC
     5.21q takes it, where XADARCParser.m trimmed a trailing space and
-    dot.
+    dot. Nor DiskDoubler's per-method rules since 2026-12-14
+    (`src/fmt_dd.c`): each is DiskDoubler 3.1.2's own code, read and
+    run here (docs/formats/diskdoubler-splay-stac.md; the XOR's gate,
+    docs/formats/diskdoubler-container.md), or measured on files
+    DiskDoubler wrote; and `DDAR`'s 0x20 flag, libxad's and macutils'
+    reading, is not read, as DD Expand 3.7.7 does not. Nor LZH's OS/2
+    0x7f header, whose creation date XADLZHParser.m read where OS/2
+    LHA 2.08's files hold the modification time: it is not read.
     NOT BinHex, MacBinary, AppleSingle/AppleDouble, zip, tar or gzip:
     since 2026-09-19 each of those container parsers cites the public
     document its facts are written in instead (the "CONTAINER FORMAT

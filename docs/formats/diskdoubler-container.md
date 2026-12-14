@@ -218,9 +218,12 @@ this corpus reads `info1 == 0x2a` and is garbled; the one DiskDoubler
 ß05 wrote reads `0x1f` and is not, and its data fork begins with
 `compress(1)`'s `1f 9d 90` in clear where 3.7's begins `45 c7 ca`
 (*The header size, and the 1990 header*). So `info1` is a version byte
-that varies, which is what the threshold is testing. The `>=` is still
-a rule no fixture distinguishes from `==` — 0x1f fails both — and this
-document says so rather than choosing.
+that varies, which is what the threshold is testing. **The rule is
+Salient's own**, read 2026-12-14 in DiskDoubler 3.1.2's expand path,
+`CODE` 5 @0x1170..0x118e: the word at A5−1544 is cleared; `info1`, read
+unsigned, below 42 (`bcs`) leaves it so, else it is set to 0x5a; bit 7 of
+`info2` set clears it again. So `>=`, not `==`, and the `info2` gate is
+DiskDoubler's too.
 
 ## `DDAR` — DiskDoubler 3.x and 4.x
 
@@ -245,11 +248,11 @@ bytes, +76, are a CRC-16/XMODEM of its first 76**, measured 2026-10-23:
 | 86 | 4 | modification date | as +82 |
 | 90 | 4 | the STORED file's type; a folder's `frRect` | the entry's own only where DiskDoubler did not compress the file — see below. On a folder record +90..105 is the `DInfo` whole (`frRect`, `frFlags`, `frLocation`, `frView`), **measured 2026-10-25** against the catalog DD Expand 3.7.7 wrote |
 | 94 | 4 | the stored file's creator | `DDAP` on all 43 compressed files here, so **creator `DDAP` is what is expanded**; a record of any other creator is a file stored as it was, both forks raw at +124 (measured 2026-10-25) |
-| 98 | 2 | the stored file's Finder flags; XADMaster and macutils say `0x20` means the forks follow raw | the `0x20` reading has **no specimen**: the self-extractor stored raw has `0x2100` |
+| 98 | 2 | the stored file's Finder flags; XADMaster and macutils say `0x20` means the forks follow raw | the `0x20` reading has **no specimen**, and DD Expand 3.7.7 ignores it (below); so does `src/fmt_dd.c` since 2026-12-14. The self-extractor stored raw has `0x2100` |
 | 100 | 4 | a file's `fdLocation` | **measured 2026-10-25**: eight of eight equal to what DD Expand 3.7.7 writes; +104..117 are zero in every record and the Mac writes `fdFldr` zero |
 | 106 | 4 | a folder's `frScroll`, the `DXInfo`'s first four bytes | **measured 2026-10-25**; the Mac writes the rest of the `DXInfo` zero |
-| 118 | 2 | data fork checksum | **no specimen** |
-| 120 | 2 | resource fork checksum | **no specimen** |
+| 118 | 2 | data fork checksum | **measured 2026-12-14**: the 16-bit sum of the stored fork's bytes, `0x5475` on the self-extractor stored raw |
+| 120 | 2 | resource fork checksum | as +118: `0x9de3` there |
 | 124 | | a compressed file header, or the raw forks | |
 
 **The type at +90 is the STORED file's.** In
@@ -317,13 +320,14 @@ an empty file, a file with a resource fork, an already-compressed file
 and ordinary text. Every one came back with a full compressed-file
 header behind its record.
 
-So that rule, and the record's own fork lengths and checksums that only
-it would use, are read by **no specimen anywhere here**, and nothing in
-this document measures them. They are not one program's opinion either,
+So that rule is read by **no specimen anywhere here**, and nothing in
+this document measures it. (The record's own fork lengths and checksums
+are measured, on the one record here that stores a file raw for another
+reason: the table above.) They are not one program's opinion either,
 which is worth separating from being measured: **two readings state
 them and agree** — libxad's `clients/DiskDoubler.c`, which
-`XADDiskDoublerParser.m` restates and `src/fmt_dd.c` is transcribed
-from, and macutils' `macunpack/dd.h`, whose `D_ISDIR 72`, `D_ENDDIR 73`,
+`XADDiskDoublerParser.m` restates and `src/fmt_dd.c` read it from until
+2026-12-14, and macutils' `macunpack/dd.h`, whose `D_ISDIR 72`, `D_ENDDIR 73`,
 `D_DATALENGTH 74`, `D_RSRCLENGTH 78`, `D_FNDRFLAGS 98`, `D_DATACRC 118`
 and `D_RSRCCRC 120` are the same offsets under their own names.
 Agreement between two readers is evidence about the readers; it is not
@@ -336,7 +340,8 @@ CRC at +122 repaired, below) expands exactly as the unmodified archive
 does: `Empty` from its file header, `TEXT`/`ttxt` with two empty forks,
 and the other five entries agreeing (`diskdoubler.py --ddar`, 5 of 6, 6
 of 6 unmodified). A reader taking `0x20` as "raw forks" writes the 84
-header bytes as the file, as `src/fmt_dd.c` does. With the CRC left
+header bytes as the file, as `src/fmt_dd.c` did until 2026-12-14; it now
+expands a `DDAP` record whatever the flag says, as DD Expand does. With the CRC left
 stale DD Expand says *"Information for the file “Empty” in the combined
 file is damaged"* and stops.
 
@@ -447,8 +452,9 @@ inside one 46-byte window, and `src/fmt_dd.c` says so where it matters
   date, so the only evidence for the two offsets is `ndd.py --dates`,
   on `DDA2`.
 - **Finder flags**, except `DDAR`'s `0x20`, which no fixture sets.
-- **`DDAR`'s `0x20` raw-fork records**, for want of a specimen: see
-  above. The folder records are no longer on this list — they were
+- **A writer that set `DDAR`'s `0x20`** and meant something by it: none
+  is known, and DiskDoubler's own expander ignores the flag (above). The
+  folder records are no longer on this list — they were
   measured on 2026-09-22 against an archive DiskDoubler wrote here.
 - **Methods 2, 3, 4 and 5's own headers.** `src/fmt_dd.c` decodes 3, 4
   and 5 against forks DiskDoubler's own expander reads back
