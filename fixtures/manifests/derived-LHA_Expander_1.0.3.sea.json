@@ -13,7 +13,7 @@
    "oracle_methods": [
     "DDn"
    ],
-   "rsrc_oracle": "unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
+   "rsrc_oracle": "Norton DiskDoubler Pro 1.1's Expand Archive\u2026, the resource fork masked as mask_reserved masks it (tools/vmac/ndd.py --expand-fixtures); first recorded by unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
    "rsrc_sha256": "4685e6f81d060007b9ada6d130fdeb00095c59cffa88a8f0b34d54563808aaf8",
    "rsrc_size": 712,
    "type": "TEXT"
@@ -26,7 +26,7 @@
    "oracle_methods": [
     "DDn"
    ],
-   "rsrc_oracle": "unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
+   "rsrc_oracle": "Norton DiskDoubler Pro 1.1's Expand Archive\u2026, the resource fork masked as mask_reserved masks it (tools/vmac/ndd.py --expand-fixtures); first recorded by unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
    "rsrc_sha256": "5b14690ef876b272cdbee3bf92eca3d0bfd0e3d9719a2f88a250ff1645281f74",
    "rsrc_size": 1112,
    "type": "TEXT"
@@ -52,7 +52,7 @@
    "oracle_methods": [
     "DDn"
    ],
-   "rsrc_oracle": "unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
+   "rsrc_oracle": "Norton DiskDoubler Pro 1.1's Expand Archive\u2026, the resource fork masked as mask_reserved masks it (tools/vmac/ndd.py --expand-fixtures); first recorded by unar 1.10.8 on this fork alone, with the declared compressed length one byte larger and one pad byte after it \u2014 the off-by-one its DDn reads past (tools/run_ddforks.py; DECISIONS.md 2026-08-22). The compressed bytes are the fixture's own, unmodified; 0x00 and 0xff pads give the same output",
    "rsrc_sha256": "0e8b9ef95414480af70b6eda68e1e76830e7441e26e8dae92043718ca4cc3e97",
    "rsrc_size": 1052,
    "type": "TEXT"
@@ -72,7 +72,7 @@
  ],
  "fixture": "derived-LHA_Expander_1.0.3.sea",
  "format": "DiskDoubler",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "Norton DiskDoubler Pro 1.1 (the application's vers 4.1.1) reproduces this archive's forks through Expand Archive\u2026 (tools/vmac/ndd.py --expand-fixtures; TESTING.md, *Formats against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "474367151a5428a628f34c3a12c1094237e16b822a921ad1a0a1b9b0c3ad5516",
  "size": 79182
 }

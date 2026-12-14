@@ -15,7 +15,7 @@
  ],
  "fixture": "derived-DD_Expand.sea",
  "format": "DiskDoubler",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "Norton DiskDoubler Pro 1.1 (the application's vers 4.1.1) reproduces this archive's forks through Expand Archive… (tools/vmac/ndd.py --expand-fixtures; TESTING.md, *Formats against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "400153442550e009da1033e0c6f69142a7936a769fd912066c9621fa068f771a",
  "size": 123399
 }

@@ -2,6 +2,7 @@
  "entries": [
   {
    "creator": "KAHL",
+   "data_oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8): an empty data fork, which Salient's decoder is not given",
    "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "data_size": 0,
    "name": "dd37-IACUtilities-A4.lib",
@@ -15,7 +16,7 @@
  ],
  "fixture": "dd37-IACUtilities-A4.lib.dd",
  "format": "DiskDoubler",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "Salient's own DiskDoubler 3.1.2 method-7 decoder reproduces the resource fork, run under qemu-m68k (tools/ddcode/run_ddcode.py; docs/formats/diskdoubler-splay-stac.md, *How it was graded*); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "f193396675b0fd32445f6bd4c1d45a625ddb1a3a0de4d98b0ce899e807d6ff7c",
  "size": 1356
 }

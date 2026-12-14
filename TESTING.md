@@ -502,7 +502,7 @@ manifest does not show.
 | MacBinary | 474 | 0 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. the six unpadded MacBinary I files' data forks deark too (*The last readers*) |
 | BinHex (4.0) | 408 | 0 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes, deark (*The last readers*) |
 | Tar | 172 | 0 | **tar 4.0b** reproduces three of four archives' forks (*Formats against their own programs*); recorded 2026-12-14. `synth-macosx.tar`, whose `._` members tar 4.0b keeps as files, GNU tar with AppleDouble read (*The last readers*) |
-| DiskDoubler | 472 | 39 | **DD 3.7.7 / Salient 3.1.2** — 417 forks already its own (`ddencode.py`, methods 3–5 and the own-expander fixtures); **DD Expand 3.7.7** three self-extractors' 16 more, 2026-12-14 (*Formats against their own programs*). Left: six it refuses |
+| DiskDoubler | 472 | 1 | **DD 3.7.7 / Salient 3.1.2** — 417 forks already its own (`ddencode.py`, methods 3–5 and the own-expander fixtures); **DD Expand 3.7.7** three self-extractors' 16 more, **Norton DiskDoubler Pro 1.1** the other three's 33 and the two method-8 files' 4, 2026-12-14 (*Formats against their own programs*); `dd37`'s method-7 resource fork Salient's code (`run_ddcode.py`). Left: `dd37`'s empty data fork |
 | PackIt | 38 | 0 | **PackIt III 1.3**, the writer, reproduces all four archives' forks (*Formats against their own programs*); recorded 2026-12-13 |
 | ARC | 50 | 0 | deark (18); **ARC 5.21** `synth-arc-mixed.arc`, **PAK 2.51** the two `.pak` (*The last readers*); recorded 2026-12-14 |
 | LZH | 24 | 0 | **MacLHa 2.00** reproduces five archives' forks, **LHa for UNIX 1.14i** the `-lh7-` one it wrote (*Formats against their own programs*); recorded 2026-12-13. OS/2's level-3 header, which both refuse, deark (*The last readers*); `lhasa-maclha-l1_subdir.lzh`, where MacLHa 2.00 disagrees, recorded from LHa for UNIX 2026-12-14 |
@@ -519,12 +519,13 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 233 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 195 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
 LZH's 24, 2026-12-13 − 164 of tar's 172 and Zip's 612, 2026-12-14 − 406 of BinHex's 408 and
 460 of MacBinary's 466, the same day − `l1_subdir`'s 2 − the 68 forks *The last readers*
-grade − DD Expand's 16 and Phantom's resource fork). The largest block is StuffIt 5's
+grade − DD Expand's 16 and Phantom's resource fork − Norton DiskDoubler Pro's 37 and
+Salient's code's one of `dd37`). The largest block is StuffIt 5's
 178.
 Every cross-platform format has a reader of record besides `unar` since
 2026-12-14 (corrected that day): Info-ZIP's UnZip, a Mac UnZip and PKSFX
@@ -3374,8 +3375,22 @@ three self-extractors' data forks as the corpus holds them
 (`derived-DandStoQIF2.sea`, `derived-MAZv143.sea`, `derived-MacPass390.sea`;
 8 files, both forks); recorded. It refuses six: on `dd37-IACUtilities-A4.lib.dd`
 and the two `dd8-*.dd` (methods 7 and 8) "The information for the combined
-file … is damaged", and on four other self-extractors' data forks "…is
-smaller than it should be"; OK to "extract files anyway" writes nothing.
+file … is damaged", and on the three other self-extractors' data forks, `DDA2`
+archives where the three it reads are `DDAR`, "…is smaller than it should
+be"; OK to "extract files anyway" writes nothing.
+
+**Norton DiskDoubler Pro 1.1** (the application's `vers` 4.1.1;
+`tools/vmac/ndd.py --expand-fixtures`: Expand Archive… on a `DDA2` file,
+Expand on a single file, both forks graded as `refspeed.py` grades them)
+**agrees on five of the six DD Expand refuses**: the three self-extractors
+(`derived-DD_Expand.sea`, `derived-LHA_Expander_1.0.3.sea`,
+`derived-Terrainman_2.0__.sea`; 18 files) and the two method-8 files
+(`dd8-hermes-docs.dd`, `dd8-list-of-all-files.dd`), both forks; recorded. On
+`dd37-IACUtilities-A4.lib.dd` (method 7) it says "Unknown compression
+method. The file was probably created by a more recent version of
+DiskDoubler"; that file's resource fork is recorded from Salient's own
+3.1.2 decoder (`tools/ddcode/run_ddcode.py`, 26 of 26 agree, 2026-12-14),
+which had graded it without the manifest saying so.
 
 **StuffIt Expander 7.0.3** on Mac OS 9.2, through `compat9.py`'s Finder route
 (each subject in a folder of its own, creator `SITx`, Tab and Cmd-Down;

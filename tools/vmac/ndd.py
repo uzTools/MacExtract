@@ -32,6 +32,9 @@ the only two method 7 forks anybody here will ever see.
                                    resource fork: the `0x1000` record hunt
     tools/vmac/ndd.py --folders    a DDA2 folder record's Finder info,
                                    by sentinel; --folders-read expands one
+    tools/vmac/ndd.py --expand-fixtures [FIXTURE ...]
+                                   Expand / Expand Archive… on the fixtures
+                                   DD Expand 3.7.7 refuses; both forks graded
 
 `--install` builds the boot volume out of forks THIS ENGINE DECODED,
 which is the point rather than a shortcut: the application on that disk
@@ -1304,6 +1307,119 @@ def folders_read(keep=False, which="norton"):
     return rc
 
 
+# The fixtures DD Expand 3.7.7 refuses (TESTING.md, *Formats against their
+# own programs*): three `DDA2` self-extractors, through Expand Archive…,
+# and three single-file containers, through Expand.
+EXPAND_FIXTURES = ("derived-DD_Expand.sea", "derived-LHA_Expander_1.0.3.sea",
+                   "derived-Terrainman_2.0__.sea", "dd37-IACUtilities-A4.lib.dd",
+                   "dd8-hermes-docs.dd", "dd8-list-of-all-files.dd")
+# The OK button of an alert ("Unknown compression method", 512x342),
+# measured off expand-fixtures/done-*.png on the one- and two-line
+# messages (the button spans y 150-175 and 160-188). With no alert up it
+# lands in the volume window's empty space; Return would open the
+# selected icon's name for editing instead (`select`).
+ALERT_OK = (400, 170)
+
+
+def expand_fixtures(names=(), keep=False, which="norton"):
+    """Each fixture expanded by the application, then graded fork for fork
+    against its manifest: data forks by sha256, resource forks by sha256
+    with bytes 16..127 masked (`vmac_check.mask_reserved`) against the
+    engine's `--forks hidden` output, whose raw forks must equal the
+    manifest's first. Multisets per fixture, so names do not count.
+
+    What it CANNOT see: names, folders, type, creator and dates; empty
+    forks beyond their count; bytes 16..127 of a resource fork."""
+    import collections
+    import json
+    from vmac_check import mask_reserved
+    names = [os.path.basename(n) for n in names] or list(EXPAND_FIXTURES)
+    fix = os.path.join(REPO, "fixtures")
+    work = R.work_tmp("nddexp-")
+    img = os.path.join(work, "nddwork.img")
+    subj, mbs = [], []
+    for i, (name, ftype, creator, data, rsrc) in enumerate(app_files(which)):
+        p = os.path.join(work, "a%d.bin" % i)
+        open(p, "wb").write(macbinary(name, ftype, creator, data, rsrc))
+        mbs.append(p)
+    for i, fx in enumerate(names):
+        blob = open(os.path.join(fix, fx), "rb").read()
+        ftype = "DDA2" if blob[:2] != b"\xab\xcd" else "DDF0"
+        # Short and dot-free: Expand Archive… names its folder after it.
+        vol = "%s %s" % ("abcdefghij"[i],             # type-select by letter
+                         re.sub(r"[^A-Za-z0-9]", "", fx.split(".")[0])[:16])
+        p = os.path.join(work, "s%d.bin" % i)
+        open(p, "wb").write(macbinary(vol, ftype, "DDAP", blob, b""))
+        mbs.append(p)
+        subj.append((vol, fx, "expandarch" if ftype == "DDA2" else "expand"))
+    make_volume(img, VOLNAME, mbs, size_kb=8192)
+    before = read_forks(img)
+    if not os.path.exists(BOOT):
+        install(which)
+    s = Session(BOOT, [img], os.path.join(SPECIMENS, "expand-fixtures"))
+    try:
+        s.boot()
+        s.shot("desktop", wait=5.0)
+        s.mac.click(*VOLUME_ICON, double=True)
+        s.shot("volume", wait=10.0)
+        for vol, fx, item in subj:
+            tag = vol[0]
+            s.mac.key("Escape")
+            time.sleep(0.5)
+            s.mac.key(tag)                        # type-select, no Return
+            s.shot("selected-" + tag, wait=2.0)
+            menu(s, item, "expand-" + tag)
+            s.shot("dialog-" + tag, wait=8.0)
+            if item == "expandarch":              # its destination dialog
+                s.mac.key("Return")
+            s.shot("running-" + tag, wait=40.0)
+            s.shot("done-" + tag, wait=15.0)
+            s.mac.click(*ALERT_OK)                # an alert, if one is up
+            time.sleep(2.0)
+        s.mac.click(*VOLUME_ICON)
+        s.mac.command_key("y")                    # Put Away: flush
+        s.shot("ejected", wait=15.0)
+    finally:
+        time.sleep(5)
+        s.close()
+    got = read_forks(img)
+    # Expand replaces a file in place, under its own name; Expand Archive…
+    # puts the archive's contents in a folder of the archive's name.
+    new = {p: v for p, v in got.items() if before.get(p) != v}
+    H = lambda b: hashlib.sha256(b or b"").hexdigest()     # noqa: E731
+    rc = 0
+    for vol, fx, _item in subj:
+        man = json.load(open(os.path.join(fix, "manifests", fx + ".json")))
+        ents = [e for e in man["entries"] if not e.get("is_dir")]
+        ref = os.path.join(work, "ref-" + vol[0])
+        subprocess.run([cli(), "x", "-nr", "--forks", "hidden",
+                        os.path.join(fix, fx), "-o", ref], capture_output=True)
+        eng_d, eng_r, raw = (collections.Counter() for _ in range(3))
+        for root, _d, files in os.walk(ref):
+            for f in files:
+                if f.startswith("._"):
+                    continue
+                rp = os.path.join(root, "._" + f)
+                r = open(rp, "rb").read() if os.path.exists(rp) else b""
+                eng_d[H(open(os.path.join(root, f), "rb").read())] += 1
+                eng_r[H(mask_reserved(r))] += 1
+                raw[H(r)] += 1
+        mine = [v for p, v in new.items() if p[0] == vol]
+        got_d = collections.Counter(H(v[2]) for v in mine)
+        got_r = collections.Counter(H(mask_reserved(v[3] or b"")) for v in mine)
+        want_d = collections.Counter(e["data_sha256"] for e in ents)
+        recorded = raw == collections.Counter(e["rsrc_sha256"] for e in ents)
+        ok = bool(mine) and recorded and got_d == want_d and got_r == eng_r
+        print("ndd: %-34s %2d files  data %s  rsrc %s%s"
+              % (fx, len(mine), "agree" if got_d == want_d else "DIFFER",
+                 "agree" if got_r == eng_r else "DIFFER",
+                 "" if recorded else "  (engine's raw rsrc != manifest)"))
+        rc |= 0 if ok else 1
+    if not keep:
+        shutil.rmtree(work, ignore_errors=True)
+    return rc
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1332,6 +1448,9 @@ def main():
                     help="a folder record's Finder info, by sentinel")
     ap.add_argument("--folders-read", action="store_true",
                     help="DiskDoubler Pro expanding a sentinel folder record")
+    ap.add_argument("--expand-fixtures", action="store_true",
+                    help="expand the DD fixtures DD Expand refuses; grade both forks")
+    ap.add_argument("fixtures", nargs="*", help="with --expand-fixtures: which")
     ap.add_argument("--app", default="norton", choices=("norton", "dd40"),
                     help="which release to run (default norton)")
     ap.add_argument("--keep", action="store_true", help="keep the work dir")
@@ -1364,6 +1483,8 @@ def main():
         return folders(a.keep, a.app)
     elif a.folders_read:
         return folders_read(a.keep, a.app)
+    elif a.expand_fixtures:
+        return expand_fixtures(a.fixtures, a.keep, a.app)
     else:
         ap.print_help()
     return 0
