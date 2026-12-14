@@ -27,7 +27,7 @@
  ],
  "fixture": "derived-MAZv143.sea",
  "format": "DiskDoubler",
- "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "oracle": "DD Expand 3.7.7 reproduces this archive's forks (tools/vmac/refspeed.py --ref ddexp377; TESTING.md, *Formats against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "fd4d2b1035dd46b2a2001b07a2d51429c71c2bd42c6a1245b43ad98440cc4cf0",
  "size": 50277
 }

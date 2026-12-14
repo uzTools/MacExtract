@@ -94,12 +94,21 @@ XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
 
 ### What grades a fork
 
-- **250 forks have `unar` as their sole oracle**, StuffIt 5's 178 the largest
+- **233 forks have `unar` as their sole oracle**, StuffIt 5's 178 the largest
   block (TESTING.md, *What `unar` alone vouches for, per format*). No
   writer is missing for any format with committed fixtures.
-- **Closes per format:** manifests re-recorded with the writer's own reader
-  in `oracle`, one emulator at a time; each disagreement decided on its own
-  (DECISIONS.md 2026-11-08, *the reader that disagrees*).
+- Each disagreement is decided on its own (DECISIONS.md 2026-11-08, *the
+  reader that disagrees*). What is left, and what would close it
+  (TESTING.md, *Formats against their own programs*):
+
+| forks | fixture | tried | what would close it |
+|---|---|---|---|
+| 168 | `sit14-wild-sitdlx703.sit`: 167 empty data forks, StuffIt Engine's resource fork | its own Installer installed the rest | StuffIt Expander 7.0.3 through `compat9.py`'s Finder route, not yet run on it |
+| 10 | `synth-sit14.sit` | Expander 7.0.3 writes nothing | a method-14 reader that takes it |
+| 12 | `synth-sit-rle90.sit` | Expander 4.0.2 "damaged", 7.0.3 nothing | another classic StuffIt reader |
+| 33 | four DiskDoubler self-extractors' data forks | DD Expand 3.7.7: "smaller than it should be" | each whole self-extractor, run as itself |
+| 6 | `dd37-IACUtilities-A4.lib.dd`, `dd8-hermes-docs.dd`, `dd8-list-of-all-files.dd` (methods 7, 8) | DD Expand 3.7.7: "damaged" | Norton DiskDoubler Pro 1.1 (`ndd.py`) |
+| 4 | `derived-Expand_Now_1.0.1.sea`, `synth-now-mixed.now` | QuickFiler 5.0.1's Dearchive: nothing | its Decompress, or Expand Now itself |
 
 ### What is still read in XADMaster or libxad
 

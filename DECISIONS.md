@@ -29629,7 +29629,7 @@ first entry, System 7 (the phase's clicks are System 6's).
 
 ## 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
 
-**The disagreement** (TESTING.md, *PackIt, LZH and tar against their own
+**The disagreement** (TESTING.md, *Formats against their own
 programs*). MacLHa 2.24 wrote `lhasa-maclha-l1_subdir.lzh` (lhasa's
 `test/archives/maclha_224`): one `-lh0-` entry, level 1, its folders
 `subdir/subdir2` in an extended header, holding a 256-byte MacBinary

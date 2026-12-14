@@ -23,7 +23,7 @@
  ],
  "fixture": "lhasa-maclha-l1_subdir.lzh",
  "format": "LZH",
- "oracle": "LHa for UNIX 1.14i reproduces this archive's data fork through the MacBinary stream MacLHa 2.24 stored, split by its own header's length of 11 (tools/sandbox.py; TESTING.md, *PackIt, LZH and tar against their own programs*); MacLHa 2.00 writes 128 bytes instead, an older reader's misreading (DECISIONS.md 2026-12-14, *the folder MacLHa 2.00 did not know*); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
+ "oracle": "LHa for UNIX 1.14i reproduces this archive's data fork through the MacBinary stream MacLHa 2.24 stored, split by its own header's length of 11 (tools/sandbox.py; TESTING.md, *Formats against their own programs*); MacLHa 2.00 writes 128 bytes instead, an older reader's misreading (DECISIONS.md 2026-12-14, *the folder MacLHa 2.00 did not know*); the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "8472f224b045e73cc7a888e478c6aed94bcb1fd1d7f84d5848ebeba73e42a699",
  "size": 316
 }

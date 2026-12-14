@@ -15,7 +15,7 @@
  ],
  "fixture": "lhasa-maclha-l1_lh5.lzh",
  "format": "LZH",
- "oracle": "MacLHa 2.00 reproduces this archive's forks, and LHa for UNIX 1.14i its data forks (tools/vmac/refspeed.py --ref maclha; tools/sandbox.py; TESTING.md, *PackIt, LZH and tar against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
+ "oracle": "MacLHa 2.00 reproduces this archive's forks, and LHa for UNIX 1.14i its data forks (tools/vmac/refspeed.py --ref maclha; tools/sandbox.py; TESTING.md, *Formats against their own programs*): every data fork and every masked resource fork equal to the engine's, which this manifest holds; the bytes recorded by unar -nr -D -f -q -k hidden -e macintosh (v1.10.8).",
  "sha256": "b01b7e8cb3792fd548707edcf0a0d50958534f74518b57bfc119daa186e877f7",
  "size": 7094
 }

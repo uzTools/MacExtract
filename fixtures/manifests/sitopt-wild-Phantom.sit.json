@@ -7,6 +7,7 @@
    "oracle_methods": [
     "LZAH"
    ],
+   "rsrc_oracle": "StuffIt Expander 7.0.3 on Mac OS 9.2 (tools/vmac/compat9.py's Finder route), which wrote this resource fork byte-identical before refusing the data fork, 'Format error' #17540 (TESTING.md, *Formats against their own programs*)",
    "rsrc_sha256": "985634314037a238b9a43a5e618888b39f90153c7bd8cd3f670ad3b51ba96011",
    "rsrc_size": 470,
    "type": "FSSD",
