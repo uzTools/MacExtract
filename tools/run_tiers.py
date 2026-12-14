@@ -260,7 +260,14 @@ EXPECT = {
                   # gives 83,060 since MIME and base64 decode a run of
                   # characters at a time (DECISIONS.md 2026-11-21, *the
                   # mail read twice*). The shipped lane does not move.
-                  "derived-PuzzleGetter_0.8.sit"),
+                  "derived-PuzzleGetter_0.8.sit",
+                  # Let go by the maintainer 2026-12-14, DERIVED: yEnc
+                  # adds 3,408 B of CODE and 96 B of A5 to the control,
+                  # every reader resident in it, and this one comes up
+                  # 3,396 B short. The shipped lane does not move
+                  # (DECISIONS.md 2026-12-14, *the encoding Usenet took
+                  # up*).
+                  "derived-unshar_1.11_folder.sit"),
                   # Five more were refused from 2026-11-12 while Installer
                   # VISE was resident in the control, and left with it the
                   # same day (DECISIONS.md 2026-11-12, *VISE parked*).

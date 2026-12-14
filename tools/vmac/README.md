@@ -3724,6 +3724,27 @@ Two things learned: Command-Q does not quit MS-BASIC 1.0 (`SYSTEM` does),
 and a settle must sample every 5 s, not 3, or the Command window's caret
 never lets two frames match.
 
+## yEnc TZ 1.13 — decoding yEnc on System 7
+
+Measured 2026-12-14, Mini vMac `mv-4M` (Plus, `vMac.ROM`), `Sys7.img`
+(System 7.0.1), driven by hand with `drive.py`.
+
+1. Macintosh Repository, *yEnc TZ 1.13* (download id 14689, the 68K
+   build, `yenctz68k.sit_.hqx`, SHA-1
+   `f571826cfc959cdc49abe66cff46af12a47152b5`), kept in
+   `$UNC_VMAC_HOME/specimens/yenctz/`. `macextract x` gives its resource
+   fork; it is `APPL`/`yEnz`, flags 0x2100, wrapped back with
+   `arcmac.macbinary` and put on an HFS disk with `hcopy -m`.
+2. The inputs beside it, typed `TEXT`/`ttxt` (its Open dialog lists TEXT
+   only): `run_yenc.py`'s `single` and `parts` writers.
+3. Its Preferences hold one box, "Delete Source File If Decoded.", off.
+   File > Open decodes one file; output goes beside it, typed `????`;
+   messages go to a console window, "yEnc TZ 68K.out", which appears at
+   the first one. Eject the disk from the Finder before reading it back.
+
+What it wrote is kept in `$UNC_VMAC_HOME/specimens/yenctz-out/`, where
+`run_yenc.py` grades it.
+
 ## A KanjiTalk 6.0.7 boot floppy: a Japanese System
 
 Measured 2026-12-06, Mini vMac `mv-4M` (Plus, `vMac.ROM`): the Finder's

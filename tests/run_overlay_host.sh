@@ -247,7 +247,7 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   shrink-wild-BBA.zip reduce-wild-fractlan.zip
                   synth-exo-tar.tar synth-exo-gz.gz synth-exo-Z.Z
                   export-hc.hqx synth-uu-mac.uu derived-SD__Utilities.x
-                  synth-os9-btoa.btoa synth-os9-mime.mim
+                  synth-os9-btoa.btoa synth-os9-yenc.yenc synth-os9-mime.mim
                   synth-sqp-forks.pkg"
 
 graded=0

@@ -134,7 +134,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                    * setup, before the join (seg_setup.inc.c). */
 #define OVL_ID_SEGRUN        147   /* a set's run-time shell code
                                    * (seg_run.inc.c): kept by a set */
-#define OVL_IMAGE_MAX         20
+#define OVL_ID_YENC          148   /* yEnc, which nothing calls into and
+                                    * which calls nothing: its own image,
+                                    * as btoa has, for the reader of the
+                                    * code (DECISIONS.md 2026-12-14, *the
+                                    * encoding Usenet took up*)         */
+#define OVL_IMAGE_MAX         21
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -192,6 +197,7 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_SEGRUN_INIT        75  /* a = NULL, b = SegRunFns*; returns its SegRunExports* */
 #define OVL_DEST_RELEASE       76  /* Standard File's System resources, held since
                                     * OVL_DEST_LOADICON, purgeable again */
+#define OVL_YENC_EXTRACT       77
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */
 #define OVL_PEEK_UNNAMED       0xFF

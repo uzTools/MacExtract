@@ -731,6 +731,10 @@ CORPUS_SCAN = ("CLAUDE.md", "PROGRESS.md", "OPEN_ITEMS.md", "FORMATS.md",
 CORPUS_HISTORICAL = {
     # One entry per (file, kind, figure); it covers every occurrence of
     # that figure in that file. Each was read before it was declared.
+    ("FORMATS.md", "manifests", 992):
+        "the whole corpus at both 512 KB tiers, run_tiers.py --shipped "
+        "--list over the 992 fixtures of 2026-11-10, its tallies out of 992; "
+        "moved to 993 and 1,001 by later commits that did not re-run it",
     ("FORMATS.md", "files", 983):
         "two sweeps dated in their sentences: btoa's probe over the corpus "
         "on 2026-10-11, and the AppleLink sniffer's 6 of 983, re-measured "
@@ -989,7 +993,7 @@ READ_ME_FORMATS = (
     ("Zip segment", "spanned zips"), ("Compact Pro segment", "Compact Pro or DiskDoubler"),
     ("DiskDoubler split", "or DiskDoubler, spanned"), ("Split file", ".001"),
     ("DiskDoubler (", "DiskDoubler and MacCompress"), ("Now Compress", "Now Compress"),
-    ("ARC", "ARC (.arc)"), ("btoa", "btoa"), ("base64", "base64"),
+    ("ARC", "ARC (.arc)"), ("btoa", "btoa"), ("yEnc", "yEnc"), ("base64", "base64"),
     ("MIME message", "MIME"), ("uuencode", "uuencode"), ("Alysis SuperDisk", "SuperDisk"),
     ("StuffIt SpaceSaver", "SpaceSaver"), ("LZH / LHA", "LZH/LHA"),
     ("AppleLink package", "AppleLink"), ("Private File", "Private File"))

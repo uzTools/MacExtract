@@ -71,7 +71,7 @@ two disks every few KB. Extract onto a hard disk if you have one.
 - Private File (.pf)
 - Zip (.zip), gzip (.gz), tar (.tar) and Unix compress (.Z)
 - ARC (.arc) and LZH/LHA (.lzh, .lha)
-- uuencode (.uu), btoa, base64 and mail with attachments (MIME)
+- uuencode (.uu), btoa, yEnc, base64 and mail with attachments (MIME)
 - MAR (.mar, .mac) and LZ4 (.lz4)
 - Apple Backup disks, even with some missing
 - the Tomes on Apple's install disks, and the files Apple's Installer keeps compressed

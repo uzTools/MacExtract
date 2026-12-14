@@ -644,6 +644,17 @@ transcribed any more:
     compiles it and decodes what it encodes). The names are mentioned,
     here and in the source. DECISIONS.md 2026-08-23 (btoa's licence).
 
+  * yEnc TZ 1.13, by David Phillip Oster and Tony Nelson (2002-2004) —
+    a REFERENCE ONLY: its decoder, `YEncDecode.c`, is GNU sharutils'
+    uudecode by way of yydecode, under the GNU General Public License.
+    `src/fmt_yenc.c` implements the FORMAT from Jürgen Helbing's yEnc
+    draft 1.3, which is in the public domain, and cites the routine of
+    yEnc TZ it read for each way that program reads a file (where a
+    marker may stand, how a keyword and the name are found); no function,
+    buffer or control structure is carried over. `reference/yenctz` is
+    fetched by `tools/fetch_references.sh`, never committed and never
+    linked into anything.
+
   * MAR, by Hampa Hug — mac-utils (2011-2021) and mar 0.2.0 (2011-2019),
     http://www.hampa.ch/pub/pce/misc/ — and this one is a REFERENCE ONLY
     as well, because both are released under the GNU General Public
