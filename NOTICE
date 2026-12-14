@@ -14,46 +14,23 @@ too.
 WHAT IS STILL SOMEBODY ELSE'S, IN FULL
 -------------------------------------
 
-This list is the inventory, and since 2026-09-27 it is the only one:
-OPEN_ITEMS.md used to keep a second copy, the two disagreed, and the
-disagreement was how a live citation in `src/fmt_sit.c` came to be
-recorded as shed in three places at once (BLOCKERS.md, *Withdrawn
-claims*). OPEN_ITEMS.md now tracks only the items with a route left.
+Nothing in the engine, since 2026-12-14: no file under `src/` holds a fact
+or code read only in XADMaster, libxad or macutils. Each fact is the
+format's own, from its writer's or reader's code or specification, or
+measured here (below, and DECISIONS.md 2026-12-14, *the tolerances only
+XADMaster had*). The last went that day: the rule `.dl`'s first line was
+found by, macutils' hexbin.c, gave way to SUMacC's own writer, tohex,
+which writes the resource fork's 16-byte header whole on the first line
+(reference/sumacc, cmd/tohex.c and fromhex.c, etc/fromhex.c and
+fromhex.p; Bill Croft, SUMEX, Stanford). No code of SUMacC's or
+BinHex's is in this project; hexbin, tohex and fromhex are built from
+reference/ only to grade against.
 
-`tools/check_provenance.py` keeps this honest on every `ci.sh` run: a
-file under `src/` that mentions either reference must be classified as
-carrying something or as historical, and every carrier must be named
-here. A file that gains a citation fails the check; so does one that
-sheds its last, which is how a row leaves without anybody noticing by
-hand.
-
-  src/fmt_macbinary_probe.c,  two things no specification supports:
-  src/fmt_dd_probe.c   MacBinary I's nonzero-date test, and
-                       DiskDoubler's stored header CRC of zero, which
-                       XADDiskDoublerParser.m accepts for "really old
-                       files" and none of the 91 headers here has.
-                       deark states neither (checked 2026-09-27 for the
-                       first). The zero CRC kept by the maintainer
-                       2026-12-14, the date test his call; the MacBinary CRC-16/
-                       0xA001 fallback and the byte-swapped AppleSingle
-                       header went 2026-12-14 (DECISIONS.md, *the
-                       tolerances only XADMaster had*). DiskDoubler's
-                       84- and 78-byte headers are no longer macutils'
-                       since 2026-10-23: every field the probe tests is
-                       measured in docs/formats/diskdoubler-container.md.
-  src/fmt_hecx.c,      BinHex before 4.0, `.hex` and `.hcx`: one fact,
-  src/fmt_binhex_probe.c  the rule macutils' hexbin.c finds a `.dl`
-                       document's first line by. 0BSD since 2026-12-13,
-                       when the reader, transcribed from hexbin's
-                       hecx.c and dl.c until then, was written from
-                       BinHex 2.0's own code, its writer and its reader
-                       (docs/formats/binhex2.md), and `.dl` from
-                       SUMacC's own writer and readers (reference/
-                       sumacc, cmd/tohex.c and fromhex.c, etc/fromhex.c
-                       and fromhex.p; Bill Croft, SUMEX, Stanford). No
-                       code of SUMacC's or BinHex's is in this project;
-                       hexbin, tohex and fromhex are built from
-                       reference/ only to grade against.
+This list is the inventory, and since 2026-09-27 it is the only one.
+`tools/check_provenance.py` keeps it honest on every `ci.sh` run: a file
+under `src/` that mentions XADMaster, libxad or macutils must be
+classified as carrying something, and named here, or as historical. A
+file that gains a citation fails the check.
 
 Everything else this engine does that these references also do is
 written from a published description or measured here; the rest of
@@ -70,25 +47,27 @@ transcribed any more:
     (`src/fmt_arc.c`): its method numbers, run filter and CRC are
     ARC 5.21q's own reader's (reference/arc), the methods it does not
     know deark's, ArcMac's header ArcMac's own specification
-    (reference/notes/ArcMac.DOC), and a name runs to its NUL as ARC
-    5.21q takes it, where XADARCParser.m trimmed a trailing space and
-    dot. Nor DiskDoubler's per-method rules since 2026-12-14
+    (reference/notes/ArcMac.DOC), and a name loses its trailing spaces
+    and dots as it does on DOS, measured with PAK 2.51 under DOSBox. Nor DiskDoubler's per-method rules since 2026-12-14
     (`src/fmt_dd.c`): each is DiskDoubler 3.1.2's own code, read and
     run here (docs/formats/diskdoubler-splay-stac.md; the XOR's gate,
     docs/formats/diskdoubler-container.md), or measured on files
     DiskDoubler wrote; and `DDAR`'s 0x20 flag, libxad's and macutils'
     reading, is not read, as DD Expand 3.7.7 does not. Nor LZH's OS/2
-    0x7f header, whose creation date XADLZHParser.m read where OS/2
-    LHA 2.08's files hold the modification time: it is not read.
+    0x7f header, whose creation date is LHA for OS/2 2.08's own source's
+    (header.tex and header.c, in the source.lzh its distribution
+    carries).
     NOT BinHex, MacBinary, AppleSingle/AppleDouble, zip, tar or gzip:
     since 2026-09-19 each of those container parsers cites the public
     document its facts are written in instead (the "CONTAINER FORMAT
-    SPECIFICATIONS" section below). Two things that no public document
-    supports are marked as XADMaster's at the line that makes them, and
-    stay — the nonzero-date test that stands in for a MacBinary I
-    header's missing checksum, and DiskDoubler's stored header CRC of
-    zero (`src/fmt_dd_probe.c`). The MacBinary CRC-16/0xA001 fallback
-    and the byte-swapped AppleSingle header went 2026-12-14. Not the StuffIt split header since
+    SPECIFICATIONS" section below). The four things no public document
+    supported, marked as XADMaster's where they were made, are gone
+    since 2026-12-14: the MacBinary CRC-16/0xA001 fallback and
+    nonzero-date test and the byte-swapped AppleSingle header were
+    dropped (a MacBinary I header is taken on its length), and
+    DiskDoubler's stored header CRC of zero is DiskDoubler 3.1.2's own
+    header check (`src/fmt_dd_probe.c`). Since then no fact in the engine
+    is read in XADMaster or libxad. Not the StuffIt split header since
     2026-11-22 (`src/fmt_sitseg.c`, `src/fmt_sitseg_probe.c`): Aladdin
     never published it, and every offset is measured off twelve sets
     StuffIt cut, its B0 56 magic a per-set value since 2026-10-24. The engine has no detect-only

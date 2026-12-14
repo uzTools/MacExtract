@@ -186,7 +186,10 @@ CLASSES = {
     "tell": ["unc_segment.c:seg_tell", "unc_peek.c:pw_tell",
              "unc_peek.c:ph_tell", SH + "macextract_mac.c:fio_tell"],
     "size": ["unc_segment.c:seg_size", "unc_peek.c:pw_size",
-             "unc_peek.c:ph_size", SH + "macextract_mac.c:fio_size"],
+             "unc_peek.c:ph_size", SH + "macextract_mac.c:fio_size",
+             # a MacBinary header inside a ZipIt entry: the entry's length
+             # (unc_internal.h, unc_len_io)
+             "fmt_exo.c:unc_len_size"],
     # UncSink
     "begin_entry": ["unc_peek.c:ph_begin", SH + "macextract_mac.c:sink_begin"],
     "write": ["unc_peek.c:ph_write", SH + "macextract_mac.c:sink_write"],

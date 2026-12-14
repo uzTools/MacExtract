@@ -126,14 +126,16 @@ def main():
             check(os.path.join(tmp, f), want, macextract, problems)
             ran += 1
 
-        # A name's trailing dot or space is the name's, as ARC 5.21's own
-        # extractor writes it (fmt_arc.c, arc_name_len). `unar` trims both
-        # (XADARCParser.m), so it sits this one out; without `arc` the
-        # generator's names are the only other side.
+        # Every trailing space and dot goes, as a member comes out on DOS:
+        # PAK 2.51 under DOSBox writes these four as below (fmt_arc.c,
+        # arc_name_len). `unar` drops one space and one dot, and ARC
+        # 5.21q's Unix port none, so neither grades this one.
         names = os.path.join(tmp, "names.arc")
-        synth_arc.build(names, [(2, "DOT.", b"dot\n"), (2, "SPACE ", b"space\n")])
-        check(names, {"DOT.": b"dot\n", "SPACE ": b"space\n"}, macextract,
-              problems, skip=("unar",))
+        synth_arc.build(names, [(2, "DOT.", b"dot\n"), (2, "SPACE ", b"space\n"),
+                                (2, "SP2  ", b"sp2\n"), (2, "SD .", b"sd\n")])
+        check(names, {"DOT": b"dot\n", "SPACE": b"space\n", "SP2": b"sp2\n",
+                      "SD": b"sd\n"}, macextract, problems,
+              skip=("unar", "arc"))
         ran += 1
 
         # Damage every generated archive, systematically.

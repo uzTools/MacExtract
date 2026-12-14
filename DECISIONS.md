@@ -697,9 +697,10 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-13 (the report the heap holds) — the report window's text moves from a fixed 6 KB, 64-line pool in A5 to the heap, 2 KB taken before the budget and the rest grown out of it as memory allows; every extraction gains about 4.3 KB
 - 2026-12-13 (the folder around the root) — every layer is written into a folder named after the archive, and a folder left holding one item gives it up and goes; `Tekton Plus` inside `Tekton Plus.bin` keeps its name; +512 B CODE
 - 2026-12-14 (the folder MacLHa 2.00 did not know) — `lhasa-maclha-l1_subdir.lzh`'s file is the 11 bytes its own MacBinary header gives, not MacLHa 2.00's 128; LHa for UNIX is recorded as its second reader
-- 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
-- 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f header is not read
-- 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays; MacBinary I's date test is priced, not landed
+- 2026-12-14 (the name ARC wrote) — an ARC member's name loses every trailing space and dot, as it comes out on DOS; XADMaster's trim of one of each was close, ARC 5.21q's Unix port, which keeps both, was not the original
+- 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f creation date is LHA for OS/2's own
+- 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback, MacBinary I's date test and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays
+- 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
 
 ---
 
@@ -29652,7 +29653,7 @@ length field. 2.00 reads the 2.24 archives without folders correctly
 2.00 archive is read byte-exact on both forks (`maclha.py --check`); one
 with folders has never been made.
 
-## 2026-12-14 (the name ARC wrote) — an ARC member's name runs to its NUL, as ARC 5.21q's own extractor takes it; XADMaster's trim of a trailing space and dot goes with the last ARC facts read there
+## 2026-12-14 (the name ARC wrote) — an ARC member's name loses every trailing space and dot, as it comes out on DOS; XADMaster's trim of one of each was close, ARC 5.21q's Unix port, which keeps both, was not the original
 
 **The maintainer's decision, 2026-12-14:** leave XADMaster. `fmt_arc.c`
 read four facts there. Three are stated in ARC 5.21q's own reader
@@ -29662,16 +29663,25 @@ over the decoded bytes). The methods ARC 5.21q does not know are
 deark's table, and ArcMac's offsets its own specification, where they
 had been macutils'.
 
-**The fourth had no other source.** XADARCParser.m cuts a member's name
-at its NUL and then drops one trailing space and one trailing dot. ARC
-5.21q extracts under the stored name (`arcext.c`, `strcpy(i + 1,
-hdr->name)`) and deark reads it to the NUL; neither trims. The name now
-runs to its NUL: an archive holding `DOT.` and `SPACE ` gives those two
-names from this CLI and from ARC 5.21q, where `unar` gives `DOT` and
-`SPACE` (measured; `run_arc.py` holds it, and fails with the old trim).
-No corpus fixture has such a name, so no extraction here changed.
+**The fourth, the name.** XADARCParser.m cuts a member's name at its NUL
+and then drops one trailing space and one trailing dot. ARC 5.21q
+extracts under the stored name (`arcext.c`, `strcpy(i + 1, hdr->name)`)
+and deark reads it to the NUL, so the name first went to its NUL as
+theirs does. **Corrected the same day, on the maintainer's question of
+what the original software did:** ARC 5.21q here is the Unix port, and
+ARC is a DOS program. PAK 2.51 under DOSBox, the format's own platform,
+writes `DOT.` as `DOT`, `SPACE ` as `SPACE`, `SP2  ` as `SP2`, `DS. ` as
+`DS` and `SD .` as `SD`, and `X .TXT` as `X.TXT`; it refuses a header
+whose name holds two dots (`TWO..`, `A.B.`) as damaged (measured
+2026-12-14). So every trailing space and dot goes, which XADMaster's one
+of each approached; the space before an extension's dot stays, since a
+DOS writer cannot store one. `run_arc.py` holds the four trailing
+shapes, graded by this CLI alone (`unar` drops one of each, ARC 5.21q
+none); it fails against the engine that kept the name whole
+(measured), and XADMaster's trim would leave `SP2 `. No corpus fixture
+has such a name.
 
-## 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f header is not read
+## 2026-12-14 (the rules DiskDoubler wrote down) — DiskDoubler's per-method rules are its own code's or measured on its own files, DDAR's 0x20 flag is ignored as DD Expand ignores it, and LZH's OS/2 0x7f creation date is LHA for OS/2's own
 
 **Leaving XADMaster** (the maintainer, 2026-12-14). `fmt_dd.c` cited
 XADDiskDoublerParser.m for six rules and libxad for one; `fmt_lzh.c` cited
@@ -29699,19 +29709,26 @@ Expand 3.7.7 expands a flagged `DDAP` record from its file header
 (*the flag DiskDoubler never read*, where dropping it was left to the
 maintainer). No record here sets it, so no extraction changed.
 
-**LZH's 0x7f is no longer read.** Nothing but XADLZHParser.m states its
-layout. In the four records OS/2 LHA 2.08 wrote with times (lhasa's
-`lha_os2_208`), the u32 it calls the creation date is the header's own
-modification time (three equal, one 2 s off), and the u32 at +12 is
-1.5 hours later, clustered at archive time: a creation date of a copied
-file or the last access, which nothing here tells apart. LHA for OS/2's
-download refuses this machine. The seven OS/2 entries now carry no
-creation date, as lhasa states none. `run_meta.py --corpus` took `lsar`'s
-creation date as the record for LZH; where lhasa's header dump covers an
-entry, lhasa's answer is now the record, MacLHA's MacBinary dates aside,
-and the engine that read 0x7f fails it on exactly those seven.
+**LZH's 0x7f, first dropped and then restored the same day.** Nothing
+here stated its layout but XADLZHParser.m, which names its u32 at +8 the
+creation date and the one at +12 the modification date. In the four
+records OS/2 LHA 2.08 wrote with times (lhasa's `lha_os2_208`) the first
+equals the header's own modification time (three equal, one 2 s off) and
+the second is 1.5 hours later, clustered at archive time, so the read was
+dropped. **Corrected on the maintainer's question of what the original
+software did:** LHA for OS/2 2.08's own distribution, which refused this
+machine at ftp.sac.sk, is on the Internet Archive
+(`web.archive.org/web/2010id_/ftp://ftp.sac.sk/pub/sac/pack/lha2-208.zip`,
+sha256 1595db16…5bc6, kept in `~/.cache/macextract/specimens/lha2os2/`) with
+its source. Its `header.tex` gives the record as DOS attribute, UNIX
+permission, GID, UID, creation time (CTIME) and last access time (ATIME),
+and its `header.c`, case 0x7f, reads them so. So +8 IS the creation time,
+as XADMaster had it (those files were created when last modified), and
++12 the last access, which archiving them set; XADMaster's name for +12
+was wrong and nothing here read it. The read is back, cited to that
+source, and `run_meta.py --corpus` is back to holding it.
 
-## 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays; MacBinary I's date test is priced, not landed
+## 2026-12-14 (the tolerances only XADMaster had) — the MacBinary CRC-16/0xA001 fallback, MacBinary I's date test and the byte-swapped AppleSingle header go; DiskDoubler's zero header CRC stays
 
 **The maintainer's decisions, 2026-12-14**, leaving XADMaster: of the four
 tolerances only XADMaster states (2026-10-23, *the probes next door*),
@@ -29727,16 +29744,92 @@ two go and one stays.
   valid file's header and table, and both the probe and the reader
   refuse it (the old code accepted it).
 - **Stays: DiskDoubler's stored header CRC of zero**, 6 B of the probe
-  image, the maintainer's call.
-- **Priced, not landed: MacBinary I's nonzero-date test.** Its
-  replacement, a I header accepted when the stream is as long as its
-  two forks make it (the rule zero-date headers have had since
-  2026-11-21), and inside an LZH entry MacLHA's own name-and-length rule,
-  is on branch `macbinary-length-rule`: the ZipIt image +44 B, the LZH
-  image +32 B, every suite reading MacBinary agreeing (244 MacBinary
-  fixtures, `run_lzh`'s 182 archives, `run_zipit`, `run_meta`). MacLHA's
-  rule compared the entry's whole path with the header's name until
-  then; it takes the leaf there, which the 2.24 archives with folders
-  need.
+  image, the maintainer's call, and then found to be DiskDoubler's own:
+  its 3.1.2 header check, `CODE` 5 @0x152a, takes a header whose CRC
+  word at +82 is zero without a check, and otherwise compares it with
+  CRC-16/XMODEM over the first 82 bytes (the jump table's entry 280,
+  `CODE` 7's routine: polynomial 0x1021, high bit first), -20996 if they
+  differ. Cited there since; with it, no fact in the engine is read in
+  XADMaster or libxad.
+- **Gone: MacBinary I's nonzero-date test** (priced first, landed the
+  same day). No MacBinary standard has it: 1985's asks for bytes 0, 74
+  and 82 zero, 1987's "more robust routine" adds 101..125 zero, a name
+  of 1 to 63 and forks to 0x7FFFFF, and neither mentions dates. Those
+  were written for a terminal program that knew a transfer was under
+  way; this sniffer sees every file, and inside archives too. Measured
+  on the 1,024 top-level fixtures: 1985's rule takes 3 files that are
+  not MacBinary, 1987's 2 (two AppleDouble files), either with the
+  length 0. So a I header is taken when the stream is as long as its two
+  forks make it (the rule zero-date headers have had since 2026-11-21;
+  its upper bound since dropped, below),
+  for a header inside an archive entry the entry's length (ZipIt), and
+  inside an LZH entry MacLHA's own name-and-length rule, which now
+  compares the entry's leaf name, as the 2.24 archives with folders
+  need. Its bytes are below; every suite reading
+  MacBinary agrees (244 MacBinary fixtures, `run_lzh`'s 182 archives,
+  `run_zipit`, `run_meta`), and a unit case with dates and the wrong
+  length is refused, where the old probe took it.
 
-**What the two drops bought** (`retake_budgets.py`): resident CODE −196 B and A5 +4 (its 32-byte step; −192 B together), the probe image −116 B, AppleSingle's reader (the BinHex image) −84 B.
+**What the period software did** (the maintainer's question, measured
+2026-12-14). StuffIt Expander 4.0.2 on the System 6.0.8 Mac Plus, eight
+handmade `.bin` files, one boot each (`.tmp` one-off around `sitexp.py`'s
+flow): it unwraps a MacBinary II header whose CRC is valid, computed with
+the 0xA001 table, or garbage, all three to the same forks (the resource
+fork equal with bytes 16..127 masked), so it checks no CRC at all; a I
+header with dates or without; a I file with 300 bytes after its forks;
+and a I file cut in its resource fork, as the data fork and an empty
+resource fork. It refuses an AppleDouble file that passes 1985's test
+("corrupted or may not be a valid archive"). So:
+- the 0xA001 fallback is no period reader's rule: XADMaster added it in
+  2021 (MacPaw's 5e1d9bd6, PR 138, "we have files that will fail") for
+  files it does not name; the CRC is the II standard's evidence and stays
+  the only one;
+- the date test is no reader's either, Expander included;
+- the length's UPPER bound went too: Expander takes what follows the
+  forks, and on the 1,024 fixtures the lower bound alone refuses both
+  non-MacBinary files the 1987 routine takes (their headers state 64 KB
+  and 3.4 MB of forks in 424 and 14,210 bytes) and accepts all 92 I
+  files. A cut file stays refused, where Expander extracts what is there:
+  the lower bound is the evidence that tells a I header from a file of
+  zeros;
+- Apple's own AppleDouble reader, `copyfile.c`, reads the header big-endian
+  only (`SWAP32(adhdr->magic) != ADH_MAGIC` is "Not a valid Apple Double
+  header"), as the dropped byte-swapped AppleSingle header now is.
+
+**The envelope peek** sees an envelope's first 8 KB as the whole file, so
+no I file over 8 KB fitted its length there: `run_peek` fell from 290 named
+to 253. The window now reports the file's own size to the MacBinary reader
+alone, which sizes nothing from it; all readers seeing it took the peak
+from 52 KB to 148 KB (LZW's tables, `popper-1.7.tar.Z`). 303 named, the
+peak unchanged.
+
+**What the two drops bought** (`retake_budgets.py`): the shipped build's resident CODE −56 B and A5 −8 B, the probe image −116 B, AppleSingle's reader (the BinHex image) −84 B; the all-resident control lane −192 B (CODE −196, A5 +4). (Corrected the same day: the control's figure was first given as the resident saving.) The date test's going: the shipped build's CODE −36 B and A5 +4, the ZipIt image +44 B, the LZH image +32 B, the probe image −36 B; the control +64 B, where both those decoders are resident.
+
+## 2026-12-14 (the first line SUMacC wrote) — a `.dl` is found by the resource fork's header on its first line, as SUMacC's tohex writes it, and its sum read as SUMacC's readers read it; the last rule from macutils goes
+
+**Leaving the references** (the maintainer, 2026-12-14). Two `.dl` rules
+were macutils' `hexbin`'s: a document's first line is the first longer
+than 40, even, of `@`..`O` and `|` (`find_header`), and line ends inside
+the eight sum characters are passed over. SUMacC's own readers
+(`reference/sumacc`, `cmd/fromhex.c`, `etc/fromhex.c`) have neither: they
+decode from the file's first byte, skipping every character outside
+`@`..`O`, and take the eight characters after `|` as they come.
+
+- **The first line.** The readers need none because their user ran them
+  on a `.dl`; the sniffer needs evidence. The writer gives it: `tohex`
+  writes 33 bytes a line, so the first line holds the resource fork's
+  16-byte header whole. So a `.dl` starts at its first line of 32
+  characters or more, all `@`..`O`, opening `@@` (the header's zero high
+  byte, as before). On the 1,023 other fixtures no line opening `@@` and
+  all `@`..`O` exists at any length from 2 up, so the floor is the
+  header's, not a margin. Rewrapped at 33 (odd lines, which `hexbin`
+  refuses) it is read; narrower than 32 it is not, though `fromhex` reads
+  it.
+- **The sum** is the eight characters after `|`, a line break among them
+  a digit, as both readers take it: such a file fails its sum here, as it
+  does for `fromhex`.
+
+`run_hecx.py` holds both, and the build before fails the rewrapping at 33
+and the broken sum. With this no file under `src/` carries a fact read
+only in XADMaster, libxad or macutils (NOTICE; `check_provenance.py`
+holds none).

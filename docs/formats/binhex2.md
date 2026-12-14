@@ -122,6 +122,12 @@ the user; measured, and graded by `tests/harness/run_hecx.py`.
 - **Lines that name no fork are passed over** between forks and before the
   first, rather than opening the data fork or ending the file.
 - **A line of 1,023 characters or more is refused**; no writer makes one.
-- **`.dl`**: line ends and NULs inside the eight sum characters are passed
-  over, where `fromhex.c` takes the next eight characters whatever they
-  are; the type and creator given are `APPL` and `????`.
+- **`.dl` starts at its first line of 32 characters or more, all
+  `@`..`O`, opening `@@`**, where SUMacC's readers start at the file's
+  first byte: they were run on a file their user knew was a `.dl`, and the
+  sniffer here needs the evidence. That line is the resource fork's
+  16-byte header, which `tohex` writes whole on its 66-character first
+  line; a file rewrapped narrower than 32 is not taken for a `.dl`,
+  though `fromhex` reads it. The eight sum characters are taken as they
+  come, as `fromhex.c` takes them, so a line break among them fails the
+  sum. The type and creator given are `APPL` and `????`.

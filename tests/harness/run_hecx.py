@@ -418,12 +418,19 @@ def dl_cases(cli, tools, problems):
           b"From: someone\nSubject: a file\n\n" + base, fork,
           fh_good=None); ran += 1
     check("rewrapped at 64", dl_encode(fork, 64), fork); ran += 1
+    # Odd lines: fromhex and this read them, hexbin (even lines only) not.
+    check("rewrapped at 33", dl_encode(fork, 33), fork, hb_reads=False)
+    ran += 1
+    # The one departure from fromhex: narrower than the resource fork's
+    # 16-byte header, the first line is not taken for a `.dl` here.
+    check("rewrapped at 31", dl_encode(fork, 31), None, hb_reads=False)
+    ran += 1
     enc = dl_encode(fork)
     bar = enc.index(b"|")
-    # hexbin reads by lines and never sees the break; fromhex takes it for
-    # a digit. This follows hexbin.
+    # fromhex takes the break for a digit, and so does this, as both of
+    # SUMacC's readers do; hexbin reads by lines and never sees it.
     check("a line break in the sum", enc[:bar + 4] + b"\n" + enc[bar + 4:],
-          fork, fh_good=False); ran += 1
+          None, fh_good=False); ran += 1
     # The sum is 32 bits, as fromhex reads it (DECISIONS.md 2026-10-25, *the
     # writer that was in 4.3BSD*); hexbin compares 16 and reads this.
     check("the sum's high 16 bits changed", dl_encode(fork, sum_add=1 << 16),

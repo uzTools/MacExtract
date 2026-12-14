@@ -38,7 +38,12 @@
 #define PEEK_HEAD   512      /* bytes of payload sniffed: a tar header */
 
 /* The envelope, cut to its first `size` bytes. */
-typedef struct { UncIO *io; uint32_t size; } PeekWin;
+/* `whole` is what the window reports as its size: the window's own, but
+ * the file's for MacBinary, whose reader uses the size only to recognise a
+ * version I header by its length (fmt_macbinary_probe.c, mb_length_fits)
+ * and sizes nothing from it. LZW's tables, sized from the file, took the
+ * peak from 52 KB to 148 KB on popper-1.7.tar.Z when every reader saw it. */
+typedef struct { UncIO *io; uint32_t size, whole; } PeekWin;
 
 static int32_t pw_read(void *ctx, void *buf, int32_t len)
 {
@@ -61,7 +66,7 @@ static unc_off_t pw_tell(void *ctx)
 }
 static unc_off_t pw_size(void *ctx)
 {
-    return (unc_off_t)((PeekWin *)ctx)->size;
+    return (unc_off_t)((PeekWin *)ctx)->whole;
 }
 
 /* The first file's data fork, up to PEEK_HEAD bytes, then stop. */
@@ -127,6 +132,7 @@ UncFormat unc_envelope_peek(UncIO *io, UncAlloc *al, int *enc)
 
     w.io = io;
     w.size = size < PEEK_WINDOW ? size : PEEK_WINDOW;
+    w.whole = env == UNC_FORMAT_MACBINARY ? size : w.size;
     wio.ctx = &w;
     wio.read = pw_read;
     wio.seek = pw_seek;

@@ -39,14 +39,16 @@
  * count plus every byte, all 32 bits. Source: SUMacC's own writer and
  * reader, reference/sumacc/cmd/tohex.c and fromhex.c (docs/formats/
  * binhex2.md; DECISIONS.md 2026-10-25, *the writer that was in 4.3BSD*).
- * The type and creator given are APPL and ????. Its first line is the
- * first one longer than 40, of even length, made of nothing but '@'..'O'
- * and '|' (Source: reference/macutils/hexbin/hexbin.c, find_header, the
- * one rule here that is hexbin's); and here one that opens "@@",
- * the high byte of the first long of a resource fork, the offset of its
- * data, under 16 MB in any fork (Inside Macintosh: More Macintosh Toolbox,
- * "Resource File Format"); without it base64 of a run of zeros, a line of
- * 'A', is a `.dl` (DECISIONS.md 2026-10-24, *the format before BinHex*).
+ * The type and creator given are APPL and ????. SUMacC's readers have no
+ * first line: they decode the whole file, skipping every other character,
+ * because their user ran them on a `.dl`. Its first line here is the first
+ * of 32 characters or more, all '@'..'O', opening "@@": the resource
+ * fork's 16-byte header, which tohex writes whole on its first line (66
+ * characters a line, 33 bytes), at any rewrapping of 32 or wider; "@@" is
+ * the high byte of its first long, the offset of its data, under 16 MB in
+ * any fork (Inside Macintosh: More Macintosh Toolbox, "Resource File
+ * Format"). On the 1,023 other fixtures no line passes it at any length
+ * (DECISIONS.md 2026-12-14, *the first line SUMacC wrote*).
  *
  * Harness: tests/harness/run_hecx.py
  *
@@ -249,7 +251,9 @@ static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
         if (ch < 0) return in->err;
         ch &= 0x7F;
         if (k >= 0) {
-            if (ch == '\r' || ch == '\n' || ch == 0) continue;
+            /* The eight characters straight after '|', as both of
+             * SUMacC's readers take them: a line break among them is a
+             * digit, and the sum fails. */
             want = (want << 4) | (uint32_t)(ch & 0xF);
             k++;
             continue;
@@ -277,15 +281,14 @@ static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
     return want - sum == doc->size[1] ? UNC_OK : UNC_ERR_CRC;
 }
 
-/* A `.dl` document's first line, as macutils' hexbin finds one: longer
- * than 40, even, and nothing but '@'..'O' and '|'. A line of 1,023 or
- * more is cut here, and is odd once cut. The "@@" is the caller's. */
+/* A `.dl` document's first line: 32 characters or more, all '@'..'O'
+ * (the file comment). The "@@" is the caller's. */
 static int dl_is_start(const uint8_t *l, int32_t n)
 {
     int32_t i;
-    if (n <= 40 || (n & 1)) return 0;
+    if (n < 32) return 0;
     for (i = 0; i < n; i++)
-        if ((l[i] < '@' || l[i] > 'O') && l[i] != '|') return 0;
+        if (l[i] < '@' || l[i] > 'O') return 0;
     return 1;
 }
 

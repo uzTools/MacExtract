@@ -1271,6 +1271,22 @@ UNC_SEGIDS(UNC_DECL_SEGID)
 
 int unc_macbinary_meta(UncEntryInfo *e, const uint8_t *b);
 
+/* An UncIO that knows only its length: what the MacBinary probe asks of
+ * a header inside an archive entry (MacLHA's, ZipIt's), whose stream it
+ * cannot read but whose length the entry states. */
+static inline unc_off_t unc_len_size(void *ctx)
+{
+    return (unc_off_t)*(const uint32_t *)ctx;
+}
+static inline void unc_len_io(UncIO *io, uint32_t *len)
+{
+    io->ctx = len;
+    io->read = 0;
+    io->seek = 0;
+    io->tell = 0;
+    io->size = unc_len_size;
+}
+
 /* Where a MacBinary header puts its forks in a stream of `total` bytes:
  * the data fork after the secondary header, the resource fork after the
  * data fork padded to 128. 0 when the two do not fit. Compared by

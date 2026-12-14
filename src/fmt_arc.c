@@ -952,14 +952,18 @@ static void arc_dec_free(ArcDec *d)
 /* ------------------------------------------------------------------ */
 
 
-/* The name runs to its NUL, as ARC 5.21's own extractor takes it
- * (reference/arc/arcext.c, strcpy(i + 1, hdr->name)) and deark reads it
- * (modules/arc.c, DE_CONVFLAG_STOP_AT_NUL): a trailing space or dot is
- * the name's. */
+/* The name runs to its NUL, less every trailing space and dot, as a
+ * member comes out on DOS, the format's own platform: PAK 2.51 under
+ * DOSBox writes `SP2  ` as SP2, `DS. ` as DS, `SD .` as SD and `DOT.` as
+ * DOT (measured 2026-12-14; DECISIONS.md, *the name ARC wrote*). DOS also
+ * drops a space before the extension's dot (`X .TXT` as X.TXT), which is
+ * not done here: a DOS writer cannot store one. A name of nothing else
+ * keeps its first character. */
 static uint32_t arc_name_len(const uint8_t *p)
 {
     uint32_t n = 0;
     while (n < ARC_NAME_LEN - 1 && p[n] != 0) n++;
+    while (n > 1 && (p[n - 1] == ' ' || p[n - 1] == '.')) n--;
     return n;
 }
 

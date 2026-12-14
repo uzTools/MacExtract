@@ -23,11 +23,12 @@
  *     the standard's 0x007FFFFF. The smaller figure is a 1987 statement
  *     about how large a Macintosh file could be, not about the format,
  *     and this engine already refuses what it cannot address.
- *   - nonzero creation and modification dates are required, which no
- *     standard asks for. It is XADMaster's test and it is kept: a
- *     MacBinary I header has no checksum, so without it the whole of
- *     the evidence is a handful of zero bytes.
- *     Source: reference/XADMaster/XADMacArchiveParser.m; see NOTICE.
+ *   - and, having no checksum, a I header is MacBinary only when the
+ *     stream holds the two forks it states (mb_length_fits): the file's
+ *     length, or an archive entry's for a header inside one.
+ *     XADMaster's test, that both dates be nonzero, went 2026-12-14
+ *     (DECISIONS.md, *the tolerances only XADMaster had*): no standard
+ *     asks for it, and the length is the evidence a I file carries.
  *
  * SPDX-License-Identifier: 0BSD
  */
@@ -78,32 +79,26 @@ int mb_version(const uint8_t *b, int32_t len)
      * set, and a date is zero when its four bytes are. */
     if (b[83] & 0x80) return 0;                        /* data fork size */
     if (b[87] & 0x80) return 0;                        /* rsrc fork size */
-    /* Zero dates: everything else is a MacBinary I header, and only the
-     * file's length can settle it (unc_macbinary_probe). */
-    if ((b[91] | b[92] | b[93] | b[94]) == 0) return -1; /* creation date */
-    if ((b[95] | b[96] | b[97] | b[98]) == 0) return -1; /* mod date      */
-    return 1;
+    /* A MacBinary I header so far: only the stream's length can settle
+     * it (unc_macbinary_probe). */
+    return -1;
 }
 
-/* A MacBinary I header with zero dates is one when the file is as long as
- * its two forks make it: from the header and the two forks unpadded (a
- * writer left the padding out, fmt_macbinary.c mb_unpadded) to both
- * padded to 128. The btoa/atob Translator 3.0 writes
- * such a header (MacStamp's specimen, 2026-11-21); without the length,
- * the dates were the test (XADMaster's), and its file was refused
- * (DECISIONS.md 2026-11-21, *the MacBinary with no dates*). */
+/* A MacBinary I header is one when the stream holds the two forks it
+ * states, unpadded at least (a writer left the padding out, fmt_macbinary.c
+ * mb_unpadded). What follows them does not count against it: StuffIt
+ * Expander 4.0.2 unwraps a I file with 300 bytes after its forks, and a
+ * transfer protocol pads to its own block size (measured 2026-12-14;
+ * DECISIONS.md, *the tolerances only XADMaster had*). Since 2026-11-21 for
+ * a header with zero dates, which the btoa/atob Translator 3.0 writes;
+ * since 2026-12-14 for every I header. */
 static int mb_length_fits(const uint8_t *b, UncIO *io)
 {
     uint32_t d = unc_get_u32be(b + 83), r = unc_get_u32be(b + 87);
-    uint32_t lo, hi;
-    unc_off_t size;
 
     if (!io || !io->size) return 0;
-    size = io->size(io->ctx);
     if ((d | r) >= 0x40000000u) return 0;   /* no wrap below; 1 GB a fork */
-    lo = MB_HDR + d + r;
-    hi = MB_HDR + ((d + 127u) & ~127u) + ((r + 127u) & ~127u);
-    return size >= (unc_off_t)lo && size <= (unc_off_t)hi;
+    return io->size(io->ctx) >= (unc_off_t)(MB_HDR + d + r);
 }
 
 UncFormat unc_macbinary_probe(const uint8_t *head, int32_t len, UncIO *io)

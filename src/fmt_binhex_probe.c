@@ -50,14 +50,10 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
      * settles it as BinHex 4.
      *
      * And SUMacC's `.dl`, which has no marker at all: before any banner,
-     * a line of 41 to 1,022 characters, even in length, every one of them
-     * '@'..'O' or '|', is one (Source: reference/macutils/hexbin/hexbin.c,
-     * find_header; its line buffer cuts at 1,023, which is odd) — and,
-     * which hexbin does not
-     * ask, opening "@@", the zero high byte of the resource fork's data
-     * offset (fmt_hecx.c). Without that, base64 of a run of zeros is a
-     * line of 'A' and was claimed. Only the FIRST such line is looked at,
-     * since hexbin decodes from there: one that does not open "@@" ends
+     * a line of 32 characters or more, every one '@'..'O', opening "@@":
+     * the resource fork's 16-byte header as SUMacC's tohex writes it
+     * (fmt_hecx.c's file comment). Only the FIRST such line is looked
+     * at, since decoding starts there: one that does not open "@@" ends
      * the question rather than passing it to a later line. */
     uint8_t window[40];
     uint8_t chunk[256];
@@ -94,8 +90,7 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
          * file was searched for*). */
         if (ch == 0) break;
         if (ch == '\r' || ch == '\n') {
-            if (!banner && !dlseen && dl && ll > 40 && ll < 1023 &&
-                !(ll & 1)) {
+            if (!banner && !dlseen && dl && ll >= 32) {
                 if (ln[0] == '@' && ln[1] == '@') return UNC_FORMAT_DL;
                 dlseen = 1;
             }
@@ -111,7 +106,7 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
             ll = 0;
             dl = 1;
         } else {
-            if ((ch < '@' || ch > 'O') && ch != '|') dl = 0;
+            if (ch < '@' || ch > 'O') dl = 0;
             if (ll < HX_PROBE_LINE) ln[ll] = (uint8_t)ch;
             if (ll < 0x7FFF) ll++;
         }

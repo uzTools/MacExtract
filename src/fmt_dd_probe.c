@@ -33,13 +33,14 @@
  * macutils' `dd.h` and XADMaster's XADDiskDoublerParser.m state the
  * 84- and 78-byte shapes too and agree with all of this.
  *
- * One rule is NOT measured, and is XADMaster's alone: a stored CRC of
- * zero on the 84-byte header is accepted ("Really old files have 0000
- * instead of a CRC"). None of the 91 headers here has one; kept, the
- * maintainer's decision 2026-10-23 (DECISIONS.md, *the probes next
- * door*).
- * Source: reference/XADMaster/XADDiskDoublerParser.m, recognizeFile
- * (see NOTICE). */
+ * A stored CRC of zero on the 84-byte header is accepted, as DiskDoubler
+ * accepts it: its 3.1.2 header check (CODE 5 @0x152a) tests the CRC word
+ * at +82, takes the header without a check when it is zero, and
+ * otherwise compares it with CRC-16/XMODEM over the first 82 bytes
+ * (CODE 7's routine, via the jump table), -20996 if they differ.
+ * XADDiskDoublerParser.m states the same ("Really old files have 0000
+ * instead of a CRC"). None of the 91 headers here has one (DECISIONS.md
+ * 2026-12-14, *the tolerances only XADMaster had*). */
 UncFormat unc_diskdoubler_probe(const uint8_t *head, int32_t len, UncIO *io)
 {
     (void)io;

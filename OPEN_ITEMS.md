@@ -90,31 +90,16 @@ Nothing is detect-only: an unextractable file is `UNC_FORMAT_UNKNOWN`
 
 ## Leaving XADMaster: the original programs as the oracle
 
-XADMaster is no longer the yardstick or a source (the maintainer, 2026-11-06).
-
-### What grades a fork
-
-- **146 forks have `unar` as their sole oracle**, all of them in one StuffIt 5
-  archive (TESTING.md, *What `unar` alone vouches for, per format*). No
-  writer is missing for any format with committed fixtures.
-- Each disagreement is decided on its own (DECISIONS.md 2026-11-08, *the
-  reader that disagrees*). What is left, and what would close it
-  (TESTING.md, *Formats against their own programs*):
+No fact in the engine is read only in XADMaster, libxad or macutils (NOTICE). Every
+graded fork but 146 has a second reader of record, the writer's own
+program wherever one runs here (TESTING.md, *What `unar` alone vouches
+for, per format*), and a disagreement between readers is decided case by
+case (DECISIONS.md 2026-11-08, *the reader that disagrees*). **The 146
+with `unar` as their sole oracle** are all in one archive:
 
 | forks | fixture | tried | what would close it |
 |---|---|---|---|
 | 146 | `sit14-wild-sitdlx703.sit`: 145 empty data forks (144 of them entries it never writes), StuffIt Engine's resource fork | its own Installer installed the rest; Expanders 7.0.3 and 5.5 write nothing, typed `SIT5` or `SIT!`; deark has no StuffIt 5 reader | a reader of method 14 other than the Installer; none is known (hypothesis: it is the Installer's alone) |
-
-### What is still read in XADMaster or libxad
-
-Facts only: no file holds transcribed code. NOTICE's inventory lists
-every fact still read there; these are the ones with a route left. Each
-closes when the program that wrote such files says the same, or the rule
-goes.
-
-| what | known | what would close it |
-|---|---|---|
-| two tolerances no specification supports: MacBinary I's nonzero-date test and DiskDoubler's stored header CRC of zero | the zero CRC kept by the maintainer (DECISIONS.md 2026-12-14, *the tolerances only XADMaster had*); the date test's replacement, the stream's length alone, priced on branch `macbinary-length-rule` (+76 B in two overlays, every suite agreeing) and the maintainer's call | the writer that made such files, or the tolerance dropped |
 
 ## The metadata the archives hold and the readers drop
 

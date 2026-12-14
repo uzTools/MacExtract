@@ -1424,9 +1424,12 @@ differ on two, both that character.
 
 `.dl`: graded by hexbin and by SUMacC's own `tohex` (the writer) and
 `fromhex` (its reader), built from `reference/sumacc` at run time. The
-wild file must be what `tohex` writes for its fork; then 24 cases on
+wild file must be what `tohex` writes for its fork; then cases on
 `tohex`'s output and that file, each with what hexbin and `fromhex` must
-say. Shown to fail: the build before `.dl` fails 14 checks, and the 16-bit
+say: among them a rewrapping at 33 (odd lines, which hexbin refuses) read
+here, one at 31 (narrower than a resource fork's header) refused, and a
+line break inside the sum refused, as `fromhex` refuses it (the build
+before 2026-12-14 fails the first and the last). Shown to fail: the build before `.dl` fails 14 checks, and the 16-bit
 sum of 2026-10-24 fails the high-half case.
 
 **What it cannot see.** Only BinHex 2.0 has written anything here; a

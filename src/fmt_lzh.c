@@ -32,7 +32,8 @@
  *       OS-9/68k's short level 2 size, -lhd-, and LHArk. Read as a
  *       table, with the evidence: docs/formats/lzh-header.md.
  *       **Nothing in this file is XADMaster's since 2026-09-22**; its last
- *       fact, OS/2's 0x7f creation date, went 2026-12-14.
+ *       fact, OS/2's 0x7f creation date, is LHA for OS/2's own since
+ *       2026-12-14.
  *
  * What is NOT here, and why:
  *   -lhx-, PMarc (-pm0-/-pm1-/-pm2-)  A different container family
@@ -763,15 +764,20 @@ static int lzh_ext(UncCtx *c, uint32_t at, uint32_t size, uint8_t *name,
                 return UNC_ERR_TRUNCATED;
             le->xctime = lzh_filetime(b);
             le->xmtime = lzh_filetime(b + 8);
+        } else if (type == 0x7f && n >= 16) {
+            /* OS/2's attribute header: DOS attribute u16, UNIX permission
+             * u16, GID u16, UID u16, then the creation time and the last
+             * access time, u32 Unix times, little-endian. Only the
+             * creation time is taken, and 0x41 wins.
+             * Source: LHA for OS/2 2.08's own source (lha2-208.zip,
+             * source.lzh): header.tex, the table under 属性ヘッダ, and
+             * header.c, case 0x7f, ctime at +9 and atime at +13 of the
+             * record (DECISIONS.md 2026-12-14, *the rules DiskDoubler
+             * wrote down*). */
+            if (unc_read_at(c->io, at + 1, b, 12) != UNC_OK)
+                return UNC_ERR_TRUNCATED;
+            if (!le->xctime) le->xctime = unc_unix_to_mac(unc_get_u32le(b + 8));
         }
-        /* OS/2's 0x7f is not read. No document here gives its layout
-         * (LHa for UNIX names it, lhasa and deark skip it), and the one
-         * reading there was, XADLZHParser.m's, calls its u32 at +8 the
-         * creation date: in the four records OS/2 LHA 2.08 wrote with
-         * times (lhasa's lha_os2_208) that u32 is the header's own
-         * modification time, three equal and one 2 s off, and the one at
-         * +12 is later, which nothing here can name
-         * (DECISIONS.md 2026-12-14, *the rules DiskDoubler wrote down*). */
         return UNC_OK;
     }
     if (n > UNC_NAME_MAX) {
@@ -1056,7 +1062,12 @@ static int lzh_maclha_header(const uint8_t *mb, uint32_t origsize,
     if (mb[0] != 0 || mb[74] != 0 || mb[82] != 0) return 0;
     for (i = 108; i <= 115; i++) if (mb[i] != 0) return 0;
     if (mb[1] == 0 || mb[1] > 63) return 0;
-    /* The name, and nothing but the name, in the 63-byte field. */
+    /* The entry's LEAF name, and nothing but it, in the 63-byte field:
+     * the entry's name carries its folders (MacLHA 2.24's l1_subdir:
+     * subdir/subdir2/hello.txt, the header hello.txt). */
+    for (i = namelen; i > 0 && name[i - 1] != '/'; i--) ;
+    name += i;
+    namelen -= i;
     if (mb[1] != namelen) return 0;
     for (i = 0; i < namelen; i++) if (mb[2 + i] != name[i]) return 0;
     for (i = namelen; i < 63; i++) if (mb[2 + i] != 0) return 0;
@@ -1164,6 +1175,9 @@ int unc_lzh_extract(UncCtx *c)
             if (unc_fork_pos(&o) == 128) {
                 uint32_t k;
                 for (k = 0; k < 128; k++) mb[k] = o.buf[k];
+                /* No stream: a MacBinary I header here, which has no
+                 * CRC, is one only on MacLHA's own evidence, the name
+                 * and the exact length (lzh_maclha_header). */
                 mac = unc_macbinary_probe(mb, 128, 0) ||
                       lzh_maclha_header(mb, e.origsize, info.name,
                                         info.name_len);

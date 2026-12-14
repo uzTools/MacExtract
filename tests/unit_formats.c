@@ -180,7 +180,22 @@ static void test_macbinary(void)
         memset(z + 99, 0, 27);                  /* 99..125: no CRC, I */
         test_make_memio(&io, &m, z, len);
         CHECK(unc_sniff(&io) == UNC_FORMAT_MACBINARY);
+        /* Bytes after the forks do not count against it, as StuffIt
+         * Expander 4.0.2 unwraps such a file (DECISIONS.md, *the
+         * tolerances only XADMaster had*). */
         test_make_memio(&io, &m, z, len + 300);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_MACBINARY);
+        test_make_memio(&io, &m, z, 128 + 11);   /* cut in the rsrc fork */
+        CHECK(unc_sniff(&io) != UNC_FORMAT_MACBINARY);
+
+        /* WITH dates, the same: the length decides every I header since
+         * 2026-12-14, where XADMaster's date test took a cut one too. */
+        z[91] = 0xA0; z[95] = 0xA1;
+        test_make_memio(&io, &m, z, len);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_MACBINARY);
+        test_make_memio(&io, &m, z, len + 300);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_MACBINARY);
+        test_make_memio(&io, &m, z, 128 + 11);   /* cut in the rsrc fork */
         CHECK(unc_sniff(&io) != UNC_FORMAT_MACBINARY);
         test_make_memio(&io, &m, arc, len);
     }
