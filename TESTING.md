@@ -497,7 +497,7 @@ manifest does not show.
 |---|---|---|---|
 | StuffIt | 2,731 | 0 | **StuffIt Expander 4.0.2** corroborates 230 of 233 archives on both forks (`sitexp.py`); recorded in the manifests' `oracle` 2026-11-08. Deluxe 2.0.1 grades the Optimizer subset's forks (`run_sitopt.py`); `sitopt-wild-Phantom.sit`'s resource fork **StuffIt Expander 7.0.3**, 2026-12-14. `synth-sit-rle90.sit`, which 4.0.2 calls damaged and 7.0.3 writes nothing for, `tools/synth_sit1.py`'s input (the bytes that went in), recorded 2026-12-14 |
 | Compact Pro | 1,470 | 0 | **StuffIt Expander 4.0.2** corroborates all 108 archives fork-for-fork (`cptexp.py`); recorded in the manifests' `oracle` 2026-11-07 |
-| StuffIt 5 | 1,132 | 148 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 148 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 147 empty data forks (the 144 empty entries it never writes among them; the 20 of the entries it installed are its, counted 2026-12-14) and StuffIt Engine's resource fork of that archive, for which Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` (2026-12-14). `synth-sit14.sit`, which 7.0.3 writes nothing for, `tools/synth_sit14.py`'s input, recorded 2026-12-14 |
+| StuffIt 5 | 1,132 | 146 | **StuffIt Expander 5.5** corroborates 32 of 34 archives on both forks (`sit5exp.py`); recorded in the manifests' `oracle` 2026-11-28; `sit14-wild-sitdlx703.sit` by 7.0.3's own Installer (136 of its forks); the other 146 stay `unar`'s, *StuffIt 5 against StuffIt Expander 5.5*: 145 empty data forks (the 144 empty entries it never writes among them; the 20 of the entries it installed are its, counted 2026-12-14) and StuffIt Engine's resource fork of that archive, for which Expander 7.0.3 writes nothing, typed `SIT5` or `SIT!` (2026-12-14). `synth-sit14.sit`, which 7.0.3 writes nothing for, `tools/synth_sit14.py`'s input, recorded 2026-12-14 |
 | Zip | 646 | 0 | **Info-ZIP UnZip 6.00** reproduces 15 archives' forks, **UnZip 1.01** for the Macintosh `shrink-wild-titanic.zip`'s (*Zip against Info-ZIP's UnZip*); recorded 2026-12-14; 48 forks deark |
 | MacBinary | 474 | 0 | **deark** reproduces 237 of 244 files' forks (*MacBinary against deark*); recorded 2026-12-14; 8 forks by container arithmetic. the six unpadded MacBinary I files' data forks deark too (*The last readers*) |
 | BinHex (4.0) | 408 | 0 | **macutils `hexbin`** reproduces 203 of 204 files' forks (*BinHex against macutils' hexbin*); recorded 2026-12-14. `gantt-chart-fmpro-20.hqx`, on which `hexbin` crashes, deark (*The last readers*) |
@@ -519,7 +519,7 @@ manifest does not show.
 **What it says.** Compact Pro (1,470) left the `unar`-sole count 2026-11-07,
 StuffIt (2,695 of 2,708) 2026-11-08 and StuffIt 5 (818 of 828) 2026-11-28,
 each with the writer's Expander recorded in its manifests' `oracle` (below);
-the total is now 148 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
+the total is now 146 (arithmetic: 2,662 + the 8 forks `sit5v3-stuff520.sit`
 added − 818 + the 227 data and 77 resource forks of `sit14-wild-sitdlx703.sit`
 − the 136 non-empty forks its own Installer graded − PackIt's 38 and 20 of
 LZH's 24, 2026-12-13 − 164 of tar's 172 and Zip's 612, 2026-12-14 − 406 of BinHex's 408 and
@@ -528,7 +528,8 @@ grade − DD Expand's 16 and Phantom's resource fork − Norton DiskDoubler Pro'
 Salient's code's one of `dd37` − the 24 forks of `synth-sit-rle90.sit`, `synth-sit14.sit`
 and `synth-now-mixed.now`, whose generators' inputs were never recorded as theirs − Expand Now's
 own self-extractor's 2 − the 20 empty data forks the 7.0.3 Installer wrote equal, never counted − `dd37`'s
-empty data fork, DiskDoubler 3.7's). All of them are one StuffIt 5
+empty data fork, DiskDoubler 3.7's − the two entries of that archive `unar` recorded no hash for,
+`!Aladdin` and `!StuffIt Office Add-Ins`, unadjudicated and not `unar`'s, corrected 2026-12-14). All of them are one StuffIt 5
 archive's.
 Every cross-platform format has a reader of record besides `unar` since
 2026-12-14 (corrected that day): Info-ZIP's UnZip, a Mac UnZip and PKSFX
