@@ -223,7 +223,7 @@ entry they take 86,088 B of the floppy's 391 KB, as one deflate stream about
 about 80 KB. **What would close it:** a `.tar.gz` with bsdtar's `._`
 sidecars, which the tar reader applies, built by `companion/make_helpers.py`,
 checked by `check_helpers.py` and on Mini vMac at 512K and 1 MB. An
-unfinished attempt is in worktree `agent-a8c424613f8d775bc` (not committed).
+unfinished attempt is tag `archive/helpers-targz` (not on main).
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
