@@ -1582,6 +1582,19 @@ int unc_btoa_extract(UncCtx *c);
  * headers. */
 UncFormat unc_yenc_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_yenc_extract(UncCtx *c);
+
+/* The scan both yEnc probes make (fmt_yenc_probe.c): the lines of a file's
+ * first 16 KB or last 512 bytes, and a keyword in one. */
+typedef struct UncYeScan {
+    UncIO   *io;
+    uint32_t pos, size;
+    int32_t  n, i;
+    uint8_t  chunk[256];
+} UncYeScan;
+void unc_yenc_open(UncYeScan *s, UncIO *io, int tail);
+int32_t unc_yenc_line(UncYeScan *s, uint8_t *ln, int32_t cap);
+const uint8_t *unc_yenc_tag(const uint8_t *ln, const char *t);
+int unc_yenc_begin(const uint8_t *ln);
 UncFormat unc_uu_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_uu_extract(UncCtx *c);
 

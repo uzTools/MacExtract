@@ -395,6 +395,11 @@ typedef char kCacheKeepIsReserve[kCacheKeep == kMemReserveMax + 16L * 1024 ? 1 :
  * its use, so it is never locked. */
 static SegCache gC;                 /* seg_types.h names its fields */
 static Boolean gCacheOn;            /* set by the first entry's begin */
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+static unsigned char gSurState;     /* beside gCacheOn: two one-byte statics
+                                     * leave no alignment hole (see the
+                                     * folder around the root, below) */
+#endif
 
 /* A set's parts are held whole in the same block (DECISIONS.md
  * 2026-12-01, *the set read ahead whole*) by the set code (cache_hold,
@@ -2248,7 +2253,6 @@ static OSErr MyHDelete(short vol, long dir, ConstStr255Param name)
  * 2) is a new sink whose parts go in the same folder. */
 static ConstStr255Param gArcName;   /* what the user opened (layer 0) */
 static long gSurDir;
-static unsigned char gSurState;
 
 __attribute__((noinline)) static void SurMake(MacSink *s)
 {
@@ -4139,6 +4143,19 @@ static OSErr OpenArchiveFork(short vol, long dir, ConstStr255Param name,
     }
 }
 
+/* A format whose output is another layer's input: an envelope, or a set
+ * joined into the file it was cut from. */
+static int IsLayer(UncFormat f)
+{
+    switch (f) {
+    case UNC_FORMAT_SITSEG: case UNC_FORMAT_DDSEG:
+    case UNC_FORMAT_YENCSEG: case UNC_FORMAT_SPLIT:
+        return 1;
+    default:
+        return unc_format_is_envelope(f);
+    }
+}
+
 static int RunExtract(short inVol, long inDir, ConstStr255Param name,
                       short outVol, long outDir,
                       short origVol, long origDir,
@@ -4502,9 +4519,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
      * parts are listed after its data fork's. */
     {
         UncFormat lf = sh ? sh->desc.scheme : extractedAs;
-        gLstOnly = gRead && !unc_format_is_envelope(lf) &&
-                   lf != UNC_FORMAT_SITSEG && lf != UNC_FORMAT_DDSEG &&
-                   lf != UNC_FORMAT_SPLIT && lf != UNC_FORMAT_YENCSEG;
+        gLstOnly = gRead && !IsLayer(lf);
         opt.list_only = gLstOnly;
         /* A Read's report starts again with each layer too: what an
          * earlier layer said was of a file now deleted. */
@@ -6513,11 +6528,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
             if (shape.fileCount != 1 || !shape.name[0]) break;
             /* Only an envelope — or a segmented set, which yields the
              * file it was cut from — has another layer under it. */
-            if (!unc_format_is_envelope(shape.fmt) &&
-                shape.fmt != UNC_FORMAT_SITSEG &&
-                shape.fmt != UNC_FORMAT_DDSEG &&
-                shape.fmt != UNC_FORMAT_YENCSEG &&
-                shape.fmt != UNC_FORMAT_SPLIT) break;
+            if (!IsLayer(shape.fmt)) break;
             /* An application is where the chain stops, whatever its data
              * fork holds: an installer or a self-extracting archive is run,
              * and what it installs is not what its data fork extracts to

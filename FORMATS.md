@@ -1190,13 +1190,14 @@ Usenet took up*).
 
 **Costs.** Its own image, 3,124 B, kept apart from btoa's for the reader of
 the code (DECISIONS.md 2026-12-14, *the encoding Usenet took up*); its probe
-is 452 B of the sniffer's image. Peak heap 9,133 B, one allocation whatever
+and the line scan the set's probe shares are 566 B of the sniffer's image. Peak heap 9,133 B, one allocation whatever
 the input: 32 parts that may come early, two 4 KB buffers and the keyword
 line. The set scheme (measured, `tools/retake_budgets.py`): the sniffer's
-image +1,572 B (the probe and the set's identity), the bundle +1,584 B,
-the set shell's two images +8 and +2 B, and the shipped application's
-resident CODE +40 B and A5 +40 B (a format's rows in the dispatch, release
-and join tables); the all-resident control +1,624 B CODE and +56 B A5. No
+image +828 B (the set's probe and identity, 852 B of code over the shared
+scan), the bundle +840 B, the set shell's two images +8 and +2 B, and the
+shipped application's resident CODE and A5 +0 B (the shell's two lists of
+the sets that yield a file are one function, and a one-byte static moved
+beside another); the all-resident control +820 B CODE and +60 B A5. No
 tier's tally moves (`tools/run_tiers.py --check`).
 
 ## base64 and MIME, the armour that replaced the others
@@ -2756,7 +2757,7 @@ the engine table's row and name and the keep set's two bytes; the `idcp`
 type in the bundle is a map entry outside that unit, 12 B by LZ4's
 measurement, not re-measured on the probe. `ovl_zipold` 18,720 → 21,934 B,
 `ovl_sniff` +168, the bundle 204,520 B. A Tome keeps `ovl_zipold` and the
-codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->247,382 B at System 6.0.8 / 512 KB,
+codecs (*What each format is granted*): <!-- grant: sys6-512K zipold codecs -->247,462 B at System 6.0.8 / 512 KB,
 three times its peak. Deepest chain 944 B (`tools/stack_depth.py`).
 
 **'part' resources** (since 2026-11-11; DECISIONS.md 2026-11-11, *the

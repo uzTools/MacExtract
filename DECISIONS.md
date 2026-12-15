@@ -704,8 +704,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
 - 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
-- 2026-12-14 (the BinHex Davis ended with) — William Davis's BinHex 3.0.0 `.hex`, a flagless `#` line and one fork in BinHex 2.0's markers, is read as 2.0's reader reads it; 0 B resident, +186 B of the BinHex image
-- 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; +40 B resident, +1,572 B of the sniffer, no tier moves; yEnc TZ not run on a set
+- 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
 
 ---
 
@@ -29987,45 +29986,7 @@ file from the wild is here (OPEN_ITEMS.md, *yEnc: what is left*).
 Installing uudeview, a second reader from Debian, was refused by this
 session's permissions twice; Helbing's decoder and yEnc TZ stand in for it.
 
-## 2026-12-14 (the BinHex Davis ended with) — William Davis's BinHex 3.0.0 `.hex`, a flagless `#` line and one fork in BinHex 2.0's markers, is read as 2.0's reader reads it; 0 B resident, +186 B of the BinHex image
-
-**Claim (measured, from the listing; not run).** Davis's BinHex 3.0.0
-(MS-BASIC, as Thomas Newton posted it to comp.sources.unix on 10 December
-1984; `reference/notes/binhex_davis_3.0.0_1984.txt`) writes a `.hex` the
-build before refused ("format not recognized"): `#`, the type and the
-creator and nothing else (nine characters, where BinHex 2.0 has `$` and
-four flag digits), then `***DATA FORK` or `***RESOURCE FORK`, **one fork
-only**, 32 bytes a line, `***END OF DATA`, `***CHECKSUM:hh`
-(`docs/formats/binhex2.md`, *William Davis's BinHex 3.0.0*). BinHex 2.0's
-own reader takes the type and creator from the eight characters after the
-`#` and flags only if a `$` follows, so it reads this header with flags 0;
-with `$0000` appended `hx_walk` already read it byte for byte. The
-hypothesis of the 1.0.0 entry (that 3.0's `.hex` is 2.0's) is replaced by
-that: the layout is 2.0's but for the header's flags and the one fork.
-
-**Done.** The probe takes a nine-character `#` line whose next non-empty
-line starts `***DATA FORK` or `***RESOURCE FORK`; the reader takes it as a
-2.0 document with flags 0 (`hx_walk`), so the sum is checked and a missing
-sum line is refused, as for every 2.0-shaped file here. The marker must be
-one of the two forks, not any `***` line: `#define X` is nine characters
-too, and `#define X` then `***DATA FORK` is what the writer makes of type
-`defi`, creator `ne X`, so it is taken. Davis's 1.0.0 (a nine-character
-line, then upper-case hex) is unchanged. None of the fixtures or the files
-under `reference/` changes its sniff.
-
-**Cost.** Shipped resident CODE and A5: 0 B. The BinHex image +186 B, the
-sniffer's +384 B, the bundle +572 B; the all-resident control +600 B CODE,
-+24 B A5. No tier's tally moved (`run_tiers.py --check`).
-
-**Graded against** the listing's writer, transcribed into `run_hecx.py`
-as `davis3` (TESTING.md, *BinHex before 4.0 and `.dl`*): 34 checks, the 25 that
-read or sniff failing on the build before (the rest refuse, which it does too). **Not run:** the program's menu is a
-mouse hit test that Mini vMac's clicks did not trigger
-(`~/.cache/macextract/vmac/specimens/davis3-binhex/README.txt`), so no
-file it wrote is graded; what it writes is the listing's, unverified by
-execution. Davis's versions between 1.0.0 and 3.0.0 and Lempereur's
-BinHex 1.0 are still not found (OPEN_ITEMS.md).
-## 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; +40 B resident, +1,572 B of the sniffer, no tier moves; yEnc TZ not run on a set
+## 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
 
 **Claim (measured).** OPEN_ITEMS.md's first yEnc item said a post saved
 across several files was read a file at a time, and a file that did not
@@ -30077,14 +30038,29 @@ post as the envelope yEnc is (the layer under it is read next), in the two
 places that name the sets that yield a file (`mac/macextract_mac.c`) and
 in the CLI's `layer_unwraps`.
 
-**Cost (measured, `tools/retake_budgets.py`).** Shipped CODE +40 B, A5 +40
-B (hypothesis: the new format's rows in the tables indexed by format, and in the join's); the
-sniffer's image +1,572 B, which is the 512K lanes' grants -1,652 B at
-`sys6-512K`; the bundle +1,584 B; the all-resident control +1,624 B CODE
-and +56 B A5. `tools/run_tiers.py --check` exits 0: no tier's tally moves,
-and the control lane is 61/74 at sys6-512K as before (its short-by figures
-grow, `derived-unshar_1.11_folder.sit` to 5,076 B, which it already did
-not pass).
+**Cost (measured, `tools/retake_budgets.py`, against c1349c87).** The first
+cut cost the shipped build CODE +40 B and A5 +40 B, the sniffer +1,572 B.
+The resident +40 was two more comparisons in `macextract_mac.c`'s lists of
+the formats that yield a file (`ExtractOne` 5,970 -> 6,010 B); as one
+function, `IsLayer`, with a `switch` (the compiler turns four chained
+compares with an enumerator at 56 into a bitmask, a range test and a
+`seq`; the `switch` is 46 B) the code is back to 30,940 B exactly. The A5
++40 was not the new row (`gRun` +2 B) but the layout: CODE's end moves the
+32-aligned object after it, and the extra 2 B pushed `_ebss` over its
+16-byte round; `gSurState` (one byte, alone, with a hole each side) now
+sits beside `gCacheOn` and the hole is gone: 5,588 B, as before, shipped
+CODE, A5 and lazy CODE all 0 B. The sniffer is smaller because the set's
+probe reads its lines with yEnc's own scan (`unc_yenc_line`, `unc_yenc_tag`,
+now shared, lines NUL-ended so a keyword search takes no length) and no
+longer checks what the reader checks (`=ypart`, `begin` and `end`) nor
+cuts a name's quotes and trailing spaces (every part of a post repeats the
+same line): sniffer +828 B, bundle +840 B, SEGRUN +8, SEGSETUP +2; the
+all-resident control +820 B CODE and +60 B A5. Re-shown after the trim, each
+mutation fails `test_yencseg` (fingerprint without the name's CRC, the size
+or the count; part fixed at 1); of the harness, part fixed at 1 fails 19
+cases, a fingerprint without size or count 2, and one without the name none:
+the name is the unit check's alone.
+`tools/run_tiers.py --check` exits 0: no tier's tally moves.
 
 **Graded.** `tests/harness/run_yenc.py` (TESTING.md, *yEnc*): 24 set cases
 written to a directory of their own, opened from the first, a middle and
