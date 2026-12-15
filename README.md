@@ -24,7 +24,7 @@ over at 68kmla.org for their redesigned icons!
 ## Download
 
 **[Latest release](https://github.com/uzTools/MacExtract/releases/latest)**,
-currently **v0.47.0**, or from the tree:
+currently **v0.48.0**, or from the tree:
 
 | | |
 |---|---|

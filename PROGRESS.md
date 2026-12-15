@@ -1,7 +1,6 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.47.0 (2026-12-02) but M81,
-M82 and M83, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15), and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.

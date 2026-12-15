@@ -376,13 +376,13 @@ data 'MExt' (0, "MacExtract") {
    the fifth. */
 
 resource 'vers' (1, "MacExtract") {
-    0x00, 0x47, release, 0x00, verUS,
-    "0.47.0",
-    "0.47.0"
+    0x00, 0x48, release, 0x00, verUS,
+    "0.48.0",
+    "0.48.0"
 };
 
 resource 'vers' (2, "MacExtract") {
-    0x00, 0x47, release, 0x00, verUS,
-    "0.47.0",
-    "0.47.0"
+    0x00, 0x48, release, 0x00, verUS,
+    "0.48.0",
+    "0.48.0"
 };

@@ -1,4 +1,4 @@
-MacExtract v0.47.0
+MacExtract v0.48.0
 ==================
 
 Which file to download, how to get it onto your Mac and what it opens: https://github.com/uzTools/MacExtract#readme. What earlier versions changed: CHANGES.md in the same place.
