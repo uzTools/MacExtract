@@ -30055,7 +30055,7 @@ now shared, lines NUL-ended so a keyword search takes no length) and no
 longer checks what the reader checks (`=ypart`, `begin` and `end`) nor
 cuts a name's quotes and trailing spaces (every part of a post repeats the
 same line): sniffer +828 B, bundle +840 B, SEGRUN +8, SEGSETUP +2; the
-all-resident control +820 B CODE and +60 B A5. Re-shown after the trim, each
+all-resident control +820 B CODE and +76 B A5. Re-shown after the trim, each
 mutation fails `test_yencseg` (fingerprint without the name's CRC, the size
 or the count; part fixed at 1); of the harness, part fixed at 1 fails 19
 cases, a fingerprint without size or count 2, and one without the name none:
