@@ -31,14 +31,16 @@ Checked, each from where it is decided:
   - 'vers' 1 carrying UNC_VERSION, MacExtract's own (a release bumps both);
   - the size, against a ceiling: a helper is on every floppy twenty times.
 And, with hfsutils, dist/: the helpers zip, the three floppies' helpers,
-Desktop files and layout (check_dist, check_layout), and dist/MacExtract.sit
-against the 800K floppy (check_sit).
+Desktop files and layout (check_dist, check_layout), the 400K floppy's
+MacExtract-Helpers.tar.gz (check_dist: typed 'Gzip' MExt, byte for byte what
+make_helpers.py --targz writes, its members the zip's sidecars), and
+dist/MacExtract.sit against the 800K floppy (check_sit).
 
 What it CANNOT see: whether the Finder of a given System accepts the bundle,
 draws the icon, or hands the helper an archive; whether the hand-off to a
 running MacExtract arrives. Those are emulator runs, recorded in DECISIONS.md.
 """
-import argparse, os, shutil, struct, subprocess, sys, zipfile
+import argparse, io, os, shutil, struct, subprocess, sys, tarfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -338,6 +340,7 @@ def check_dist(stub):
                 bad.append(f"dist/{img}: MacExtract Helpers holds {got}, not {names}")
             bad += [f"dist/{img}: {x}" for x in check_layout(os.path.join(ROOT, "dist", img))]
     mfs = os.path.join(ROOT, "dist", "MacExtract-400K.img")
+    bad += check_targz(mfs, M, built, tmp)
     got_d = os.path.join(ROOT, ".tmp", "check-DesktopMFS.bin")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "vmac", "mkmfs.py"),
                         mfs, "--extract", "Desktop", got_d], capture_output=True)
@@ -346,6 +349,49 @@ def check_dist(stub):
     if r.returncode or D.macbin_split(open(got_d, "rb").read())[2] != D.macbin_split(want_d)[2]:
         bad.append("dist/MacExtract-400K.img: no Desktop file, or not the one make_helpers.py "
                    "--mfs builds — run tools/make_dist.sh")
+    return bad
+
+
+def check_targz(mfs, M, built, tmp):
+    """The 400K floppy's helpers: MacExtract-Helpers.tar.gz, typed 'Gzip'
+    with MacExtract's creator, byte for byte the gzipped tar make_helpers.py
+    --targz writes from this tree's stub (its gzip header has no name and
+    no time, so the bytes are fixed), and in it every helper's AppleDouble
+    sidecar, then the empty helper, under the "MacExtract Helpers" folder,
+    the sidecar bytes the zip carries. What it cannot see: that
+    MacExtract's tar reader takes them (tests/ and the emulator do)."""
+    bad = []
+    if not os.path.isfile(mfs):
+        return ["dist/MacExtract-400K.img is missing — run tools/make_dist.sh"]
+    got = os.path.join(tmp, "check-400K.bin")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "vmac", "mkmfs.py"),
+                        mfs, "--extract", "MacExtract-Helpers.tar.gz", got], capture_output=True)
+    if r.returncode:
+        return ["dist/MacExtract-400K.img: no MacExtract-Helpers.tar.gz — run tools/make_dist.sh"]
+    h, data, _r = D.macbin_split(open(got, "rb").read())
+    if h[65:73] != b"GzipMExt":
+        bad.append(f"dist/MacExtract-400K.img: MacExtract-Helpers.tar.gz is typed "
+                   f"{h[65:69]!r}{h[69:73]!r}, not 'Gzip' MExt")
+    fresh = os.path.join(tmp, "check-helpers.tar.gz")
+    M.write_targz(fresh, built)
+    if data != open(fresh, "rb").read():
+        bad.append("dist/MacExtract-400K.img: MacExtract-Helpers.tar.gz is STALE: not the "
+                   "tar.gz this tree builds — run tools/make_dist.sh")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
+        members = {m.name: (t.extractfile(m).read() if m.isfile() else None)
+                   for m in t.getmembers()}
+    want = {M.FOLDER: None}              # tarfile names a directory without its '/'
+    for name, mb in M.helpers(built):
+        want[f"{M.FOLDER}/._{name}"] = M.sidecar(mb)
+        want[f"{M.FOLDER}/{name}"] = b""
+    if set(members) != set(want):
+        bad.append(f"dist/MacExtract-400K.img: MacExtract-Helpers.tar.gz holds "
+                   f"{len(members)} members, not the {len(want)} the helpers make")
+    else:
+        for k in want:
+            if members[k] != want[k]:
+                bad.append(f"dist/MacExtract-400K.img: MacExtract-Helpers.tar.gz: {k}: "
+                           f"not the helper's sidecar or empty fork")
     return bad
 
 
@@ -547,7 +593,7 @@ def main():
         return 1
     print(f"helpers: {os.path.basename(path)}: {size} B (ceiling {CEILING}), "
           f"one CODE segment, one icon family, every FREF on local 0, none for APPL"
-          + ("" if a.file else "; the helpers zip, both images and MacExtract.sit current"))
+          + ("" if a.file else "; the helpers zip, the 400K's tar.gz, both images and MacExtract.sit current"))
     return 0
 
 

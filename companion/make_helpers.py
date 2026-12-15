@@ -3,6 +3,7 @@
 
     python3 companion/make_helpers.py build/stub/Stub.bin -o DIR
     python3 companion/make_helpers.py build/stub/Stub.bin --zip OUT.zip
+    python3 companion/make_helpers.py build/stub/Stub.bin --targz OUT.tar.gz
     python3 companion/make_helpers.py build/stub/Stub.bin --desktop OUT.bin \
         --app dist/MacExtract.bin --dirid N
     python3 companion/make_helpers.py build/stub/Stub.bin --desktop OUT.bin \
@@ -29,7 +30,7 @@ bundle too, as System 6.0.8's Finder files them, because a Finder cannot
 write them onto a locked floppy (2026-11-14, *the floppy that works
 locked*); `--mfs` writes the 400K's, MacExtract's bundle alone.
 """
-import argparse, os, struct, sys, zipfile
+import argparse, calendar, gzip, io, os, struct, sys, tarfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -97,6 +98,37 @@ def write_zip(path, stub):
         put(f"__MACOSX/{FOLDER}/", b"")
         for name, mb in hs:
             put(f"__MACOSX/{FOLDER}/._{name}", sidecar(mb))
+
+
+def write_targz(path, stub):
+    """--targz: the same folder as one gzipped ustar tar, what the 400K
+    floppy carries. The folder, then each helper as its sidecar and then the
+    helper itself: tar_side (src/fmt_tar.c) holds a `._name` only when the
+    member after it is the file it names, so the pair is written together,
+    never the sidecars first. Its data fork is empty, as in the zip. Fixed
+    times, owner 0, no names in the gzip header, so the same tree writes the
+    same bytes."""
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        def put(name, data=b"", isdir=False):
+            i = tarfile.TarInfo(name)
+            i.mtime = calendar.timegm(WHEN)
+            i.uid = i.gid = 0
+            i.uname = i.gname = ""
+            if isdir:
+                i.type, i.mode, i.size = tarfile.DIRTYPE, 0o755, 0
+                t.addfile(i)
+            else:
+                i.mode, i.size = 0o644, len(data)
+                t.addfile(i, io.BytesIO(data))
+        put(FOLDER + "/", isdir=True)
+        for name, mb in sorted(helpers(stub)):
+            put(f"{FOLDER}/._{name}", sidecar(mb))
+            put(f"{FOLDER}/{name}", b"")
+    with open(path, "wb") as f:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0,
+                           compresslevel=9) as g:
+            g.write(raw.getvalue())
 
 
 # The Finder's own stamp in the 6-byte signature resource it files beside
@@ -210,6 +242,7 @@ def main():
     ap.add_argument("stub", nargs="?", help="the stub build's MacBinary (Stub.bin)")
     ap.add_argument("-o", "--outdir")
     ap.add_argument("--zip")
+    ap.add_argument("--targz", help="the helpers folder as a gzipped tar (the 400K floppy's)")
     ap.add_argument("--desktop")
     ap.add_argument("--dirid", type=int)
     ap.add_argument("--app", help="MacExtract's MacBinary, for --desktop")
@@ -230,6 +263,9 @@ def main():
     if a.zip:
         write_zip(a.zip, stub)
         print(f"make_helpers: {a.zip}, {os.path.getsize(a.zip)} B")
+    if a.targz:
+        write_targz(a.targz, stub)
+        print(f"make_helpers: {a.targz}, {os.path.getsize(a.targz)} B")
 
 
 if __name__ == "__main__":

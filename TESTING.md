@@ -2977,7 +2977,7 @@ source produced the same payload hash.
 **What it cannot see:**
 
 - **The floppy images.** `make_dist.sh` round-trips each raw image's
-  application, `Read Me` and (400K) helpers zip against what it wrote, and
+  application, `Read Me` and (400K) helpers tar.gz against what it wrote, and
   each Disk Copy `.dsk` against its raw `.img` with `tools/mkdc42.py
   --check`; the images are volumes with their own dates and are not
   compared byte for byte across runs. No Disk Copy has opened a `.dsk`,

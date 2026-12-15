@@ -160,7 +160,7 @@ in [FORMATS.md](FORMATS.md).
   needs HFS, which that machine has only with a Hard Disk 20. With one it
   extracts on an emulator; nobody has tried a real one yet. If you have
   one, the 400K floppy above is the test: start up from the Hard Disk 20,
-  put the floppy in, double-click `MacExtract-Helpers.zip` and choose the
+  put the floppy in, double-click `MacExtract-Helpers.tar.gz` and choose the
   Hard Disk 20, then [tell us](https://github.com/uzTools/MacExtract/issues)
   what happened: a "MacExtract Helpers" folder, or the ID number if it
   bombs. A Macintosh 128K is too small.

@@ -707,6 +707,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
 - 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
 - 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
+- 2026-12-15 (the helpers as a tar on the 400K) — the 400K floppy carries MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the helpers zip (93,316 B): 84 KB free, not 2 KB; the zip stays the download; 25 of 25 helpers identical to the zip's on two emulated Macs
 
 ---
 
@@ -30207,3 +30208,19 @@ moves with MANUAL_TESTS if it is ever asked). Not read: leading junk,
 multi-file Binary II, bzip2's randomised blocks, the Adler-32, the access
 byte (FORMATS.md, *Not done*).
 
+## 2026-12-15 (the helpers as a tar on the 400K) — the 400K floppy carries MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the helpers zip (93,316 B): 84 KB free, not 2 KB; the zip stays the download; 25 of 25 helpers identical to the zip's on two emulated Macs
+
+**Claim (measured).** The 400K MFS floppy's helpers are one gzipped ustar tar, `MacExtract-Helpers.tar.gz`, 9,375 B, typed `Gzip` with creator `MExt` (the FREF `'Gzip'` in `mac/macextract_icons.r` already claims it). The zip it replaces was 93,316 B, one entry per helper, each compressed alone; the floppy had 2 KB free, now 84 KB (drFreeBks 2 to 84; the Extract dialog reads "84 K free" on the emulated floppy). `dist/MacExtract-Helpers.zip` is unchanged and still the download and the GitHub release asset.
+
+**Layout.** `companion/make_helpers.py --targz` writes the "MacExtract Helpers" folder, then for each helper, sorted by name, its `._name` AppleDouble sidecar and then the helper, empty data fork. The pair is adjacent because `src/fmt_tar.c`'s `tar_side` holds a `._name` only when the member after it is the file it names. Gzip level 9, no name, mtime 0; tar owner 0, fixed mtimes.
+
+**Evidence.**
+- Host, `build/rel/macextract`: `x --forks hidden` of the tar.gz and of the zip give identical trees (25 data forks empty, 25 resource forks byte for byte). `l --finder --meta` of the gunzipped tar and of the zip agree line for line, type, creator and Finder flags included, except the folder's date, which the tar gives in UTC (`Z`) and the zip as wall clock. A tar with one sidecar type byte changed differs in the listing; one resource byte differs in the extraction. The check can fail.
+- Emulator, System 6.0.8, the release application as the boot shell (not a Finder double-click), a Standard File Open of the tar.gz from the 400K floppy, Extract to a blank 800K floppy, eject, host read-back with hfsutils: Mac Plus at 1 MB (`mv-1M-1x`) and Macintosh 512Ke (`mv-512Ke`). On both, 25 of 25 helpers equal the zip's in type, creator, Finder flags, data fork and resource fork. The resource header's bytes 16–127 are the Resource Manager's own (the System rewrites them in memory, as the 2026-11-06 measurement recorded), so they are left out. Frames in `.tmp/emu/`, not committed.
+- `tools/check_helpers.py` now reads the 400K's tar.gz: its type, that it is byte for byte what `--targz` writes from this stub, and its members, the zip's sidecars. Changing one sidecar byte or the tar.gz fails it.
+
+**What this does not show.** Not a Finder double-click on the floppy's icon: the Finder's Open path for the `Gzip` type was not driven, and the FREF is checked only by reading the file. On the 512K, the Mac is a 512Ke, not a 64K-ROM Macintosh 512K with a Hard Disk 20, which is the machine the 400K is for (MANUAL_TESTS.md §6 is still the test there).
+
+**Finding (measured, not in the product).** The CLI's `l` lists a gzip-wrapped tar as one file, `MacExtract-Helpers.tar`, not its members; `x` and `t` unwrap it. A tar.gz made by the system's `tar czf` does the same, so this is the CLI's listing, not the sidecar.
+
+**Consequence.** The 400K's Read Me says `MacExtract-Helpers.tar.gz`. Any helper change now also re-cuts this tar (`make_dist.sh` writes it to the work directory each time, so it cannot go stale on the floppy), and the zip stays for the download, README and release.

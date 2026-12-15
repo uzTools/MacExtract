@@ -22,8 +22,8 @@
 #                    a SuperDrive Mac mounts it (DECISIONS.md 2026-10-14,
 #                    *the floppy a USB drive can write*).
 #   MacExtract-400K.img — a 400K MFS floppy, MacExtract, the "Read Me" and the
-#                    helpers zip, for a 64K-ROM Macintosh 512K with a Hard
-#                    Disk 20.
+#                    helpers as MacExtract-Helpers.tar.gz, for a 64K-ROM
+#                    Macintosh 512K with a Hard Disk 20.
 #   MacExtract-*.dsk — each of the three as a Disk Copy 4.2 image
 #                    (tools/mkdc42.py; DECISIONS.md 2026-11-07, *the floppies
 #                    twice*).
@@ -251,10 +251,15 @@ HOME=$HFS_TMP humount >/dev/null
 python3 tools/make_sit.py dist/MacExtract.sit "$SIT_DIR" --flags MacExtract=0x0400
 
 # A 400K MFS floppy for a Macintosh 512K with a Hard Disk 20: a 64K ROM reads
-# only MFS floppies, and MFS has no folders, so the helpers go as the zip,
-# typed 'ZIP ' with MacExtract's creator to open in it (the maintainer,
-# 2026-11-06; MANUAL_TESTS.md §6).
+# only MFS floppies, and MFS has no folders, so the helpers go as one gzipped
+# tar, typed 'Gzip' with MacExtract's creator to open in it: one stream of
+# the twenty-five helpers compresses to about a tenth of the zip's bytes, on
+# a floppy with 2 KB free (DECISIONS.md 2026-12-15, *the helpers as a tar on
+# the 400K*). The zip stays the download. Written to HFS_TMP, not dist/: the
+# floppy is its only copy, and tools/check_helpers.py rebuilds it the same way.
 MFS=dist/MacExtract-400K.img
+TARGZ="$HFS_TMP/MacExtract-Helpers.tar.gz"
+python3 companion/make_helpers.py build/stub/Stub.bin --targz "$TARGZ" >/dev/null
 # Its Desktop file carries MacExtract's bundle and no 'APPL' list, as the
 # Finders write one on MFS: without one, a locked 400K is refused on 3.0
 # and 6.0.8 (DECISIONS.md 2026-11-14, *the floppy that works locked*;
@@ -263,9 +268,9 @@ python3 companion/make_helpers.py build/stub/Stub.bin --desktop "$HFS_TMP/Deskto
     --app dist/MacExtract.bin --mfs
 python3 tools/vmac/mkmfs.py "$MFS" --name MacExtract dist/MacExtract.bin \
     "$HFS_TMP/DesktopMFS.bin:Desktop" "$HFS_TMP/readme-mfs.bin:Read Me" \
-    --data dist/MacExtract-Helpers.zip MacExtract-Helpers.zip "ZIP MExt" \
+    --data "$TARGZ" MacExtract-Helpers.tar.gz "GzipMExt" \
     --place MacExtract 10 20 --place "Read Me" 10 95 \
-    --place MacExtract-Helpers.zip 10 175 >/dev/null
+    --place MacExtract-Helpers.tar.gz 10 175 >/dev/null
 
 # Each floppy again as a Disk Copy 4.2 image.
 for k in 800K 1440K 400K; do
@@ -316,27 +321,27 @@ PY
     rm -f "$HFS_TMP/roundtrip.bin"
 done
 # The same for the MFS floppy, read back by mkmfs.py's own reader, and its
-# zip byte for byte with its type and creator.
+# tar.gz byte for byte with its type and creator.
 python3 tools/vmac/mkmfs.py "$MFS" --extract MacExtract "$HFS_TMP/roundtrip.bin" >/dev/null
-python3 tools/vmac/mkmfs.py "$MFS" --extract MacExtract-Helpers.zip "$HFS_TMP/zip.bin" >/dev/null
+python3 tools/vmac/mkmfs.py "$MFS" --extract MacExtract-Helpers.tar.gz "$HFS_TMP/tgz.bin" >/dev/null
 python3 tools/vmac/mkmfs.py "$MFS" --extract "Read Me" "$HFS_TMP/readme.bin" >/dev/null
-python3 - "$HFS_TMP/roundtrip.bin" "$HFS_TMP/zip.bin" "$MFS" "$HFS_TMP/readme.bin" "$HFS_TMP/readme-mfs.bin" <<'PY'
+python3 - "$HFS_TMP/roundtrip.bin" "$HFS_TMP/tgz.bin" "$MFS" "$HFS_TMP/readme.bin" "$HFS_TMP/readme-mfs.bin" "$TARGZ" <<'PY'
 import sys
 a = open(sys.argv[1], 'rb').read()
 b = open('dist/MacExtract.bin', 'rb').read()
 z = open(sys.argv[2], 'rb').read()
-want = open('dist/MacExtract-Helpers.zip', 'rb').read()
+want = open(sys.argv[6], 'rb').read()
 r = open(sys.argv[4], 'rb').read()
 rl = int.from_bytes(b[87:91], 'big')
 same = a[128:128 + rl] == b[128:128 + rl]
 flags = (a[73] << 8) | a[101]
 zl = int.from_bytes(z[83:87], 'big')
-zsame = z[65:73] == b'ZIP MExt' and z[128:128 + zl] == want
+zsame = z[65:73] == b'GzipMExt' and z[128:128 + zl] == want and zl == len(want)
 w = open(sys.argv[5], 'rb').read()
 rsame = r[65:73] == b'ttrottxt' and r[83:91] == w[83:91] and r[128:] == w[128:]
 print(f"make_dist: {sys.argv[3]} round-trip: {rl} B resource fork, "
       f"{'identical' if same else 'DIFFERENT'} to the MacBinary, "
-      f"Finder flags 0x{flags:04X}; helpers zip {z[65:73].decode('mac_roman')!r}, "
+      f"Finder flags 0x{flags:04X}; helpers tar.gz {z[65:73].decode('mac_roman')!r}, "
       f"{'identical' if zsame else 'DIFFERENT'}; Read Me "
       f"{r[65:73].decode('mac_roman')!r}, {'identical' if rsame else 'DIFFERENT'}")
 sys.exit(0 if same and flags & 0x2000 and zsame and rsame else 1)
