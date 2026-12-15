@@ -4838,6 +4838,9 @@ DECISIONS.md, *the character that was touched three times*).
       one-drive Mac** (MANUAL_TESTS.md, *A real 68000 Mac*) — except `onedrive.py`'s, on a
       one-floppy Mini vMac build, which counts the disks the System asks
       for after Save while MacExtract runs.
+      Nor a floppy the Finder holds files open on (Desktop DB, Desktop DF):
+      it is no longer ejected, and the walk's floppy has none (DECISIONS.md
+      2026-12-15, *the disk that would not go*).
     - `--wd`: the archive inside a folder, Return accepts the default
       destination; every output must be under that folder, none at the
       root.

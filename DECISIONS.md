@@ -705,6 +705,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
 - 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
 - 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
+- 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
 
 ---
 
@@ -27156,7 +27157,7 @@ accepted the price after his run.
 files equal to the CLI; launch went from 3 disk requests to 1 at 1 MB and
 512Ke.
 
-**Not tested:** two drives (the no-dialog branch), System 7 and Mac OS 9 —
+**Not tested:** two drives (the no-dialog branch; measured 2026-12-15, *the disk that would not go*: a disk with a file open on it is no longer ejected), System 7 and Mac OS 9 —
 in particular whether Standard File's Eject leaves the dimmed offline icons
 the old unmount avoided on the LC 475 (2026-10-13) — zip, MIME and split
 sets on one drive, System 3.0.
@@ -30079,3 +30080,65 @@ had flushed the volume. A post whose part files
 hold several parts each is not joined. No yEnc file from the wild (OPEN_ITEMS.md,
 *yEnc: what is left*, now two items: the set unverified by yEnc TZ, the
 wild file).
+
+## 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
+
+**Claim (measured, System 6.0.8, Mini vMac `mv-4M`).** A split set on a floppy
+with part 3 absent, MacExtract run from a second floppy, asked for part 3 and
+the System's "Please insert the disk: SETMISS" came up over the dialog; it is
+modal, Return and Cancel never reach the dialog, Command-period gave "The disk
+is so full that the folder changes couldn't be recorded", and the run was
+stuck. It was first reported with the destination on the set's own disk
+(`SegHoldDest`'s file open on it). That is not the cause: with the destination
+on the boot disk the same frame came up.
+
+**Evidence.** `SegAskUser` ejects the first disk in a drive that holds no
+wanted part, through Standard File's own Eject (2026-11-17). Eject leaves the
+volume mounted and offline when `UnmountVol` is refused, as it is while any file
+is open on it (2026-10-14). One run per row, same walk, frames in
+`.tmp/setmiss/`:
+
+| run | result |
+|---|---|
+| one floppy drive (`mv-4M-1d`) or the application on the boot disk, the set floppy alone | no alert, the disk goes, Cancel works |
+| the application on a second floppy, destination boot disk | alert (twice) |
+| the filter `SegPartFilter` returns false at once | alert: not our poll |
+| the filter's `SegScanHere` removed | alert |
+| `SFSaveDisk` not preset | no alert, but Standard File ejects the boot disk: not a fix |
+| a probe listing the open files on the disk about to be ejected | two: `Desktop DB` and `Desktop DF`, held by the Finder; none in the first row |
+| those files closed before the eject | no alert, the disk unmounted |
+
+So the cause is files open on the disk when Standard File ejects it.
+Which call then asks for the offline volume is not identified; that part is a
+hypothesis. Why the Finder holds its desktop files on one boot and not another
+is not known either.
+
+**Choice.** `SegLookInDrives` takes a disk to eject only if no file is open on it
+(`SegVolBusy`, an FCB walk). A busy disk is still looked in for the part, and is
+left in its drive; the dialog is the one without the eject. Closing the
+Finder's files was not chosen: they are not ours.
+
+**Behaviour.** One drive, nothing open: as before, the disk is ejected and the
+next put in. One drive, the set's disk is the destination (hypothesis, not run on one
+drive): it is not ejected and only Cancel (go on without the part) leaves;
+the destination cannot be given up while it is being written to
+(`SegHoldDest`), so a part on another disk cannot be reached on that Mac. Two
+drives, destination on the set's disk or Finder files open: the disk stays, the
+part's disk goes in the other drive and is found; a click on Standard File's
+own Eject for such a disk is still the user's, and was not tried. Hard-disk
+destination, set disk with nothing open: ejected as before.
+
+**Verified (2026-12-15, `mv-4M`, `mv-4M-1d`, System 6.0.8).** On the walk that
+failed, the application on a second floppy, no alert comes up and Cancel works
+with the destination on the boot disk and with it on the set's disk (the dialog
+reads "Part 3 of "data.bin" has not been found. No part 3? Click Cancel."), and a part 3 on another disk, put in while the dialog is up,
+gives `data.bin` of 3,000 bytes equal to parts 1-3 joined, on two drives (the set
+disk left in place) and on one (the set disk ejected, the next put in).
+
+**Cost.** CODE and A5 of the eager and lazy builds unchanged; the SEGRUN image
++44 B (9,926 to 9,970), OVL_SAVED and TIERS_CONTROL +32; no tier's tally moves
+(74/74, 72/74, 72/74).
+
+**Not tested.** System 7, Mac OS 9, a real two-drive Mac, a click on Standard
+File's Eject for a disk with files open, a yEnc or zip set on this path
+(the same `SegAskUser`).

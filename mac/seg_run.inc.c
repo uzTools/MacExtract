@@ -478,6 +478,22 @@ static void SegScanHere(SegHost *h, short v, long d);
 /* Set by SegAskUser: the part dialog's hook answers Standard File's
  * Eject on its first call, as if clicked, and clears it. */
 static SEG_DATA Boolean gSegEjectNow;
+/* Whether a file is open on the volume: the destination's hold
+ * (SegHoldDest), or one the Finder keeps (Desktop DB, Desktop DF). */
+static int SegVolBusy(short vol)
+{
+    FCBPBRec f;
+    short ix;
+    for (ix = 1; ix < 64; ix++) {
+        f.ioNamePtr = NULL;
+        f.ioVRefNum = 0;
+        f.ioRefNum = 0;
+        f.ioFCBIndx = ix;
+        if (PBGetFCBInfoSync(&f) != noErr) break;
+        if (f.ioFCBVRefNum == vol) return 1;
+    }
+    return 0;
+}
 /* The disks in the drives are looked at, not remembered: the part may
  * already be on one (found, no dialog), and otherwise the first one that
  * is not the System's or this application's is the one to eject. Returns
@@ -507,7 +523,7 @@ static int SegLookInDrives(SegHost *h, int part, short *out)
             v == SegFileVol(LMGetSysMap())) continue;
         SegScanHere(h, v, kSegRootDirID);
         if (SegWanted(h)) return 1;
-        if (*out == 0) *out = v;
+        if (*out == 0 && !SegVolBusy(v)) *out = v;
     }
     return 0;
 }
