@@ -695,6 +695,17 @@ done
     curl -sSfL -o reference/notes/binhex_lempereur_1997.txt \
         "http://www.tim-mann.org/trs80/yves.txt"
 
+# ... and Davis's BinHex 3.0.0 (December 1984; src/fmt_hecx.c, the '#' line
+# of the type and creator and a "***DATA FORK" after it; docs/formats/
+# binhex2.md, *William Davis's BinHex 3.0.0*): the same MS-BASIC program as
+# Thomas Newton posted it to comp.sources.unix on 10 December
+# 1984, "BinHex3.Bas", with Bob VanBurkleo's modifications (the page as served:
+# the
+# listing is its <pre>, `<` and `&` as entities).
+[ -f reference/notes/binhex_davis_3.0.0_1984.txt ] || \
+    curl -sSfL -o reference/notes/binhex_davis_3.0.0_1984.txt \
+        "https://www.tuhs.org/Usenet/comp.sources.unix/1984-December/004968.html"
+
 # yEnc (src/fmt_yenc.c): Jürgen Helbing's draft 1.3 (2002, public domain),
 # and yEnc TZ 1.13's source (David Phillip Oster, Tony Nelson, 2004), the
 # decoder a classic Mac had, from its author's site as the Wayback Machine

@@ -704,6 +704,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the network items Apple shipped twice) — the two ircp fixtures no suite graded are held to every plain copy Apple shipped of their resources, NSI 1.5.1's own install among them: 215 of 241; the CLI named a package's own file after its sidecar under --forks hidden
 - 2026-12-14 (the BinHex that came before Lempereur's) — William Davis's 1984 `.hex`, a `#` line and the data fork in hex to the end of the file, is read as BinHex 2.0 reads it; 0 B resident, +338 B of the BinHex image
 - 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
+- 2026-12-14 (the BinHex Davis ended with) — William Davis's BinHex 3.0.0 `.hex`, a flagless `#` line and one fork in BinHex 2.0's markers, is read as 2.0's reader reads it; 0 B resident, +186 B of the BinHex image
 
 ---
 
@@ -29984,3 +29985,42 @@ historical in `check_docs`' CORPUS_HISTORICAL.
 file from the wild is here (OPEN_ITEMS.md, *yEnc: what is left*).
 Installing uudeview, a second reader from Debian, was refused by this
 session's permissions twice; Helbing's decoder and yEnc TZ stand in for it.
+
+## 2026-12-14 (the BinHex Davis ended with) — William Davis's BinHex 3.0.0 `.hex`, a flagless `#` line and one fork in BinHex 2.0's markers, is read as 2.0's reader reads it; 0 B resident, +186 B of the BinHex image
+
+**Claim (measured, from the listing; not run).** Davis's BinHex 3.0.0
+(MS-BASIC, as Thomas Newton posted it to comp.sources.unix on 10 December
+1984; `reference/notes/binhex_davis_3.0.0_1984.txt`) writes a `.hex` the
+build before refused ("format not recognized"): `#`, the type and the
+creator and nothing else (nine characters, where BinHex 2.0 has `$` and
+four flag digits), then `***DATA FORK` or `***RESOURCE FORK`, **one fork
+only**, 32 bytes a line, `***END OF DATA`, `***CHECKSUM:hh`
+(`docs/formats/binhex2.md`, *William Davis's BinHex 3.0.0*). BinHex 2.0's
+own reader takes the type and creator from the eight characters after the
+`#` and flags only if a `$` follows, so it reads this header with flags 0;
+with `$0000` appended `hx_walk` already read it byte for byte. The
+hypothesis of the 1.0.0 entry (that 3.0's `.hex` is 2.0's) is replaced by
+that: the layout is 2.0's but for the header's flags and the one fork.
+
+**Done.** The probe takes a nine-character `#` line whose next non-empty
+line starts `***DATA FORK` or `***RESOURCE FORK`; the reader takes it as a
+2.0 document with flags 0 (`hx_walk`), so the sum is checked and a missing
+sum line is refused, as for every 2.0-shaped file here. The marker must be
+one of the two forks, not any `***` line: `#define X` is nine characters
+too, and `#define X` then `***DATA FORK` is what the writer makes of type
+`defi`, creator `ne X`, so it is taken. Davis's 1.0.0 (a nine-character
+line, then upper-case hex) is unchanged. None of the fixtures or the files
+under `reference/` changes its sniff.
+
+**Cost.** Shipped resident CODE and A5: 0 B. The BinHex image +186 B, the
+sniffer's +384 B, the bundle +572 B; the all-resident control +600 B CODE,
++24 B A5. No tier's tally moved (`run_tiers.py --check`).
+
+**Graded against** the listing's writer, transcribed into `run_hecx.py`
+as `davis3` (TESTING.md, *BinHex before 4.0 and `.dl`*): 34 checks, the 25 that
+read or sniff failing on the build before (the rest refuse, which it does too). **Not run:** the program's menu is a
+mouse hit test that Mini vMac's clicks did not trigger
+(`~/.cache/macextract/vmac/specimens/davis3-binhex/README.txt`), so no
+file it wrote is graded; what it writes is the listing's, unverified by
+execution. Davis's versions between 1.0.0 and 3.0.0 and Lempereur's
+BinHex 1.0 are still not found (OPEN_ITEMS.md).

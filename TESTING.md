@@ -1444,8 +1444,17 @@ program itself wrote, run under Microsoft BASIC 1.0 by
 `tools/vmac/davis_basic.py` and kept in the cache, must equal the
 transcribed writer's output and extract (one changed digit fails both).
 
+Davis's BinHex 3.0.0 `.hex`, which hexbin cannot read either: files made
+by its listing's writer (`davis3`), a data fork or a resource fork, must
+extract to the bytes, type and creator given (sizes, mail headers, LF and
+CR LF, a multiple of 32 with its empty line), and a changed digit, a
+changed or missing sum line and a cut are refused; `#define X` then a
+`***` line that names no fork must not sniff. Shown to fail: the build
+before it fails every read.
+
 **What it cannot see.** Only BinHex 2.0 and Davis's 1.0.0 have written
-anything here, Davis's for two sizes; a `.hex` from BinHex 1.0 or the
+anything here, Davis's for two sizes; Davis's 3.0.0 is graded against its
+listing's writer, never run; a `.hex` from BinHex 1.0 or the
 BASIC versions after Davis's would be graded by hexbin alone;
 `tohex` is compiled here, not run on the VAX it was written for,
 and one wild file is all its output there is. CLI only; the application's

@@ -345,8 +345,9 @@ int unc_hecx_extract(UncCtx *c)
     uint32_t at;
     int32_t n;
     int32_t d;
-    int eof = 0, err, sret, pass, davis = 0;
+    int eof = 0, err, sret, pass, davis = 0, d3 = 0;
     int dl = c->fmt == UNC_FORMAT_DL;
+    uint32_t d3type = 0, d3creator = 0, d3start = 0;   /* either 9-char header */
 
     iobuf = (uint8_t *)unc_alloc(c->al, UNC_IOBUF + HX_LINE + UNC_IOBUF);
     if (!iobuf) return UNC_ERR_MEM;
@@ -365,7 +366,35 @@ int unc_hecx_extract(UncCtx *c)
         /* Davis's header: '#', the type and the creator, nothing else
          * (binhex_davis_1984.txt, line 3140), the probe having seen a hex
          * line follow it. */
-        if (!dl && n == 9 && line[0] == '#') { davis = 1; break; }
+        if (!dl && n == 9 && line[0] == '#') {
+            /* ... or Davis's BinHex 3.0.0 (December 1984; Source:
+             * reference/notes/binhex_davis_3.0.0_1984.txt, lines 3280 and
+             * 22010 of the listing; docs/formats/binhex2.md): the same
+             * nine characters, then a "***DATA FORK" or "***RESOURCE
+             * FORK" line, so a BinHex 2.0 document with no '$' and no
+             * flags. BinHex 2.0's own reader takes the type and creator
+             * from the eight characters after the '#' and the flags only
+             * if a '$' follows, so it reads this header with flags 0
+             * (binhex2.md, *The reader*). Look at the next non-empty
+             * line, keeping this one's fields. */
+            d3type = unc_get_u32be(line + 1);
+            d3creator = unc_get_u32be(line + 5);
+            d3start = unc_bufin_tell(&in);
+            davis = 1;
+            for (;;) {
+                int32_t m;
+                if (unc_readline(&in, line, HX_LINE, &m, &eof) != UNC_OK)
+                    break;
+                if (m > 0) {
+                    d3 = hx_is(line, m, "DATA FORK", 9) ||
+                         hx_is(line, m, "RESOURCE FORK", 13);
+                    break;
+                }
+                if (eof) break;
+            }
+            if (d3) davis = 0;
+            break;
+        }
     }
     /* The first line of the fork, and it must open "@@". */
     if (dl && (line[0] != '@' || line[1] != '@')) {
@@ -378,11 +407,13 @@ int unc_hecx_extract(UncCtx *c)
         doc.creator = 0x3F3F3F3FUL;
         doc.flags = 0;
         doc.start = at;                 /* the first line is data */
-    } else if (davis) {
-        doc.type = unc_get_u32be(line + 1);
-        doc.creator = unc_get_u32be(line + 5);
+    } else if (d3 || davis) {
+        /* Both nine-character headers, kept before the peek at the next
+         * line. */
+        doc.type = d3type;
+        doc.creator = d3creator;
         doc.flags = 0;
-        doc.start = unc_bufin_tell(&in);
+        doc.start = d3start;
     } else {
         /* '#', the type, the creator, '$' and four digits, as BinHex 2.0
          * writes it; the '$' is the probe's, five from the end. A type

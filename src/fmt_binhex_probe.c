@@ -63,7 +63,7 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
     int32_t have = 0, w = 0, scanned = 0, pos = 0, clen = 0, cpos = 0;
     int32_t ll = 0;
     int banner = 0, in_banner = 0, hdr = 0, dl = 1, dlseen = 0;
-    int dav = 0, hexl = 1, cr = 0;
+    int dav = 0, hexl = 1, cr = 0, d3 = 0;
 
     /* Earlier probes may have moved the position; continue after head. */
     if (io->seek(io->ctx, (uint32_t)len) < 0) return UNC_FORMAT_UNKNOWN;
@@ -101,6 +101,31 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
             if (!banner && !dlseen && dl && ll >= 32) {
                 if (ln[0] == '@' && ln[1] == '@') return UNC_FORMAT_DL;
                 dlseen = 1;
+            }
+            /* William Davis's BinHex 3.0.0 (December 1984; Source:
+             * reference/notes/binhex_davis_3.0.0_1984.txt, lines 3280,
+             * 22010: '#', the type and the creator, nothing more, then
+             * "***DATA FORK" or "***RESOURCE FORK"; docs/formats/
+             * binhex2.md): BinHex 2.0's document without the '$' and the
+             * flags, which its reader takes as flags 0. The marker is
+             * what tells it from a C file's nine-character `#define X`,
+             * so it must be one of the two, not any "***" line, and an
+             * empty line between is passed over as BinHex 2.0's reader
+             * does. */
+            if (ll > 0 && !banner) {
+                if (d3 && ((ll >= 12 && ln[3] == 'D' && ln[4] == 'A' &&
+                            ln[5] == 'T' && ln[6] == 'A' && ln[7] == ' ' &&
+                            ln[8] == 'F' && ln[9] == 'O' && ln[10] == 'R' &&
+                            ln[11] == 'K' && ln[0] == '*' && ln[1] == '*' &&
+                            ln[2] == '*') ||
+                           (ll >= 16 && ln[0] == '*' && ln[1] == '*' &&
+                            ln[2] == '*' && ln[3] == 'R' && ln[4] == 'E' &&
+                            ln[5] == 'S' && ln[6] == 'O' && ln[7] == 'U' &&
+                            ln[8] == 'R' && ln[9] == 'C' && ln[10] == 'E' &&
+                            ln[11] == ' ' && ln[12] == 'F' && ln[13] == 'O' &&
+                            ln[14] == 'R' && ln[15] == 'K')))
+                    return UNC_FORMAT_BINHEX_OLD;
+                d3 = ll == 9 && ln[0] == '#';
             }
             if (ll > 0 && !in_banner) {
                 int is = ll <= HX_PROBE_LINE && unc_hecx_is_header(ln, ll);

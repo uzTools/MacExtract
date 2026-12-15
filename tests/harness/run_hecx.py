@@ -68,6 +68,22 @@ read: what its listing's writer makes must extract to the bytes given.
   lower-case digits          refused, as BinHex 2.0
   #define X, then hex, etc.  not this format
 
+William Davis's BinHex 3.0.0 `.hex` (davis3_variants), which hexbin cannot
+read either (its header has no '$'): BinHex 2.0's document with flags 0 and
+ONE fork, as BinHex 2.0's own reader takes it (docs/formats/binhex2.md).
+
+  data fork, 6 sizes         the fork, type and creator  (a multiple of 32
+                             ends with an empty line)
+  a resource fork alone      that fork
+  mail headers in front, lf / crlf endings, an empty line after the '#'
+                             the same
+  a body byte changed        refused by the sum
+  the sum changed            refused
+  no sum line                refused, as every 2.0-shaped file here (BinHex
+                             2.0's own reader only alerts "No checksum")
+  #define X, then *** prose, #TEXTMACA then hex (1.0.0), then a fork
+                             marker                    1.0.0 stays 1.0.0
+
 What it cannot see: only BinHex 2.0 has been run as a writer; for `.dl`,
 SUMacC's tohex is compiled on this machine, not run as it ran on a VAX,
 and the one wild file is all the output of theirs there is. William
@@ -76,7 +92,9 @@ transcribed below (davis_variants), which equals what the program wrote
 under Microsoft BASIC 1.0 for two sizes (davis_specimens, from
 tools/vmac/davis_basic.py, skipped when the cache has none); BinHex 1.0 and the
 BASIC versions after Davis's wrote `.hex` too, and none of their output
-has been found to grade against.
+has been found to grade against. Davis's 3.0.0 (December 1984) is graded
+against its listing's writer (davis3, transcribed below) and has not been
+run: its menu is a mouse hit test Mini vMac's clicks did not trigger.
 
 In ci.sh (tests/harness/, run by its one loop since 2026-11-13).
 """
@@ -584,6 +602,111 @@ def davis_variants(cli, problems):
     return ran
 
 
+def davis3(data, fork="data", tc=b"TEXTMACA", eol=b"\r"):
+    """William Davis's BinHex 3.0.0 (MS-BASIC, December 1984), as its
+    listing writes it (reference/notes/binhex_davis_3.0.0_1984.txt; BASIC
+    lines 3275-3400, 18000-18140, 22010): '#', the type and the creator and
+    NOTHING else; ONE fork, "***DATA FORK" (3280) or "***RESOURCE FORK"
+    (22010), 32 bytes a line as HEX$ pads them; "***END OF DATA"; the
+    8-bit byte sum as "***CHECKSUM:hh". The data fork's line 3370 prints
+    an empty line when COUNT<32, which is always so (COUNT is 0 after a
+    full line): a multiple of 32 ends with an empty line. The resource
+    dump (18140) ends a line only if S>0, so it has none, and (18020) drops
+    the last byte when the length mod 256 is 1."""
+    if fork == "rsrc" and len(data) % 256 == 1:
+        data = data[:-1]
+    out = b"#" + tc + eol + (b"***DATA FORK" if fork == "data"
+                             else b"***RESOURCE FORK") + eol
+    for i in range(0, len(data), 32):
+        out += b"".join(b"%02X" % x for x in data[i:i + 32]) + eol
+    if fork == "data":
+        if len(data) % 32 == 0:
+            out += eol
+    out += b"***END OF DATA" + eol
+    out += b"***CHECKSUM:%02X" % (sum(data) & 255) + eol
+    return out
+
+
+def davis3_variants(cli, problems):
+    """Davis's 3.0.0 `.hex`, graded against the bytes given to davis3 and,
+    for the type, creator and flags, against BinHex 2.0's reader, which
+    takes the eight characters after '#' and flags only after a '$'."""
+    ran = 0
+    body = bytes(range(256)) + b"Davis, December 1984.\r" * 3
+
+    def got(label, blob, data, fork="data", tc=b"TEXTMACA"):
+        us = ours(cli, blob)
+        want = (data, b"") if fork == "data" else (b"", data)
+        if us[0] != 0 or (us[1] or b"") != want[0] or us[2] != want[1] or \
+                us[3] + us[4] != tc:
+            problems.append("davis3, %s: exit %d, %s+%s bytes, %r/%r"
+                            % (label, us[0], len(us[1] or b""), len(us[2]),
+                               us[3], us[4]))
+
+    def refused(label, blob):
+        us = ours(cli, blob)
+        if us[0] == 0:
+            problems.append("davis3, %s: read, exit 0" % label)
+
+    for size in (1, 31, 32, 33, 64, 313, 5120):
+        data = (body * 20)[:size]
+        got("data fork, %d bytes" % size, davis3(data), data); ran += 1
+    for size in (1, 32, 64, 313, 1024):
+        data = (body * 20)[:size]
+        blob = davis3(data, "rsrc")
+        # a length of 1 mod 256 loses its last byte in the writer (18020)
+        got("resource fork, %d bytes" % size, blob,
+            data[:-1] if size % 256 == 1 else data, "rsrc"); ran += 1
+    data = (body * 2)[:257]
+    got("a resource fork of 257 bytes: the writer's lost byte",
+        davis3(data, "rsrc"), data[:256], "rsrc"); ran += 1
+    got("another type/creator", davis3(body, tc=b"APPLMACA"), body,
+        tc=b"APPLMACA"); ran += 1
+    mail = b"From: someone\nSubject: BinHex\n\n"
+    got("mail headers in front", mail + davis3(body), body)
+    got("mail headers in front, a resource fork",
+        mail + davis3(body, "rsrc"), body, "rsrc"); ran += 2
+    for name, eol in (("lf", b"\n"), ("crlf", b"\r\n")):
+        got(name + " endings", davis3(body, eol=eol), body)
+        got(name + " endings, a multiple of 32",
+            davis3(body[:64], eol=eol), body[:64])
+        got(name + " endings, a resource fork",
+            davis3(body, "rsrc", eol=eol), body, "rsrc"); ran += 3
+    ls = davis3(body).split(b"\r")
+    got("an empty line after the '#' line",
+        b"\r".join(ls[:1] + [b""] + ls[1:]), body); ran += 1
+    # Checks. Each is a file BinHex 2.0 would read, and its user compare
+    # the sums; here the sum is the entry's.
+    bad = bytearray(davis3(body))
+    bad[bad.index(b"\r", 20) + 5] ^= 1      # a digit of the first body line
+    refused("a body digit changed", bytes(bad)); ran += 1
+    bad = davis3(body)
+    refused("the sum changed", bad[:-3] + b"%02X" % ((sum(body) + 1) & 255)
+            + b"\r"); ran += 1
+    refused("no sum line", b"\r".join(ls[:-2]) + b"\r"); ran += 1
+    refused("no end marker or sum", b"\r".join(ls[:-3]) + b"\r"); ran += 1
+    refused("cut inside the body", davis3(body)[:200]); ran += 1
+    # Sniffing: what it is and what it is not.
+    for label, blob, want in (
+            ("a data fork", davis3(body), "BinHex hex/hcx"),
+            ("a resource fork", davis3(body, "rsrc"), "BinHex hex/hcx"),
+            ("Davis 1.0.0 is still 1.0.0", davis(body), "BinHex hex/hcx"),
+            ("'#define X', a '***' line that is no fork",
+             b"#define X\n*** note\nint x;\n", None),
+            ("'#define X', a '***' line, hex",
+             b"#define X\n***\nDEADBEEF\n", None),
+            ("a '#TEXTMACA' line, then '***COMPRESSED'",
+             b"#TEXTMACA\r***COMPRESSED\r", None)):
+        sn = sniff(cli, blob)
+        if want is None:
+            if sn not in ("unknown", ""):
+                problems.append("davis3, %s: sniffed %r" % (label, sn))
+        elif want not in sn:
+            problems.append("davis3, %s: sniffed %r" % (label, sn))
+        ran += 1
+    return ran
+
+
 def manifests(cli):
     for name in FIXTURES:
         p = os.path.join(FIXDIR, name)
@@ -657,6 +780,7 @@ def main():
     ran += dl_variants(cli, problems)
     ran += davis_variants(cli, problems)
     ran += davis_specimens(cli, problems)
+    ran += davis3_variants(cli, problems)
     for p in problems:
         print("HECX FAIL " + p)
     print("run_hecx: %d fixtures graded against hexbin, %d variants, %d "

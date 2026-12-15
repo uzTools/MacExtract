@@ -224,7 +224,7 @@ grade against.
 
 ## BinHex before 4.0: what is not graded
 
-- **Davis's BASIC versions after 1.0.0, to 3.0, and Lempereur's BinHex
-  1.0**: neither program nor output found; that their `.hex` is BinHex
-  2.0's is a hypothesis (`docs/formats/binhex2.md`, *William Davis's
-  BinHex 1.0.0*). Closes with a copy of either.
+- **Davis's BASIC versions between 1.0.0 and 3.0.0, and Lempereur's
+  BinHex 1.0**: neither program nor output found. Davis's 3.0.0 is read
+  from its listing, not run (`docs/formats/binhex2.md`, *William Davis's
+  BinHex 3.0.0*). Closes with a copy of either, or a run of 3.0.0.
