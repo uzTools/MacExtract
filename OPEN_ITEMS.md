@@ -180,16 +180,46 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
-## Images two formats share: what each keeps beyond its own
+## Images two formats share: methods and containers in images of their own
 
-**Open, priced** (DECISIONS.md 2026-12-15, *the .Z that kept zlib*): a gzip
-keeps zlib's 18.5 KB and a zip too; a StuffIt 5 archive keeps the classic
-reader's methods and a classic one Arsenic's 5 KB and C-Cube's 5 KB. **What
-would close it:** a patch-in image per family (zlib; the StuffIt methods)
-beside the codecs', which needs two more `RUN_` flags in `gRun`'s word — a
-prototype built to **+52 B of CODE and +12 B of A5** shipped (measured), where
-the rule is 0 — or an inflate over the codecs' Huffman in place of zlib
-(NuFX's, 5 KB; its speed on a zip not measured).
+**Open, priced in part** (DECISIONS.md 2026-12-15, *the .Z that kept zlib*):
+a gzip keeps zlib's 18.5 KB and a zip too; a StuffIt 5 archive keeps the
+classic reader's methods and a classic one Arsenic's 5 KB and C-Cube's 5 KB.
+A patch-in image per family needs two more `RUN_` flags in `gRun`'s full
+word: a prototype built to **+52 B of CODE and +12 B of A5** shipped
+(measured), where the rule is 0. An inflate over the codecs' Huffman (NuFX's)
+in place of zlib frees 17.5 KB of image and floppy but decodes zip and gzip
+**2.5x slower** on the 68000 (measured, tick probe, three fixtures).
+
+**What would close it, the maintainer's organisation (2026-12-15):**
+- each method (inflate, LZW, Huffman, Arsenic, C-Cube, …) in an image of its
+  own, each container (zip, gzip, StuffIt, …) in another, called through one
+  table of loaded methods instead of a flag per image; that table's resident
+  price is the open question (hypothesis: near 0 B, if it retires the flags);
+- StuffIt's container loads all its methods, as now; when the destination
+  dialog's count (the engine's listing, DECISIONS.md 2026-12-12, *the size the
+  dialog counts*) has walked every header, the methods no entry uses are
+  released. A count cut short (Extract clicked early, an envelope) keeps all
+  of them: no late load, no late floppy swap. The released images must sit
+  where `ovl_load_eager.c` joins them to the free space, those least used
+  outermost; the measure is the largest free block, not the bytes freed;
+- first StuffIt alone: resident CODE/A5, floppy, ticks, peak heap and the
+  largest free block for a one-method and a mixed archive; the other
+  containers only once that price is accepted.
+
+**Counted** (a header walk over the corpus's 345 classic StuffIt archives,
+2026-12-15): 283 use one compressing method, 62 two, none three; 26 of the 62
+change method file by file within one fork type; none uses method 14 or 15.
+
+## The 400K floppy's helpers as one compressed stream
+
+**Open, started:** the 25 helpers are near-identical stubs; zipped entry by
+entry they take 86,088 B of the floppy's 391 KB, as one deflate stream about
+8 KB (measured, 2026-12-15), which would take the floppy from 3 KB free to
+about 80 KB. **What would close it:** a `.tar.gz` with bsdtar's `._`
+sidecars, which the tar reader applies, built by `companion/make_helpers.py`,
+checked by `check_helpers.py` and on Mini vMac at 512K and 1 MB. An
+unfinished attempt is in worktree `agent-a8c424613f8d775bc` (not committed).
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
