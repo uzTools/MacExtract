@@ -1171,9 +1171,12 @@ alone, and a post split over files that each hold several is refused
 name before anything is read, and again by the reader's own size check; a
 part file has to end its last line (`=yend ... =ybegin ...` run together
 would lose the next header), refused as truncated where it is a middle one.
-◇ Measured on the CLI and nowhere else: the Macintosh shell's set code is
-the same descriptor and the same test with a yEnc branch beside MIME's,
-built and not run on an emulator.
+◇ Measured 2026-12-15 on a Mac too: Mini vMac `mv-4M`, System 6.0.8, the
+shipped application, a three-part set typed `TEXT`/`ttxt` on an 800K disk and
+opened from part 2, extracts `file.bin` byte for byte (12,120 B, read back
+with hfsutils); a set with part 3 absent asks "Insert the disk with Part 3 of
+"file.bin"". Not run there: a set over two disks that does hold it, yEnc TZ
+on a set.
 
 **Where it departs from yEnc TZ**, measured against the program: a single
 part with no `crc32=` is read (the draft's own sample has none), where yEnc

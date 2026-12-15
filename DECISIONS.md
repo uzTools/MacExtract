@@ -30069,10 +30069,13 @@ one rule bent. Helbing's decoder reads the parts concatenated in order for
 the seven cases it can. The unit checks of `test_yencseg` (15) fix the
 descriptor.
 
-**Not done.** yEnc TZ joining parts across files was not run (no emulator:
-another session owns them), and the Macintosh shell's set path has not
-opened a yEnc set on one: `SegPartOf` describes a yEnc candidate as it does
-a MIME one, and the rest is the generic set code. A post whose part files
+**Not done.** yEnc TZ joining parts across files was not run. On a Mac
+(2026-12-15, Mini vMac `mv-4M`, System 6.0.8, the shipped build, a three-part
+set on an 800K disk, opened from part 2): `file.bin` equals the bytes encoded,
+and a set with part 3 absent asks for it by number and name, as a missing MIME
+part does. The disk was not ejected before the emulator was closed (a
+"Please insert the disk" alert for the other volume stayed up), but the run
+had flushed the volume. A post whose part files
 hold several parts each is not joined. No yEnc file from the wild (OPEN_ITEMS.md,
 *yEnc: what is left*, now two items: the set unverified by yEnc TZ, the
 wild file).
