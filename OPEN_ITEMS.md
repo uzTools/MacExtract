@@ -195,7 +195,11 @@ in place of zlib frees 17.5 KB of image and floppy but decodes zip and gzip
 - each method (inflate, LZW, Huffman, Arsenic, C-Cube, …) in an image of its
   own, each container (zip, gzip, StuffIt, …) in another, called through one
   table of loaded methods instead of a flag per image; that table's resident
-  price is the open question (hypothesis: near 0 B, if it retires the flags);
+  price is the open question (hypothesis: near 0 B, if it retires the flags).
+  A method no bigger than an image's own overhead (stored, RLE) stays in its
+  container or in the codecs image, which already holds shared machinery
+  (LZW, the canonical Huffman); where that line falls is the pilot's measured
+  cost per image;
 - StuffIt's container loads all its methods, as now; when the destination
   dialog's count (the engine's listing, DECISIONS.md 2026-12-12, *the size the
   dialog counts*) has walked every header, the methods no entry uses are
