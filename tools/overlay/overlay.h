@@ -86,9 +86,15 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * a MIME part may be base64 or uuencoded,
                                     * so the decoder calls into both and an
                                     * overlay cannot call another overlay */
-#define OVL_ID_STUFFIT       137
-#define OVL_ID_EXO           138   /* zip, gzip, Unix compress — and
-                                    * zlib, which nothing else calls      */
+#define OVL_ID_STUFFIT       137   /* StuffIt classic and StuffIt 5, which
+                                    * share the methods. Private File's
+                                    * reader left it for the sniffer's
+                                    * image 2026-12-15 (a format that keeps
+                                    * the whole bundle runs from the image
+                                    * that is always in it)             */
+#define OVL_ID_EXO           138   /* zip, gzip — and zlib, which nothing
+                                    * else calls. Unix compress left it
+                                    * 2026-12-15, ovl_compressz below   */
 #define OVL_ID_CODECS        139   /* the shared machinery, which patches
                                     * itself into the host vector         */
 /* BinHex and btoa stand alone: only MIME calls into uu and base64, so only
@@ -143,7 +149,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * and which calls nothing: its own image
                                     * (DECISIONS.md 2026-12-15, *the Apple II's
                                     * archive*)                         */
-#define OVL_IMAGE_MAX         22
+#define OVL_ID_COMPRESSZ     150   /* Unix compress, which calls only the
+                                    * codecs' LZW and was kept with zlib's
+                                    * 30 KB until it left ovl_exo
+                                    * (DECISIONS.md 2026-12-15, *the .Z
+                                    * that kept zlib*)                 */
+#define OVL_IMAGE_MAX         23
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31

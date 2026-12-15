@@ -180,6 +180,17 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
+## Images two formats share: what each keeps beyond its own
+
+**Open, priced** (DECISIONS.md 2026-12-15, *the .Z that kept zlib*): a gzip
+keeps zlib's 18.5 KB and a zip too; a StuffIt 5 archive keeps the classic
+reader's methods and a classic one Arsenic's 5 KB and C-Cube's 5 KB. **What
+would close it:** a patch-in image per family (zlib; the StuffIt methods)
+beside the codecs', which needs two more `RUN_` flags in `gRun`'s word — a
+prototype built to **+52 B of CODE and +12 B of A5** shipped (measured), where
+the rule is 0 — or an inflate over the codecs' Huffman in place of zlib
+(NuFX's, 5 KB; its speed on a zip not measured).
+
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed

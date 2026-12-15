@@ -1,5 +1,5 @@
-/* ovl_exo.c — zip, gzip and Unix compress as an overlay (tar is in
- * ovl_zipold.c since 2026-10-17).
+/* ovl_exo.c — zip and gzip as an overlay, with zlib (tar is in ovl_zipold.c
+ * since 2026-10-17, and Unix compress in ovl_compressz.c since 2026-12-15).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -52,8 +52,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return (int32_t)unc_zip_extract((UncCtx *)a);
     case OVL_GZIP_EXTRACT:
         return (int32_t)unc_gzip_extract((UncCtx *)a);
-    case OVL_COMPRESSZ_EXTRACT:
-        return (int32_t)unc_compressz_extract((UncCtx *)a);
     default:
         return -1;
     }

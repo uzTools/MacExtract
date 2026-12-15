@@ -133,6 +133,7 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_uu\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_btoa\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_yenc\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_compressz\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_bz2\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_b64\\.c$")
@@ -711,8 +712,6 @@ add_custom_command(
             ${ENGINE_DIR}/src/sit14.c
             ${ENGINE_DIR}/src/sit_arsenic.c
             ${ENGINE_DIR}/src/sit_ccube.c
-            ${ENGINE_DIR}/src/fmt_pf.c
-            ${ENGINE_DIR}/src/fmt_pf_probe.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_stuffit.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
@@ -724,8 +723,6 @@ add_custom_command(
             ${ENGINE_DIR}/src/sit14.c
             ${ENGINE_DIR}/src/sit_arsenic.c
             ${ENGINE_DIR}/src/sit_ccube.c
-            ${ENGINE_DIR}/src/fmt_pf.c
-            ${ENGINE_DIR}/src/fmt_pf_probe.c
             ${OVL_DEPS})
 
 add_custom_command(
@@ -850,6 +847,24 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${OVL_DEPS})
 
+# Unix compress: its own image. It calls only the codecs' LZW, and was kept
+# with zlib and the zip reader's 30 KB until 2026-12-15. The PROBE stays out,
+# with every other probe.
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_compressz.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_COMPRESSZ
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_compressz.r
+            ${ENGINE_DIR}/tools/overlay/ovl_compressz.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_compressz.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_compressz.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_compressz.c
+            ${OVL_DEPS})
+
 # ShrinkIt / NuFX and its bzip2 thread format: its own image, the 22nd.
 # Nothing calls into it and it calls nothing but the codecs image's LZW and
 # canonical Huffman (through the host vector, as every image does).
@@ -962,6 +977,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_mimeseg.c
             ${ENGINE_DIR}/src/fmt_sitseg.c
             ${ENGINE_DIR}/src/fmt_abkset.c
+            ${ENGINE_DIR}/src/fmt_pf.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sniff.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
@@ -1008,6 +1024,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_mimeseg.c
             ${ENGINE_DIR}/src/fmt_sitseg.c
             ${ENGINE_DIR}/src/fmt_abkset.c
+            ${ENGINE_DIR}/src/fmt_pf.c
             ${OVL_DEPS})
 # The destination dialog and a set's setup: shell code in images of their
 # own, bundled so that they are read at launch and given back with the bundle

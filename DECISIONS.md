@@ -707,6 +707,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
 - 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
 - 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
+- 2026-12-15 (the .Z that kept zlib) — Unix compress has its own image, the 23rd, and Private File's reader moved to the sniffer's; the two ~30 KB images keep 29,782 B and 1,452 B less; 0 B resident
 
 ---
 
@@ -30207,3 +30208,86 @@ moves with MANUAL_TESTS if it is ever asked). Not read: leading junk,
 multi-file Binary II, bzip2's randomised blocks, the Adler-32, the access
 byte (FORMATS.md, *Not done*).
 
+
+## 2026-12-15 (the .Z that kept zlib) — Unix compress has its own image, the 23rd, and Private File's reader moved to the sniffer's; the two ~30 KB images keep 29,782 B and 1,452 B less; 0 B resident
+
+**Claim (measured).** `ovl_exo` (zip, gzip, .Z, zlib) and `ovl_stuffit`
+(StuffIt, StuffIt 5, Private File) were 30,412 and 30,446 B, and every format
+in them kept the whole image. Now:
+
+| format | kept before | kept after | gained |
+|---|---|---|---|
+| Unix compress (.Z) | `ovl_exo` 30,412 B | `ovl_compressz` **630 B** | **29,782 B** |
+| gzip | `ovl_exo` 30,412 B | `ovl_exo` 29,884 B | 528 B |
+| zip (and its `ovl_zipold`, 26,246 B, unchanged) | `ovl_exo` 30,412 B | `ovl_exo` 29,884 B | 528 B |
+| StuffIt, StuffIt 5 | `ovl_stuffit` 30,446 B | `ovl_stuffit` 28,994 B | 1,452 B |
+| Private File | the whole bundle | the whole bundle | 0 (its reader is in `ovl_sniff`, +1,244 B, which nothing keeps) |
+
+Every one also keeps the codecs image (6,088 B), and a format that may carry
+an encrypted entry the ciphers (9,260 B), as before. The bundle is 92 B
+smaller (245,092 to 245,000 B), and the 400K floppy has 3 KB free (2 KB
+before: `drFreeBks` 2 to 3, read off the two `.img`).
+
+**What the graph is (measured, `nm -S` over the linked images).** `ovl_exo`
+before: zlib and its wrapper **18,478 B** (the CRC tables 5 KB, `inflate`
+5 KB), the zip reader and what it shares **9,122 B**, gzip **1,108 B**, .Z
+**482 B**, the forwards 568 B. `ovl_stuffit`: every entry of both archives
+calls one `unc_sit_decode_fork` (3,212 B), which dispatches methods 0, 1, 2,
+3, 5, 6, 8, 13, 14 and 15 and C-Cube's JPEG; the two containers are 2,188 B
+(classic) and 2,668 B (StuffIt 5), Private File 1,320 B.
+
+**What was cut, and why only that.** .Z calls nothing of the zip reader's, and
+only the codecs' LZW through the vector: it left. Private File keeps the whole
+bundle (the archive under it is unknown until it is decrypted, and its ciphers
+are the crypt image's), so its reader can run from the image that is always
+in it, as `unc_sitseg_extract` does since 2026-11-13: that costs the sniffer,
+which is in no keep set, and takes 1,320 B off both StuffIt formats.
+
+**What was not cut (priced, measured).** Zip and gzip both call zlib; both
+StuffIt containers both call `unc_sit_decode_fork`. An image cannot call an
+image: the way across is a patch-in image (the codecs', zipold's), reached by
+a `RUN_` flag in `gRun`'s 16 bits (`mac/ovl_shim.c`: 5 for the image, 3
+flags, 8 for the entry) and `ovl_patched`. A prototype of two more flags
+there (`which` cut to 6 bits) built to **+52 B of CODE and +12 B of A5**
+shipped, and was dropped: the rule is 0. With them `ovl_exo` would be zip
+alone (about 9.7 KB) and a zlib image (about 18.5 KB) that zip and gzip both
+keep: gzip 20 KB with its reader, zip the 28 KB it is now. For StuffIt the
+corpus's 234 classic archives use only methods 0, 1, 2, 3, 5, 6, 8, 13 and 14
+and its 33 StuffIt 5 archives only 0, 14 and 15 (the manifests'
+`oracle_methods`), which would let a classic archive drop Arsenic's 5 KB and a
+StuffIt 5 one drop C-Cube's, with a patch-in image each. That no classic
+container carries method 15 is **a hypothesis**: the decoders dispatch on the
+method alone, and a release that dropped the image turns such an entry into an
+error, so it is not cut. The other way is not a split: NuFX's deflate is 5 KB
+over the codecs' canonical Huffman against zlib's 18.5 KB (*the Apple II's
+archive*); its speed on a 440 KB zip has not been measured (hypothesis;
+`inflate_fast` is the reason to measure it first). OPEN_ITEMS, *Images two
+formats share*.
+
+**Speed (measured, `run.py --emu mv-4M-1x -D UNC_AT_TIMING`, System 6.0.8,
+`gTkRun` ticks, two runs each, the tree before and after).**
+
+| fixture | before | after |
+|---|---|---|
+| `ie111sep.zip` (deflate, 440 KB) | 2,081 | 2,081 |
+| `PCCTS.tar.gz` | 887 | 887 |
+| `a2ps.V4.3.tar.Z` | 360 | 359 |
+| `derived-EmpireBuilderDemo.sit` (classic) | 2,384 | 2,384 |
+| `derived-KeyGraphics.sit` (StuffIt 5, Arsenic) | 718 | 718 |
+
+No decoder's code changed and no call crosses an image that did not. The same
+six fixtures (these five and `synth-exo-Z.Z`) PASS on the Mac, 4 MB, with the
+peak heap of the tree before: 52.2, 51.0, 84.1, 73.0, 127.3 and 14.7 KB.
+
+**Cost (measured, `tools/retake_budgets.py`).** Shipped resident CODE and A5,
+eager and lazy: 0 and 0. The all-resident control +4 B of CODE and -4 B of A5
+(alignment); the shipped lanes do not move (74/74, 72/74, 72/74), nor the
+control's tallies. On the host lane (`tests/run_overlay_host.sh`) 23
+fixtures are byte-exact and 22 identical to the resident build, `synth-exo-Z.Z`
+through the new image; a Private File (`tools/synth_pf.py`, no password) reaches
+its reader in the sniffer's image and ends "skipped (encrypted)" as the resident
+build does, in both lifetimes. **Not tested:** a Private File decrypted on the
+Mac or under qemu (those harnesses have no password to give; the reader's code
+is what it was).
+
+**Consequence.** A .Z opens with 6.7 KB of images kept, not 36.5.

@@ -112,7 +112,7 @@
     FORMAT(UNC_FORMAT_GZIP, "Gzip", ENVELOPE, unc_gzip_extract, \
            RUN(OVL_ID_EXO, OVL_GZIP_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_COMPRESS_Z, "Unix compress", ENVELOPE, unc_compressz_extract, \
-           RUN(OVL_ID_EXO, OVL_COMPRESSZ_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_COMPRESSZ, OVL_COMPRESSZ_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     /* One stream in a frame, as `.Z`: mar 0.2.0's other compressed form of a \
      * MAR (src/fmt_lz4.c). */ \
     FORMAT(UNC_FORMAT_LZ4, "LZ4", ENVELOPE, unc_lz4_extract, \
@@ -143,12 +143,13 @@
            RUN(OVL_ID_SPACESAVER, OVL_SPACESAVER_EXTRACT, RUN_CODECS), \
            KEEP(0), NOJOIN) \
     /* An envelope: one file in, one file out — and the file PF Encrypt puts \
-     * in is always a StuffIt archive it made first (fmt_pf.c). Its reader is \
-     * in the StuffIt image beside the archive it always decrypts to, and its \
-     * cipher calls cross to the crypt image through the resident shims, so \
-     * it keeps the whole bundle. */ \
+     * in is always a StuffIt archive it made first (fmt_pf.c), unwrapped \
+     * next. Its cipher calls cross to the crypt image through the resident \
+     * shims and the archive under it is unknown until it is decrypted, so \
+     * it keeps the whole bundle; its reader is in the sniffer's image, which \
+     * is always in it, and a StuffIt archive keeps none of it. */ \
     FORMAT(UNC_FORMAT_PRIVATEFILE, "Private File", ENVELOPE, unc_pf_extract, \
-           RUN(OVL_ID_STUFFIT, OVL_PF_EXTRACT, 0), NOKEEP, NOJOIN) \
+           RUN(OVL_ID_SNIFF, OVL_PF_EXTRACT, 0), NOKEEP, NOJOIN) \
     \
     /* Compact Pro, and its sets: addressed, read by the same reader over the \
      * joined parts, and matched in that reader's image, which the set keeps \

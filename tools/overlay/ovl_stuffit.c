@@ -1,8 +1,11 @@
-/* ovl_stuffit.c — StuffIt classic and StuffIt 5 as an overlay.
+/* ovl_stuffit.c — StuffIt classic and StuffIt 5 as an overlay. (Private
+ * File's reader, which was here, is in the sniffer's image since 2026-12-15:
+ * it keeps the whole bundle, so nothing is lost by the move, and a StuffIt
+ * archive stopped keeping 1.3 KB of it.)
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
- * (tools/overlay/mkforwards.py). Private File's reader is here too. The PROBE is not here: it is in the
+ * (tools/overlay/mkforwards.py). The PROBE is not here: it is in the
  * sniffer's image with every other probe (DECISIONS.md 2026-10-21, *the
  * probes that left with the bundle*).
  *
@@ -27,10 +30,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return (int32_t)unc_sit_extract((UncCtx *)a);
     case OVL_SIT5_EXTRACT:
         return (int32_t)unc_sit5_extract((UncCtx *)a);
-    /* Private File lodges here: what it decrypts is always a StuffIt
-     * archive (src/fmt_pf.c), so the two are never wanted apart. */
-    case OVL_PF_EXTRACT:
-        return (int32_t)unc_pf_extract((UncCtx *)a);
     default:
         return -1;
     }

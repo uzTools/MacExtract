@@ -39,6 +39,13 @@ static __attribute__((noinline)) int32_t h_head(const OvlArgs *g)
                                      g->off_out);
 }
 
+/* Private File's reader (src/fmt_pf.c), which keeps the whole bundle and so
+ * runs from the image that is always in it, as the sets' hooks do. */
+static __attribute__((noinline)) int32_t h_pf(void *c)
+{
+    return (int32_t)unc_pf_extract((UncCtx *)c);
+}
+
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
@@ -76,6 +83,8 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
                                           (const uint8_t *)g->in,
                                           (int32_t)g->len);
     }
+    case OVL_PF_EXTRACT:
+        return h_pf(a);
     case OVL_SITSEG_EXTRACT:
         return (int32_t)unc_sitseg_extract((UncCtx *)a);
     case OVL_DDSEG_EXTRACT:

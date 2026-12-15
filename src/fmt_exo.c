@@ -1,7 +1,8 @@
 /*
- * fmt_exo.c — the exogenous formats: gzip (.gz), Unix compress (.Z)
- * and zip (store, Shrink, Reduce, Implode and deflate). Tar's reader is
- * src/fmt_tar.c since 2026-10-17 (that file says why).
+ * fmt_exo.c — the exogenous formats: gzip (.gz) and zip (store, Shrink,
+ * Reduce, Implode and deflate). Tar's reader is src/fmt_tar.c since
+ * 2026-10-17 (that file says why), and Unix compress's src/fmt_compressz.c
+ * since 2026-12-15.
  *
  * These are byte-oriented Unix/PC formats, and every one of them has a
  * specification of its own. Those are what is cited, here and at each
@@ -15,8 +16,6 @@
  *         reference implementation each reading was checked against
  *   tar   reference/notes/posix_ustar.txt (POSIX.1-2017, the pax page,
  *         "ustar Interchange Format")
- *   .Z    reference/deark/src/fmtutil-lzw.c for the three-byte header
- *         (the codec itself is unc_lzw.c, which cites the same file)
  *
  * One thing is in none of them: pre-POSIX v7 tar predates the standard
  * above and has no magic at all, so recognising one is this project's
@@ -33,8 +32,7 @@
 #include "unc_date.h"
 
 /* Twice UNC_IOBUF. These readers move whole runs rather than bytes:
- * inflate hands back a block at a time, LZW a phrase, and tar copies
- * member data straight through. */
+ * inflate hands back a block at a time. */
 #define EXO_BUF (2u * UNC_IOBUF)
 
 /* Shared emit callback: write to sink data fork. */
@@ -282,70 +280,6 @@ int unc_gzip_extract(UncCtx *c)
 
 out:
     unc_free(c->al, cmt);
-    unc_free(c->al, iobuf);
-    return err;
-}
-
-/* ------------------------------------------------------------------ */
-/* Unix compress .Z                                                   */
-/* ------------------------------------------------------------------ */
-
-
-int unc_compressz_extract(UncCtx *c)
-{
-    uint8_t hdr[3], *iobuf, *obuf;
-    uint32_t iocap = UNC_IOBUF, ocap = EXO_BUF;
-    UncBufIn in;
-    UncLzw z;
-    UncEntryInfo e;
-    int maxbits, blockmode, sret, est = UNC_OK;
-    int err = UNC_OK;
-
-    if (unc_read_at(c->io, 0, hdr, 3) != UNC_OK) return UNC_ERR_FORMAT;
-    if (hdr[0] != 0x1F || hdr[1] != 0x9D) return UNC_ERR_FORMAT;
-    maxbits = hdr[2] & 0x1F;
-    blockmode = hdr[2] & 0x80;
-
-    iobuf = (uint8_t *)unc_alloc(c->al, iocap + ocap);
-    if (!iobuf) return UNC_ERR_MEM;
-    obuf = iobuf + iocap;
-
-    unc_entry_clear(&e);
-    exo_hint_name(c, &e);
-    e.data_size = UNC_SIZE_UNKNOWN;   /* no size stored in the format */
-    e.rsrc_size = 0;
-
-    sret = c->sink->begin_entry(c->sink->ctx, &e);
-    if (sret < 0) { err = UNC_ERR_SINK; goto out; }
-    if (sret > 0) goto out;
-
-    if (!c->opt.list_only) {
-        unc_bufin_init(&in, c->io, &c->ps, iobuf, iocap);
-        if (c->io->seek(c->io->ctx, 3) < 0) { err = UNC_ERR_IO; goto out; }
-        {   /* Size the table from the stream, less the 3-byte header. */
-            uint32_t insize = unc_io_size32(c->io);
-            insize = (insize == UNC_SIZE_UNKNOWN || insize < 3)
-                   ? 0 : insize - 3;
-            est = unc_lzw_init(&z, c->al, &in, maxbits, blockmode, insize);
-        }
-        if (est == UNC_OK) {
-            for (;;) {
-                int32_t got = unc_lzw_read(&z, obuf, (int32_t)ocap);
-                if (got < 0) { est = (int)got; break; }
-                if (got == 0) break;   /* clean end of stream */
-                if (!c->opt.test_only &&
-                    c->sink->write(c->sink->ctx, UNC_FORK_DATA, obuf, got) < 0) {
-                    est = UNC_ERR_SINK;
-                    break;
-                }
-            }
-            unc_lzw_free(&z, c->al);
-        }
-    }
-    if (c->sink->end_entry(c->sink->ctx, est) < 0) err = UNC_ERR_SINK;
-    if (unc_fatal(est)) err = est;
-
-out:
     unc_free(c->al, iobuf);
     return err;
 }
