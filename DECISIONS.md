@@ -706,6 +706,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-14 (the encoding Usenet took up) — yEnc is read, one part or several in any order, graded by its author's own decoder and by yEnc TZ on System 7; its own image, 0 B resident
 - 2026-12-14 (the post in several files) — a yEnc post saved a file a part is joined: identity is name, size and part count, order is `part=`, place is `begin=`; one part a file; 0 B resident, +828 B of the sniffer, no tier moves; yEnc TZ not run on a set
 - 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
+- 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
 
 ---
 
@@ -30142,3 +30143,67 @@ disk left in place) and on one (the set disk ejected, the next put in).
 **Not tested.** System 7, Mac OS 9, a real two-drive Mac, a click on Standard
 File's Eject for a disk with files open, a yEnc or zip set on this path
 (the same `SegAskUser`).
+## 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
+
+**Claim (measured).** ShrinkIt / NuFX, a lead in OPEN_ITEMS (*Formats classic
+Mac programs wrote that nothing here opens*), is read: the master header, the
+records, the threads, a data fork, a resource fork or a disk image from each,
+the name's separator as folders, the Binary II block and the GS/OS
+self-extractor in front, every CRC. Every thread format NufxLib reads is
+here: stored, SQ, LZW/1, LZW/2, 12- and 16-bit compress, deflate, bzip2
+(FORMATS.md, *ShrinkIt / NuFX*).
+
+**The maintainer's scope.** Brief: stored, LZW/1 and LZW/2, SQ if cheap, the
+rest an unsupported entry. Then: every format, "on par with what ShrinkIt and
+the tools wrote", and a 22nd image approved. So 12- and 16-bit compress are
+`unc_lzw_*`, which `.Z` already was; bzip2, which this engine did not have,
+is `src/fmt_nufx_bz2.c`, written from libbz2's `decompress.c`, `huffman.c` and
+`bzlib.c`, 3.6 MB of inverse-BWT vector at level 9 and an entry's
+`UNC_ERR_MEM` where that does not fit; and deflate is the part that was
+priced. NufxLib's is zlib's wrapped form, and zlib's inflate is 21 KB of
+object code (zip's image carries it): with it the image was 28,404 B and the
+400 KB floppy, which had 14 KB free, no longer held the application and the
+helpers (`mkmfs: volume full`, measured). Moving zlib into the codecs image
+would have made every decoder's load 21 KB dearer; leaving deflate out was the
+brief's own fallback. The third way is the one taken: an inflate of 5 KB over
+the canonical Huffman reader the codecs image already has (`puff.c`'s
+structure, a 32 KB window), graded as everything else is, and the image is
+11,082 B, the 400K floppy with 2 KB free (14 KB before): the app's resource fork 279,458 to 290,858 B, the Desktop 6,238 B, the Read Me 3,202 B and 512 B, the helpers zip 93,316 B.
+
+**Graded by** nulib2 3.1.0 and its `Launder`, built from source in the box
+(`tests/harness/run_shrinkit.py`; TESTING.md): ten real archives from
+Asimov's mirror and two nulib2 wrote, each re-written in the seven other
+formats, wrappers, and flipped bytes; none differs from nulib2's by a byte.
+Two things it found: LZW's code width was read from the table entry the
+stream last used and not the one it was about to (every LZW/2 archive with a
+second chunk broke), and a flipped bit made a symbol NufxLib reads as a byte
+and this refused (the rule is now NufxLib's, and the thread's CRC the judge).
+
+**Cost (measured, `tools/retake_budgets.py`).** Shipped resident CODE and
+A5, eager and lazy: 0 (the lazy loader's slot for the 22nd image fell into
+padding, as the 21st's did). Image 11,082 B; the sniffer +304 B (20,652 to
+20,956); the bundle +11,400 B (233,648 to 245,092); the all-resident control
++10,808 B CODE and +280 B A5, which moves TIERS_CONTROL and OVL_SAVED by
++11,088 B and every grant in FORMATS.md. The control at sys6-512K, which is a
+lane and not a product, goes from 61/74 to 56/74: `derived-SNDPatchV2.sit`,
+`derived-Unzip101.sit`, `derived-EmpireBuilderDemo.sit` and
+`derived-BitMap11.sit` come up 9,452 to 9,454 B short, `derived-800saywhat301j.sit`
+103,107 B; `tools/run_tiers.py` lists them as let go, the maintainer's
+decision of 2026-12-15 (yEnc's was one fixture for 3,408 B). The three
+shipped lanes do not move: 74/74, 72/74, 72/74.
+
+**On the machine (2026-12-15).** `tools/vmac/run.py`, System 6.0.8, 4 MB, the autotest
+build: `MegaIcons.shk` (LZW/2, resource forks), `made-nulib2.shk` and
+`made-nulib2-deflate.shk` all PASS (peak heap 32,022, 32,022 and 68,946 B), and every
+fork of their 28 files read back off the Out disk equals nulib2's, but the Resource
+Manager's stamp on bytes 16-255 of a resource fork (the name at byte 48, dates), as
+for every format. The result frame is the autotest's dot grid.
+
+**Consequence.** `.shk`, `.sdk` and `.bxy` open. Nothing is stamped `pdos` by
+a helper: MacStamp has no NuFX or Binary II row and none for the `pdos`
+creator but AppleWorks' three, so a downloaded file arrives untyped unless
+its owner types it (the OPEN_ITEMS row is gone; its `pdos` helper question
+moves with MANUAL_TESTS if it is ever asked). Not read: leading junk,
+multi-file Binary II, bzip2's randomised blocks, the Adler-32, the access
+byte (FORMATS.md, *Not done*).
+

@@ -141,6 +141,7 @@ typedef enum UncFormat {
      * part of a yEnc post saved as a file of its own: joined, never
      * extracted on its own (see UNC_FORMAT_YENCSEG below). */
     UNC_FORMAT_YENCSEG,       /* one part of a yEnc post in several files */
+    UNC_FORMAT_NUFX,          /* ShrinkIt / NuFX, the Apple II archive */
 
     UNC_FORMAT__COUNT
 } UncFormat;

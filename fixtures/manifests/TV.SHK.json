@@ -1,0 +1,23 @@
+{
+ "entries": [
+  {
+   "data_sha256": "dfe9f9b64bf8b5319e8219bfd9ec8de0c7eb124e371db7f770105cbb99b6024a",
+   "data_size": 3424,
+   "name": "TV.CDA",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "04db73b2d642f3dee1323a54486d654b613eb0bf259e4027b93efd40ea21c305",
+   "data_size": 1602,
+   "name": "TV.CDA.DATA",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "TV.SHK",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "42d4008a4c54b7822729ca13af283af027990b217a506e35f5fa400f36e1ab4d",
+ "size": 4553
+}

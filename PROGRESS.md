@@ -1,13 +1,13 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.47.0 (2026-12-02) but M81
-and M82, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.47.0 (2026-12-02) but M81,
+M82 and M83, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,002 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,020 robustness variants clean. The Macintosh tiers and
+**The suite is 1,017 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,170 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -94,3 +94,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M80 The progress window names the set | A split set's progress window reads "Education.cpt" or "Big.zip", by the part dialog's own rule (`SegSetName`), written by the SEGRUN image; +24 B resident CODE, -8/+8 A5, +48 B SEGRUN | measured on Mini vMac, `interactive.py --named zip` |
 | M81 The size in the destination dialog | The archive totalled while the dialog is up, as it holds and as it takes on the chosen disk, with that disk's free space; on one drive the System disk asked for once, the read-ahead filled before the first file; +248 B resident | DECISIONS.md 2026-12-12 (*the size the dialog counts*, *the dialog that asked for the System*, *the read-ahead filled before the first file*) |
 | M82 yEnc | Usenet's 8-bit encoding, one part or several in any order, in one file or a file a part; graded by its author's own decoder and by yEnc TZ 1.13 on System 7 (a set by Helbing's decoder only); its own image | DECISIONS.md 2026-12-14 (*the encoding Usenet took up*), FORMATS.md (*yEnc*) |
+| M83 ShrinkIt / NuFX | The Apple II's archive in every thread format NufxLib knows, a Binary II block and a GS/OS self-extractor in front; graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd, 0 B resident | DECISIONS.md 2026-12-15 (*the Apple II's archive*), FORMATS.md (*ShrinkIt / NuFX*) |

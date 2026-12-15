@@ -1595,6 +1595,13 @@ void unc_yenc_open(UncYeScan *s, UncIO *io, int tail);
 int32_t unc_yenc_line(UncYeScan *s, uint8_t *ln, int32_t cap);
 const uint8_t *unc_yenc_tag(const uint8_t *ln, const char *t);
 int unc_yenc_begin(const uint8_t *ln);
+/* ShrinkIt / NuFX (fmt_nufx.c); its bzip2 thread format is fmt_nufx_bz2.c's,
+ * which decodes one stream of `total` bytes through `emit`. */
+UncFormat unc_nufx_probe(const uint8_t *head, int32_t len, UncIO *io);
+int unc_nufx_extract(UncCtx *c);
+int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
+                   int (*emit)(void *ctx, const uint8_t *p, int32_t n),
+                   void *ctx, uint8_t *stage, uint32_t stagecap);
 UncFormat unc_uu_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_uu_extract(UncCtx *c);
 

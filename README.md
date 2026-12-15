@@ -47,7 +47,7 @@ Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read 
 
 StuffIt (classic and 5.x), Compact Pro, BinHex (and the older `.hex`/`.hcx` and `.dl`),
 MacBinary, PackIt, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
-SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc,
+SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc, ShrinkIt (`.shk`, `.bxy`),
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
 the Tomes on Apple's install disks (System 7.5 to Mac OS 9) and the fonts and

@@ -720,3 +720,26 @@ if [ ! -d reference/yenctz ]; then
         "http://web.archive.org/web/20051109052312id_/http://www.turbozen.com:80/mac/yenc/yenctzsrc.sit.hqx"
     unar -q -o reference/yenctz reference/yenctz/yenctzsrc.sit.hqx >/dev/null
 fi
+
+# ShrinkIt / NuFX (src/fmt_nufx.c, fmt_nufx_bz2.c). NufxLib and NuLib2 3.1.0
+# (Andy McFadden, BSD): the reference reader, built in tools/sandbox.py's
+# box by tests/harness/shrinkit_build.sh; CiderPress II 1.2.0 (Apache-2.0):
+# the three files its ProDOS-to-HFS type rule and NuFX option list are
+# read from; bzip2 1.0.8 (Julian Seward, BSD-style): the decoder's source.
+if [ ! -d reference/nulib2 ]; then
+    mkdir -p reference/nulib2
+    curl -sSfL "https://codeload.github.com/fadden/nulib2/tar.gz/refs/tags/v3.1.0" \
+        | tar xz -C reference/nulib2 --strip-components=1
+fi
+if [ ! -d reference/ciderpress2 ]; then
+    mkdir -p reference/ciderpress2
+    for f in DiskArc/FileAttribs.cs DiskArc/Arc/NuFX_FileEntry.cs AppCommon/FileTypes.cs; do
+        curl -sSfL -o "reference/ciderpress2/$(basename "$f")" \
+            "https://raw.githubusercontent.com/fadden/CiderPress2/v1.2.0/$f"
+    done
+fi
+if [ ! -d reference/bzip2 ]; then
+    mkdir -p reference/bzip2
+    curl -sSfL "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz" \
+        | tar xz -C reference/bzip2 --strip-components=1
+fi

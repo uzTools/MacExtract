@@ -1,0 +1,16 @@
+{
+ "entries": [
+  {
+   "data_sha256": "d401434bc6af6b9f0cd1ecca65587a448b3978d5787a6d99cafd5f7903934db7",
+   "data_size": 143360,
+   "name": "D.CODE",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "d.code.bxy",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "248541db1313abef4936ac7c1093475225629e416acd924331401800ee8c7ed9",
+ "size": 89984
+}

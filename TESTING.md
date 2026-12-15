@@ -1759,6 +1759,54 @@ how a newsreader names, saves or terminates its part files is the harness's
 guess; so is that a part file ends in a line end, which a real saved
 article may not.
 
+## ShrinkIt / NuFX (`tests/harness/run_shrinkit.py`, in `ci.sh`)
+
+The oracle is NufxLib's own reader. `tests/harness/shrinkit_build.sh` builds
+nulib2 3.1.0 and its sample `Launder` from `reference/nulib2` inside
+`tools/sandbox.py`'s box (its self-test first; no network, the source
+read-only), without `./configure`, which wants an `awk` the box has not
+got. `Launder` re-writes an archive in any format NufxLib writes, so every
+archive below exists in SQ, LZW/1, LZW/2, 12- and 16-bit compress, deflate
+and bzip2 besides its own: nothing about a thread format rests on a real
+file having used it, and no real file here used SQ, a compress or either
+of the NufxLib formats. For each archive, `nulib2 -xes` and `macextract x
+--forks visible` must give the same names, the same data fork and the same
+resource fork for each, and the HFS creator (and the type where it is four
+plain characters) this reader lists must be the one a Python restatement
+of CiderPress II's table gives for the ProDOS type nulib2's own file name
+carries. The archives: the corpus's and the cache's ten real ones (LZW/1
+and LZW/2, resource forks, folders, a Binary II block, two disk images) and
+two nulib2 wrote (`-a`, `-a0`: stored) over a tree of folders, forks,
+types, runs of the RLE escape and block-sized files; each in the eight
+formats; then a Binary II block, a GS/OS self-extractor's `0x2EE5` bytes,
+both, and a Binary II block that says it has a second file (refused).
+Finally one byte of an archive is flipped at forty places, in each format,
+and both readers must refuse it or read it alike.
+
+The fifteen archives that carry a manifest (`fixtures/manifests`, oracle
+nulib2 `-xe`) are in the differential suite, and one of them,
+`made-nulib2-deflate.shk`, in the overlay lane's control set.
+
+**Shown to fail.** `--selfcheck` changes one byte of what nulib2 wrote and
+must hear it. Before the SQ tree was read as NufxLib reads it, the
+mutation lane refused an archive NufxLib reads (a symbol past 256 in a node
+the stream walks into): it failed on the second pass, and the rule was
+changed. The first build took the LZW code width from a
+stale table index and failed every LZW/2 thread with a second chunk
+(`utp.shk`'s `utp`); the harness's first full run named it.
+
+**What it cannot see.** Names with a character nulib2's normaliser
+escapes (`%`), and dates and the ProDOS access byte: nulib2 does not write
+them where this reads them; folders as entries (nothing here makes an
+empty one); a record NufxLib never wrote (GS/ShrinkIt 1.x's and P8
+ShrinkIt's quirks reach it only through the ten real archives); a
+Binary II archive of more than one file, and the junk skip; bzip2's
+randomised blocks and a deflate stream's Adler-32; and memory, since the
+1 MB refusal of a level 9 bzip2 stream is not exercised. Of the forty mutated archives 39 are refused by both (a CRC sees nearly
+every flipped bit) and one is read alike, so that lane tests agreement on
+refusal far more than on tolerance; and that both refuse says nothing of
+why: both were asked, not what they said.
+
 ## base64 and MIME (`tests/harness/run_mime.py`, in `ci.sh`)
 
 The differential suite has neither: re-measured 2026-10-11 over all 983
@@ -2080,7 +2128,7 @@ format, and one per layer*). Both assert the refused fixtures **BY NAME**
 different refusals:
 
 - resident, from `EXPECT`: **74/74** at the 1 MB floor target, **70/74**
-  at System 3.0 / 512 KB, **61/74** at System 6.0.8 / 512 KB. The resident
+  at System 3.0 / 512 KB, **56/74** at System 6.0.8 / 512 KB. The resident
   build last ran on all three machines on 2026-10-09 (72/72, 68/72 and
   63/72); every change since is DERIVED and recorded in `run_tiers.py`'s
   `EXPECT` beside the name.
@@ -4679,7 +4727,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,024 files, and the
+- **Any file it is not handed**: the corpus is 1,039 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

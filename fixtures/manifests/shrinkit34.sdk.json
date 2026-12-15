@@ -1,0 +1,16 @@
+{
+ "entries": [
+  {
+   "data_sha256": "45268e520f67744a9d9ca27056980d7ab1ecd65630d1d651d01269716101e0c9",
+   "data_size": 143360,
+   "name": "SHRINKIT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "shrinkit34.sdk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "f3abf41570fc25aed109041b43f9615a7291c961b8e1608bdd93d487fd5d4b2e",
+ "size": 108386
+}

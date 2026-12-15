@@ -267,7 +267,17 @@ EXPECT = {
                   # 3,396 B short. The shipped lane does not move
                   # (DECISIONS.md 2026-12-14, *the encoding Usenet took
                   # up*).
-                  "derived-unshar_1.11_folder.sit"),
+                  "derived-unshar_1.11_folder.sit",
+                  # Five more, DERIVED, and let go by the maintainer
+                  # (2026-12-15): ShrinkIt / NuFX adds 10,808 B of CODE and 280 B
+                  # of A5 to the control, every reader resident in it, and
+                  # these come up 9,452 to 9,454 B short (SNDPatchV2,
+                  # Unzip101, EmpireBuilderDemo, BitMap11) and 103,107 B short
+                  # (800saywhat301j). The shipped lanes do not move
+                  # (DECISIONS.md 2026-12-15, *the Apple II's archive*).
+                  "derived-SNDPatchV2.sit", "derived-Unzip101.sit",
+                  "derived-EmpireBuilderDemo.sit", "derived-BitMap11.sit",
+                  "derived-800saywhat301j.sit"),
                   # Five more were refused from 2026-11-12 while Installer
                   # VISE was resident in the control, and left with it the
                   # same day (DECISIONS.md 2026-11-12, *VISE parked*).

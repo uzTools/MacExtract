@@ -1,0 +1,93 @@
+{
+ "entries": [
+  {
+   "data_sha256": "de266cf90dc7fd3f26f7852318b22924c924314ca13834322e3ac1cc81170225",
+   "data_size": 9000,
+   "name": "Docs/Deep/er/noise",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "c1ba678ffda664b1dc9eb40eebe923633ee6e29a23c449e3124496deb0d45f70",
+   "data_size": 6800,
+   "name": "Docs/read.me",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "5905231a538b2bf0d2e7076c5afa3de5fa0f052104287eda9f87036beb680779",
+   "data_size": 300,
+   "name": "aux",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "98481dfdb7b0d36d88babdad38dbde215f94bfade17f526b8b5a811920dbc50d",
+   "data_size": 5000,
+   "name": "bin",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "name": "empty",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "b9fb93208c04f9c22a6dac3b1416b5c0d5dcd292b8e99ae0146a40b63f96f610",
+   "data_size": 12288,
+   "name": "exact",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "name": "onlyrsrc",
+   "rsrc_sha256": "567fc6ce41b2b2974808fc511842fd2b453382017d23f65e54d3b3b2013f95e8",
+   "rsrc_size": 700
+  },
+  {
+   "data_sha256": "cf0f1398368af1e89087090a1b28359578c85738ed640acc968a54b2303c5f1b",
+   "data_size": 27706,
+   "name": "prog",
+   "rsrc_sha256": "e63c0eed7ac0a13e7671548bb03a06bee0cc9a34a622860b0e3009fcd2be2e35",
+   "rsrc_size": 9853
+  },
+  {
+   "data_sha256": "3e97197f4b8d46a893067c94ab15e195e3d97fb5f24eede5ef047b571240d92b",
+   "data_size": 4097,
+   "name": "short",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e240f6cdfc514b26dd07ff1f7c66dc0f6e22d2504a079cbc6282d4f3d5f15bee",
+   "data_size": 500,
+   "name": "snd",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "f9176952251e916f3160f9f0ae49ef49b5b69ddd8865fafe9fc4774b0436b395",
+   "data_size": 4853,
+   "name": "sys",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "884990e34c269634e6c1c8a5b5b24d5ee06bddcf62df7470ded2066365f41488",
+   "data_size": 1500,
+   "name": "txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "made-nulib2-sq.shk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "819b9290ca76b7b40c166ca13004c63f62e37f737366f5790b267e73e2c8ea2e",
+ "size": 60306
+}

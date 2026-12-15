@@ -1,0 +1,359 @@
+{
+ "entries": [
+  {
+   "data_sha256": "e38916f47095bd6413aa70a7ddfd5d31723d6330a62e069524cb727949ec25a5",
+   "data_size": 10096,
+   "name": "Six.Pack/Desk.Accs/Alarm.Clock",
+   "rsrc_sha256": "3b1a3ce09ca02fa66de528181aef180afe85f89def45ab6556d780f9e1b3db3d",
+   "rsrc_size": 31055
+  },
+  {
+   "data_sha256": "d3dfa1adedbdadb6221812c88b6ad26b1fefc057bdbb82162783604c3cf0e3a1",
+   "data_size": 2025,
+   "name": "Six.Pack/Desk.Accs/CPU.Use",
+   "rsrc_sha256": "e25205d6cb485a845c0bc18af779aa70045228550d283f98b2a05ff95d24cd28",
+   "rsrc_size": 1039
+  },
+  {
+   "data_sha256": "921fd129b8fee87d63563fddeb963f36ae69e986eb379e9e9ca12748ffeb60d5",
+   "data_size": 143,
+   "name": "Six.Pack/Desk.Accs/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "d429eeab20b7c1e6b210967e471501b3010af83d1d9cfa3651f15e599cff3191",
+   "data_size": 2001,
+   "name": "Six.Pack/Desk.Accs/Memory.Use",
+   "rsrc_sha256": "16e9a503214d556670c6876db15029a47d3f14625934bbbe8aee29d5bcc41efc",
+   "rsrc_size": 1045
+  },
+  {
+   "data_sha256": "15447e47645016581139d83b821f48e80a04f1efd918b4fc6d4e9ae46b032fc9",
+   "data_size": 1841,
+   "name": "Six.Pack/Desk.Accs/OpenSesame",
+   "rsrc_sha256": "170ff30e82d12cb423c33734f9e86afdc21a27c61103b07f9caedadc7ddca5c9",
+   "rsrc_size": 829
+  },
+  {
+   "data_sha256": "5b0e277acc1a15e65cd4f7b3e1a6e25cc082bb00b425c30b34060594f81d8f0d",
+   "data_size": 18712,
+   "name": "Six.Pack/Desk.Accs/SuperDataPath",
+   "rsrc_sha256": "ed80e965a7f6243a46e17c566acb7b739fa7e811978f3406fc6ecb563fc7b7a9",
+   "rsrc_size": 14020
+  },
+  {
+   "data_sha256": "c9486d553bd18cbe8dd7c15d07a7ef1f493fd698914b8c5709a02b020eae3248",
+   "data_size": 179,
+   "name": "Six.Pack/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "2c1d01d71c907486c002195dd984814beb8a2b9099be77f549be487de158f3c2",
+   "data_size": 26936,
+   "name": "Six.Pack/FinderExtras/ButtonBar",
+   "rsrc_sha256": "cbe246f10c051f665e2bd5da3a16e645ff8c69da33713ce9667ba0f97a803e73",
+   "rsrc_size": 26060
+  },
+  {
+   "data_sha256": "619df8a91c11054732e942c48776bdc10dde5d6dba982175acfa528aed5941c8",
+   "data_size": 3587,
+   "name": "Six.Pack/FinderExtras/CDev.Alias",
+   "rsrc_sha256": "fba5f7c97613beb83f3985952201989831b38c6f7cfe25bafb0da165a0046820",
+   "rsrc_size": 7820
+  },
+  {
+   "data_sha256": "c53bdaa8c8802a7bfbb169684f736b69645e2a6c1f22b1b2c9b8e5604bc8fb73",
+   "data_size": 10170,
+   "name": "Six.Pack/FinderExtras/Catalog",
+   "rsrc_sha256": "d4d2e05b671f3da8c2d8c66da30b8cc3f9cc98e420473c5eb255e510f2bd1652",
+   "rsrc_size": 8827
+  },
+  {
+   "data_sha256": "60a6046cac8ec3cc098834bb5c5faf5d35db6db965fd98e21017f5a862542f2b",
+   "data_size": 21245,
+   "name": "Six.Pack/FinderExtras/Compare.Files",
+   "rsrc_sha256": "c1168fff4e9cb6daf505cda2f41cf9adb45ebd4c7014074f42526e28aa1281b4",
+   "rsrc_size": 8567
+  },
+  {
+   "data_sha256": "5cdd7f53db78745c4099d098b75d570ee240a8ab4b998aeb5f48d13cdd84d6de",
+   "data_size": 5855,
+   "name": "Six.Pack/FinderExtras/Crypt",
+   "rsrc_sha256": "3160006f3db291f8703a796ebda81444eac4563e2a17aa9bd9bca2fd671b5408",
+   "rsrc_size": 6871
+  },
+  {
+   "data_sha256": "92f2d901b78b0f0346826d6a77a3d3589bf00721b1a4f639926ac6af2c5cc08c",
+   "data_size": 10252,
+   "name": "Six.Pack/FinderExtras/File.Peeker",
+   "rsrc_sha256": "28d5a5e97864c009d4d2521c3a38cbd1ae70de492e9f69c151a99c167cfa47a1",
+   "rsrc_size": 857
+  },
+  {
+   "data_sha256": "8e055882fbd6825522070a47e546a324b1bef1b0194ddf3ccdcd8079fe291f05",
+   "data_size": 281,
+   "name": "Six.Pack/FinderExtras/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "a2c1442a1fa15c9e2ad280d956450f3575eb1a29f92f68f5de5241cb97bc23d4",
+   "data_size": 5228,
+   "name": "Six.Pack/FinderExtras/HotKeys",
+   "rsrc_sha256": "9abe3aaa5de9e97b9f4c465ec404db6c5fdb788cb301ee16bd15044c72414c10",
+   "rsrc_size": 17070
+  },
+  {
+   "data_sha256": "fee1aeca1a6df84cd21598dab64e80b8c70e5a52e7e0e6984d8b1056e3174d0d",
+   "data_size": 7998,
+   "name": "Six.Pack/FinderExtras/LaunchList",
+   "rsrc_sha256": "5d75ba6b37a01851a38bbab002d3c008f2c6d5b5674187fbce5102e88bcaef5b",
+   "rsrc_size": 7596
+  },
+  {
+   "data_sha256": "3da80f580fd3087962af466ef06fc515bcd9ece006bf29fee2809fb36026663c",
+   "data_size": 25735,
+   "name": "Six.Pack/FinderExtras/MoreInfo",
+   "rsrc_sha256": "840902f37d5842f4d1ee492ca5205e70af93deeebde269e3362e38ad8c73feee",
+   "rsrc_size": 27242
+  },
+  {
+   "data_sha256": "06981c64972a2cef63a017307a2db9b44c19b31ce94087837853d89cfcc3a607",
+   "data_size": 21980,
+   "name": "Six.Pack/FinderExtras/Select",
+   "rsrc_sha256": "7d99a607cdedb54787691a2a04677066f54f22721491c66cede8c590a326e5fb",
+   "rsrc_size": 13855
+  },
+  {
+   "data_sha256": "f7789a6ca6dc237f0fcec53e2e210177b42c7d39e054949250a30937ffb0446d",
+   "data_size": 5440,
+   "name": "Six.Pack/FinderExtras/SizeUp",
+   "rsrc_sha256": "69ca8c2b1620e6ac5387a57a86733c9859350b8aa9072f482d51664342500793",
+   "rsrc_size": 6808
+  },
+  {
+   "data_sha256": "cfe1aa93a34b23fea79d79e892aac4f33fc0b3fcd714eaf0f27d02bd86bc28af",
+   "data_size": 13048,
+   "name": "Six.Pack/FinderExtras/WorkSet",
+   "rsrc_sha256": "fec336deef18ef2cb252cedd656a67c21828ae2d7da7fcb75223539a18ec441a",
+   "rsrc_size": 8845
+  },
+  {
+   "data_sha256": "c47c58a49cb6c4268127f427140b55483accf1269cd35608455d9fd38332ed98",
+   "data_size": 3043,
+   "name": "Six.Pack/FinderExtras/XtraSounds",
+   "rsrc_sha256": "61e95712c52689f314adc80054bcac48e3fa597b87e64db92596c5a2c4dc1983",
+   "rsrc_size": 14890
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "name": "Six.Pack/Icons/Desktop",
+   "rsrc_sha256": "f3f03f67e6ad5f09c9913ecbe31853770ea54715bf87591caf672c65de5032fc",
+   "rsrc_size": 1292
+  },
+  {
+   "data_sha256": "dc5de09cb3dbc9c8eaaf39e9421130e90813d475885a8091002c01d892116ac9",
+   "data_size": 65,
+   "name": "Six.Pack/Icons/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "c2f95197b60add59fee1d791650d5e5f1259c34327424b9d7c6d59b53f4c6f91",
+   "data_size": 17666,
+   "name": "Six.Pack/Icons/SixPack.Icons",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "ac656defad0d2b90aa682395cc8bc0e1c77d3250f9e861c319d964fb5e60fdf3",
+   "data_size": 42599,
+   "name": "Six.Pack/Installer",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "050f7ae7651e5e9206fbea4e4ec28e3c84a926605f9d992c2189a666103da4cb",
+   "data_size": 270,
+   "name": "Six.Pack/Scripts/Alarm.Clock",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "f59c1083cc0521162039d06979111d0c88762db4e5511b3413b8c4951a792aba",
+   "data_size": 266,
+   "name": "Six.Pack/Scripts/ButtonBar",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "469b201c2bd5deee3414c45aea4a05bea990e55c3cd3b6ed99f9c0d3be90818e",
+   "data_size": 271,
+   "name": "Six.Pack/Scripts/CDEV.Alias",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "dcca703010497d043b483b3143575f5e1cf755a788bd6c0719cb01430310f280",
+   "data_size": 250,
+   "name": "Six.Pack/Scripts/CPU.Use",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "a9021322aebce713faffa2014246c7b0860130401f1ac5c44f4bc79192257316",
+   "data_size": 274,
+   "name": "Six.Pack/Scripts/Catalog",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "2d0cd77a898e614e765d05100d7db38704339e2ee8c970f3a9f5ef90641d46ad",
+   "data_size": 286,
+   "name": "Six.Pack/Scripts/Compare.Files",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "fd92fe7e775e18565c0fc0e0b6cb66a5a96cc412d6a6925bbee0cb0211953a44",
+   "data_size": 246,
+   "name": "Six.Pack/Scripts/Crypt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "633db555addcb62831fcc8f2868def4b84afe29fa0258d047e3d7c7ce488b7f2",
+   "data_size": 276,
+   "name": "Six.Pack/Scripts/File.Peeker",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e0e0afd1e2c8d2ce0e8a3ec2343af42ac3492c17c81bbed0aae7e3995e2443f6",
+   "data_size": 407,
+   "name": "Six.Pack/Scripts/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "b607b07e7257f8e8e67e8aef546319c367a861b25ea0b2e605b29ca28997e01c",
+   "data_size": 256,
+   "name": "Six.Pack/Scripts/HotKeys",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "07197d2449750387dd7869cc42b241e75019a9d41d6c32c0feddeeb34863f17d",
+   "data_size": 231,
+   "name": "Six.Pack/Scripts/IR",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "4ad76c82738f7e08546359b55a18176ebe89cb9ce1fddcf1ecb7143850319967",
+   "data_size": 271,
+   "name": "Six.Pack/Scripts/LaunchList",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "77735f36cd6a15574c744f2af6c5d8383c9e9ba110d77c42d2a3538b07fd71e9",
+   "data_size": 265,
+   "name": "Six.Pack/Scripts/Memory.Use",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "990226930cc5f2b80fdfa7eeee361da338394e3764c897005c3ad9cd663553f4",
+   "data_size": 261,
+   "name": "Six.Pack/Scripts/MoreInfo",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "a97251d269e4105266be4536a781d874760f31b5252637a159910df4fcf69aaf",
+   "data_size": 265,
+   "name": "Six.Pack/Scripts/OpenSesame",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "563df16062a75ec5cde539202abb8642459b8b6d26b91074e3b8270ca0bf42c8",
+   "data_size": 269,
+   "name": "Six.Pack/Scripts/Select",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e8b54cfefaf63a9db28ed7139a263295e1292a37bd79712fbac0befb7c851030",
+   "data_size": 251,
+   "name": "Six.Pack/Scripts/SizeUp",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "46d96e6d90cf1222ffd501e9b06d1969df7cb71faa5df741e996389d5010c2cb",
+   "data_size": 312,
+   "name": "Six.Pack/Scripts/SuperDataPath",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "8e8e0c13b9eb721aca3615daadf5307d46a4ebc3bed46c5aa33906270fedb0fb",
+   "data_size": 256,
+   "name": "Six.Pack/Scripts/WorkSet",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "bf67ed8d52d1bde72dbc670f78cebb168337bf927d5bad53feebfc657c76ecc0",
+   "data_size": 271,
+   "name": "Six.Pack/Scripts/Xtrasounds",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "1b5a78daa238ba9370d4fbb2d2bf531df325a84ef94fc3be7fb0b25f0ed7865c",
+   "data_size": 1658,
+   "name": "Six.Pack/Scripts/all",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "633afd53dc783f9136c4d2732c09e4f7f6cb62914e01d823d4d7be5f084ea71e",
+   "data_size": 4255,
+   "name": "Six.Pack/SixPack.Notes",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "6b7d63d0f9203a9ad9c02a51a91f02bb27c8f9fa3f41ac34c5cd6292a6900f91",
+   "data_size": 68,
+   "name": "Six.Pack/System.Setup/Finder.Data",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "d28c3a69edffbe0c1a914ac57017a2e3cb90ac2b2c3a37ecb402e1f0aa4b8f2c",
+   "data_size": 2096,
+   "name": "Six.Pack/System.Setup/GUPP",
+   "rsrc_sha256": "8892001ee044a640f238101d9c0565e09b09689955a1327758e7b547cb67bb25",
+   "rsrc_size": 1188
+  },
+  {
+   "data_sha256": "eebb9bb09f45019361ed47ef19eedd92a7f990d56c77825c383482fd0cdb9737",
+   "data_size": 6639,
+   "name": "Six.Pack/System.Setup/IR",
+   "rsrc_sha256": "fd97b4d3e19d843ef492169a7ae314f759f8481871bbbeab070ae9e41c290cd8",
+   "rsrc_size": 4172
+  }
+ ],
+ "fixture": "SixPack.shk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "6e6dafd6ac5b02c6b7978b5b2bddecff9a19ef4654f9029df5e80116fef9fcd0",
+ "size": 261976
+}

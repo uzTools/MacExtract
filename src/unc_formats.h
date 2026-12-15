@@ -184,6 +184,10 @@
            RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_ARC, "ARC", FILE, unc_arc_extract, \
            RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
+    /* ShrinkIt / NuFX: no password anywhere in the format. Its own image, \
+     * for what is in it and nothing else (src/fmt_nufx.c). */ \
+    FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \
+           RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
@@ -263,6 +267,10 @@
      * 'rLau'). */ \
     PROBE(unc_spacesaver_probe, ARCHIVE) \
     PROBE(unc_packit_probe, ARCHIVE) \
+    /* NuFX's ID is six bytes no other format starts with; a wrapper (Binary \
+     * II, GS/OS self-extractor) puts it later, and is told by its own \
+     * first bytes. */ \
+    PROBE(unc_nufx_probe, ARCHIVE) \
     PROBE(unc_gzip_probe, ENVELOPE) \
     PROBE(unc_compressz_probe, ENVELOPE) \
     /* A 4-byte magic and a descriptor's version and reserved bits \
@@ -462,6 +470,7 @@
     DECODER(unc_uu_extract) \
     DECODER(unc_btoa_extract) \
     DECODER(unc_yenc_extract) \
+    DECODER(unc_nufx_extract) \
     DECODER(unc_b64_extract) \
     DECODER(unc_binhex_extract) \
     DECODER(unc_macbinary_extract) \

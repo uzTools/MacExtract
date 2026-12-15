@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,002 fixtures in `./ci.sh`.
+oracle across 1,017 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -203,7 +203,6 @@ program's name and description; none has been held against a file.**
 
 | format | programs there | here |
 |---|---|---|
-| ShrinkIt / NuFX (`.shk`, `.bxy`), Apple II | ShrinkIt | named nowhere. On an HFS disk a NuFX file is `p` E0 8002/`pdos`, and Binary II `p` E0 8000/`pdos` (CiderPress II 1.2.0, `AppCommon/FileTypes.cs` and `FileAttribs.cs`, ProDOSToHFS); a `pdos` helper whose `FREF`s name only those two would leave every other `pdos` file to the Finder's no-owner alert, as today (`AllOpenable`, `companion/stub/stub.c`) |
 | shell archives (`shar`) | unshar | named nowhere |
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit, Diamond | named nowhere |
 | splitters that may add a header | MacHacha, SplitIt!, SplitsVille, Split & Join, Split&Concat | plain `.001` and DiskDoubler `SPLT` only |

@@ -133,6 +133,8 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_uu\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_btoa\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_yenc\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_bz2\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_b64\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_binhex\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_hecx\\.c$")
@@ -848,6 +850,26 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${OVL_DEPS})
 
+# ShrinkIt / NuFX and its bzip2 thread format: its own image, the 22nd.
+# Nothing calls into it and it calls nothing but the codecs image's LZW and
+# canonical Huffman (through the host vector, as every image does).
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufx.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_NUFX
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufx.r
+            ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_nufx.c
+            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_nufx.c
+            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
+            ${OVL_DEPS})
+
 # yEnc. Its own image, as btoa has: nothing calls into it and it calls
 # nothing. The PROBE stays out, with every other probe.
 add_custom_command(
@@ -904,6 +926,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${ENGINE_DIR}/src/fmt_yenc_probe.c
+            ${ENGINE_DIR}/src/fmt_nufx_probe.c
             ${ENGINE_DIR}/src/fmt_yencseg_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c
@@ -949,6 +972,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
             ${ENGINE_DIR}/src/fmt_btoa_probe.c
             ${ENGINE_DIR}/src/fmt_yenc_probe.c
+            ${ENGINE_DIR}/src/fmt_nufx_probe.c
             ${ENGINE_DIR}/src/fmt_yencseg_probe.c
             ${ENGINE_DIR}/src/fmt_cpt_probe.c
             ${ENGINE_DIR}/src/fmt_cptseg_probe.c

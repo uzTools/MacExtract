@@ -1,0 +1,44 @@
+{
+ "entries": [
+  {
+   "data_sha256": "4dda642c0c8e027d88258518721cc59c18d1c2bb96bbd473b4bb65ff4ac32e0a",
+   "data_size": 44,
+   "name": "install",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "87a2483837a9d13b3d15c1a2e90b531adb4d2914f9bf5fcdb7597f0c848e7fed",
+   "data_size": 259,
+   "name": "readme.first",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "f7eaba3907d22e17d3640a8430bc2e7ff13233cf9c78d2527c31a8b4ee82a5ff",
+   "data_size": 13255,
+   "name": "utp",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "3416b820f1196f04644e359d9649452a16f3425019d4cd2e2da5702b1f9e072d",
+   "data_size": 1444,
+   "name": "utp.1",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "ea5a65362be7bb40306bd72a509be1517978cf9f8d773e2516874cd7703e362c",
+   "data_size": 4328,
+   "name": "utp.cc",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "utp.shk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "8614f41c0916291ae4c5afae239779b48fe2a940ed4c5df9d68340b986913dd8",
+ "size": 14471
+}

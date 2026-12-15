@@ -75,6 +75,11 @@ IMPLEMENTED = {
     # yDecoder and yEnc TZ's output agreeing on the shapes they read
     # (tests/harness/run_yenc.py).
     "yEnc": "yEnc",
+    # Nor ShrinkIt / NuFX: `unar` has never read it. Its manifests are
+    # NufxLib's own reading (nulib2 -xe in a box), and NufxLib's own
+    # rewrites of one archive in every thread format it writes
+    # (tests/harness/run_shrinkit.py).
+    "ShrinkIt": "ShrinkIt",
 }
 
 # A fixture whose oracle names a format this engine does not have. Until

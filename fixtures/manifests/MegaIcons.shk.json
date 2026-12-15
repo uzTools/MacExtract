@@ -1,0 +1,37 @@
+{
+ "entries": [
+  {
+   "data_sha256": "95b8d414c9a971dc0abe92bf01737ec594d31f9722f3ee60af48444bfaf37e49",
+   "data_size": 26270,
+   "name": "MegaIcons/Icons.Ate",
+   "rsrc_sha256": "9f0053f7ea663249dbdd8284f4f4fbc1cbef5f3b8b6ccd0381e7502f86ca020a",
+   "rsrc_size": 468
+  },
+  {
+   "data_sha256": "1faa5e5deda2854f3159b90d7e8134d4d3744f59c8f1de2782644db9eec1d0e1",
+   "data_size": 14758,
+   "name": "MegaIcons/Icons.Fore",
+   "rsrc_sha256": "24b64b6072e63d2f942523e45d06fd96b36d8932c690578703ad5dad0c2ba08f",
+   "rsrc_size": 468
+  },
+  {
+   "data_sha256": "6a7d88b34008b94daeeb17a5516fad39e547527f7ebf4b9d2eeb60f11470b276",
+   "data_size": 45318,
+   "name": "MegaIcons/Icons.Too",
+   "rsrc_sha256": "0ade41765d400f9198133ef8682e0f74f915dba6b4e78e43984707d82b41715f",
+   "rsrc_size": 468
+  },
+  {
+   "data_sha256": "ffc444f2e0633760cd5a925d8c46f611cf5a09312ce96ce9adf73e24673c6e11",
+   "data_size": 3451,
+   "name": "MegaIcons/Read.Me",
+   "rsrc_sha256": "c65e0a6c3d06a26aaf00a74bee3acd4e378df5ecd90450a3694cc6e0697c351b",
+   "rsrc_size": 896
+  }
+ ],
+ "fixture": "MegaIcons.shk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "a5f71bd408ac724ca1a0702cd04c926994b40b7db96760a04df69c2eca0d16c5",
+ "size": 33186
+}

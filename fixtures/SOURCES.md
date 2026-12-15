@@ -43,6 +43,17 @@ stamps the time it ran, so the bytes cannot be made again; a
 `derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
 2026-11-13, *the version 3 that Linux wrote*).
 
+**Eight fixtures were made here with NufxLib and are kept in the cache.** The
+`made-nulib2*.shk` archives are `nulib2 -aer` (LZW/2) and `nulib2 -a0er`
+(stored) over one small tree of folders, forks and ProDOS types, and NufxLib's
+sample `Launder` re-writing the first in each of the other formats it writes
+(SQ, LZW/1, 12- and 16-bit compress, deflate, bzip2), run in `tools/sandbox.py`
+on 2026-12-15 by `tests/harness/run_shrinkit.py --make-fixtures`. They carry
+the time they were made, so the bytes cannot be made again; a `derived:cache:`
+URL takes them from `~/.cache/macextract/` (DECISIONS.md 2026-12-15, *the Apple
+II's archive*). The seven real ones are from Asimov's archive, by way of its
+mirror at apple2.org.za.
+
 | name | sha256 | size | url |
 |---|---|---|---|
 | 12x24fkey.bin | c90c11f10b1724b679b4db0495f2a8740f7f57c6d7abae3e8dd87dcb1c25c836 | 562 | http://www.nic.funet.fi/pub/mac/fkey/12x24fkey.bin |
@@ -55,12 +66,16 @@ stamps the time it ran, so the bytes cannot be made again; a
 | 800saywhat-301-jp.hqx | 00dfbc3f9405caa2fc46e4a515568c5ec5c5adc9ea0cbecb42f33ffa7bcde9b9 | 123700 | http://www.nic.funet.fi/index/info-mac/info/800saywhat-301-jp.hqx |
 | ACInfo_Comm.sit.bin | e6b0745c08f0a10c07634f70533ea6829b32fe61e694dd6eade2ea5e8e75ef8d | 159360 | http://www.nic.funet.fi/pub/mac/comm/ACInfo_Comm.sit.bin |
 | Aqua_Candy_Two.zip | b2a13ccd249ea7d0a966016bcf898c3cf2551be13c9f262790be475fc19d454b | 4166883 | https://discmaster.textfiles.com/file/32070/MW_UK_2006_06.iso/New%20icon%20sets/Aqua%20Candy%20Two.zip |
+| Compress.1.1.shk | 6126aee19c1cc8147a88110c17b00d54c317ddbe5dcf52d0c90759c9d0676455 | 40764 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/disk_utils/archivers/Compress.1.1.shk |
 | IIfxserialswitch.bin | 6180632670c941bf1f5576c0d707b3998f0dd819f2fd2edd2c8210d7e5f98f6b | 3180 | http://www.nic.funet.fi/pub/mac/cdev/IIfxserialswitch.bin |
+| MegaIcons.shk | a5f71bd408ac724ca1a0702cd04c926994b40b7db96760a04df69c2eca0d16c5 | 33186 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/gs/os/gsos/icons/MegaIcons.shk |
 | MrTs_Paint_Folder.zip | 3dccac5974d2f4289f50c1cc10773a0283ea852705f79506be94874212ed0cc8 | 1019 | https://discmaster.textfiles.com/file/43251/EVN.zip/EVN/Plugins/Mr.Ts_Paint.sea/Mr.T%27s%20Paint.sea/Mr.T%27s%20Paint%20Folder.zip |
 | NPWritersKit.zip | 24a95a079c91037a806da458658d49cd58cbf8fa2e69c8403ac5bdeb51b9e6af | 55970 | https://discmaster.textfiles.com/file/11927/ftp.mactech.com.zip/ftp.mactech.com/ftp.mactech.com/netprofessional/writerskit/NPWritersKit.zip |
 | PCCTS.tar.gz | 7174d13afe287ff7c6f28affa70b78c3679fa5171fe5a63b051b2cf91efb184a | 63807 | http://www.nic.funet.fi/pub/unix/tools/PCCTS.tar.gz |
 | Player-Pro410.sit.bin | 27137daa4cb5984276961f3f636e7c6471945c9431b38a4d5ae41312e649a704 | 196608 | http://www.nic.funet.fi/pub/mac/sound/Player-Pro410.sit.bin |
+| SixPack.shk | 6e6dafd6ac5b02c6b7978b5b2bddecff9a19ef4654f9029df5e80116fef9fcd0 | 261976 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/gs/os/gsos/cda_nda_extension/SixPack.shk |
 | SyntheticReferences2.0.sea.bin | 7f93b5f8eb2d7fd84bdd70bc9e677914be07e5ad73b423f5e0a92bada1e4ecb1 | 2960000 | http://www.nic.funet.fi/pub/mac/science/SyntheticReferences2.0.sea.bin |
+| TV.SHK | 42d4008a4c54b7822729ca13af283af027990b217a506e35f5fa400f36e1ab4d | 4553 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/gs/os/gsos/cda_nda_extension/TV.SHK |
 | Ultimate_Copland_1.1.sit.bin | a9f92aa7f9c761144b70e3744593c9c8c628dcdc4e5aec40f103597ea1f36681 | 154624 | http://www.nic.funet.fi/pub/mac/extension/Ultimate_Copland_1.1.sit.bin |
 | a2basic-09.hqx | d816141f402065424ee8564a963163abaeea9ae13b5b7ca71d54825b5729bf46 | 209212 | http://www.nic.funet.fi/index/info-mac/cmp/a2basic-09.hqx |
 | a2ps.V4.3.tar.Z | 2a5121c2fc9329533b7ba08bb56d1ec18a0e44a3a110932ba8f57c3a159c9147 | 30255 | http://www.nic.funet.fi/pub/unix/tools/a2ps.V4.3.tar.Z |
@@ -163,6 +178,7 @@ stamps the time it ran, so the bytes cannot be made again; a
 | crypt-04.hqx | 9e0885b5e6d4bd986647bd5d728d7a776060a6815dc675cb2c37cb35c1e14a99 | 38895 | http://www.nic.funet.fi/index/info-mac/cmp/crypt-04.hqx |
 | cubist11.cpt | f1e4ebec5902746d336f1d785cfac475c19f939d49dc4d357613148e24f5f1ab | 9984 | http://www.nic.funet.fi/pub/mac/appl/cubist11.cpt |
 | cursoranimator.sit | 3d3e916208c8a4266bc74ec3cf5e695250cce23c1492b739fa443ae2af7eabc7 | 112512 | http://www.nic.funet.fi/pub/mac/cdev/cursoranimator.sit |
+| d.code.bxy | 248541db1313abef4936ac7c1093475225629e416acd924331401800ee8c7ed9 | 89984 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/programming/basic/d.code.bxy |
 | data-converter-13.hqx | 05f4cc6470c209c8a739712af791281aea57efaca1a6273bb3a4de724d5ebd9f | 53005 | http://www.nic.funet.fi/index/info-mac/cmp/data-converter-13.hqx |
 | data-parser-41-hc.hqx | c1dd2a17794ebaf62d5a4fbd0798589351c2b92b2b1efa3bfcd341f6502f5649 | 47918 | http://www.nic.funet.fi/index/info-mac/cmp/data-parser-41-hc.hqx |
 | dd-expand-40.hqx | 5485390004eff5861ca665de401f12dd8dfa3e9b8ff591a983c8a108be761f7c | 181395 | http://www.nic.funet.fi/index/info-mac/cmp/dd-expand-40.hqx |
@@ -799,6 +815,14 @@ stamps the time it ran, so the bytes cannot be made again; a
 | macweek-reviews-93.hqx | 6cd9591e415e7ce2aaf6391da7828a32dc8bdbc4f46e486aa8f7c8fa0aed9be9 | 9037 | http://www.nic.funet.fi/index/info-mac/info/macweek-reviews-93.hqx |
 | macwoof12.cpt | 0d18c27620680be6ce947b899f82c294da692a6b7a51d6c22f4fd7144c34cf34 | 175232 | http://www.nic.funet.fi/pub/mac/comm/macwoof12.cpt |
 | maczoo-21.hqx | 1777a4c9bbd8d4cddaf9294899fbfc7e8eb6fab7f1eb954f7bde6d9cb43c0079 | 85553 | http://www.nic.funet.fi/index/info-mac/cmp/maczoo-21.hqx |
+| made-nulib2-bzip2.shk | 559c2ebaf3db5e1cd95d018da01559c8aa72931a5ffe56402da423c6cf922f36 | 30465 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-bzip2.shk |
+| made-nulib2-deflate.shk | 11c244344373dc08b59078fe6a7c57ca19d34c5783446e291d5cc2d8bd5a4707 | 26795 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-deflate.shk |
+| made-nulib2-lzc12.shk | fe3a92d1965c642ce0b773758683016fd21462c923905efd97bfb94918bd155f | 46623 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzc12.shk |
+| made-nulib2-lzc16.shk | 6e67ce7fdaccc71062fd089cb5dc2db5ff96ad2755ff52f5cd3ef84e6d200b5e | 43861 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzc16.shk |
+| made-nulib2-lzw1.shk | 26937b98bf3f35a67c96a0e2fab2729b9b3c82f89880d8a62b6a238595092625 | 43596 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzw1.shk |
+| made-nulib2-sq.shk | 819b9290ca76b7b40c166ca13004c63f62e37f737366f5790b267e73e2c8ea2e | 60306 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-sq.shk |
+| made-nulib2-stored.shk | ae97162244b723797bdef30ce1e718e21a2983e20c9486103234670d0a83e57b | 84365 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-stored.shk |
+| made-nulib2.shk | 696965b566c1611b75e3addc29c47bf3ccad16b657df2cdbccd5ae5bf824d24d | 41532 | derived:cache:specimens/shrinkit/fixtures/made-nulib2.shk |
 | mankato-halfwit.hqx | 884ef2677be0c7eb4feab70777536b7022bc9084ddf46cb0580ad586e45bea96 | 104063 | http://www.nic.funet.fi/index/info-mac/font/mankato-halfwit.hqx |
 | maz143.sea | 578265d5e965b48277f940cff989b88ac4a44047d486201519277d2104e03ed4 | 60800 | http://www.nic.funet.fi/pub/mac/init/maz143.sea |
 | mcsink70da.sit | 07cd55cfb6025c1a7ca465a3e55e41223179bad167a69c6e18f1cbf1bc5070cb | 73984 | http://www.nic.funet.fi/pub/mac/da/mcsink70da.sit |
@@ -897,6 +921,7 @@ stamps the time it ran, so the bytes cannot be made again; a
 | shrink-wild-BBA.zip | 5db866de2f251c8c62761fcd2a279444ddac20e4a06c1f6a48d71dbbcb6cd6c4 | 1273 | https://discmaster.textfiles.com/file/11844/support.isiresearchsoft.com.zip/support.isiresearchsoft.com/pub/mac/user_contributions/styles/biology/BBA1.uu/BBA.zip |
 | shrink-wild-dream.zip | 72c8d96599ab16675bb9ca122092fc4119f57adc76e0f48939ccf22e99437542 | 90101 | https://discmaster.textfiles.com/file/10601/Phoenix_CD.cdr/18a/dream.zip |
 | shrink-wild-titanic.zip | 36da01a0137fa5bf71b38c4becfb0ee45db1ad980c460dccfbeda9395ddd6ad9 | 172972 | https://discmaster.textfiles.com/file/10564/Giga%20Games.iso/msdos/adventur/titanic.zip |
+| shrinkit34.sdk | f3abf41570fc25aed109041b43f9615a7291c961b8e1608bdd93d487fd5d4b2e | 108386 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/disk_utils/archivers/shrinkit34.sdk |
 | sierpinski-triangeln-1-swe.hqx | 37d7e6398f4c842c366be18788c4a590672d94bd57781b6c383c53afaf449d58 | 10240 | http://www.nic.funet.fi/index/info-mac/sci/sierpinski-triangeln-1-swe.hqx |
 | sigmaedit.sit | dca7b8eef3b3a3f30109c964517dc86d89d8776b5f3fe86260fce9dad2b5b745 | 50780 | http://www.nic.funet.fi/pub/mac/da/sigmaedit.sit |
 | signaleditor121.sit | b039ddd55577c453a02d5b2b34d43cb2fffd41690b92255d73758f3d7d5fe397 | 113652 | http://www.nic.funet.fi/pub/mac/sound/signaleditor121.sit |
@@ -1017,6 +1042,7 @@ stamps the time it ran, so the bytes cannot be made again; a
 | unstuff-msdos.hqx | 0b1b2193684ee5c797a33eaaa4feb173bd9613a22c5c9ca3cbff95863496ecff | 132737 | http://www.nic.funet.fi/index/info-mac/cmp/unstuff-msdos.hqx |
 | unstuffit-307.hqx | 3b4239294fb26c70f3f8ed5f1495d5e58f02650ba900d83ab464d38a74764022 | 120846 | http://www.nic.funet.fi/index/info-mac/cmp/unstuffit-307.hqx |
 | unzip101.sit | ceba1c3f655af025169a7dec22043ab9e7a0b64bf75d54ab0e60faa0c923e150 | 72946 | http://www.nic.funet.fi/pub/mac/arcers/unzip101.sit |
+| utp.shk | 8614f41c0916291ae4c5afae239779b48fe2a940ed4c5df9d68340b986913dd8 | 14471 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/gs/os/gsos/gno/utp.shk |
 | uu-cat-10.hqx | a5d444729031b392a1bb948fb157af0f58729cfb48e20fe12772bbd6c6d32626 | 46179 | http://www.nic.funet.fi/index/info-mac/cmp/uu-cat-10.hqx |
 | uu-parser-172.hqx | 93e86b61f6f66601080781db15abd2ccd85908fc7a5ced3c2eec85473b04ca1c | 109415 | http://www.nic.funet.fi/index/info-mac/cmp/uu-parser-172.hqx |
 | uu-tool-24.hqx | 9698d90d530b34629ffb220bf81ae0f9a828eb7356a63ac05f6b37720a4d464d | 88121 | http://www.nic.funet.fi/index/info-mac/cmp/uu-tool-24.hqx |

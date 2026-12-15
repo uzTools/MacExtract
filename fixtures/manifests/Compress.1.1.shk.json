@@ -1,0 +1,23 @@
+{
+ "entries": [
+  {
+   "data_sha256": "1593aeea73a1f6b8777c2e2c8ba77bacda2a0f694479edc6f1465666f9b5301e",
+   "data_size": 59392,
+   "name": "Compress/COMPRESS",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "364d48412680369cd53c2d39d843f892cea66e0864c6116f47ed6dc9953aa489",
+   "data_size": 4890,
+   "name": "Compress/README",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "Compress.1.1.shk",
+ "format": "ShrinkIt",
+ "oracle": "NufxLib 3.1.0's nulib2 -xe, in tools/sandbox.py's box (tests/harness/run_shrinkit.py; TESTING.md, *ShrinkIt / NuFX*)",
+ "sha256": "6126aee19c1cc8147a88110c17b00d54c317ddbe5dcf52d0c90759c9d0676455",
+ "size": 40764
+}

@@ -655,6 +655,19 @@ transcribed any more:
     fetched by `tools/fetch_references.sh`, never committed and never
     linked into anything.
 
+  * ShrinkIt / NuFX: `src/fmt_nufx.c` implements the format as NufxLib
+    3.1.0 and NuLib2 3.1.0 (Andy McFadden, 2000-2017, BSD) read it, which
+    are the reference implementation and the oracle, and are run only in
+    `tools/sandbox.py`'s box (`tests/harness/run_shrinkit.py`); and
+    `src/fmt_nufx_bz2.c` decodes bzip2 as libbz2 1.0.8 (Julian Seward,
+    1996-2019, BSD-style) does. Each rule is cited by routine; the
+    code is written here, and none is copied. CiderPress II 1.2.0 (Andy
+    McFadden, Apache License 2.0) is a REFERENCE for two facts only: how a
+    ProDOS file type becomes an HFS type and creator, and where NuFX's
+    option list keeps them. `reference/nulib2`, `reference/bzip2` and
+    `reference/ciderpress2` are fetched by `tools/fetch_references.sh`,
+    never committed and never linked into anything shipped.
+
   * MAR, by Hampa Hug — mac-utils (2011-2021) and mar 0.2.0 (2011-2019),
     http://www.hampa.ch/pub/pce/misc/ — and this one is a REFERENCE ONLY
     as well, because both are released under the GNU General Public
