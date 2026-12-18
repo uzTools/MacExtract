@@ -105,6 +105,13 @@ the three Retro68 ones (its own zeroed param blocks, and
   for the shell's inline asm links byte-identical code; `DirCreate` for
   `MyDirCreate` is code −4 B, A5 +4 B; `GetApplLimit` for `LMGetApplLimit`
   is code +4 B, A5 −4 B, so the shell keeps `LMGetApplLimit`.
+- Retro68's rule for a `.r` file depends on that file alone, so an edited
+  header it includes leaves the resources stale (measured 2026-12-18, Ninja
+  and Makefiles); `mac/CMakeLists.txt`'s two `APPEND DEPENDS` blocks are
+  the workaround. A `--depfile` option for Rez, given to CMake as `DEPFILE`:
+  opened 2026-12-18 as https://github.com/autc04/Retro68/pull/337. Built
+  against it, the shell's four `.r` files that include
+  `macextract_strings.h` rebuild without the blocks.
 - deark's InstaCompOne widens its long distance field at 1,644, not
   1,645: 18 more Tome forks decode with the bound moved, none lost
   (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
