@@ -110,7 +110,10 @@ the three Retro68 ones (its own zeroed param blocks, and
   (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
   2026-12-13 as a comment on deark's open issue 71,
   https://github.com/jsummers/deark/issues/71#issuecomment-7667131028
-  (`tools/deark-tome-1645/COMMENT.md`).
+  (`tools/deark-tome-1645/COMMENT.md`); **fixed upstream 2026-12-16**
+  (deark `70c2acb5`, bound 1,645, the hack comment removed). The Seoul
+  follow-up was posted 2026-12-17,
+  https://github.com/jsummers/deark/issues/71#issuecomment-7819837313.
 
 **`HideCursor()` before drawing the grid — confirmed by reproduction**:
 without it a pointer dragged through the grid flips one bit of the result
