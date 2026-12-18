@@ -3749,8 +3749,7 @@ static pascal Boolean HideInvisible(CInfoPBPtr pb)
 #else
 #define SEG_INTERACTIVE(f) f
 #endif
-struct OvlArgs;
-int32_t ovl_seg_hook(int32_t which, struct OvlArgs *g);   /* mac/ovl_shim.c */
+int32_t ovl_call(int32_t id, int32_t which, void *a, void *b); /* ovl_shim.c */
 static const SegRunFns gSegRunFns = {
     MyOpenFork, MyHCreate, MyHDelete, PStrCat, PStrCatNum,
     SEG_INTERACTIVE(ShowNote), SEG_INTERACTIVE(WaitForFront),
@@ -3764,7 +3763,7 @@ static const SegRunFns gSegRunFns = {
 #endif
     &gSegShort, &gBackground,
     unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
-    ovl_seg_hook, cache_part, &gC
+    ovl_call, cache_part, &gC
 };
 
 /* Its functions, for this set; NULL if the image is not there. SX(f)

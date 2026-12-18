@@ -23,7 +23,10 @@ struct OverlayHostFns;
 
 typedef struct OverlayHost {
     uint32_t (*crc32)(uint32_t crc, const uint8_t *p, uint32_t n);
-    void    *(*alloc)(void *ctx, uint32_t n);
+    /* Another image, called: `id` (loaded if it can be: mac/ovl_load.h,
+     * ovl_image) entered at `which` with this host, a and b, or
+     * UNC_ERR_MEM where it cannot be had (mac/ovl_shim.c, ovl_call). */
+    int32_t  (*call)(int32_t id, int32_t which, void *a, void *b);
     void     (*free)(void *ctx, void *p);
     void     *alloc_ctx;
 

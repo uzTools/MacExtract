@@ -36,9 +36,25 @@ static uint32_t ovl_host_crc32(uint32_t crc, const uint8_t *p, uint32_t n)
 static OverlayHostFns gOvlFns = OVL_HOST_FNS_INIT;
 
 /* Not static: the eager release hands it to the image that plans it
- * (mac/ovl_load_eager.c, ovl_plan), which asks the sniffer's. */
-const OverlayHost gOvlHost = { ovl_host_crc32, NULL, NULL, NULL,
+ * (mac/ovl_load_eager.c, ovl_plan), which asks the sniffer's. Its `call`
+ * is how an image calls another (ovl_call, below). */
+const OverlayHost gOvlHost = { ovl_host_crc32, ovl_call, NULL, NULL,
                                       (const struct OverlayHostFns *)&gOvlFns };
+
+/* Image `id`, entered at `which` with a and b, or UNC_ERR_MEM where it
+ * cannot be had: a per-entry error, as every shim below reports it. The
+ * decoders' dispatch (ovl_run), the set code's hooks in the sniffer's image
+ * (ovl_segrun.c) and an image calling another (OverlayHost's `call`)
+ * all come through here. Not a sibling call:
+ * GCC's moves the four arguments up the stack, 76 bytes where this is 48
+ * (measured, Retro68's GCC at -Os). */
+__attribute__((optimize("no-optimize-sibling-calls")))
+int32_t ovl_call(int32_t id, int32_t which, void *a, void *b)
+{
+    OverlayEntry e = ovl_image((short)id);
+    if (!e) return UNC_ERR_MEM;
+    return e(&gOvlHost, which, a, b);
+}
 
 /* Load the codec machinery and let it plant itself in the vector. Every
  * decoder shim calls this BEFORE dispatching, because a decoder that ran with
@@ -147,16 +163,6 @@ int unc_segment_describe_as(UncIO *io, UncFormat scheme,
                        (uint32_t)scheme);
 }
 
-/* In the same image: the join hooks and the emit only schemes that keep the
- * whole bundle call (StuffIt's, SPLT, message/partial, .NNN), so the
- * sniffer is there whenever they run. The joiner is the set code's image
- * (tools/overlay/ovl_segrun.c), which calls through this. */
-int32_t ovl_seg_hook(int32_t which, OvlArgs *g)
-{
-    OverlayEntry e = ovl_image(OVL_ID_SNIFF);
-    if (!e) return UNC_ERR_MEM;
-    return e(&gOvlHost, which, g, NULL);
-}
 
 int unc_segment_describe(UncIO *io, UncSegmentDesc *desc)
 {
@@ -363,13 +369,11 @@ int unc_resfork_find(const uint8_t *fork, uint32_t forklen, uint32_t type,
 static int ovl_run(UncCtx *c)
 {
     unsigned short how = gRun[c->fmt];
-    OverlayEntry e;
     if ((how & RUN_CODECS) && !ovl_codecs_ready()) return UNC_ERR_MEM;
     if ((how & RUN_ZIPOLD) && !ovl_patched(OVL_ID_ZIPOLD, 2))
         return UNC_ERR_MEM;
-    e = ovl_image((short)(OVL_ID_CRYPT + ((how >> 8) & 0x1f)));
-    if (!e) return UNC_ERR_MEM;
-    return (int)e(&gOvlHost, how & 0xff, c, NULL);
+    return (int)ovl_call(OVL_ID_CRYPT + ((how >> 8) & 0x1f), how & 0xff, c,
+                         NULL);
 }
 
 /* The engine's two dispatches (src/unc_internal.h). A set's reader is

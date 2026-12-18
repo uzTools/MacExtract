@@ -335,7 +335,9 @@ CLASSES["SegDriveOf"] = [SH + "ovl_segrun.c:SegDriveOf"]
 # and the engine's, through the same table
 # what the joiner (in ovl_segrun) calls through SegRunFns, and the shell
 # calls through SegRunExports
-CLASSES["ovl_seg_hook"] = ["ovl_shim.c:ovl_seg_hook"]
+# ovl_call (mac/ovl_shim.c): an image entered by id. Its targets are its
+# callers' (indirect(), clone_decoder_shims()), never a class's.
+CLASSES["ovl_call"] = ["ovl_shim.c:ovl_call"]
 CLASSES["unc_run"] = ["ovl_shim.c:unc_run"]
 CLASSES["unc_extract_segments"] = ["unc_segment.c:unc_extract_segments"]
 for _n in ("unc_read_at", "unc_io_size32", "unc_crc16_arc",
@@ -385,7 +387,7 @@ TAKEN_OK = [
     ("ovl_segrun.c", r"^jn_crc_", "the joiner's hook table: its crc "
      "folds, calling the engine's through SegRunFns"),
     ("macextract_mac.c", r"^(My|PStr|ShowNote|WaitForFront|HideInvisible|"
-     r"fio_|unc_|ovl_seg_hook|StackSample)", "gSegRunFns: the set code image's host table"),
+     r"fio_|unc_|ovl_call|StackSample)", "gSegRunFns: the set code image's host table"),
 ]
 
 def die(msg):
@@ -690,6 +692,7 @@ class Graph:
         self.config = config
         self.fns = {}            # key -> Fn; key = (image, .ci title)
         self.by_name = {}        # name -> [keys]
+        self.calls_pending = []  # ovl_call clones (call_clone)
         self.taken = []          # (image, unit file, function, sym, how)
         self.notes = set()       # what was met and not followed
         self.edges = {}          # key -> [(key, tail?, why)]
@@ -816,7 +819,9 @@ class Graph:
                 out += [(x, False, why) for x, why in
                         self.indirect(f, loc, with_shell)]
             self.edges[key] = out
+        self.fill_call_clones()
         self.clone_decoder_shims()
+        self.fill_call_clones()
 
     def check_taken(self, listed):
         bad = []
@@ -858,11 +863,19 @@ class Graph:
             if k not in self.fns:
                 die("forward %s in %s: no %s in %s" % (n, f.image, n, img))
             return [(k, "vector")]
-        if fil == "ovl_shim.c" and f.name == "ovl_seg_hook":
+        if fil == "ovl_shim.c" and f.name == "ovl_call":
+            return []              # per caller: call_clone()
+        if fil == "ovl_segrun.c" and last == "ovl_call":
             # the sniffer's three hooks, which the joiner (ovl_segrun) calls
-            return [(self.dispatch("sniff", n), "image") for n in
-                    ("unc_sitseg_emit", "unc_ddseg_payload",
-                     "unc_mimeseg_head")]
+            return [(self.call_clone("segrun", [
+                ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload",
+                                       "unc_mimeseg_head")]), "image")]
+        if fil == "ovl_sitcall.c" and last == "call":
+            # StuffIt's methods in images of their own (ovl_sitmeth.h)
+            return [(self.call_clone("sitcall", [
+                ("sit13", "unc_sit13_decode"), ("sit14", "unc_sit14_decode"),
+                ("arsenic", "unc_arsenic_decode"),
+                ("ccube", "unc_ccube_decode")]), "image")]
         if fil == "ovl_shim.c" and last in ("e", "OVL_CALL", "VOID_KEYED",
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:
@@ -910,6 +923,32 @@ class Graph:
         self.edges[k] = [((img, name), False, "")] if name else []
         return k
 
+    def call_clone(self, tag, targets):
+        """ovl_call (mac/ovl_shim.c), as called by `tag`: its own frame
+        and calls, then ovl_main of each image it can enter there."""
+        ck = ("clone", "ovl_call", tag)
+        if ck in self.fns:
+            return ck
+        run = [k for k in self.by_name.get("ovl_call", ())
+               if k[0] == "resident"]
+        if not run:
+            die("no ovl_call in the resident link")
+        base = self.fns[run[0]]
+        c = Fn(ck, "resident", base.unit, "ovl_call")
+        c.su, c.link, c.kind = base.su, base.link, base.kind
+        self.fns[ck] = c
+        # ovl_call's own edges may not be resolved yet: filled in after
+        # (resolve(), self.calls_pending).
+        self.calls_pending.append((ck, run[0], [
+            (self.dispatch(img, name), False, "image")
+            for img, name in targets]))
+        return ck
+
+    def fill_call_clones(self):
+        for ck, run, extra in self.calls_pending:
+            self.edges[ck] = list(self.edges[run]) + extra
+        self.calls_pending = []
+
     def clone_decoder_shims(self):
         """DECODER(fn): fn -> ovl_run -> ovl_main -> fn in its image, and
         the same for every helper in SHARED_SHIMS: a clone of the helper
@@ -933,9 +972,18 @@ class Graph:
                 self.fns[ck] = c
                 targets = SHARED_SHIMS[helper].get(f.name) or \
                     [(self.image_of(f.name), f.name)]
-                self.edges[ck] = list(self.edges[run]) + [
-                    (self.dispatch(img, name), False, "image")
-                    for img, name in targets]
+                # ovl_run enters its image through ovl_call: the image hangs
+                # under a clone of that, for this shim.
+                calls = [k for k in self.by_name.get("ovl_call", ())
+                         if k[0] == "resident"]
+                if calls and any(e[0] == calls[0] for e in self.edges[run]):
+                    oc = self.call_clone(f.name, targets)
+                    self.edges[ck] = [(oc if e[0] == calls[0] else e[0],
+                                       e[1], e[2]) for e in self.edges[run]]
+                else:
+                    self.edges[ck] = list(self.edges[run]) + [
+                        (self.dispatch(img, name), False, "image")
+                        for img, name in targets]
                 self.edges[key] = [(ck if e[0] == run else e[0], e[1], e[2])
                                    for e in es]
 

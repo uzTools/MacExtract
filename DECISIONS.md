@@ -710,6 +710,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-15 (the .Z that kept zlib) — Unix compress has its own image, the 23rd, and Private File's reader moved to the sniffer's; the two ~30 KB images keep 29,782 B and 1,452 B less; 0 B resident
 - 2026-12-18 (the folder that held its own name) — `X.bin` holding one item named `X` left `X:X`, the folder itself taking the name its item moved out to; the folder steps aside under `X~99` first; +156 B CODE
 - 2026-12-18 (the helpers as a tar on the 400K) — the 400K MFS floppy carries the 25 helpers as MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the 93,300 B zip: 84 KB free, not 2 KB; the zip stays the download; 25 of 25 equal the zip's on an emulated 1 MB Plus and 512Ke
+- 2026-12-18 (the one way into an image) — `ovl_run` and the segment set's three sniffer hooks go through one resident `ovl_call`, `ovl_seg_hook` removed; shipped (eager) CODE −16 B, A5 −16 B; lazy A5 +16 B; deepest stack chain +16 B (3,472 B); no behaviour change
 
 ---
 
@@ -30343,3 +30344,11 @@ too, and as `MMx.bin` as before; `derived-DigSim_RAM_Circuit.cpt
 **Not shown.** A Finder double-click on the floppy's tar.gz icon was not driven (the zip's was, 2026-11-06), and the 512K run is a 512Ke, not a 64K-ROM Macintosh 512K with a Hard Disk 20 (MANUAL_TESTS.md §6).
 
 **Found on the way (measured, not changed).** The CLI's `l` lists a gzip-wrapped tar as one file, `MacExtract-Helpers.tar`, not its members; `x` and `t` unwrap it. A `tar czf` file does the same.
+
+## 2026-12-18 (the one way into an image) — `ovl_run` and the segment set's three sniffer hooks go through one resident `ovl_call`, `ovl_seg_hook` removed; shipped (eager) CODE −16 B, A5 −16 B; lazy A5 +16 B; deepest stack chain +16 B (3,472 B); no behaviour change
+
+**Claim (measured).** One resident routine, `ovl_call` (`mac/ovl_shim.c`), now enters an image for the dispatch, for the segment set's three sniffer hooks and for an image calling another; the separate `ovl_seg_hook` is gone. Against a52a5250: eager CODE 31,084 → 31,068 B and A5 5,604 → 5,588 B (the shipped build); lazy CODE 30,232 → 30,216 B, A5 5,720 → 5,736 B; the resident control unchanged (224,324 B). The bundle grows 24 B (245,000 → 245,024), all of it in the SEGRUN image (9,970 → 9,994 B).
+
+**Cost.** The deepest stack chain is 3,472 B, was 3,456, and now runs through `ovl_call` (20 B) between `unc_sitseg_emit` and the sniffer's `ovl_main`; the limit is 4,096 (`tools/stack_depth.py`, which learned the new edge). With GCC's sibling call `ovl_call` was 76 B; it is built without it, at 48 B.
+
+**Evidence.** `retake_budgets.py`, `run_tiers.py --check` (no tally moves), `make_dist.sh`, `stack_depth.py`, `check_docs.py`, `check_helpers.py` and `ci.sh` green on the commit. It came out of the StuffIt per-method pilot (OPEN_ITEMS.md, *Images two formats share*), where `ovl_call` is how the StuffIt image reaches a method image; it saves bytes without that split, so it landed alone.

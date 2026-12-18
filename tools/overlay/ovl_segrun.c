@@ -55,7 +55,7 @@ int unc_sitseg_emit(UncCtx *c, const UncSegmentDesc *desc, uint32_t base,
     OvlArgs g;
     g.obj = c; g.in = desc; g.len = base; g.pos = (uint32_t)data_first;
     g.out = (void *)ioerr;
-    return (int)gR->ovl_seg_hook(OVL_SITSEG_EMIT, &g);
+    return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_SITSEG_EMIT, &g, NULL);
 }
 int unc_ddseg_payload(const UncSegmentDesc *desc, const uint8_t *head,
                       int32_t len, int part, uint32_t size, uint32_t *payload)
@@ -63,7 +63,7 @@ int unc_ddseg_payload(const UncSegmentDesc *desc, const uint8_t *head,
     OvlArgs g;
     g.obj = (void *)desc; g.in = head; g.len = (uint32_t)len;
     g.pos = (uint32_t)part; g.extra = size; g.off_out = payload;
-    return (int)gR->ovl_seg_hook(OVL_DDSEG_PAYLOAD, &g);
+    return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_DDSEG_PAYLOAD, &g, NULL);
 }
 int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
                      uint32_t size, uint32_t *out)
@@ -71,7 +71,7 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
     OvlArgs g;
     g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
     g.off_out = out;
-    return (int)gR->ovl_seg_hook(OVL_MIMESEG_HEAD, &g);
+    return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_MIMESEG_HEAD, &g, NULL);
 }
 #define seg_release  join_release
 #define seg_part_size join_part_size

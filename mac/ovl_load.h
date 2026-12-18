@@ -84,8 +84,10 @@ int ovl_spent(void);
  * was given back, so always nonzero. */
 int ovl_reload(void);
 
-/* The host the images are called with (mac/ovl_shim.c). */
+/* The host the images are called with (mac/ovl_shim.c), and its `call`:
+ * image `id` entered at `which`, or UNC_ERR_MEM where it cannot be had. */
 extern const OverlayHost gOvlHost;
+int32_t ovl_call(int32_t id, int32_t which, void *a, void *b);
 
 /* The codec vector lives in the shim, which plants it; the eager release
  * invalidates it because the copy it keeps is at a different address. */
