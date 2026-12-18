@@ -97,6 +97,14 @@ the three Retro68 ones (its own zeroed param blocks, and
   Measured 2026-12-17: against its headers, with `fm_inline.h` deleted, the
   eager, lazy and resident builds link byte-identical code. The file goes
   once this machine's toolchain carries it (built 2026-10-25, before #22).
+- multiversal's missing `ReadLocation`/`WriteLocation`/`MachineLocation`,
+  `DirCreate` and `GetApplLimit` (declared, no code: a call does not link),
+  each covered in the shell by its own code: opened 2026-12-18 as
+  https://github.com/autc04/multiversal/pull/26, /27 and /28. Measured
+  2026-12-18, the three builds against each one's headers: `ReadLocation`
+  for the shell's inline asm links byte-identical code; `DirCreate` for
+  `MyDirCreate` is code −4 B, A5 +4 B; `GetApplLimit` for `LMGetApplLimit`
+  is code +4 B, A5 −4 B, so the shell keeps `LMGetApplLimit`.
 - deark's InstaCompOne widens its long distance field at 1,644, not
   1,645: 18 more Tome forks decode with the bound moved, none lost
   (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
