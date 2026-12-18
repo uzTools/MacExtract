@@ -104,7 +104,8 @@ the three Retro68 ones (its own zeroed param blocks, and
   2026-12-18, the three builds against each one's headers: `ReadLocation`
   for the shell's inline asm links byte-identical code; `DirCreate` for
   `MyDirCreate` is code −4 B, A5 +4 B; `GetApplLimit` for `LMGetApplLimit`
-  is code +4 B, A5 −4 B, so the shell keeps `LMGetApplLimit`.
+  links byte-identical code since #28 returns in A0 (corrected 2026-12-18:
+  its first push, in D0, was code +4 B, A5 −4 B).
 - deark's InstaCompOne widens its long distance field at 1,644, not
   1,645: 18 more Tome forks decode with the bound moved, none lost
   (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
