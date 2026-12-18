@@ -2,7 +2,7 @@
 
 ## Status
 
-**No open blocker on `main`;** the latest release is v0.47.0 (2026-12-02).
+**No open blocker on `main`;** the latest release is v0.48.0 (2026-12-15).
 The engine and CLI were never affected by anything in this file. The last
 bomb found, v0.45.0's address error on every 68000 Macintosh, was fixed in
 v0.46.0 and passed on the maintainer's Plus (DECISIONS.md 2026-11-14, *the
