@@ -47,16 +47,17 @@
  * length does: a token that would read past it is padding and is dropped,
  * and output short of the fork's length is zeros.
  *
- * The forks carry no checksum this engine can verify, so a stream that
- * does not end EXACTLY at its stated length — the one test of a wrong
- * table or a damaged stream the format leaves — fails its entry as
- * UNC_ERR_CORRUPT.
+ * A stream that does not end EXACTLY at its stated length fails its
+ * entry as UNC_ERR_CORRUPT; a fork whose checksum differs, as
+ * UNC_ERR_CRC. The end is the only test for a part's forks, which have
+ * no record and so no checksum (*Parts*, below).
  *
  * Source: reference/notes/installer_tome.md, the format as
  * danifunker/rusty-backup issue 109 documents it (`tome-support.zip` v2,
- * fetched by tools/fetch_references.sh), for every fact here — the
- * container, the record, the blocks, the end of a stream, both codecs'
- * tables and level limits, the long field and its exception. The zip's
+ * fetched by tools/fetch_references.sh), for every fact here but the
+ * checksum (above) — the container, the record, the blocks, the end of a
+ * stream, both codecs' tables and level limits, the long field and its
+ * exception. The zip's
  * own decoders were neither copied nor run (NOTICE). Its InstaCompOne
  * length and literal-count codes began as maximumspatium's ResDecompress
  * (`InstaCompOne.py`), with the last length code corrected. The
