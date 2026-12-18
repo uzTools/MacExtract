@@ -708,6 +708,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-15 (the disk that would not go) — the part dialog ejects a floppy only when no file is open on it; a disk Standard File cannot unmount stayed mounted offline and the System's "Please insert the disk" for it covered the dialog; 0 B resident, +44 B of the SEGRUN image
 - 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
 - 2026-12-15 (the .Z that kept zlib) — Unix compress has its own image, the 23rd, and Private File's reader moved to the sniffer's; the two ~30 KB images keep 29,782 B and 1,452 B less; 0 B resident
+- 2026-12-18 (the folder that held its own name) — `X.bin` holding one item named `X` left `X:X`, the folder itself taking the name its item moved out to; the folder steps aside under `X~99` first; +156 B CODE
 
 ---
 
@@ -29611,7 +29612,7 @@ makes none. The archive's comment is delivered before the first entry
 suitcase is written inside a folder, and moves out once `Tekton Plus` is
 gone. A single item whose name is taken where it is extracted, which was
 numbered `Foo~1` beside it, now stays inside the archive's folder (read in
-the code, not run). Nothing is reported: the folder's numbering is on the
+the code, not run). (Corrected 2026-12-18: an archive named after its one item, `MacMount.bin` holding `MacMount`, was left inside the folder; *the folder that held its own name*.) Nothing is reported: the folder's numbering is on the
 disk to see. **The case it leaves:** an envelope named `X.bin` whose file
 `X` holds several items gets `X~1`, made while the intermediate still had
 the name (measured, below); renaming it back priced +104 B, not taken.
@@ -30291,3 +30292,31 @@ Mac or under qemu (those harnesses have no password to give; the reader's code
 is what it was).
 
 **Consequence.** A .Z opens with 6.7 KB of images kept, not 36.5.
+
+## 2026-12-18 (the folder that held its own name) — `X.bin` holding one item named `X` left `X:X`, the folder itself taking the name its item moved out to; the folder steps aside under `X~99` first; +156 B CODE
+
+**Found** by the maintainer on the LC 475: `MacMount.bin` (MacBinary, one
+control panel named `MacMount`) extracted v0.48.0 into `MacMount:MacMount`.
+`SurEnd`'s `PBCatMove` of `MacMount` into the parent met the surrounding
+folder, also `MacMount`, and returned dupFNErr; the folder stays on any
+clash. The 2026-12-13 grading staged every archive as `archive.sit` or
+under its fixture name, so no run had an archive named after its item.
+
+**Fix.** When the one item's name equals the folder's
+(`EqualString`, case-insensitive, diacritic-sensitive, as HFS compares),
+the folder is renamed `X~99` (`BumpName`), reusing the catalog block and
+the folder's name buffer, then the item moves and the folder goes. A
+failed rename keeps the old behaviour; a different item of that name in
+the parent still leaves the item in its folder. **Left:** a move that fails
+after the rename leaves the folder named `X~99` (read in the code, not run).
+
+**Price** (`retake_budgets.py`): CODE +156 B (the new code 66 B, the rest
+`ExtractOne`, which `SurEnd` is inlined into), A5 +4 B; a first version
+with its own parameter block and scratch name was +216/+8, and `SurEnd` out
+of line was worse (A5 +12 eager). `run_tiers --check`: no refusal moved.
+
+**Graded** (`interactive.py --dest`, System 6.0.8): the maintainer's
+`MacMount.bin` staged as `MacMount.bin` leaves `:MacMount` (HEAD's
+application: `:MacMount:MacMount`, destination WRONG), as `macmount.bin`
+too, and as `MMx.bin` as before; `derived-DigSim_RAM_Circuit.cpt
+--surround --taken` unchanged.

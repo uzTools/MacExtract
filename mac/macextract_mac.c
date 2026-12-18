@@ -6365,7 +6365,8 @@ static void ProgOpen(Progress *pr, ConstStr255Param name)
  * was made in, and goes; so does an empty one. If that item's name is
  * taken there, the folder stays. Called after the layer before has been
  * deleted, so `Tekton Plus` inside `Tekton Plus` moves out under its own
- * name. */
+ * name: the folder holds that name in the parent itself, so it steps
+ * aside under a numbered one first, and stays if it cannot. */
 static void SurEnd(short vol, ExtractShape *sh)
 {
     CInfoPBRec pb;
@@ -6387,6 +6388,13 @@ static void SurEnd(short vol, ExtractShape *sh)
         pb.hFileInfo.ioFDirIndex = 1;
         pb.hFileInfo.ioDirID = gSurDir;
         if (PBGetCatInfoSync(&pb) != noErr) return;
+        if (EqualString(nm, fn, false, true)) {
+            /* pb still names nm on vol; nm is the folder's name too. */
+            BumpName(fn, 99);
+            pb.hFileInfo.ioDirID = parent;
+            ((HParmBlkPtr)&pb)->ioParam.ioMisc = (Ptr)fn;
+            if (PBHRenameSync((HParmBlkPtr)&pb) != noErr) return;
+        }
         mv.ioCompletion = NULL;
         mv.ioNamePtr = nm;
         mv.ioVRefNum = vol;

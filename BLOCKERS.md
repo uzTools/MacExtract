@@ -1215,6 +1215,14 @@ route, and an item naming the wrong obstacle.
   Norton DiskDoubler Pro on `dd37`, asking programs what was already
   settled. A manifest's `oracle` is what was recorded, not what
   exists; read the fixture's provenance line before asking an emulator.
+- **"A folder left holding one item gives it up"** — DECISIONS.md,
+  *the folder around the root*, 2026-12-13, shipped in v0.48.0.
+  **Withdrawn 2026-12-18**: not when the item has the archive's name, the
+  ordinary download (`MacMount.bin` gave `MacMount:MacMount`, measured).
+  **Cost:** a release that wraps every one-item archive named after its
+  item, found by the maintainer on hardware; +156 B to fix (*the folder
+  that held its own name*). Every run had staged the archive under a name its item did not
+  have; a rule about names needs the name that clashes.
 
 ### Corrected figures and superseded write-ups
 
