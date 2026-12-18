@@ -90,6 +90,13 @@ the three Retro68 ones (its own zeroed param blocks, and
   2026-12-05** (multiversal `c834df7`). MacExtract keeps its own
   blocks either way (DECISIONS.md 2026-11-09, *the glue that was measured
   inline*).
+- multiversal's glue for the seven calls `mac/fm_inline.h` expands
+  (`FSRead`, `FSWrite`, `SetFPos`, `GetEOF`, `SetEOF`, `FlushVol`,
+  `FSClose`), inline the same way, each body after the trap it calls:
+  opened 2026-12-18 as https://github.com/autc04/multiversal/pull/25.
+  Measured 2026-12-17: against its headers, with `fm_inline.h` deleted, the
+  eager, lazy and resident builds link byte-identical code. The file goes
+  once this machine's toolchain carries it (built 2026-10-25, before #22).
 - deark's InstaCompOne widens its long distance field at 1,644, not
   1,645: 18 more Tome forks decode with the bound moved, none lost
   (measured 2026-12-13; DECISIONS.md, *the bound deark guessed*). Posted
