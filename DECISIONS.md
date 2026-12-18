@@ -30314,6 +30314,12 @@ after the rename leaves the folder named `X~99` (read in the code, not run).
 `ExtractOne`, which `SurEnd` is inlined into), A5 +4 B; a first version
 with its own parameter block and scratch name was +216/+8, and `SurEnd` out
 of line was worse (A5 +12 eager). `run_tiers --check`: no refusal moved.
+**Not taken** (priced against v0.48.0, `retake_budgets.py --dry-run`):
+the folder named `X ƒ`, +28 B, renames every multi-item folder and clashes
+again with `X.sit` holding `X ƒ`, about 13 of the corpus's 809 one-item
+archives (names matched loosely, the fixtures being renamed); renaming the
+folder by its ID without the comparison, +52 B CODE and +12 B A5, left
+`MacMount~99:MacMount` on System 6.0.8 (measured; why, not looked into).
 
 **Graded** (`interactive.py --dest`, System 6.0.8): the maintainer's
 `MacMount.bin` staged as `MacMount.bin` leaves `:MacMount` (HEAD's
