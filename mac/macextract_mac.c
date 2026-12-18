@@ -34,6 +34,7 @@
 #include <Files.h>
 #include "fm_inline.h"     /* FSRead and six more, expanded inline */
 #include <Fonts.h>
+#include <Gestalt.h>
 #include <Memory.h>
 #include <Menus.h>
 #include <OSUtils.h>
@@ -2464,19 +2465,7 @@ __attribute__((noinline)) static long ZoneProbe(void)
     if (*(const short *)0x028EL <= 0) return 0;          /* ROM85 */
     if (GetOSTrapAddress(0xA1AD) == GetToolTrapAddress(_Unimplemented))
         return 0;
-    {
-        /* Gestalt inline: selector in D0, the response in A0, stored
-         * through A1; the result in D0. Source: Universal Interfaces 3.4,
-         * Gestalt.h: `#pragma parameter __D0 Gestalt(__D0, __A1)`,
-         * TWOWORDINLINE(0xA1AD, 0x2288). Multiverse declares it as glue. */
-        register long d0 __asm__("d0") = 0x73637269L;     /* 'scri' */
-        register long *a1 __asm__("a1") = &resp;
-        __asm__ volatile (".short 0xA1AD\n\t.short 0x2288"
-                          : "+r" (d0), "+r" (a1)
-                          :
-                          : "d1", "d2", "a0", "cc", "memory");
-        if ((short)d0 != 0 || resp < 200) return 0;
-    }
+    if (Gestalt('scri', &resp) != noErr || resp < 200) return 0;
     {
         /* ReadLocation inline: the record's address in A0, then
          * MOVE.L #$000C00E4,D0 (12 bytes of extended parameter RAM from

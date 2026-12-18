@@ -21,6 +21,7 @@
 #include <Resources.h>
 #include <Files.h>
 #include <Icons.h>
+#include <Gestalt.h>
 #include <LowMem.h>
 #include "macextract.h"
 #include "../../mac/seg_types.h"
@@ -528,26 +529,14 @@ static const Pattern kGray __attribute__((aligned(2))) =
     { { 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55 } };
 
 /* Gestalt, guarded: there is no Gestalt trap on a 64K ROM or before System
- * 6.0.4. The inline puts the selector in D0 and the response in A0, stored
- * through A1; the result in D0. Source: Universal Interfaces 3.4,
- * Gestalt.h: `#pragma parameter __D0 Gestalt(__D0, __A1)`,
- * TWOWORDINLINE(0xA1AD, 0x2288); Multiverse declares it as glue, which an
- * image cannot link. The same guard as ZoneProbe's. */
+ * 6.0.4. The same guard as ZoneProbe's. */
 static Boolean GestaltOK(long selector, long *resp)
 {
     *resp = 0;
     if (*(const short *)0x028EL <= 0) return false;          /* ROM85 */
     if (GetOSTrapAddress(0xA1AD) == GetToolTrapAddress(_Unimplemented))
         return false;
-    {
-        register long d0 __asm__("d0") = selector;
-        register long *a1 __asm__("a1") = resp;
-        __asm__ volatile (".short 0xA1AD\n\t.short 0x2288"
-                          : "+r" (d0), "+r" (a1)
-                          :
-                          : "d1", "d2", "a0", "cc", "memory");
-        return (short)d0 == 0;
-    }
+    return Gestalt(selector, resp) == noErr;
 }
 
 /* The folder on the New button, chosen as Apple's own button chooses on the
