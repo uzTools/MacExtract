@@ -215,16 +215,6 @@ in place of zlib frees 17.5 KB of image and floppy but decodes zip and gzip
 2026-12-15): 283 use one compressing method, 62 two, none three; 26 of the 62
 change method file by file within one fork type; none uses method 14 or 15.
 
-## The 400K floppy's helpers as one compressed stream
-
-**Open, started:** the 25 helpers are near-identical stubs; zipped entry by
-entry they take 86,088 B of the floppy's 391 KB, as one deflate stream about
-8 KB (measured, 2026-12-15), which would take the floppy from 3 KB free to
-about 80 KB. **What would close it:** a `.tar.gz` with bsdtar's `._`
-sidecars, which the tar reader applies, built by `companion/make_helpers.py`,
-checked by `check_helpers.py` and on Mini vMac at 512K and 1 MB. An
-unfinished attempt is tag `archive/helpers-targz` (not on main).
-
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed

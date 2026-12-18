@@ -32,7 +32,7 @@ currently **v0.48.0**, or from the tree:
 | [`dist/MacExtract-800K.img`](dist/MacExtract-800K.img), [`.dsk`](dist/MacExtract-800K.dsk) | an 800K floppy, for a real floppy or an emulator |
 | [`dist/MacExtract-1440K.img`](dist/MacExtract-1440K.img), [`.dsk`](dist/MacExtract-1440K.dsk) | the same at 1.44 MB, for a USB floppy drive and a SuperDrive Mac |
 | [`dist/MacExtract-400K.img`](dist/MacExtract-400K.img), [`.dsk`](dist/MacExtract-400K.dsk) | a 400K MFS floppy, for a Macintosh 512K with a Hard Disk 20 |
-| [`dist/MacExtract-Helpers.zip`](dist/MacExtract-Helpers.zip) | the double-click helpers in one file, for MacExtract to open; also on every disk |
+| [`dist/MacExtract-Helpers.zip`](dist/MacExtract-Helpers.zip) | the double-click helpers in one file, for MacExtract to open; also on the 800K and 1.44 MB disks (the 400K one carries them as a `.tar.gz`) |
 | [`dist/MacExtract.sit`](dist/MacExtract.sit) | what the floppies hold, in a "MacExtract" folder with its own icon, for a Mac that already has StuffIt Expander |
 
 Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read Me". All but the `.sit` open without an unarchiver.
@@ -160,7 +160,7 @@ in [FORMATS.md](FORMATS.md).
   needs HFS, which that machine has only with a Hard Disk 20. With one it
   extracts on an emulator; nobody has tried a real one yet. If you have
   one, the 400K floppy above is the test: start up from the Hard Disk 20,
-  put the floppy in, double-click `MacExtract-Helpers.zip` and choose the
+  put the floppy in, double-click `MacExtract-Helpers.tar.gz` and choose the
   Hard Disk 20, then [tell us](https://github.com/uzTools/MacExtract/issues)
   what happened: a "MacExtract Helpers" folder, or the ID number if it
   bombs. A Macintosh 128K is too small.

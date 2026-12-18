@@ -6251,10 +6251,13 @@ is not positive**, for 0 B and the same budget to the byte on the three
 tiers (DECISIONS.md 2026-11-06, *the two calls a 64K ROM lacks*); since
 2026-11-09 no ROM calls `MoveHHi` (*one way to keep a decoder high*). The rest
 are in `UNC_AT_*` builds or behind the Desktop Manager. **Measured on the
-emulated 512K**: `MacExtract-Helpers.zip`, double-clicked on
-`dist/MacExtract-400K.img` and extracted to `Hard Disk`, 16 of 16 helpers,
-identical to `MacExtract.dsk`'s outside resource-fork bytes 48–125 (the
-system-reserved 16–127). A real HD20 is MANUAL_TESTS.md §3.
+emulated 512K** (2026-11-06, the zip, double-clicked on `dist/MacExtract-400K.img`
+and extracted to `Hard Disk`): 16 of 16 helpers, identical to `MacExtract.dsk`'s
+outside resource-fork bytes 48–125 (the system-reserved 16–127). Since
+2026-12-18 the 400K carries `MacExtract-Helpers.tar.gz` instead, and a tar of
+the 25 helpers is read on the emulated 512Ke and 1 MB Plus: each helper's type,
+creator, flags, data fork and resource fork equal the zip's, outside the
+resource header's system-reserved bytes 16–127 (DECISIONS.md 2026-12-18, *the helpers as a tar on the 400K*). A real HD20 is MANUAL_TESTS.md §3.
 
 **The 512 KB sample, 2026-11-07** (`tools/vmac/sys30.py --rom64`, the
 autotest build on that machine): **70/74**, against 72/74 on the 512Ke

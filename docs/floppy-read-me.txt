@@ -45,7 +45,7 @@ Compact Pro or DiskDoubler, so that double-clicking one of its archives
 opens it in MacExtract.
 {HFS}Keep the MacExtract Helpers folder beside MacExtract. Once both are
 {HFS}on your hard disk, open the folder once so the Finder sees the helpers.
-{MFS}They are in MacExtract-Helpers.zip: open it with MacExtract and
+{MFS}They are in MacExtract-Helpers.tar.gz: open it with MacExtract and
 {MFS}extract it to your hard disk, beside MacExtract. That gives you the
 {MFS}MacExtract Helpers folder; open it once so the Finder sees the helpers.
 

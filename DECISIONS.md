@@ -709,6 +709,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-15 (the Apple II's archive) — ShrinkIt / NuFX is read in every thread format NufxLib knows, graded byte for byte by nulib2 and NufxLib's own rewrites; its own image, the 22nd; 0 B resident, +304 B of the sniffer, 11,082 B of image
 - 2026-12-15 (the .Z that kept zlib) — Unix compress has its own image, the 23rd, and Private File's reader moved to the sniffer's; the two ~30 KB images keep 29,782 B and 1,452 B less; 0 B resident
 - 2026-12-18 (the folder that held its own name) — `X.bin` holding one item named `X` left `X:X`, the folder itself taking the name its item moved out to; the folder steps aside under `X~99` first; +156 B CODE
+- 2026-12-18 (the helpers as a tar on the 400K) — the 400K MFS floppy carries the 25 helpers as MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the 93,300 B zip: 84 KB free, not 2 KB; the zip stays the download; 25 of 25 equal the zip's on an emulated 1 MB Plus and 512Ke
 
 ---
 
@@ -30326,3 +30327,19 @@ folder by its ID without the comparison, +52 B CODE and +12 B A5, left
 application: `:MacMount:MacMount`, destination WRONG), as `macmount.bin`
 too, and as `MMx.bin` as before; `derived-DigSim_RAM_Circuit.cpt
 --surround --taken` unchanged.
+
+## 2026-12-18 (the helpers as a tar on the 400K) — the 400K MFS floppy carries the 25 helpers as MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the 93,300 B zip: 84 KB free, not 2 KB; the zip stays the download; 25 of 25 equal the zip's on an emulated 1 MB Plus and 512Ke
+
+**Claim (measured).** Zipped entry by entry, the 25 near-identical helper stubs took 93,300 B of the 400K floppy, which had 2 KB free (`mkmfs.py --list`, drFreeBks). As one gzipped ustar tar they take 9,375 B, and the floppy has 84 KB free; MacExtract's Extract dialog reads "84 K free" on the emulated floppy. The FREF `'Gzip'` (`mac/macextract_icons.r`) already claimed the type. `dist/MacExtract-Helpers.zip` is unchanged and stays the download; the 800K and 1.44 MB floppies carry the helpers folder, as before.
+
+**Layout.** `companion/make_helpers.py --targz`: the "MacExtract Helpers" folder, then per helper, sorted by name, its `._name` AppleDouble sidecar immediately before the helper itself, because `src/fmt_tar.c`'s `tar_side` applies a sidecar only to the member right after it. Gzip level 9, no name, mtime 0; tar owner 0 and fixed mtimes, so the bytes are reproducible. `make_dist.sh` writes it to its work directory, not `dist/`: the floppy is its only copy, and `tools/check_helpers.py` rebuilds it and compares byte for byte, then compares its members with the zip's.
+
+**Evidence.**
+- Host, `build/rel/macextract x --forks hidden`: the tar.gz and the zip give identical trees (25 empty data forks, 25 resource forks); `l --finder --meta` agrees on type, creator and Finder flags. One sidecar byte changed shows in the listing, one resource byte in the extraction.
+- `check_helpers.py`: one byte flipped in the floppy's tar.gz fails it (it crashed with a traceback before; it now reports "does not read").
+- Emulator, System 6.0.8, the release application as the boot shell, Standard File Open of the tar.gz on the 400K, Extract to a blank 800K, read back with hfsutils: on `mv-1M-1x` and `mv-512Ke`, 25 of 25 helpers equal the zip's in type, creator, Finder flags and both forks, outside the resource header's bytes 16–127, which the Resource Manager rewrites. A changed reference byte reads 24 of 25.
+- `ci.sh` green on the branch.
+
+**Not shown.** A Finder double-click on the floppy's tar.gz icon was not driven (the zip's was, 2026-11-06), and the 512K run is a 512Ke, not a 64K-ROM Macintosh 512K with a Hard Disk 20 (MANUAL_TESTS.md §6).
+
+**Found on the way (measured, not changed).** The CLI's `l` lists a gzip-wrapped tar as one file, `MacExtract-Helpers.tar`, not its members; `x` and `t` unwrap it. A `tar czf` file does the same.
