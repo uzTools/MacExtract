@@ -49,6 +49,10 @@ static struct {
     unsigned char enough;       /* an envelope's entry: the count stops */
     unsigned char paused;       /* the archive's disk is out: no slices */
     unsigned char read;         /* item 1 reads Read */
+    unsigned char modseen;      /* an entry named a module */
+    unsigned char counted;      /* a count of cfmt finished, Extract chosen */
+    unsigned short mseen;       /* the methods its forks named, a bit each */
+    long        cfmt, csize;    /* the archive it counted */
     long        mainSP, coSP;   /* each side's stack while the other runs */
     Ptr         stack;          /* the count's */
     Handle      units;          /* each fork's size in 512-byte units */
@@ -312,6 +316,9 @@ static int cs_begin(void *c, const UncEntryInfo *i)
 {
     (void)c;
     if (!i->is_dir) {
+        S.mseen |= (unsigned short)((1u << (i->method_data & 15)) |
+                                    (1u << (i->method_rsrc & 15)));
+        if (i->module_kind != UNC_MODULE_NONE) S.modseen = 1;
         if (i->data_size == UNC_SIZE_UNKNOWN || i->rsrc_size == UNC_SIZE_UNKNOWN)
             S.kind = 0;
         CountFork(i->data_size);
@@ -849,6 +856,8 @@ static int32_t Ask(OvlDestArgs *a)
     S.lastDisk = 0;
     S.kind = a->kind;
     S.co = S.stop = S.shown = S.enough = S.paused = S.read = 0;
+    S.modseen = S.counted = 0;
+    S.mseen = 0;
     S.n = S.cap = 0;
     S.bytes = 0;
     S.shownAt = 0;
@@ -863,6 +872,13 @@ static int32_t Ask(OvlDestArgs *a)
      * folder icon and Standard File's pieces are kept, not read again from
      * the startup disk. */
     if (!dest.good) return 0;
+    /* A count that walked every header says which methods the archive
+     * uses, for the release that follows (OVL_DEST_METHODS). */
+    if (S.kind == 1 && S.co == 2) {
+        S.counted = 1;
+        S.cfmt = a->fmt;
+        S.csize = a->size;
+    }
     HoldSF(0);
     if (S.cicn) {               /* heap the engine's budget would lose */
         DisposeCIcon(S.cicn);
@@ -891,6 +907,21 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return 0;
     case OVL_DEST_ASK:
         return Ask((OvlDestArgs *)a);
+    case OVL_DEST_METHODS: {
+        /* Asked once, by the release plan, for the archive just counted:
+         * the fork methods its headers named, and 0x10000 for a module;
+         * -1 for any other archive or a count that did not finish. */
+        const OvlArgs *g = (const OvlArgs *)a;
+        const UncIO *io = (const UncIO *)g->in;
+        int32_t m;
+        if (!S.counted || (long)g->len != S.cfmt ||
+            (long)io->size(io->ctx) != S.csize)
+            return -1;
+        S.counted = 0;
+        m = (int32_t)S.mseen;
+        if (S.modseen) m |= 0x10000L;
+        return m;
+    }
     default:
         return -1;
     }

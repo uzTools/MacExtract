@@ -35,10 +35,23 @@ static uint32_t ovl_host_crc32(uint32_t crc, const uint8_t *p, uint32_t n)
 
 static OverlayHostFns gOvlFns = OVL_HOST_FNS_INIT;
 
+/* libgcc's, as linked here: what an image calls for a 32-bit multiply or
+ * divide in place of a copy of its own (overlay.h). Not on a host that has
+ * no such routines (the host lane's native loader test). */
+#if defined(__m68k__)
+extern int32_t __mulsi3(int32_t, int32_t);
+extern uint32_t __udivsi3(uint32_t, uint32_t);
+#define OVL_MULSI3  __mulsi3
+#define OVL_UDIVSI3 __udivsi3
+#else
+#define OVL_MULSI3  NULL
+#define OVL_UDIVSI3 NULL
+#endif
+
 /* Not static: the eager release hands it to the image that plans it
  * (mac/ovl_load_eager.c, ovl_plan), which asks the sniffer's. Its `call`
  * is how an image calls another (ovl_call, below). */
-const OverlayHost gOvlHost = { ovl_host_crc32, ovl_call, NULL, NULL,
+const OverlayHost gOvlHost = { ovl_host_crc32, ovl_call, OVL_MULSI3, OVL_UDIVSI3,
                                       (const struct OverlayHostFns *)&gOvlFns };
 
 /* Image `id`, entered at `which` with a and b, or UNC_ERR_MEM where it

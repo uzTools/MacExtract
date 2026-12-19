@@ -26,19 +26,17 @@
  * silently overflow it; the branch this came from kept a Handle and a `tried`
  * flag beside every CALL SITE instead, which meant two shims wanting the same
  * image each carried their own pair. */
+/* Each image's handle by its id less OVL_ID_CRYPT (the ids are dense,
+ * overlay.h): NULL until it is asked for, NOT_THERE once a read found
+ * nothing, so that it is not read again. Was two tables searched in turn,
+ * 6 B an image; this is 4 and no search. */
+#define NOT_THERE ((Handle)1)
 static Handle gImage[OVL_IMAGE_MAX];
-static short  gImageId[OVL_IMAGE_MAX];
-static int    gImages;
 
-/* Read at launch: nothing. That is this lifetime, not an omission — it reads
- * per format, later, and mac/macextract_mac.c calls this either way so the
- * shell reads the same in both builds. */
 void ovl_preload(void)
 {
 }
 
-/* Release after the sniff: nothing to release. The eager loader gives back
- * the images this archive cannot want; here they were never taken. */
 void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 {
     (void)fmt; (void)io;
@@ -46,37 +44,33 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 
 OverlayEntry ovl_image_q(short id, int expected)
 {
-    Handle h;
-    int i;
+    Handle h, *p;
+    unsigned i = (unsigned short)(id - OVL_ID_CRYPT);
     (void)expected;      /* nothing here is ever released, so no caller can
                           * find an image gone — `wa` cannot fire under this
                           * lifetime and the quiet form costs nothing. */
-    for (i = 0; i < gImages; i++)
-        if (gImageId[i] == id)
-            return gImage[i] ? (OverlayEntry)(void *)*gImage[i] : NULL;
-    if (gImages >= OVL_IMAGE_MAX) return NULL;   /* cannot happen; see above */
-
-    h = GetResource('OVLY', id);
-    if (h != NULL && *h != NULL) {
-        HLock(h);
-        /* AFTER HLock: the fixup writes the address the image will run at, so
-         * the image must not move afterwards. Relocating by its own address,
-         * which is what the eager loader's delta form reduces to when an
-         * image runs where it was read. */
-        ovl_fixup((unsigned char *)*h, (unsigned long)GetHandleSize(h),
-                  (long)*h);
-        /* Executable bytes were just written as data. Inside Macintosh:
-         * Memory requires the flush here exactly as it does for the bundle
-         * (*Stale Instructions*), and this lifetime went without one for as
-         * long as it was a branch of its own — nothing on a 68000 could show
-         * it, and no tier with a cache has ever run either lifetime. */
-        ovl_flush_code();
-    } else {
-        h = NULL;
+    if (i >= OVL_IMAGE_MAX) return NULL;
+    p = &gImage[i];
+    if (*p == NULL) {
+        h = GetResource('OVLY', id);
+        if (h != NULL && *h != NULL) {
+            HLock(h);
+            /* AFTER HLock: the fixup writes the address the image will run
+             * at, so the image must not move afterwards. Relocating by its
+             * own address, which is what the eager loader's delta form
+             * reduces to when an image runs where it was read. */
+            ovl_fixup((unsigned char *)*h, (unsigned long)GetHandleSize(h),
+                      (long)*h);
+            /* Executable bytes were just written as data. Inside Macintosh:
+             * Memory requires the flush here exactly as it does for the
+             * bundle (*Stale Instructions*). */
+            ovl_flush_code();
+        } else {
+            h = NOT_THERE;
+        }
+        *p = h;
     }
-    gImageId[gImages] = id;
-    gImage[gImages++] = h;
-    return h ? (OverlayEntry)(void *)*h : NULL;
+    return *p != NOT_THERE ? (OverlayEntry)(void *)**p : NULL;
 }
 
 OverlayEntry ovl_image(short id) { return ovl_image_q(id, 0); }

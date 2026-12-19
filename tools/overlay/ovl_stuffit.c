@@ -17,12 +17,15 @@
 /* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
  * leaves out of the image and mkoverlay.sh refuses. */
 const OverlayHostFns *g_ovl_fns = (const OverlayHostFns *)-1;
+/* For the methods in images of their own (ovl_sitcall.c). */
+const OverlayHost *g_ovl_host = (const OverlayHost *)-1;
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
     (void)b;
     g_ovl_fns = (const OverlayHostFns *)host->fns;
+    g_ovl_host = host;
     switch (which) {
     case OVL_SELFTEST:
         return 0x4F4B;

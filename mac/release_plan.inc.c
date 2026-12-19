@@ -47,7 +47,11 @@
 #define KEEP_CRYPT  0x80
 #define KEEP_PEEK   0x40
 #define KEEP_ZIPOLD 0x20
-#define KEEP(id, flags) ((unsigned char)(((id) - OVL_ID_CRYPT + 1) | (flags)))
+/* StuffIt's methods in images of their own (tools/overlay/ovl_sitmeth.h):
+ * kept by a StuffIt archive, all four, unless the destination dialog's
+ * count walked every header and saw which it uses (sit_methods below). */
+#define KEEP_SITMETH 0x100
+#define KEEP(id, flags) ((unsigned short)(((id) - OVL_ID_CRYPT + 1) | (flags)))
 /* A row for every FORMAT of src/unc_formats.h, from its keep column, with
  * the image its run column names; NOKEEP is 0, the whole bundle. */
 #define KEEP_IMAGE_RUN(id, which, flags) id
@@ -60,7 +64,7 @@
 #define KEEP_CALL2(id, m, flags)         m(id, flags)
 #define KEEP_SET_ROW(f, n, k, x, run, keep, join) \
     [f] = KEEP_CALL(KEEP_IMAGE_##run, KEEP_COL_##keep),
-static const unsigned char gKeepSet[UNC_FORMAT__COUNT] = {
+static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
     UNC_FORMATS(KEEP_SET_ROW)
 };
 
@@ -81,9 +85,170 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 };
 
 static const unsigned char gUnnamed[] = {
-    OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_CPTDD - OVL_ID_CRYPT,
-    OVL_ID_SUPERDISK - OVL_ID_CRYPT, 0, OVL_ID_CODECS - OVL_ID_CRYPT
+    OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
+    OVL_ID_CPTDD - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT, 0,
+    OVL_ID_CODECS - OVL_ID_CRYPT
 };
+
+/* Which of StuffIt's methods an archive's forks use: the listing the
+ * destination dialog's count makes (tools/overlay/ovl_destdlg.c, CountList
+ * and cs_begin), run here when that count did not see this archive — cut
+ * short, a layer under an envelope, or no dialog at all. A bit per method
+ * nibble, 0x10000 for an entry naming a module; -1 if the listing did not
+ * finish (a cut archive, a read error), which keeps every method. It reads
+ * the headers and skips the forks, allocating only the reader's buffers,
+ * through walk_alloc below, before the engine's budget is taken. */
+#include "ovl_host_gen.h"
+static int at_begin(void *c, const UncEntryInfo *i)
+{
+    int32_t *m = (int32_t *)c;
+    if (!i->is_dir) {
+        *m |= (1L << (i->method_data & 15)) | (1L << (i->method_rsrc & 15));
+        if (i->module_kind != UNC_MODULE_NONE) *m |= 0x10000L;
+    }
+    return 1;
+}
+static int at_write(void *c, UncFork f, const void *b, int32_t n)
+{
+    (void)c; (void)f; (void)b; (void)n;
+    return 0;
+}
+static int at_end(void *c, int st)
+{
+    (void)c; (void)st;
+    return 0;
+}
+static int at_tick(void *c, uint32_t done, uint32_t total)
+{
+    (void)c; (void)done; (void)total;
+    return 1;
+}
+/* The listing's buffers, as handles moved to the top of the heap and
+ * locked there: NewPtr puts a block as low as it can and moves what is
+ * relocatable out of its way, and what moved does not come back, so the
+ * walk left a hole below the bundle's free space (measured: 638 B more
+ * between FreeMem and MaxBlock, and derived-Library_ISBN_Barcoder.sit
+ * 4.4 % slower to extract at 4 MB). The handle is kept in the block's
+ * first four bytes. */
+static void *walk_alloc(void *ctx, uint32_t size)
+{
+    Handle h = NewHandle((Size)size + 4);
+    (void)ctx;
+    if (h == NULL) return NULL;
+    MoveHHi(h);
+    HLock(h);
+    *(Handle *)(void *)*h = h;
+    return *h + 4;
+}
+static void walk_free(void *ctx, void *ptr)
+{
+    (void)ctx;
+    if (ptr) DisposeHandle(*(Handle *)(void *)((char *)ptr - 4));
+}
+
+static int32_t at_count(const OverlayHost *host, UncFormat fmt, UncIO *io)
+{
+    UncSink sk;
+    UncProgress pg;
+    UncAlloc al;
+    UncOptions opt;
+    int32_t m = 0;
+    unsigned i;
+    sk.ctx = &m;
+    sk.begin_entry = at_begin;
+    sk.write = at_write;
+    sk.end_entry = at_end;
+    sk.comment = NULL;
+    sk.set_info = NULL;
+    pg.ctx = NULL;
+    pg.tick = at_tick;
+    al.ctx = NULL;
+    al.alloc = walk_alloc;
+    al.free = walk_free;
+    for (i = 0; i < sizeof opt; i++) ((char *)&opt)[i] = 0;
+    opt.list_only = 1;
+    if (io->seek(io->ctx, 0) < 0) return -1;
+    if (((const OverlayHostFns *)host->fns)->extract_as(fmt, io, &sk, &al,
+                                                        &pg, &opt) != UNC_OK)
+        m = -1;
+    io->seek(io->ctx, 0);
+    return m;
+}
+
+/* StuffIt's method images, a bit each in what at_count answers (negative:
+ * every one), each an offset from 128. A fork's method is its nibble
+ * (src/fmt_sit.c, unc_sit_decode_fork, which dispatches on it alone); an
+ * entry naming any module keeps C-Cube, which decodes `JPEG Lossy`'s. */
+static const unsigned char gSitMeth[4] = {
+    OVL_ID_SIT13 - OVL_ID_CRYPT, OVL_ID_SIT14 - OVL_ID_CRYPT,
+    OVL_ID_ARSENIC - OVL_ID_CRYPT, OVL_ID_CCUBE - OVL_ID_CRYPT
+};
+static int sit_uses(int32_t m, unsigned i)
+{
+    return m < 0 || (m & (i == 3 ? 0x10000L : 1L << (13 + i)));
+}
+
+/* StuffIt's method images an archive of `fmt` keeps, one per out byte;
+ * returns the end. Those the destination dialog's count of this archive
+ * saw (OVL_DEST_METHODS), else those the listing above names; every one
+ * under an envelope, whose payload is not a file yet (release_layer gives
+ * back the rest), or if neither finished. */
+static unsigned char *sit_methods(const OverlayHost *host, UncFormat fmt,
+                                  UncFormat as, UncIO *io, unsigned char *k)
+{
+    OvlArgs g;
+    int32_t m = -1;
+    unsigned i;
+    if (as == fmt) {
+        g.len = (uint32_t)fmt;
+        g.in = io;
+        m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
+        if (m < 0) m = at_count(host, fmt, io);
+    }
+    for (i = 0; i < 4; i++)
+        if (sit_uses(m, i)) *k++ = gSitMeth[i];
+    return k;
+}
+
+/* What the layer under a peeked envelope gives back, kept by the plan for
+ * it: the envelope's own reader and the format the peek named. In .data
+ * (an image carries no .bss), set by every plan that peeks. */
+static unsigned char gLayerDrop = 0xFF, gLayerAs = 0xFF;
+
+/* An image's keep count, less one, in the bundle's directory at `b`
+ * (tools/overlay/mkbundle.py: a count, then twelve bytes an image, its id
+ * first and its keep count at +3; mac/ovl_load_eager.c, ovl_keep). */
+static void dir_drop(unsigned char *b, unsigned id)
+{
+    unsigned n = ((unsigned)b[0] << 8) | b[1];
+    for (b += 4; n != 0; n--, b += 12)
+        if ((((unsigned)b[0] << 8) | b[1]) == id) {
+            if (b[3] != 0) b[3]--;
+            return;
+        }
+}
+
+/* The layer under a peeked envelope, once it is sniffed and before what
+ * it keeps is packed (mac/ovl_load_eager.c, OVL_LAYER): the envelope's
+ * reader, the sniffer and this image go back, and for a StuffIt archive
+ * the methods the envelope's output did not name, which the sniffer's
+ * image watched it write (tools/overlay/ovl_sittrack.c): no read of the
+ * file. A watch that lost its place answers -1, and every method stays. */
+static void release_layer(const OverlayHost *host, unsigned char *bundle,
+                          UncIO *io)
+{
+    (void)io;
+    dir_drop(bundle, OVL_ID_CRYPT + gLayerDrop);
+    dir_drop(bundle, OVL_ID_SNIFF);
+    if (gLayerAs < UNC_FORMAT__COUNT &&
+        (gKeepSet[gLayerAs] & KEEP_SITMETH)) {
+        int32_t m = host->call(OVL_ID_SNIFF, OVL_TRACK_RESULT, NULL, NULL);
+        unsigned i;
+        for (i = 0; i < 4; i++)
+            if (!sit_uses(m, i)) dir_drop(bundle, OVL_ID_CRYPT + gSitMeth[i]);
+    }
+    dir_drop(bundle, OVL_ID_SEGSETUP);
+}
 
 /* The row for `fmt`, or 0. A peek answers in a byte, so the bound is
  * checked here rather than trusted. */
@@ -126,6 +291,11 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         r = sniff(host, OVL_ENVELOPE_PEEK, io, &pal);
         enc = (int)((r >> 8) & 0xff) - 1;
         as = (UncFormat)(r & 0xff);
+        /* For the layer under it, which this image gives back with the
+         * envelope's reader and the sniffer (release_layer): it is kept
+         * until then, a peeked envelope's every keep list says so. */
+        gLayerDrop = (unsigned char)want;
+        gLayerAs = (unsigned char)as;
         if (as == UNC_FORMAT_UNKNOWN) {
             unsigned i;
             out[0] = OVL_PEEK_UNNAMED;
@@ -173,8 +343,10 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         out[0] = (unsigned char)as;
         *k++ = (unsigned char)inner;
         *k++ = OVL_ID_SNIFF - OVL_ID_CRYPT;
+        *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
     }
     if (row & KEEP_ZIPOLD) *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
+    if (row & KEEP_SITMETH) k = sit_methods(host, fmt, as, io, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit
      * reader, the Huffman and canonical coders, LZW and LZAH live there and

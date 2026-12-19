@@ -28,8 +28,51 @@ static void peek_free(void *ctx, void *ptr)
 
 #include "release_plan.inc.c"
 
+/* The host the plan calls images with. Where no image can be called — the
+ * loader test natively, and with the shipped (Retro68) images under qemu,
+ * which an m68k-linux binary cannot run (run_overlay_host.sh,
+ * OVLBOX_NO_CALLS) — every call answers -1: no count, no watch, and the
+ * listing is not run, so every method stays. */
+#if !defined(__m68k__) || defined(OVLBOX_NO_CALLS)
+static int32_t no_call(int32_t id, int32_t which, void *a, void *b)
+{
+    (void)id; (void)which; (void)a; (void)b;
+    return -1;
+}
+static OverlayHost gNoCallHost;
+static const OverlayHost *ovlbox_host(void)
+{
+    gNoCallHost = gOvlHost;
+    gNoCallHost.call = no_call;
+    return &gNoCallHost;
+}
+#else
+static const OverlayHost *ovlbox_host(void)
+{
+    return &gOvlHost;
+}
+#endif
+
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out);
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 {
-    return release_plan(&gOvlHost, ovl_image(OVL_ID_SNIFF), fmt, io, out);
+    return release_plan(ovlbox_host(), ovl_image(OVL_ID_SNIFF), fmt, io, out);
 }
+
+/* What a peek would have left for that layer to give back, for the loader
+ * test, which has no peek: the envelope's reader and the format named. */
+void ovlbox_layer_set(short drop, int as);
+void ovlbox_layer_set(short drop, int as)
+{
+    gLayerDrop = (unsigned char)(drop - OVL_ID_CRYPT);
+    gLayerAs = (unsigned char)as;
+}
+
+/* The layer under a peeked envelope (mac/ovl_load_eager.c, OVL_LAYER),
+ * which the Macintosh runs in the same image. */
+void ovlbox_layer(UncIO *io, unsigned char *dir);
+void ovlbox_layer(UncIO *io, unsigned char *dir)
+{
+    release_layer(ovlbox_host(), dir, io);
+}
+

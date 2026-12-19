@@ -28,11 +28,8 @@
 static Handle gBundle;
 static int    gBundleTried;
 static int    gPacked;          /* gBundle holds only what the release kept */
-short         gDrop;            /* the envelope's own reader, for the layer
-                                 * under it to give back */
-int           gPeeked;          /* the format the peek named. These two are
-                                 * not static: tests/ovlbox sets them, having
-                                 * no peek */
+int           gPeeked;          /* the format the peek named. Not static:
+                                 * tests/ovlbox sets it, having no peek */
 
 /* An image's directory entry in the bundle: id, keep count, offset, length,
  * twelve bytes (tools/overlay/mkbundle.py, which writes the count as 0).
@@ -134,11 +131,6 @@ static void ovl_keep(short id)
     e[3]++;
 }
 
-static void ovl_drop(short id)
-{
-    unsigned char *e = ovl_entry(id);
-    if (e != NULL && e[3] != 0) e[3]--;
-}
 
 /* What was kept goes to the start of the bundle's own block, the directory
  * first and then the images, and the rest of the block is given back. In
@@ -210,13 +202,29 @@ static int ovl_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 int OVL_PLAN(UncFormat fmt, UncIO *io, unsigned char *out);
 #endif
 
+/* The layer under a peeked envelope gives back what the plan kept for it
+ * alone — the envelope's reader, the sniffer, the setup image that planned
+ * it — and, for a StuffIt archive, the methods its file does not use; the
+ * setup image decides that and edits the directory itself
+ * (mac/release_plan.inc.c, release_layer). The host lane has no such image
+ * and compiles release_layer natively (tests/ovlbox), through OVL_LAYER. */
+#ifndef OVL_LAYER
+static void ovl_layer(UncIO *io, unsigned char *dir)
+{
+    ovl_call(OVL_ID_SEGSETUP, OVL_LAYER_RELEASE, io, dir);
+}
+#define OVL_LAYER ovl_layer
+#else
+void OVL_LAYER(UncIO *io, unsigned char *dir);
+#endif
+
 /* Runs immediately after the sniff and therefore BEFORE the engine's first
  * allocation, which is where the budget is taken. So what it frees is heap
  * the engine is simply measured against a moment later — there is nothing to
  * credit back, and no ordering to get wrong. */
 void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 {
-    unsigned char plan[8];
+    unsigned char plan[12];
     int n;
 
     if (gBundle == NULL || gPacked) {
@@ -224,8 +232,7 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
          * has run, so the envelope's reader and the sniffer go back, and it
          * keeps what it would have kept had it been opened on its own. */
         if (!gPeeked) return;
-        ovl_drop(gDrop);
-        ovl_drop(OVL_ID_SNIFF);
+        OVL_LAYER(io, (unsigned char *)*gBundle);
         /* Unless the whole file is not what its head said: a probe ahead
          * of the peek's answer that reads past 512 bytes — a zip found by
          * its end record behind a tar header — claims it, and its decoder
@@ -250,7 +257,6 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
     if (n <= 0) return;
     OVL_DIAG(gRelFmt = (short)fmt);
     gPeeked = plan[0];
-    gDrop = (short)(OVL_ID_CRYPT + plan[1]);
     do ovl_keep((short)(OVL_ID_CRYPT + plan[1 + n])); while (--n);
 
     /* Out of the resource map, so that a later GetResource reads the bundle

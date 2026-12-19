@@ -46,6 +46,7 @@ static __attribute__((noinline)) int32_t h_pf(void *c)
     return (int32_t)unc_pf_extract((UncCtx *)c);
 }
 
+int32_t ovl_sittrack(int32_t which, void *a, int32_t status);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
@@ -53,6 +54,10 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     switch (which) {
     case OVL_SELFTEST:
         return 0x4F4B;
+    case OVL_TRACK_WRAP:
+    case OVL_TRACK_DONE:
+    case OVL_TRACK_RESULT:
+        return ovl_sittrack(which, a, (int32_t)(long)b);
     case OVL_SNIFF:
         return (int32_t)unc_sniff((UncIO *)a);
     case OVL_SNIFF_ENVELOPE:

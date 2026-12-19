@@ -12,44 +12,48 @@
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=224324   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=27404
-UNC_MAC_CODE_EAGER=31068      # the shipped build
-UNC_MAC_A5_EAGER=5588
-UNC_MAC_CODE_LAZY=30216       # the lazy lifetime (UNC_OVL_LAZY)
+UNC_MAC_CODE_DEFAULT=224332   # the resident control (UNC_OVL_RESIDENT)
+UNC_MAC_A5_DEFAULT=27396
+UNC_MAC_CODE_EAGER=31016      # the shipped build
+UNC_MAC_A5_EAGER=5608
+UNC_MAC_CODE_LAZY=30164       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
 TIERS_CONTROL=251728          # the control's CODE + A5
-OVL_SAVED=215072              # the control's CODE + A5 less the shipped build's
-BUNDLE=245024                 # ovl_bundle.bin
+OVL_SAVED=215104              # the control's CODE + A5 less the shipped build's
+BUNDLE=249092                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=7522
-IMAGE_BINHEX=8054
-IMAGE_BTOA=2496
+IMAGE_BINHEX=8138
+IMAGE_BTOA=2548
 IMAGE_CODECS=6088
 IMAGE_CPTDD=16394
 IMAGE_CRYPT=9260
-IMAGE_EXO=29884
+IMAGE_EXO=29936
 IMAGE_LZH=10202
 IMAGE_NOW=4948
 IMAGE_PACKIT=2278
 IMAGE_SPACESAVER=16236
-IMAGE_STUFFIT=28994
+IMAGE_STUFFIT=11146
 IMAGE_SQP=1736
 IMAGE_SUPERDISK=6628
-IMAGE_TEXT=12530
-IMAGE_ZIPOLD=26246
-IMAGE_SNIFF=22200
-IMAGE_DESTDLG=4872
-IMAGE_SEGSETUP=3324
+IMAGE_TEXT=12614
+IMAGE_ZIPOLD=26290
+IMAGE_SNIFF=24018
+IMAGE_DESTDLG=5056
+IMAGE_SEGSETUP=4090
 IMAGE_SEGRUN=9994
-IMAGE_YENC=3124
+IMAGE_YENC=3176
 IMAGE_NUFX=11082
-IMAGE_COMPRESSZ=630
+IMAGE_COMPRESSZ=682
+IMAGE_ARSENIC=5520
+IMAGE_CCUBE=5050
+IMAGE_SIT13=5450
+IMAGE_SIT14=2650
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=37760           # MacExtract.code.bin
-APP_BUNDLE_FILE=245024        # ovl_bundle.bin
+APP_BUNDLE_FILE=249092        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build
 TIERS_MACHINE_SYS3_512K=414224   # System 3.0, Macintosh 512Ke

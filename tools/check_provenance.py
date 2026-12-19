@@ -84,6 +84,7 @@ HISTORICAL = {
     "unc_sidecar.c",  # left 2026-11-22 for copyfile, libarchive, Eclectic Light
     "fmt_sitseg.c", "fmt_sitseg_probe.c",  # measured off StuffIt's sets 2026-11-22
     "fmt_sit.c",  # method 8's edge left libxad 2026-11-22 for Expander 4.0.2
+    "sit14.c",  # method 13's tables, compared with XADMaster's (from fmt_sit.c)
     "unc_lzah.c", "unc_internal.h",  # the preload: spaces, 2026-11-22
     "fmt_arc.c",  # left 2026-12-14 for ARC 5.21q's reader, ArcMac.DOC and deark
     "fmt_dd.c",  # left 2026-12-14 for Salient's code and DiskDoubler's own files

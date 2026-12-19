@@ -559,6 +559,8 @@ short gFirstEntryErr;       /* the first per-entry status that was not OK */
 static long gRefusedSize;   /* size of the FIRST refused allocation      */
 static long gRefusedWhy;    /* 1 = over budget, 2 = NewPtr returned NULL */
 static long gRefusedMaxBlk; /* MaxBlock() at that moment: contiguity vs total */
+static long gMaxBlk0;       /* MaxBlock() as the budget is taken: the largest
+                             * free block the release left, not the total */
 static long gRefusedFree;   /* FreeMem() at the SAME moment. FreeMem-MaxBlock
                              * is the fragmentation; without both, the gap has
                              * to be inferred from the start-of-run figure. */
@@ -871,6 +873,7 @@ static void mal_take_budget(MacAlloc *a)
     a->taken = 1;
 #ifdef UNC_AT_BUDGET
     gBudget = a->initial;
+    gMaxBlk0 = MaxBlock();
 #endif
 }
 
@@ -5680,7 +5683,9 @@ int main(void)
          * than as a verdict. Takes the second block address's slot; one
          * address is enough to see fragmentation. */
         vals[1] = (uint32_t)gShortBy;
-        vals[2] = (uint32_t)gRefusedMaxBlk;
+        /* Nothing refused: the largest free block the budget was taken
+         * beside instead. */
+        vals[2] = (uint32_t)(gRefusedMaxBlk ? gRefusedMaxBlk : gMaxBlk0);
         vals[4] = (uint32_t)gZoneLo;       /* application zone bottom */
         vals[5] = (uint32_t)gRefusedWhy;
         vals[6] = (uint32_t)gZoneHi;       /* ApplLimit                */
@@ -6704,7 +6709,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         /* A run with nothing to report says nothing. The report
          * window, with its listing, still ends any run that has a line in
          * it; only the plain "Extraction complete." alert goes. */
+#ifndef UNC_AT_BUDGET   /* the probe's fields are on this alert */
         if (!gRepN) return;
+#endif
     }
 
 #ifdef UNC_AT_STACK
@@ -6778,6 +6785,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
 #endif
         PStrCat(tmp, "bg=");
         NumToString(gBudget, n);
+        for (i = 1; i <= n[0]; i++) tmp[++tmp[0]] = n[i];
+        PStrCat(tmp, " mb0=");
+        NumToString(gMaxBlk0, n);
         for (i = 1; i <= n[0]; i++) tmp[++tmp[0]] = n[i];
         PStrCat(tmp, " pk=");
         NumToString(gPeakUsage, n);

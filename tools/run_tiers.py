@@ -384,7 +384,7 @@ def plan_rows(text):
             raise SystemExit("run_tiers: %s keeps its run row's image and "
                              "has no run row" % f.id)
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
-        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD"}:
+        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD", "KEEP_SITMETH"}:
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
         if f.join is not None:
@@ -408,9 +408,11 @@ def keep_sets(path=PLAN):
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
-    want = [("", "(unsigned char)want"),
+    want = [("sit_uses(m, i)", "gSitMeth[i]"),
+            ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
+            ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZIPOLD", "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
             ("", "OVL_ID_CODECS - OVL_ID_CRYPT"),
@@ -429,6 +431,13 @@ def keep_sets(path=PLAN):
             keep.add("OVL_ID_CRYPT")
         if "KEEP_ZIPOLD" in fl:
             keep.add("OVL_ID_ZIPOLD")
+        # StuffIt's method images: all four. The release keeps only those
+        # the archive's headers name (mac/release_plan.inc.c, sit_methods),
+        # which this model does not read: it charges every one, so a
+        # StuffIt archive's budget here is a lower bound.
+        if "KEEP_SITMETH" in fl:
+            keep |= {"OVL_ID_SIT13", "OVL_ID_SIT14", "OVL_ID_ARSENIC",
+                     "OVL_ID_CCUBE"}
         if "SET" in fl:
             keep.add("OVL_ID_SEGRUN")
         out[fmt] = frozenset(keep)
@@ -540,7 +549,7 @@ def peek_keep(ident, path, base, keep, peek, release, ask, fmts):
     inner = next((k for k, (n, _env) in fmts.items() if n == name), None)
     if inner is None or inner not in keep or inner in peek:
         return frozenset()
-    k = set(keep[inner]) | {peek[ident], "OVL_ID_SNIFF"}
+    k = set(keep[inner]) | {peek[ident], "OVL_ID_SNIFF", "OVL_ID_SEGSETUP"}
     if inner in release and enc == "no":
         k.discard("OVL_ID_CRYPT")
     return frozenset(k)

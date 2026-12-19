@@ -117,16 +117,16 @@ INC="-Iinclude -Isrc -Imac -Itools/overlay -Itests/ovlbox -Itests/ovlbox/toolbox
 # UNC_AT_BUDGET is what defines gWantedAfterRelease/gKeepFail/gFlushHas/
 # gFlushCalls — the probe fields a Macintosh only shows on its completion
 # alert. Here they are assertions.
-DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan"
+DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer"
 # The sink lane does NOT define UNC_AT_BUDGET: in mac/macextract_mac.c that
 # switch turns on a heap probe built out of ApplicationZone, LMGetApplLimit and
 # MaxBlock, which the mock Toolbox does not carry and which has nothing to do
 # with overlays. The loader test is where those fields are read.
-SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan"
+SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer"
 
 build_loadtest() {   # <out> <loader.c> <extra-defs> <cc...>
     out=$1; loader=$2; extra=$3; shift 3
-    eval "$* -std=gnu99 $INC $DEFS $extra \
+    eval "$* -std=gnu99 $INC $DEFS -DOVLBOX_NO_CALLS $extra \
         tests/ovlbox/ovl_load_test.c tests/ovlbox/ovlbox.c tests/ovlbox/ovlbox_plan.c \
         mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c $loader $RESIDENT_SRC -o $out" \
         2>$B/cc.log || { grep -v multi-char $B/cc.log | head -20; \

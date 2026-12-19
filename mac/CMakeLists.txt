@@ -247,6 +247,7 @@ file(GLOB OVL_HDRS CONFIGURE_DEPENDS
      ${ENGINE_DIR}/tools/overlay/*.h)
 
 set(OVL_DEPS ${ENGINE_DIR}/tools/overlay/overlay.ld
+             ${ENGINE_DIR}/tools/overlay/ovl_sittrack.h
              ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
              ${ENGINE_DIR}/tools/overlay/mkreloctrailer.py
              ${ENGINE_DIR}/tools/overlay/ovlid.py
@@ -704,15 +705,15 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_stuffit.r
             ${ENGINE_DIR}/tools/overlay/ovl_stuffit.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitcall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_sit.c
             ${ENGINE_DIR}/src/fmt_sit_probe.c
             ${ENGINE_DIR}/src/fmt_sit5.c
             ${ENGINE_DIR}/src/fmt_sit5_probe.c
-            ${ENGINE_DIR}/src/sit14.c
-            ${ENGINE_DIR}/src/sit_arsenic.c
-            ${ENGINE_DIR}/src/sit_ccube.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_stuffit.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
@@ -720,8 +721,69 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_sit_probe.c
             ${ENGINE_DIR}/src/fmt_sit5.c
             ${ENGINE_DIR}/src/fmt_sit5_probe.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit13.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SIT13
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit13.r
+            ${ENGINE_DIR}/tools/overlay/ovl_sit13.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/sit14.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sit13.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/sit14.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit14.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SIT14
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit14.r
+            ${ENGINE_DIR}/tools/overlay/ovl_sit14.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/sit14.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sit14.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/sit14.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_arsenic.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ARSENIC
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_arsenic.r
+            ${ENGINE_DIR}/tools/overlay/ovl_arsenic.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/sit_arsenic.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arsenic.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/sit_arsenic.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_ccube.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CCUBE
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_ccube.r
+            ${ENGINE_DIR}/tools/overlay/ovl_ccube.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/sit_ccube.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_ccube.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/sit_ccube.c
             ${OVL_DEPS})
 
@@ -934,6 +996,7 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_sniff.r
             ${ENGINE_DIR}/tools/overlay/ovl_sniff.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sittrack.c
             ${ENGINE_DIR}/src/unc_sniff.c
             ${ENGINE_DIR}/src/fmt_applesingle_probe.c
             ${ENGINE_DIR}/src/fmt_arc_probe.c
@@ -980,6 +1043,7 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_pf.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sniff.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sittrack.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/unc_sniff.c
             ${ENGINE_DIR}/src/fmt_applesingle_probe.c

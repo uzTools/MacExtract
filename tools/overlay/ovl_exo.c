@@ -11,6 +11,7 @@
  */
 #include "overlay.h"
 #include "ovl_host_gen.h"
+#include "ovl_sittrack.h"
 
 /* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
  * leaves out of the image and mkoverlay.sh refuses. */
@@ -51,7 +52,7 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     case OVL_ZIP_EXTRACT:
         return (int32_t)unc_zip_extract((UncCtx *)a);
     case OVL_GZIP_EXTRACT:
-        return (int32_t)unc_gzip_extract((UncCtx *)a);
+        return trk_extract(host, unc_gzip_extract, (UncCtx *)a);
     default:
         return -1;
     }

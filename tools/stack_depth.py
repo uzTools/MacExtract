@@ -278,6 +278,7 @@ CIPHERED = sorted(CIPHER_FILES.values())
 # it sets; bits of which it needs one; bits it may not have).
 JOINSET, MIMESET, ADDRSET, PEEKSET, CRYPTSET, MIMEWALK, REOPEN, PROBE = \
     8, 16, 32, 64, 128, 256, 512, 1024
+ENVSET = 2048
 ANYSET = JOINSET | MIMESET | ADDRSET
 EDGE_RULES = [
     ("scheme.extract", None, None, None, r"^unc_mime_extract$",
@@ -307,6 +308,11 @@ EDGE_RULES = [
      CRYPTSET, 0, 0),
     ("", None, r"^unc_bufin_next_slow$", None, r"^unc_crypt_apply$", 0,
      CRYPTSET, 0),
+    # The sniffer's watch is an envelope reader's sink only
+    # (tools/overlay/ovl_sittrack.h wraps only those)
+    (None, None, None, None, r"^unc_(%s)_extract$" % "|".join(ENVELOPES),
+     ENVSET, 0, 0),
+    ("*", None, None, "ovl_sittrack.c", r"^w_", 0, ENVSET, 0),
     # MIME's relay is the progress callback only under the MIME walk
     (None, None, None, None, r"^unc_mime_extract$", MIMEWALK, 0, 0),
     ("tick", None, None, "fmt_mime.c", None, 0, MIMEWALK, 0),
@@ -327,6 +333,20 @@ SITE_CLASS = {
     ("unc_segment.c", "j->cur.seek"): "base.seek",
 }
 CLASSES["peekhead.seek"] = ["unc_peek.c:ph_seek"]
+# The sniffer's watch on an envelope layer's sink (tools/overlay/
+# ovl_sittrack.c): its five wrappers stand in the sink's place, and each
+# calls the sink it wraps, the layer's or the envelope peek's.
+for _op, _ph, _sh in (("begin_entry", "ph_begin", "sink_begin"),
+                      ("write", "ph_write", "sink_write"),
+                      ("end_entry", "ph_end", "sink_end"),
+                      ("comment", None, "sink_comment"),
+                      ("set_info", None, "sink_set_info")):
+    _w = {"begin_entry": "w_begin", "write": "w_write", "end_entry": "w_end",
+          "comment": "w_comment", "set_info": "w_info"}[_op]
+    CLASSES[_op].append("ovl_sittrack.c:" + _w)
+    CLASSES["wrapped." + _op] = ([("unc_peek.c:" + _ph)] if _ph else []) + \
+        [SH + "macextract_mac.c:" + _sh]
+    SITE_CLASS[("ovl_sittrack.c", "T.orig->" + _op)] = "wrapped." + _op
 for _n in SEGRUN_CALLS:
     CLASSES[_n] = [SH + "macextract_mac.c:" + _n]
 CLASSES["seg_release"] = CLASSES["release"]
@@ -870,6 +890,25 @@ class Graph:
             return [(self.call_clone("segrun", [
                 ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload",
                                        "unc_mimeseg_head")]), "image")]
+        if "ovl_sittrack.h" in loc and last == "fn":
+            # the envelope reader that image runs, watched: its own
+            out = []
+            for env in unc_formats.formats():
+                if env.kind != "ENVELOPE" or not env.extract:
+                    continue
+                out += [(k, "extract") for k in self.by_name.get(env.extract, ())
+                        if k[0] == f.image and not self.is_forward(self.fns[k])]
+            return out
+        if "ovl_sittrack.h" in loc and last == "call":
+            # an envelope's image asking the sniffer's to watch its sink
+            # (tools/overlay/ovl_sittrack.h)
+            return [(self.call_clone("track", [("sniff", "ovl_sittrack")]),
+                     "image")]
+        if last == "SITMETH_IMAGE_LIBGCC":
+            # an image's __mulsi3/__udivsi3, forwarded to the application's
+            # (tools/overlay/ovl_sitmeth.h): libgcc's own, charged as such
+            return [(("lib", n), "libgcc") for n in ("__mulsi3", "__udivsi3")
+                    if ("lib", n) in self.fns]
         if fil == "ovl_sitcall.c" and last == "call":
             # StuffIt's methods in images of their own (ovl_sitmeth.h)
             return [(self.call_clone("sitcall", [

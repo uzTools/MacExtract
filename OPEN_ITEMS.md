@@ -182,38 +182,19 @@ for*). Left:
 
 ## Images two formats share: methods and containers in images of their own
 
-**Open, priced in part** (DECISIONS.md 2026-12-15, *the .Z that kept zlib*):
-a gzip keeps zlib's 18.5 KB and a zip too; a StuffIt 5 archive keeps the
-classic reader's methods and a classic one Arsenic's 5 KB and C-Cube's 5 KB.
-A patch-in image per family needs two more `RUN_` flags in `gRun`'s full
-word: a prototype built to **+52 B of CODE and +12 B of A5** shipped
-(measured), where the rule is 0. An inflate over the codecs' Huffman (NuFX's)
-in place of zlib frees 17.5 KB of image and floppy but decodes zip and gzip
-**2.5x slower** on the 68000 (measured, tick probe, three fixtures).
+**Open: StuffIt done, the other families not.** StuffIt's four large methods
+are images of their own, released by what an archive's headers name
+(DECISIONS.md 2026-12-19, *StuffIt's methods, each in its own image*). Left:
+a gzip still keeps zlib's 18.5 KB and zip's reader, a zip keeps gzip's; every
+other family keeps what its image holds (DECISIONS.md 2026-12-15, *the .Z that
+kept zlib*). An inflate over the codecs' Huffman in place of zlib was 2.5x
+slower on the 68000 (measured, tick probe, three fixtures).
 
-**What would close it, the maintainer's organisation (2026-12-15):**
-- each method (inflate, LZW, Huffman, Arsenic, C-Cube, …) in an image of its
-  own, each container (zip, gzip, StuffIt, …) in another, called through one
-  table of loaded methods instead of a flag per image; that table's resident
-  price is the open question (hypothesis: near 0 B, if it retires the flags).
-  A method no bigger than an image's own overhead (stored, RLE) stays in its
-  container or in the codecs image, which already holds shared machinery
-  (LZW, the canonical Huffman); where that line falls is the pilot's measured
-  cost per image;
-- StuffIt's container loads all its methods, as now; when the destination
-  dialog's count (the engine's listing, DECISIONS.md 2026-12-12, *the size the
-  dialog counts*) has walked every header, the methods no entry uses are
-  released. A count cut short (Extract clicked early, an envelope) keeps all
-  of them: no late load, no late floppy swap. The released images must sit
-  where `ovl_load_eager.c` joins them to the free space, those least used
-  outermost; the measure is the largest free block, not the bytes freed;
-- first StuffIt alone: resident CODE/A5, floppy, ticks, peak heap and the
-  largest free block for a one-method and a mixed archive; the other
-  containers only once that price is accepted.
-
-**Counted** (a header walk over the corpus's 345 classic StuffIt archives,
-2026-12-15): 283 use one compressing method, 62 two, none three; 26 of the 62
-change method file by file within one fork type; none uses method 14 or 15.
+**What would close it:** each family split as StuffIt was, at 0 B resident,
+with its released bytes and largest free block measured, and its headers known
+before the budget is taken (the count, a listing at extraction start, the
+envelope tracker). A method no bigger than an image's own cost (about 200 B
+after the StuffIt trims) stays in its container or the codecs image.
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 

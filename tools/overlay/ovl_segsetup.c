@@ -35,6 +35,10 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return release_plan(host, (OverlayEntry)g->obj, (UncFormat)g->len,
                             (UncIO *)g->in, (unsigned char *)b);
     }
+    if (which == OVL_LAYER_RELEASE) {
+        release_layer(host, (unsigned char *)b, (UncIO *)a);
+        return 0;
+    }
     if (which != OVL_SEGSETUP_RUN) return UNC_ERR_IO;
     gF = (const SegSetupFns *)b;
     gX = ((const SegSetupArgs *)a)->x;

@@ -711,6 +711,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-18 (the folder that held its own name) — `X.bin` holding one item named `X` left `X:X`, the folder itself taking the name its item moved out to; the folder steps aside under `X~99` first; +156 B CODE
 - 2026-12-18 (the helpers as a tar on the 400K) — the 400K MFS floppy carries the 25 helpers as MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the 93,300 B zip: 84 KB free, not 2 KB; the zip stays the download; 25 of 25 equal the zip's on an emulated 1 MB Plus and 512Ke
 - 2026-12-18 (the one way into an image) — `ovl_run` and the segment set's three sniffer hooks go through one resident `ovl_call`, `ovl_seg_hook` removed; shipped (eager) CODE −16 B, A5 −16 B; lazy A5 +16 B; deepest stack chain +16 B (3,472 B); no behaviour change
+- 2026-12-19 (StuffIt's methods, each in its own image) — methods 13, 14, 15 and C-Cube are images of their own, and a StuffIt archive gives back those no entry uses: counted by the dialog, walked at extraction start, or tracked through an envelope as it is written; 12–18 KB more budget at 1 MB in all four cases, resident −32 B shipped, about 1 s more before the first entry when Extract beats the count
 
 ---
 
@@ -30352,3 +30353,29 @@ too, and as `MMx.bin` as before; `derived-DigSim_RAM_Circuit.cpt
 **Cost.** The deepest stack chain is 3,472 B, was 3,456, and now runs through `ovl_call` (20 B) between `unc_sitseg_emit` and the sniffer's `ovl_main`; the limit is 4,096 (`tools/stack_depth.py`, which learned the new edge). With GCC's sibling call `ovl_call` was 76 B; it is built without it, at 48 B.
 
 **Evidence.** `retake_budgets.py`, `run_tiers.py --check` (no tally moves), `make_dist.sh`, `stack_depth.py`, `check_docs.py`, `check_helpers.py` and `ci.sh` green on the commit. It came out of the StuffIt per-method pilot (OPEN_ITEMS.md, *Images two formats share*), where `ovl_call` is how the StuffIt image reaches a method image; it saves bytes without that split, so it landed alone.
+
+## 2026-12-19 (StuffIt's methods, each in its own image) — methods 13, 14, 15 and C-Cube are images of their own, and a StuffIt archive gives back those no entry uses: counted by the dialog, walked at extraction start, or tracked through an envelope as it is written; 12–18 KB more budget at 1 MB in all four cases, resident −32 B shipped, about 1 s more before the first entry when Extract beats the count
+
+**Claim (measured, against 78ca089a, 1 MB Mac Plus).** The StuffIt image keeps both containers and methods 0–8; methods 13, 14, 15 (Arsenic) and C-Cube are four images, reached through `ovl_call`. Before the engine's budget is taken, the release keeps only the methods the archive's headers name (any Optimizer module keeps C-Cube):
+
+| archive | budget | largest free block |
+|---|---|---|
+| Empire (methods 2, 3) | 753,472 → 771,384 (+17,912) | +17,848 |
+| OTCFM68KGlue (method 13) | 753,472 → 765,920 (+12,448) | +12,384 |
+| KeyGraphics (StuffIt 5, Arsenic) | 762,744 → 775,124 (+12,380) | +12,316 |
+| the same three as the inner layer of `.sit.hqx` / `.sit.bin` | +12,348 to +17,880 | +12,254 to +17,878 |
+
+**How the headers are known**, in order: the destination dialog's count (DECISIONS.md 2026-12-12, *the size the dialog counts*); if it was cut short or there was no dialog, the release plan lists the archive itself; under an envelope, a tracker in the sniffer image follows the classic and StuffIt 5 headers in the bytes the envelope's reader writes, skipping each fork by its stored length, so the inner layer is released with no read. Anything the tracker cannot follow (not StuffIt, a bad header CRC, a header over 512 B, a cut stream, an offset going backwards) keeps every method, as before.
+
+**Costs.**
+- Resident: eager CODE/A5 31,068/5,588 → 31,016/5,608 (−32), lazy −96, the resident control +8/−8; the layer release moved out of resident code into the setup image.
+- The wait before the first entry when the release lists the archive itself, Mini vMac's instant floppy: Library_ISBN 0.4 → 1.1 s, CursorAnimator (86 entries) 0.1 → 1.1 s; a real floppy's seeks not measured.
+- An envelope layer's own budget 723,224 → 716,452 (−6,772): it keeps the setup image and the larger sniffer while it decodes.
+- Bundle 245,024 → 249,092 B; 4 blocks less on each floppy (400K: 80 KB free). Ticks within 1 % (envelope layer: the tracker, up to 1.2 %).
+- No tier tally moves; Library_ISBN on the 512Ke is still 114,851 B short.
+
+**What each image costs to exist** (from the symbol tables): its entry, its directory entry, and its own `unc_bufin_next`, `unc_canon_build_le`, `unc_alloc`, `unc_free`, together about 870 B over one image. Two trims are taken: one entry point per method image (−52 B), and Arsenic and C-Cube calling the shell's 32-bit multiply and divide through two unused `OverlayHost` slots (−194 B). Not taken: `unc_sit_match`/`unc_sit_flush` handed over from the StuffIt image (−124 B, but method 13 2.3 % slower through the pointer), and methods 13 and 14 as one image (−204 B, but a method-13 archive, half the classic corpus, keeps 2,264 B more).
+
+**Evidence.** A build that drops method 13 on purpose fails each path: the dialog's count (output INCOMPLETE through `interactive.py`), the listing at extraction start (`e1=-3`), the tracker (0 of 17 files from the `.sit.hqx` chain). The tracker against the engine's listing, natively, on all 529 StuffIt streams in random 1–7 B and 1–4,000 B chunks: 528 agree, and on the one the listing fails the tracker keeps everything; a mutant disagrees on 32. Emulator: 264 of 266 StuffIt fixtures byte-exact (the two others fail alike on the control: a 128-record grid, a 1440K destination), 262 of 262 wrapped, and OTCFM68KGlue and KeyGraphics byte-exact through both envelopes in the real application. The differential suite, `run_tiers --check`, `stack_depth` (3,472 B) and `ci.sh` green.
+
+**Probe builds only:** budget probes keep the completion alert and report the largest free block, because the autotest runs an envelope's outer layer alone. Shipped builds are unchanged by that.

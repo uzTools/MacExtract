@@ -29,6 +29,7 @@
  */
 #include "overlay.h"
 #include "ovl_host_gen.h"
+#include "ovl_sittrack.h"
 #include "ovl_zipold_exports_gen.h"
 
 const OverlayHostFns *g_ovl_fns = (const OverlayHostFns *)-1;
@@ -49,7 +50,7 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     case OVL_MAR_EXTRACT:
         return (int32_t)unc_mar_extract((UncCtx *)a);
     case OVL_LZ4_EXTRACT:
-        return (int32_t)unc_lz4_extract((UncCtx *)a);
+        return trk_extract(host, unc_lz4_extract, (UncCtx *)a);
     case OVL_ABK_EXTRACT:
         return (int32_t)unc_abk_extract((UncCtx *)a);
     /* An Apple Backup set keeps this image and not the sniffer's, and its

@@ -522,7 +522,8 @@ def budget_probe(indsk):
     if v is None:
         return None
     out = [f"{k}={v[8 + i]}" for i, k in enumerate(BUDGET_FIELDS)]
-    out += [f"bg={v[7]}", f"short={v[1]}", f"why={v[5]}", f"free0={v[3]}"]
+    out += [f"bg={v[7]}", f"short={v[1]}", f"why={v[5]}", f"free0={v[3]}",
+            f"mb={v[2]}"]
     return " ".join(out)
 
 

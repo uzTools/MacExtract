@@ -197,6 +197,12 @@ static void fixup_guards(void)
     }
 }
 
+static int no_seek(void *ctx, unc_off_t pos)
+{
+    (void)ctx; (void)pos;
+    return -1;
+}
+
 int main(int argc, char **argv)
 {
     const char *rawdir = argc >= 2 ? argv[1] : NULL;
@@ -210,6 +216,10 @@ int main(int argc, char **argv)
         return 2;
     }
     memset(&io, 0, sizeof io);
+    /* No archive: the release's listing of a StuffIt archive's headers
+     * (mac/release_plan.inc.c, at_count) fails at its first seek and keeps
+     * every method, as on a read error. */
+    io.seek = no_seek;
 
     fixup_guards();
 
@@ -333,11 +343,28 @@ int main(int argc, char **argv)
         if (e && raw) check_relocs("kept", OVL_ID_CODECS,
                                    (const unsigned char *)e, raw, rawlen);
         free(raw);
+        /* Method 13's code tables are where StuffIt's relocations went
+         * when its methods left for images of their own: this is the kept
+         * image that carries them now. */
+        raw = raw_image(rawdir, OVL_ID_SIT13, &rawlen);
+        e = ovl_image(OVL_ID_SIT13);
+        CHECK(e != NULL, "method 13's image was not kept");
+        if (e && raw) check_relocs("kept", OVL_ID_SIT13,
+                                   (const unsigned char *)e, raw, rawlen);
+        free(raw);
     }
     /* And what it gave back. A StuffIt entry may be encrypted and the
      * release cannot tell, so the ciphers STAY; every other decoder goes. */
     CHECK(ovl_image_q(OVL_ID_CRYPT, 1) != NULL,
           "the ciphers were released for a format that can carry one");
+    /* No count told the release which methods the archive uses (this lane
+     * has no destination dialog), so all four of StuffIt's method images
+     * stay (mac/release_plan.inc.c, sit_methods). */
+    CHECK(ovl_image_q(OVL_ID_SIT13, 1) != NULL &&
+          ovl_image_q(OVL_ID_SIT14, 1) != NULL &&
+          ovl_image_q(OVL_ID_ARSENIC, 1) != NULL &&
+          ovl_image_q(OVL_ID_CCUBE, 1) != NULL,
+          "a StuffIt method image was released with no count to say so");
     CHECK(ovl_image_q(OVL_ID_LZH, 1) == NULL,
           "another format's decoder survived the release");
     /* Zip's Shrink and Reduce are their own image so that a format which
@@ -462,7 +489,7 @@ int main(int argc, char **argv)
     printf("the layer under an envelope packs what it keeps again\n");
     {
         extern int gPeeked;
-        extern short gDrop;
+        void ovlbox_layer_set(short drop, int as);
         long rawlen = 0;
         unsigned char *raw;
         OverlayEntry before, e;
@@ -470,7 +497,7 @@ int main(int argc, char **argv)
         ovl_release_if_unwanted(UNC_FORMAT_SIT, &io);
         before = ovl_image_q(OVL_ID_STUFFIT, 1);
         gPeeked = UNC_FORMAT_SIT;
-        gDrop = OVL_ID_CRYPT;
+        ovlbox_layer_set(OVL_ID_CRYPT, UNC_FORMAT_SIT);
         ovl_release_if_unwanted(UNC_FORMAT_SIT, &io);
         CHECK(ovl_image_q(OVL_ID_CRYPT, 1) == NULL,
               "the envelope's reader survived the layer under it");
