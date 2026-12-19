@@ -388,6 +388,8 @@ SIZE_SLACK_K = 0.5          # absolute, for the small rounded figures
 SIZE_SLACK_FRAC = 0.25      # relative, for the big ones
 
 WITHDRAWN_HEAD = "## Withdrawn claims\n"
+STATUS_END = "## What is true"
+PROGRESS_TABLE = "| Milestone |"
 
 K = r"\**~?([\d.]+)k"
 
@@ -396,10 +398,10 @@ SIZE_CLAIMS = (
     # `K` allows the bolding and the tilde these figures are written with,
     # so that emphasising one does not silently stop it being checked.
     (r"session-start reading is " + K, "total", "the three files together"),
-    (r"\bPROGRESS " + K, "PROGRESS.md", "PROGRESS.md"),
+    (r"\bPROGRESS " + K, "PROGRESS.md", "PROGRESS.md's opening paragraph"),
     (r"\bOPEN_ITEMS " + K, "OPEN_ITEMS.md", "OPEN_ITEMS.md"),
-    (r"BLOCKERS' first two sections " + K, "blockers-head",
-     "BLOCKERS.md down to *Withdrawn claims*"),
+    (r"BLOCKERS' \*Status\* " + K, "blockers-head",
+     "BLOCKERS.md down to *What is true*"),
     (r"withdrawn-claims archive is another " + K, "blockers-archive",
      "BLOCKERS.md's withdrawn-claims archive"),
 )
@@ -408,10 +410,14 @@ SIZE_CLAIMS = (
 def _measured_sizes():
     """Characters, per the five figures CLAUDE.md quotes."""
     blockers = (ROOT / "BLOCKERS.md").read_text()
+    # Since 2026-12-19 a session reads PROGRESS.md's opening paragraph and
+    # BLOCKERS.md's *Status* only (CLAUDE.md, *Where things stand*).
     cut = blockers.index(WITHDRAWN_HEAD)
-    head, archive = blockers[:cut], blockers[cut:]
+    head = blockers[:blockers.index(STATUS_END)]
+    archive = blockers[cut:]
+    progress = (ROOT / "PROGRESS.md").read_text()
     out = {
-        "PROGRESS.md": len((ROOT / "PROGRESS.md").read_text()),
+        "PROGRESS.md": len(progress[:progress.index(PROGRESS_TABLE)]),
         "OPEN_ITEMS.md": len((ROOT / "OPEN_ITEMS.md").read_text()),
         "blockers-head": len(head),
         "blockers-archive": len(archive),
