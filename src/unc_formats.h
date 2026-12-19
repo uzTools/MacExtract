@@ -118,13 +118,13 @@
     FORMAT(UNC_FORMAT_LZ4, "LZ4", ENVELOPE, unc_lz4_extract, \
            RUN(OVL_ID_MARTOME, OVL_LZ4_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_UU, "uuencode", ENVELOPE, unc_uu_extract, \
-           RUN(OVL_ID_UUB64, OVL_UU_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_TEXT, OVL_UU_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BTOA, "btoa", ENVELOPE, unc_btoa_extract, \
            RUN(OVL_ID_BTOA, OVL_BTOA_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_YENC, "yEnc", ENVELOPE, unc_yenc_extract, \
            RUN(OVL_ID_YENC, OVL_YENC_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BASE64, "base64", ENVELOPE, unc_b64_extract, \
-           RUN(OVL_ID_UUB64, OVL_B64_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_TEXT, OVL_B64_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     \
     /* StuffIt. A format that may carry an encrypted entry keeps the ciphers \
      * (KEEP_CRYPT): encryption is found per entry, and the release decides \

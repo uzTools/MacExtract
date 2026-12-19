@@ -741,28 +741,6 @@ add_custom_command(
             ${OVL_DEPS})
 
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_UUB64
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_uu.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_b64.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_uu.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_b64.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-            ${OVL_DEPS})
-
-add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_stuffit.r
     COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_STUFFIT
             OVL_INC=${CMAKE_CURRENT_BINARY_DIR}

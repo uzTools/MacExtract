@@ -179,16 +179,13 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 /* MacBinary and AppleSingle/AppleDouble, which `ovl_binhex` carried beside
  * BinHex's own until 2026-12-19. */
 #define OVL_ID_MACBIN        158
-/* uuencode and base64 without MIME, which calls into both and keeps the
- * `ovl_text` that carries all three. */
-#define OVL_ID_UUB64         159
 /* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4:
  * each an image the format's own image calls through the host's `call`,
  * kept only where an archive's headers name one of its methods
  * (mac/release_plan.inc.c). */
-#define OVL_ID_NUFXZ         160
-#define OVL_ID_SSALG         161
-#define OVL_IMAGE_MAX         34
+#define OVL_ID_NUFXZ         159
+#define OVL_ID_SSALG         160
+#define OVL_IMAGE_MAX         33
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
