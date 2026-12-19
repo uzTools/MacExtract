@@ -187,6 +187,12 @@ gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and MacBinary, ShrinkIt's
 deflate and bzip2, SpaceSaver's Alg 3/4 and LZH's -lh2-/-lh3- are images of
 their own (DECISIONS.md 2026-12-19, one entry each). What is left, sized from
 the symbol tables (*measured*), none a decision to leave but each a price:
+- **What the split cost the formats that keep the whole bundle** (MIME,
+  the segment schemes that join to a file, Private File): the bundle grew
+  249,092 → 254,668 B, about 5.5 KB less budget for them (*measured*,
+  DECISIONS.md 2026-12-19). Private File always decrypts to a StuffIt
+  archive and could keep StuffIt's images only; MIME could keep what its
+  parts' types name (hypothesis, not priced).
 - **zip's Shrink, Reduce and Implode (3.4 KB)** stay in the image tar and zip
   share with the Mac OS X sidecars; a deflate-only zip could give them back
   from its listing, a tar never reads them. Needs the sidecars out of that
