@@ -180,25 +180,30 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
-## Images two formats share: what is left of the split
+## Images two formats share: every method and container in an image of its own
 
-**Open, small.** StuffIt's methods, Compact Pro and DiskDoubler, zip and
-gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and MacBinary, ShrinkIt's
-deflate and bzip2, SpaceSaver's Alg 3/4 and LZH's -lh2-/-lh3- are images of
-their own (DECISIONS.md 2026-12-19, one entry each). What is left, sized from
-the symbol tables (*measured*), none a decision to leave but each a price:
-- **zip's Shrink, Reduce and Implode (3.4 KB)** stay in the image tar and zip
-  share with the Mac OS X sidecars; a deflate-only zip could give them back
-  from its listing, a tar never reads them. Needs the sidecars out of that
-  image first (+0.3 KB of image to exist).
-- **uuencode and base64 in MIME's image (5.4 KB of its 12.6 KB)**: a `.uu`
-  could keep 7.2 KB less, at 5.4 KB more in the bundle that every format
-  keeping the whole bundle holds; MIME calls `unc_b64_feed` per character,
-  so the two cannot be an image it calls.
-- **Under 2 KB to free, so not split:** SuperDisk! (its Huffman block reader,
-  about 0.6 KB of 6.6 KB), Now Compress (Huffman and LZSS, 0.6 KB of 4.9 KB),
-  PackIt (2.3 KB whole), AppleLink package (1.7 KB), btoa (2.5 KB), yEnc
-  (3.2 KB, one method), Unix compress (0.7 KB).
+**Open, by decision** (the maintainer, 2026-12-19): every method and every
+container gets an image of its own even where no outcome moves, so that an
+archive keeps only the code it uses. Done: StuffIt's methods, Compact Pro and
+DiskDoubler, zip and gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and
+MacBinary, ShrinkIt's deflate and bzip2, SpaceSaver's Alg 3/4, LZH's
+-lh2-/-lh3- (DECISIONS.md 2026-12-19, one entry each). Left, sized from the
+symbol tables (*measured*):
+
+| what | size | what it needs first |
+|---|---|---|
+| zip's Shrink, Reduce and Implode | 3.4 KB | the Mac OS X sidecar reader out of the image they share with tar |
+| the ciphers | 9.3 KB | the classic StuffIt, PackIt and ARC listings saying an entry is encrypted (`unc_archive_encrypted`; Compact Pro, zip and StuffIt 5 already do) |
+| SuperDisk!'s, Now Compress's and PackIt's methods | 0.6–2.3 KB each | nothing |
+| ARC's Crushed, Distilled and Trimmed | 2.7 KB | a call per buffer instead of per output byte (`arc_raw_byte`) |
+| uuencode and base64, in MIME's image | 5.4 KB | MIME feeding a line or buffer instead of a character (`unc_b64_feed`) |
+
+**The rule a split must meet:** resident CODE+A5 summed ≤ 0 B on all three
+configurations; ticks within 0.5 %; no new disk read or floppy swap during an
+extraction; byte-exact, and a build that drops a needed image fails. Growth of
+the bundle, the floppies and what the whole-bundle formats (MIME, joined sets,
+Private File) keep is accepted. A method smaller than an image's own cost
+(stored, RLE) stays in its container.
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
