@@ -1431,6 +1431,17 @@ int unc_zip_scan_eocd(void *ctx, UncZipReadAt rd, uint32_t end, uint32_t *at);
 #define UNC_ENC_UNKNOWN (-1)
 int unc_archive_encrypted(UncFormat fmt, UncIO *io);
 
+/* One walk of a zip's central directory (src/unc_encinfo.c) for both what
+ * unc_archive_encrypted says and the methods it names, which the Macintosh
+ * release keeps zip's Shrink, Reduce and Implode for: (methods << 2) |
+ * (UNC_ENC_* + 1), the methods a bit each by the low four bits of each
+ * record's method, so one above 15 reads as one below it. UNC_ZIP_SCAN_NOMETH
+ * stands for the methods where the directory cannot be read (a part of a
+ * set, Zip64, damage), which a caller treats as every method. */
+#define UNC_ZIP_SCAN_NOMETH 0x10000L
+#define UNC_ZIP_SCAN_NONE   (UNC_ZIP_SCAN_NOMETH << 2)
+int32_t unc_zip_scan(UncIO *io);
+
 /* What the envelope `io` holds, sniffed from the first bytes of its payload
  * (src/unc_peek.c): UNC_FORMAT_UNKNOWN when those do not say, or when `io`
  * is no envelope. *enc gets unc_archive_encrypted's answer over the same

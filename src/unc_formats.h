@@ -169,13 +169,13 @@
            JOIN_EMIT(SEG_HOOK_DD)) \
     \
     /* Zip, and a spanned zip, read by zip's reader over the joined parts. \
-     * KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, which nothing else \
-     * calls. */ \
+     * KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, an image of their own \
+     * kept when the directory names one (mac/release_plan.inc.c). */ \
     FORMAT(UNC_FORMAT_ZIP, "Zip", FILE, unc_zip_extract, \
-           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
+           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS), \
            KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), NOJOIN) \
     FORMAT(UNC_FORMAT_ZIPSEG, "Zip segment", FILE, unc_zipseg_extract, \
-           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
+           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS), \
            KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
     \
     /* The rest of the archives, each in its own image or beside a relative. */ \
@@ -197,11 +197,11 @@
      * anywhere in it, and its own expander never asks for one. */ \
     FORMAT(UNC_FORMAT_SQP, "AppleLink package", FILE, unc_sqp_extract, \
            RUN(OVL_ID_SQP, OVL_SQP_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
-    /* Tar is in zip's old-methods image; src/fmt_tar.c says why. MAR, the Tome \
-     * and Apple Backup, which read nothing of zip's or tar's, are in one of \
-     * their own (ovl_martome.c). */ \
+    /* Tar has an image of its own, with the sidecars (ovl_tar.c); src/fmt_tar.c \
+     * says why it is not in zip's. MAR, the Tome and Apple Backup, which read \
+     * nothing of zip's or tar's, are in one of their own (ovl_martome.c). */ \
     FORMAT(UNC_FORMAT_TAR, "Tar", FILE, unc_tar_extract, \
-           RUN(OVL_ID_ZIPOLD, OVL_TAR_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_TAR, OVL_TAR_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     /* MAR beside it: stored forks, no codec, no password (src/fmt_mar.c). Not \
      * an envelope even as a `.mac`, which holds one file: the format is the \
      * same when it holds a folder. */ \

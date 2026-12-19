@@ -186,6 +186,7 @@ def check_encinfo(_macextract, problems, tmp):
                         + cc.stderr.strip().split("\n")[-1])
         return
     check_encinfo_sit5(probe, _macextract, problems, tmp)
+    check_zip_methods(probe, problems, tmp)
 
     payload = os.path.join(tmp, "payload.bin")
     with open(payload, "wb") as f:
@@ -216,6 +217,67 @@ def check_encinfo(_macextract, problems, tmp):
                             % (os.path.basename(path), got, want))
     print("encinfo: %d case(s) checked, including %d part(s) of a spanned set"
           % (len(cases), len(cases) - 2))
+
+
+def check_zip_methods(probe, problems, tmp):
+    """unc_zip_scan(): the methods a zip's directory names, a bit each by
+    the method's low four bits, which the Macintosh release keeps Shrink,
+    Reduce and Implode for (mac/release_plan.inc.c, ZIPOLD_BITS). Graded
+    against Python's zipfile, which reads the same directory with no code of
+    ours, over every zip in the corpus it can open; and a directory the walk
+    cannot read (a part of a spanned set, forced as zip) answers -1, which
+    keeps every method; and an encrypted zip is still found when it is the
+    methods that are asked for."""
+    import zipfile
+    n = 0
+    seen = 0
+    for path in sorted(glob.glob(os.path.join(ROOT, "fixtures", "*"))):
+        if not os.path.isfile(path):
+            continue
+        with open(path, "rb") as f:
+            if f.read(4) != b"PK\x03\x04":
+                continue
+        try:
+            with zipfile.ZipFile(path) as z:
+                want = 0
+                for i in z.infolist():
+                    want |= 1 << (i.compress_type & 15)
+        except Exception:
+            continue
+        out = subprocess.run([probe, "--methods", path], capture_output=True,
+                             text=True).stdout.split()
+        got = out[0] if out else "(nothing)"
+        n += 1
+        seen |= want
+        if got != "%x" % want:
+            problems.append("zip methods: %s answered %s, zipfile says %x"
+                            % (os.path.basename(path), got, want))
+        # The same walk's encryption answer is the one unc_archive_encrypted
+        # gives (nothing in the corpus but the generated cases is encrypted).
+        enc = subprocess.run([probe, path], capture_output=True,
+                             text=True).stdout.split()
+        if len(out) < 2 or not enc or out[1] != enc[0]:
+            problems.append("zip methods: %s says %s, unc_archive_encrypted "
+                            "%s" % (os.path.basename(path), out[1:2],
+                                    enc[:1]))
+    # The corpus must name Shrink, Reduce and Implode, or this cannot fail
+    # on the three bits the release acts on.
+    if seen & 0x7E != 0x7E:
+        problems.append("zip methods: the corpus names methods %x, which "
+                        "leaves Shrink, Reduce or Implode unchecked" % seen)
+    span = os.path.join(tmp, "methods-span.zip")
+    payload = os.path.join(tmp, "methods-payload.bin")
+    with open(payload, "wb") as f:
+        f.write(os.urandom(300 * 1024))
+    if subprocess.run(["zip", "-q", "-j", "-s", "64k", span, payload],
+                      capture_output=True).returncode == 0:
+        for part in sorted(glob.glob(os.path.join(tmp, "methods-span.z*"))):
+            out = subprocess.run([probe, "--methods", "-f", "zip", part],
+                                 capture_output=True, text=True).stdout.split()
+            if not out or out[0] != "-1":
+                problems.append("zip methods: part %s answered %s, wanted -1"
+                                % (os.path.basename(part), out[:1]))
+    print("zip methods: %d zip(s) graded against zipfile" % n)
 
 
 def check_encinfo_sit5(probe, macextract, problems, tmp):

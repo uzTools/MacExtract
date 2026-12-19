@@ -24,8 +24,8 @@
  * be encrypted. That flag is the eligibility rule the mechanism has always
  * had: a format that MAY carry an encrypted entry keeps the ciphers, because
  * encryption is discovered per entry and the release must decide before it
- * knows. KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, which nothing else
- * calls.
+ * knows. KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, kept when its
+ * directory names one (meth_images).
  *
  * An ENVELOPE, KEEP_PEEK, keeps its own reader and what the format under it
  * keeps, when the first bytes of its payload say what that is
@@ -56,7 +56,8 @@
 #define KEEP_SITMETH 0x200
 /* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4, in
  * images of their own (tools/overlay/ovl_nufxz.h, ovl_sscall.h): kept unless
- * the headers were walked and name none of them (arch_methods below). */
+ * the headers were walked and name none of them (arch_methods below). Zip's
+ * Shrink, Reduce and Implode (ovl_zipold.h), KEEP_ZIPOLD, the same. */
 #define KEEP_NUFXZ  0x800
 #define KEEP_SSALG  0x1000
 /* LZH's -lh2- and -lh3-, the same (tools/overlay/ovl_lzhdyn.h). */
@@ -106,7 +107,7 @@ static const unsigned char gUnnamed[] = {
 };
 
 /* Which of its methods an archive's forks use (StuffIt's, ShrinkIt's,
- * SpaceSaver's): the listing the
+ * SpaceSaver's, LZH's, zip's): the listing the
  * destination dialog's count makes (tools/overlay/ovl_destdlg.c, CountList
  * and cs_begin), run here when that count did not see this archive — cut
  * short, a layer under an envelope, or no dialog at all. A bit per method
@@ -211,24 +212,40 @@ static int sit_uses(int32_t m, unsigned i)
 #define SSALG_BITS 0x18L
 /* LZH's method digit, which its listing reports: 2 and 3. */
 #define LZHDYN_BITS 0x0CL
+/* Zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), the low four
+ * bits of the method its directory names. A method above 15 reads as one
+ * below it, and keeps the image it need not: the safe side. */
+#define ZIPOLD_BITS 0x7EL
 
 /* The method images an archive of `fmt` keeps, one per out byte; returns the
  * end. Those the destination dialog's count of this archive saw
- * (OVL_DEST_METHODS), else those the listing above names; every one under
- * an envelope, whose payload is not a file yet (release_layer gives back
+ * (OVL_DEST_METHODS), else those the listing above names, and a zip's those
+ * its directory names (zm); every one under an envelope, whose payload is not a file yet (release_layer gives back
  * StuffIt's rest), or if neither finished. */
-static unsigned char *meth_images(const OverlayHost *host, UncFormat fmt,
-                                  UncFormat as, UncIO *io, unsigned row,
-                                  unsigned char *k)
+static unsigned char *meth_images(const OverlayHost *host, int32_t zm,
+                                  UncFormat fmt, UncFormat as, UncIO *io,
+                                  unsigned row, unsigned char *k)
 {
     OvlArgs g;
     int32_t m = -1;
     unsigned i;
-    if (as == fmt) {
-        g.len = (uint32_t)fmt;
-        g.in = io;
-        m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
-        if (m < 0) m = at_count(host, fmt, io);
+    /* A zip's parts are not a zip: a set keeps every method (its count, which
+     * reads one stream, is not asked). */
+    if (as == fmt && fmt != UNC_FORMAT_ZIPSEG) {
+        /* A zip's methods are those its directory names, which the sniffer
+         * walked with the encryption check (`zm`, release_plan below): neither
+         * count is asked. The listing is the whole reader, which cost every
+         * zip two ticks at 4 MB, and neither count sees a Mac OS X sidecar's
+         * own method (fmt_exo.c reads the sidecar and never offers it). -1
+         * where the walk could not read the directory: every method stays. */
+        if (fmt == UNC_FORMAT_ZIP) {
+            m = zm;
+        } else {
+            g.len = (uint32_t)fmt;
+            g.in = io;
+            m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
+            if (m < 0) m = at_count(host, fmt, io);
+        }
     }
     if (row & KEEP_SITMETH)
         for (i = 0; i < 4; i++)
@@ -239,6 +256,8 @@ static unsigned char *meth_images(const OverlayHost *host, UncFormat fmt,
         *k++ = OVL_ID_SSALG - OVL_ID_CRYPT;
     if ((row & KEEP_LZHDYN) && (m < 0 || (m & LZHDYN_BITS)))
         *k++ = OVL_ID_LZHDYN - OVL_ID_CRYPT;
+    if ((row & KEEP_ZIPOLD) && (m < 0 || (m & ZIPOLD_BITS)))
+        *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
     return k;
 }
 
@@ -302,6 +321,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     unsigned char *k = out + 2;
     unsigned row, want, inner = 0;
     int enc = UNC_ENC_UNKNOWN;
+    int32_t zm = -1;        /* a zip's methods, from its directory's walk */
     UncFormat as = fmt;     /* whose rules the ciphers and zipold follow */
 
     /* The sniffer's image (OVL_ID_SNIFF) is in no keep set, on purpose: it
@@ -346,6 +366,16 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
          * frame mar 0.2.0 reads*). */
     }
 
+    /* A zip's directory is walked once, by the sniffer, for both the
+     * encryption answer below and the methods its entries name
+     * (src/unc_encinfo.c, unc_zip_scan). */
+    if (fmt == UNC_FORMAT_ZIP && sniff) {
+        int32_t zr = sniff(host, OVL_ZIP_SCAN, io, NULL);
+        enc = (int)(zr & 3) - 1;
+        zm = zr >> 2;
+        if (zm >= UNC_ZIP_SCAN_NOMETH) zm = -1;
+    }
+
     /* Compact Pro and zip keep a per-entry encryption flag in a directory
      * that can be walked before anything is decoded, and StuffIt 5's header
      * says whether its reader can decrypt anything at all, so for those
@@ -362,7 +392,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * cost a disk access. */
     if ((row & KEEP_CRYPT) && (as == UNC_FORMAT_COMPACTPRO ||
                                as == UNC_FORMAT_ZIP || as == UNC_FORMAT_SIT5)) {
-        if (as == fmt && sniff)
+        if (as == fmt && sniff && fmt != UNC_FORMAT_ZIP)
             enc = (int)sniff(host, OVL_ARCHIVE_ENCRYPTED, io,
                              (void *)(long)fmt);
         if (enc == UNC_ENC_NO) row &= ~KEEP_CRYPT;
@@ -377,10 +407,10 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         *k++ = OVL_ID_SNIFF - OVL_ID_CRYPT;
         *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
     }
-    if (row & KEEP_ZIPOLD) *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
-    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN))
-        k = meth_images(host, fmt, as, io, row, k);
+    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
+               KEEP_ZIPOLD))
+        k = meth_images(host, zm, fmt, as, io, row, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit
      * reader, the Huffman and canonical coders, LZW and LZAH live there and

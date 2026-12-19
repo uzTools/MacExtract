@@ -11,7 +11,9 @@
  * references reach, and the metadata the three readers gained that day
  * would not fit beside it (DECISIONS.md 2026-10-17, *the archives' own
  * Finder info*). Tar calls no codec and nothing else in that image, so
- * it went into the small image only zip kept until then, `ovl_zipold`.
+ * it went into the small image only zip kept until then, `ovl_zipold`,
+ * and since 2026-12-19 it has an image of its own, `ovl_tar`, with the
+ * sidecars (a copy of them is in zip's).
  *
  * Mac OS X's sidecars since 2026-10-17: bsdtar's `._name`, the member
  * before `name`, is held and put on it (src/unc_sidecar.c; DECISIONS.md

@@ -722,6 +722,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-19 (the formats that keep the whole bundle) — MIME, the sets that join to a file and Private File keep it: each peaks flat at 8.3 KB at most against 25 KB granted at the smallest tier, so the 5.5 KB the split cost them changes no outcome; measured and stopped
 - 2026-12-19 (the ciphers a listing could release, and ARC's methods) — an encryption flag for StuffIt classic, PackIt and ARC, and ARC's Crushed, Distilled and Trimmed in an image of their own, change no outcome: PackIt and ARC peak about 210 KB under their smallest grant, and the one StuffIt classic refusal stays 32 KB short; measured and stopped
 - 2026-12-19 (the offset a held part left behind) — a set whose parts were held in memory left the last part's offset in the read cache, and the file read next took its entries' bytes from there: a yEnc set holding a StuffIt archive fails that archive's entry in v0.48.0; reset for every file, +4 B CODE and −4 B A5, 0 B shipped
+- 2026-12-19 (zip's Shrink, Reduce and Implode, an image of their own) — `ovl_zipold` (4,166 B) is kept only when a zip's directory names method 1 to 6; tar's reader and the Mac OS X sidecars are `ovl_tar` (6,430 B), with a copy of the sidecars in `ovl_zip`: a deflate-only zip keeps 7.4 KB less, a tar 5.3 KB; resident −112 B eager and lazy, 0 B control
 
 ---
 
@@ -30443,7 +30444,7 @@ A zip's figure is mostly `ovl_zipold`'s (next entry): its own two images cost 68
 
 **Evidence.** Emulator: the sample's three tars and `derived-PCCTS.tar`, `synth-exo-tar.tar`, `synth-mar-tree.mar`, `synth-mar-tree.mar.lz4`, `synth-mar020.mar.lz4`, `mar-wild-mar020.mar`, `synth-mar-single.mac`, `tome-wild-websharing` byte-exact; `tome-wild-install7` (7 files of 13) fails identically on 5aeba823. Ticks: `derived-PCCTS.tar` 286 → 286, `synth-mar-tree.mar` 62 → 62, `tome-wild-websharing` 14,724 → 14,724. No Apple Backup set was run in the application (`abk-perf*` are disks of a set); its reader is unchanged and its set match is the same `RUN_MATCH` row.
 
-**Not taken.** Shrink, Reduce and Implode (3.4 KB) out of `ovl_zipold` as well, so that a tar and a deflate-only zip drop them: the sidecar code zip and tar share is in the same image and would have to be its own, and a zip's methods need its listing. OPEN_ITEMS.md.
+**Not taken.** Shrink, Reduce and Implode (3.4 KB) out of `ovl_zipold` as well, so that a tar and a deflate-only zip drop them: the sidecar code zip and tar share is in the same image and would have to be its own, and a zip's methods need its listing. Taken the same day (*zip's Shrink, Reduce and Implode, an image of their own*).
 
 ## 2026-12-19 (the envelopes a Macintosh file travels in, an image each) — MacBinary and AppleSingle/AppleDouble are `ovl_macbin` (2,680 B), out of `ovl_binhex` (8,138 → 5,572 B): a BinHex layer keeps 2.6 KB less, a MacBinary layer 5.5 KB less; 0 B resident
 
@@ -30530,3 +30531,24 @@ A zip's figure is mostly `ovl_zipold`'s (next entry): its own two images cost 68
 **Consequence.** Every file starts with the offset at 0, so any layer or archive after any set does. In v0.48.0 since 2026-12-01 (*the set read ahead whole*), for a yEnc set holding anything but a plain file; the one-disk set measured on 2026-12-15 held a plain file (FORMATS.md, *yEnc*). Not run (hypothesis): an archive opened after a held set in the same Finder list (Cmd-O on several) would read the same way, and the same line resets it. Nothing in `ci.sh` reaches it: the CLI has no read cache, and no emulator tier's sample opens a set with a layer under it; `interactive.py --yenc` is the test, by hand.
 
 **Price.** `CODE` +4, A5 −4 (alignment): the shipped application's CODE + A5 unchanged at 36,624 B. The control +32 (`CODE` +4, A5 +28, A5 moving in 32-byte steps), so `OVL_SAVED` and `TIERS_CONTROL` +32 (`retake_budgets.py`); `run_tiers.py --check` unchanged, 74/74, 72/74, 72/74.
+
+## 2026-12-19 (zip's Shrink, Reduce and Implode, an image of their own) — `ovl_zipold` (4,166 B) is kept only when a zip's directory names method 1 to 6; tar's reader and the Mac OS X sidecars are `ovl_tar` (6,430 B), with a copy of the sidecars in `ovl_zip`: a deflate-only zip keeps 7.4 KB less, a tar 5.3 KB; resident −112 B eager and lazy, 0 B control
+
+**Claim (measured, against b87f89d9, 1 MB Mac Plus).** `ovl_zipold` held Shrink, Reduce, Implode, tar's reader and the sidecars (11,648 B), patched into the host vector. It is now the three methods alone, called by `ovl_zip` through `ovl_call` (`ovl_zipoldcall.c`); tar's reader is `ovl_tar`; `src/unc_sidecar.c` (4,330 B) is linked into both `ovl_zip` (9,590 → 13,974 B) and `ovl_tar`. No image but the codecs patches the vector now (12 slots and `RUN_ZIPOLD` gone). The plan keeps `ovl_zipold` when the central directory names method 1 to 6 (`ZIPOLD_BITS`), read by the sniffer's one walk that already answered the encryption check (`unc_zip_scan`); a spanned zip, an envelope, or a directory the walk cannot read keeps it.
+
+| archive | budget | largest free block |
+|---|---|---|
+| synth-exo-zip-deflate.zip, libarchive-zip-mac-metadata.zip, synth-macosx.zip | 749,508 → 756,904 (+7,396) | +7,284 |
+| shrink-wild-titanic.zip, synth-exo-zip-reduce.zip, synth-exo-zip-implode.zip | 749,508 → 752,724 (+3,216) | +3,104 |
+| derived-PCCTS.tar, synth-macosx.tar | 780,156 → 785,484 (+5,328) | +5,216 |
+| PCCTS.tar.gz | 730,804 → 735,844 (+5,040) | +4,928 |
+
+Resident CODE/A5: eager 31,020/5,604 → 30,960/5,552, lazy 30,120/5,592 → 30,056/5,544, control 224,324/27,404 unchanged.
+
+**Why the directory, not the count or a listing.** The engine listing cost every zip 2 ticks (+0.7 % on `4acalc.zip`), a second walk beside the encryption check 1 tick on a 48-tick zip; one walk, 0. Neither count sees a sidecar entry's method, which `fmt_exo.c` never offers; the walk sees every record (a sidecar stored by Shrink, Reduce or Implode is hypothetical: none in the corpus).
+
+**Costs.** Bundle 254,668 → 258,304 B (the sidecars twice, `ovl_tar`'s own engine helpers); `ovl_sniff` +184 B, `ovl_segsetup` +112 B; `ovl_exo` a 6 B `unc_ad_feed` stub (`fmt_exo.c` is compiled there too). A run row names its image in 5 bits: tar took the old id 143 and the methods 162, after tar at 162 failed every tar with −3; nothing checked that limit.
+
+**Evidence.** Emulator, 4 MB: 18 zip and tar fixtures byte-exact (the sample's, `4acalc.zip`, `shrink-wild-BBA.zip`, `reduce-wild-america.zip`, `synth-exo-zip-{deflate,implode,reduce,store}.zip`, `synth-exo-tar.tar`, the `.tar.Z` and `.tar.gz` ones) and `synth-macosx.{tar,zip}`. Ticks (4M-1x): `4acalc.zip` 275, `reduce-wild-america.zip` 229, `shrink-wild-titanic.zip` 3,186, `synth-exo-zip-implode.zip` 854, `derived-PCCTS.tar` 286, `synth-exo-zip-deflate.zip` 48, each unchanged. Through the destination dialog (`interactive.py --chain`, 1 MB): `reduce-wild-america.zip` and `synth-macosx.tar` byte-exact; `synth-exo-zip-implode.zip` extracts with no report, not compared (`Achain`). Mutants: `ZIPOLD_BITS` zeroed fails the five Shrink/Reduce/Implode zips, passes the deflate and stored ones, and through the dialog reports "not enough memory"; no sidecar pairing fails the three sidecar fixtures; the walk's method mask cut to two bits fails `run_crypt.py` (18 problems), which grades the walk against Python's `zipfile` over 24 corpus zips. `run_tiers.py --check`, `stack_depth` (3,472 B), the host lane (23 byte-exact) and `ci.sh` green.
+
+**Not taken** (computed from component sizes, not built). The sidecars as an image of their own, patched into the vector as before: about 0.1 KB more kept by a zip and a tar than a copy each, and the vector slots stay. The sidecars with tar, zip calling in: a deflate-only zip keeps about 2.4 KB more.

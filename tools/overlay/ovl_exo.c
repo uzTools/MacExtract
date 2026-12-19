@@ -1,6 +1,7 @@
 /* ovl_exo.c — gzip as an overlay, with zlib, which zip's reader in ovl_zip.c
- * calls into (ovl_zlibcall.c) — since 2026-12-19; tar is in ovl_zipold.c
- * since 2026-10-17, and Unix compress in ovl_compressz.c since 2026-12-15.
+ * calls into (ovl_zlibcall.c) — since 2026-12-19; tar is in ovl_tar.c
+ * (ovl_zipold.c until 2026-12-19), and Unix compress in ovl_compressz.c
+ * since 2026-12-15.
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -42,6 +43,18 @@ void *malloc(unsigned long n) { (void)n; return (void *)0; }
 
 void free(void *p);
 void free(void *p) { (void)p; }
+
+/* fmt_exo.c's emit hands a zip entry's bytes to a Mac OS X sidecar's capture
+ * when one is set, and gzip's never is: the zip reader and the sidecars are
+ * in ovl_zip.c's image (DECISIONS.md 2026-12-19, *zip's Shrink, Reduce and
+ * Implode, an image of their own*), and this reference is all that is left
+ * of them here. */
+int unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n);
+int unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n)
+{
+    (void)a; (void)p; (void)n;
+    return 1;
+}
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)

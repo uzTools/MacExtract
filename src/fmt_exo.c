@@ -337,10 +337,9 @@ static int zip_emit(void *ctx, const uint8_t *p, int32_t n)
  * keeps beside Shrink and Reduce (DECISIONS.md 2026-10-17, *dates in the
  * Macintosh's own zone*, which says why it left this one). */
 
-/* Zip method 1, Shrink, is LZW and lives with the other LZW in
- * unc_lzw.c — in the codecs image on a Macintosh, because this image is
- * at the 32 KB a 68000's 16-bit PC-relative references reach
- * (FORMATS.md, *Shrink*). This only adapts the emit. */
+/* Zip method 1, Shrink, is in unc_shrink.c — on a Macintosh in
+ * `ovl_zipold` with Reduce and Implode, which the zip image calls through
+ * `ovl_call` (FORMATS.md, *Shrink*). This only adapts the emit. */
 static int zip_put(void *ctx, const uint8_t *p, uint32_t n)
 {
     return exo_emit(ctx, p, (int32_t)n);

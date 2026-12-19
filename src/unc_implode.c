@@ -3,7 +3,8 @@
  *
  * Moved out of fmt_exo.c on 2026-10-17, unchanged but for its signature,
  * so that it sits beside Shrink and Reduce in the one image only zip keeps
- * (`ovl_zipold`): `ovl_exo` had reached the 32 KB a 68000's 16-bit
+ * (`ovl_zipold`, which a zip keeps only when its directory names one of the
+ * three since 2026-12-19): `ovl_exo` had reached the 32 KB a 68000's 16-bit
  * PC-relative references span (DECISIONS.md 2026-10-17, *dates in the
  * Macintosh's own zone*; FORMATS.md, *Implode*).
  *

@@ -417,11 +417,12 @@ def keep_sets(path=PLAN):
              "OVL_ID_SSALG - OVL_ID_CRYPT"),
             ("(row & KEEP_LZHDYN) && (m < 0 || (m & LZHDYN_BITS))",
              "OVL_ID_LZHDYN - OVL_ID_CRYPT"),
+            ("(row & KEEP_ZIPOLD) && (m < 0 || (m & ZIPOLD_BITS))",
+             "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
-            ("row & KEEP_ZIPOLD", "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
             ("", "OVL_ID_CODECS - OVL_ID_CRYPT"),
@@ -429,7 +430,7 @@ def keep_sets(path=PLAN):
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads seven, the codecs always: %r"
+                         "— this model reads eight, the codecs always: %r"
                          % keeps)
     out = {"default": frozenset()}
     for fmt, image, fl in plan_rows(text):
@@ -449,7 +450,8 @@ def keep_sets(path=PLAN):
         if "KEEP_SITMETH" in fl:
             keep |= {"OVL_ID_SIT13", "OVL_ID_SIT14", "OVL_ID_ARSENIC",
                      "OVL_ID_CCUBE"}
-        # ShrinkIt's and SpaceSaver's method images, charged the same way.
+        # Zip's old methods, ShrinkIt's and SpaceSaver's method images,
+        # charged the same way.
         if "KEEP_NUFXZ" in fl:
             keep.add("OVL_ID_NUFXZ")
         if "KEEP_SSALG" in fl:

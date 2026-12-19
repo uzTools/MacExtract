@@ -64,6 +64,8 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return (int32_t)unc_sniff_envelope((UncIO *)a);
     case OVL_ARCHIVE_ENCRYPTED:
         return (int32_t)unc_archive_encrypted((UncFormat)(long)b, (UncIO *)a);
+    case OVL_ZIP_SCAN:
+        return unc_zip_scan((UncIO *)a);
     case OVL_ENVELOPE_PEEK: {
         int enc;
         UncFormat f = unc_envelope_peek((UncIO *)a, (UncAlloc *)b, &enc);

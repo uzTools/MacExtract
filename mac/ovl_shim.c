@@ -79,7 +79,7 @@ int32_t ovl_call(int32_t id, int32_t which, void *a, void *b)
 static int gCodecsIn;   /* the vector is patched to an ADDRESS, so it is only
                          * valid while the image it points into stays put.
                          * One bit per image that patches it: 1 the codecs,
-                         * 2 zip's Shrink, Reduce and Implode (ovl_zipold.c). */
+                         * the only one since 2026-12-19. */
 
 static int ovl_patched(short id, int bit)
 {
@@ -209,8 +209,6 @@ int unc_segment_describe(UncIO *io, UncSegmentDesc *desc)
 #define RUN_CODECS 0x2000   /* the shared codecs, which every decoder calls
                              * into through the vector — all but the readers
                              * that copy stored forks */
-#define RUN_ZIPOLD 0x4000   /* zip's Shrink, Reduce and Implode, which only
-                             * zip calls */
 #define RUN_MATCH  0x8000   /* a set whose release keeps this image and not
                              * the sniffer's: its parts are matched here
                              * (unc_segment_match), by OVL_SEG_MATCH */
@@ -383,8 +381,6 @@ static int ovl_run(UncCtx *c)
 {
     unsigned short how = gRun[c->fmt];
     if ((how & RUN_CODECS) && !ovl_codecs_ready()) return UNC_ERR_MEM;
-    if ((how & RUN_ZIPOLD) && !ovl_patched(OVL_ID_ZIPOLD, 2))
-        return UNC_ERR_MEM;
     return (int)ovl_call(OVL_ID_CRYPT + ((how >> 8) & 0x1f), how & 0xff, c,
                          NULL);
 }

@@ -94,16 +94,18 @@ static int zip_read_at(void *ctx, uint32_t pos, void *buf, int32_t len)
     return unc_read_at((UncIO *)ctx, pos, buf, len);
 }
 
-static int zip_has_encrypted(UncIO *io)
+/* The directory's place, for both walks below: 1 with its offset, size and
+ * record count, 0 where nothing may be answered from it. */
+static int zip_dir(UncIO *io, uint32_t *offs, uint32_t *size, uint32_t *count)
 {
-    uint8_t rec[ZIP_CD_FIXED];
-    uint32_t eocd = 0, n, i, cdoffs, cdsize, pos;
-    unc_off_t size = io->size ? io->size(io->ctx) : 0;
+    uint8_t rec[22];
+    uint32_t eocd = 0, n, cdoffs, cdsize;
+    unc_off_t fsize = io->size ? io->size(io->ctx) : 0;
 
-    if (size <= 0 || size > 0x7fffffffL) return UNC_ENC_UNKNOWN;
-    if (unc_zip_scan_eocd(io, zip_read_at, (uint32_t)size, &eocd) != UNC_OK)
-        return UNC_ENC_UNKNOWN;
-    if (unc_read_at(io, eocd, rec, 22) != UNC_OK) return UNC_ENC_UNKNOWN;
+    if (fsize <= 0 || fsize > 0x7fffffffL) return 0;
+    if (unc_zip_scan_eocd(io, zip_read_at, (uint32_t)fsize, &eocd) != UNC_OK)
+        return 0;
+    if (unc_read_at(io, eocd, rec, 22) != UNC_OK) return 0;
     /* SPANNED SETS ARE THE POINT OF THIS BLOCK. A zip keeps its directory at
      * the END, so the first part of a multi-part set — the part a user is
      * told to open, and the only one they can be expected to open — has no
@@ -117,18 +119,36 @@ static int zip_has_encrypted(UncIO *io)
      * file. Anything else is a part, a Zip64 archive whose real values are
      * in a locator this does not read, or damage — and all three deserve
      * the same answer. */
-    if (unc_get_u16le(rec + 4) != 0 || unc_get_u16le(rec + 6) != 0)
-        return UNC_ENC_UNKNOWN;
-    if (unc_get_u16le(rec + 8) != unc_get_u16le(rec + 10))
-        return UNC_ENC_UNKNOWN;
+    if (unc_get_u16le(rec + 4) != 0 || unc_get_u16le(rec + 6) != 0) return 0;
+    if (unc_get_u16le(rec + 8) != unc_get_u16le(rec + 10)) return 0;
     n      = unc_get_u16le(rec + 10);
     cdsize = unc_get_u32le(rec + 12);
     cdoffs = unc_get_u32le(rec + 16);
     if (n == 0xffff || cdsize == 0xffffffffUL || cdoffs == 0xffffffffUL)
-        return UNC_ENC_UNKNOWN;               /* Zip64: the truth is elsewhere */
-    if (cdoffs > (uint32_t)size || cdsize > (uint32_t)size - cdoffs)
-        return UNC_ENC_UNKNOWN;
+        return 0;                             /* Zip64: the truth is elsewhere */
+    if (cdoffs > (uint32_t)fsize || cdsize > (uint32_t)fsize - cdoffs)
+        return 0;
+    *offs = cdoffs;
+    *size = cdsize;
+    *count = n;
+    return 1;
+}
 
+/* One walk of the directory, for the encryption answer and, when `meth` is
+ * not NULL, for the methods too: a bit for the low four bits of each
+ * record's method (+10), so a method above 15 reads as one below it and
+ * keeps what it need not. With `meth` the walk does not stop at the first
+ * encrypted record. Where the directory cannot be read the answer is
+ * UNKNOWN and `*meth` is -1. */
+static int zip_walk(UncIO *io, int32_t *meth)
+{
+    uint8_t rec[ZIP_CD_FIXED];
+    uint32_t n, i, cdoffs, cdsize, pos;
+    int32_t bits = 0;
+    int enc = UNC_ENC_NO;
+
+    if (meth) *meth = -1;
+    if (!zip_dir(io, &cdoffs, &cdsize, &n)) return UNC_ENC_UNKNOWN;
     pos = cdoffs;
     for (i = 0; i < n; i++) {
         uint32_t namelen, extralen, commentlen;
@@ -136,13 +156,32 @@ static int zip_has_encrypted(UncIO *io)
         if (unc_read_at(io, pos, rec, ZIP_CD_FIXED) != UNC_OK)
             return UNC_ENC_UNKNOWN;
         if (unc_get_u32le(rec) != 0x02014b50UL) return UNC_ENC_UNKNOWN;
-        if (unc_get_u16le(rec + 8) & 1) return UNC_ENC_YES;
+        if (unc_get_u16le(rec + 8) & 1) {
+            enc = UNC_ENC_YES;
+            if (!meth) return enc;
+        }
+        bits |= 1L << (unc_get_u16le(rec + 10) & 15);
         namelen    = unc_get_u16le(rec + 28);
         extralen   = unc_get_u16le(rec + 30);
         commentlen = unc_get_u16le(rec + 32);
         pos += ZIP_CD_FIXED + namelen + extralen + commentlen;
     }
-    return UNC_ENC_NO;
+    if (meth) *meth = bits;
+    return enc;
+}
+
+static int zip_has_encrypted(UncIO *io)
+{
+    return zip_walk(io, NULL);
+}
+
+int32_t unc_zip_scan(UncIO *io)
+{
+    int32_t m;
+    int enc;
+    if (io == NULL) return UNC_ZIP_SCAN_NONE;
+    enc = zip_walk(io, &m);
+    return ((m < 0 ? UNC_ZIP_SCAN_NOMETH : m) << 2) | (enc + 1);
 }
 
 /* StuffIt 5. Not a walk: the archive's password hash is read only when

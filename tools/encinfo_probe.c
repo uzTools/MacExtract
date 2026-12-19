@@ -6,6 +6,11 @@
  * wants a regression test that runs where the other encryption tests run,
  * and it has no CLI surface of its own.
  *
+ * With --methods it asks unc_zip_scan() instead and prints "<hex bits>
+ * <yes|no|unknown> <path>", "-1" for the bits where the directory cannot be
+ * read: the methods the Macintosh release keeps zip's Shrink, Reduce and
+ * Implode for, and the encryption answer from the same walk.
+ *
  * Prints one line per file: "<yes|no|unknown> <path>". With --peek it asks
  * unc_envelope_peek() instead and prints "<inner format> <yes|no|unknown>
  * <peak bytes allocated> <path>", the inner format by unc_format_name, or
@@ -52,13 +57,14 @@ static void c_free(void *c, void *ptr)
 
 int main(int argc, char **argv)
 {
-    int i, force = 0, peek = 0;
+    int i, force = 0, peek = 0, methods = 0;
     for (i = 1; i < argc; i++) {
         FIO fio;
         UncIO io;
         UncFormat fmt;
         int e;
         if (!strcmp(argv[i], "--peek")) { peek = 1; continue; }
+        if (!strcmp(argv[i], "--methods")) { methods = 1; continue; }
         if (!strcmp(argv[i], "-f") && i + 1 < argc) {
             i++;
             force = !strcmp(argv[i], "zip") ? UNC_FORMAT_ZIP
@@ -72,6 +78,18 @@ int main(int argc, char **argv)
         fseek(fio.f, 0, SEEK_SET);
         io.ctx = &fio; io.read = p_read; io.seek = p_seek;
         io.tell = p_tell; io.size = p_size;
+        if (methods) {
+            int32_t r = unc_zip_scan(&io);
+            int32_t m = r >> 2;
+            e = (int)(r & 3) - 1;
+            if (m >= UNC_ZIP_SCAN_NOMETH) printf("-1 ");
+            else printf("%lx ", (unsigned long)m);
+            printf("%s %s\n",
+                   e == UNC_ENC_YES ? "yes" : e == UNC_ENC_NO ? "no" : "unknown",
+                   argv[i]);
+            fclose(fio.f);
+            continue;
+        }
         if (peek) {
             UncAlloc al;
             al.ctx = NULL; al.alloc = c_alloc; al.free = c_free;

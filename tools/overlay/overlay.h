@@ -118,17 +118,17 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * the same reason as the two above: it
                                     * calls into the codecs image for LZW
                                     * and nothing calls into it         */
-#define OVL_ID_ZIPOLD        143   /* zip's Shrink, Reduce and Implode,
-                                    * PKZIP 0.9x's methods, and the Mac OS X
-                                    * sidecars. Only zip calls them, so
-                                    * only zip keeps this; it patches
-                                    * itself into the host vector as the
-                                    * codecs image does. And since
-                                    * 2026-10-17 tar's reader, which
-                                    * ovl_exo had no room left for: a
-                                    * tar keeps this image alone. MAR, the
-                                    * LZ4 frame, Apple Backup and the Tome
-                                    * left it 2026-12-19 (OVL_ID_MARTOME) */
+#define OVL_ID_TAR           143   /* tar's reader and the Mac OS X
+                                    * sidecars it puts on a file (a copy of
+                                    * them is in OVL_ID_ZIP). This was
+                                    * `ovl_zipold`, which held zip's Shrink,
+                                    * Reduce and Implode beside them until
+                                    * 2026-12-19: the id stays with tar
+                                    * because a run row names its image in
+                                    * five bits (mac/ovl_shim.c, RUN), and
+                                    * those three moved to 162. MAR, the LZ4
+                                    * frame, Apple Backup and the Tome left
+                                    * it 2026-12-19 (OVL_ID_MARTOME) */
 
 /* How many images there can be, for sizing a table rather than for numbering
  * one: mac/ovl_load_lazy.c keeps a loaded image per slot and must not be able
@@ -190,7 +190,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ID_NUFXZ         159
 #define OVL_ID_SSALG         160
 #define OVL_ID_LZHDYN        161   /* LZH's -lh2- and -lh3-, likewise    */
-#define OVL_IMAGE_MAX         34
+/* Zip's Shrink, Reduce and Implode, PKZIP 0.9x's methods: called by the zip
+ * image through the host's `call` (ovl_zipold.h), never from a run row, and
+ * kept only by a zip whose directory names one of them. */
+#define OVL_ID_ZIPOLD        162
+#define OVL_IMAGE_MAX         35
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -268,6 +272,10 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_SSALG_4            89  /* ...and Alg 4 */
 #define OVL_LZHDYN_2           90  /* LZH's -lh2-: a = LzhDynArgs* (ovl_lzhdyn.h) */
 #define OVL_LZHDYN_3           91  /* ...and its -lh3-, the same arguments */
+#define OVL_ZIPOLD_SHRINK      92  /* zip's Shrink: a = ZipOldArgs* (ovl_zipold.h) */
+#define OVL_ZIPOLD_REDUCE      93  /* ...Reduce, the same arguments */
+#define OVL_ZIPOLD_IMPLODE     94  /* ...and Implode */
+#define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, or -1 (every method) */
 /* The release plan's out[0] for an envelope whose payload's first bytes name

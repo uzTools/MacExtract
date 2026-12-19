@@ -97,7 +97,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "overlay"))
-import mkforwards  # noqa: E402  (CODECS / ZIPOLD: who the vector points at)
+import mkforwards  # noqa: E402  (CODECS: who the vector points at)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import unc_formats  # noqa: E402
 
@@ -398,7 +398,6 @@ NOT_FOLLOWED = {
 TAKEN_OK = [
     ("ovl_shim.c", r".", "the host vector gOvlFns: the forwards' targets"),
     ("ovl_codecs.c", r".", "the codecs' exports, patched into the vector"),
-    ("ovl_zipold.c", r".", "zip's old methods' exports, into the vector"),
     ("macextract_mac.c", r"^(Seg|My|unc_)",
      "gSegSetupFns: the set-up dialog image's host table"),
     ("macextract_mac.c", r"^[A-Z0-9]+$", "a Toolbox filter or user-item "
@@ -879,8 +878,6 @@ class Graph:
             n = f.name
             if n in mkforwards.CODECS and f.image != "codecs":
                 img = "codecs"
-            elif n in mkforwards.ZIPOLD and f.image != "zipold":
-                img = "zipold"
             else:
                 img = "resident"
             k = (img, n)
@@ -919,11 +916,17 @@ class Graph:
                 ("sit13", "unc_sit13_decode"), ("sit14", "unc_sit14_decode"),
                 ("arsenic", "unc_arsenic_decode"),
                 ("ccube", "unc_ccube_decode")]), "image")]
-        # The other formats' methods in images of their own: zip's zlib, ShrinkIt's
-        # deflate and bzip2, SpaceSaver's methods 3 and 4, LZH's -lh2- and -lh3-.
+        # The other formats' methods in images of their own: zip's zlib and
+        # old methods, ShrinkIt's deflate and bzip2, SpaceSaver's methods 3
+        # and 4, LZH's -lh2- and -lh3-.
         if fil == "ovl_zlibcall.c" and last == "call":
             return [(self.call_clone("zlibcall", [
                 ("exo", "unc_inflate_raw")]), "image")]
+        if fil == "ovl_zipoldcall.c" and last == "call":
+            return [(self.call_clone("zipoldcall", [
+                ("zipold", "unc_shrink_decode"),
+                ("zipold", "unc_reduce_decode"),
+                ("zipold", "unc_implode_decode")]), "image")]
         if fil == "ovl_nufxcall.c" and last == "call":
             return [(self.call_clone("nufxcall", [
                 ("nufxz", "unc_nufx_inflate"), ("nufxz", "unc_bz2_decode")]),
@@ -942,7 +945,7 @@ class Graph:
                 return []          # per shim: clone_decoder_shims()
             if f.name == "ovl_patched":
                 return [(self.dispatch(img, None), "export")
-                        for img in ("codecs", "zipold")]
+                        for img in ("codecs",)]
             return [(self.dispatch(self.image_of(f.name), f.name), "image")]
         for nf in (last + "@" + fil, last):
             if nf in NOT_FOLLOWED:

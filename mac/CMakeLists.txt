@@ -159,7 +159,9 @@ else()
     # every parser it calls; mac/ovl_shim.c is what the shell links against
     # (DECISIONS.md 2026-11-09, *the set's identity that left*).
     list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_segid\\.c$")
-    # The Mac OS X sidecars zip and tar share are ovl_zipold's too.
+    # The Mac OS X sidecars zip and tar share are compiled into both their
+    # images, a copy each (DECISIONS.md 2026-12-19, *zip's Shrink, Reduce
+    # and Implode, an image of their own*).
     list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_sidecar\\.c$")
     # zlib and the inflate wrapper go with them: fmt_exo is their only caller,
     # so nothing resident is left needing deflate.
@@ -266,8 +268,6 @@ add_custom_command(
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_zipold_gen.c
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold_exports_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}
     COMMAND python3 ${ENGINE_DIR}/tools/overlay/mkforwards.py
@@ -879,13 +879,19 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_zip.r
             ${ENGINE_DIR}/tools/overlay/ovl_zip.c
             ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zipoldcall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_exo.c
+            ${ENGINE_DIR}/src/unc_sidecar.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zip.c
             ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
             ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.h
+            ${ENGINE_DIR}/tools/overlay/ovl_zipoldcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zipold.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_exo.c
+            ${ENGINE_DIR}/src/unc_sidecar.c
             ${OVL_DEPS})
 
 add_custom_command(
@@ -907,10 +913,8 @@ add_custom_command(
             ${ENGINE_DIR}/src/unc_lzah.c
             ${OVL_DEPS})
 
-# Zip's Shrink and Reduce, kept for zip alone, tar's reader and MAR's, kept
-# for a tar and a MAR, Apple Backup's with its set's match, kept for its
-# set, and the Mac OS X sidecars zip and tar share
-# (tools/overlay/ovl_zipold.c).
+# Zip's Shrink, Reduce and Implode, which the zip image calls through the host
+# (tools/overlay/ovl_zipold.h), kept only by a zip whose directory names one.
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold.r
     COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ZIPOLD
@@ -918,19 +922,35 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold.r
             ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_zipold_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/unc_shrink.c
             ${ENGINE_DIR}/src/unc_reduce.c
             ${ENGINE_DIR}/src/unc_implode.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zipold.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/unc_shrink.c
+            ${ENGINE_DIR}/src/unc_reduce.c
+            ${ENGINE_DIR}/src/unc_implode.c
+            ${OVL_DEPS})
+
+# Tar's reader, with the Mac OS X sidecars it puts on a file (a copy of
+# them is in the zip image).
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_tar.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_TAR
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_tar.r
+            ${ENGINE_DIR}/tools/overlay/ovl_tar.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_tar.c
             ${ENGINE_DIR}/src/fmt_tar_probe.c
             ${ENGINE_DIR}/src/unc_sidecar.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_zipold_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold_exports_gen.h
-            ${ENGINE_DIR}/src/unc_shrink.c
-            ${ENGINE_DIR}/src/unc_reduce.c
-            ${ENGINE_DIR}/src/unc_implode.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_tar.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_tar.c
             ${ENGINE_DIR}/src/fmt_tar_probe.c
             ${ENGINE_DIR}/src/unc_sidecar.c
