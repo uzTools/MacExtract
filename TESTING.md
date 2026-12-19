@@ -1748,13 +1748,16 @@ the identity without the name, without the size, without the part count
 fails two cases each (one reads the other post, one says "truncated"
 where the host should have said which part is missing), the part number
 fixed at 1 fails eighteen, and a claim of every file that names a part
-fails the three posts held in one file. Not run: yEnc TZ joining parts
-across files (`decoded_file_lookup`), which needs the emulator.
+fails the three posts held in one file. yEnc TZ's own join of a three-part
+post, a part a file (`decoded_file_lookup`, run once on System 7.0.1), is
+graded where the cache has it: its output against the bytes, and this
+engine's join of the same three files against both; a byte of its output
+changed fails it.
 
 **What it cannot see.** No yEnc file from the wild. Helbing's decoder reads
 parts only in order and lines only up to LF, and neither it nor yEnc TZ's
-output says anything about names. yEnc TZ's run is by hand, not in `ci.sh`,
-and has not been run on a set. The directory scan is this program's own, so
+output says anything about names. yEnc TZ's runs are by hand, not in
+`ci.sh`. The directory scan is this program's own, so
 how a newsreader names, saves or terminates its part files is the harness's
 guess; so is that a part file ends in a line end, which a real saved
 article may not.

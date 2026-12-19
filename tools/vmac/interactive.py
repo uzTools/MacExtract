@@ -1495,6 +1495,11 @@ def phase_dest(args, appbin, workdir, shot):
         pre = (folder + ("~1" if args.taken else ""),)
         want = {n if n == ("Comments",) else pre + n for n in want}
         print(f"interactive: expecting everything inside {pre[0]!r}")
+    if args.keep_dest:
+        # The volume as the Mac left it, for reading back by hand
+        # (hfsutils): the work directory goes when the phase ends.
+        R.sh("cp", "--sparse=always", destdsk,
+             os.path.join(args.outdir, "dest.dsk"))
     on_dest = volume_names(destdsk)
     on_boot = volume_names(written)
 
@@ -1751,10 +1756,26 @@ SEG_CANCEL = (225, 192)
 SF_SECOND_ROW = (SF_FIRST_ROW[0], SF_FIRST_ROW[1] + SF_ROW_HEIGHT)
 
 
-def cut_into_parts(fixture, workdir, n=3):
+def cut_into_parts(fixture, workdir, n=3, yenc=False):
     """Cut an archive into `n` StuffIt segment parts. Returns (bytes, name,
     [paths]) — the same split --segments uses, so both phases agree on what
-    a part is."""
+    a part is.
+
+    With `yenc`, `n` parts of a yEnc post instead, one a file, written by
+    tests/harness/run_yenc.py's own writer (`parts`) and named for the
+    fixture, as a newsreader saves a post a part (FORMATS.md, *yEnc*)."""
+    if yenc:
+        sys.path.insert(0, os.path.join(R.REPO, "tests", "harness"))
+        import run_yenc                                     # noqa: E402
+        original = open(fixture, "rb").read()
+        name = os.path.basename(fixture).encode("mac_roman")[:31]
+        parts = []
+        for i, blob in enumerate(run_yenc.parts(original, n, name=name)):
+            p = os.path.join(workdir, "part%d.yenc" % (i + 1))
+            with open(p, "wb") as f:
+                f.write(blob)
+            parts.append(p)
+        return original, name, parts
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     from synth_sitsplit import header, crc16_arc                 # noqa: E402
 
@@ -1770,6 +1791,16 @@ def cut_into_parts(fixture, workdir, n=3):
             f.write(original[cuts[i]:cuts[i + 1]])
         parts.append(p)
     return original, name, parts
+
+
+def set_names(args, parts, workdir):
+    """What the swap phases look for: the fixture's contents, or with
+    --yenc what the CLI writes from the same parts, joined as the
+    application joins them (the decoded file, unwrapped if it is an
+    envelope; `stage_as_seen`)."""
+    if args.yenc:
+        return expected_names(parts[0], workdir, parts=parts)
+    return expected_names(args.fixture, workdir)
 
 
 def drop_disk(mac, image):
@@ -1809,7 +1840,8 @@ def phase_diskswap(args, appbin, workdir, shot):
     boot volume by name (`expected_names`), because "Extraction
     complete." is not evidence; names, not bytes, as phase_segments.
     """
-    original, name, parts = cut_into_parts(args.fixture, workdir)
+    original, name, parts = cut_into_parts(args.fixture, workdir,
+                                           yenc=args.yenc)
 
     bootimg = os.path.join(workdir, "boot-swap.hfv")
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"),
@@ -1863,7 +1895,7 @@ def phase_diskswap(args, appbin, workdir, shot):
     # The joined archive's CONTENTS, as phase_segments reads them: the
     # application unwraps the joined file and deletes it, so looking for
     # it failed every run while the Mac was right (2026-11-17).
-    want = expected_names(args.fixture, workdir)
+    want = set_names(args, parts, workdir)
     on_boot = volume_names(os.path.join(workdir, "boot.hfv"))
     missing = sorted(n for n in want if n not in on_boot)
     ok = bool(want) and not missing
@@ -1883,9 +1915,16 @@ def image_open(mac, image):
     """Whether the emulator still holds `image` open. Mini vMac fcloses a
     disk's file when the Mac ejects it (vSonyEject0, OSGLUXWN.c), so this
     is the eject seen from outside the machine rather than inferred from
-    a screenshot."""
+    a screenshot.
+
+    The EMULATOR's files, not `mac.proc`'s: guard.spawn() runs it under
+    timeout(1), whose own descriptors hold no image. Read off that pid
+    from 2026-10-14 to 2026-12-19, every image read as closed, so
+    --diskeject failed every run on "the application's disk: EJECTED" and
+    could not fail on floppy A, and --abk's decoy always read ejected."""
+    import macclock                                     # noqa: E402
     want = os.path.realpath(image)
-    fd = "/proc/%d/fd" % mac.proc.pid
+    fd = "/proc/%d/fd" % macclock.emulator_pid(mac.proc)
     for n in os.listdir(fd):
         try:
             if os.path.realpath(os.readlink(os.path.join(fd, n))) == want:
@@ -1928,7 +1967,8 @@ def phase_diskeject(args, appbin, workdir, shot):
     the eject leaves it open, which is the control), and the set's
     contents are on the boot volume afterwards.
     """
-    original, name, parts = cut_into_parts(args.fixture, workdir)
+    original, name, parts = cut_into_parts(args.fixture, workdir,
+                                           yenc=args.yenc)
 
     bootimg = os.path.join(workdir, "boot-eject.hfv")
     # System 3.0 reads no shell name (sys30.py), so there the application
@@ -2021,7 +2061,7 @@ def phase_diskeject(args, appbin, workdir, shot):
         if os.path.exists(scratch):
             os.remove(scratch)
 
-    want = expected_names(args.fixture, workdir)
+    want = set_names(args, parts, workdir)
     on_boot = volume_names(boot)
     missing = sorted(n for n in want if n not in on_boot) if want else ["?"]
     print("interactive: floppy A while the alert is up: "
@@ -3650,6 +3690,11 @@ def main():
                          "application ask for one, and INSERT IT while the "
                          "alert is up. A decoy disk goes in first and must "
                          "not dismiss anything. Ends on the joined bytes.")
+    ap.add_argument("--yenc", action="store_true",
+                    help="with --diskswap or --diskeject: the set is three "
+                         "yEnc part files (run_yenc.py's writer) instead of "
+                         "StuffIt segments; graded by the CLI's join of the "
+                         "same parts")
     ap.add_argument("--diskeject", action="store_true",
                     help="the eject phase: part 1 on a floppy of its own, "
                          "the rest on a second one that is not in. The "
@@ -3717,6 +3762,9 @@ def main():
                          "the fixture instead of extracting it; the saved "
                          "listing is checked against the CLI's, and the "
                          "volume for anything written.")
+    ap.add_argument("--keep-dest", action="store_true",
+                    help="with --dest: copy the destination volume to "
+                         "OUTDIR/dest.dsk when the phase ends")
     ap.add_argument("--read-parts", metavar="DIR",
                     help="with --read: put every file in DIR on the volume, "
                          "a set's parts; the fixture is the one opened.")

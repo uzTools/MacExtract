@@ -1177,8 +1177,13 @@ would lose the next header), refused as truncated where it is a middle one.
 shipped application, a three-part set typed `TEXT`/`ttxt` on an 800K disk and
 opened from part 2, extracts `file.bin` byte for byte (12,120 B, read back
 with hfsutils); a set with part 3 absent asks "Insert the disk with Part 3 of
-"file.bin"". Not run there: a set over two disks that does hold it, yEnc TZ
-on a set.
+"file.bin"". ◇ 2026-12-19, the same tier: `derived-SNDPatchV2.sit` as a
+three-part set, all on one disk (`interactive.py --dest --read-parts`) and
+over two floppies, the first ejected before the second is asked for
+(`--diskeject --yenc`): its entry byte for byte against the CLI, once a
+set stopped leaving its last part's offset in the read cache (DECISIONS.md
+2026-12-19, *the offset a held part left behind*). v0.48.0 decodes the
+archive right and fails its entry.
 
 **Where it departs from yEnc TZ**, measured against the program: a single
 part with no `crc32=` is read (the draft's own sample has none), where yEnc
@@ -1191,7 +1196,11 @@ example yDecoder, which yEnc TZ's source carries, agrees on every case it
 can read (in order, LF-ended); yEnc TZ 1.13 on System 7.0.1 wrote the same
 bytes for CR LF, LF and CR lines, parts in and out of order, two files in
 one and mail headers in front (DECISIONS.md 2026-12-14, *the encoding
-Usenet took up*).
+Usenet took up*); and, 2026-12-19, a three-part post a part a file, opened
+together from the Finder: the bytes, as this engine joins them. yEnc TZ
+joins only the files one Open Documents event hands it (its `main.c`); with
+part 2 left out it reports the part missing and the CRC error
+(tools/vmac/README.md, *yEnc TZ 1.13*).
 
 **Costs.** Its own image, 3,124 B, kept apart from btoa's for the reader of
 the code (DECISIONS.md 2026-12-14, *the encoding Usenet took up*); its probe
@@ -4490,7 +4499,7 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **215,072 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **215,104 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
@@ -4556,7 +4565,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 215,072 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 215,104 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4590,24 +4599,24 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+206,810 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now, codecs | <!-- gain: now codecs -->**+203,598 B** (measured) |
-| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+201,918 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+201,034 B** (measured) |
-| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+196,994 B** (measured) |
-| DiskDoubler | dd, codecs | <!-- gain: dd codecs -->**+195,338 B** (measured) |
-| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+205,126 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+191,750 B** (measured) |
-| Compact Pro, Compact Pro segment | cpt, ciphers, codecs | <!-- gain: cpt crypt codecs -->+192,930 B (arithmetic), and <!-- gain: cpt codecs -->**+202,202 B** where the directory says no entry is encrypted (measured) |
-| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+196,898 B** (measured) |
-| MAR | martome, codecs | <!-- gain: martome codecs -->+193,770 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | martome, codecs | <!-- gain: martome codecs -->+193,770 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | martome, codecs | <!-- gain: martome codecs -->+193,770 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+188,126 B** (measured), and <!-- gain: stuffit codecs -->**+197,398 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, zipold, ciphers, codecs | <!-- gain: zip exo zipold crypt codecs -->+156,978 B (arithmetic), <!-- gain: zip exo zipold codecs -->**+166,250 B** unencrypted (measured) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+151,822 B** for a `.tar.gz` (arithmetic), <!-- gain: martome sniff codecs -->**+169,738 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+158,510 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit crypt codecs -->+161,402 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cpt superdisk crypt codecs -->**+141,214 B** for a `.gz` or `.Z`, <!-- gain: martome sniff cpt superdisk crypt codecs -->+147,470 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk crypt codecs -->+156,674 B for BinHex, <!-- gain: macbin sniff cpt superdisk crypt codecs -->+159,566 B for MacBinary, <!-- gain: text sniff cpt superdisk crypt codecs -->+149,630 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk crypt codecs -->+159,698 B for btoa (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−40,006 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp, codecs** | <!-- gain: sqp codecs -->**+206,842 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now, codecs | <!-- gain: now codecs -->**+203,630 B** (measured) |
+| SuperDisk! | superdisk, codecs | <!-- gain: superdisk codecs -->+201,950 B (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh, codecs | <!-- gain: lzh codecs -->**+201,066 B** (measured) |
+| PackIt | packit, ciphers, codecs | <!-- gain: packit crypt codecs -->**+197,026 B** (measured) |
+| DiskDoubler | dd, codecs | <!-- gain: dd codecs -->**+195,370 B** (measured) |
+| StuffIt SpaceSaver | spacesaver, codecs | <!-- gain: spacesaver codecs -->+205,158 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, ciphers, codecs | <!-- gain: arc crypt codecs -->**+191,782 B** (measured) |
+| Compact Pro, Compact Pro segment | cpt, ciphers, codecs | <!-- gain: cpt crypt codecs -->+192,962 B (arithmetic), and <!-- gain: cpt codecs -->**+202,234 B** where the directory says no entry is encrypted (measured) |
+| Tar | zipold, codecs | <!-- gain: zipold codecs -->**+196,930 B** (measured) |
+| MAR | martome, codecs | <!-- gain: martome codecs -->+193,802 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | martome, codecs | <!-- gain: martome codecs -->+193,802 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | martome, codecs | <!-- gain: martome codecs -->+193,802 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit, ciphers, codecs | <!-- gain: stuffit crypt codecs -->**+188,158 B** (measured), and <!-- gain: stuffit codecs -->**+197,430 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, zipold, ciphers, codecs | <!-- gain: zip exo zipold crypt codecs -->+157,010 B (arithmetic), <!-- gain: zip exo zipold codecs -->**+166,282 B** unencrypted (measured) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff zipold codecs -->**+151,854 B** for a `.tar.gz` (arithmetic), <!-- gain: martome sniff codecs -->**+169,770 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt codecs -->**+158,542 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit crypt codecs -->+161,434 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt and superdisk (the two formats only an end names), the ciphers, codecs | <!-- gain: exo sniff cpt superdisk crypt codecs -->**+141,246 B** for a `.gz` or `.Z`, <!-- gain: martome sniff cpt superdisk crypt codecs -->+147,502 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk crypt codecs -->+156,706 B for BinHex, <!-- gain: macbin sniff cpt superdisk crypt codecs -->+159,598 B for MacBinary, <!-- gain: text sniff cpt superdisk crypt codecs -->+149,662 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk crypt codecs -->+159,730 B for btoa (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−39,974 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4618,7 +4627,7 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-254,668 B held against 215,072 B saved. Until 2026-11-12 that was every
+254,668 B held against 215,104 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and

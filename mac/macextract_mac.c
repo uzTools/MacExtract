@@ -4444,6 +4444,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     io.size = fio_size;
     gCacheIO = &fio;
     gCacheOn = 0;
+    gCacheOfs = 0;      /* a set's last held part left its offset here */
 #endif
 
     /* Budget the engine against the free heap — DEFERRED to the first

@@ -85,6 +85,9 @@ BUILD = os.path.join(ROOT, "build", "yenc-helbing")
 TZ_SPECIMENS = os.path.expanduser(os.path.join(
     os.environ.get("UNC_VMAC_HOME", "~/.cache/macextract/vmac"),
     "specimens", "yenctz-out"))
+# A three-part post, a part a file, opened together from the System 7 Finder
+# (one Open Documents event: yEnc TZ joins only what one event hands it).
+TZ_SET = os.path.join(os.path.dirname(TZ_SPECIMENS), "yenctz-out-set")
 
 # --- the writer: draft 1.3, "Encoding Technique" -----------------------
 CRIT = {0x00, 0x0A, 0x0D, 0x3D}
@@ -439,6 +442,23 @@ def main():
                 problems.append("yEnc TZ's %s: not the bytes encoded" % name)
     else:
         print("run_yenc: SKIP yEnc TZ's own output (tools/vmac/README.md, *yEnc TZ 1.13*)")
+    if os.path.isdir(TZ_SET):
+        # What yEnc TZ joined from parts(d, 3) in three files, and what this
+        # engine joins from the same three: both must be the subjects.
+        d = subjects()
+        tz = os.path.join(TZ_SET, "nine-set.bin")
+        ran += 1
+        if not os.path.exists(tz) or open(tz, "rb").read() != d:
+            problems.append("yEnc TZ's set nine-set.bin: not the bytes encoded")
+        files = {"nine-set.%d" % (i + 1): b for i, b in
+                 enumerate(parts(d, 3, name=b"nine-set.bin"))}
+        rc, got, _err = ours_set(cli, files, "nine-set.2")
+        ran += 1
+        if rc != 0 or got != {"nine-set.bin": d}:
+            problems.append("our join of yEnc TZ's set: rc %d, %s"
+                            % (rc, sorted(got)))
+    else:
+        print("run_yenc: SKIP yEnc TZ's set (tools/vmac/README.md, *yEnc TZ 1.13*)")
     for p in problems:
         print("YENC FAIL " + p)
     print("run_yenc: %d cases, %d also read by Helbing's decoder, %d problems"

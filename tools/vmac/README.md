@@ -2561,6 +2561,8 @@ click on `REPORT_SAVE`; the volume check ignores the Finder's
     interactive.py --wrapped        # a set whose parts are each in an envelope
     interactive.py --wd             # output lands in the archive's folder, not at /
     interactive.py --dest           # output lands on the volume the user CHOSE
+                                    # (--keep-dest: that volume kept as
+                                    # OUTDIR/dest.dsk, to read back by hand)
     interactive.py --surround       # --dest, several root items: in one folder
     interactive.py --diskswap       # insert the missing part's disk mid-run
                                     # — needs a fixture that is NOT an archive
@@ -2613,7 +2615,10 @@ drive*).
 
 **`--diskeject` asserts the eject from outside the machine**: Mini vMac
 `fclose`s an image when the Mac ejects it, so the phase reads the emulator's
-`/proc/<pid>/fd`. Passed on `System6.hfv`, `Sys7.img` and `Sys30.img`
+`/proc/<pid>/fd` — the emulator's, under `timeout(1)`, since 2026-12-19
+(BLOCKERS.md, *Withdrawn claims*). `--yenc` makes its set, and
+`--diskswap`'s, three yEnc part files instead of StuffIt segments, graded
+by the CLI's join of the same parts. Passed on `System6.hfv`, `Sys7.img` and `Sys30.img`
 (2026-10-13, `derived-ScrollbarPattern.sit`); the build before fails it. On
 System 7 it also checks the Finder afterwards (`DESK7_THIRD_DISK`): an ejected
 but still mounted Floppy A stays as a dimmed icon, 636 px off the desktop
@@ -3744,6 +3749,17 @@ Measured 2026-12-14, Mini vMac `mv-4M` (Plus, `vMac.ROM`), `Sys7.img`
 
 What it wrote is kept in `$UNC_VMAC_HOME/specimens/yenctz-out/`, where
 `run_yenc.py` grades it.
+
+**A set, a part a file** (2026-12-19, the same machine, `drive.py`): yEnc
+TZ joins only what one Open Documents event hands it (`main.c` decodes
+every file of `gFilesH` before `YEncPostDecode`), so File > Open cannot
+join a set. The three parts (`run_yenc.parts(d, 3, name=b"nine-set.bin")`)
+typed `TEXT`/`yEnz`, alone in a folder; click the window's empty space,
+Cmd-A, Cmd-O. It writes `nine-set.bin` beside them and quits; kept in
+`$UNC_VMAC_HOME/specimens/yenctz-out-set/`. With part 2 left out its
+console says *"Part missing (of 3 parts)"*, the CRC error and *"renamed to
+nine-set.bin.broken"*, and the file stays 12,120 B under its own name
+(part 2's span not the bytes).
 
 ## A KanjiTalk 6.0.7 boot floppy: a Japanese System
 

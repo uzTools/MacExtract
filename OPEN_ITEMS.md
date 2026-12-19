@@ -233,14 +233,6 @@ grade against.
 
 ## yEnc: what is left
 
-- **A joined set is not graded by yEnc TZ**: the parts are joined and
-  read, and graded by the harness's writer and by Helbing's decoder on the
-  parts in order (`tests/harness/run_yenc.py`); yEnc TZ, which joins parts
-  across files by name, has not been run on one (FORMATS.md, *yEnc*). The
-  Macintosh shell has opened a set on one disk and asked for a missing
-  part (FORMATS.md, *yEnc*), not a set over two disks. Closes with yEnc
-  TZ's output for a set of files, and a two-disk set through the
-  application (tools/vmac/README.md).
 - **No yEnc file from the wild**: every input is written here from the
   draft. Closes with one, decoded by yEnc TZ (tools/vmac/README.md, *yEnc
   TZ 1.13*).
