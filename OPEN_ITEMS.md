@@ -191,16 +191,10 @@ the symbol tables (*measured*), none a decision to leave but each a price:
   share with the Mac OS X sidecars; a deflate-only zip could give them back
   from its listing, a tar never reads them. Needs the sidecars out of that
   image first (+0.3 KB of image to exist).
-- **The ciphers (9.3 KB)** stay for every StuffIt classic, PackIt and ARC
-  archive, because the listing does not say whether an entry is encrypted;
-  Compact Pro, zip and StuffIt 5 already say (`unc_archive_encrypted`).
 - **uuencode and base64 in MIME's image (5.4 KB of its 12.6 KB)**: a `.uu`
   could keep 7.2 KB less, at 5.4 KB more in the bundle that every format
   keeping the whole bundle holds; MIME calls `unc_b64_feed` per character,
   so the two cannot be an image it calls.
-- **ARC's Crushed, Distilled and Trimmed (about 2.7 KB)** run as a per-byte
-  pull inside `arc_raw_byte`; in an image they would cost a call per output
-  byte (not priced on the 68000).
 - **Under 2 KB to free, so not split:** SuperDisk! (its Huffman block reader,
   about 0.6 KB of 6.6 KB), Now Compress (Huffman and LZSS, 0.6 KB of 4.9 KB),
   PackIt (2.3 KB whole), AppleLink package (1.7 KB), btoa (2.5 KB), yEnc
@@ -242,10 +236,11 @@ grade against.
 - **A joined set is not graded by yEnc TZ**: the parts are joined and
   read, and graded by the harness's writer and by Helbing's decoder on the
   parts in order (`tests/harness/run_yenc.py`); yEnc TZ, which joins parts
-  across files by name, has not been run on one (FORMATS.md, *yEnc*). Nor
-  has the Macintosh shell's set code (`mac/seg_run.inc.c`), which no
-  emulator has opened a yEnc set with. Closes with both: yEnc TZ's output
-  for a set of files, and the emulator tiers' (tools/vmac/README.md).
+  across files by name, has not been run on one (FORMATS.md, *yEnc*). The
+  Macintosh shell has opened a set on one disk and asked for a missing
+  part (FORMATS.md, *yEnc*), not a set over two disks. Closes with yEnc
+  TZ's output for a set of files, and a two-disk set through the
+  application (tools/vmac/README.md).
 - **No yEnc file from the wild**: every input is written here from the
   draft. Closes with one, decoded by yEnc TZ (tools/vmac/README.md, *yEnc
   TZ 1.13*).
