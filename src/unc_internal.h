@@ -1604,6 +1604,7 @@ int unc_yenc_begin(const uint8_t *ln);
  * which decodes one stream of `total` bytes through `emit`. */
 UncFormat unc_nufx_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_nufx_extract(UncCtx *c);
+
 int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
                    int (*emit)(void *ctx, const uint8_t *p, int32_t n),
                    void *ctx, uint8_t *stage, uint32_t stagecap);

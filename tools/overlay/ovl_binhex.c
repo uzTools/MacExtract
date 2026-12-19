@@ -1,8 +1,8 @@
-/* ovl_binhex.c — BinHex 4 as an overlay, and since 2026-10-25 the other
- * two envelopes a Macintosh file travels in, MacBinary and AppleSingle/
- * AppleDouble. An envelope keeps the whole bundle, so in the shipped build
- * they cost nothing where they sit; the lazy build reads this image for
- * any of the three.
+/* ovl_binhex.c — BinHex 4, and the two formats beside it that write the same
+ * way (BinHex 2.0's .hex and .hcx, SUMacC's .dl). MacBinary and AppleSingle/
+ * AppleDouble were here from 2026-10-25 to 2026-12-19 and are ovl_macbin.c
+ * now: the layer of a .hqx kept 3 KB of them (DECISIONS.md, *the envelopes a
+ * Macintosh file travels in, an image each*).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -29,10 +29,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return 0x4F4B;
     case OVL_BINHEX_EXTRACT:
         return trk_extract(host, unc_binhex_extract, (UncCtx *)a);
-    case OVL_MACBINARY_EXTRACT:
-        return trk_extract(host, unc_macbinary_extract, (UncCtx *)a);
-    case OVL_APPLEDOUBLE_EXTRACT:
-        return trk_extract(host, unc_appledouble_extract, (UncCtx *)a);
     default:
         return -1;
     }

@@ -44,13 +44,23 @@
  * be wrong. */
 #include "unc_formats.h"
 
-#define KEEP_CRYPT  0x80
-#define KEEP_PEEK   0x40
-#define KEEP_ZIPOLD 0x20
+#define KEEP_ZIPOLD 0x40
+#define KEEP_PEEK   0x80
+#define KEEP_CRYPT  0x100
 /* StuffIt's methods in images of their own (tools/overlay/ovl_sitmeth.h):
  * kept by a StuffIt archive, all four, unless the destination dialog's
- * count walked every header and saw which it uses (sit_methods below). */
-#define KEEP_SITMETH 0x100
+ * count walked every header and saw which it uses (meth_images below). */
+#define KEEP_SITMETH 0x200
+/* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4, in
+ * images of their own (tools/overlay/ovl_nufxz.h, ovl_sscall.h): kept unless
+ * the headers were walked and name none of them (arch_methods below). */
+#define KEEP_NUFXZ  0x800
+#define KEEP_SSALG  0x1000
+/* zlib, which zip's reader calls into from its own image
+ * (tools/overlay/ovl_zlibcall.h): it stays in gzip's. */
+#define KEEP_ZLIB   0x400
+/* The image's offset from 128, plus one, in the low six bits. */
+#define KEEP_IMAGE_MASK 0x3f
 #define KEEP(id, flags) ((unsigned short)(((id) - OVL_ID_CRYPT + 1) | (flags)))
 /* A row for every FORMAT of src/unc_formats.h, from its keep column, with
  * the image its run column names; NOKEEP is 0, the whole bundle. */
@@ -86,11 +96,12 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
-    OVL_ID_CPTDD - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT, 0,
+    OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT, 0,
     OVL_ID_CODECS - OVL_ID_CRYPT
 };
 
-/* Which of StuffIt's methods an archive's forks use: the listing the
+/* Which of its methods an archive's forks use (StuffIt's, ShrinkIt's,
+ * SpaceSaver's): the listing the
  * destination dialog's count makes (tools/overlay/ovl_destdlg.c, CountList
  * and cs_begin), run here when that count did not see this archive — cut
  * short, a layer under an envelope, or no dialog at all. A bit per method
@@ -188,13 +199,20 @@ static int sit_uses(int32_t m, unsigned i)
     return m < 0 || (m & (i == 3 ? 0x10000L : 1L << (13 + i)));
 }
 
-/* StuffIt's method images an archive of `fmt` keeps, one per out byte;
- * returns the end. Those the destination dialog's count of this archive
- * saw (OVL_DEST_METHODS), else those the listing above names; every one
- * under an envelope, whose payload is not a file yet (release_layer gives
- * back the rest), or if neither finished. */
-static unsigned char *sit_methods(const OverlayHost *host, UncFormat fmt,
-                                  UncFormat as, UncIO *io, unsigned char *k)
+/* ShrinkIt's thread formats 6 (deflate) and 7 (bzip2), and SpaceSaver's
+ * methods 3 and 4 (a method byte's low seven bits), each a bit of the same
+ * count. */
+#define NUFXZ_BITS 0xC0L
+#define SSALG_BITS 0x18L
+
+/* The method images an archive of `fmt` keeps, one per out byte; returns the
+ * end. Those the destination dialog's count of this archive saw
+ * (OVL_DEST_METHODS), else those the listing above names; every one under
+ * an envelope, whose payload is not a file yet (release_layer gives back
+ * StuffIt's rest), or if neither finished. */
+static unsigned char *meth_images(const OverlayHost *host, UncFormat fmt,
+                                  UncFormat as, UncIO *io, unsigned row,
+                                  unsigned char *k)
 {
     OvlArgs g;
     int32_t m = -1;
@@ -205,8 +223,13 @@ static unsigned char *sit_methods(const OverlayHost *host, UncFormat fmt,
         m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
         if (m < 0) m = at_count(host, fmt, io);
     }
-    for (i = 0; i < 4; i++)
-        if (sit_uses(m, i)) *k++ = gSitMeth[i];
+    if (row & KEEP_SITMETH)
+        for (i = 0; i < 4; i++)
+            if (sit_uses(m, i)) *k++ = gSitMeth[i];
+    if ((row & KEEP_NUFXZ) && (m < 0 || (m & NUFXZ_BITS)))
+        *k++ = OVL_ID_NUFXZ - OVL_ID_CRYPT;
+    if ((row & KEEP_SSALG) && (m < 0 || (m & SSALG_BITS)))
+        *k++ = OVL_ID_SSALG - OVL_ID_CRYPT;
     return k;
 }
 
@@ -280,7 +303,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * after this. */
     row = keep_row(fmt);
     if (!row) return 0;
-    want = (row & 0x1f) - 1;
+    want = (row & KEEP_IMAGE_MASK) - 1;
     if (row & KEEP_PEEK) {
         UncAlloc pal;
         int32_t r;
@@ -306,7 +329,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         }
         row = keep_row(as);
         if (!row || (row & KEEP_PEEK)) return 0;
-        inner = (row & 0x1f) - 1;
+        inner = (row & KEEP_IMAGE_MASK) - 1;
         /* One image can serve both: an LZ4 frame and the MAR in it are
          * both `ovl_zipold`'s, kept twice and given back once. Kept once
          * and given back with the frame, the MAR layer ran with its image
@@ -346,7 +369,9 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
     }
     if (row & KEEP_ZIPOLD) *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
-    if (row & KEEP_SITMETH) k = sit_methods(host, fmt, as, io, k);
+    if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
+    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG))
+        k = meth_images(host, fmt, as, io, row, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit
      * reader, the Huffman and canonical coders, LZW and LZAH live there and

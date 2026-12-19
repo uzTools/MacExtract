@@ -16,8 +16,9 @@ file(GLOB ZLIB_SRC ${ENGINE_DIR}/third_party/zlib/*.c)
 # OVERLAYS ARE THE BUILD. The engine's decoders and ciphers are flat
 # position-independent images carried in 'OVLY' resources, so their CODE is
 # not resident; one image per format family, so decoding the most expensive
-# archive has the least code in memory. Compact Pro and DiskDoubler share one
-# because fmt_dd calls fmt_cpt's fork readers. This is what `dist/` ships and
+# archive has the least code in memory; a format's methods, and the formats of
+# one family, are images of their own where an archive can leave the others
+# behind (DECISIONS.md 2026-12-19). This is what `dist/` ships and
 # what every tier is measured on, as of 2026-09-25.
 #
 # UNC_OVL_RESIDENT — the old monolithic application, every decoder linked in.
@@ -136,6 +137,8 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_compressz\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_bz2\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_defl\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "ss_alg\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_b64\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_binhex\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_hecx\\.c$")
@@ -292,10 +295,14 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_spacesaver.r
             ${ENGINE_DIR}/tools/overlay/ovl_spacesaver.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sscall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_spacesaver.c
             ${ENGINE_DIR}/src/fmt_spacesaver_probe.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_spacesaver.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sscall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sscall.h
+            ${ENGINE_DIR}/src/ss_state.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
@@ -304,23 +311,58 @@ add_custom_command(
             ${OVL_DEPS})
 
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_cptdd.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CPTDD
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_ssalg.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SSALG
             OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_cptdd.r
-            ${ENGINE_DIR}/tools/overlay/ovl_cptdd.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_ssalg.r
+            ${ENGINE_DIR}/tools/overlay/ovl_ssalg.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/ss_alg.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_ssalg.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sscall.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/ss_alg.c
+            ${ENGINE_DIR}/src/ss_state.h
+            ${ENGINE_DIR}/src/ss_dict.h
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_cpt.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CPT
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_cpt.r
+            ${ENGINE_DIR}/tools/overlay/ovl_cpt.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_cpt.c
-            ${ENGINE_DIR}/src/fmt_dd.c
             ${ENGINE_DIR}/src/fmt_cptseg.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_cptdd.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_cpt.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_cpt.c
-            ${ENGINE_DIR}/src/fmt_dd.c
             ${ENGINE_DIR}/src/fmt_cptseg.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_dd.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_DD
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_dd.r
+            ${ENGINE_DIR}/tools/overlay/ovl_dd.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_dd.c
+            ${ENGINE_DIR}/src/fmt_cpt.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_dd.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_dd.c
+            ${ENGINE_DIR}/src/fmt_cpt.c
             ${OVL_DEPS})
 
 add_custom_command(
@@ -699,6 +741,28 @@ add_custom_command(
             ${OVL_DEPS})
 
 add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_UUB64
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_uu.c
+            ${ENGINE_DIR}/src/fmt_uu_probe.c
+            ${ENGINE_DIR}/src/fmt_b64.c
+            ${ENGINE_DIR}/src/fmt_b64_probe.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_uu.c
+            ${ENGINE_DIR}/src/fmt_uu_probe.c
+            ${ENGINE_DIR}/src/fmt_b64.c
+            ${ENGINE_DIR}/src/fmt_b64_probe.c
+            ${OVL_DEPS})
+
+add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_stuffit.r
     COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_STUFFIT
             OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
@@ -807,6 +871,26 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_exo.c
             ${ENGINE_DIR}/src/unc_inflate.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.h
+            ${OVL_DEPS})
+
+# Zip's reader, which calls into the image above for zlib
+# (tools/overlay/ovl_zlibcall.h).
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_zip.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ZIP
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_zip.r
+            ${ENGINE_DIR}/tools/overlay/ovl_zip.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_exo.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zip.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_exo.c
             ${OVL_DEPS})
 
 add_custom_command(
@@ -845,12 +929,6 @@ add_custom_command(
             ${ENGINE_DIR}/src/unc_implode.c
             ${ENGINE_DIR}/src/fmt_tar.c
             ${ENGINE_DIR}/src/fmt_tar_probe.c
-            ${ENGINE_DIR}/src/fmt_mar.c
-            ${ENGINE_DIR}/src/fmt_mar_probe.c
-            ${ENGINE_DIR}/src/fmt_lz4.c
-            ${ENGINE_DIR}/src/fmt_abk.c
-            ${ENGINE_DIR}/src/fmt_abkset.c
-            ${ENGINE_DIR}/src/fmt_tome.c
             ${ENGINE_DIR}/src/unc_sidecar.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_zipold_gen.c
@@ -860,13 +938,33 @@ add_custom_command(
             ${ENGINE_DIR}/src/unc_implode.c
             ${ENGINE_DIR}/src/fmt_tar.c
             ${ENGINE_DIR}/src/fmt_tar_probe.c
+            ${ENGINE_DIR}/src/unc_sidecar.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_martome.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_MARTOME
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_martome.r
+            ${ENGINE_DIR}/tools/overlay/ovl_martome.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_mar.c
             ${ENGINE_DIR}/src/fmt_mar_probe.c
             ${ENGINE_DIR}/src/fmt_lz4.c
             ${ENGINE_DIR}/src/fmt_abk.c
             ${ENGINE_DIR}/src/fmt_abkset.c
             ${ENGINE_DIR}/src/fmt_tome.c
-            ${ENGINE_DIR}/src/unc_sidecar.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_martome.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_mar.c
+            ${ENGINE_DIR}/src/fmt_mar_probe.c
+            ${ENGINE_DIR}/src/fmt_lz4.c
+            ${ENGINE_DIR}/src/fmt_abk.c
+            ${ENGINE_DIR}/src/fmt_abkset.c
+            ${ENGINE_DIR}/src/fmt_tome.c
             ${OVL_DEPS})
 
 add_custom_command(
@@ -880,14 +978,27 @@ add_custom_command(
             ${ENGINE_DIR}/src/fmt_binhex.c
             ${ENGINE_DIR}/src/fmt_hecx.c
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
-            ${ENGINE_DIR}/src/fmt_macbinary.c
-            ${ENGINE_DIR}/src/fmt_applesingle.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_binhex.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_binhex.c
             ${ENGINE_DIR}/src/fmt_hecx.c
             ${ENGINE_DIR}/src/fmt_binhex_probe.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_macbin.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_MACBIN
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_macbin.r
+            ${ENGINE_DIR}/tools/overlay/ovl_macbin.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_macbinary.c
+            ${ENGINE_DIR}/src/fmt_applesingle.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_macbin.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_macbinary.c
             ${ENGINE_DIR}/src/fmt_applesingle.c
             ${OVL_DEPS})
@@ -937,13 +1048,32 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufx.r
             ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
+            ${ENGINE_DIR}/tools/overlay/ovl_nufxcall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_nufx.c
-            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
+            ${ENGINE_DIR}/tools/overlay/ovl_nufxcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_nufx.c
+            ${OVL_DEPS})
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufxz.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_NUFXZ
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufxz.r
+            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_nufx_defl.c
+            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_nufxz.c
+            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_nufx_defl.c
             ${ENGINE_DIR}/src/fmt_nufx_bz2.c
             ${OVL_DEPS})
 

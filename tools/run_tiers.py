@@ -384,7 +384,8 @@ def plan_rows(text):
             raise SystemExit("run_tiers: %s keeps its run row's image and "
                              "has no run row" % f.id)
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
-        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD", "KEEP_SITMETH"}:
+        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD", "KEEP_SITMETH",
+                    "KEEP_ZLIB", "KEEP_NUFXZ", "KEEP_SSALG"}:
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
         if f.join is not None:
@@ -409,11 +410,16 @@ def keep_sets(path=PLAN):
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
     want = [("sit_uses(m, i)", "gSitMeth[i]"),
+            ("(row & KEEP_NUFXZ) && (m < 0 || (m & NUFXZ_BITS))",
+             "OVL_ID_NUFXZ - OVL_ID_CRYPT"),
+            ("(row & KEEP_SSALG) && (m < 0 || (m & SSALG_BITS))",
+             "OVL_ID_SSALG - OVL_ID_CRYPT"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZIPOLD", "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
+            ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
             ("", "OVL_ID_CODECS - OVL_ID_CRYPT"),
             ("fmt < UNC_FORMAT__COUNT && gIsSet[fmt]",
@@ -431,13 +437,20 @@ def keep_sets(path=PLAN):
             keep.add("OVL_ID_CRYPT")
         if "KEEP_ZIPOLD" in fl:
             keep.add("OVL_ID_ZIPOLD")
+        if "KEEP_ZLIB" in fl:
+            keep.add("OVL_ID_EXO")
         # StuffIt's method images: all four. The release keeps only those
-        # the archive's headers name (mac/release_plan.inc.c, sit_methods),
+        # the archive's headers name (mac/release_plan.inc.c, meth_images),
         # which this model does not read: it charges every one, so a
         # StuffIt archive's budget here is a lower bound.
         if "KEEP_SITMETH" in fl:
             keep |= {"OVL_ID_SIT13", "OVL_ID_SIT14", "OVL_ID_ARSENIC",
                      "OVL_ID_CCUBE"}
+        # ShrinkIt's and SpaceSaver's method images, charged the same way.
+        if "KEEP_NUFXZ" in fl:
+            keep.add("OVL_ID_NUFXZ")
+        if "KEEP_SSALG" in fl:
+            keep.add("OVL_ID_SSALG")
         if "SET" in fl:
             keep.add("OVL_ID_SEGRUN")
         out[fmt] = frozenset(keep)

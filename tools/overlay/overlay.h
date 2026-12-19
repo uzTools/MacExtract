@@ -79,10 +79,9 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ID_BUNDLE        128
 #define OVL_ID_CRYPT         128
 #define OVL_ID_SPACESAVER    129
-#define OVL_ID_CPTDD         130   /* Compact Pro and DiskDoubler together:
-                                    * fmt_dd calls fmt_cpt's RLE and LZH
-                                    * forks, so splitting them would mean an
-                                    * overlay calling into another overlay */
+#define OVL_ID_CPT           130   /* Compact Pro, and its sets' match.
+                                    * DiskDoubler left it 2026-12-19
+                                    * (OVL_ID_DD)                       */
 #define OVL_ID_LZH           131
 #define OVL_ID_ARC           132
 #define OVL_ID_NOW           133
@@ -108,10 +107,10 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * a .hqx loads ~3 KB rather than the 15,864 B the whole text group cost —
  * which is the difference between a decoder that fits a small machine and one
  * that does not. Measured by nm over the objects, not assumed. */
-#define OVL_ID_BINHEX        140   /* and since 2026-10-25 MacBinary and
-                                    * AppleSingle/AppleDouble beside it,
-                                    * 7,158 B: the envelopes, which keep
-                                    * the whole bundle anyway */
+#define OVL_ID_BINHEX        140   /* BinHex 4, .hex, .hcx and .dl. MacBinary
+                                    * and AppleSingle/AppleDouble were here
+                                    * from 2026-10-25 to 2026-12-19
+                                    * (OVL_ID_MACBIN)                   */
 #define OVL_ID_BTOA          141   /* btoa/atob, which nothing calls into
                                     * and which calls nothing            */
 #define OVL_ID_SQP           142   /* AppleLink packages. Its own image for
@@ -167,7 +166,29 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ID_SIT14         152   /* method 14, the installer's     */
 #define OVL_ID_ARSENIC       153   /* method 15, Arsenic             */
 #define OVL_ID_CCUBE         154   /* `JPEG Lossy`'s C-Cube decoder   */
-#define OVL_IMAGE_MAX         27
+/* DiskDoubler, which linked into Compact Pro's image to share its RLE and
+ * LZH forks: since 2026-12-19 its own, carrying a copy of those two, so that
+ * neither format keeps the other's reader. */
+#define OVL_ID_DD            155
+/* Tome, MAR, LZ4 and Apple Backup, which `ovl_zipold` carried beside tar
+ * and zip's old methods until 2026-12-19. */
+#define OVL_ID_MARTOME       156
+/* Zip's reader, which was in `ovl_exo` beside gzip's and zlib's (zlib stays
+ * there, and a zip keeps both). */
+#define OVL_ID_ZIP           157
+/* MacBinary and AppleSingle/AppleDouble, which `ovl_binhex` carried beside
+ * BinHex's own until 2026-12-19. */
+#define OVL_ID_MACBIN        158
+/* uuencode and base64 without MIME, which calls into both and keeps the
+ * `ovl_text` that carries all three. */
+#define OVL_ID_UUB64         159
+/* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4:
+ * each an image the format's own image calls through the host's `call`,
+ * kept only where an archive's headers name one of its methods
+ * (mac/release_plan.inc.c). */
+#define OVL_ID_NUFXZ         160
+#define OVL_ID_SSALG         161
+#define OVL_IMAGE_MAX         34
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -238,6 +259,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_TRACK_WRAP         82  /* an envelope's sink, watched for a StuffIt archive's
                                     * methods: a = its UncCtx* (ovl_sittrack.c) */
 #define OVL_TRACK_DONE         83  /* ...and given back: a = the UncCtx*, b = its status */
+#define OVL_ZLIB_INFLATE       85  /* unc_inflate_raw for zip's image: a = ZlibArgs* (ovl_zlibcall.h) */
+#define OVL_NUFXZ_INFLATE      86  /* ShrinkIt's deflate thread: a = NufxZArgs* (ovl_nufxz.h) */
+#define OVL_NUFXZ_BZ2          87  /* ...and its bzip2 thread, the same arguments */
+#define OVL_SSALG_3            88  /* SpaceSaver's Alg 3: a = SsAlgArgs* (ovl_sscall.h) */
+#define OVL_SSALG_4            89  /* ...and Alg 4 */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, or -1 (every method) */
 /* The release plan's out[0] for an envelope whose payload's first bytes name

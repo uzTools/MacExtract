@@ -359,7 +359,7 @@ int main(int argc, char **argv)
           "the ciphers were released for a format that can carry one");
     /* No count told the release which methods the archive uses (this lane
      * has no destination dialog), so all four of StuffIt's method images
-     * stay (mac/release_plan.inc.c, sit_methods). */
+     * stay (mac/release_plan.inc.c, meth_images). */
     CHECK(ovl_image_q(OVL_ID_SIT13, 1) != NULL &&
           ovl_image_q(OVL_ID_SIT14, 1) != NULL &&
           ovl_image_q(OVL_ID_ARSENIC, 1) != NULL &&
