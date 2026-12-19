@@ -22,17 +22,14 @@
 #include "ovl_load.h"
 #include <Resources.h>
 
-/* Loaded images, by id. Sized from OVL_IMAGE_MAX so adding an image cannot
- * silently overflow it; the branch this came from kept a Handle and a `tried`
- * flag beside every CALL SITE instead, which meant two shims wanting the same
- * image each carried their own pair. */
-/* Each image's handle by its id less OVL_ID_CRYPT (the ids are dense,
- * overlay.h): NULL until it is asked for, NOT_THERE once a read found
- * nothing, so that it is not read again. Was two tables searched in turn,
- * 6 B an image; this is 4 and no search. */
-#define NOT_THERE ((Handle)1)
-static Handle gImage[OVL_IMAGE_MAX];
-
+/* An image is the resource itself, which stays where it is once it is
+ * read and locked: GetResource answers the same handle every time, and a
+ * locked one is a fixed-up one (nothing else here locks an OVLY). That is
+ * how this was a table of handles, 4 B an image of the application's
+ * globals, until 2026-12-19 (DECISIONS.md, *zip's reader and gzip's, an image each*),
+ * when it grew by 28 B for seven more images and was cut instead. A missing
+ * image is asked for again each time, which costs the Resource Manager's
+ * lookup and nothing else. */
 void ovl_preload(void)
 {
 }
@@ -44,33 +41,26 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 
 OverlayEntry ovl_image_q(short id, int expected)
 {
-    Handle h, *p;
-    unsigned i = (unsigned short)(id - OVL_ID_CRYPT);
+    Handle h;
     (void)expected;      /* nothing here is ever released, so no caller can
                           * find an image gone — `wa` cannot fire under this
                           * lifetime and the quiet form costs nothing. */
-    if (i >= OVL_IMAGE_MAX) return NULL;
-    p = &gImage[i];
-    if (*p == NULL) {
-        h = GetResource('OVLY', id);
-        if (h != NULL && *h != NULL) {
-            HLock(h);
-            /* AFTER HLock: the fixup writes the address the image will run
-             * at, so the image must not move afterwards. Relocating by its
-             * own address, which is what the eager loader's delta form
-             * reduces to when an image runs where it was read. */
-            ovl_fixup((unsigned char *)*h, (unsigned long)GetHandleSize(h),
-                      (long)*h);
-            /* Executable bytes were just written as data. Inside Macintosh:
-             * Memory requires the flush here exactly as it does for the
-             * bundle (*Stale Instructions*). */
-            ovl_flush_code();
-        } else {
-            h = NOT_THERE;
-        }
-        *p = h;
+    h = GetResource('OVLY', id);
+    if (h == NULL || *h == NULL) return NULL;
+    if (!(HGetState(h) & 0x80)) {
+        HLock(h);
+        /* AFTER HLock: the fixup writes the address the image will run
+         * at, so the image must not move afterwards. Relocating by its
+         * own address, which is what the eager loader's delta form
+         * reduces to when an image runs where it was read. */
+        ovl_fixup((unsigned char *)*h, (unsigned long)GetHandleSize(h),
+                  (long)*h);
+        /* Executable bytes were just written as data. Inside Macintosh:
+         * Memory requires the flush here exactly as it does for the
+         * bundle (*Stale Instructions*). */
+        ovl_flush_code();
     }
-    return *p != NOT_THERE ? (OverlayEntry)(void *)**p : NULL;
+    return (OverlayEntry)(void *)*h;
 }
 
 OverlayEntry ovl_image(short id) { return ovl_image_q(id, 0); }

@@ -61,7 +61,7 @@ static int gFlushRoute = 1;
 static short gROM85 = 1;          /* >0: a 128K ROM, so a trap can exist */
 
 #define MAX_BLK   64
-#define MAX_RES   32
+#define MAX_RES   48
 
 /* One mapping per block, with the block's last byte flush against a guard
  * page. `cell` is the master pointer; a Handle is its address, which is why
@@ -209,6 +209,11 @@ void SetHandleSize(Handle h, Size n)
 
 void HLock(Handle h)   { Blk *b = blk_of(h); if (b) b->locked = 1; }
 void HUnlock(Handle h) { Blk *b = blk_of(h); if (b) b->locked = 0; }
+signed char HGetState(Handle h)
+{
+    Blk *b = blk_of(h);
+    return (signed char)(b && b->locked ? 0x80 : 0);
+}
 void HNoPurge(Handle h) { (void)h; }
 
 /* A Macintosh moves the block as high in the heap as it can; what matters to

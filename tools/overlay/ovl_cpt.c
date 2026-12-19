@@ -1,4 +1,6 @@
-/* ovl_cptdd.c — Compact Pro and DiskDoubler as an overlay.
+/* ovl_cpt.c — Compact Pro as an overlay, and the match of its sets.
+ * DiskDoubler left for ovl_dd.c on 2026-12-19 (DECISIONS.md, *DiskDoubler
+ * and Compact Pro, an image each*): a Compact Pro archive kept its 9 KB.
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -25,8 +27,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return 0x4F4B;
     case OVL_CPT_EXTRACT:
         return (int32_t)unc_cpt_extract((UncCtx *)a);
-    case OVL_DD_EXTRACT:
-        return (int32_t)unc_dd_extract((UncCtx *)a);
     /* A Compact Pro set keeps this image and not the sniffer's, and its
      * parts are still being matched while it is read: the part search a
      * disk swap starts (mac/ovl_shim.c, unc_segment_match). */

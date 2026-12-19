@@ -22,6 +22,7 @@ Size   GetHandleSize(Handle h);
 void   SetHandleSize(Handle h, Size n);
 void   HLock(Handle h);
 void   HUnlock(Handle h);
+signed char HGetState(Handle h);          /* bit 7: locked */
 void   HNoPurge(Handle h);
 void   MoveHHi(Handle h);
 OSErr  MemError(void);

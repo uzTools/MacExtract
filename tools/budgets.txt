@@ -12,48 +12,55 @@
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=224332   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=27396
+UNC_MAC_CODE_DEFAULT=224320   # the resident control (UNC_OVL_RESIDENT)
+UNC_MAC_A5_DEFAULT=27376
 UNC_MAC_CODE_EAGER=31016      # the shipped build
 UNC_MAC_A5_EAGER=5608
-UNC_MAC_CODE_LAZY=30164       # the lazy lifetime (UNC_OVL_LAZY)
+UNC_MAC_CODE_LAZY=30112       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-TIERS_CONTROL=251728          # the control's CODE + A5
-OVL_SAVED=215104              # the control's CODE + A5 less the shipped build's
-BUNDLE=249092                 # ovl_bundle.bin
+TIERS_CONTROL=251696          # the control's CODE + A5
+OVL_SAVED=215072              # the control's CODE + A5 less the shipped build's
+BUNDLE=254668                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=7522
-IMAGE_BINHEX=8138
+IMAGE_BINHEX=5572
 IMAGE_BTOA=2548
 IMAGE_CODECS=6088
-IMAGE_CPTDD=16394
 IMAGE_CRYPT=9260
-IMAGE_EXO=29936
-IMAGE_LZH=10202
+IMAGE_EXO=21032
+IMAGE_LZH=7510
 IMAGE_NOW=4948
 IMAGE_PACKIT=2278
-IMAGE_SPACESAVER=16236
+IMAGE_SPACESAVER=3418
 IMAGE_STUFFIT=11146
 IMAGE_SQP=1736
 IMAGE_SUPERDISK=6628
 IMAGE_TEXT=12614
-IMAGE_ZIPOLD=26290
+IMAGE_ZIPOLD=11648
 IMAGE_SNIFF=24018
 IMAGE_DESTDLG=5056
-IMAGE_SEGSETUP=4090
+IMAGE_SEGSETUP=4262
 IMAGE_SEGRUN=9994
 IMAGE_YENC=3176
-IMAGE_NUFX=11082
+IMAGE_NUFX=6700
 IMAGE_COMPRESSZ=682
 IMAGE_ARSENIC=5520
 IMAGE_CCUBE=5050
 IMAGE_SIT13=5450
 IMAGE_SIT14=2650
+IMAGE_CPT=6342
+IMAGE_DD=13208
+IMAGE_MACBIN=2680
+IMAGE_MARTOME=14776
+IMAGE_NUFXZ=4710
+IMAGE_SSALG=13422
+IMAGE_ZIP=9590
+IMAGE_LZHDYN=2986
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=37760           # MacExtract.code.bin
-APP_BUNDLE_FILE=249092        # ovl_bundle.bin
+APP_BUNDLE_FILE=254668        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build
 TIERS_MACHINE_SYS3_512K=414224   # System 3.0, Macintosh 512Ke

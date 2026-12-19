@@ -1,5 +1,6 @@
-/* ovl_exo.c — zip and gzip as an overlay, with zlib (tar is in ovl_zipold.c
- * since 2026-10-17, and Unix compress in ovl_compressz.c since 2026-12-15).
+/* ovl_exo.c — gzip as an overlay, with zlib, which zip's reader in ovl_zip.c
+ * calls into (ovl_zlibcall.c) — since 2026-12-19; tar is in ovl_zipold.c
+ * since 2026-10-17, and Unix compress in ovl_compressz.c since 2026-12-15.
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -12,6 +13,7 @@
 #include "overlay.h"
 #include "ovl_host_gen.h"
 #include "ovl_sittrack.h"
+#include "ovl_zlibcall.h"
 
 /* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
  * leaves out of the image and mkoverlay.sh refuses. */
@@ -49,8 +51,12 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     switch (which) {
     case OVL_SELFTEST:
         return 0x4F4B;
-    case OVL_ZIP_EXTRACT:
-        return (int32_t)unc_zip_extract((UncCtx *)a);
+    case OVL_ZLIB_INFLATE: {
+        const ZlibArgs *z = (const ZlibArgs *)a;
+        return (int32_t)unc_inflate_raw(z->in, z->al, z->obuf, z->ocap,
+                                        z->maxout, z->produced, z->crc,
+                                        z->emit, z->ectx);
+    }
     case OVL_GZIP_EXTRACT:
         return trk_extract(host, unc_gzip_extract, (UncCtx *)a);
     default:

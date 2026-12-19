@@ -93,11 +93,11 @@
      * own reader and what the format under it keeps, when the first bytes of \
      * its payload say (KEEP_PEEK; mac/release_plan.inc.c). */ \
     FORMAT(UNC_FORMAT_MACBINARY, "MacBinary", ENVELOPE, unc_macbinary_extract, \
-           RUN(OVL_ID_BINHEX, OVL_MACBINARY_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_MACBIN, OVL_MACBINARY_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_APPLESINGLE, "AppleSingle", ENVELOPE, unc_appledouble_extract, \
-           RUN(OVL_ID_BINHEX, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_MACBIN, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_APPLEDOUBLE, "AppleDouble", ENVELOPE, unc_appledouble_extract, \
-           RUN(OVL_ID_BINHEX, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_MACBIN, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BINHEX, "BinHex 4", ENVELOPE, unc_binhex_extract, \
            RUN(OVL_ID_BINHEX, OVL_BINHEX_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     /* .hex and .hcx, both written by BinHex 2.0 (src/fmt_hecx.c). An envelope \
@@ -116,7 +116,7 @@
     /* One stream in a frame, as `.Z`: mar 0.2.0's other compressed form of a \
      * MAR (src/fmt_lz4.c). */ \
     FORMAT(UNC_FORMAT_LZ4, "LZ4", ENVELOPE, unc_lz4_extract, \
-           RUN(OVL_ID_ZIPOLD, OVL_LZ4_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_MARTOME, OVL_LZ4_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_UU, "uuencode", ENVELOPE, unc_uu_extract, \
            RUN(OVL_ID_TEXT, OVL_UU_EXTRACT, RUN_CODECS), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BTOA, "btoa", ENVELOPE, unc_btoa_extract, \
@@ -141,7 +141,7 @@
            JOIN_EMIT(SEG_HOOK_SIT)) \
     FORMAT(UNC_FORMAT_SPACESAVER, "StuffIt SpaceSaver", FILE, unc_spacesaver_extract, \
            RUN(OVL_ID_SPACESAVER, OVL_SPACESAVER_EXTRACT, RUN_CODECS), \
-           KEEP(0), NOJOIN) \
+           KEEP(KEEP_SSALG), NOJOIN) \
     /* An envelope: one file in, one file out — and the file PF Encrypt puts \
      * in is always a StuffIt archive it made first (fmt_pf.c), unwrapped \
      * next. Its cipher calls cross to the crypt image through the resident \
@@ -155,15 +155,15 @@
      * joined parts, and matched in that reader's image, which the set keeps \
      * (RUN_MATCH). */ \
     FORMAT(UNC_FORMAT_COMPACTPRO, "Compact Pro", FILE, unc_cpt_extract, \
-           RUN(OVL_ID_CPTDD, OVL_CPT_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
+           RUN(OVL_ID_CPT, OVL_CPT_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
     FORMAT(UNC_FORMAT_CPTSEG, "Compact Pro segment", PART, 0, \
-           RUN(OVL_ID_CPTDD, OVL_CPT_EXTRACT, RUN_CODECS | RUN_MATCH), \
+           RUN(OVL_ID_CPT, OVL_CPT_EXTRACT, RUN_CODECS | RUN_MATCH), \
            KEEP(KEEP_CRYPT), JOIN_READ(SEG_ADDRESSED, unc_cpt_extract)) \
     \
     /* DiskDoubler, and its `SPLT` sets: the only scheme whose parts state their \
      * own payload length, joined into one FILE. */ \
     FORMAT(UNC_FORMAT_DISKDOUBLER, "DiskDoubler", FILE, unc_dd_extract, \
-           RUN(OVL_ID_CPTDD, OVL_DD_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_DD, OVL_DD_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_DDSEG, "DiskDoubler split", FILE, unc_ddseg_extract, \
            RUN(OVL_ID_SNIFF, OVL_DDSEG_EXTRACT, 0), NOKEEP, \
            JOIN_EMIT(SEG_HOOK_DD)) \
@@ -172,23 +172,23 @@
      * KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, which nothing else \
      * calls. */ \
     FORMAT(UNC_FORMAT_ZIP, "Zip", FILE, unc_zip_extract, \
-           RUN(OVL_ID_EXO, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
-           KEEP(KEEP_CRYPT | KEEP_ZIPOLD), NOJOIN) \
+           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
+           KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), NOJOIN) \
     FORMAT(UNC_FORMAT_ZIPSEG, "Zip segment", FILE, unc_zipseg_extract, \
-           RUN(OVL_ID_EXO, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
-           KEEP(KEEP_CRYPT | KEEP_ZIPOLD), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
+           RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS | RUN_ZIPOLD), \
+           KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
     \
     /* The rest of the archives, each in its own image or beside a relative. */ \
     FORMAT(UNC_FORMAT_PACKIT, "PackIt", FILE, unc_packit_extract, \
            RUN(OVL_ID_PACKIT, OVL_PACKIT_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
     FORMAT(UNC_FORMAT_LZH, "LZH", FILE, unc_lzh_extract, \
-           RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEP(KEEP_LZHDYN), NOJOIN) \
     FORMAT(UNC_FORMAT_ARC, "ARC", FILE, unc_arc_extract, \
            RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
     /* ShrinkIt / NuFX: no password anywhere in the format. Its own image, \
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \
-           RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, RUN_CODECS), KEEP(KEEP_NUFXZ), NOJOIN) \
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
@@ -197,23 +197,25 @@
      * anywhere in it, and its own expander never asks for one. */ \
     FORMAT(UNC_FORMAT_SQP, "AppleLink package", FILE, unc_sqp_extract, \
            RUN(OVL_ID_SQP, OVL_SQP_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
-    /* Tar is in zip's old-methods image; src/fmt_tar.c says why. */ \
+    /* Tar is in zip's old-methods image; src/fmt_tar.c says why. MAR, the Tome \
+     * and Apple Backup, which read nothing of zip's or tar's, are in one of \
+     * their own (ovl_martome.c). */ \
     FORMAT(UNC_FORMAT_TAR, "Tar", FILE, unc_tar_extract, \
            RUN(OVL_ID_ZIPOLD, OVL_TAR_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     /* MAR beside it: stored forks, no codec, no password (src/fmt_mar.c). Not \
      * an envelope even as a `.mac`, which holds one file: the format is the \
      * same when it holds a folder. */ \
     FORMAT(UNC_FORMAT_MAR, "MAR", FILE, unc_mar_extract, \
-           RUN(OVL_ID_ZIPOLD, OVL_MAR_EXTRACT, 0), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_MARTOME, OVL_MAR_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* And the Installer Tome: its own window, no codec (src/fmt_tome.c). */ \
     FORMAT(UNC_FORMAT_TOME, "Installer Tome", FILE, unc_tome_extract, \
-           RUN(OVL_ID_ZIPOLD, OVL_TOME_EXTRACT, 0), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_MARTOME, OVL_TOME_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* Apple Backup, one disk of a set: read only as a set, a set of one \
      * included, because only the joiner can hand the reader the next disk. \
      * Addressed, its reader asking for each disk in turn and never reading \
      * past one's used length; matched in its reader's image (fmt_abk.c). */ \
     FORMAT(UNC_FORMAT_ABK, "Apple Backup", PART, 0, \
-           RUN(OVL_ID_ZIPOLD, OVL_ABK_EXTRACT, RUN_MATCH), KEEP(0), \
+           RUN(OVL_ID_MARTOME, OVL_ABK_EXTRACT, RUN_MATCH), KEEP(0), \
            JOIN_READ(SEG_ADDRESSED, unc_abk_extract)) \
     \
     /* MIME. A message keeps the whole bundle: its parts can be anything. A \

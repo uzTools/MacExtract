@@ -113,7 +113,8 @@ RESIDENT_FLAGS = ["-O3", "-DNDEBUG", "-mcpu=68000", "-Os", "-Wno-multichar",
                   "-freorder-blocks-algorithm=simple", "-fipa-icf",
                   "-ffunction-sections", "-DUNC_AT_OVERLAY"]
 # tools/overlay/mkoverlay.sh's ovl_cc(); check_flags() compares.
-OVERLAY_FLAGS = ["-Os", "-mcpu=68000", "-mpcrel", "-ffunction-sections",
+OVERLAY_FLAGS = ["-Os", "-mcpu=68000", "-mpcrel", "-DOVL_IMAGE=1",
+                 "-ffunction-sections",
                  "-fdata-sections", "-fno-builtin",
                  "-fno-tree-loop-distribute-patterns"]
 # FORMATS.md *Stack*'s command. -ffunction-sections changes no frame (checked
@@ -355,6 +356,9 @@ CLASSES["SegDriveOf"] = [SH + "ovl_segrun.c:SegDriveOf"]
 # and the engine's, through the same table
 # what the joiner (in ovl_segrun) calls through SegRunFns, and the shell
 # calls through SegRunExports
+# Readers whose source two images compile: the image that keeps each.
+SHARED_READER = {"unc_gzip_extract": "exo", "unc_zip_extract": "zip",
+                 "unc_cpt_extract": "cpt", "unc_dd_extract": "dd"}
 # ovl_call (mac/ovl_shim.c): an image entered by id. Its targets are its
 # callers' (indirect(), clone_decoder_shims()), never a class's.
 CLASSES["ovl_call"] = ["ovl_shim.c:ovl_call"]
@@ -915,6 +919,23 @@ class Graph:
                 ("sit13", "unc_sit13_decode"), ("sit14", "unc_sit14_decode"),
                 ("arsenic", "unc_arsenic_decode"),
                 ("ccube", "unc_ccube_decode")]), "image")]
+        # The other formats' methods in images of their own: zip's zlib, ShrinkIt's
+        # deflate and bzip2, SpaceSaver's methods 3 and 4, LZH's -lh2- and -lh3-.
+        if fil == "ovl_zlibcall.c" and last == "call":
+            return [(self.call_clone("zlibcall", [
+                ("exo", "unc_inflate_raw")]), "image")]
+        if fil == "ovl_nufxcall.c" and last == "call":
+            return [(self.call_clone("nufxcall", [
+                ("nufxz", "unc_nufx_inflate"), ("nufxz", "unc_bz2_decode")]),
+                "image")]
+        if fil == "ovl_sscall.c" and last == "call":
+            return [(self.call_clone("sscall", [
+                ("ssalg", "unc_ss_alg3"), ("ssalg", "unc_ss_alg4")]),
+                "image")]
+        if fil == "ovl_lzhcall.c" and last == "call":
+            return [(self.call_clone("lzhcall", [
+                ("lzhdyn", "unc_lzdyn_decode"),
+                ("lzhdyn", "unc_lzst0_decode")]), "image")]
         if fil == "ovl_shim.c" and last in ("e", "OVL_CALL", "VOID_KEYED",
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:
@@ -944,6 +965,13 @@ class Graph:
         imgs = sorted(set(k[0] for k in self.by_name.get(name, ())
                           if k[0] not in ("resident", "lib")
                           and not self.is_forward(self.fns[k])))
+        # A source linked into two images (fmt_exo.c in zip's and gzip's,
+        # fmt_cpt.c in Compact Pro's and DiskDoubler's, fmt_spacesaver.c's
+        # and fmt_nufx.c's pieces) defines both formats' readers in both
+        # objects, and --gc-sections keeps one: the one the format's run row
+        # names (src/unc_formats.h).
+        if len(imgs) > 1 and name in SHARED_READER:
+            imgs = [SHARED_READER[name]]
         if len(imgs) != 1:
             die("shim %s: defined in images %s" % (name, imgs))
         return imgs[0]

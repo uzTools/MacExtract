@@ -53,7 +53,7 @@ OVL_ID=$(python3 tools/overlay/ovlid.py "${OVL_ID:-OVL_ID_CRYPT}") || exit 1
 # OVL_DEFS: a shell image's build switches, as the application's
 # (mac/CMakeLists.txt, OVL_SHELL_DEFS); empty for every other image.
 ovl_cc() {
-    "${OVL_TOOL}gcc" -c -Os -mcpu=68000 -mpcrel \
+    "${OVL_TOOL}gcc" -c -Os -mcpu=68000 -mpcrel -DOVL_IMAGE=1 \
         -ffunction-sections -fdata-sections -fno-builtin \
         -fno-tree-loop-distribute-patterns \
         -Itools/overlay -Iinclude -Isrc ${OVL_INC:+-I$OVL_INC} ${OVL_DEFS} \

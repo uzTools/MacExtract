@@ -180,21 +180,31 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
-## Images two formats share: methods and containers in images of their own
+## Images two formats share: what is left of the split
 
-**Open: StuffIt done, the other families not.** StuffIt's four large methods
-are images of their own, released by what an archive's headers name
-(DECISIONS.md 2026-12-19, *StuffIt's methods, each in its own image*). Left:
-a gzip still keeps zlib's 18.5 KB and zip's reader, a zip keeps gzip's; every
-other family keeps what its image holds (DECISIONS.md 2026-12-15, *the .Z that
-kept zlib*). An inflate over the codecs' Huffman in place of zlib was 2.5x
-slower on the 68000 (measured, tick probe, three fixtures).
-
-**What would close it:** each family split as StuffIt was, at 0 B resident,
-with its released bytes and largest free block measured, and its headers known
-before the budget is taken (the count, a listing at extraction start, the
-envelope tracker). A method no bigger than an image's own cost (about 200 B
-after the StuffIt trims) stays in its container or the codecs image.
+**Open, small.** StuffIt's methods, Compact Pro and DiskDoubler, zip and
+gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and MacBinary, ShrinkIt's
+deflate and bzip2, SpaceSaver's Alg 3/4 and LZH's -lh2-/-lh3- are images of
+their own (DECISIONS.md 2026-12-19, one entry each). What is left, sized from
+the symbol tables (*measured*), none a decision to leave but each a price:
+- **zip's Shrink, Reduce and Implode (3.4 KB)** stay in the image tar and zip
+  share with the Mac OS X sidecars; a deflate-only zip could give them back
+  from its listing, a tar never reads them. Needs the sidecars out of that
+  image first (+0.3 KB of image to exist).
+- **The ciphers (9.3 KB)** stay for every StuffIt classic, PackIt and ARC
+  archive, because the listing does not say whether an entry is encrypted;
+  Compact Pro, zip and StuffIt 5 already say (`unc_archive_encrypted`).
+- **uuencode and base64 in MIME's image (5.4 KB of its 12.6 KB)**: a `.uu`
+  could keep 7.2 KB less, at 5.4 KB more in the bundle that every format
+  keeping the whole bundle holds; MIME calls `unc_b64_feed` per character,
+  so the two cannot be an image it calls.
+- **ARC's Crushed, Distilled and Trimmed (about 2.7 KB)** run as a per-byte
+  pull inside `arc_raw_byte`; in an image they would cost a call per output
+  byte (not priced on the 68000).
+- **Under 2 KB to free, so not split:** SuperDisk! (its Huffman block reader,
+  about 0.6 KB of 6.6 KB), Now Compress (Huffman and LZSS, 0.6 KB of 4.9 KB),
+  PackIt (2.3 KB whole), AppleLink package (1.7 KB), btoa (2.5 KB), yEnc
+  (3.2 KB, one method), Unix compress (0.7 KB).
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 

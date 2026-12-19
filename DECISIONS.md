@@ -712,6 +712,13 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-18 (the helpers as a tar on the 400K) — the 400K MFS floppy carries the 25 helpers as MacExtract-Helpers.tar.gz, typed Gzip/MExt, 9,375 B, in place of the 93,300 B zip: 84 KB free, not 2 KB; the zip stays the download; 25 of 25 equal the zip's on an emulated 1 MB Plus and 512Ke
 - 2026-12-18 (the one way into an image) — `ovl_run` and the segment set's three sniffer hooks go through one resident `ovl_call`, `ovl_seg_hook` removed; shipped (eager) CODE −16 B, A5 −16 B; lazy A5 +16 B; deepest stack chain +16 B (3,472 B); no behaviour change
 - 2026-12-19 (StuffIt's methods, each in its own image) — methods 13, 14, 15 and C-Cube are images of their own, and a StuffIt archive gives back those no entry uses: counted by the dialog, walked at extraction start, or tracked through an envelope as it is written; 12–18 KB more budget at 1 MB in all four cases, resident −32 B shipped, about 1 s more before the first entry when Extract beats the count
+- 2026-12-19 (Compact Pro and DiskDoubler, an image each) — `ovl_cptdd` is `ovl_cpt` (6,342 B) and `ovl_dd` (13,208 B, with the RLE and LZH forks it shares with Compact Pro copied in); a Compact Pro archive keeps 10,052 B less, a DiskDoubler one 3,188 B; 0 B resident
+- 2026-12-19 (zip's reader and gzip's, an image each) — zip's reader is `ovl_zip` (9,590 B), calling zlib in `ovl_exo` (21,032 B, gzip's) through `ovl_call`; a gzip keeps 8,904 B less, a zip 686 B more; lazy loader's handle table removed; 0 B resident
+- 2026-12-19 (what zip and tar kept that only a Tome reads) — MAR, the LZ4 frame, Apple Backup and the Installer Tome are `ovl_martome` (14,776 B), out of `ovl_zipold` (26,290 → 11,648 B): a zip, a tar and a `.tar.gz` keep 14.6 KB less, a MAR 11.5 KB less; 0 B resident
+- 2026-12-19 (the envelopes a Macintosh file travels in, an image each) — MacBinary and AppleSingle/AppleDouble are `ovl_macbin` (2,680 B), out of `ovl_binhex` (8,138 → 5,572 B): a BinHex layer keeps 2.6 KB less, a MacBinary layer 5.5 KB less; 0 B resident
+- 2026-12-19 (ShrinkIt's deflate and bzip2, an image of their own) — `ovl_nufxz` (4,710 B) is released unless a thread names format 6 or 7: an LZW ShrinkIt archive keeps 4,384 B less; 0 B resident
+- 2026-12-19 (SpaceSaver's Alg 3 and Alg 4, an image of their own) — `ovl_ssalg` (13,422 B, the 9.7 KB dictionary in it) is released unless a fork names method 3 or 4: a stored or "Original" SpaceSaver file keeps 12,816 B less; 0 B resident
+- 2026-12-19 (LZH's -lh2- and -lh3-, an image of their own) — `ovl_lzhdyn` (2,986 B) is released unless an entry is -lh2- or -lh3-: every real LZH archive keeps 2,692 B less; 0 B resident
 
 ---
 
@@ -30379,3 +30386,118 @@ too, and as `MMx.bin` as before; `derived-DigSim_RAM_Circuit.cpt
 **Evidence.** A build that drops method 13 on purpose fails each path: the dialog's count (output INCOMPLETE through `interactive.py`), the listing at extraction start (`e1=-3`), the tracker (0 of 17 files from the `.sit.hqx` chain). The tracker against the engine's listing, natively, on all 529 StuffIt streams in random 1–7 B and 1–4,000 B chunks: 528 agree, and on the one the listing fails the tracker keeps everything; a mutant disagrees on 32. Emulator: 264 of 266 StuffIt fixtures byte-exact (the two others fail alike on the control: a 128-record grid, a 1440K destination), 262 of 262 wrapped, and OTCFM68KGlue and KeyGraphics byte-exact through both envelopes in the real application. The differential suite, `run_tiers --check`, `stack_depth` (3,472 B) and `ci.sh` green.
 
 **Probe builds only:** budget probes keep the completion alert and report the largest free block, because the autotest runs an envelope's outer layer alone. Shipped builds are unchanged by that.
+
+## 2026-12-19 (Compact Pro and DiskDoubler, an image each) — `ovl_cptdd` is `ovl_cpt` (6,342 B) and `ovl_dd` (13,208 B, with the RLE and LZH forks it shares with Compact Pro copied in); a Compact Pro archive keeps 10,052 B less, a DiskDoubler one 3,188 B; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** One format, one image: the format table's run row names it and the release keeps the row's image, so there is no plan and no headers to read. DiskDoubler's method 1 reads a fork as Compact Pro's RLE and LZH do (`fmt_dd.c` calls `unc_cpt_rle_*` and `unc_cpt_lzh_fork`), so `ovl_dd` links `fmt_cpt.c` too and `--gc-sections` keeps 3.4 KB of it.
+
+| archive | budget | largest free block |
+|---|---|---|
+| derived-BootTime.cpt, derived-Education7.1.cpt (Compact Pro) | 775,408 → 785,460 (+10,052) | +10,052 |
+| synth-dd-m3.dd, ddtf-dd377ad.dd, im2-DD3.7.7AuxFiles.dd (DiskDoubler) | 775,408 → 778,596 (+3,188) | +3,188 |
+| lipservice.bin (a Compact Pro archive inside MacBinary: the layer, which keeps `ovl_cpt` for a payload it cannot name) | 723,208 → 738,548 (+15,340) | +15,340 |
+
+**Costs.** Bundle +3,168 B (DiskDoubler's copy of the forks), which every format that keeps the whole bundle pays (MIME, the sets, Private File, an envelope naming nothing): −3,188 B of budget there. `ovl_cpt`'s name is `ovl_cptdd`'s no longer; its sets' match stays with it (`RUN_MATCH`).
+
+**Evidence.** Emulator, autotest at 4 MB: all 74 fixtures of `tools/vmac/sample.txt` byte-exact (six Compact Pro, nine DiskDoubler among them), and `derived-Education7.1.cpt`, `ddtf-dd377ad.dd` (a mixed-method one), `ddtf-ddpro411ad1.dd`, `im2-DD3.7.7AuxFiles.dd`, `synth-dd-m4.dd`. Ticks (tick probe, 4M-1x): `derived-Education7.1.cpt` 1,122 → 1,122, `im2-DD3.7.7AuxFiles.dd` 411 → 411. Unit tests (2,419), the differential suite, the host lane under qemu-m68k (23 fixtures byte-exact through the split images, both lifetimes) and `run_tiers.py --check` (no tally moves) green. The images are the run row's, so there is no release path to break; the peek path that keeps `inner` is shared with every envelope (below).
+
+**Not taken.** DiskDoubler calling Compact Pro's image for those two forks: a DiskDoubler archive keeps both, 3,188 B less freed than the copy frees and no bundle cost; the copy was chosen because Compact Pro's 128 fixtures are the case that matters.
+
+## 2026-12-19 (zip's reader and gzip's, an image each) — zip's reader is `ovl_zip` (9,590 B), calling zlib in `ovl_exo` (21,032 B, gzip's) through `ovl_call`; a gzip keeps 8,904 B less, a zip 686 B more; lazy loader's handle table removed; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** `ovl_exo` (29,936 B) keeps gzip and zlib; `ovl_zip` is `fmt_exo.c`'s zip half with `unc_inflate_raw` defined as a call into `ovl_exo` (`ovl_zlibcall.c`; the callbacks and buffers are the caller's pointers). A zip row keeps both (`KEEP_ZLIB`), a gzip row `ovl_exo` alone; zlib is shared, so a zip pays 686 B for the second image to exist.
+
+| archive | budget | largest free block |
+|---|---|---|
+| synth-exo-gz.gz (gzip) | 701,412 → 720,196 (+18,784) | +18,784 |
+| PCCTS.tar.gz (gzip layer; `.tar` inside keeps `ovl_zipold`) | 707,428 → 730,804 (+23,376) | +23,376 |
+| synth-exo-zip-deflate.zip, synth-exo-zip-reduce.zip, 4acalc.zip, shrink-wild-titanic.zip | 735,564 → 749,508 (+13,944) | +13,944 |
+
+A zip's figure is mostly `ovl_zipold`'s (next entry): its own two images cost 686 B more than `ovl_exo` did.
+
+**Costs.**
+- No image is read after the budget is taken: the kept images are the bundle's, read at launch, and the three method images' headers are listed before it (one more read of the archive's headers when Extract beats the count; not timed, and no disk swap traced here).
+- `ovl_call` crosses once per zip entry, at `unc_inflate_raw`; the zip reader's stack grows by that call (`stack_depth` 3,472 B, unchanged: the deepest chain is not zip's).
+- The lazy loader kept a handle per image id, 4 B of A5 each, and 7 more images made +32 B on the lazy configuration: it now asks the Resource Manager each time and treats a locked handle as relocated (`HGetState`), which is 124 B of A5 and 52 B of CODE less on that configuration (`mac/ovl_load_lazy.c`; the host lane's mock gained `HGetState`). Eager is unchanged; the lazy lifetime is not shipped.
+- Resident, all seven families of 2026-12-19 together, against 5aeba823 (measured): eager CODE/A5 31,016/5,608 → 31,016/5,608 (0); lazy CODE 30,164 → 30,112 and A5 5,692 → 5,568; the resident control CODE 224,332 → 224,320 and A5 27,396 → 27,376. Inside the control's figures: SpaceSaver's `method_data` +24 B, NuFX's wrapper +4 B and LZH's +12 B, less what passing NuFX's inflate helpers one pointer instead of two saved (`nf_ipush` −16 B, `nf_icodes` −8 B). The seven were landed in one commit because the control's total, not each family's, is what is held to 0.
+
+**Evidence.** Emulator: the sample's five zips and gzips and `synth-exo-zip-{deflate,implode,reduce,store}.zip`, `shrink-wild-BBA.zip`, `reduce-wild-america.zip`, `4acalc.zip`, `libarchive-zip-mac-metadata.zip` (sidecars through the shared image), `synth-exo-gz.gz`, `synth-exo-gz-named.gz`, `PCCTS.tar.gz` byte-exact. A build that does not keep `ovl_exo` for a zip fails: `synth-exo-zip-deflate.zip` 1 file of 4 (`4acalc.zip`, which holds no deflate entry, still passes). Ticks: `4acalc.zip` 275 → 275, `PCCTS.tar.gz` 889 → 889. `stack_depth` (3,472 B) and `run_tiers.py --check` green.
+
+**Not taken.** zlib as its own image beside both readers: gzip would keep two images and no zip would pay less. An inflate over the codecs' Huffman (NuFX's) was 2.5x slower on the 68000 (2026-12-15, *the .Z that kept zlib*).
+
+## 2026-12-19 (what zip and tar kept that only a Tome reads) — MAR, the LZ4 frame, Apple Backup and the Installer Tome are `ovl_martome` (14,776 B), out of `ovl_zipold` (26,290 → 11,648 B): a zip, a tar and a `.tar.gz` keep 14.6 KB less, a MAR 11.5 KB less; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** Those four readers called no codec and shared nothing with zip's old methods or tar; they sat in `ovl_zipold` since 2026-11. Each format's run row names `ovl_martome` now; the LZ4 frame and the MAR in it still share one image (kept twice, given back once, DECISIONS.md 2026-11-04, *the frame mar 0.2.0 reads*).
+
+| archive | budget | largest free block |
+|---|---|---|
+| derived-PCCTS.tar | 765,512 → 780,156 (+14,644) | +14,644 |
+| synth-mar-tree.mar, tome-wild-install7 | 765,512 → 777,028 (+11,516) | +11,516 |
+| synth-mar-tree.mar.lz4 | 737,376 → 748,720 (+11,344) | +11,344 |
+| a2ps.V4.3.tar.Z (the `.Z` layer, whose payload names Tar) | 736,680 → 751,152 (+14,472) | +14,472 |
+
+**Costs.** Bundle +144 B (a second image's directory entry and its own copies of `unc_bufin_next`, `unc_alloc` and `unc_free`).
+
+**Evidence.** Emulator: the sample's three tars and `derived-PCCTS.tar`, `synth-exo-tar.tar`, `synth-mar-tree.mar`, `synth-mar-tree.mar.lz4`, `synth-mar020.mar.lz4`, `mar-wild-mar020.mar`, `synth-mar-single.mac`, `tome-wild-websharing` byte-exact; `tome-wild-install7` (7 files of 13) fails identically on 5aeba823. Ticks: `derived-PCCTS.tar` 286 → 286, `synth-mar-tree.mar` 62 → 62, `tome-wild-websharing` 14,724 → 14,724. No Apple Backup set was run in the application (`abk-perf*` are disks of a set); its reader is unchanged and its set match is the same `RUN_MATCH` row.
+
+**Not taken.** Shrink, Reduce and Implode (3.4 KB) out of `ovl_zipold` as well, so that a tar and a deflate-only zip drop them: the sidecar code zip and tar share is in the same image and would have to be its own, and a zip's methods need its listing. OPEN_ITEMS.md.
+
+## 2026-12-19 (the envelopes a Macintosh file travels in, an image each) — MacBinary and AppleSingle/AppleDouble are `ovl_macbin` (2,680 B), out of `ovl_binhex` (8,138 → 5,572 B): a BinHex layer keeps 2.6 KB less, a MacBinary layer 5.5 KB less; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** An envelope's layer keeps its own reader and what its payload names, so a `.hqx` carried MacBinary's and AppleSingle's code and a `.bin` BinHex's and `.hex`'s. By format, no plan.
+
+| archive (the layer, run alone) | budget | largest free block |
+|---|---|---|
+| macburger-helper.hqx (BinHex) | 716,372 → 718,768 (+2,396) | +2,396 |
+| lipservice.bin (MacBinary) | 723,208 → 738,548 (+15,340, of which 10,052 is `ovl_cpt`'s) | +15,340 |
+
+**Costs.** Bundle +124 B. The layer under it gives its reader back as before (`release_layer`).
+
+**Evidence.** Emulator: the sample's five MacBinary and four BinHex fixtures byte-exact, with every `.sit.bin`/`.sit.hqx` and Compact Pro chain among them (`3d_windows.sea.bin`, `macburger-helper.hqx`). Ticks: `macburger-helper.hqx` 1,301 → 1,301. A build that drops the peeked inner format's image from the plan still extracts `PCCTS.tar.gz`, `3d_windows.sea.bin` and `macburger-helper.hqx` byte-exact, by reading the bundle again for the layer under the envelope (the wrong-peek path, mac/ovl_load_eager.c): that path is a disk read, so the plan, not the fallback, is what the budget tables assume, and **this mutant is not a test of the plan** (not measured: whether `wa` fires).
+
+**Not taken.** uuencode and base64 out of MIME's image (a `.uu` would keep 7.2 KB less): MIME calls `unc_b64_feed` per character, so the two must stay in its image, and a second copy for the envelopes adds 5.4 KB to the bundle every whole-bundle format holds. OPEN_ITEMS.md.
+
+## 2026-12-19 (ShrinkIt's deflate and bzip2, an image of their own) — `ovl_nufxz` (4,710 B) is released unless a thread names format 6 or 7: an LZW ShrinkIt archive keeps 4,384 B less; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** NuFX thread formats 6 (deflate) and 7 (bzip2) are `ovl_nufxz`, called by `ovl_nufx` through `ovl_call` (`ovl_nufxcall.c`). The plan keeps it when the headers name 6 or 7 (`NUFXZ_BITS`), from the destination dialog's count, else a listing at extraction start, else always (an envelope, or a listing that did not finish). `fmt_nufx.c`'s deflate moved to `fmt_nufx_defl.c`, which takes its output through the same `emit` bzip2 does.
+
+| archive | budget | largest free block |
+|---|---|---|
+| Compress.1.1.shk, made-nulib2-lzw1.shk | 780,720 → 785,104 (+4,384) | +4,384 |
+| made-nulib2-deflate.shk, made-nulib2-bzip2.shk | 780,720 → 780,380 (−340) | −340 |
+
+**Costs.** −340 B for the archive that does use them (a second image's overhead), bundle +340 B; the listing before the first entry when Extract beats the count, as StuffIt's (not timed here). Resident: see the zip entry; NuFX's own part is the control's +4 B.
+
+**Evidence.** Emulator, autotest (the listing path): `Compress.1.1.shk` and the other LZW, Squeeze and stored archives byte-exact, `made-nulib2-deflate.shk` and `made-nulib2-bzip2.shk` byte-exact; with `NUFXZ_BITS` zeroed the two fail (4 files of 12) and the LZW one passes; `SixPack.shk` fails identically on 5aeba823 (a resource fork's CRC). Ticks: `Compress.1.1.shk` 594 → 597 (+0.5 %). Through the destination dialog (`interactive.py --chain`, 1 MB, the count path): `Compress.1.1.shk` byte-exact; `made-nulib2-deflate.shk` extracts with no report, its files not compared there (the harness expects names at the volume's root, and an archive of folders makes `Achain`); with the mask zeroed its report is "not enough memory" for every file.
+
+**Not taken.** Squeeze and the two compress thread formats out too: 0.3 KB each in the container.
+
+## 2026-12-19 (SpaceSaver's Alg 3 and Alg 4, an image of their own) — `ovl_ssalg` (13,422 B, the 9.7 KB dictionary in it) is released unless a fork names method 3 or 4: a stored or "Original" SpaceSaver file keeps 12,816 B less; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** Methods 3 and 4 and the preset dictionary they start from are `ovl_ssalg`, called by `ovl_spacesaver` (16,236 → 3,418 B) through `ovl_call` (`ovl_sscall.c`). The listing now reports each fork's method (`method_data`, `method_rsrc`: 0 told nothing before), and the plan keeps the image when either is 3 or 4. The specimens are 94 files: 72 are stored or method 1 or 2.
+
+| archive | budget | largest free block |
+|---|---|---|
+| v2m1-SmallWindow, v2m2-Pager.p, v3m0-Lewis (methods 1, 2, stored) | 775,568 → 788,384 (+12,816) | +12,816 |
+| v3m3-Immortal-1, v3m4-cd_small (methods 3, 4) | 775,568 → 774,948 (−620) | −620 |
+
+**Costs.** −620 B for a file of method 3 or 4, bundle +620 B; the listing is one 84-byte header. Resident: `method_data` is +24 B of the control, inside the totals of the zip entry.
+
+**Evidence.** Emulator, autotest (the listing path): the five specimens `v2m1-SmallWindow`, `v2m2-Pager.p`, `v3m0-Lewis`, `v3m3-Immortal-1`, `v3m4-cd_small` byte-exact against the engine's Linux output (no oracle manifest: `--expect`); with `SSALG_BITS` zeroed the two of method 3 and 4 fail and `v2m1` passes. Ticks: `v2m2-Pager.p` 60 → 60, `v3m3-Immortal-1` 151 → 150. `tests/harness/run_spacesaver.py`: 48 specimens and 2,784 corrupted variants, 0 failures. Through the destination dialog (`interactive.py --chain`, 1 MB): `v3m3-Immortal-1` and `v2m1-SmallWindow` extract with no report (not compared there: one file named for the archive); with the mask zeroed `v3m3-Immortal-1`'s report is "not enough memory".
+
+**Not taken.** A custom dictionary (`--preset`) is not looked at: a file of method 3 or 4 keeps the image whether or not one is given.
+
+## 2026-12-19 (LZH's -lh2- and -lh3-, an image of their own) — `ovl_lzhdyn` (2,986 B) is released unless an entry is -lh2- or -lh3-: every real LZH archive keeps 2,692 B less; 0 B resident
+
+**Claim (measured, against 5aeba823, 1 MB Mac Plus).** `unc_lzdyn.c` (-lh2- adaptive and -lh3- static per block) is `ovl_lzhdyn`, called by `ovl_lzh` through `ovl_call` (`ovl_lzhcall.c`). No archive in the corpus or in reach uses either (run_lzh.py: 21 and 13 entries of a patched encoder's), so the figure is for the archives there are. The listing reports the method's digit (`method_data`); the plan keeps the image when it is 2 or 3 (`-lzs-` reads 3 too and keeps it harmlessly).
+
+| archive | budget | largest free block |
+|---|---|---|
+| lhasa-maclha-l1_lh5.lzh | 781,600 → 784,292 (+2,692) | +2,692 |
+| synth-lh2.lzh (an -lh2- archive written by the patched LHa for UNIX) | 781,600 → 781,292 (−308) | −308 |
+
+**Costs.** −308 B for an -lh2- or -lh3- archive, bundle +308 B; the listing walks every header before the first entry when Extract beats the count; control CODE +12 B and A5 −12 B (the method byte's store and a rounding), inside the totals of the zip entry.
+
+**Evidence.** Emulator, autotest: `lhasa-amiga122-lh4`, `lhasa-maclha-l1_lh5`, `lhasa-maclha-l2_lh1`, `lhasa-unix114i-h2_lh7`, `lhasa-larc333-lz5.lzs`, `aminet-lha_68k.lha` and the sample's five LZH byte-exact, and `synth-lh2.lzh` (a patched LHa for UNIX's -lh2-, not committed); with `LZHDYN_BITS` zeroed `synth-lh2.lzh` fails and the lh5 one passes. Ticks: `aminet-lha_68k.lha` 2,884 → 2,888 (+0.14 %). `tests/harness/run_lzh.py` (182 archives, 21 -lh2- and 13 -lh3- entries) green. Through the destination dialog (`interactive.py --chain`, 1 MB): `lhasa-maclha-l1_lh5.lzh` byte-exact, `synth-lh2.lzh` extracts with no report (not compared there); with the mask zeroed its report is "not enough memory" for both files.
+
+**Not taken.** `-lz5-`/`-lzs-`'s `lzh_larc` (664 B) and the static decoders: the common case.
