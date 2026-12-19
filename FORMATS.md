@@ -2626,7 +2626,8 @@ alone, `CSIT`/`CSIT`.
 
 **Inside is a StuffIt archive**: `PF Encrypt™` stuffs the file first
 (`Forked.sit`, `SITD`/`SIT!`), so a Private File is an **envelope** here
-(*Envelope auto-unwrap*), its reader in the StuffIt `'OVLY'` image.
+(*Envelope auto-unwrap*), its reader in the sniffer's `'OVLY'` image
+(`ovl_sniff`, `OVL_PF_EXTRACT`) and its key setup in the ciphers'.
 
 **The key length is 5 in every file here** (the export build:
 `GetEncryptionKeySize` reads `'KSiz'` 128, absent, and falls back to 5;

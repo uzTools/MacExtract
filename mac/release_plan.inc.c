@@ -38,10 +38,13 @@
  * loses nothing: MIME, whose parts can be anything; the segment schemes
  * that join to a FILE (StuffIt's, DiskDoubler's, plain NAME.001, MIME's
  * partial), because what they join is unknown until it is joined; Private
- * File, whose reader is in the StuffIt image and its key setup in the
+ * File, whose reader is in the sniffer's image and its key setup in the
  * ciphers', and which always decrypts to a StuffIt archive unwrapped next;
  * and any format nobody has added here yet, which is the answer that cannot
- * be wrong. */
+ * be wrong. Each of those peaks flat, at 8.3 KB at most, under a grant of
+ * 25 KB at the smallest tier, and the layer under it is released for its
+ * own format from the whole bundle (DECISIONS.md 2026-12-19, *the formats
+ * that keep the whole bundle*). */
 #include "unc_formats.h"
 
 #define KEEP_ZIPOLD 0x40

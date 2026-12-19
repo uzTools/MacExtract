@@ -719,6 +719,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-19 (ShrinkIt's deflate and bzip2, an image of their own) — `ovl_nufxz` (4,710 B) is released unless a thread names format 6 or 7: an LZW ShrinkIt archive keeps 4,384 B less; 0 B resident
 - 2026-12-19 (SpaceSaver's Alg 3 and Alg 4, an image of their own) — `ovl_ssalg` (13,422 B, the 9.7 KB dictionary in it) is released unless a fork names method 3 or 4: a stored or "Original" SpaceSaver file keeps 12,816 B less; 0 B resident
 - 2026-12-19 (LZH's -lh2- and -lh3-, an image of their own) — `ovl_lzhdyn` (2,986 B) is released unless an entry is -lh2- or -lh3-: every real LZH archive keeps 2,692 B less; 0 B resident
+- 2026-12-19 (the formats that keep the whole bundle) — MIME, the sets that join to a file and Private File keep it: each peaks flat at 8.3 KB at most against 25 KB granted at the smallest tier, so the 5.5 KB the split cost them changes no outcome; measured and stopped
 
 ---
 
@@ -30501,3 +30502,11 @@ A zip's figure is mostly `ovl_zipold`'s (next entry): its own two images cost 68
 **Evidence.** Emulator, autotest: `lhasa-amiga122-lh4`, `lhasa-maclha-l1_lh5`, `lhasa-maclha-l2_lh1`, `lhasa-unix114i-h2_lh7`, `lhasa-larc333-lz5.lzs`, `aminet-lha_68k.lha` and the sample's five LZH byte-exact, and `synth-lh2.lzh` (a patched LHa for UNIX's -lh2-, not committed); with `LZHDYN_BITS` zeroed `synth-lh2.lzh` fails and the lh5 one passes. Ticks: `aminet-lha_68k.lha` 2,884 → 2,888 (+0.14 %). `tests/harness/run_lzh.py` (182 archives, 21 -lh2- and 13 -lh3- entries) green. Through the destination dialog (`interactive.py --chain`, 1 MB): `lhasa-maclha-l1_lh5.lzh` byte-exact, `synth-lh2.lzh` extracts with no report (not compared there); with the mask zeroed its report is "not enough memory" for both files.
 
 **Not taken.** `-lz5-`/`-lzs-`'s `lzh_larc` (664 B) and the static decoders: the common case.
+
+## 2026-12-19 (the formats that keep the whole bundle) — MIME, the sets that join to a file and Private File keep it: each peaks flat at 8.3 KB at most against 25 KB granted at the smallest tier, so the 5.5 KB the split cost them changes no outcome; measured and stopped
+
+**Claim (measured, at 787ed156).** The families' split grew the bundle 249,092 → 254,668 B, which a format that keeps it all pays: at System 6.0.8 / 512 KB its grant is 25,062 B (`run_tiers.py`, `gain(())`), at System 3.0 / 512 KB 120,466 B, at 1 MB 549,350 B. Their peaks are flat and below the smallest: MIME 8,322 B (FORMATS.md, *base64 and MIME*), a join 8,208 B (*Segmented sets on a real Macintosh*), Private File under 6,000 B (`Forked.pf`, `t --budget 6000` passes, 5000 refuses). So the 5.5 KB moves no fixture at any tier; the sample holds none of these formats, and no tally can show it.
+
+**Evidence.** `build/rel/macextract t -nr --budget N`: `synth-os9-mime.mim` passes at 9,000 and needs 192 B more at 8,000; `ddtf-dd377ad.dd.1` passes at 6,000; `Forked.pf` (the Private File suite's specimen, MacBinary peeled) as above. `message/partial` was not measured on its own: its reader is MIME's (code-read).
+
+**Consequence.** Nothing to win: what each keeps decides only its own small decode, and the layer under it (the StuffIt archive a Private File holds, a set's joined file) is sniffed with the bundle still whole and released for its own format (mac/macextract_mac.c, the two release sites; code-read). Narrowing them would cost the reverse: Private File kept to StuffIt's images leaves a StuffIt 5 payload, or a classic one whose methods the plan cannot see through the cipher, to a bundle reload from disk; MIME's part types are known only by walking the message. Re-open if one of these peaks stops being flat or the bundle grows by another 16 KB. Also corrected: Private File's reader is in the sniffer's image (`OVL_PF_EXTRACT`), not StuffIt's, as FORMATS.md and `mac/release_plan.inc.c` said.
