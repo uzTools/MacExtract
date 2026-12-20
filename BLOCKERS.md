@@ -96,14 +96,16 @@ the three Retro68 ones (its own zeroed param blocks, and
 - multiversal's glue for the seven calls `mac/fm_inline.h` expands
   (`FSRead`, `FSWrite`, `SetFPos`, `GetEOF`, `SetEOF`, `FlushVol`,
   `FSClose`), inline the same way, each body after the trap it calls:
-  opened 2026-12-18 as https://github.com/autc04/multiversal/pull/25.
+  opened 2026-12-18 as https://github.com/autc04/multiversal/pull/25;
+  **merged upstream 2026-12-19** (multiversal `579f3ca`), not yet in Retro68.
   Measured 2026-12-17: against its headers, with `fm_inline.h` deleted, the
   eager, lazy and resident builds link byte-identical code. The file goes
   once this machine's toolchain carries it (built 2026-10-25, before #22).
 - multiversal's missing `ReadLocation`/`WriteLocation`/`MachineLocation`,
   `DirCreate` and `GetApplLimit` (declared, no code: a call does not link),
   each covered in the shell by its own code: opened 2026-12-18 as
-  https://github.com/autc04/multiversal/pull/26, /27 and /28. Measured
+  https://github.com/autc04/multiversal/pull/26, /27 and /28; **#27 merged
+  upstream 2026-12-19** (multiversal `0b3806c`). Measured
   2026-12-18, the three builds against each one's headers: `ReadLocation`
   for the shell's inline asm links byte-identical code; `DirCreate` for
   `MyDirCreate` is code −4 B, A5 +4 B; `GetApplLimit` for `LMGetApplLimit`
