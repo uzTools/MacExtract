@@ -6278,6 +6278,107 @@ static void test_arc(void)
         CHECK(cap.status[1] == UNC_OK && cap.dlen[1] == blen);
     }
 
+    /* A listing names each entry's method and decodes nothing. The shell
+     * reads it to keep Crushed's and Distilled's image (mac/release_plan.inc.c,
+     * ARCPAK_BITS) only for an archive that names 10 or 11: a stored one, a
+     * method 8 one (bodies that would fail to decode, which a listing must
+     * not reach) and the two PAK methods. */
+    {
+        static const int meth[4] = { 0x02, 0x08, 0x0a, 0x0b };
+        UncOptions lo;
+        uint32_t at = 0;
+        int k;
+        for (k = 0; k < 4; k++) {
+            at += arc_hdr(buf + at, meth[k], "e.bin", 4, 4, 0);
+            memset(buf + at, 0xA5, 4); at += 4;
+        }
+        buf[at++] = 0x1A; buf[at++] = 0x00;
+        memset(&lo, 0, sizeof lo);
+        lo.list_only = 1;
+        test_make_memio(&io, &m, buf, at);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, &lo)
+              == UNC_OK);
+        CHECK(cap.count == 4);
+        for (k = 0; k < 4 && k < cap.count; k++)
+            CHECK(cap.info[k].method_data == meth[k] && cap.dlen[k] == 0);
+    }
+
+    /* ARC 7's Trimmed shares method number 10 with PAK's Crushed; a listing
+     * reports it as 12 so that the shell keeps Crushed's image for one and
+     * not the other. The informational item ARC 7 opens every archive with
+     * (0x14, an empty name) is what says it is ARC 7's. */
+    {
+        UncOptions lo;
+        uint32_t at = 0;
+        at += arc_hdr(buf + at, 0x14, "", 0, 0, 0);
+        at += arc_hdr(buf + at, 0x0a, "t.bin", 4, 4, 0);
+        memset(buf + at, 0xA5, 4); at += 4;
+        buf[at++] = 0x1A; buf[at++] = 0x00;
+        memset(&lo, 0, sizeof lo);
+        lo.list_only = 1;
+        test_make_memio(&io, &m, buf, at);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, &lo)
+              == UNC_OK);
+        CHECK(cap.count == 1 && cap.info[0].method_data == 12);
+    }
+
+    /* Damage past the declared length is not read. A Crushed entry whose
+     * stream goes on, inside the same 64-byte buffer the decoder fills, with
+     * 0x90 0x01 (an RLE90 escape for a run of one, damage in a strict
+     * reader) after the two bytes the header declares: the entry comes out
+     * whole, as it did when the decoder was asked one byte at a time and
+     * stopped at the length. Without ArcTrim.tail_ok it reads CORRUPT. */
+    {
+        static const uint8_t raw[4] = { 'A', 'B', 0x90, 0x01 };
+        uint8_t st[16];
+        uint32_t nbit = 0, at = 0, i, k;
+        uint16_t c2 = unc_crc16_arc(0, raw, 2);
+        memset(st, 0, sizeof st);
+        /* Crushed, least significant bit first: while the table is young
+         * each code has a flag bit (0, a byte in 8 bits), and the end code
+         * is the flag 1 and a width of zeros. */
+        for (i = 0; i < 4; i++) {
+            nbit++;                                     /* flag 0 */
+            for (k = 0; k < 8; k++, nbit++)
+                if ((raw[i] >> k) & 1) st[nbit >> 3] |= (uint8_t)(1u << (nbit & 7));
+        }
+        st[nbit >> 3] |= (uint8_t)(1u << (nbit & 7));  /* flag 1, then zeros */
+        nbit += 9;
+        at += arc_hdr(buf + at, 0x0a, "c.bin", (nbit + 7) >> 3, 2, c2);
+        memcpy(buf + at, st, (nbit + 7) >> 3); at += (nbit + 7) >> 3;
+        buf[at++] = 0x1A; buf[at++] = 0x00;
+        test_make_memio(&io, &m, buf, at);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(cap.count == 1 && cap.status[0] == UNC_OK && cap.dlen[0] == 2 &&
+              memcmp(cap.data[0], "AB", 2) == 0);
+    }
+
+    /* A header can declare 0xFFFFFFFF, which is "unknown": the entry runs to
+     * the end of its stream, with no length to stop at or to come short of.
+     * The same for 0xFFFFFFFE, a length no entry reaches: truncated. */
+    {
+        static const uint8_t four[4] = { 'W', 'X', 'Y', 'Z' };
+        uint32_t at = 0;
+        at += arc_hdr(buf + at, 0x02, "u.bin", 4, 0xFFFFFFFFu,
+                      unc_crc16_arc(0, four, 4));
+        memcpy(buf + at, four, 4); at += 4;
+        at += arc_hdr(buf + at, 0x02, "n.bin", 4, 0xFFFFFFFEu,
+                      unc_crc16_arc(0, four, 4));
+        memcpy(buf + at, four, 4); at += 4;
+        buf[at++] = 0x1A; buf[at++] = 0x00;
+        test_make_memio(&io, &m, buf, at);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(cap.count == 2 && cap.status[0] == UNC_OK && cap.dlen[0] == 4 &&
+              memcmp(cap.data[0], four, 4) == 0);
+        CHECK(cap.status[1] == UNC_ERR_TRUNCATED);
+    }
+
     /* ArcMac: one stream holds both forks, DATA FORK FIRST, and the fork
      * lengths are little-endian.
      *

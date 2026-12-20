@@ -386,7 +386,7 @@ def plan_rows(text):
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
         if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD", "KEEP_SITMETH",
                     "KEEP_ZLIB", "KEEP_NUFXZ", "KEEP_SSALG",
-                    "KEEP_LZHDYN", "KEEP_SDLZ"}:
+                    "KEEP_LZHDYN", "KEEP_SDLZ", "KEEP_ARCPAK"}:
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
         if f.join is not None:
@@ -421,6 +421,8 @@ def keep_sets(path=PLAN):
              "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
             ("(row & KEEP_SDLZ) && (m < 0 || (m & SDLZ_BITS))",
              "OVL_ID_SDLZ - OVL_ID_CRYPT"),
+            ("(row & KEEP_ARCPAK) && (m < 0 || (m & ARCPAK_BITS))",
+             "OVL_ID_ARCPAK - OVL_ID_CRYPT"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
@@ -462,6 +464,8 @@ def keep_sets(path=PLAN):
             keep.add("OVL_ID_LZHDYN")
         if "KEEP_SDLZ" in fl:
             keep.add("OVL_ID_SDLZ")
+        if "KEEP_ARCPAK" in fl:
+            keep.add("OVL_ID_ARCPAK")
         if "SET" in fl:
             keep.add("OVL_ID_SEGRUN")
         out[fmt] = frozenset(keep)

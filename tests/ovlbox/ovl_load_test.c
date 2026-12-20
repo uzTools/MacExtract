@@ -633,6 +633,44 @@ int main(int argc, char **argv)
         }
     }
 
+    /* ARC's Crushed and Distilled (OVL_ID_ARCPAK), from what a count saw:
+     * kept when an entry names method 10 or 11, given back for the methods
+     * below and for ARC 7's Trimmed (listed as 12), and kept when no count
+     * finished. */
+    printf("ARC's Crushed and Distilled, from what a count saw\n");
+    {
+        int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
+                                int32_t dest);
+        static const struct { int32_t dest; int pak; } ap[] = {
+            { 0x0004L, 0 },     /* squeezed only */
+            { 0x03FEL, 0 },     /* methods 1 to 9 */
+            { 0x0400L, 1 },     /* method 10: Crushed, or Trimmed */
+            { 0x0800L, 1 },     /* method 11: Distilled */
+            { 0x0A06L, 1 },     /* 1, 2 and 9, with 11 */
+            { 0x1000L, 0 },     /* 12: ARC 7's Trimmed, listed as such */
+            { 0x1400L, 1 },     /* Trimmed and Crushed together */
+            { 0x8000L, 0 },     /* 15: 0x7f, compress */
+            { -1L,     1 }      /* no count finished */
+        };
+        unsigned char out[64];
+        unsigned k, j;
+        for (k = 0; k < sizeof ap / sizeof ap[0]; k++) {
+            int has = 0, own = 0, n;
+            n = ovlbox_plan_answers(UNC_FORMAT_ARC, &io, out, ap[k].dest);
+            CHECK(n > 0, "ARC: an empty keep list");
+            for (j = 0; j < (unsigned)n; j++) {
+                if (out[2 + j] == OVL_ID_ARCPAK - OVL_ID_CRYPT) has = 1;
+                if (out[2 + j] == OVL_ID_ARC - OVL_ID_CRYPT) own = 1;
+            }
+            CHECK(own, "ARC, count %lx: its own image is not kept",
+                  (long)ap[k].dest);
+            CHECK(has == ap[k].pak,
+                  "ARC, count %lx: the PAK image is %s, wanted %s",
+                  (long)ap[k].dest, has ? "kept" : "given back",
+                  ap[k].pak ? "kept" : "given back");
+        }
+    }
+
     printf("mock heap: %ld handle(s) live, %ld relocatable move(s)\n",
            ovlbox_handles, ovlbox_moves);
 

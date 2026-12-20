@@ -27,10 +27,12 @@
  * knows — unless the archive says otherwise before anything is decoded
  * (release_plan below): Compact Pro's and zip's directory, StuffIt 5's
  * header, and a listing of StuffIt classic or PackIt that saw every entry.
- * ARC alone has nothing to read. KEEP_ZIPOLD is zip's Shrink, Reduce and
+ * ARC alone has nothing to read for them. KEEP_ZIPOLD is zip's Shrink, Reduce and
  * Implode, kept when its directory names one (meth_images); KEEP_SDLZ is
  * SuperDisk!'s SlowFastA and SlowFastB, kept when a listing of the archive
- * names a method of 10 or more.
+ * names a method of 10 or more, and KEEP_ARCPAK ARC's Crushed and Distilled,
+ * kept the same way (an ARC entry's header names its method; ARC 7's
+ * Trimmed, which shares number 10, is listed as 12 and needs none).
  *
  * An ENVELOPE, KEEP_PEEK, keeps its own reader and what the format under it
  * keeps, when the first bytes of its payload say what that is
@@ -70,6 +72,9 @@
 /* SuperDisk!'s SlowFastA and SlowFastB, methods 10 and 11 (ovl_sdlz.h), the
  * same: a fork's method is the highest its blocks name. */
 #define KEEP_SDLZ   0x4000
+/* ARC's Crushed and Distilled, methods 10 and 11 (ovl_arcpak.h), the same: an
+ * ARC entry's header names its method. */
+#define KEEP_ARCPAK 0x8000
 /* zlib, which zip's reader calls into from its own image
  * (tools/overlay/ovl_zlibcall.h): it stays in gzip's. */
 #define KEEP_ZLIB   0x400
@@ -226,6 +231,11 @@ static int sit_uses(int32_t m, unsigned i)
  * highest method a fork's blocks name, 15 for one past 15 (src/fmt_superdisk.c,
  * sd_fork_span). */
 #define SDLZ_BITS 0xFC00L
+/* ARC's methods 10 (Crushed) and 11 (Distilled). A listing reports ARC 7's
+ * Trimmed, which shares the number 10, as 12 (src/fmt_arc.c), and that needs
+ * no image. Every other method byte is one the engine declines or one that
+ * needs none (the low four bits of 0x7f read as 15). */
+#define ARCPAK_BITS 0x0C00L
 /* Zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), the low four
  * bits of the method its directory names. A method above 15 reads as one
  * below it, and keeps the image it need not: the safe side. */
@@ -286,6 +296,8 @@ static unsigned char *meth_images(int32_t m, unsigned row, unsigned char *k)
         *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
     if ((row & KEEP_SDLZ) && (m < 0 || (m & SDLZ_BITS)))
         *k++ = OVL_ID_SDLZ - OVL_ID_CRYPT;
+    if ((row & KEEP_ARCPAK) && (m < 0 || (m & ARCPAK_BITS)))
+        *k++ = OVL_ID_ARCPAK - OVL_ID_CRYPT;
     return k;
 }
 
@@ -444,7 +456,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * stay. Under an envelope the layer's own plan decides (release_layer).
      * ARC has no flag at all (FORMATS.md, *Encryption*) and keeps them. */
     if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD | KEEP_SDLZ) || fmt == UNC_FORMAT_PACKIT)
+               KEEP_ZIPOLD | KEEP_SDLZ | KEEP_ARCPAK) ||
+        fmt == UNC_FORMAT_PACKIT)
         m = meth_mask(host, zm, fmt, as, io);
     if ((row & KEEP_CRYPT) && as == fmt &&
         (fmt == UNC_FORMAT_SIT || fmt == UNC_FORMAT_PACKIT) &&
@@ -462,7 +475,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD | KEEP_SDLZ))
+               KEEP_ZIPOLD | KEEP_SDLZ | KEEP_ARCPAK))
         k = meth_images(m, row, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit

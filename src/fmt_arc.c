@@ -71,6 +71,7 @@
  */
 #include "unc_internal.h"
 #include "fmt_arc_priv.h"
+#include "fmt_arcpak_priv.h"
 #include "unc_date.h"
 
 /* Methods. Source: ARC 5.21q's arcunp.c for 1..9, PAK's (below) for
@@ -95,138 +96,41 @@
 /* ArcMac field offsets. Source: reference/notes/ArcMac.DOC, "ArcMac
  * File Structure". */
 
-/* Crunch: a 4096-entry table, addressed by hash (TABSIZE, arclzw.c). */
-#define ARC_CRUNCH_SIZE  4096
-#define ARC_STACK_SIZE   4096
-#define ARC_CRUNCH_FREE  (-2)         /* a slot nothing was put in      */
-#define ARC_CRUNCH_ROOT  (-1)         /* NO_PRED: a string of one byte  */
-
-/* Squeeze: at most 257 leaves, so 257 node pairs. */
-#define ARC_SQ_MAXNODES  (257 * 2)
-
-/* Crushed, as PAK's own reader holds it: strings 1..0x1eff, a byte b
- * as the code ~b, 0 the end; a window of the last 500 codes. */
-#define ARC_CRUSH_SLOTS    0x1f00     /* slot 0 unused                  */
-#define ARC_CRUSH_RING     500
-#define ARC_CRUSH_STRINGS  375        /* fewer strings than this in the
-                                       * window: codes carry a flag bit */
-
-/* Distilled: an 8 KB window, at most 628 tree nodes (314 internal for
- * 315 codes), and a fixed 64-entry prefix code for the offsets. */
-#define ARC_DIST_WIN       8192
-#define ARC_DIST_MAXNODES  628
-#define ARC_DIST_MAXSYM    314        /* 256 literals + stop + lengths */
-#define ARC_DIST_OFFSYMS   64
-#define ARC_DIST_OFFNODES  64
-
-/* ------------------------------------------------------------------ */
-/* Decoder state                                                      */
-/* ------------------------------------------------------------------ */
-
-typedef struct ArcDec {
-    int        method;       /* method & 0x7f */
-    UncBufIn  *in;
-    UncAlloc  *al;
-    uint8_t   *mem;          /* single allocation for the tables */
-
-    uint32_t   left;         /* stored: input bytes still to copy    */
-
-    /* RLE90 filter state. */
-    int        rle;          /* filter enabled                        */
-    UncRle90   rle90;
-
-    /* Squeeze (method 4). */
-    UncBitIn   bit;
-    int16_t   *nodes;
-    uint16_t  *sq_fast;   /* first-bits table over `nodes`   */
-    int32_t    numnodes;
-    int        sq_eof;
-
-    /* Crunch (methods 5, 6, 7). */
-    int16_t   *parent;       /* [4096], ARC_CRUNCH_FREE / _ROOT / slot  */
-    uint8_t   *cbyte;        /* [4096]                                  */
-    uint16_t  *next;         /* [4096], the next slot of the same hash  */
-    uint8_t   *stack;        /* [4096]                                  */
-    int32_t    sp;
-    int32_t    numfree;
-    int32_t    lastcode;
-    int        lastbyte;
-    int        fast;         /* method 7's hash                         */
-    int        started;
-
-    /* Crushed (method 0x0a). */
-    int16_t   *cr_parent;    /* [ARC_CRUSH_SLOTS], a string or ~byte    */
-    uint8_t   *cr_chr;       /* [ARC_CRUSH_SLOTS]                       */
-    uint8_t   *cr_usage;     /* [ARC_CRUSH_SLOTS]                       */
-    uint8_t   *cr_out;       /* [ARC_CRUSH_SLOTS], one string, leaf first */
-    uint8_t   *cr_ring;      /* [500], 1 where that code was a string   */
-    int32_t    cr_numsym, cr_prev;
-    int32_t    cr_width, cr_bump;
-    int32_t    cr_strings, cr_ringidx, cr_scan;
-    int32_t    cr_outlen;
-    int        cr_flagged;
-
-    /* Distilled (method 0x0b). */
-    uint16_t  *di_nodes;     /* [628], the stored decode tree          */
-    int16_t   *di_off;       /* [64*2], the fixed offset code as a tree */
-    uint16_t  *di_fast;      /* first-bits table over di_nodes          */
-    uint16_t  *di_offfast;   /* and over di_off                         */
-    uint8_t   *di_win;       /* [8192], starts full of spaces          */
-    int32_t    di_numnodes;
-    int32_t    di_wpos;      /* next window write position             */
-    uint32_t   di_written;   /* bytes produced — the offset ladder     */
-    int32_t    di_msrc, di_mlen;   /* the match being copied out       */
-
-    /* Unix compress (methods 8, 9, 0x7f). */
-    UncLzw     lzw;
-    int        lzw_open;
-    uint8_t    lzwbuf[64];
-    int32_t    lzwlen, lzwpos;
-} ArcDec;
-
 /* ------------------------------------------------------------------ */
 /* Squeeze                                                            */
 /* ------------------------------------------------------------------ */
 
-/* ------------------------------------------------------------------ */
-/* First-bits tables over the node trees                              */
-/*                                                                    */
-/* Squeeze and Distilled both store an explicit tree of node pairs and */
-/* walked it a bit at a time. Measured on derived-INTRECHO.pak: 7.0    */
-/* bits a symbol over 295,185 symbols, and the tree read TEN times for */
-/* all of them — so a table over the first bits is built once per      */
-/* entry and paid back thousands of times. 98.2 % of that fixture's    */
-/* symbols are ten bits or fewer.                                     */
-/*                                                                    */
-/* An entry is the code length in the top four bits and the symbol in  */
-/* the low twelve; 0 means "longer than the table, walk it". The       */
-/* window is indexed RAW: these readers are LSB-first, so the bit that */
-/* leaves the stream first is bit 0 of both the window and the index   */
-/* and nothing has to be turned round — unlike unc_canon_decode, whose */
-/* codes are assembled MSB-first (DECISIONS.md 2026-08-27).            */
-/*                                                                    */
-/* The table is filled by RUNNING the walk, through the same step      */
-/* functions the decoders use, over every window value. A thousand     */
-/* short walks per tree is nothing against the two million steps it    */
-/* saves, and a builder that CANNOT disagree with the walk is worth    */
-/* more here than a clever one.                                       */
-/* ------------------------------------------------------------------ */
+/* One step down the tree: the child of `node` on `bit`, ARC_TREE_LEAF
+ * with *sym set, or ARC_TREE_BAD. The table builder walks with this same
+ * function, so a table can never disagree with the walk. */
+static int32_t arc_squeeze_step(const ArcDec *d, int32_t node, int bit,
+                                int32_t *sym);
 
-#define ARC_TREE_LEAF  (-1)
-#define ARC_TREE_BAD   (-2)
+/* The first-bits table over the Squeeze tree (the block in
+ * fmt_arcpak_priv.h says what it is): filled by RUNNING the walk, through
+ * the same step function the decoder uses, over every window value. */
+static void arc_sq_table(const ArcDec *d)
+{
+    uint32_t w;
 
-#define ARC_FAST_BITS  10
-#define ARC_FAST_SIZE  (1u << ARC_FAST_BITS)
-#define ARC_FAST_MASK  (ARC_FAST_SIZE - 1u)
-#define ARC_OFF_BITS    8
-#define ARC_OFF_SIZE   (1u << ARC_OFF_BITS)
-#define ARC_OFF_MASK   (ARC_OFF_SIZE - 1u)
-
-enum { ARC_T_SQ, ARC_T_DIST, ARC_T_OFF };
-
-/* Defined once all three step functions are, below. */
-static void arc_tree_table(const ArcDec *d, int which, int32_t root,
-                           uint16_t *tab, int bits);
+    for (w = 0; w < ARC_FAST_SIZE; w++) {
+        int32_t node = 0, sym = 0;
+        int i;
+        d->sq_fast[w] = 0;
+        for (i = 0; i < ARC_FAST_BITS; i++) {
+            node = arc_squeeze_step(d, node, (int)((w >> i) & 1u), &sym);
+            if (node == ARC_TREE_LEAF) {
+                /* A symbol the walk would refuse is left out, so the
+                 * walk runs and refuses it exactly as it always did. */
+                if (sym >= 0 && sym < 4096)
+                    d->sq_fast[w] = (uint16_t)(((uint32_t)(i + 1) << 12)
+                                               | (uint32_t)sym);
+                break;
+            }
+            if (node == ARC_TREE_BAD) break;
+        }
+    }
+}
 
 static int arc_squeeze_init(ArcDec *d)
 {
@@ -247,14 +151,11 @@ static int arc_squeeze_init(ArcDec *d)
     }
     unc_bitin_init_le(&d->bit, d->in);
     d->sq_eof = 0;
-    arc_tree_table(d, ARC_T_SQ, 0, d->sq_fast, ARC_FAST_BITS);
+    arc_sq_table(d);
     return UNC_OK;
 }
 
 /* -1 = end of stream, -2 = corrupt/short. */
-/* One step down the tree: the child of `node` on `bit`, ARC_TREE_LEAF
- * with *sym set, or ARC_TREE_BAD. The table builder below walks with
- * this same function, so a table can never disagree with the walk. */
 static int32_t arc_squeeze_step(const ArcDec *d, int32_t node, int bit,
                                 int32_t *sym)
 {
@@ -387,432 +288,56 @@ static int arc_crunch_byte(ArcDec *d)
 }
 
 /* ------------------------------------------------------------------ */
-/* Crushed (method 0x0a, PAK)                                         */
-/*                                                                    */
-/* Source: PAK 2.51's own reader — the method-10 decoder of the       */
-/* self-extractor PAK.EXE carries, segment 0xa8 offset 0x0b3 —        */
-/* described in docs/formats/arc-container-and-coders.md, *Method 10, */
-/* Crushed*. LZW whose strings are numbered 1..0x1eff, a byte b being */
-/* the code ~b and 0 the end, read least significant bit first. While */
-/* fewer than 375 of the last 500 codes were strings, each code has a */
-/* flag bit before it: 0, a byte in 8 bits; 1, a string in the        */
-/* current width. Otherwise every code is width bits, less 0x100. A   */
-/* full table is not cleared: a rotating scan takes the entry least   */
-/* used and puts the new string there.                                */
+/* Producer: a buffer of pre-RLE bytes to a call                      */
 /* ------------------------------------------------------------------ */
 
-/* The next code, framed as the window says. -1 = input ran out. */
-static int arc_crush_code(ArcDec *d, int32_t *code)
+/* A method that decodes a byte at a time, run until the buffer is full
+ * or it stops; the stop is left in d->fillend. */
+#define ARC_FILL_LOOP(next)                                             \
+    while (n < cap) {                                                   \
+        int b_ = next(d);                                               \
+        if (b_ < 0) { d->fillend = b_; break; }                         \
+        out[n++] = (uint8_t)b_;                                         \
+    }
+
+/* Up to cap bytes of the method's output, before RLE90, into out; the
+ * count. Fewer than cap, and d->fillend says why. */
+static int32_t arc_fill(ArcDec *d, uint8_t *out, int32_t cap)
 {
-    int32_t v;
+    int32_t n = 0;
 
-    if (d->cr_flagged) {
-        int b = unc_bitin_bit(&d->bit);
-        if (b < 0) return -1;
-        v = unc_bitin_bits_le(&d->bit, b ? (int)d->cr_width : 8);
-        if (v < 0) return -1;
-        *code = b ? v : -v - 1;
-        return 0;
-    }
-    v = unc_bitin_bits_le(&d->bit, (int)d->cr_width);
-    if (v < 0) return -1;
-    *code = v - 0x100;
-    return 0;
-}
-
-/* One code's string into cr_out. 0 = ok, -1 = end, -2 = corrupt. */
-static int arc_crush_step(ArcDec *d)
-{
-    int32_t code, s, n, slot;
-    int first, flagged;
-
-    if (arc_crush_code(d, &code)) return -1;
-    if (code == 0) return -1;                    /* the end code */
-    /* PAK's reader writes a 0xFF for a string not yet in the table,
-     * and no stream PAK wrote here sends one (tools/pak_crush.py):
-     * here it is damage. */
-    if (code > d->cr_numsym) return -2;
-
-    n = 0;
-    for (s = code; s > 0; s = d->cr_parent[s]) {
-        if (n >= ARC_CRUSH_SLOTS - 1) return -2;          /* a cycle */
-        d->cr_usage[s] = 4;
-        d->cr_out[n++] = d->cr_chr[s];
-    }
-    first = (int)(~s & 0xff);
-    d->cr_out[n++] = (uint8_t)first;
-    d->cr_outlen = n;
-
-    if (!d->cr_prev) {                           /* the first code */
-        d->cr_prev = code;
-        return 0;
-    }
-
-    if (d->cr_ring[d->cr_ringidx]) d->cr_strings--;
-    d->cr_ring[d->cr_ringidx] = (uint8_t)(code > 0);
-    if (code > 0) d->cr_strings++;
-    if (++d->cr_ringidx == ARC_CRUSH_RING) d->cr_ringidx = 0;
-    flagged = d->cr_strings < ARC_CRUSH_STRINGS;
-    if (flagged != d->cr_flagged) {
-        d->cr_flagged = flagged;
-        d->cr_bump = ((int32_t)1 << d->cr_width) - (flagged ? 0 : 0x100);
-    }
-
-    if (d->cr_numsym == ARC_CRUSH_SLOTS - 1) {
-        /* Full: from the slot after the last one taken, each count is
-         * looked at and then taken down by one (a byte, so 0 goes to
-         * 255), until one reaches 0 or the scan is back where it
-         * began; the least count seen, the first of equals, goes. */
-        int32_t best = 0x101;
-        s = d->cr_scan;
-        slot = 0;
-        do {
-            if (++s == ARC_CRUSH_SLOTS) s = 1;
-            if (d->cr_usage[s] < best) { slot = s; best = d->cr_usage[s]; }
-        } while (--d->cr_usage[s] != 0 && s != d->cr_scan);
-        d->cr_scan = s;
-    } else {
-        slot = ++d->cr_numsym;
-        if (d->cr_numsym >= d->cr_bump) {
-            d->cr_width++;
-            d->cr_bump = ((int32_t)1 << d->cr_width)
-                         - (d->cr_flagged ? 0 : 0x100);
-        }
-    }
-    d->cr_parent[slot] = (int16_t)d->cr_prev;
-    d->cr_chr[slot] = (uint8_t)first;
-    d->cr_usage[slot] = 2;
-    d->cr_prev = code;
-    return 0;
-}
-
-static int arc_crush_byte(ArcDec *d)
-{
-    while (d->cr_outlen == 0) {
-        int r = arc_crush_step(d);
-        if (r != 0) return r;                    /* -1 end, -2 corrupt */
-    }
-    return d->cr_out[--d->cr_outlen];
-}
-
-/* ------------------------------------------------------------------ */
-/* Distilled (method 0x0b, PAK)                                       */
-/*                                                                    */
-/* LZ77 with a stored prefix code for literals and match lengths, a   */
-/* fixed one for the offsets, and no adaptive coding — Deflate's      */
-/* general shape, simpler. The distinctive part is that the number of */
-/* extra offset bits grows with how much has been decoded so far, so  */
-/* early matches spend fewer bits on a distance that cannot be large  */
-/* yet.                                                               */
-/*                                                                    */
-/* The window starts full of spaces and PAK's compressor emits        */
-/* matches into it, so a decoder that starts it at zero returns the   */
-/* wrong bytes near the head of text files and the right length —     */
-/* which is what XADMaster does (DECISIONS.md).                       */
-/*                                                                    */
-/* Source: deark src/fmtutil-lzh.c, "PAK/ARC Distilled".              */
-/* ------------------------------------------------------------------ */
-
-/* The fixed offset code, as bit lengths and low-bit-first codes.
- * Source: deark src/fmtutil-lzh.c, distilled_offsetcodes and
- * get_lzhuf_p_len (LZHUF.C's p_code and p_len): the same 64 codes, which
- * deark writes high bit first. */
-static const uint8_t arc_dist_offlen[ARC_DIST_OFFSYMS] = {
-    3,4,4,4, 5,5,5,5, 5,5,5,5, 6,6,6,6,
-    6,6,6,6, 6,6,6,6, 7,7,7,7, 7,7,7,7,
-    7,7,7,7, 7,7,7,7, 7,7,7,7, 7,7,7,7,
-    8,8,8,8, 8,8,8,8, 8,8,8,8, 8,8,8,8
-};
-static const uint8_t arc_dist_offcode[ARC_DIST_OFFSYMS] = {
-    0x00,0x02,0x04,0x0c,0x01,0x06,0x0a,0x0e,
-    0x11,0x16,0x1a,0x1e,0x05,0x09,0x0d,0x15,
-    0x19,0x1d,0x25,0x29,0x2d,0x35,0x39,0x3d,
-    0x03,0x07,0x0b,0x13,0x17,0x1b,0x23,0x27,
-    0x2b,0x33,0x37,0x3b,0x43,0x47,0x4b,0x53,
-    0x57,0x5b,0x63,0x67,0x6b,0x73,0x77,0x7b,
-    0x0f,0x1f,0x2f,0x3f,0x4f,0x5f,0x6f,0x7f,
-    0x8f,0x9f,0xaf,0xbf,0xcf,0xdf,0xef,0xff
-};
-
-/* Build the offset code as a binary tree: slot 0 = unused, positive =
- * an internal node, negative = -(symbol + 1). 64 complete codes need
- * 63 internal nodes, so ARC_DIST_OFFNODES is a ceiling, not a guess. */
-static int arc_dist_offtree(ArcDec *d)
-{
-    int32_t next = 1;
-    int n, i;
-
-    for (i = 0; i < ARC_DIST_OFFNODES * 2; i++) d->di_off[i] = 0;
-
-    for (n = 0; n < ARC_DIST_OFFSYMS; n++) {
-        int len = (int)arc_dist_offlen[n];
-        int32_t node = 0;
-        for (i = 0; i < len; i++) {
-            int bit = (arc_dist_offcode[n] >> i) & 1;
-            int32_t at = node * 2 + bit;
-            if (i == len - 1) {
-                if (d->di_off[at] != 0) return UNC_ERR_CORRUPT;
-                d->di_off[at] = (int16_t)(-(n + 1));
-            } else {
-                if (d->di_off[at] == 0) {
-                    if (next >= ARC_DIST_OFFNODES) return UNC_ERR_CORRUPT;
-                    d->di_off[at] = (int16_t)next++;
-                }
-                if (d->di_off[at] < 0) return UNC_ERR_CORRUPT;
-                node = d->di_off[at];
-            }
-        }
-    }
-    return UNC_OK;
-}
-
-static int arc_distill_init(ArcDec *d)
-{
-    int32_t i, lo, hi, codelen;
-
-    unc_bitin_init_le(&d->bit, d->in);
-
-    lo = unc_bitin_bits_le(&d->bit, 8);
-    hi = unc_bitin_bits_le(&d->bit, 8);
-    codelen = unc_bitin_bits_le(&d->bit, 8);
-    if (lo < 0 || hi < 0 || codelen < 0) return UNC_ERR_TRUNCATED;
-
-    d->di_numnodes = lo | (hi << 8);
-    if (d->di_numnodes < 2 || d->di_numnodes > ARC_DIST_MAXNODES ||
-        (d->di_numnodes & 1)) return UNC_ERR_CORRUPT;
-    if (codelen < 1 || codelen > 16) return UNC_ERR_CORRUPT;
-
-    for (i = 0; i < d->di_numnodes; i++) {
-        int32_t v = unc_bitin_bits_le(&d->bit, (int)codelen);
-        if (v < 0) return UNC_ERR_TRUNCATED;
-        d->di_nodes[i] = (uint16_t)v;
-    }
-
-    for (i = 0; i < ARC_DIST_WIN; i++) d->di_win[i] = ' ';
-    d->di_wpos = 0;
-    d->di_written = 0;
-    d->di_msrc = d->di_mlen = 0;
-
-    arc_tree_table(d, ARC_T_DIST, d->di_numnodes - 2, d->di_fast,
-                   ARC_FAST_BITS);
-    if (arc_dist_offtree(d) != UNC_OK) return UNC_ERR_CORRUPT;
-    arc_tree_table(d, ARC_T_OFF, 0, d->di_offfast, ARC_OFF_BITS);
-    return UNC_OK;
-}
-
-/* How many extra bits the offset carries, from how much has been
- * decoded. Source: distilled_get_num_extra_bits(), deark. */
-/* The Distilled main tree: a value past the end of the table is a leaf.
- * Shared by the walk and the table builder — see the block above. */
-static int32_t arc_dist_step(const ArcDec *d, int32_t node, int bit,
-                             int32_t *sym)
-{
-    int32_t v;
-    if (node < 0 || node + bit >= d->di_numnodes) return ARC_TREE_BAD;
-    v = (int32_t)d->di_nodes[node + bit];
-    if (v >= d->di_numnodes) { *sym = v - d->di_numnodes; return ARC_TREE_LEAF; }
-    return v;
-}
-
-/* The fixed offset tree: negative is a leaf, and 0 is not a child
- * because node 0 is the root. */
-static int32_t arc_off_step(const ArcDec *d, int32_t node, int bit,
-                            int32_t *sym)
-{
-    int32_t v = d->di_off[node * 2 + bit];
-    if (v < 0) { *sym = -(v + 1); return ARC_TREE_LEAF; }
-    if (v == 0) return ARC_TREE_BAD;
-    return v;
-}
-
-static int32_t arc_tree_step(const ArcDec *d, int which, int32_t node,
-                             int bit, int32_t *sym)
-{
-    if (which == ARC_T_SQ)   return arc_squeeze_step(d, node, bit, sym);
-    if (which == ARC_T_DIST) return arc_dist_step(d, node, bit, sym);
-    return arc_off_step(d, node, bit, sym);
-}
-
-static void arc_tree_table(const ArcDec *d, int which, int32_t root,
-                           uint16_t *tab, int bits)
-{
-    uint32_t n = 1u << bits, w;
-
-    for (w = 0; w < n; w++) {
-        int32_t node = root, sym = 0;
-        int i;
-        tab[w] = 0;
-        for (i = 0; i < bits; i++) {
-            node = arc_tree_step(d, which, node, (int)((w >> i) & 1u), &sym);
-            if (node == ARC_TREE_LEAF) {
-                /* A symbol the walk would refuse is left out, so the
-                 * walk runs and refuses it exactly as it always did. */
-                if (sym >= 0 && sym < 4096)
-                    tab[w] = (uint16_t)(((uint32_t)(i + 1) << 12)
-                                        | (uint32_t)sym);
-                break;
-            }
-            if (node == ARC_TREE_BAD) break;
-        }
-    }
-}
-
-static int arc_dist_extrabits(uint32_t written)
-{
-    uint32_t n = written + 60;
-    int x;
-    for (x = 12; x >= 6; x--)
-        if (n >= (uint32_t)1 << x) return x - 5;
-    return 0;
-}
-
-static int arc_dist_put(ArcDec *d, int b)
-{
-    d->di_win[d->di_wpos] = (uint8_t)b;
-    d->di_wpos = (d->di_wpos + 1) & (ARC_DIST_WIN - 1);
-    d->di_written++;
-    return b;
-}
-
-static int arc_distill_byte(ArcDec *d)
-{
-    int32_t cur, sym, depth, osym, extra, dist, mlen;
-    int bit;
-
-    if (d->di_mlen > 0) {
-        int b = d->di_win[d->di_msrc];
-        d->di_msrc = (d->di_msrc + 1) & (ARC_DIST_WIN - 1);
-        d->di_mlen--;
-        return arc_dist_put(d, b);
-    }
-
-    /* One symbol from the stored tree: node pairs, walked by bit,
-     * a value past the end of the table being a leaf. */
-    sym = -1;
-    if (unc_bitin_fill(&d->bit, ARC_FAST_BITS)) {
-        unsigned e = d->di_fast[d->bit.bitbuf & ARC_FAST_MASK];
-        if (e) {
-            d->bit.nbits -= (int32_t)(e >> 12);
-            d->bit.bitbuf >>= (e >> 12);
-            sym = (int32_t)(e & 0xFFFu);
-        }
-    }
-    if (sym < 0) {
-        cur = d->di_numnodes - 2;
-        depth = 0;
-        for (;;) {
-            bit = unc_bitin_bit(&d->bit);
-            if (bit < 0) return -1;
-            cur = arc_dist_step(d, cur, bit, &sym);
-            if (cur == ARC_TREE_LEAF) break;
-            if (cur == ARC_TREE_BAD) return -2;
-            if (++depth > 64) return -2;
-        }
-    }
-
-    if (sym > ARC_DIST_MAXSYM) return -2;
-    if (sym < 256) return arc_dist_put(d, (int)sym);
-    if (sym == 256) return -1;                   /* the stop code */
-
-    mlen = sym - 254;
-
-    osym = -1;
-    if (unc_bitin_fill(&d->bit, ARC_OFF_BITS)) {
-        unsigned e = d->di_offfast[d->bit.bitbuf & ARC_OFF_MASK];
-        if (e) {
-            d->bit.nbits -= (int32_t)(e >> 12);
-            d->bit.bitbuf >>= (e >> 12);
-            osym = (int32_t)(e & 0xFFFu);
-        }
-    }
-    if (osym < 0) {
-        cur = 0;
-        depth = 0;
-        for (;;) {
-            bit = unc_bitin_bit(&d->bit);
-            if (bit < 0) return -1;
-            cur = arc_off_step(d, cur, bit, &osym);
-            if (cur == ARC_TREE_LEAF) break;
-            if (cur == ARC_TREE_BAD) return -2;
-            if (++depth > 8) return -2;
-        }
-    }
-
-    extra = arc_dist_extrabits(d->di_written);
-    if (extra > 0) {
-        int32_t e = unc_bitin_bits_le(&d->bit, extra);
-        if (e < 0) return -1;
-        dist = (osym << extra) | e;
-    } else {
-        dist = osym;
-    }
-
-    /* Unsigned, because wpos-1-dist is negative for any match that
-     * reaches back past the start and the wrap has to be defined. */
-    d->di_msrc = (int32_t)((((uint32_t)d->di_wpos - 1u) - (uint32_t)dist)
-                           & (uint32_t)(ARC_DIST_WIN - 1));
-    d->di_mlen = mlen;
-
-    {
-        int b = d->di_win[d->di_msrc];
-        d->di_msrc = (d->di_msrc + 1) & (ARC_DIST_WIN - 1);
-        d->di_mlen--;
-        return arc_dist_put(d, b);
-    }
-}
-
-/* ------------------------------------------------------------------ */
-/* Producer: one pre-RLE byte                                         */
-/* ------------------------------------------------------------------ */
-
-static int arc_raw_byte(ArcDec *d)
-{
     switch (d->method) {
     case ARC_M_STORED_OLD:
     case ARC_M_STORED:
     case ARC_M_PACKED:
-        if (d->left == 0) return -1;
-        {
-            int b = unc_bufin_next(d->in);
-            if (b < 0) return -1;
+        while (n < cap) {
+            int b;
+            if (d->left == 0 || (b = unc_bufin_next(d->in)) < 0) {
+                d->fillend = -1;
+                break;
+            }
             d->left--;
-            return b;
+            out[n++] = (uint8_t)b;
         }
+        break;
     case ARC_M_SQUEEZED:
-        return arc_squeeze_byte(d);
+        ARC_FILL_LOOP(arc_squeeze_byte)
+        break;
     case ARC_M_CRUNCH5:
     case ARC_M_CRUNCH6:
     case ARC_M_CRUNCH7:
-        return arc_crunch_byte(d);
+        ARC_FILL_LOOP(arc_crunch_byte)
+        break;
     case ARC_M_CRUSHED:
-        return arc_crush_byte(d);
     case ARC_M_DISTILLED:
-        return arc_distill_byte(d);
+        n = arc_pak_fill(d, out, cap);
+        break;
     default:                                     /* LZW family */
-        if (d->lzwpos >= d->lzwlen) {
-            int32_t n = unc_lzw_read(&d->lzw, d->lzwbuf, (int32_t)sizeof d->lzwbuf);
-            if (n <= 0) return n == 0 ? -1 : -2;
-            d->lzwlen = n;
-            d->lzwpos = 0;
-        }
-        return d->lzwbuf[d->lzwpos++];
+        n = unc_lzw_read(&d->lzw, out, cap);
+        if (n <= 0) { d->fillend = n == 0 ? -1 : -2; n = 0; }
+        break;
     }
-}
-
-/* One output byte, through the RLE90 filter where the method uses it.
- * Source: reference/notes/rle90_theunarchiver.md (unc_internal.h). */
-static int arc_byte(ArcDec *d)
-{
-    if (!d->rle) return arc_raw_byte(d);
-    for (;;) {
-        int b, v = unc_rle90_take(&d->rle90);
-        if (v >= 0) return v;
-        b = arc_raw_byte(d);
-        if (b < 0) return b;
-        v = unc_rle90_feed(&d->rle90, b);
-        /* A byte, or UNC_ERR_CORRUPT, which this caller reads as < -1. */
-        if (v != UNC_RLE90_MORE) return v;
-    }
+    return n;
 }
 
 /* ------------------------------------------------------------------ */
@@ -830,11 +355,10 @@ static int arc_dec_init(ArcDec *d, UncCtx *c, UncBufIn *in, int method,
     d->method = method & 0x7f;
     d->left = compsize;
     d->rle = 0;
-    unc_rle90_init(&d->rle90, 1);
     d->sq_eof = 0;
     d->started = 0;
     d->lzw_open = 0;
-    d->lzwlen = d->lzwpos = 0;
+    d->fillend = 0;
     d->fast = (d->method == ARC_M_CRUNCH7);
 
     switch (d->method) {
@@ -867,69 +391,28 @@ static int arc_dec_init(ArcDec *d, UncCtx *c, UncBufIn *in, int method,
         d->rle = (d->method != ARC_M_CRUNCH5);
         break;
     case ARC_M_CRUSHED:
-        /* parent i16 | chr | usage | out, ARC_CRUSH_SLOTS each, then
-         * ring[500]. Only the ring is cleared: an entry is read only
-         * once it has been written. */
-        d->mem = (uint8_t *)unc_alloc(c->al, ARC_CRUSH_SLOTS * 5u + ARC_CRUSH_RING);
-        if (!d->mem) return UNC_ERR_MEM;
-        d->cr_parent = (int16_t *)(void *)d->mem;
-        d->cr_chr    = d->mem + ARC_CRUSH_SLOTS * 2u;
-        d->cr_usage  = d->mem + ARC_CRUSH_SLOTS * 3u;
-        d->cr_out    = d->mem + ARC_CRUSH_SLOTS * 4u;
-        d->cr_ring   = d->mem + ARC_CRUSH_SLOTS * 5u;
-        {
-            int32_t i;
-            for (i = 0; i < ARC_CRUSH_RING; i++) d->cr_ring[i] = 0;
-        }
-        d->cr_numsym  = 0;
-        d->cr_prev    = 0;
-        d->cr_width   = 1;
-        d->cr_bump    = 2;
-        d->cr_flagged = 1;
-        d->cr_strings = 0;
-        d->cr_ringidx = 0;
-        d->cr_scan    = 1;
-        d->cr_outlen  = 0;
-        unc_bitin_init_le(&d->bit, in);
-        d->rle = 1;                    /* PAK's reader, inline */
-        break;
     case ARC_M_DISTILLED:
-        /* nodes[628] u16 | offtree[64*2] i16 | win[8192] */
-        d->mem = (uint8_t *)unc_alloc(c->al,
-                     ARC_DIST_MAXNODES * 2u + ARC_DIST_OFFNODES * 4u
-                     + ARC_FAST_SIZE * 2u + ARC_OFF_SIZE * 2u
-                     + ARC_DIST_WIN);
-        if (!d->mem) return UNC_ERR_MEM;
-        d->di_nodes   = (uint16_t *)(void *)d->mem;
-        d->di_off     = (int16_t *)(void *)(d->mem + ARC_DIST_MAXNODES * 2u);
-        d->di_fast    = (uint16_t *)(void *)(d->mem + ARC_DIST_MAXNODES * 2u
-                                             + ARC_DIST_OFFNODES * 4u);
-        d->di_offfast = d->di_fast + ARC_FAST_SIZE;
-        d->di_win     = d->mem + ARC_DIST_MAXNODES * 2u
-                        + ARC_DIST_OFFNODES * 4u
-                        + ARC_FAST_SIZE * 2u + ARC_OFF_SIZE * 2u;
-        err = arc_distill_init(d);
+        d->rle = (d->method == ARC_M_CRUSHED);   /* PAK's reader, inline */
+        err = arc_pak_init(d, c);
         break;
     case ARC_M_CRUNCH8:
-        /* A leading maxbits byte, which the format fixes at 12. */
-        {
-            int b = unc_bufin_next(in);
-            if (b < 0) return UNC_ERR_TRUNCATED;
-            if (b != 0x0c) return UNC_ERR_CORRUPT;
-        }
-        err = unc_lzw_init(&d->lzw, c->al, in, 12, 1, compsize);
-        if (err == UNC_OK) d->lzw_open = 1;
-        d->rle = 1;
-        break;
     case ARC_M_SQUASHED:
-        err = unc_lzw_init(&d->lzw, c->al, in, 13, 1, compsize);
-        if (err == UNC_OK) d->lzw_open = 1;
-        break;
     case ARC_M_COMPRESSED:
         {
-            int b = unc_bufin_next(in);
-            if (b < 0) return UNC_ERR_TRUNCATED;
-            err = unc_lzw_init(&d->lzw, c->al, in, b & 0x1f, 1, compsize);
+            /* Unix compress, its width fixed or in a leading byte: 12 for
+             * method 8, which the format fixes, 13 for 9, the byte's low
+             * five bits for 0x7f. */
+            int b, bits = 13;
+            if (d->method != ARC_M_SQUASHED) {
+                b = unc_bufin_next(in);
+                if (b < 0) return UNC_ERR_TRUNCATED;
+                bits = b & 0x1f;
+                if (d->method == ARC_M_CRUNCH8) {
+                    if (b != 0x0c) return UNC_ERR_CORRUPT;
+                    d->rle = 1;
+                }
+            }
+            err = unc_lzw_init(&d->lzw, c->al, in, bits, 1, compsize);
             if (err == UNC_OK) d->lzw_open = 1;
         }
         break;
@@ -984,11 +467,11 @@ static uint32_t arc_name_len(const uint8_t *p)
 /* method number with PAK's Crushed and is a different algorithm, so  */
 /* which one an archive means is decided by arc_dialect() below.      */
 /*                                                                    */
-/* This is the one method here that PUSHES. Everything else is pulled */
-/* a byte at a time by arc_byte(), but unc_lzah.c drives its own loop */
-/* and is shared with StuffIt method 5 and LZH, so the RLE90 filter   */
-/* is written a second time in push form rather than inverting a      */
-/* decoder three formats depend on.                                   */
+/* This is the one method here that PUSHES. Every other is asked for  */
+/* a buffer at a time (arc_fill), but unc_lzah.c drives its own loop  */
+/* and is shared with StuffIt method 5 and LZH. The RLE90 filter is   */
+/* the same push form for both: Trimmed's runs come out of the LZH    */
+/* layer, the other methods' buffers go in by arc_entry_data.         */
 /*                                                                    */
 /* Source: reference/deark/modules/arc.c, decompressor_trimmed.       */
 /* ------------------------------------------------------------------ */
@@ -1003,112 +486,150 @@ typedef struct ArcTrim {
     uint8_t    buf[UNC_STAGE];
     uint32_t   outsize;
     UncRle90   rle;              /* the filter, driven from the push side */
+    uint8_t    tail_ok;          /* damage after the declared length is  */
+                                 /* not an error (Crushed's, below)      */
 } ArcTrim;
 
 /* One byte of the FINAL output, until the entry's declared length is
  * reached; the LZH layer above has no idea where that is. */
 static int arc_trim_emit(ArcTrim *t, int b)
 {
-    if (t->outsize != UNC_SIZE_UNKNOWN &&
-        unc_fork_pos(&t->out) >= t->outsize)
-        return ARC_TRIM_DONE;
+    /* UNC_SIZE_UNKNOWN is 0xFFFFFFFF, which no position reaches. */
+    if (unc_fork_pos(&t->out) >= t->outsize) return ARC_TRIM_DONE;
     return unc_fork_put(&t->out, (uint8_t)b);
 }
 
-/* A run out of the LZH layer, through RLE90 — the same filter the pull
- * side above runs, driven from the other end. The run count is
- * inclusive of the byte already emitted, as arc_byte() reads it. */
+/* A buffer of raw bytes — a run out of the LZH layer, or what arc_fill
+ * handed over — through RLE90 into the fork. The run count is inclusive
+ * of the byte already emitted.
+ * Source: reference/notes/rle90_theunarchiver.md (unc_internal.h). */
 static int arc_trim_put(void *ctx, const uint8_t *p, uint32_t n)
 {
     ArcTrim *t = (ArcTrim *)ctx;
 
     while (n-- > 0) {
         int v = unc_rle90_feed(&t->rle, *p++);
-        int err;
 
-        if (v == UNC_RLE90_MORE) continue;
-        if (v < 0) return v;
-        err = arc_trim_emit(t, v);
-        while (err == UNC_OK) {
-            v = unc_rle90_take(&t->rle);
-            if (v == UNC_RLE90_MORE) break;
+        while (v != UNC_RLE90_MORE) {
+            int err;
+            if (v < 0) {
+                /* The pull side stopped at the declared length before it
+                 * read the byte that is damaged; here the byte is already
+                 * in. */
+                if (t->tail_ok && unc_fork_pos(&t->out) >= t->outsize)
+                    return ARC_TRIM_DONE;
+                return v;
+            }
             err = arc_trim_emit(t, v);
+            if (err != UNC_OK) return err;
+            v = unc_rle90_take(&t->rle);
         }
-        if (err != UNC_OK) return err;
     }
     return UNC_OK;
 }
 
-static int arc_entry_trimmed(UncCtx *c, UncBufIn *in, uint32_t outsize,
-                             uint16_t crc16, int write, uint32_t dsplit)
+/* What one entry is, for the calls that decode it, possibly more than once
+ * (the password's attempts): the stream at `at`, `compsize` long, and what
+ * it should come to. */
+typedef struct ArcJob {
+    UncCtx   *c;
+    UncCrypt *cr;
+    uint8_t  *iobuf;
+    uint32_t  iocap;
+    uint32_t  at;          /* the stream's offset in the file             */
+    int       method;
+    uint32_t  compsize;
+    uint32_t  outsize;
+    uint32_t  dsplit;      /* how much of the output is the data fork     */
+    uint16_t  crc16;
+} ArcJob;
+
+/* Decode one entry's stream into the sink, checking the CRC.
+ *
+ * The method fills a buffer to a call (arc_fill): the fork's own
+ * staging buffer where nothing follows it, a small one that
+ * arc_trim_put() reads through RLE90 into the staging buffer where the
+ * method has RLE90 after it. Nothing is asked for past the declared
+ * length that RLE90 does not make unknowable, and damage found in a
+ * buffer past it is not read. */
+static int arc_entry_data(const ArcJob *j, UncBufIn *in, int write)
 {
+    UncCtx *c = j->c;
+    int method = j->method;
+    uint32_t outsize = j->outsize;
+    ArcDec d;
     ArcTrim t;
-    UncBitIn bi;
-    uint32_t cap;
     int err;
+    /* 0x0a is two methods. Which one this archive means was decided
+     * once, by arc_dialect(), and rides in the method int. */
+    int trimmed = ((method & 0x7f) == ARC_M_CRUSHED &&
+                   (method & ARC_F_TRIMMED));
+
+    if (trimmed) {
+        d.mem = 0;
+        d.lzw_open = 0;
+    } else {
+        err = arc_dec_init(&d, c, in, method, j->compsize);
+        if (err != UNC_OK) { arc_dec_free(&d); return err; }
+    }
 
     unc_fork_out(&t.out, c, UNC_FORK_DATA, write, UNC_CK_CRC16_ARC,
                  t.buf, UNC_STAGE);
-    unc_fork_split(&t.out, 0, dsplit, dsplit, UNC_U32_MAX);
+    unc_fork_split(&t.out, 0, j->dsplit, j->dsplit, UNC_U32_MAX);
     t.outsize = outsize;
+    t.tail_ok = !trimmed;
     unc_rle90_init(&t.rle, 1);
+    err = UNC_OK;
 
-    /* The LZH layer's own output is what RLE90 consumes, and RLE90
-     * both expands (a run) and contracts (a literal 0x90, which costs
-     * two bytes to say), so the cap is twice the declared length. */
-    cap = (outsize == UNC_SIZE_UNKNOWN || outsize > 0x7fffffffu)
-              ? 0xffffffffu : outsize * 2u + 2u;
+    if (trimmed) {
+        UncBitIn bi;
+        /* The LZH layer's own output is what RLE90 consumes, and RLE90
+         * both expands (a run) and contracts (a literal 0x90, which
+         * costs two bytes to say), so the cap is twice the declared
+         * length. */
+        uint32_t cap = (outsize == UNC_SIZE_UNKNOWN || outsize > 0x7fffffffu)
+                           ? 0xffffffffu : outsize * 2u + 2u;
 
-    unc_bitin_init(&bi, in);          /* MSB-first, as -lh1- is */
-    err = unc_lzah_decode(c->al, &bi, cap, UNC_LZAH_TRIMMED, arc_trim_put, &t);
-    if (err == ARC_TRIM_DONE) err = UNC_OK;
-    if (err == UNC_OK) err = unc_fork_flush(&t.out);
-    else (void)unc_fork_flush(&t.out);
+        unc_bitin_init(&bi, in);          /* MSB-first, as -lh1- is */
+        err = unc_lzah_decode(c->al, &bi, cap, UNC_LZAH_TRIMMED,
+                              arc_trim_put, &t);
+        if (err == ARC_TRIM_DONE) err = UNC_OK;
+    } else for (;;) {
+        int32_t n;
+        if (unc_fork_pos(&t.out) >= outsize) break;
+        if (!d.rle) {
+            uint32_t room = t.out.cap - t.out.len;
+            if (room > outsize - unc_fork_pos(&t.out))
+                room = outsize - unc_fork_pos(&t.out);
+            n = arc_fill(&d, t.out.buf + t.out.len, (int32_t)room);
+            t.out.len += (uint32_t)n;
+            if (t.out.len == t.out.cap) err = unc_fork_flush(&t.out);
+        } else {
+            n = arc_fill(&d, d.rawbuf, (int32_t)sizeof d.rawbuf);
+            err = arc_trim_put(&t, d.rawbuf, (uint32_t)n);
+            if (err == ARC_TRIM_DONE) { err = UNC_OK; break; }
+        }
+        if (err != UNC_OK) break;
+        if (d.fillend) {
+            /* -1 the end; -2 damage; an error code (UNC_ERR_MEM, an
+             * image that cannot be had) as itself. */
+            if (d.fillend < -1 && unc_fork_pos(&t.out) < outsize)
+                err = d.fillend == -2 ? UNC_ERR_CORRUPT : d.fillend;
+            break;
+        }
+    }
+    /* Trimmed's partial output is written even when it ended in damage;
+     * the others' staged bytes are not. */
+    if (err == UNC_OK || trimmed) {
+        int ferr = unc_fork_flush(&t.out);
+        if (err == UNC_OK) err = ferr;
+    }
+    arc_dec_free(&d);
 
     if (err != UNC_OK) return err;
     if (outsize != UNC_SIZE_UNKNOWN && unc_fork_pos(&t.out) != outsize)
         return UNC_ERR_TRUNCATED;
-    if (t.out.crc16 != crc16) return UNC_ERR_CRC;
-    return UNC_OK;
-}
-
-/* Decode one entry's stream into the sink, checking the CRC.         */
-static int arc_entry_data(UncCtx *c, UncBufIn *in, int method,
-                          uint32_t compsize, uint32_t outsize, uint16_t crc16,
-                          int write, uint32_t dsplit)
-{
-    ArcDec d;
-    UncForkOut o;
-    uint8_t out[UNC_STAGE];
-    int err;
-
-    /* 0x0a is two methods. Which one this archive means was decided
-     * once, by arc_dialect(), and rides in the method int. */
-    if ((method & 0x7f) == ARC_M_CRUSHED && (method & ARC_F_TRIMMED))
-        return arc_entry_trimmed(c, in, outsize, crc16, write, dsplit);
-
-    err = arc_dec_init(&d, c, in, method, compsize);
-    if (err != UNC_OK) { arc_dec_free(&d); return err; }
-
-    unc_fork_out(&o, c, UNC_FORK_DATA, write, UNC_CK_CRC16_ARC,
-                 out, UNC_STAGE);
-    unc_fork_split(&o, 0, dsplit, dsplit, UNC_U32_MAX);
-
-    for (;;) {
-        int b;
-        if (outsize != UNC_SIZE_UNKNOWN && unc_fork_pos(&o) >= outsize) break;
-        b = arc_byte(&d);
-        if (b == -1) break;
-        if (b < -1) { err = UNC_ERR_CORRUPT; break; }
-        if ((err = unc_fork_put(&o, (uint8_t)b)) != UNC_OK) break;
-    }
-    if (err == UNC_OK) err = unc_fork_flush(&o);
-    arc_dec_free(&d);
-
-    if (err != UNC_OK) return err;
-    if (outsize != UNC_SIZE_UNKNOWN && unc_fork_pos(&o) != outsize)
-        return UNC_ERR_TRUNCATED;
-    if (o.crc16 != crc16) return UNC_ERR_CRC;
+    if (t.out.crc16 != j->crc16) return UNC_ERR_CRC;
     return UNC_OK;
 }
 
@@ -1128,21 +649,19 @@ static int arc_entry_data(UncCtx *c, UncBufIn *in, int method,
  * Source: ARC 5.21q's own source, reference/arc/arccode.c codebuf()
  * and setcode(), and its output: tools/derive_arc.py --garble
  * (docs/formats/arc-container-and-coders.md, "The garble"). */
-static int arc_run(UncCtx *c, UncCrypt *cr, uint8_t *iobuf, uint32_t iocap,
-                   uint32_t at, int method, uint32_t compsize,
-                   uint32_t outsize, uint16_t crc16, int write,
-                   uint32_t dsplit, const uint8_t *pw, uint16_t pwlen)
+static int arc_run(const ArcJob *j, int write, const uint8_t *pw,
+                   uint16_t pwlen)
 {
+    UncCtx *c = j->c;
     UncBufIn in;
-    if (c->io->seek(c->io->ctx, at) < 0) return UNC_ERR_IO;
-    unc_bufin_init(&in, c->io, &c->ps, iobuf, iocap);
-    in.limit = compsize;
+    if (c->io->seek(c->io->ctx, j->at) < 0) return UNC_ERR_IO;
+    unc_bufin_init(&in, c->io, &c->ps, j->iobuf, j->iocap);
+    in.limit = j->compsize;
     if (pw) {
-        unc_crypt_xor(cr, pw, pwlen);
-        in.crypt = cr;
+        unc_crypt_xor(j->cr, pw, pwlen);
+        in.crypt = j->cr;
     }
-    return arc_entry_data(c, &in, method, compsize, outsize, crc16, write,
-                          dsplit);
+    return arc_entry_data(j, &in, write);
 }
 
 /* Is this failure the kind the garble key might explain? A wrong key —
@@ -1161,26 +680,19 @@ static int arc_retryable(int err)
            err == UNC_ERR_TRUNCATED;
 }
 
-static int arc_entry_data_pw(UncCtx *c, UncCrypt *cr, uint8_t *iobuf,
-                             uint32_t iocap, uint32_t at, int method,
-                             uint32_t compsize, uint32_t outsize,
-                             uint16_t crc16, int write, uint32_t dsplit)
+static int arc_entry_data_pw(const ArcJob *j, int write)
 {
+    UncCtx *c = j->c;
     int est, attempt = 0;
 
     if (!c->opt.password && !c->opt.ask)
-        return arc_run(c, cr, iobuf, iocap, at, method, compsize, outsize,
-                       crc16, write, dsplit, NULL, 0);
+        return arc_run(j, write, NULL, 0);
 
     /* Not garbled at all is the usual case, and the one to establish
      * first: a password given for an archive that does not need one
      * must not break it. */
-    est = arc_run(c, cr, iobuf, iocap, at, method, compsize, outsize, crc16,
-                  0, dsplit, NULL, 0);
-    if (est == UNC_OK)
-        return write ? arc_run(c, cr, iobuf, iocap, at, method, compsize,
-                               outsize, crc16, write, dsplit, NULL, 0)
-                     : UNC_OK;
+    est = arc_run(j, 0, NULL, 0);
+    if (est == UNC_OK) return write ? arc_run(j, write, NULL, 0) : UNC_OK;
     if (!arc_retryable(est)) return est;
 
     for (;;) {
@@ -1206,13 +718,8 @@ static int arc_entry_data_pw(UncCtx *c, UncCrypt *cr, uint8_t *iobuf,
                 if (pw[i] != c->pw[i]) same = 0;
             }
             if (upper && same) break;
-            est = arc_run(c, cr, iobuf, iocap, at, method, compsize, outsize,
-                          crc16, 0, dsplit, pw, n);
-            if (est == UNC_OK)
-                return write ? arc_run(c, cr, iobuf, iocap, at, method,
-                                       compsize, outsize, crc16, write,
-                                       dsplit, pw, n)
-                             : UNC_OK;
+            est = arc_run(j, 0, pw, n);
+            if (est == UNC_OK) return write ? arc_run(j, write, pw, n) : UNC_OK;
             if (!arc_retryable(est)) return est;
         }
         if (!c->opt.ask) return UNC_ERR_PASSWORD;
@@ -1263,6 +770,33 @@ static int arc_dialect(UncCtx *c)
     }
 }
 
+/* One entry, once its header is read: offered to the sink and, unless that
+ * skips it or the run is only a listing, decoded into it. UNC_OK to go on to
+ * the next entry, else what ends the ARCHIVE: a sink that failed, or an error
+ * no later entry can escape. */
+static int arc_entry_run(const ArcJob *j, const UncEntryInfo *e)
+{
+    UncCtx *c = j->c;
+    int est, sret = c->sink->begin_entry(c->sink->ctx, e);
+
+    if (sret < 0) return UNC_ERR_SINK;
+    if (sret == 0) {
+        est = UNC_OK;
+        if (!c->opt.list_only)
+            est = arc_entry_data_pw(j, !c->opt.test_only);
+        if (c->sink->end_entry(c->sink->ctx, est) < 0) return UNC_ERR_SINK;
+        /* A sink failure ends the ARCHIVE, not just the entry: the
+         * host could not write this one and will not be able to
+         * write the next either, so carrying on turns a full disk
+         * into one identical error per remaining entry. Every other
+         * format here already did this; ARC was the one that did
+         * not (measured 2026-08-24, filling the destination volume
+         * with `run.py --out-kb`). */
+        if (unc_fatal(est)) return est;
+    }
+    return UNC_OK;
+}
+
 int unc_arc_extract(UncCtx *c)
 {
     uint8_t hdr[ARC_HDR_MIN + 12];
@@ -1273,6 +807,7 @@ int unc_arc_extract(UncCtx *c)
     uint32_t plen = 0;
     int err = UNC_OK, any = 0, arcmac = 0, trimmed = 0;
     UncCrypt *cr;
+    ArcJob job;
 
     /* ArcMac? Its Mac header precedes the PC one; the whole file is
      * either one shape or the other. */
@@ -1290,6 +825,10 @@ int unc_arc_extract(UncCtx *c)
     if (!iobuf) return UNC_ERR_MEM;
     cr = (UncCrypt *)(void *)(iobuf + iocap);
     unc_crypt_init(cr);
+    job.c = c;
+    job.cr = cr;
+    job.iobuf = iobuf;
+    job.iocap = iocap;
 
     for (;;) {
         UncEntryInfo e;
@@ -1297,7 +836,7 @@ int unc_arc_extract(UncCtx *c)
         uint32_t compsize, uncompsize, dlen = 0, rlen = 0;
         uint32_t mactype = 0, maccreator = 0;
         uint16_t crc16;
-        int method, sret, est;
+        int method;
 
         if (arcmac) {
             uint8_t mh[AM_HDRBYTES];
@@ -1350,39 +889,22 @@ int unc_arc_extract(UncCtx *c)
             e.comp_data_size = compsize;
             e.method_data = (uint8_t)(method & 0x7f);
 
-            sret = c->sink->begin_entry(c->sink->ctx, &e);
-            if (sret < 0) { err = UNC_ERR_SINK; break; }
-            if (sret == 0) {
-                /* One compressed stream holds both forks, data fork
-                 * first. Nothing states the order — macunpack's arc.c,
-                 * the only implementation that ever read the payload, is
-                 * absent from the distribution — so it was MEASURED, by
-                 * having ArcMac 1.3c itself archive a two-fork file under
-                 * the emulator: tools/vmac/arcmac.py, and DECISIONS.md.
-                 * The CRC covers the concatenation, so it grades the
-                 * split as well as the decode. */
-                est = UNC_OK;
-                if (!c->opt.list_only)
-                    est = arc_entry_data_pw(c, cr, iobuf, iocap, pos,
-                                            method & 0x7f, compsize,
-                                            uncompsize, crc16,
-                                            !c->opt.test_only, dlen);
-                if (c->sink->end_entry(c->sink->ctx, est) < 0) {
-                    err = UNC_ERR_SINK;
-                    break;
-                }
-                /* A sink failure ends the ARCHIVE, not just the entry: the
-                 * host could not write this one and will not be able to
-                 * write the next either, so carrying on turns a full disk
-                 * into one identical error per remaining entry. Every other
-                 * format here already did this; ARC was the one that did
-                 * not (measured 2026-08-24, filling the destination volume
-                 * with `run.py --out-kb`). */
-                if (unc_fatal(est)) {
-                    err = est;
-                    break;
-                }
-            }
+            /* One compressed stream holds both forks, data fork first.
+             * Nothing states the order — macunpack's arc.c, the only
+             * implementation that ever read the payload, is absent from
+             * the distribution — so it was MEASURED, by having ArcMac
+             * 1.3c itself archive a two-fork file under the emulator:
+             * tools/vmac/arcmac.py, and DECISIONS.md. The CRC covers the
+             * concatenation, so it grades the split as well as the
+             * decode. */
+            job.at = pos;
+            job.method = method & 0x7f;
+            job.compsize = compsize;
+            job.outsize = uncompsize;
+            job.dsplit = dlen;
+            job.crc16 = crc16;
+            err = arc_entry_run(&job, &e);
+            if (err != UNC_OK) break;
             any = 1;
             pos += compsize;
             continue;
@@ -1439,7 +961,12 @@ int unc_arc_extract(UncCtx *c)
         e.data_size = uncompsize;
         e.rsrc_size = 0;
         e.comp_data_size = compsize;
-        e.method_data = (uint8_t)(method & 0x7f);
+        /* A listing tells Trimmed from Crushed, which share the number, so
+         * that the Macintosh shell keeps Crushed's image for one and not
+         * the other (mac/release_plan.inc.c, ARCPAK_BITS): 12, which no
+         * method has. */
+        e.method_data = (uint8_t)((method & 0x7f) +
+                        (trimmed && (method & 0x7f) == ARC_M_CRUSHED ? 2 : 0));
         /* The member's MS-DOS date and time, local time with no zone,
          * at 0x13 and 0x15. Source: reference/deark/modules/arc.c
          * (member_cb_main: the name, the compressed
@@ -1448,24 +975,14 @@ int unc_arc_extract(UncCtx *c)
         e.mod_date = unc_dos_to_mac(unc_get_u16le(hdr + 0x13),
                                     unc_get_u16le(hdr + 0x15));
 
-        sret = c->sink->begin_entry(c->sink->ctx, &e);
-        if (sret < 0) { err = UNC_ERR_SINK; break; }
-        if (sret == 0) {
-            est = UNC_OK;
-            if (!c->opt.list_only)
-                est = arc_entry_data_pw(c, cr, iobuf, iocap, pos,
-                                        method | trimmed,
-                                        compsize, uncompsize, crc16,
-                                        !c->opt.test_only, uncompsize);
-            if (c->sink->end_entry(c->sink->ctx, est) < 0) {
-                err = UNC_ERR_SINK;
-                break;
-            }
-            if (unc_fatal(est)) {
-                err = est;
-                break;
-            }
-        }
+        job.at = pos;
+        job.method = method | trimmed;
+        job.compsize = compsize;
+        job.outsize = uncompsize;
+        job.dsplit = uncompsize;
+        job.crc16 = crc16;
+        err = arc_entry_run(&job, &e);
+        if (err != UNC_OK) break;
         any = 1;
         pos += compsize;
     }

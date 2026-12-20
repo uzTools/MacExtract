@@ -87,6 +87,7 @@ HISTORICAL = {
     "sit14.c",  # method 13's tables, compared with XADMaster's (from fmt_sit.c)
     "unc_lzah.c", "unc_internal.h",  # the preload: spaces, 2026-11-22
     "fmt_arc.c",  # left 2026-12-14 for ARC 5.21q's reader, ArcMac.DOC and deark
+    "fmt_arc_pak.c",  # Crushed and Distilled, split out of fmt_arc.c with its history
     "fmt_dd.c",  # left 2026-12-14 for Salient's code and DiskDoubler's own files
     "fmt_applesingle.c", "fmt_applesingle_probe.c",  # the byte-swapped header dropped 2026-12-14
     "fmt_macbinary_probe.c",  # the 0xA001 fallback and the date test went 2026-12-14

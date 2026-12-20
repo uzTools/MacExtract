@@ -126,6 +126,7 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_dd\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_lzh\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_arc\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_arc_pak\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_now\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk_lz\\.c$")
@@ -408,15 +409,39 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_arc.r
             ${ENGINE_DIR}/tools/overlay/ovl_arc.c
+            ${ENGINE_DIR}/tools/overlay/ovl_arcpakcall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_arc.c
             ${ENGINE_DIR}/src/fmt_arc_probe.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arc.c
+            ${ENGINE_DIR}/tools/overlay/ovl_arcpakcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_arc.c
+            ${ENGINE_DIR}/src/fmt_arcpak_priv.h
             ${ENGINE_DIR}/src/fmt_arc_probe.c
+            ${OVL_DEPS})
+
+# ARC's Crushed and Distilled (methods 0x0a and 0x0b, PAK's): called by the
+# ARC image through the host's `call` (tools/overlay/ovl_arcpak.h), kept only
+# by an archive whose headers name method 10 or 11.
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_arcpak.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ARCPAK
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_arcpak.r
+            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_arc_pak.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arcpak.c
+            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_arc_pak.c
+            ${ENGINE_DIR}/src/fmt_arcpak_priv.h
             ${OVL_DEPS})
 
 add_custom_command(

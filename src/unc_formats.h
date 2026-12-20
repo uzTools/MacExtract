@@ -184,7 +184,7 @@
     FORMAT(UNC_FORMAT_LZH, "LZH", FILE, unc_lzh_extract, \
            RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEP(KEEP_LZHDYN), NOJOIN) \
     FORMAT(UNC_FORMAT_ARC, "ARC", FILE, unc_arc_extract, \
-           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
+           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT | KEEP_ARCPAK), NOJOIN) \
     /* ShrinkIt / NuFX: no password anywhere in the format. Its own image, \
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \

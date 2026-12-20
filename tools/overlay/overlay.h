@@ -199,7 +199,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * row, and kept only by an archive whose headers name a method of 10 or
  * more. */
 #define OVL_ID_SDLZ          163
-#define OVL_IMAGE_MAX         36
+/* ARC's Crushed and Distilled (PAK's methods 0x0a and 0x0b): called by the
+ * ARC image through the host's `call` (ovl_arcpak.h), never from a run row,
+ * and kept only by an archive whose headers name method 10 or 11. */
+#define OVL_ID_ARCPAK        164
+#define OVL_IMAGE_MAX         37
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -285,6 +289,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ZIPOLD_IMPLODE     94  /* ...and Implode */
 #define OVL_SDLZ_B             96  /* SuperDisk!'s SlowFastB (method 11): a = SdLzArgs* (ovl_sdlz.h) */
 #define OVL_SDLZ_A             97  /* ...and SlowFastA (method 10), the same arguments */
+#define OVL_ARCPAK_INIT        98  /* ARC's Crushed/Distilled tables: a = ArcPakArgs* (ovl_arcpak.h) */
+#define OVL_ARCPAK_FILL        99  /* ...and a buffer of their output, the same arguments */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork, or -1

@@ -522,7 +522,7 @@ out:
 /*
  * A run filter on an escape byte: ESC 0 is a literal ESC, and ESC n is
  * a run of n copies of the byte before it. Identical in shape to the
- * RLE90 this engine already runs for ARC (`arc_byte`), whose reference
+ * RLE90 this engine already runs for ARC (`arc_trim_put`), whose reference
  * is the format's own published description
  * (reference/notes/rle90_theunarchiver.md), and to macutils' `dd_rle`.
  *
