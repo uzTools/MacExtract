@@ -258,7 +258,10 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_DEST_METHODS       80  /* what a finished count found the archive's forks
                                     * using: a = OvlArgs* (len the format, in its
                                     * UncIO); returns a bit per method, 0x10000 for
-                                    * a module, or -1 where no count of it finished */
+                                    * a module, 0x20000 for an entry that said it
+                                    * was encrypted (0x90 in a StuffIt classic
+                                    * method byte), or -1
+                                    * where no count of it finished */
 #define OVL_LAYER_RELEASE      81  /* the layer under a peeked envelope, before it is
                                     * packed: a = its UncIO*, b = the bundle's
                                     * directory (mac/release_plan.inc.c, release_layer) */
@@ -277,7 +280,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ZIPOLD_IMPLODE     94  /* ...and Implode */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
-                                    * module, or -1 (every method) */
+                                    * module, 0x20000 for an encrypted fork, or -1
+                                    * (every method) */
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */
 #define OVL_PEEK_UNNAMED       0xFF

@@ -59,6 +59,42 @@ int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out)
     return release_plan(ovlbox_host(), ovl_image(OVL_ID_SNIFF), fmt, io, out);
 }
 
+/* The plan and the layer release with a host that answers what the test
+ * says, whatever the lane: `dest` for the destination dialog's count
+ * (OVL_DEST_METHODS) and `track` for an envelope's tracker
+ * (OVL_TRACK_RESULT), -1 to everything else. */
+static int32_t gAnsDest = -1, gAnsTrack = -1;
+static int32_t ans_call(int32_t id, int32_t which, void *a, void *b)
+{
+    (void)id; (void)a; (void)b;
+    if (which == OVL_DEST_METHODS) return gAnsDest;
+    if (which == OVL_TRACK_RESULT) return gAnsTrack;
+    return -1;
+}
+static OverlayHost gAnsHost;
+static const OverlayHost *ans_host(int32_t dest, int32_t track)
+{
+    gAnsDest = dest;
+    gAnsTrack = track;
+    gAnsHost = gOvlHost;
+    gAnsHost.call = ans_call;
+    return &gAnsHost;
+}
+
+int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
+                        int32_t dest);
+int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
+                        int32_t dest)
+{
+    return release_plan(ans_host(dest, -1), NULL, fmt, io, out);
+}
+
+void ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track);
+void ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track)
+{
+    release_layer(ans_host(-1, track), dir, io);
+}
+
 /* What a peek would have left for that layer to give back, for the loader
  * test, which has no peek: the envelope's reader and the format named. */
 void ovlbox_layer_set(short drop, int as);

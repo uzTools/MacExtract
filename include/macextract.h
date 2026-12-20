@@ -343,7 +343,15 @@ typedef struct UncEntryInfo {
      * Linux CLI passes UTF-8 through and the Macintosh shell folds it
      * into MacRoman, which is what an HFS name holds. */
     uint8_t  name_utf8;
-    uint8_t  method_data;   /* format-specific method id (informational) */
+    /* Format-specific method id (informational). StuffIt classic's is the
+     * method byte as stored: 0x80 means the fork is encrypted and 0x10
+     * (on a file) `NewDE`'s, which the Macintosh shell reads from a
+     * listing to decide whether the ciphers are needed
+     * (mac/release_plan.inc.c). The other formats' carry no such bits, and
+     * a PackIt block's header is inside the ciphertext, so a listing
+     * without a password reports it as an entry with no name and no
+     * sizes. */
+    uint8_t  method_data;
     uint8_t  method_rsrc;
     /* The add-on module this entry needs, for the one format that has
      * them: StuffIt 2.x could hand a fork to an external Optimizer,

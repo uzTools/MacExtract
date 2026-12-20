@@ -1490,8 +1490,11 @@ static int sink_end(void *ctx, int status)
              * somebody can act on; "unsupported" is not. The id is
              * informational (UncEntryInfo), and 0 means the format did
              * not state one. */
-            unsigned m = s->cur.method_data ? s->cur.method_data
-                                            : s->cur.method_rsrc;
+            /* StuffIt classic reports the method byte as stored, 0x80
+             * (encrypted) included: that is not part of the number. */
+            unsigned m = (s->cur.method_data & 0x7f)
+                             ? (unsigned)(s->cur.method_data & 0x7f)
+                             : (unsigned)(s->cur.method_rsrc & 0x7f);
             if (!s->unsupported) s->unsup_method = (int)m;
             s->unsupported++;
             if (s->cur.module_kind == UNC_MODULE_OPTIMIZER &&

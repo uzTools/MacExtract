@@ -50,6 +50,7 @@ static struct {
     unsigned char paused;       /* the archive's disk is out: no slices */
     unsigned char read;         /* item 1 reads Read */
     unsigned char modseen;      /* an entry named a module */
+    unsigned char encseen;      /* an entry said it was encrypted */
     unsigned char counted;      /* a count of cfmt finished, Extract chosen */
     unsigned short mseen;       /* the methods its forks named, a bit each */
     long        cfmt, csize;    /* the archive it counted */
@@ -319,6 +320,7 @@ static int cs_begin(void *c, const UncEntryInfo *i)
         S.mseen |= (unsigned short)((1u << (i->method_data & 15)) |
                                     (1u << (i->method_rsrc & 15)));
         if (i->module_kind != UNC_MODULE_NONE) S.modseen = 1;
+        if ((i->method_data | i->method_rsrc) & 0x90) S.encseen = 1;
         if (i->data_size == UNC_SIZE_UNKNOWN || i->rsrc_size == UNC_SIZE_UNKNOWN)
             S.kind = 0;
         CountFork(i->data_size);
@@ -856,7 +858,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.lastDisk = 0;
     S.kind = a->kind;
     S.co = S.stop = S.shown = S.enough = S.paused = S.read = 0;
-    S.modseen = S.counted = 0;
+    S.modseen = S.encseen = S.counted = 0;
     S.mseen = 0;
     S.n = S.cap = 0;
     S.bytes = 0;
@@ -909,8 +911,9 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return Ask((OvlDestArgs *)a);
     case OVL_DEST_METHODS: {
         /* Asked once, by the release plan, for the archive just counted:
-         * the fork methods its headers named, and 0x10000 for a module;
-         * -1 for any other archive or a count that did not finish. */
+         * the fork methods its headers named, 0x10000 for a module and
+         * 0x20000 for an entry that said it was encrypted; -1 for any other
+         * archive or a count that did not finish. */
         const OvlArgs *g = (const OvlArgs *)a;
         const UncIO *io = (const UncIO *)g->in;
         int32_t m;
@@ -920,6 +923,7 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         S.counted = 0;
         m = (int32_t)S.mseen;
         if (S.modseen) m |= 0x10000L;
+        if (S.encseen) m |= 0x20000L;
         return m;
     }
     default:

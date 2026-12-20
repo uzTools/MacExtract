@@ -85,7 +85,6 @@
 #define SIT_FOLDER_MASK 0x6F  /* ~(0x80|0x10) */
 #define SIT_STARTFOLDER 0x20
 #define SIT_ENDFOLDER   0x21
-#define SIT_METHODMASK  0x7F  /* ~0x80 */
 #define SIT_METH_MODULE 7     /* nibble: an external Compressor module */
 
 /* Which add-on module one fork needs, or UNC_MODULE_NONE. `rsrc` is 1
@@ -1373,8 +1372,12 @@ int unc_sit_extract(UncCtx *c)
         e.data_size = dlen;
         e.comp_rsrc_size = rcomp;
         e.comp_data_size = dcomp;
-        e.method_rsrc = (uint8_t)(rmeth & SIT_METHODMASK);
-        e.method_data = (uint8_t)(dmeth & SIT_METHODMASK);
+        /* The method bytes as stored, 0x80 and `NewDE`'s 0x10 included: a
+         * listing says an entry is encrypted by them (UncEntryInfo,
+         * method_data), a fork with no bytes counted, which is a "maybe"
+         * that costs a release nothing it was not going to give. */
+        e.method_rsrc = (uint8_t)rmeth;
+        e.method_data = (uint8_t)dmeth;
         {
             uint8_t did = 0, rid = 0;
             unsigned dmod = sit_fork_module(hdr, 0, dlen, &did);

@@ -2166,7 +2166,8 @@ either way the names are changed deliberately.
   2026-11-03 the shipped lane asks that function through
   `tools/encinfo_probe.c` for each Compact Pro, zip and StuffIt 5 layer, as
   the shell does; it cannot see a wrong answer, which is `run_crypt.py`'s
-  (*Decryption*).
+  (*Decryption*). Classic StuffIt and PackIt layers are charged the ciphers
+  though the shell gives them back since 2026-12-19: a lower bound.
 - **The layer under an envelope.** The autotest the tiers were measured
   with takes one layer; `interactive.py --chain` is the only run of the
   layer under it, by hand (tools/vmac/README.md). The keep itself needs no

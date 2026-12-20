@@ -41,6 +41,7 @@ archives are replayed here whenever the emulator has produced them.
 import glob
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -145,6 +146,42 @@ def check_refusal(label, archive, macextract, problems, args=(),
     if expect not in msg:
         problems.append("%s: expected %r, got %r"
                         % (label, expect, msg.strip()[:160]))
+
+
+def check_sit_method_message(macextract, problems, tmp):
+    """The method number in "method N is not supported yet" is the method,
+    not the method byte: StuffIt classic's listing reports 0x80 (encrypted)
+    in method_data since the release reads it (mac/release_plan.inc.c), and
+    the CLI must mask it. A one-entry archive, data fork method 4 (nothing
+    decodes it) — plain, and with 0x80 and PassLock's id 2, which enciphers
+    nothing (sixteen key bytes follow the stream) — says "method 4" both
+    times."""
+    for label, meth in (("plain", 0x04), ("encrypted", 0x84)):
+        data = b"x" * 20
+        h = bytearray(112)
+        h[1] = meth
+        h[2] = 1
+        h[3] = ord("a")
+        struct.pack_into(">I", h, 88, len(data))
+        comp = data + (b"\x00" * 16 if meth & 0x80 else b"")
+        struct.pack_into(">I", h, 96, len(comp))
+        if meth & 0x80:
+            h[107] = 2                          # PassLock
+        struct.pack_into(">H", h, 110, crc16_arc(bytes(h[:110])))
+        body = bytes(h) + comp
+        arc = bytearray(22)
+        arc[0:4] = b"SIT!"
+        struct.pack_into(">H", arc, 4, 1)
+        struct.pack_into(">I", arc, 6, 22 + len(body))
+        arc[10:14] = b"rLau"
+        struct.pack_into(">I", arc, 16, 22)
+        path = os.path.join(tmp, "meth-%s.sit" % label)
+        open(path, "wb").write(bytes(arc) + body)
+        r = run([macextract, "t", path])
+        msg = r.stderr.decode("utf-8", "replace")
+        if "method 4 is not supported yet" not in msg:
+            problems.append("sit method message (%s): got %r"
+                            % (label, msg.strip()[:160]))
 
 
 def noise(n):
@@ -679,6 +716,9 @@ def main():
         shutil.copyfile(p, bare)
         check_refusal("sit-des without 'MKey'", bare, macextract, problems,
                       ["-p", SHORT_PW], expect="encrypted")
+
+        check_sit_method_message(macextract, problems, tmp)
+        ran += 1
 
         # An encryptor module this engine does not implement. The
         # container is identical — sixteen bytes of key after the

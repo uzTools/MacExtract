@@ -11,7 +11,8 @@
  * as it passes, header by header, each entry's forks skipped by their
  * stored lengths — the walks of src/fmt_sit.c and src/fmt_sit5.c, step for
  * step. OVL_TRACK_RESULT answers as the destination dialog's count does
- * (a bit per method nibble, 0x10000 for a module), or -1 whenever it lost
+ * (a bit per method nibble, 0x10000 for a module, 0x20000 for an
+ * encrypted fork), or -1 whenever it lost
  * its place: a stream that is not StuffIt, a header that fails its CRC or
  * runs past what is held, a second entry, a cut stream, an offset that
  * goes backwards. -1 keeps every method.
@@ -92,6 +93,8 @@ static void sit_entry(const uint8_t *h)
         if ((be32(h + 88) && ((d & 0xC0) || (d & 15) == 7)) ||
             (be32(h + 84) && ((r & 0xC0) || (r & 15) == 7)))
             T.mask |= 0x10000L;
+        /* An encrypted fork (src/fmt_sit.c: 0x80, or `NewDE`'s 0x10). */
+        if ((r | d) & 0x90) T.mask |= 0x20000L;
         if (start + rc < start || start + rc + dc < start + rc) {
             T.state = TRK_LOST;
             return;

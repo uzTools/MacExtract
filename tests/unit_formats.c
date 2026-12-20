@@ -1326,6 +1326,35 @@ static void test_sit(void)
     CHECK(cap.dlen[0] == sizeof plain);
     CHECK(memcmp(cap.data[0], plain, sizeof plain) == 0);
 
+    /* A listing says an entry is encrypted from its header alone: the
+     * method byte it reports is the one stored, with 0x80, then with
+     * `NewDE`'s 0x10 (header CRC restored each time, so the walk still
+     * reaches the entry). */
+    {
+        uint8_t enc[256];
+        UncOptions lo;
+        static const uint8_t bit[2] = { 0x80, 0x10 };
+        int k;
+        memset(&lo, 0, sizeof lo);
+        lo.list_only = 1;
+        for (k = 0; k < 2; k++) {
+            uint16_t crc;
+            memcpy(enc, arc, len);
+            enc[22 + 1] = (uint8_t)(enc[22 + 1] | bit[k]);
+            crc = (uint16_t)unc_crc16_arc(0, enc + 22, 110);
+            enc[22 + 110] = (uint8_t)(crc >> 8);
+            enc[22 + 111] = (uint8_t)crc;
+            test_make_memio(&io, &m, enc, len);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(UNC_FORMAT_SIT, &io, &sk, &al, NULL, &lo)
+                  == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(cap.info[0].method_data == (1 | bit[k]));
+        }
+        test_make_memio(&io, &m, arc, len);
+    }
+    cap_make(&sk, &cap);
+
     /* Flip a data byte -> per-entry CRC error. */
     arc[22 + 112 + 3] ^= 0x01;
     test_make_memio(&io, &m, arc, len);

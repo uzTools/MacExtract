@@ -187,12 +187,12 @@ container gets an image of its own even where no outcome moves, so that an
 archive keeps only the code it uses. Done: StuffIt's methods, Compact Pro and
 DiskDoubler, zip and gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and
 MacBinary, ShrinkIt's deflate and bzip2, SpaceSaver's Alg 3/4, LZH's
--lh2-/-lh3-, zip's Shrink/Reduce/Implode (DECISIONS.md 2026-12-19, one entry each). Left, sized from the
+-lh2-/-lh3-, zip's Shrink/Reduce/Implode, the ciphers for classic StuffIt and PackIt
+(ARC keeps them: no flag) (DECISIONS.md 2026-12-19, one entry each). Left, sized from the
 symbol tables (*measured*):
 
 | what | size | what it needs first |
 |---|---|---|
-| the ciphers | 9.3 KB | the classic StuffIt, PackIt and ARC listings saying an entry is encrypted (`unc_archive_encrypted`; Compact Pro, zip and StuffIt 5 already do) |
 | SuperDisk!'s, Now Compress's and PackIt's methods | 0.6–2.3 KB each | nothing |
 | ARC's Crushed, Distilled and Trimmed | 2.7 KB | a call per buffer instead of per output byte (`arc_raw_byte`) |
 | uuencode and base64, in MIME's image | 5.4 KB | MIME feeding a line or buffer instead of a character (`unc_b64_feed`) |

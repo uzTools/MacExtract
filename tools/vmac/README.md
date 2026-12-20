@@ -3451,7 +3451,14 @@ entry needs them (DECISIONS.md 2026-10-25, *the envelopes that left*). The
 right password is typed first (neither has a verifier to refuse a wrong one),
 and resource forks are compared with the reserved header bytes masked.
 Verified on System 6.0.8: both decrypt; with the check forced to NO, the zip's
-entries are lost.
+entries are lost. `--password-kind sit-bin` (the StuffIt archive inside a
+MacBinary file: the layer's plan, from the tracker), `pit-xor`, `pit-des` and
+`arc` (2026-12-19) are the other formats whose ciphers the release decides;
+all decrypt on System 6.0.8; `sit`, `sit-bin` and `pit-xor` each fail with
+their release forced to drop the ciphers (ARC always keeps them) (DECISIONS.md 2026-12-19, *the ciphers a listing could
+release*). The entries are read from the `Secret` folder the application
+writes around them; until 2026-12-19 the phase read the root and failed
+every kind.
 
 ### A Private File through the application — `interactive.py --privatefile`
 

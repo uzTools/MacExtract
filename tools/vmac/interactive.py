@@ -2816,6 +2816,13 @@ def phase_segments(args, appbin, workdir, shot):
     return not missing
 
 
+# Every layer is written into a folder named after the archive
+# (DECISIONS.md 2026-12-13, *the folder around the root*), and the password phase's
+# archive is `Secret.*`: its entries are in `Secret`, not in the root, where
+# this phase looked until 2026-12-19 and failed every kind.
+SURROUND = b"Secret:"
+
+
 def phase_password(args, appbin, workdir, shot):
     """Does the application ask for a password, and take one?
 
@@ -2852,14 +2859,22 @@ def phase_password(args, appbin, workdir, shot):
         sitcases.append(("Big Secret", bytes((i * 7 + (i >> 9)) & 0xFF
                                              for i in range(args.password_big
                                                             * 1024)), b""))
-    if kind == "sit":
+    if kind in ("sit", "sit-bin"):
         sit, rsrc, _ = SC.build_sit_des(password.encode("mac_roman"),
                                         sitcases)
         binpath = os.path.join(workdir, "secret.bin")
         open(binpath, "wb").write(W.macbinary("Secret.sit", sit, rsrc,
                                               b"SIT!", b"SIT!"))
-        R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
-             bootimg, "--macbin", f"{binpath}:Secret.sit")
+        if kind == "sit":
+            R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock,
+                 appbin, bootimg, "--macbin", f"{binpath}:Secret.sit")
+        else:
+            # The same archive under an envelope: a MacBinary FILE, so the
+            # release plan peeks into it and the StuffIt archive is a layer
+            # whose own plan is made from what the envelope's output said
+            # (release_layer); 'MKey' is in the envelope's resource fork.
+            R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock,
+                 appbin, bootimg, "--data", f"{binpath}:Secret.bin")
     else:
         # zip and Compact Pro: the two formats whose directory says,
         # before anything is decoded, whether an entry is encrypted, so
@@ -2872,13 +2887,28 @@ def phase_password(args, appbin, workdir, shot):
         if kind == "zip":
             blob, _ = SC.build_zip_crypt(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
+        elif kind in ("pit-xor", "pit-des"):
+            # PackIt's PMa5 / PMa6 and ARC's garble: no directory and no
+            # flag the release could read, so the shipped build keeps the
+            # ciphers unless a listing walked the whole archive and saw no
+            # encrypted entry (mac/release_plan.inc.c). An archive that has
+            # encrypted entries must still ask and decrypt.
+            blob, _ = SC.build_packit(password.encode("mac_roman"),
+                                      kind == "pit-des")
+            cases = [("Read Me", b"not a secret\n", b""),
+                     ("Trailer", b"after the secret\n", b"")]
+            cases += list(SC.PIT_CASES)
+        elif kind == "arc":
+            blob, _ = SC.build_arc_garble(password.encode("mac_roman"))
+            cases = [(n, plain, b"") for n, _m, plain in SC.ARC_CASES]
         else:
             blob, _ = SC.build_cpt(password.encode("mac_roman"))
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
-        apath = os.path.join(workdir, "secret." + kind)
+        ext = {"pit-xor": "pit", "pit-des": "pit"}.get(kind, kind)
+        apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
         R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
-             bootimg, "--data", f"{apath}:Secret.{kind}")
+             bootimg, "--data", f"{apath}:Secret.{ext}")
 
     scratch = os.path.join(args.outdir, ".settle.png")
     mac = Mac(bootimg, args.emu, workdir)
@@ -2897,7 +2927,7 @@ def phase_password(args, appbin, workdir, shot):
         mac.key("Return")                     # Save -> extraction starts
         time.sleep(8.0)
         shot(mac, "pw-3-asked.png")
-        if kind == "sit":
+        if kind in ("sit", "sit-bin"):
             # OK on the EMPTY field first: it is a wrong password, so the
             # dialog comes back with "Incorrect password." under the request.
             # Until 2026-10-16 it was taken for Cancel and every encrypted
@@ -2944,7 +2974,7 @@ def phase_password(args, appbin, workdir, shot):
         if inside > 0.9 or stray:
             print("interactive: progress drawn outside its window")
             bad += 1
-    if kind != "sit":
+    if kind not in ("sit", "sit-bin"):
         # A resource fork is compared with bytes 16..127 masked, the
         # convention every on-Mac check here uses: the system stamps that
         # region of the header (Compact Pro's cases came back with their
@@ -2953,7 +2983,8 @@ def phase_password(args, appbin, workdir, shot):
         sys.path.insert(0, os.path.join(R.REPO, "tools"))
         from vmac_check import mask_reserved                # noqa: E402
         for name, data, rsrcfork in cases:
-            got = read_forks(written, name.encode("mac_roman"), workdir)
+            got = read_forks(written, SURROUND + name.encode("mac_roman"),
+                             workdir)
             if got is not None:
                 got = (got[0], mask_reserved(got[1]))
                 rsrcfork = mask_reserved(rsrcfork)
@@ -2978,7 +3009,8 @@ def phase_password(args, appbin, workdir, shot):
               + ("WORKS — every entry decrypted" if not bad else "FAILED"))
         return bad == 0
     for name, data, rsrcfork in sitcases:
-        got = read_joined(written, name.encode("mac_roman"), workdir)
+        got = read_joined(written, SURROUND + name.encode("mac_roman"),
+                          workdir)
         if got is None:
             print(f"interactive: {name!r} is not on the volume")
             bad += 1
@@ -3722,7 +3754,9 @@ def main():
                          "WRONG part first. Ends by reading the joined file "
                          "back off the boot volume and comparing it to the "
                          "fixture, so this phase can fail on its own.")
-    ap.add_argument("--password-kind", choices=("sit", "zip", "cpt"),
+    ap.add_argument("--password-kind",
+                    choices=("sit", "sit-bin", "zip", "cpt", "pit-xor", "pit-des",
+                             "arc"),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "

@@ -40,6 +40,7 @@ OverlayEntry ovl_image(short id);
 OverlayEntry ovl_image_q(short id, int expected);
 void ovl_preload(void);
 void ovl_release_if_unwanted(UncFormat fmt, UncIO *io);
+void ovlbox_layer_set(short drop, int as);
 
 /* The envelope peek's allocator (ovl_load_eager.c). Nothing here runs a peek
  * — it calls into the sniffer's image, which this lane cannot execute — so
@@ -523,6 +524,74 @@ int main(int argc, char **argv)
     CHECK(ovlbox_reads == reads0, "the release re-read %ld resource(s)",
           ovlbox_reads - reads0);
 #endif
+
+    /* The ciphers, from what a count or a tracker saw: StuffIt classic and
+     * PackIt give them back unless an entry said it was encrypted or no
+     * count answered; ARC has nothing to read and keeps them. The plan's
+     * keep list holds image 0 (OVL_ID_CRYPT) when they stay. */
+    printf("the ciphers, from what a count or a tracker saw\n");
+    {
+        int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
+                                int32_t dest);
+        void ovlbox_layer_answers(UncIO *io, unsigned char *dir,
+                                  int32_t track);
+        static const struct { UncFormat f; int32_t dest; int crypt; }
+        plan[] = {
+            { UNC_FORMAT_SIT,    0x0004L,   0 },   /* method 2, no encrypted */
+            { UNC_FORMAT_SIT,    0x20004L,  1 },   /* ...an encrypted fork */
+            { UNC_FORMAT_SIT,    0x30004L,  1 },   /* ...and a module */
+            { UNC_FORMAT_SIT,    -1L,       1 },   /* no count finished */
+            { UNC_FORMAT_PACKIT, 0x0011L,   0 },   /* methods 0 and 4 */
+            { UNC_FORMAT_PACKIT, 0x20011L,  1 },
+            { UNC_FORMAT_PACKIT, -1L,       1 },
+            { UNC_FORMAT_ARC,    0x0004L,   1 }    /* no flag to read */
+        };
+        unsigned char out[64], dir[4 + 12 * 4];
+        unsigned k, j;
+        int n;
+        for (k = 0; k < sizeof plan / sizeof plan[0]; k++) {
+            int has = 0;
+            n = ovlbox_plan_answers(plan[k].f, &io, out, plan[k].dest);
+            CHECK(n > 0, "format %d: an empty keep list", (int)plan[k].f);
+            for (j = 0; j < (unsigned)n; j++)
+                if (out[2 + j] == 0) has = 1;
+            CHECK(has == plan[k].crypt,
+                  "format %d, count %ld: the ciphers are %s, wanted %s",
+                  (int)plan[k].f, (long)plan[k].dest,
+                  has ? "kept" : "given back",
+                  plan[k].crypt ? "kept" : "given back");
+        }
+        /* The layer under an envelope: a directory of the envelope's reader
+         * (BinHex), the ciphers, the sniffer and the setup image, a keep
+         * each; the tracker's answer decides the ciphers. */
+        {
+            static const struct { int32_t track; int crypt; } lay[] = {
+                { 0x0004L, 0 }, { 0x20004L, 1 }, { -1L, 1 }
+            };
+            static const short ids[4] = { OVL_ID_BINHEX, OVL_ID_CRYPT,
+                                          OVL_ID_SNIFF, OVL_ID_SEGSETUP };
+            for (k = 0; k < sizeof lay / sizeof lay[0]; k++) {
+                memset(dir, 0, sizeof dir);
+                dir[0] = 0;
+                dir[1] = 4;
+                for (j = 0; j < 4; j++) {
+                    dir[4 + 12 * j] = (unsigned char)(ids[j] >> 8);
+                    dir[4 + 12 * j + 1] = (unsigned char)ids[j];
+                    dir[4 + 12 * j + 3] = 1;
+                }
+                ovlbox_layer_set(OVL_ID_BINHEX, UNC_FORMAT_SIT);
+                ovlbox_layer_answers(&io, dir, lay[k].track);
+                CHECK(dir[4 + 12 + 3] == (lay[k].crypt ? 1 : 0),
+                      "a StuffIt layer the tracker answered %ld: the ciphers "
+                      "hold %d keep(s), wanted %d", (long)lay[k].track,
+                      (int)dir[4 + 12 + 3], lay[k].crypt);
+                CHECK(dir[4 + 3] == 0 && dir[4 + 24 + 3] == 0 &&
+                      dir[4 + 36 + 3] == 0,
+                      "the envelope's reader, the sniffer and the setup "
+                      "image did not all go with the layer");
+            }
+        }
+    }
 
     printf("mock heap: %ld handle(s) live, %ld relocatable move(s)\n",
            ovlbox_handles, ovlbox_moves);

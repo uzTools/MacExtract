@@ -24,8 +24,11 @@
  * be encrypted. That flag is the eligibility rule the mechanism has always
  * had: a format that MAY carry an encrypted entry keeps the ciphers, because
  * encryption is discovered per entry and the release must decide before it
- * knows. KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, kept when its
- * directory names one (meth_images).
+ * knows — unless the archive says otherwise before anything is decoded
+ * (release_plan below): Compact Pro's and zip's directory, StuffIt 5's
+ * header, and a listing of StuffIt classic or PackIt that saw every entry.
+ * ARC alone has nothing to read. KEEP_ZIPOLD is zip's Shrink, Reduce and
+ * Implode, kept when its directory names one (meth_images).
  *
  * An ENVELOPE, KEEP_PEEK, keeps its own reader and what the format under it
  * keeps, when the first bytes of its payload say what that is
@@ -122,6 +125,7 @@ static int at_begin(void *c, const UncEntryInfo *i)
     if (!i->is_dir) {
         *m |= (1L << (i->method_data & 15)) | (1L << (i->method_rsrc & 15));
         if (i->module_kind != UNC_MODULE_NONE) *m |= 0x10000L;
+        if ((i->method_data | i->method_rsrc) & 0x90) *m |= 0x20000L;
     }
     return 1;
 }
@@ -217,18 +221,22 @@ static int sit_uses(int32_t m, unsigned i)
  * below it, and keeps the image it need not: the safe side. */
 #define ZIPOLD_BITS 0x7EL
 
-/* The method images an archive of `fmt` keeps, one per out byte; returns the
- * end. Those the destination dialog's count of this archive saw
- * (OVL_DEST_METHODS), else those the listing above names, and a zip's those
- * its directory names (zm); every one under an envelope, whose payload is not a file yet (release_layer gives back
- * StuffIt's rest), or if neither finished. */
-static unsigned char *meth_images(const OverlayHost *host, int32_t zm,
-                                  UncFormat fmt, UncFormat as, UncIO *io,
-                                  unsigned row, unsigned char *k)
+/* What the archive's headers name, as at_count answers: a bit per method,
+ * 0x10000 for a module and 0x20000 for an encrypted fork (0x80 or
+ * `NewDE`'s 0x10 on a StuffIt classic method byte, which its listing reports
+ * as stored: UncEntryInfo, method_data). Those the destination dialog's
+ * count of this archive saw (OVL_DEST_METHODS), else those the listing above
+ * names, and a zip's those its directory names (zm);
+ * -1 (every one) under an envelope, whose payload is not a file yet
+ * (release_layer gives back StuffIt's rest), or if neither finished. PackIt's
+ * is the count's alone: its listing decodes every block to find where the
+ * next begins, which is the whole archive read twice on the way to the first
+ * entry. Asked once per plan: the count answers once. */
+static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
+                         UncFormat as, UncIO *io)
 {
     OvlArgs g;
     int32_t m = -1;
-    unsigned i;
     /* A zip's parts are not a zip: a set keeps every method (its count, which
      * reads one stream, is not asked). */
     if (as == fmt && fmt != UNC_FORMAT_ZIPSEG) {
@@ -244,9 +252,17 @@ static unsigned char *meth_images(const OverlayHost *host, int32_t zm,
             g.len = (uint32_t)fmt;
             g.in = io;
             m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
-            if (m < 0) m = at_count(host, fmt, io);
+            if (m < 0 && fmt != UNC_FORMAT_PACKIT) m = at_count(host, fmt, io);
         }
     }
+    return m;
+}
+
+/* The method images an archive keeps, one per out byte, from the mask above
+ * (`m`); returns the end. */
+static unsigned char *meth_images(int32_t m, unsigned row, unsigned char *k)
+{
+    unsigned i;
     if (row & KEEP_SITMETH)
         for (i = 0; i < 4; i++)
             if (sit_uses(m, i)) *k++ = gSitMeth[i];
@@ -297,6 +313,10 @@ static void release_layer(const OverlayHost *host, unsigned char *bundle,
         unsigned i;
         for (i = 0; i < 4; i++)
             if (!sit_uses(m, i)) dir_drop(bundle, OVL_ID_CRYPT + gSitMeth[i]);
+        /* And the ciphers, for a classic archive none of whose entries said
+         * it was encrypted (a StuffIt 5 one's peek has answered). */
+        if (gLayerAs == UNC_FORMAT_SIT && m >= 0 && !(m & 0x20000L))
+            dir_drop(bundle, OVL_ID_CRYPT);
     }
     dir_drop(bundle, OVL_ID_SEGSETUP);
 }
@@ -322,6 +342,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     unsigned row, want, inner = 0;
     int enc = UNC_ENC_UNKNOWN;
     int32_t zm = -1;        /* a zip's methods, from its directory's walk */
+    int32_t m = -1;         /* what a count or a listing of it names */
     UncFormat as = fmt;     /* whose rules the ciphers and zipold follow */
 
     /* The sniffer's image (OVL_ID_SNIFF) is in no keep set, on purpose: it
@@ -383,9 +404,9 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * (unc_archive_encrypted; under an envelope, the peek's answer over the
      * first bytes, which only StuffIt 5's header can give). Anything else —
      * a format that flags encryption per entry with no directory (StuffIt,
-     * PackIt), one that does not flag it at all (ARC), or a header or
-     * directory that would not read — answers UNKNOWN, and UNKNOWN is
-     * treated as YES.
+     * PackIt: answered below from a listing), one that does not flag it at
+     * all (ARC), or a header or directory that would not read — answers
+     * UNKNOWN, and UNKNOWN is treated as YES.
      *
      * This is the only place the answer may be acted on: there is no reload,
      * so releasing the ciphers on a maybe would lose an entry rather than
@@ -397,6 +418,26 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                              (void *)(long)fmt);
         if (enc == UNC_ENC_NO) row &= ~KEEP_CRYPT;
     }
+
+    /* StuffIt's and PackIt's headers say per entry too, and what their
+     * listing walked says whether any did. StuffIt: the method bytes, which
+     * the same count reads for its methods, carry the encrypted bits.
+     * PackIt: a block's header is inside the ciphertext, so a listing
+     * without a password reports a PMa5 or PMa6 block as an entry with no
+     * name and no sizes, and the count refuses an entry of unknown size
+     * (ovl_destdlg.c, cs_begin) and ends unfinished: a count that finished
+     * saw no encrypted block, and nothing else answers (no listing of its
+     * own, which decodes the whole archive). Only a count that finished or a
+     * listing that ended answers: anything else is -1, and the ciphers
+     * stay. Under an envelope the layer's own plan decides (release_layer).
+     * ARC has no flag at all (FORMATS.md, *Encryption*) and keeps them. */
+    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
+               KEEP_ZIPOLD) || fmt == UNC_FORMAT_PACKIT)
+        m = meth_mask(host, zm, fmt, as, io);
+    if ((row & KEEP_CRYPT) && as == fmt &&
+        (fmt == UNC_FORMAT_SIT || fmt == UNC_FORMAT_PACKIT) &&
+        m >= 0 && !(m & 0x20000L))
+        row &= ~KEEP_CRYPT;
 
     out[0] = 0;
     out[1] = (unsigned char)want;
@@ -410,7 +451,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
                KEEP_ZIPOLD))
-        k = meth_images(host, zm, fmt, as, io, row, k);
+        k = meth_images(m, row, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit
      * reader, the Huffman and canonical coders, LZW and LZAH live there and

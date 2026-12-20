@@ -21,6 +21,12 @@ mac/ovl_shim.c's unc_run_file.
   * every JOIN_READ scheme is sent to unc_run by unc_extract_segments with
     fmt = the scheme, and needs a run row, and its reader among the
     aliases;
+  * every image a run row names has an id that fits the row's 5-bit image
+    field (mac/ovl_shim.c, RUN: `(id - OVL_ID_CRYPT) << 8`, and the
+    flags start at bit 13): an id of 160 or more shifts into RUN_CODECS and
+    the row names another image or loads none, on the Macintosh only
+    (5f599883 moved the old ids of tar and the zip methods for it, after
+    tar at 162 failed every tar with -3);
   * every alias is some format's or scheme's: one left behind by a
     removal is a name nothing dispatches;
   * a SEGID with a match whose set the release reduces to a keep row keeps
@@ -36,7 +42,8 @@ tools/unc_formats.py does not parse — which fails there rather than
 passing.
 
 --selftest removes each run row, each RUN_MATCH flag, each alias and each
-of unc_run_file's comparisons in turn, and requires every removal to fail.
+of unc_run_file's comparisons in turn, and moves each image a run row names
+to the first id past the image field, and requires every one to fail.
 Costs no shipped byte: nothing here is compiled.
 """
 
@@ -47,6 +54,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHIM = ROOT / "mac" / "ovl_shim.c"
 HEADER = ROOT / "src" / "unc_formats.h"
+OVERLAY = ROOT / "tools" / "overlay" / "overlay.h"
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "overlay"))
 import images  # noqa: E402
@@ -66,9 +74,30 @@ def block(text, opener, where, closer="};"):
     return text[i + len(opener):j]
 
 
-def problems(shim_text, hdr_text):
+# The image field of a run row: the id's offset from OVL_ID_CRYPT, in the
+# five bits under RUN_CODECS (mac/ovl_shim.c, RUN; the `& 0x1f` of its
+# readers).
+RUN_ID_BITS = 5
+
+
+def image_ids(ovl_text):
+    """OVL_ID_* -> number, from tools/overlay/overlay.h's #defines."""
+    return {m.group(1): int(m.group(2)) for m in
+            re.finditer(r"^#define\s+(OVL_ID_\w+)\s+(\d+)\b", ovl_text,
+                        flags=re.M)}
+
+
+def problems(shim_text, hdr_text, ovl_text=None):
     shim = strip_comments(shim_text)
     out = []
+    if ovl_text is None:
+        ovl_text = OVERLAY.read_text()
+    ids_of = image_ids(ovl_text)
+    base = ids_of.get("OVL_ID_CRYPT")
+    if base is None or len(ids_of) < 20:
+        out.append("tools/overlay/overlay.h: parsed %d image ids and no "
+                   "OVL_ID_CRYPT — this check has stopped checking"
+                   % len(ids_of))
     fmts = unc_formats.formats(hdr_text)
     aliases = set(unc_formats.decoders(hdr_text))
     ids = unc_formats.segids(hdr_text)
@@ -85,6 +114,24 @@ def problems(shim_text, hdr_text):
     if len(here) < 1:
         out.append("parsed %d resident readers in unc_run_file — this check "
                    "has stopped checking" % len(here))
+
+    # The run rows' images. A row with a run column of its own, a set's too
+    # (the same table), is read here once per format.
+    if base is not None:
+        for f in fmts:
+            if not f.run:
+                continue
+            n = ids_of.get(f.run[0])
+            if n is None:
+                out.append("src/unc_formats.h: %s's run row names %s, which "
+                           "tools/overlay/overlay.h does not define"
+                           % (f.id, f.run[0]))
+            elif not 0 <= n - base < (1 << RUN_ID_BITS):
+                out.append("src/unc_formats.h: %s's run row names %s = %d, "
+                           "an offset of %d from OVL_ID_CRYPT that does not "
+                           "fit the row's %d-bit image field (0 to %d)"
+                           % (f.id, f.run[0], n, n - base, RUN_ID_BITS,
+                              (1 << RUN_ID_BITS) - 1))
 
     used = set()
     for f in fmts:
@@ -186,6 +233,20 @@ def main():
                 print("check_ovl_rows: SELFTEST FAILED — %r -> %r was not "
                       "caught" % (old.strip(), new.strip()))
                 return 1
+        # Each image a run row names, given an id past the field in turn.
+        ovl = OVERLAY.read_text()
+        named = sorted({m.group(1) for m in
+                        re.finditer(r"\bRUN\((OVL_ID_\w+),", hdr)})
+        for img in named:
+            moved = re.sub(r"^(#define\s+%s\s+)\d+\b" % img,
+                           lambda m: m.group(1) + str(image_ids(ovl)[
+                               "OVL_ID_CRYPT"] + (1 << RUN_ID_BITS)),
+                           ovl, count=1, flags=re.M)
+            if moved == ovl or not problems(shim, hdr, moved):
+                print("check_ovl_rows: SELFTEST FAILED — %s at id %d was "
+                      "not caught" % (img, image_ids(ovl)["OVL_ID_CRYPT"]
+                                      + (1 << RUN_ID_BITS)))
+                return 1
         for old in here:
             if not problems(shim.replace(old, "", 1), hdr):
                 print("check_ovl_rows: SELFTEST FAILED — removing %r was not "
@@ -193,10 +254,13 @@ def main():
                 return 1
         print("check_ovl_rows: selftest — each of %d run rows, %d RUN_MATCH "
               "flags, %d aliases and %d resident readers removed, each "
-              "caught" % (len(hcuts), len(flags), len(decs), len(here)))
+              "caught; each of %d images a run row names, moved past the "
+              "five-bit field, caught"
+              % (len(hcuts), len(flags), len(decs), len(here), len(named)))
     print("check_ovl_rows: every format and set sent to ovl_run has a run "
           "row and an alias, every alias a format, and every set matched "
-          "outside the sniffer its RUN_MATCH")
+          "outside the sniffer its RUN_MATCH, every image a run row names an "
+          "id inside its five-bit field")
     return 0
 
 
