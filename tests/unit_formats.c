@@ -5941,6 +5941,34 @@ static void test_superdisk(void)
     at += 30;
     at = sd_stored(arc, at, "tail", 4);
 
+    /* A fork names the highest method any of its coded blocks names, not
+     * the first block's: a stored block, then a block of method 13 (4 B
+     * of body, declined at extraction), reads 13 in the listing; a block
+     * of method 200 reads 15. The shell keeps the LZSS methods' image for
+     * 10 and up (mac/release_plan.inc.c, SDLZ_BITS), and a first block
+     * that was stored, or a method 7 one, would have hidden them. */
+    at = sd_rec(arc, at, 0x28, "late");
+    put32(arc + at, 8);
+    put32(arc + at + 4, 0);
+    memcpy(arc + at + 8, "TEXT", 4);
+    memcpy(arc + at + 12, "ttxt", 4);
+    at += 30;
+    at = sd_stored(arc, at, "head", 4);
+    arc[at] = 0; arc[at + 1] = 12;
+    arc[at + 2] = 0; arc[at + 3] = 4;
+    arc[at + 4] = 0; arc[at + 5] = 13;
+    at += 12;
+    at = sd_rec(arc, at, 0x28, "huge");
+    put32(arc + at, 4);
+    put32(arc + at + 4, 0);
+    memcpy(arc + at + 8, "TEXT", 4);
+    memcpy(arc + at + 12, "ttxt", 4);
+    at += 30;
+    arc[at] = 0; arc[at + 1] = 12;
+    arc[at + 2] = 0; arc[at + 3] = 4;
+    arc[at + 4] = 0; arc[at + 5] = 200;
+    at += 12;
+
     for (i = 0; i < 8; i++) arc[at + i] = 0;
     arc[at] = 0x27;                                  /* end of archive */
     len = at + 8;
@@ -5952,7 +5980,7 @@ static void test_superdisk(void)
     cap_make(&sk, &cap);
     CHECK(unc_extract_as(UNC_FORMAT_SUPERDISK, &io, &sk, &al, NULL, NULL)
           == UNC_OK);
-    CHECK(cap.count == 4);
+    CHECK(cap.count == 6);
     CHECK(cap.info[0].is_dir == 1);
     CHECK(cap.info[1].name_len == 11 &&
           memcmp(cap.info[1].name, "folder/both", 11) == 0);
@@ -5967,6 +5995,10 @@ static void test_superdisk(void)
           memcmp(cap.info[3].name, "after", 5) == 0);
     CHECK(cap.status[3] == UNC_OK);
     CHECK(cap.dlen[3] == 4 && memcmp(cap.data[3], "tail", 4) == 0);
+    CHECK(cap.info[1].method_data == 0 && cap.info[1].method_rsrc == 0);
+    CHECK(cap.info[2].method_data == 13);
+    CHECK(cap.info[4].method_data == 13 && cap.status[4] == UNC_ERR_UNSUPPORTED);
+    CHECK(cap.info[5].method_data == 15 && cap.status[5] == UNC_ERR_UNSUPPORTED);
 
     /* Without the 0x27 record the file is not claimed at all: byte 8
      * looking like a tag is far too weak on its own. */

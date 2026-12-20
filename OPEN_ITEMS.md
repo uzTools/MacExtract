@@ -188,12 +188,13 @@ archive keeps only the code it uses. Done: StuffIt's methods, Compact Pro and
 DiskDoubler, zip and gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and
 MacBinary, ShrinkIt's deflate and bzip2, SpaceSaver's Alg 3/4, LZH's
 -lh2-/-lh3-, zip's Shrink/Reduce/Implode, the ciphers for classic StuffIt and PackIt
-(ARC keeps them: no flag) (DECISIONS.md 2026-12-19, one entry each). Left, sized from the
+(ARC keeps them: no flag), SuperDisk!'s methods 10 and 11 (Now Compress's
+and PackIt's stay: under an image's cost, or used by every real archive) (DECISIONS.md 2026-12-19
+and 2026-12-20, one entry each). Left, sized from the
 symbol tables (*measured*):
 
 | what | size | what it needs first |
 |---|---|---|
-| SuperDisk!'s, Now Compress's and PackIt's methods | 0.6–2.3 KB each | nothing |
 | ARC's Crushed, Distilled and Trimmed | 2.7 KB | a call per buffer instead of per output byte (`arc_raw_byte`) |
 | uuencode and base64, in MIME's image | 5.4 KB | MIME feeding a line or buffer instead of a character (`unc_b64_feed`) |
 

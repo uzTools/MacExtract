@@ -24,4 +24,22 @@ extern const char sd_modsig[];
 
 int sd_records_start(UncIO *io, uint32_t *start, int *has_module);
 
+/* Working storage, and the state one archive's blocks are decoded through:
+ * what the container walk and the two LZSS coders (fmt_superdisk_lz.c, an
+ * image of their own on the Macintosh) share. */
+typedef struct SdBuf {
+    uint8_t *p;
+    uint32_t cap;
+} SdBuf;
+
+typedef struct SdState {
+    UncForkOut out;      /* the sink, the fork, and the staging buffer   */
+    uint8_t  sbuf[UNC_STAGE];
+    SdBuf    in;         /* one block, exactly as the reference reads it */
+    SdBuf    flags;      /* the predictor's flag bitmap, when Huffman-coded */
+    SdBuf    table;      /* the predictor's context table                 */
+    SdBuf    win;        /* SlowFastB's history + the current block       */
+    uint32_t winlen;     /* bytes of history live in win                  */
+} SdState;
+
 #endif

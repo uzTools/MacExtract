@@ -724,6 +724,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-19 (the offset a held part left behind) — a set whose parts were held in memory left the last part's offset in the read cache, and the file read next took its entries' bytes from there: a yEnc set holding a StuffIt archive fails that archive's entry in v0.48.0; reset for every file, +4 B CODE and −4 B A5, 0 B shipped
 - 2026-12-19 (zip's Shrink, Reduce and Implode, an image of their own) — `ovl_zipold` (4,166 B) is kept only when a zip's directory names method 1 to 6; tar's reader and the Mac OS X sidecars are `ovl_tar` (6,430 B), with a copy of the sidecars in `ovl_zip`: a deflate-only zip keeps 7.4 KB less, a tar 5.3 KB; resident −112 B eager and lazy, 0 B control
 - 2026-12-19 (the ciphers a listing could release) — classic StuffIt gives the ciphers (9,272 B) back unless a method byte says a fork is encrypted, from the count the method images already read or the envelope's tracker; PackIt only when the destination dialog's count finished; ARC keeps them; a classic archive +9,292 B at 1 MB, resident 0 B shipped
+- 2026-12-20 (SuperDisk!'s SlowFastA and SlowFastB, an image of their own) — methods 10 and 11 are `ovl_sdlz` (1,740 B), kept only when a fork names a method of 10 or more: a method-7 archive keeps 1,440 B less, an LZSS one 312 B more; resident 0 B shipped, −192 B control; Now Compress's and PackIt's methods stay in their containers
 
 ---
 
@@ -30574,3 +30575,25 @@ Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 22
 **Evidence.** Emulator, 4 MB: 23 StuffIt, PackIt, ARC, BinHex and MacBinary fixtures byte-exact, `sitcrypt-wild-F7Menus.sit.bin` among them. Through the password dialog (`interactive.py --password-kind sit|sit-bin|pit-xor|pit-des|arc`, 6.0.8, wrong password first): every entry decrypted. Through the destination dialog (1 MB): `derived-SNDPatchV2.sit` and `export-hc.hqx` byte-exact. Mutants: the bit forced clear fails `sit`; the layer forced to drop fails `sit-bin`; PackIt forced to drop fails `pit-xor`; the host lane's new plan cases fail under each. The tracker against the listing over 236 classic archives in three chunkings and 5 encrypted ones: 723 agree, and 6 disagree with the bit removed. `run_crypt.py` (80 cases, one for the CLI's method number), unit tests, `run_tiers.py --check`, `stack_depth` (3,472 B), `ci.sh` green (a first re-run beside another project's emulators hung two robustness variants; green alone). `check_ovl_rows.py` now fails a run row whose image id does not fit its 5 bits.
 
 **Not taken.** A PackIt listing at extraction start; an ARC pre-pass.
+
+## 2026-12-20 (SuperDisk!'s SlowFastA and SlowFastB, an image of their own) — methods 10 and 11 are `ovl_sdlz` (1,740 B), kept only when a fork names a method of 10 or more: a method-7 archive keeps 1,440 B less, an LZSS one 312 B more; resident 0 B shipped, −192 B control; Now Compress's and PackIt's methods stay in their containers
+
+**Claim (measured, against d2145f2e, 1 MB Mac Plus).** `ovl_superdisk` (6,628 → 5,186 B) calls the two LZSS coders, now `src/fmt_superdisk_lz.c`, through `ovl_call` (`ovl_sdlzcall.c`). A listing reports the highest method any coded block of a fork names, capped at 15; it reported the first block's, so a fork opening with a stored block read 0 and hid a later method 11. The plan keeps the image when the dialog's count, else a listing at extraction start, names 10 or more (`SDLZ_BITS`); an envelope, an unfinished count or a failed listing keeps it, and so does an envelope whose payload names nothing (`gUnnamed`: SuperDisk! names itself only at the end).
+
+| archive | budget | largest free block |
+|---|---|---|
+| SD! Utilities.x (method 7) | 785,288 → 786,728 (+1,440) | +1,440 |
+| Disk Expander .X (11), built m10.x and m7m11.x | 785,288 → 784,976 (−312) | −312 |
+
+Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 224,308/27,388 → 224,124/27,380.
+
+**What an image costs to exist, measured here:** 298 B (1,740 − 1,442): `ovl_main` 110, a forward 10, `g_ovl_fns` 4, the container's glue 38, about 136 B of inlined code now in both. Methods 10 and 11 apart would cost 100 B more, and no fixture uses 10.
+
+**Costs.** Bundle 258,372 → 258,712 B. The listing at extraction start, when Extract beats the count: 1 to 5 ticks before the first entry. Ticks (4M-1x, two alternating runs each, identical): SD! Utilities 482 → 484 (+0.4 %); Disk Expander .X 458 → 435 and m10big.x 321 → 277, cause not isolated (hypothesis: the coders no longer share `sd_block_body`'s frame).
+
+**Evidence.** Emulator, 4 MB: both corpus payloads and seven built archives byte-exact (methods 7, 10, 11, mixed, stored first; `.tmp/sdp/mkfx.py`, not committed); methods 1–6, 8, 9 are in no fixture and graded only natively. Through the destination dialog at 1 MB both payloads, and a SuperDisk! layer under a `.gz` through `--chain`, byte-exact. Mutants: `SDLZ_BITS` zeroed fails the three LZSS archives and passes the method-7 one; SDLZ out of `gUnnamed` fails the `.gz` chain; a first-block-only listing fails the new unit check. `run_tiers.py --check`, `stack_depth` (3,472 B), the host lane and `ci.sh` green.
+
+**Left in their containers (measured, by the rule that a method smaller than an image's cost stays).**
+- SuperDisk!'s context predictor (methods 1–8, 396 B) would need a 608 B copy of the Huffman helpers methods 2, 4 and 9 share; method 9 is 130 B.
+- PackIt's Huffman path is 78 B and its stored path 112 B.
+- Now Compress: shape 1 LZSS with its Huffman call sites is 396 B; shape 3 is 1,056 B, but its image would need the 410 B `now_huffman` copy, every real archive uses it (`derived-Expand_Now_1.0.1.sea`, `derived-SyntheticReferences2.0.sea`), and the block flags are in each member's table, which only `now_stream_open` reads: a listing would read 306 tables for SyntheticReferences before the first entry. Only the generated `synth-now-mixed.now` would keep less.

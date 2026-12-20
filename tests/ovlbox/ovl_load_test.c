@@ -593,6 +593,46 @@ int main(int argc, char **argv)
         }
     }
 
+    /* SuperDisk!'s SlowFastA and SlowFastB (OVL_ID_SDLZ), from what a
+     * count saw: kept when a fork names method 10 or more (a listing
+     * reports the highest its blocks name, 15 for any past 15), given back
+     * for the context predictors (1 to 9) and for stored forks (0), and kept
+     * when no count finished. */
+    printf("SuperDisk!'s LZSS methods, from what a count saw\n");
+    {
+        int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
+                                int32_t dest);
+        static const struct { int32_t dest; int lz; } sd[] = {
+            { 0x0001L, 0 },     /* stored only */
+            { 0x0081L, 0 },     /* method 7 */
+            { 0x03FFL, 0 },     /* methods 0 to 9 */
+            { 0x0401L, 1 },     /* method 10 */
+            { 0x0801L, 1 },     /* method 11 */
+            { 0x0881L, 1 },     /* 7 and 11 */
+            { 0x2000L, 1 },     /* 13, which is declined per entry */
+            { 0x8000L, 1 },     /* 15: a method byte past 15 */
+            { -1L,     1 }      /* no count finished */
+        };
+        unsigned char out[64];
+        unsigned k, j;
+        for (k = 0; k < sizeof sd / sizeof sd[0]; k++) {
+            int has = 0, own = 0, n;
+            n = ovlbox_plan_answers(UNC_FORMAT_SUPERDISK, &io, out,
+                                    sd[k].dest);
+            CHECK(n > 0, "SuperDisk!: an empty keep list");
+            for (j = 0; j < (unsigned)n; j++) {
+                if (out[2 + j] == OVL_ID_SDLZ - OVL_ID_CRYPT) has = 1;
+                if (out[2 + j] == OVL_ID_SUPERDISK - OVL_ID_CRYPT) own = 1;
+            }
+            CHECK(own, "SuperDisk!, count %lx: its own image is not kept",
+                  (long)sd[k].dest);
+            CHECK(has == sd[k].lz,
+                  "SuperDisk!, count %lx: the LZSS image is %s, wanted %s",
+                  (long)sd[k].dest, has ? "kept" : "given back",
+                  sd[k].lz ? "kept" : "given back");
+        }
+    }
+
     printf("mock heap: %ld handle(s) live, %ld relocatable move(s)\n",
            ovlbox_handles, ovlbox_moves);
 

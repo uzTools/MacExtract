@@ -918,7 +918,7 @@ class Graph:
                 ("ccube", "unc_ccube_decode")]), "image")]
         # The other formats' methods in images of their own: zip's zlib and
         # old methods, ShrinkIt's deflate and bzip2, SpaceSaver's methods 3
-        # and 4, LZH's -lh2- and -lh3-.
+        # and 4, LZH's -lh2- and -lh3-, SuperDisk!'s methods 10 and 11.
         if fil == "ovl_zlibcall.c" and last == "call":
             return [(self.call_clone("zlibcall", [
                 ("exo", "unc_inflate_raw")]), "image")]
@@ -939,6 +939,10 @@ class Graph:
             return [(self.call_clone("lzhcall", [
                 ("lzhdyn", "unc_lzdyn_decode"),
                 ("lzhdyn", "unc_lzst0_decode")]), "image")]
+        if fil == "ovl_sdlzcall.c" and last == "call":
+            return [(self.call_clone("sdlzcall", [
+                ("sdlz", "sd_slowfastb"), ("sdlz", "sd_slowfasta")]),
+                "image")]
         if fil == "ovl_shim.c" and last in ("e", "OVL_CALL", "VOID_KEYED",
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:

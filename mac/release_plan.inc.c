@@ -28,7 +28,9 @@
  * (release_plan below): Compact Pro's and zip's directory, StuffIt 5's
  * header, and a listing of StuffIt classic or PackIt that saw every entry.
  * ARC alone has nothing to read. KEEP_ZIPOLD is zip's Shrink, Reduce and
- * Implode, kept when its directory names one (meth_images).
+ * Implode, kept when its directory names one (meth_images); KEEP_SDLZ is
+ * SuperDisk!'s SlowFastA and SlowFastB, kept when a listing of the archive
+ * names a method of 10 or more.
  *
  * An ENVELOPE, KEEP_PEEK, keeps its own reader and what the format under it
  * keeps, when the first bytes of its payload say what that is
@@ -65,6 +67,9 @@
 #define KEEP_SSALG  0x1000
 /* LZH's -lh2- and -lh3-, the same (tools/overlay/ovl_lzhdyn.h). */
 #define KEEP_LZHDYN 0x2000
+/* SuperDisk!'s SlowFastA and SlowFastB, methods 10 and 11 (ovl_sdlz.h), the
+ * same: a fork's method is the highest its blocks name. */
+#define KEEP_SDLZ   0x4000
 /* zlib, which zip's reader calls into from its own image
  * (tools/overlay/ovl_zlibcall.h): it stays in gzip's. */
 #define KEEP_ZLIB   0x400
@@ -90,7 +95,8 @@ static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
 /* What an envelope whose payload's first bytes name nothing keeps beside its
  * own reader: the sniffer for the layer under it, the readers of the two
  * formats only an END can name — Compact Pro's index, SuperDisk!'s last
- * record (src/unc_peek.c) — the ciphers Compact Pro may want, and the
+ * record (src/unc_peek.c) — SuperDisk!'s LZSS methods, which nothing before
+ * its blocks says it needs, the ciphers Compact Pro may want, and the
  * codecs. A layer that is anything else reads the bundle again, as under a
  * peek that was wrong (mac/ovl_load_eager.c). Each an offset from 128. */
 /* A set scheme, which keeps its run-time shell code (ovl_segrun.c): the
@@ -105,12 +111,12 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
-    OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT, 0,
-    OVL_ID_CODECS - OVL_ID_CRYPT
+    OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
+    OVL_ID_SDLZ - OVL_ID_CRYPT, 0, OVL_ID_CODECS - OVL_ID_CRYPT
 };
 
 /* Which of its methods an archive's forks use (StuffIt's, ShrinkIt's,
- * SpaceSaver's, LZH's, zip's): the listing the
+ * SpaceSaver's, LZH's, zip's, SuperDisk!'s): the listing the
  * destination dialog's count makes (tools/overlay/ovl_destdlg.c, CountList
  * and cs_begin), run here when that count did not see this archive — cut
  * short, a layer under an envelope, or no dialog at all. A bit per method
@@ -216,6 +222,10 @@ static int sit_uses(int32_t m, unsigned i)
 #define SSALG_BITS 0x18L
 /* LZH's method digit, which its listing reports: 2 and 3. */
 #define LZHDYN_BITS 0x0CL
+/* SuperDisk!'s methods 10 and 11, and any above: its listing reports the
+ * highest method a fork's blocks name, 15 for one past 15 (src/fmt_superdisk.c,
+ * sd_fork_span). */
+#define SDLZ_BITS 0xFC00L
 /* Zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), the low four
  * bits of the method its directory names. A method above 15 reads as one
  * below it, and keeps the image it need not: the safe side. */
@@ -274,6 +284,8 @@ static unsigned char *meth_images(int32_t m, unsigned row, unsigned char *k)
         *k++ = OVL_ID_LZHDYN - OVL_ID_CRYPT;
     if ((row & KEEP_ZIPOLD) && (m < 0 || (m & ZIPOLD_BITS)))
         *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
+    if ((row & KEEP_SDLZ) && (m < 0 || (m & SDLZ_BITS)))
+        *k++ = OVL_ID_SDLZ - OVL_ID_CRYPT;
     return k;
 }
 
@@ -432,7 +444,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * stay. Under an envelope the layer's own plan decides (release_layer).
      * ARC has no flag at all (FORMATS.md, *Encryption*) and keeps them. */
     if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD) || fmt == UNC_FORMAT_PACKIT)
+               KEEP_ZIPOLD | KEEP_SDLZ) || fmt == UNC_FORMAT_PACKIT)
         m = meth_mask(host, zm, fmt, as, io);
     if ((row & KEEP_CRYPT) && as == fmt &&
         (fmt == UNC_FORMAT_SIT || fmt == UNC_FORMAT_PACKIT) &&
@@ -450,7 +462,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD))
+               KEEP_ZIPOLD | KEEP_SDLZ))
         k = meth_images(m, row, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit

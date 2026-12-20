@@ -194,7 +194,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * image through the host's `call` (ovl_zipold.h), never from a run row, and
  * kept only by a zip whose directory names one of them. */
 #define OVL_ID_ZIPOLD        162
-#define OVL_IMAGE_MAX         35
+/* SuperDisk!'s SlowFastA and SlowFastB (methods 10 and 11): called by the
+ * SuperDisk! image through the host's `call` (ovl_sdlz.h), never from a run
+ * row, and kept only by an archive whose headers name a method of 10 or
+ * more. */
+#define OVL_ID_SDLZ          163
+#define OVL_IMAGE_MAX         36
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -278,6 +283,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ZIPOLD_SHRINK      92  /* zip's Shrink: a = ZipOldArgs* (ovl_zipold.h) */
 #define OVL_ZIPOLD_REDUCE      93  /* ...Reduce, the same arguments */
 #define OVL_ZIPOLD_IMPLODE     94  /* ...and Implode */
+#define OVL_SDLZ_B             96  /* SuperDisk!'s SlowFastB (method 11): a = SdLzArgs* (ovl_sdlz.h) */
+#define OVL_SDLZ_A             97  /* ...and SlowFastA (method 10), the same arguments */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork, or -1

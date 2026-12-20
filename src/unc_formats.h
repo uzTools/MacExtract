@@ -192,7 +192,7 @@
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
-           RUN(OVL_ID_SUPERDISK, OVL_SUPERDISK_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_SUPERDISK, OVL_SUPERDISK_EXTRACT, RUN_CODECS), KEEP(KEEP_SDLZ), NOJOIN) \
     /* An AppleLink package cannot be encrypted: the format has no password \
      * anywhere in it, and its own expander never asks for one. */ \
     FORMAT(UNC_FORMAT_SQP, "AppleLink package", FILE, unc_sqp_extract, \

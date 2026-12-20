@@ -87,11 +87,6 @@
 /* Working storage, grown from the data rather than from a ceiling     */
 /* ------------------------------------------------------------------ */
 
-typedef struct SdBuf {
-    uint8_t *p;
-    uint32_t cap;
-} SdBuf;
-
 static int sd_need(UncCtx *c, SdBuf *b, uint32_t want)
 {
     uint8_t *n;
@@ -103,16 +98,6 @@ static int sd_need(UncCtx *c, SdBuf *b, uint32_t want)
     b->cap = want;
     return UNC_OK;
 }
-
-typedef struct SdState {
-    UncForkOut out;      /* the sink, the fork, and the staging buffer   */
-    uint8_t  sbuf[UNC_STAGE];
-    SdBuf    in;         /* one block, exactly as the reference reads it */
-    SdBuf    flags;      /* the predictor's flag bitmap, when Huffman-coded */
-    SdBuf    table;      /* the predictor's context table                 */
-    SdBuf    win;        /* SlowFastB's history + the current block       */
-    uint32_t winlen;     /* bytes of history live in win                  */
-} SdState;
 
 /* Start one fork's output. The guard is this format's: a list-only or
  * test-only run decodes and checksums but writes nothing. */
@@ -335,246 +320,21 @@ static int sd_context(SdState *s, uint32_t ulen, const uint8_t *flags,
 }
 
 /* ------------------------------------------------------------------ */
-/* SlowFastB, method 11 — the Add-In Module @0xfc                     */
+/* SlowFastA and SlowFastB, methods 10 and 11                         */
 /* ------------------------------------------------------------------ */
 
-/* An LZSS with two prefix codes and no explicit end of data: a length
- * escape of 255 terminates. Bits come out of 16-bit big-endian words,
- * LOW bit of each word first, which is what the module's
- * ror/move.w/rol refill amounts to. */
-typedef struct SdLz {
-    const uint8_t *src;
-    uint32_t       len, pos;
-    uint32_t       buf;
-    unsigned       nbits;
-    int            eof;
-} SdLz;
-
-static void sd_lz_fill(SdLz *z)
-{
-    uint32_t w;
-    if (z->pos + 2 > z->len) { z->eof = 1; w = 0; }
-    else { w = unc_get_u16be(z->src + z->pos); z->pos += 2; }
-    z->buf = (z->buf & ((1u << z->nbits) - 1u)) | (w << z->nbits);
-    z->nbits += 16;
-}
-
-static uint32_t sd_lz_take(SdLz *z, unsigned n)
-{
-    uint32_t v = z->buf & ((1u << n) - 1u);
-    z->buf >>= n;
-    z->nbits -= n;
-    return v;
-}
-
-static int sd_slowfastb(SdState *s, const uint8_t *src, uint32_t len,
-                        uint32_t ulen)
-{
-    SdLz z;
-    uint8_t *win = s->win.p;
-    uint32_t have = s->winlen;          /* history carried from earlier blocks */
-    uint32_t out = 0;
-    int e;
-
-    z.src = src; z.len = len; z.pos = 0; z.buf = 0; z.nbits = 0; z.eof = 0;
-
-    for (;;) {
-        uint32_t n, off, idx;
-        if (z.nbits < 10) sd_lz_fill(&z);
-        if (sd_lz_take(&z, 1) == 0) {
-            if (sd_lz_take(&z, 1) == 0) {
-                uint8_t lit = (uint8_t)sd_lz_take(&z, 8);
-                if (out >= ulen) return UNC_ERR_CORRUPT;
-                win[have + out] = lit;
-                out++;
-                continue;
-            }
-            n = 1;
-        } else if (sd_lz_take(&z, 1) == 0) {
-            n = sd_lz_take(&z, 1) == 0 ? 2u : 3u;
-        } else if (sd_lz_take(&z, 1) == 0) {
-            n = 4;
-        } else {
-            uint32_t v = sd_lz_take(&z, 3);
-            if (v != 7) n = v + 5;
-            else {
-                v = sd_lz_take(&z, 4);
-                if (v != 15) n = v + 12;
-                else {
-                    if (z.nbits < 8) sd_lz_fill(&z);
-                    v = sd_lz_take(&z, 8);
-                    if (v == 255) break;          /* end of the block */
-                    n = v + 27;
-                }
-            }
-        }
-        if (z.eof) return UNC_ERR_TRUNCATED;
-
-        if (z.nbits < 15) sd_lz_fill(&z);
-        idx = z.buf & 31u;
-        (void)sd_lz_take(&z, 3);
-        switch (idx & 7u) {
-        case 0: off = sd_lz_take(&z, 5) + 1;     break;
-        case 4: off = sd_lz_take(&z, 6) + 33;    break;
-        case 2: off = sd_lz_take(&z, 7) + 97;    break;
-        case 6: off = sd_lz_take(&z, 8) + 225;   break;
-        case 1: off = sd_lz_take(&z, 9) + 481;   break;
-        case 5: off = sd_lz_take(&z, 10) + 993;  break;
-        case 3:
-            (void)sd_lz_take(&z, 1);
-            if (((idx >> 3) & 1u) == 0) {
-                if (z.nbits < 11) sd_lz_fill(&z);
-                off = sd_lz_take(&z, 11) + 2017;
-            } else {
-                if (z.nbits < 12) sd_lz_fill(&z);
-                off = sd_lz_take(&z, 12) + 4065;
-            }
-            break;
-        default:                                  /* case 7 */
-            if (((idx >> 3) & 1u) == 0) {
-                (void)sd_lz_take(&z, 1);
-                if (z.nbits < 13) sd_lz_fill(&z);
-                off = sd_lz_take(&z, 13) + 8161;
-            } else {
-                (void)sd_lz_take(&z, 2);
-                if (z.nbits < 14) sd_lz_fill(&z);
-                off = sd_lz_take(&z, 14) +
-                      (((idx >> 4) & 1u) == 0 ? 16353u : 32737u);
-            }
-            break;
-        }
-        if (z.eof) return UNC_ERR_TRUNCATED;
-
-        n++;                                       /* dbf runs n+1 times */
-        if (off == 0 || off > have + out) return UNC_ERR_CORRUPT;
-        if (out + n > ulen) return UNC_ERR_CORRUPT;
-        while (n--) {
-            win[have + out] = win[have + out - off];
-            out++;
-        }
-    }
-    if (out != ulen) return UNC_ERR_CORRUPT;
-
-    for (out = 0; out < ulen; out++)
-        if ((e = unc_fork_put(&s->out, win[have + out])) != UNC_OK) return e;
-
-    /* Slide the history: the last SD_WINDOW bytes of the fork so far. */
-    if (have + ulen > SD_WINDOW) {
-        uint32_t drop = have + ulen - SD_WINDOW;
-        uint32_t i;
-        for (i = 0; i < SD_WINDOW; i++) win[i] = win[drop + i];
-        s->winlen = SD_WINDOW;
-    } else {
-        s->winlen = have + ulen;
-    }
-    return UNC_OK;
-}
-
-/* ------------------------------------------------------------------ */
-/* SlowFastA, method 10 — `Cmpr` 21 @0x8a                             */
-/* ------------------------------------------------------------------ */
-
-/* An LZSS with a control word ahead of every 32 items, MSB first: a set
- * bit is one literal byte, a clear one a match. A match is two bytes —
- * the high nibble of the first is the length, the remaining twelve bits
- * are the offset — and it copies `nibble + 2` bytes from `out - offset
- * + 1`. Twelve bits of 0xF00 or more is an escape: the field's low byte
- * and one further byte make a sixteen-bit offset. An offset of zero ends
- * the block.
- *
- * **The length is nibble + 2 and not 2*(nibble+1)**, which is the whole
- * reason this decoder was graded before it was believed: the copy is one
- * unconditional MOVEB followed by a DBF whose target is the SECOND move
- * (@0xfc, @0xfe, @0x100), so the loop body is one byte, not two. Read
- * as a pair it decodes a stream this engine's own test encoder wrote and
- * disagrees with the module on every match — measured 2026-08-25.
- *
- *   Source: the module itself — `Cmpr` 21 of the Disk Expander 1.2
- *   extension, which `fixtures/alysis-disk-expander-12.hqx` carries and
- *   this engine extracts. Code at 0x8a: the control word is built at
- *   0xc4, literals copied at 0xd8, the two-byte match read at 0xe0, the
- *   twenty-bit escape taken at 0x10a, and the block ends at 0xee where
- *   the offset field is zero. The parameter block it arrives on is
- *   Alysis's own published one (tools/sdmodule/sdmod_run.c).
- *
- * **No corpus archive uses method 10 and nothing reachable writes one**,
- * so the module IS the oracle: `tools/sdmodule/run_sdmodule.py` runs it
- * under qemu-m68k over the same streams this decoder is given and
- * requires the same bytes out.
- *
- * One case is refused rather than copied: an offset of 1 addresses the
- * byte being written, so the reference copies whatever its destination
- * buffer happened to hold. That is not a decodable stream, and a
- * compressor cannot mean it. */
-static int sd_slowfasta(SdState *s, const uint8_t *src, uint32_t len,
-                        uint32_t ulen)
-{
-    uint8_t *win = s->win.p;
-    uint32_t have = s->winlen;          /* history carried across blocks */
-    uint32_t out = 0, at = 0, ctrl = 0;
-    unsigned nbit = 0;
-    int e;
-
-    for (;;) {
-        uint32_t off, n, from;
-
-        if (nbit == 0) {
-            if (at + 4 > len) return UNC_ERR_TRUNCATED;
-            ctrl = unc_get_u32be(src + at);
-            at += 4;
-            nbit = 32;
-        }
-        if (ctrl & 0x80000000u) {                 /* @0xd8: a literal */
-            if (at >= len) return UNC_ERR_TRUNCATED;
-            if (out >= ulen) return UNC_ERR_CORRUPT;
-            win[have + out] = src[at++];
-            out++;
-            ctrl <<= 1;
-            nbit--;
-            continue;
-        }
-        ctrl <<= 1;
-        nbit--;
-
-        if (at + 2 > len) return UNC_ERR_TRUNCATED;
-        n   = (uint32_t)(src[at] >> 4);
-        off = (((uint32_t)src[at] << 8) | src[at + 1]) & 0xFFFu;
-        at += 2;
-        if (off == 0) break;                      /* @0xee */
-        if (off >= 0xF00u) {                      /* @0x10a: sixteen bits */
-            /* ASL.W #8 shifts the marker nibble out of the word, so the
-             * wide offset is the field's LOW byte joined with the next
-             * one — 0..65535, which is the window — and not the marker
-             * carried along into a twenty-bit number. */
-            if (at >= len) return UNC_ERR_TRUNCATED;
-            off = ((off & 0xFFu) << 8) | src[at++];
-            if (off == 0) return UNC_ERR_CORRUPT;
-        }
-        n += 2u;                                  /* @0xfc + @0xfe..@0x100 */
-        if (off < 2u || off - 1u > have + out) return UNC_ERR_CORRUPT;
-        from = have + out - (off - 1u);
-        if (out + n > ulen) return UNC_ERR_CORRUPT;
-        while (n--) {
-            win[have + out] = win[from];
-            out++;
-            from++;
-        }
-    }
-    if (out != ulen) return UNC_ERR_CORRUPT;
-
-    for (out = 0; out < ulen; out++)
-        if ((e = unc_fork_put(&s->out, win[have + out])) != UNC_OK) return e;
-
-    if (have + ulen > SD_WINDOW) {
-        uint32_t drop = have + ulen - SD_WINDOW;
-        uint32_t i;
-        for (i = 0; i < SD_WINDOW; i++) win[i] = win[drop + i];
-        s->winlen = SD_WINDOW;
-    } else {
-        s->winlen = have + ulen;
-    }
-    return UNC_OK;
-}
+/* fmt_superdisk_lz.c's: an image of their own on the Macintosh
+ * (tools/overlay/ovl_sdlz.c, called through ovl_sdlzcall.c), and this
+ * translation unit's, with the linkage `static`, everywhere else (the
+ * shape of fmt_nufx.c's deflate). `src` is a block's body, `len` its
+ * length, `ulen` what it expands to. */
+#ifndef OVL_IMAGE
+#define SD_LZ_LINKAGE static
+#include "fmt_superdisk_lz.c"
+#else
+int sd_slowfastb(SdState *s, const uint8_t *src, uint32_t len, uint32_t ulen);
+int sd_slowfasta(SdState *s, const uint8_t *src, uint32_t len, uint32_t ulen);
+#endif
 
 /* ------------------------------------------------------------------ */
 /* One block                                                          */
@@ -702,16 +462,24 @@ static int sd_block_head(UncCtx *c, uint32_t at, uint32_t *clen,
     return UNC_OK;
 }
 
-/* Where the fork ends, without decoding a byte of it. */
-static int sd_fork_span(UncCtx *c, uint32_t at, uint32_t want, uint32_t *end)
+/* Where the fork ends, without decoding a byte of it, and in `top` the
+ * highest method any of its coded blocks names (0 if all are stored; 15 for
+ * any above): what a host reads from a listing to know whether the LZSS
+ * coders (methods 10 and 11) are wanted, and the one thing a fork's FIRST
+ * block does not say, since a fork's chain may change method between
+ * blocks. */
+static int sd_fork_span(UncCtx *c, uint32_t at, uint32_t want, uint32_t *end,
+                        uint8_t *top)
 {
     uint32_t done = 0;
+    unsigned hi = 0;
     while (done < want) {
         uint32_t clen, ulen;
         unsigned method;
         int stored, e;
         if ((e = sd_block_head(c, at, &clen, &ulen, &method, &stored)) != UNC_OK)
             return e;
+        if (!stored && method > hi) hi = method;
         if (ulen > want - done) {
             if (!stored) return UNC_ERR_CORRUPT;
             ulen = want - done;               /* a stored tail may overhang */
@@ -720,6 +488,7 @@ static int sd_fork_span(UncCtx *c, uint32_t at, uint32_t want, uint32_t *end)
         at += clen;
     }
     *end = at;
+    if (top) *top = (uint8_t)(hi > 15u ? 15u : hi);
     return UNC_OK;
 }
 
@@ -828,21 +597,14 @@ static int sd_single(UncCtx *c, const uint8_t *head, uint32_t body)
     e.mod_date     = unc_get_u32be(head + 26);
 
     /* Span both forks first, exactly as the archive walk does: a fork
-     * that cannot be stepped over is a corrupt file, not a short one. */
+     * that cannot be stepped over is a corrupt file, not a short one. The
+     * span also says the highest method each fork's blocks name, for the
+     * host to read in a listing. */
     end = body;
-    if (dlen && (err = sd_fork_span(c, end, dlen, &end)) != UNC_OK) goto done;
-    {   /* the method each fork opens with, for the host to name */
-        uint32_t bclen, bulen;
-        unsigned bmeth;
-        int bstored;
-        if (dlen && sd_block_head(c, body, &bclen, &bulen, &bmeth,
-                                  &bstored) == UNC_OK)
-            e.method_data = (uint8_t)(bstored ? 0 : bmeth);
-        if (rlen && sd_block_head(c, end, &bclen, &bulen, &bmeth,
-                                  &bstored) == UNC_OK)
-            e.method_rsrc = (uint8_t)(bstored ? 0 : bmeth);
-    }
-    if (rlen && (err = sd_fork_span(c, end, rlen, &end)) != UNC_OK) goto done;
+    if (dlen && (err = sd_fork_span(c, end, dlen, &end, &e.method_data)) != UNC_OK)
+        goto done;
+    if (rlen && (err = sd_fork_span(c, end, rlen, &end, &e.method_rsrc)) != UNC_OK)
+        goto done;
 
     sret = c->sink->begin_entry(c->sink->ctx, &e);
     if (sret < 0) { err = UNC_ERR_SINK; goto done; }
@@ -852,7 +614,7 @@ static int sd_single(UncCtx *c, const uint8_t *head, uint32_t body)
                         ferr = sd_fork(&s, body, dlen); }
             if (ferr == UNC_OK && rlen) {
                 uint32_t rat = body;
-                if (dlen) (void)sd_fork_span(c, body, dlen, &rat);
+                if (dlen) (void)sd_fork_span(c, body, dlen, &rat, NULL);
                 sd_out_start(&s, c, UNC_FORK_RSRC);
                 ferr = sd_fork(&s, rat, rlen);
             }
@@ -1006,27 +768,16 @@ int unc_superdisk_extract(UncCtx *c)
          * lengths are the only route to the next record, so a fork we
          * cannot decode must still be stepped over. */
         {
-            uint32_t end = at, dend = at;
-            if (dlen && (err = sd_fork_span(c, end, dlen, &end)) != UNC_OK) break;
-            dend = end;
-            if (rlen && (err = sd_fork_span(c, end, rlen, &end)) != UNC_OK) break;
-
-            /* The method each fork opens with, for the host to name in a
-             * message. Informational only — a fork's chain may in
-             * principle change method between blocks — but it is what a
-             * user needs when an entry comes back unsupported, and what
-             * makes a bug report about it actionable. */
-            {
-                uint32_t bclen, bulen;
-                unsigned bmeth;
-                int bstored;
-                if (dlen && sd_block_head(c, at, &bclen, &bulen, &bmeth,
-                                          &bstored) == UNC_OK)
-                    e.method_data = (uint8_t)(bstored ? 0 : bmeth);
-                if (rlen && sd_block_head(c, dend, &bclen, &bulen, &bmeth,
-                                          &bstored) == UNC_OK)
-                    e.method_rsrc = (uint8_t)(bstored ? 0 : bmeth);
-            }
+            uint32_t end = at;
+            /* The highest method each fork's blocks name, for the host to
+             * read in a listing and in a message when an entry comes back
+             * unsupported, which makes a bug report about it actionable
+             * (a fork's chain may change method between blocks, which a
+             * first block alone would not say). */
+            if (dlen && (err = sd_fork_span(c, end, dlen, &end,
+                                            &e.method_data)) != UNC_OK) break;
+            if (rlen && (err = sd_fork_span(c, end, rlen, &end,
+                                            &e.method_rsrc)) != UNC_OK) break;
 
             sret = c->sink->begin_entry(c->sink->ctx, &e);
             if (sret < 0) { err = UNC_ERR_SINK; break; }
@@ -1037,7 +788,7 @@ int unc_superdisk_extract(UncCtx *c)
                                 ferr = sd_fork(&s, at, dlen); }
                     if (ferr == UNC_OK && rlen) {
                         uint32_t rat = at;
-                        if (dlen) (void)sd_fork_span(c, at, dlen, &rat);
+                        if (dlen) (void)sd_fork_span(c, at, dlen, &rat, NULL);
                         sd_out_start(&s, c, UNC_FORK_RSRC);
                         ferr = sd_fork(&s, rat, rlen);
                     }

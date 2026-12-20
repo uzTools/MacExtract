@@ -128,6 +128,7 @@ else()
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_arc\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_now\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk\\.c$")
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk_lz\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_packit\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_sqp\\.c$")
     list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_mime\\.c$")
@@ -702,15 +703,40 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_superdisk.r
             ${ENGINE_DIR}/tools/overlay/ovl_superdisk.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sdlzcall.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_superdisk.c
             ${ENGINE_DIR}/src/fmt_superdisk_probe.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_superdisk.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sdlzcall.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_superdisk.c
+            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
+            ${ENGINE_DIR}/src/fmt_superdisk_priv.h
             ${ENGINE_DIR}/src/fmt_superdisk_probe.c
+            ${OVL_DEPS})
+
+# SuperDisk!'s SlowFastA and SlowFastB (methods 10 and 11): called by the
+# SuperDisk! image through the host's `call` (tools/overlay/ovl_sdlz.h), kept
+# only by an archive whose headers name a method of 10 or more.
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sdlz.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SDLZ
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sdlz.r
+            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sdlz.c
+            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
+            ${ENGINE_DIR}/src/fmt_superdisk_priv.h
             ${OVL_DEPS})
 
 add_custom_command(
