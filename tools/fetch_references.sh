@@ -347,7 +347,7 @@ fi
 
 # DEFLATE — RFC 1951. Section 3.2.2 is the definition of a canonical
 # code-length Huffman code and the algorithm that assigns the codes, which
-# is what src/unc_huffman.c's unc_canon_build_ext follows. Nothing here
+# is what src/unc_canon.inc's unc_canon_build_ext follows. Nothing here
 # reads a deflate stream with it — zlib does that — it is the SPEC for a
 # code shape five of the Macintosh formats happen to use.
 [ -f reference/notes/rfc1951.txt ] || \
@@ -356,7 +356,7 @@ fi
 
 # puff.c (Mark Adler, zlib licence) — the reference deflate decoder that
 # ships in zlib's contrib/. construct() and decode() are the counts-and-
-# offsets build and the length walk in src/unc_huffman.c, and construct()
+# offsets build and the length walk in src/unc_canon.inc, and construct()
 # is also where "an incomplete code is legal, not an error" is written
 # down as a contract rather than as a remark about one encoder.
 [ -f reference/notes/puff.c ] || \

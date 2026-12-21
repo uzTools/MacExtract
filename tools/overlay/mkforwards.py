@@ -14,6 +14,13 @@ So they are generated from the engine's own prototypes. Three files:
     ovl_host_init_gen.h   its initialiser             (application side)
     ovl_forwards_gen.c    one forward per symbol      (overlay side)
 
+and, for the shared images (role VECTOR, src/unc_images.h), a forwards file
+each, which leaves out the symbols that image defines, and the macro that
+plants its exports in the vector:
+
+    ovl_forwards_<image>_gen.c
+    ovl_vector_exports_gen.h   OVL_EXPORTS_FILL_<IMAGE>(vector)
+
 **Real engine types, not opaque ones.** overlay.h keeps engine types out of
 OverlayHost deliberately, so that a blob cannot depend on their layout. That
 argument does not reach here: a decoder overlay compiles the decoder, so it
@@ -25,9 +32,9 @@ from a compile error into a wrong call at run time.
 
 The symbol list is below, in this file, because it IS the interface: adding a
 decoder to an overlay means adding whatever it calls here, and the build fails
-loudly (undefined reference) if something is missing. Which of them the codecs
-image exports is not listed: it is what the sources of the table's VECTOR
-image (src/unc_images.h) define.
+loudly (undefined reference) if something is missing. Which of them a shared
+image exports is not listed: it is what the sources of its VECTOR row
+(src/unc_images.h) define.
 
 It also writes the call shims the table gives a prototype (mkcalls.py).
 """
@@ -41,7 +48,8 @@ SYMBOLS = """
 unc_bitin_align unc_bitin_bits unc_bitin_bits_le unc_bitin_bytepos
 unc_bitin_init unc_bitin_init_le unc_bufin_init unc_bufin_init_mem
 unc_bufin_next_slow unc_bufin_skip_to unc_bufin_tell unc_canon_build
-unc_canon_build_ext unc_canon_decode unc_crypt_cpt unc_crypt_xor
+unc_canon_build_ext unc_canon_decode unc_ck_arc unc_crc16_arc
+unc_crc16_xmodem unc_crc32 unc_crypt_cpt unc_crypt_xor
 unc_entry_clear unc_entry_path_append unc_entry_set_name unc_entry_set_path
 unc_fork_flush unc_fork_out unc_fork_split unc_fork_write unc_huff_decode unc_huff_read_tree
 unc_io_size32 unc_lzah_decode unc_lzw_free unc_macbinary_meta
@@ -62,20 +70,26 @@ HEADERS = ("src/unc_internal.h", "include/macextract.h")
 # leave that one out, or the linker sees it twice. Since 2026-10-25 the same
 # for the two readers' shared helpers, which live in the probe files beside
 # their probes now that the readers are an image (ovl_binhex.c).
-SNIFF = ["unc_macbinary_probe", "unc_macbinary_meta", "unc_as_record"]
+# And the CRCs it carries a copy of (ovl_crcsmall.c, unc_crc_arc.c): the
+# probes and the StuffIt tracker run from the whole bundle, and sharing the
+# CRC images would keep them through an envelope's layer (DECISIONS.md
+# 2026-12-21, *the shared images*).
+SNIFF = ["unc_macbinary_probe", "unc_macbinary_meta", "unc_as_record",
+         "unc_crc32", "unc_crc16_xmodem", "unc_crc16_arc", "unc_ck_arc"]
 
-# The shared codec machinery — the bit reader, the Huffman and canonical
-# coders, LZW and LZAH — which several decoders call and which therefore had
-# to stay resident: an overlay is linked with no relocations and reaches
-# outside itself only through the host vector, whose entries are addresses of
-# RESIDENT functions, so one blob cannot call another.
+# The shared images: the three CRCs and the bit reader, the Huffman and
+# canonical coders, LZW and LZAH, which several decoders call and which
+# therefore had to stay resident: an overlay is linked with no relocations
+# and reaches outside itself only through the host vector, whose entries are
+# addresses of RESIDENT functions, so one blob cannot call another.
 #
 # It does not have to be resident to be reachable, though. The vector is a
 # struct the application fills, and nothing says a pointer in it must point at
-# resident code. These live in their own overlay and PATCH THEMSELVES INTO the
-# vector when it loads, so a decoder overlay calls them exactly as before and
-# never knows the difference. What that buys is that they are in memory only
-# while some decoder wants them.
+# resident code. These live in images of their own and PATCH THEMSELVES INTO
+# the vector when they are readied, so a decoder overlay calls them exactly as
+# before and never knows the difference. What that buys is that they are in
+# memory only while some decoder wants them, and that each decoder keeps just
+# the ones it calls (UNC_IMAGE_USES, src/unc_images.h).
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -84,32 +98,38 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mkcalls  # noqa: E402
 
 
-def codec_symbols():
-    """What the VECTOR image exports: the functions its engine sources
-    define (src/unc_images.h, the one image of that role), so that the list
-    is the files' and not a second copy of them."""
-    srcs = [f.path for im in unc_images.image_rows() if im.role == "VECTOR"
-            for f in im.files if f.path.startswith("src/") and not f.dep]
-    out = []
-    for p in srcs:
-        text = re.sub(r"/\*.*?\*/", " ",
-                      open(os.path.join(ROOT, p), encoding="utf-8").read(),
-                      flags=re.S)
-        out += re.findall(r"^(?!static|typedef|#)[A-Za-z_][\w \t*]*?\b"
-                          r"(unc_\w+)\s*\([^;{]*\)\s*\{", text, re.M)
-    if len(out) < 10:
-        raise SystemExit("mkforwards: the VECTOR image's sources define %d "
-                         "functions — the pattern or the row changed"
-                         % len(out))
-    missing = [n for n in out if n not in SYMBOLS]
+def shared_symbols():
+    """image name -> what that VECTOR image exports: the functions its engine
+    sources define (src/unc_images.h), so that the list is the files' and not
+    a second copy of them."""
+    out = {}
+    for im in unc_images.image_rows():
+        if im.role != "VECTOR":
+            continue
+        out[im.name] = unc_images.defined_symbols(
+            [f.path for f in im.files if f.path.startswith("src/")
+             and not (f.dep and f.resident)], ROOT)    # `!+`: the umbrella
+        if not out[im.name]:
+            raise SystemExit("mkforwards: the VECTOR image %s's sources "
+                             "define no function — the pattern or the row "
+                             "changed" % im.name)
+    if sum(len(v) for v in out.values()) < 15:
+        raise SystemExit("mkforwards: the VECTOR images define %d functions "
+                         "— the pattern or the rows changed"
+                         % sum(len(v) for v in out.values()))
+    every = [n for v in out.values() for n in v]
+    if len(every) != len(set(every)):
+        raise SystemExit("mkforwards: two VECTOR images define one symbol")
+    missing = [n for n in every if n not in SYMBOLS]
     if missing:
-        raise SystemExit("mkforwards: the VECTOR image defines %s, which is "
+        raise SystemExit("mkforwards: a VECTOR image defines %s, which is "
                          "not in SYMBOLS (the vector has no slot for it)"
                          % missing)
     return out
 
 
-CODECS = codec_symbols()
+SHARED = shared_symbols()
+CODECS = [n for v in SHARED.values() for n in v]     # every vectored symbol
 
 # Zip's Shrink, Reduce and Implode and the Mac OS X sidecars were here as a
 # third set, patched into the vector by `ovl_zipold`, until 2026-12-19: the
@@ -280,10 +300,10 @@ def main():
 
     with open(os.path.join(outdir, "ovl_host_init_gen.h"), "w") as f:
         f.write("/* GENERATED by tools/overlay/mkforwards.py — do not edit. */\n")
-        f.write("/* A codec entry starts NULL: its implementation is not in the\n"
-                " * application at all, and arrives when the codecs overlay is\n"
-                " * loaded and patches itself in. A decoder shim must therefore\n"
-                " * load that overlay BEFORE it dispatches, and fail cleanly if\n"
+        f.write("/* A shared entry (UNC_IMAGE_USES) starts NULL: its implementation\n"
+                " * is not in the application at all, and arrives when its image is\n"
+                " * readied and patches itself in. A shim must therefore ready the\n"
+                " * images an image uses BEFORE it dispatches, and fail cleanly if\n"
                 " * it cannot. */\n")
         f.write("#define OVL_HOST_FNS_INIT { \\\n")
         f.write(", \\\n".join(
@@ -291,27 +311,30 @@ def main():
             for s in SYMBOLS))
         f.write(" \\\n}\n")
 
-    # What the codecs overlay runs to plant itself in the vector. Assigning a
+    # What a shared image runs to plant itself in the vector. Assigning a
     # function's address inside overlay code is PC-relative under -mpcrel, so
     # this costs no relocation — a static TABLE of the same pointers would,
     # and would be refused by mkoverlay.sh.
-    with open(os.path.join(outdir, "ovl_codec_exports_gen.h"), "w") as f:
+    with open(os.path.join(outdir, "ovl_vector_exports_gen.h"), "w") as f:
         f.write("/* GENERATED by tools/overlay/mkforwards.py — do not edit. */\n")
-        f.write("#define OVL_CODEC_EXPORTS_FILL(t) do { \\\n")
-        for s in SYMBOLS:
-            if s in CODECS:
-                f.write("    (t)->%s = %s; \\\n" % (s[4:], s))
-        f.write("} while (0)\n")
+        for name, syms in SHARED.items():
+            f.write("#define OVL_EXPORTS_FILL_%s(t) do { \\\n" % name)
+            for s in SYMBOLS:
+                if s in syms:
+                    f.write("    (t)->%s = %s; \\\n" % (s[4:], s))
+            f.write("} while (0)\n")
 
-    # Three forwards files. The codecs and sniff overlays must not forward
-    # what they DEFINE, or the linker sees two definitions of one symbol.
-    for fname, skip in (("ovl_forwards_gen.c", ()),
-                        ("ovl_forwards_codecs_gen.c", CODECS),
-                        ("ovl_forwards_sniff_gen.c", SNIFF)):
+    # A forwards file for every image that must not forward what it DEFINES,
+    # or the linker sees two definitions of one symbol: each shared image,
+    # and the sniffer's.
+    files = [("ovl_forwards_gen.c", ()), ("ovl_forwards_sniff_gen.c", SNIFF)]
+    files += [("ovl_forwards_%s_gen.c" % n.lower(), syms)
+              for n, syms in SHARED.items()]
+    for fname, skip in files:
         write_forwards(os.path.join(outdir, fname), decls, sig, skip)
     mkcalls.write(outdir)
-    print("mkforwards: %d symbol(s), %d of them in the codecs overlay"
-          % (len(SYMBOLS), len(CODECS)))
+    print("mkforwards: %d symbol(s), %d of them in %d shared images"
+          % (len(SYMBOLS), len(CODECS), len(SHARED)))
     return 0
 
 

@@ -75,7 +75,7 @@ HISTORICAL = {
     "fmt_exo.c", "fmt_tar_probe.c", "fmt_now_probe.c",
     "fmt_superdisk.c",
     "fmt_uu.c", "fmt_binhex.c",
-    "sit_arsenic.c", "unc_encinfo.c", "unc_huffman.c", "crypt_tables.h",
+    "sit_arsenic.c", "unc_encinfo.c", "unc_huff.inc", "crypt_tables.h",
     "fmt_cpt.c", "fmt_cptseg.c", "fmt_now.c", "unc_util.c", "unc_crc_32.c", "unc_crc_arc.c", "unc_crc_xmodem.c",
     "fmt_binhex_priv.h", "sit6_tables.h", "fmt_mime.c", "fmt_lzh.c",
     "fmt_packit.c", "unc_shrink.c", "fmt_sit5.c",
@@ -127,7 +127,8 @@ def main():
     found = set()      # mentions either reference at all
     live = set()       # carries a Source-marked citation
     tagged = set()     # carries the LGPL tag
-    for p in sorted(SRC.glob("*.c")) + sorted(SRC.glob("*.h")):
+    for p in (sorted(SRC.glob("*.c")) + sorted(SRC.glob("*.h")) +
+              sorted(SRC.glob("*.inc"))):
         text = p.read_text(errors="replace")
         if MENTION.search(text):
             found.add(p.name)

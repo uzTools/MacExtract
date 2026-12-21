@@ -5,7 +5,7 @@
  * Its own file and, on the Macintosh, its own 'OVLY' image since 2026-12-15:
  * it was in fmt_exo.c, whose image holds zlib and the zip reader (30 KB), and
  * opening a .Z kept all of that for a 482 B reader. It calls nothing of
- * fmt_exo.c's. The codec is the codecs image's, reached through the host
+ * fmt_exo.c's. The codec is the shared LZW image's, reached through the host
  * vector, and ShrinkIt's 12- and 16-bit compress threads drive the same codec
  * themselves (src/fmt_nufx.c).
  *

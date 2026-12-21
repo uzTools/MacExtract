@@ -2,7 +2,7 @@
  *
  * It was in ovl_exo.c with zlib, gzip and the zip reader, 30 KB of which a
  * .Z kept all of for a 482 B reader (DECISIONS.md 2026-12-15, *the .Z that
- * kept zlib*). Nothing calls into it and it calls only the codecs image's
+ * kept zlib*). Nothing calls into it and it calls only the shared LZW image's
  * LZW, through the host vector, as every decoder does. The PROBE is not
  * here: it is in the sniffer's image with every other probe.
  *

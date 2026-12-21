@@ -111,10 +111,10 @@ transcribed any more:
     `src/unc_lzw.c` is written from deark's `src/fmtutil-lzw.c` (below)
     and Welch's algorithm, and neither `LZW.c` nor
     `XADCompressHandle.m` is a source of it. Nor the canonical
-    code-length Huffman codes in `src/unc_huffman.c`, which follow
+    code-length Huffman codes in `src/unc_canon.inc` (part of `src/unc_huffman.c`), which follow
     RFC 1951 section 3.2.2 and puff.c (below) rather than
     XADPrefixCode.m. Nor, since 2026-09-20, the bit-serialized TREE in
-    that same file, nor the fact that DiskDoubler method 4 and PackIt
+    `src/unc_huff.inc`, nor the fact that DiskDoubler method 4 and PackIt
     write the same one: those are
     `docs/formats/serialized-huffman-tree.md`, this project's own
     description, derived from the three formats' output by experiment
@@ -779,14 +779,14 @@ transcribed any more:
 
   * RFC 1951 (DEFLATE, L. Peter Deutsch, 1996) and puff.c (Mark Adler,
     zlib licence) — REFERENCES ONLY, for the canonical code-length
-    Huffman codes in `src/unc_huffman.c`. Section 3.2.2 defines the
+    Huffman codes in `src/unc_canon.inc`. Section 3.2.2 defines the
     code shape and gives the assignment; puff.c's `construct()` and
     `decode()` are the build and the walk, and its contract that an
     INCOMPLETE code set is a legal outcome rather than an error is what
     Compact Pro relies on. No code was copied, neither is committed
     (`tools/fetch_references.sh` fetches them) and neither is linked
-    into anything shipped. The bit-serialized Huffman TREE in the same
-    file is a different thing, and has had no PUBLIC description at any
+    into anything shipped. The bit-serialized Huffman TREE in
+    `src/unc_huff.inc` is a different thing, and has had no PUBLIC description at any
     point; what it has since 2026-09-20 is one of this project's own,
     `docs/formats/serialized-huffman-tree.md`, measured from the
     formats rather than read out of anybody's program.

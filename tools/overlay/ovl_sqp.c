@@ -3,7 +3,7 @@
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
  * (tools/overlay/mkforwards.py), including unc_lzw_*, which lives in the
- * shared codecs image. The PROBE is not here: it is in the
+ * shared LZW image. The PROBE is not here: it is in the
  * sniffer's image with every other probe (DECISIONS.md 2026-10-21, *the
  * probes that left with the bundle*).
  *

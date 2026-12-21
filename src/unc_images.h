@@ -21,6 +21,8 @@
  *                               one format's methods choose among
  *   UNC_METHOD_IMAGES(METHOD)   METHOD(group, image, mask): an image of a
  *                               group, and the method bits that keep it
+ *   UNC_IMAGE_USES(USES)        USES(image, shared): the shared images
+ *                               (VECTOR role) an image calls, as bits
  *
  * ids are the bundle's ABI: a run row names its image in five bits
  * (tools/check_ovl_rows.py checks that), the bundle's directory names each by
@@ -36,9 +38,12 @@
  *   METHOD      a decoder of a method a container calls through the host's
  *               `call`, kept only by an archive that names the method: the
  *               images of UNC_METHOD_IMAGES, and no others;
- *   VECTOR      the shared codecs, which patch themselves into the host
- *               vector (the one: tools/overlay/mkforwards.py takes the
- *               symbols it exports from the engine files in its row);
+ *   VECTOR      the shared images (the three CRCs and the five codecs),
+ *               which patch themselves into the host vector:
+ *               tools/overlay/mkforwards.py takes the symbols each exports
+ *               from the engine files in its row, and writes the forwards
+ *               of every other image to them. Not named by a format's run
+ *               or keep row: an image keeps the ones it USES (UNC_IMAGE_USES);
  *   INFRA       what runs for every archive or for a format that keeps the
  *               whole bundle: the ciphers and the sniffer;
  *   SHELL       Toolbox code of the application's own (the destination
@@ -96,8 +101,14 @@
  *   EXO       gzip, and zlib, which zip's reader (ZIP) calls into. Unix
  *             compress left it 2026-12-15 (COMPRESSZ), zip's reader
  *             2026-12-19.
- *   CODECS    the shared machinery, which patches itself into the host
- *             vector.
+ *   CRC32, CRCARC, CRCXM, BITIN, HUFF, CANON, LZW, LZAH   the shared
+ *             images, one per CRC and per codec (DECISIONS.md 2026-12-21,
+ *             *the shared images*): CRCXM is CRC-16/XMODEM, BITIN the bit
+ *             readers, HUFF the bit-serialized Huffman tree and CANON the
+ *             canonical codes, which read their bits through BITIN. They
+ *             were one image, CODECS, id 139, until 2026-12-21; 139 is not
+ *             given to another. Their ids follow the last of the others and
+ *             are in no run row, so they may pass 159.
  *   BINHEX    BinHex 4, .hex, .hcx and .dl. MacBinary and AppleSingle/
  *             AppleDouble were here from 2026-10-25 to 2026-12-19 (MACBIN).
  *             BinHex and btoa stand alone: only MIME calls into uu and
@@ -106,7 +117,7 @@
  *             (measured by nm over the objects).
  *   BTOA      btoa/atob, which nothing calls into and which calls nothing.
  *   SQP       AppleLink packages. Its own image for the same reason: it
- *             calls into the codecs image for LZW and nothing calls into it.
+ *             calls into the shared LZW image and nothing calls into it.
  *   TAR       tar's reader and the Mac OS X sidecars it puts on a file (a
  *             copy of them is in ZIP). This was `ovl_zipold`, which held
  *             zip's Shrink, Reduce and Implode beside them until
@@ -127,7 +138,7 @@
  *             (DECISIONS.md 2026-12-14, *the encoding Usenet took up*).
  *   NUFX      ShrinkIt / NuFX, which nothing calls into and which calls
  *             nothing (DECISIONS.md 2026-12-15, *the Apple II's archive*).
- *   COMPRESSZ Unix compress, which calls only the codecs' LZW and was kept
+ *   COMPRESSZ Unix compress, which calls only the shared LZW image and was kept
  *             with zlib's 30 KB until it left EXO (DECISIONS.md 2026-12-15,
  *             *the .Z that kept zlib*).
  *   SIT13, SIT14, ARSENIC, CCUBE   StuffIt's methods 13, 14, 15 and
@@ -137,30 +148,28 @@
 #define UNC_IMAGES_H
 
 #define UNC_IMAGES(IMAGE) \
-    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !unc_crypt.c !unc_crc_32.c") \
+    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !unc_crypt.c ovl_crcsmall.c") \
     IMAGE(SPACESAVER, 129, CONTAINER, "ovl_spacesaver.c ovl_sscall.c $B/ovl_forwards_gen.c " \
                                       "!fmt_spacesaver.c fmt_spacesaver_probe.c") \
-    IMAGE(CPT, 130, CONTAINER, "ovl_cpt.c $B/ovl_forwards_gen.c !fmt_cpt.c fmt_cptseg.c !unc_crc_32.c") \
-    IMAGE(LZH, 131, CONTAINER, "ovl_lzh.c ovl_lzhcall.c $B/ovl_forwards_gen.c !fmt_lzh.c !unc_crc_arc.c") \
+    IMAGE(CPT, 130, CONTAINER, "ovl_cpt.c $B/ovl_forwards_gen.c !fmt_cpt.c fmt_cptseg.c") \
+    IMAGE(LZH, 131, CONTAINER, "ovl_lzh.c ovl_lzhcall.c $B/ovl_forwards_gen.c !fmt_lzh.c") \
     IMAGE(ARC, 132, CONTAINER, "ovl_arc.c ovl_arcpakcall.c $B/ovl_forwards_gen.c !fmt_arc.c " \
-                               "fmt_arc_probe.c !unc_crc_arc.c") \
+                               "fmt_arc_probe.c") \
     IMAGE(NOW, 133, CONTAINER, "ovl_now.c $B/ovl_forwards_gen.c !fmt_now.c") \
     IMAGE(SUPERDISK, 134, CONTAINER, "ovl_superdisk.c ovl_sdlzcall.c $B/ovl_forwards_gen.c " \
                                      "!fmt_superdisk.c fmt_superdisk_probe.c") \
     IMAGE(PACKIT, 135, CONTAINER, "ovl_packit.c $B/ovl_forwards_gen.c !fmt_packit.c " \
-                                  "fmt_packit_probe.c !unc_crc_xmodem.c") \
+                                  "fmt_packit_probe.c") \
     IMAGE(TEXT, 136, CONTAINER, "ovl_text.c ovl_uub64call.c $B/ovl_forwards_gen.c !fmt_mime.c " \
                                 "fmt_mime_probe.c") \
     IMAGE(STUFFIT, 137, CONTAINER, "ovl_stuffit.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sit.c " \
-                                   "fmt_sit_probe.c !fmt_sit5.c fmt_sit5_probe.c !unc_crc_arc.c") \
+                                   "fmt_sit_probe.c !fmt_sit5.c fmt_sit5_probe.c") \
     IMAGE(EXO, 138, CONTAINER, "ovl_exo.c $B/ovl_forwards_gen.c !fmt_exo.c !unc_inflate.c " \
                                "third_party/zlib/inflate.c third_party/zlib/inftrees.c " \
                                "third_party/zlib/inffast.c third_party/zlib/adler32.c " \
-                               "third_party/zlib/crc32.c third_party/zlib/zutil.c !unc_crc_32.c") \
-    IMAGE(CODECS, 139, VECTOR, "ovl_codecs.c $B/ovl_forwards_codecs_gen.c !unc_huffman.c " \
-                               "!unc_lzw.c !unc_lzah.c") \
+                               "third_party/zlib/crc32.c third_party/zlib/zutil.c") \
     IMAGE(BINHEX, 140, CONTAINER, "ovl_binhex.c $B/ovl_forwards_gen.c !fmt_binhex.c !fmt_hecx.c " \
-                                  "fmt_binhex_probe.c !unc_crc_xmodem.c") \
+                                  "fmt_binhex_probe.c") \
     IMAGE(BTOA, 141, CONTAINER, "ovl_btoa.c $B/ovl_forwards_gen.c !fmt_btoa.c fmt_btoa_probe.c") \
     IMAGE(SQP, 142, CONTAINER, "ovl_sqp.c $B/ovl_forwards_gen.c !fmt_sqp.c") \
     IMAGE(TAR, 143, CONTAINER, "ovl_tar.c $B/ovl_forwards_gen.c !fmt_tar.c fmt_tar_probe.c " \
@@ -189,18 +198,18 @@
     IMAGE(SEGRUN, 147, SHELL, "ovl_segrun.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                               "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                               "+unc_images.h +mac/seg_types.h +mac/fm_inline.h !unc_crc_arc.c !unc_crc_xmodem.c") \
-    IMAGE(YENC, 148, CONTAINER, "ovl_yenc.c $B/ovl_forwards_gen.c !fmt_yenc.c !unc_crc_32.c") \
-    IMAGE(NUFX, 149, CONTAINER, "ovl_nufx.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_nufx.c !unc_crc_xmodem.c") \
+    IMAGE(YENC, 148, CONTAINER, "ovl_yenc.c $B/ovl_forwards_gen.c !fmt_yenc.c") \
+    IMAGE(NUFX, 149, CONTAINER, "ovl_nufx.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_nufx.c") \
     IMAGE(COMPRESSZ, 150, CONTAINER, "ovl_compressz.c $B/ovl_forwards_gen.c !fmt_compressz.c") \
     IMAGE(SIT13, 151, METHOD, "ovl_sit13.c $B/ovl_forwards_gen.c !sit14.c") \
     IMAGE(SIT14, 152, METHOD, "ovl_sit14.c $B/ovl_forwards_gen.c !sit14.c") \
-    IMAGE(ARSENIC, 153, METHOD, "ovl_arsenic.c $B/ovl_forwards_gen.c !sit_arsenic.c !unc_crc_32.c") \
-    IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c !unc_crc_arc.c") \
-    IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c !unc_crc_arc.c") \
+    IMAGE(ARSENIC, 153, METHOD, "ovl_arsenic.c $B/ovl_forwards_gen.c !sit_arsenic.c") \
+    IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c") \
+    IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c") \
     IMAGE(MARTOME, 156, CONTAINER, "ovl_martome.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c " \
                                    "!fmt_lz4.c !fmt_abk.c fmt_abkset.c !fmt_tome.c") \
     IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c " \
-                               "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c !unc_crc_32.c") \
+                               "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
     IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c " \
                                   "!fmt_applesingle.c") \
     IMAGE(UUB64, 159, CONTAINER, "ovl_uub64.c $B/ovl_forwards_gen.c !fmt_uu.c fmt_uu_probe.c " \
@@ -208,11 +217,59 @@
     IMAGE(SSALG, 160, METHOD, "ovl_ssalg.c $B/ovl_forwards_gen.c !ss_alg.c") \
     IMAGE(LZHDYN, 161, METHOD, "ovl_lzhdyn.c $B/ovl_forwards_gen.c !unc_lzdyn.c") \
     IMAGE(ZIPOLD, 162, METHOD, "ovl_zipold.c $B/ovl_forwards_gen.c !unc_shrink.c !unc_reduce.c " \
-                               "!unc_implode.c !unc_crc_32.c") \
+                               "!unc_implode.c") \
     IMAGE(SDLZ, 163, METHOD, "ovl_sdlz.c $B/ovl_forwards_gen.c !fmt_superdisk_lz.c") \
     IMAGE(ARCPAK, 164, METHOD, "ovl_arcpak.c $B/ovl_forwards_gen.c !fmt_arc_pak.c") \
     IMAGE(NUFXZ, 165, METHOD, "ovl_nufxz.c $B/ovl_forwards_gen.c !fmt_nufx_defl.c " \
-                              "!fmt_nufx_bz2.c")
+                              "!fmt_nufx_bz2.c") \
+    IMAGE(CRC32, 166, VECTOR, "ovl_crc32.c $B/ovl_forwards_crc32_gen.c !unc_crc_32.c") \
+    IMAGE(CRCARC, 167, VECTOR, "ovl_crcarc.c $B/ovl_forwards_crcarc_gen.c !unc_crc_arc.c") \
+    IMAGE(CRCXM, 168, VECTOR, "ovl_crcxm.c $B/ovl_forwards_crcxm_gen.c !unc_crc_xmodem.c") \
+    IMAGE(BITIN, 169, VECTOR, "ovl_bitin.c $B/ovl_forwards_bitin_gen.c !+unc_huffman.c +unc_bitin.inc") \
+    IMAGE(HUFF, 170, VECTOR, "ovl_huff.c $B/ovl_forwards_huff_gen.c !+unc_huffman.c +unc_huff.inc") \
+    IMAGE(CANON, 171, VECTOR, "ovl_canon.c $B/ovl_forwards_canon_gen.c !+unc_huffman.c +unc_canon.inc") \
+    IMAGE(LZW, 172, VECTOR, "ovl_lzw.c $B/ovl_forwards_lzw_gen.c !unc_lzw.c") \
+    IMAGE(LZAH, 173, VECTOR, "ovl_lzah.c $B/ovl_forwards_lzah_gen.c !unc_lzah.c")
+
+/* What each image calls of the shared images (the VECTOR rows above), by
+ * name: the release keeps those beside the image (mac/release_plan.inc.c),
+ * and mac/ovl_shim.c patches them into the host vector before it enters the
+ * image (its gUses). One row an image that calls any; an image that carries
+ * a copy of its own (the sniffer and the set's run-time code, whose copies
+ * are smaller than their share of an image kept beside them) lists none of
+ * that one. The row is the set a reader of the image's sources finds, and
+ * the list is closed: an image that uses HUFF lists BITIN, which HUFF's
+ * own row says it calls. tools/overlay/images.py holds each row to its
+ * sources, in both directions. A bit of a shared image is the one the
+ * order of its VECTOR rows gives it. */
+#define UNC_SHARED(name) (1u << (OVL_ID_##name - OVL_ID_CRC32))
+#define UNC_IMAGE_USES(USES) \
+    USES(CPT, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(CRC32)) \
+    USES(LZH, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
+    USES(ARC, UNC_SHARED(BITIN) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
+    USES(NOW, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(PACKIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(CRCXM)) \
+    USES(STUFFIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | \
+                  UNC_SHARED(CRCARC)) \
+    USES(EXO, UNC_SHARED(CRC32)) \
+    USES(BINHEX, UNC_SHARED(CRCXM)) \
+    USES(SQP, UNC_SHARED(LZW)) \
+    USES(YENC, UNC_SHARED(CRC32)) \
+    USES(NUFX, UNC_SHARED(LZW) | UNC_SHARED(CRCXM)) \
+    USES(COMPRESSZ, UNC_SHARED(LZW)) \
+    USES(SIT13, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(SIT14, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(ARSENIC, UNC_SHARED(CRC32)) \
+    USES(CCUBE, UNC_SHARED(CRCARC)) \
+    USES(DD, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(CANON) | UNC_SHARED(LZW) | \
+             UNC_SHARED(CRC32) | UNC_SHARED(CRCARC)) \
+    USES(ZIP, UNC_SHARED(CRC32)) \
+    USES(SSALG, UNC_SHARED(BITIN)) \
+    USES(LZHDYN, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(ZIPOLD, UNC_SHARED(BITIN) | UNC_SHARED(CRC32)) \
+    USES(ARCPAK, UNC_SHARED(BITIN)) \
+    USES(NUFXZ, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(HUFF, UNC_SHARED(BITIN))
 
 /* The structures the generated call shims fill (mkcalls.py writes them to
  * ovl_calls_gen.h): one ARG row a field, in order. */

@@ -36,6 +36,12 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # is not something a build can notice: the image is simply numbered something
 # other than what the shim's GetResource asks for, and the failure is on the
 # Macintosh (tools/overlay/ovlid.py).
+# The shared images this one calls, a byte of bits (src/unc_images.h,
+# UNC_IMAGE_USES), written into the image's first four bytes: a branch over
+# two bytes of data, which mac/ovl_shim.c reads at offset 2 before it enters
+# the image, so that what an image calls is patched into the host vector
+# first and nothing but the image itself says what that is.
+OVL_USES=$(python3 tools/overlay/ovlid.py --uses "${OVL_ID:-OVL_ID_CRYPT}") || exit 1
 OVL_ID=$(python3 tools/overlay/ovlid.py "${OVL_ID:-OVL_ID_CRYPT}") || exit 1
 # One function, because the flag list is the interface between an image and
 # the compiler and two copies of it drift. Every object in an image — the
@@ -60,6 +66,11 @@ ovl_cc() {
         "$1" -o "$2"
 }
 
+# The header: offset 0 is where the loader enters, so it is a branch over the
+# two bytes that follow it; the linker script (overlay.ld) puts it first.
+cat > "$TMP/ovl_hdr.c" <<HDR
+__asm__(".section .text.ovlhdr,\"ax\"\n\t.short 0x6002\n\t.byte $OVL_USES, 0\n");
+HDR
 OBJS=""
 for src in "$@"; do
     o="$TMP/$(basename "$src" .c).o"
@@ -76,6 +87,8 @@ done
 # object joined the link, which mkoverlay verified rather than assumed.
 ovl_cc tools/overlay/ovl_rt.c "$TMP/ovl_rt.o"
 OBJS="$OBJS $TMP/ovl_rt.o"
+ovl_cc "$TMP/ovl_hdr.c" "$TMP/ovl_hdr.o"
+OBJS="$TMP/ovl_hdr.o $OBJS"
 # --gc-sections, with ovl_main as the root: an overlay links no libc, and
 # zlib reaches for memcpy/malloc/free from paths this engine never takes —
 # inflateCopy, and the zcalloc/zcfree that unc_inflate.c replaces with its

@@ -1,4 +1,5 @@
-/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for the sniffer.
+/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for the sniffer
+ * and the ciphers.
  * SPDX-License-Identifier: 0BSD
  *
  * The sniffer's image (ovl_sniff) holds every probe, and the probes check
@@ -8,7 +9,11 @@
  * image, which stays in memory for an envelope; these are 96 B of table
  * and two lookups a byte (DECISIONS.md 2026-12-21, *the three CRC tables*).
  * Same names, same results: the probes call them as they call the engine's,
- * and an image that lists this file lists neither of those two.
+ * and an image that lists this file lists neither of those two, nor calls
+ * the shared images that carry them (src/unc_images.h, CRC32 and CRCXM:
+ * the sniffer is kept beside an envelope's layer, and a share would keep
+ * two CRC images with it for the layer's sniff). The ciphers (ovl_crypt) list
+ * it for the zip cipher's CRC-32, one byte a call.
  *
  * NOT the CRC-16/ARC, which the sniffer's StuffIt tracker (ovl_sittrack.c)
  * runs over every entry header of a StuffIt inside an envelope: 624 files

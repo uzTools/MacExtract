@@ -48,8 +48,9 @@
  * File, whose reader is in the sniffer's image and its key setup in the
  * ciphers', and which always decrypts to a StuffIt archive unwrapped next;
  * and any format nobody has added here yet, which is the answer that cannot
- * be wrong. Each of those peaks flat, at 8.3 KB at most, under a grant of
- * 25 KB at the smallest tier, and the layer under it is released for its
+ * be wrong. Each of those peaks flat, at 8.3 KB at most, under the grant
+ * FORMATS.md gives the whole bundle at each tier (*What each format is
+ * granted*), and the layer under it is released for its
  * own format from the whole bundle (DECISIONS.md 2026-12-19, *the formats
  * that keep the whole bundle*). */
 #include "unc_formats.h"
@@ -99,9 +100,9 @@ static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
  * own reader: the sniffer for the layer under it, the readers of the two
  * formats only an END can name — Compact Pro's index, SuperDisk!'s last
  * record (src/unc_peek.c) — SuperDisk!'s LZSS methods, which nothing before
- * its blocks says it needs, the ciphers Compact Pro may want, and the
- * codecs. A layer that is anything else reads the bundle again, as under a
- * peek that was wrong (mac/ovl_load_eager.c). Each an offset from 128. */
+ * its blocks says it needs, and the ciphers Compact Pro may want. A layer
+ * that is anything else reads the bundle again, as under a peek that was
+ * wrong (mac/ovl_load_eager.c). Each an offset from 128. */
 /* A set scheme, which keeps its run-time shell code (ovl_segrun.c): the
  * rows with a join (src/unc_formats.h). */
 #define KEEP_JOINS_JOIN_READ(flags, reader) 1
@@ -115,8 +116,31 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
     OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
-    OVL_ID_SDLZ - OVL_ID_CRYPT, 0, OVL_ID_CODECS - OVL_ID_CRYPT
+    OVL_ID_SDLZ - OVL_ID_CRYPT, 0
 };
+
+/* The shared images (the CRCs and the codecs; src/unc_images.h, UNC_IMAGE_USES)
+ * that each image calls, a bit a shared image, which mac/ovl_shim.c patches
+ * into the host vector before it enters the image. Indexed as the plan lists
+ * an image, by its offset from 128. What a plan keeps is the images it lists
+ * and these. */
+#define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
+static const unsigned char gUses[OVL_ID_LZAH - OVL_ID_CRYPT + 1] = {
+    UNC_IMAGE_USES(USES_ROW)
+};
+
+/* The shared images the images listed from `from` to `k` use, once each,
+ * after them; returns the new end. */
+static unsigned char *shared_images(const unsigned char *from,
+                                    unsigned char *k)
+{
+    const unsigned char *p;
+    unsigned m = 0, i;
+    for (p = from; p < k; p++) m |= gUses[*p];
+    for (i = 0; m != 0; i++, m >>= 1)
+        if (m & 1) *k++ = (unsigned char)(OVL_ID_CRC32 - OVL_ID_CRYPT + i);
+    return k;
+}
 
 /* Which of its methods an archive's forks use (StuffIt's, ShrinkIt's,
  * SpaceSaver's, LZH's, zip's, SuperDisk!'s): the listing the
@@ -294,6 +318,26 @@ static void dir_drop(unsigned char *b, unsigned id)
         }
 }
 
+/* The shared images a directory's images still use, once some went back: a
+ * shared image none of the images left calls goes too. The directory's
+ * counts are the plan's (a kept image is nonzero); a shared image is kept
+ * once, however many images call it. */
+static void shared_resync(unsigned char *b)
+{
+    unsigned n = ((unsigned)b[0] << 8) | b[1], m = 0, left, pass;
+    unsigned char *e;
+    for (pass = 0; pass < 2; pass++)
+        for (e = b + 4, left = n; left != 0; left--, e += 12) {
+            unsigned me = ((unsigned)e[0] << 8) | e[1];
+            if (me < OVL_ID_CRC32) {
+                if (pass == 0 && e[3] != 0)
+                    m |= gUses[me - OVL_ID_CRYPT];
+            } else if (pass == 1 && !((m >> (me - OVL_ID_CRC32)) & 1)) {
+                e[3] = 0;
+            }
+        }
+}
+
 /* The layer under a peeked envelope, once it is sniffed and before what
  * it keeps is packed (mac/ovl_load_eager.c, OVL_LAYER): the envelope's
  * reader, the sniffer and this image go back, and for a StuffIt archive
@@ -319,6 +363,7 @@ static void release_layer(const OverlayHost *host, unsigned char *bundle,
             dir_drop(bundle, OVL_ID_CRYPT);
     }
     dir_drop(bundle, OVL_ID_SEGSETUP);
+    shared_resync(bundle);
 }
 
 /* The row for `fmt`, or 0. A peek answers in a byte, so the bound is
@@ -375,7 +420,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
             out[1] = (unsigned char)want;
             k[0] = (unsigned char)want;
             for (i = 0; i < sizeof gUnnamed; i++) k[1 + i] = gUnnamed[i];
-            return 1 + (int)sizeof gUnnamed;
+            return (int)(shared_images(k, k + 1 + sizeof gUnnamed) -
+                         (out + 2));
         }
         row = keep_row(as);
         if (!row || (row & KEEP_PEEK)) return 0;
@@ -450,17 +496,17 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (grp) k = meth_images(m, grp, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
-    /* And ALWAYS the codecs, because every decoder calls into them: the bit
-     * reader, the Huffman and canonical coders, LZW and LZAH live there and
-     * are reached through pointers in the host vector. Releasing the bundle
-     * without keeping this image left those pointers aimed at memory that had
-     * been given back — which is not a wrong answer but no answer at all:
-     * every decoder stub failed at ovl_codecs_ready() and the archive
-     * produced nothing. */
-    *k++ = OVL_ID_CODECS - OVL_ID_CRYPT;
     /* And a set its own shell code, which asks for and opens each part as
      * the join reaches it (mac/seg_run.inc.c). */
     if (fmt < UNC_FORMAT__COUNT && gIsSet[fmt])
         *k++ = OVL_ID_SEGRUN - OVL_ID_CRYPT;
+    /* And the shared images, because every image calls into them: the CRCs,
+     * the bit reader, the Huffman and canonical coders, LZW and LZAH live
+     * there and are reached through pointers in the host vector. Releasing
+     * the bundle without keeping the ones an image uses left those pointers
+     * aimed at memory that had been given back — which is not a wrong answer
+     * but no answer at all: ovl_ready could not patch them and the archive
+     * produced nothing. */
+    k = shared_images(out + 2, k);
     return (int)(k - (out + 2));
 }

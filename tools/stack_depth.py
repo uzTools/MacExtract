@@ -97,10 +97,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "overlay"))
-import mkforwards  # noqa: E402  (CODECS: who the vector points at)
+import mkforwards  # noqa: E402  (SHARED: who the vector points at)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import unc_formats  # noqa: E402
 import unc_images  # noqa: E402
+
+# Which shared image a vector entry points into: the image whose engine
+# sources define the symbol (tools/overlay/mkforwards.py).
+SHARED_OWNER = {s: n.lower() for n, syms in mkforwards.SHARED.items()
+                for s in syms}
 
 TOOL = os.path.join(os.environ.get("RETRO68", "/opt/Retro68-build/toolchain"),
                     "bin", "m68k-apple-macos-")
@@ -404,7 +409,8 @@ NOT_FOLLOWED = {
 # taken in, regex on the function's name, why).
 TAKEN_OK = [
     ("ovl_shim.c", r".", "the host vector gOvlFns: the forwards' targets"),
-    ("ovl_codecs.c", r".", "the codecs' exports, patched into the vector"),
+] + [("ovl_%s.c" % n.lower(), r".", "a shared image's exports, patched into "
+     "the vector") for n in mkforwards.SHARED] + [
     ("macextract_mac.c", r"^(Seg|My|unc_)",
      "gSegSetupFns: the set-up dialog image's host table"),
     ("macextract_mac.c", r"^[A-Z0-9]+$", "a Toolbox filter or user-item "
@@ -852,9 +858,12 @@ class Graph:
         bad = []
         for img, fil, g, sym, how in self.taken:
             keys = [k for k in self.by_name.get(sym, ())
-                    if k[0] == img and k[0] != "lib"]
+                    if k[0] == img and k[0] != "lib"
+                    and not self.is_forward(self.fns[k])]
             if not keys:
-                continue           # data, or a function of another image
+                continue           # data, a function of another image, or
+                                   # a forward: the vector's, whose target
+                                   # is the shared image's (class `ck`)
             caller = [k for k in self.by_name.get(g, ()) if k[0] == img]
             if how in ("reg", "stack") and any(sym in [c.split(":")[-1] for c in
                                             self.fns[c0].calls]
@@ -878,9 +887,8 @@ class Graph:
         if self.is_forward(f):
             # g_ovl_fns->X: the vector entry for the forward's own name.
             n = f.name
-            if n in mkforwards.CODECS and f.image != "codecs":
-                img = "codecs"
-            else:
+            img = SHARED_OWNER.get(n, "resident")
+            if img == f.image:
                 img = "resident"
             k = (img, n)
             if k not in self.fns:
@@ -921,13 +929,14 @@ class Graph:
         if last == "call" and fil in CALL_SHIMS:
             return [(self.call_clone(fil[len("ovl_"):-len(".c")],
                                      CALL_SHIMS[fil]), "image")]
+        if fil == "ovl_shim.c" and f.name == "ovl_ready" and last == "sh":
+            # the shared images, entered at OVL_EXPORTS to patch the vector
+            return [(self.dispatch(img, None), "export")
+                    for img in sorted(set(SHARED_OWNER.values()))]
         if fil == "ovl_shim.c" and last in ("e", "OVL_CALL", "VOID_KEYED",
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:
                 return []          # per shim: clone_decoder_shims()
-            if f.name == "ovl_patched":
-                return [(self.dispatch(img, None), "export")
-                        for img in ("codecs",)]
             return [(self.dispatch(self.image_of(f.name), f.name), "image")]
         for nf in (last + "@" + fil, last):
             if nf in NOT_FOLLOWED:

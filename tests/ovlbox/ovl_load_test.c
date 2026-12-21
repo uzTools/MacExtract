@@ -268,6 +268,15 @@ int main(int argc, char **argv)
         CHECK(e != NULL, "image %d did not load", (int)kIds[i]);
         if (e == NULL) { free(raw); continue; }
         check_relocs("loaded", kIds[i], (const unsigned char *)e, raw, rawlen);
+        {   /* what the image says it calls (mac/ovl_shim.c, ovl_ready reads
+             * it) is what the plan keeps for it */
+            extern unsigned ovlbox_plan_uses(short id);
+            CHECK(((const unsigned char *)(const void *)e)[2] ==
+                      ovlbox_plan_uses(kIds[i]),
+                  "image %d's header says it uses %02x, the plan %02x",
+                  (int)kIds[i], ((const unsigned char *)(const void *)e)[2],
+                  ovlbox_plan_uses(kIds[i]));
+        }
 #ifdef OVL_LANE_EAGER
         CHECK(ovlbox_reads == before, "image %d cost a second read", (int)kIds[i]);
 #else
@@ -313,9 +322,10 @@ int main(int argc, char **argv)
     flushes0 = ovlbox_flushes;
 
 #ifdef OVL_LANE_EAGER
-    /* The release, for StuffIt: three keeps — the decoder, the ciphers
+    /* The release, for StuffIt: its keeps — the decoder, the ciphers
      * (StuffIt flags encryption per entry, so the release cannot know and
-     * must keep them) and always the codecs — moved down to the start of
+     * must keep them), the method images and the shared images those call
+     * — moved down to the start of
      * the bundle's own block, the rest of it cut off (ovl_pack). StuffIt
      * rather than LZH because its image is the one carrying real
      * relocations, and a KEPT image is relocated a second time, by the
@@ -338,12 +348,24 @@ int main(int argc, char **argv)
         if (e && raw) check_relocs("kept", OVL_ID_STUFFIT,
                                    (const unsigned char *)e, raw, rawlen);
         free(raw);
-        raw = raw_image(rawdir, OVL_ID_CODECS, &rawlen);
-        e = ovl_image(OVL_ID_CODECS);
-        CHECK(e != NULL, "the codecs image was not kept");
-        if (e && raw) check_relocs("kept", OVL_ID_CODECS,
+        raw = raw_image(rawdir, OVL_ID_BITIN, &rawlen);
+        e = ovl_image(OVL_ID_BITIN);
+        CHECK(e != NULL, "the bit reader's image was not kept");
+        if (e && raw) check_relocs("kept", OVL_ID_BITIN,
                                    (const unsigned char *)e, raw, rawlen);
         free(raw);
+        /* The shared images the kept ones call stay, and the one none of
+         * them calls goes: StuffIt's CRC is CRC-16/ARC, and nothing it keeps
+         * reads XMODEM's. */
+        CHECK(ovl_image_q(OVL_ID_CRCARC, 1) != NULL &&
+              ovl_image_q(OVL_ID_HUFF, 1) != NULL &&
+              ovl_image_q(OVL_ID_LZW, 1) != NULL &&
+              ovl_image_q(OVL_ID_LZAH, 1) != NULL &&
+              ovl_image_q(OVL_ID_CANON, 1) != NULL &&
+              ovl_image_q(OVL_ID_CRC32, 1) != NULL,
+              "a shared image a kept image calls was released");
+        CHECK(ovl_image_q(OVL_ID_CRCXM, 1) == NULL,
+              "CRC-16/XMODEM survived a StuffIt release");
         /* Method 13's code tables are where StuffIt's relocations went
          * when its methods left for images of their own: this is the kept
          * image that carries them now. */
@@ -449,8 +471,14 @@ int main(int argc, char **argv)
               "a wrong peek took %ld read(s), not 1", ovlbox_reads - reads0);
         CHECK(ovl_image_q(OVL_ID_LZH, 1) != NULL,
               "the layer's own decoder is not there after a wrong peek");
-        CHECK(ovl_image_q(OVL_ID_CODECS, 1) != NULL,
-              "the codecs are not there after a wrong peek");
+        CHECK(ovl_image_q(OVL_ID_BITIN, 1) != NULL &&
+              ovl_image_q(OVL_ID_CANON, 1) != NULL &&
+              ovl_image_q(OVL_ID_LZAH, 1) != NULL &&
+              ovl_image_q(OVL_ID_CRCARC, 1) != NULL,
+              "LZH's shared images are not there after a wrong peek");
+        CHECK(ovl_image_q(OVL_ID_LZW, 1) == NULL &&
+              ovl_image_q(OVL_ID_HUFF, 1) == NULL,
+              "an image LZH does not call survived the release");
         CHECK(ovl_image_q(OVL_ID_ZIPOLD, 1) == NULL,
               "the bundle was read again and not released");
         CHECK(ovlbox_alerts == 0, "an alert for a reload that worked");
@@ -509,8 +537,9 @@ int main(int argc, char **argv)
         if (e && raw) check_relocs("moved down", OVL_ID_STUFFIT,
                                    (const unsigned char *)e, raw, rawlen);
         free(raw);
-        CHECK(ovl_image_q(OVL_ID_CODECS, 1) != NULL,
-              "the codecs went with the layer above");
+        CHECK(ovl_image_q(OVL_ID_BITIN, 1) != NULL &&
+              ovl_image_q(OVL_ID_LZAH, 1) != NULL,
+              "the shared images went with the layer above");
     }
 #else
     /* The lazy lifetime releases nothing, and its release entry point must be

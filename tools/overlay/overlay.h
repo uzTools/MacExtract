@@ -104,7 +104,7 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_GZIP_EXTRACT       46
 #define OVL_COMPRESSZ_EXTRACT  47
 #define OVL_TAR_EXTRACT        48
-#define OVL_CODEC_EXPORTS      49
+#define OVL_EXPORTS            49  /* a shared image plants its symbols in the host vector: a = OverlayHostFns* */
 #define OVL_SQP_EXTRACT        50
 #define OVL_PF_EXTRACT         51
 #define OVL_SNIFF              52  /* unc_sniff: a = UncIO*; returns the UncFormat */

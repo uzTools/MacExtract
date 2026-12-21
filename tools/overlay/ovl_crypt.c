@@ -3,7 +3,10 @@
  * unc_crypt.c is compiled in UNMODIFIED. It was chosen as the first real
  * overlay because its seam is clean: four of its five external references are
  * libgcc arithmetic helpers, which link into the image, and the fifth is
- * unc_crc32, which the image carries with its table (src/unc_crc.c). Nothing in the engine
+ * unc_crc32, which the image carries four bits at a time (ovl_crcsmall.c: a
+ * byte-wide table is 1 KB of every image that keeps the ciphers; the zip
+ * cipher calls it a byte at a time, so its speed is a hypothesis nobody
+ * measured: the tick probe reaches no cipher, OPEN_ITEMS.md). Nothing in the engine
  * reaches into it except through the entry points dispatched here.
  *
  * Everything it holds is only wanted when an archive turns out to be

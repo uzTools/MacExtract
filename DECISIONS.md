@@ -731,6 +731,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-21 (an image declared once) — each image is one row of `src/unc_images.h`, and its CMake rule, id, resident-link exclusions, mechanical call shims and the codecs' symbols are generated from it; 861 lines of CMake gone, the build byte-identical
 - 2026-12-21 (every method and container in an image of its own, closed) — the thirteen splits since 2026-12-19 move no tally on the 1 MB and both 512Ke tiers and add no floppy swap on one drive; the rule each met
 - 2026-12-21 (the three CRC tables, each in the images that call it) — 2,048 B of tables and 652 B of loops off the resident build: CODE+A5 −2,800 B eager and lazy, −32 B control; ticks unchanged; the 1 MB budgets of an envelope and of encrypted Compact Pro 2,924 and 628 B lower
+- 2026-12-21 (the CRCs and the codecs as shared images) — eight shared images, the three CRCs, the bit reader, classic and canonical Huffman, LZW and LZAH, replace the codecs image and the CRC copies of the entry before: the bundle 10,516 B smaller, the whole-bundle grant at System 6 / 512 KB 6,286 → 16,754 B, every measured 1 MB budget larger (+616 to +10,468 B); resident +48 B eager and lazy, by the maintainer's exception; ticks within 0.3 %
 
 ---
 
@@ -30694,6 +30695,8 @@ With the application's floppy out, a read of its bundle is a request for that fl
 
 ## 2026-12-21 (the three CRC tables, each in the images that call it) — 2,048 B of tables and 652 B of loops off the resident build: CODE+A5 −2,800 B eager and lazy, −32 B control; ticks unchanged; the 1 MB budgets of an envelope and of encrypted Compact Pro 2,924 and 628 B lower
 
+**Superseded the same day** by *the CRCs and the codecs as shared images*: the copies below cost a format that keeps the whole bundle 16.9 KB.
+
 **Claim (measured, against 3ae4b9cc, 1 MB Mac Plus).** The first row of OPEN_ITEMS.md, *What every archive keeps that it may not use*. The CRC-16/XMODEM, CRC-32 and CRC-16/ARC moved from `src/unc_util.c` to `src/unc_crc_xmodem.c`, `unc_crc_32.c` and `unc_crc_arc.c`, and each image's row in `src/unc_images.h` lists the ones it calls with a `!`, so no resident link holds a table (an image whose row leaves one out fails to link, measured). The fork writer takes its checksum from its caller: `UncForkOut.ck` is a function pointer (`UNC_CK_NONE`, `UNC_CK_CRC32`, `UNC_CK_CRC16_ARC` a 10-byte wrapper), so the loop and table it runs are the calling image's. The one resident CRC left is MacBinary II's header check in the probe, now bit by bit with no table (`mb_crc`, +20 B). The sniffer keeps the byte-wide CRC-16/ARC (its StuffIt tracker checks every entry header) and a four-bit XMODEM and CRC-32 (96 B of table). DiskDoubler no longer computes a CRC-32 nothing read. The CLI and unit tests compile the same three files; the host build is unchanged.
 
 | configuration | CODE | A5 | summed |
@@ -30718,3 +30721,33 @@ With the application's floppy out, a read of its bundle is a request for that fl
 **Evidence.** Ticks (4M-1x, two runs of each build, alternated): `derived-Export.sit` 54 → 54; `arcplus712.zip` (a stored 335 KB entry, bad CRC by construction) 602 → 602; `macburger-helper.hqx` 1,300 → 1,300; `derived-XferIt_1.5b4.sea` (Compact Pro) 4,322 → 4,322; `derived-EmpireBuilderDemo.sit` (StuffIt LZW) 2,388 → 2,386. Emulator byte-exact: `sample.txt` 74/74 at 4 MB and 1 MB, `segcheck.py` 10/10 at both, 14 of 15 further fixtures (the 15th `arcplus712.zip`); the qemu-m68k host lane 23 byte-exact. Mutants: one CRC-32 table entry bent fails the unit test, the CLI on two archives and `tools/check_crc_tables.py`; LZH naming no checksum fails three unit checks; `check_crc_tables.py --selftest` bends each byte-wide table, both four-bit tables and `mb_crc`'s polynomial, and the checker now runs the four-bit loops and `mb_crc` against the byte-wide ones on 4,000 seeded buffers each. `ci.sh` green.
 
 **Not taken.** Tables built in the heap when an archive needs them (computed: a builder, a free hook, a per-entry failure path and a pointer through about 45 call sites, and the build on every archive's clock, for the same resident saving). All three byte-wide tables in the sniffer (measured +2,676 B, an envelope's budget 4,568 B lower). Four-bit CRCs throughout (measured for the sniffer only: `export-hc.hqx` 1,300 → 1,395 ticks, +7.3 %, from the tracker's CRC-16/ARC). Only the tables in images, the loops resident (652 B resident in every archive). The MacBinary probe in the images that call it (about 1 KB in each of three images for 20 B resident).
+
+## 2026-12-21 (the CRCs and the codecs as shared images) — eight shared images, the three CRCs, the bit reader, classic and canonical Huffman, LZW and LZAH, replace the codecs image and the CRC copies of the entry before: the bundle 10,516 B smaller, the whole-bundle grant at System 6 / 512 KB 6,286 → 16,754 B, every measured 1 MB budget larger (+616 to +10,468 B); resident +48 B eager and lazy, by the maintainer's exception; ticks within 0.3 %
+
+**Claim (measured, against a7bc49bb, 1 MB Mac Plus).** A copy in each image that calls it (the entry before) is the cheapest for an archive that keeps one such image, and the dearest for a format that keeps the whole bundle: the CRC copies grew the bundle 16.9 KB, and codec copies, built and not committed (`.tmp`, measured), would have grown it 23.3 KB more and taken the System 6 / 512 KB whole-bundle grant to −16,818 B. A shared image costs less than a method image's 298–304 B, measured on a CRC-32 one built from a7bc49bb: 60 B in the image (`ovl_main` 52 with one export, `g_ovl_fns`, alignment), 12 B of bundle directory, a 10 B forward in each caller, and in the resident build a 4 B vector slot a symbol. So, by the maintainer's choice of 2026-12-21, each CRC and each codec is one VECTOR image: `ovl_crc32` 1,274 B, `ovl_crcarc` 886, `ovl_crcxm` 762, `ovl_bitin` 702, `ovl_huff` 876, `ovl_canon` 1,196, `ovl_lzw` 2,004, `ovl_lzah` 1,688; `ovl_codecs` (id 139) is gone. Which an image calls is `UNC_IMAGE_USES` in `src/unc_images.h`, checked against what its sources call by `tools/overlay/images.py`; `mkoverlay.sh` writes it into a byte of the image's header, the shim readies those before it enters the image (`ovl_ready`), and the release keeps exactly the shared images its kept images use, again after a layer's release (`shared_images`, `shared_resync`). The sniffer keeps its own copies. MacBinary II's resident `mb_crc` stays.
+
+| | a7bc49bb | now |
+|---|---|---|
+| bundle | 276,356 | 265,840 |
+| whole bundle, granted at System 6 / 512 KB | 6,286 | 16,754 |
+| whole bundle, 1 MB gain against the control | −59,166 | −48,698 |
+| resident CODE + A5, eager / lazy / control | 33,712 / 32,800 / 251,312 | +48 / +48 / 0 |
+
+| archive | 1 MB budget | change |
+|---|---|---|
+| `synth-os9-mime.mim` (the whole bundle) | 527,652 → 538,120 | +10,468 |
+| `export-hc.hqx` | 715,672 → 716,496 | +824 |
+| `synth-uu-mac.uu` | 734,424 → 739,260 | +4,836 |
+| `keyahead.cpt` (encrypted) | 737,416 → 742,252 | +4,836 |
+| `derived-EmpireBuilderDemo.sit` | 782,784 → 783,400 | +616 |
+| `popper-1.7.tar.Z` | 757,944 → 761,728 | +3,784 |
+| `lhasa-maclha-l1_lh5.lzh` | 786,392 → 788,712 | +2,320 |
+| `derived-Cubist.cpt` | 787,152 → 791,188 | +4,036 |
+| `arcplus712.zip` | 757,308 → 764,464 | +7,156 |
+| `synth-exo-tar.tar` | 788,276 → 794,324 | +6,048 |
+
+**Costs.** Resident +48 B on the eager and lazy builds (`ovl_ready`'s loop and the vector's slots), against the rule's 0 B: the maintainer's exception (target ≤ 64 B). The whole-bundle grant at System 6 / 512 KB is still 3,640 B under its 20,394 B before the CRC tables moved. Every call to a CRC or a codec goes through a forward; ticks (4M-1x, two runs of each build, alternated) `arcplus712.zip` 602 → 601, `macburger-helper.hqx` 1,300 → 1,301, `derived-XferIt_1.5b4.sea` 4,322 → 4,323, `derived-EmpireBuilderDemo.sit` 2,386 → 2,387, `popper-1.7.tar.Z` 650 → 650, `derived-DEF.sit` 392 → 393, `lhasa-maclha-l1_lh5.lzh` 159 → 159, `derived-PICMeUp.sit` 336 → 337 (+0.3 %, one tick). Deepest chain 3,472 → 3,512 B.
+
+**Evidence.** `sample.txt` 74/74 byte-exact at 4 MB, `segcheck.py` 10/10; one drive (`onedrive.py`), `derived-Power_Macintosh_PRs.sit` and `macburger-helper.hqx`, nothing asked for while MacExtract ran, before and after; shipped tiers 74/74, 72/74, 72/74, the same two refused; the plan's golden regenerated; `ci.sh` green. Mutants: the named path's `shared_images` call removed fails `lhasa-maclha-l1_lh5.lzh` and `synth-exo-zip-deflate.zip` on the emulator and passes `synth-exo-tar.tar`, which uses none (`keyahead.cpt` passed too: Compact Pro is named by its end and takes the unnamed path, whose call was left in; read from source); the host lane's "the shared images are not kept" is caught; a row whose uses leave out what its sources call fails `images.py` and the link.
+
+**Not taken.** The copies (the entry before for the CRCs; for the codecs built and measured, above). Codecs and CRCs gathered in fewer images (each archive would keep code it does not call, as `ovl_codecs` did).

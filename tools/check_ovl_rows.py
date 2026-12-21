@@ -23,7 +23,7 @@ mac/ovl_shim.c's unc_run_file.
     aliases;
   * every image a run row names has an id that fits the row's 5-bit image
     field (mac/ovl_shim.c, RUN: `(id - OVL_ID_CRYPT) << 8`, and the
-    flags start at bit 13): an id of 160 or more shifts into RUN_CODECS and
+    flags start at bit 13): an id of 160 or more shifts out of it and
     the row names another image or loads none, on the Macintosh only
     (5f599883 moved the old ids of tar and the zip methods for it, after
     tar at 162 failed every tar with -3);
@@ -77,8 +77,9 @@ def block(text, opener, where, closer="};"):
 
 
 # The image field of a run row: the id's offset from OVL_ID_CRYPT, in the
-# five bits under RUN_CODECS (mac/ovl_shim.c, RUN; the `& 0x1f` of its
-# readers).
+# five bits under the flags (mac/ovl_shim.c, RUN; the `& 0x1f` of its
+# readers). The shared images (VECTOR) are named by no run row and keep ids
+# past it.
 RUN_ID_BITS = 5
 
 
@@ -301,6 +302,32 @@ def main():
         cuts += [(m.group(0), m.group(0).replace(m.group(1), "NOSUCH", 1))
                  for m in re.finditer(r"\bMETHOD\(([A-Z]\w+), [A-Z]\w+, 0x\w+\)",
                                       img)]
+        # The shared images each image calls (UNC_IMAGE_USES): each row
+        # taken out, each name taken out of its row, and each row given a
+        # shared image its image and what that uses do not call.
+        shared = unc_images.shared()
+        uses = unc_images.uses(img)
+        for m in re.finditer(r"^    USES\((\w+), ([^\n]*?)\)(?: \\)?\n"
+                             r"(?:(?!    USES)[ \t]+[^\n]*\n)*", img, re.M):
+            row, names = m.group(1), uses[m.group(1)]
+            whole = m.group(0)
+            cuts.append((whole, ""))
+            for n in names:
+                gone = re.sub(r"UNC_SHARED\(%s\)(?: \| ?\\?\s*)?" % n, "",
+                              whole, count=1)
+                if gone == whole:
+                    gone = re.sub(r"(?: \| ?\\?\s*)?UNC_SHARED\(%s\)" % n,
+                                  "", whole, count=1)
+                if len(names) > 1:
+                    cuts.append((whole, gone))
+            closed = set(names)
+            for n in names:
+                closed |= set(uses.get(n, []))
+            extra = [s for s in shared if s not in closed]
+            if extra:
+                cuts.append((whole, whole.replace(
+                    "USES(%s, " % row,
+                    "USES(%s, UNC_SHARED(%s) | " % (row, extra[0]), 1)))
         if len(cuts) < 40:
             print("check_ovl_rows: selftest found %d image rows" % len(cuts))
             return 1
@@ -317,8 +344,8 @@ def main():
         print("check_ovl_rows: selftest — each of %d run rows, %d RUN_MATCH "
               "flags, %d aliases and %d resident readers removed, each "
               "caught; each of %d images a run row names, moved past the "
-              "five-bit field, caught; each of %d image-table and method rows "
-              "changed, caught"
+              "five-bit field, caught; each of %d image-table, method and "
+              "uses rows changed, caught"
               % (len(hcuts), len(flags), len(decs), len(here), len(named),
                  len(cuts)))
     print("check_ovl_rows: every format and set sent to ovl_run has a run "

@@ -24,7 +24,7 @@
  * round a deflate stream (reference/notes/rfc1951.txt, and puff.c, which
  * the engine's canonical-Huffman reader already cites). This is not
  * unc_inflate_raw: that is zlib, 21 KB of an image, and this is the codes
- * the codecs image has already, in the 14 KB a 400 KB floppy had left. */
+ * the shared bit reader and canonical coder have already, in the 14 KB a 400 KB floppy had left. */
 #define NF_WIN 32768u
 
 typedef struct NfInfl {

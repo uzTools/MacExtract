@@ -89,9 +89,10 @@ int ovl_reload(void);
 extern const OverlayHost gOvlHost;
 int32_t ovl_call(int32_t id, int32_t which, void *a, void *b);
 
-/* The codec vector lives in the shim, which plants it; the eager release
- * invalidates it because the copy it keeps is at a different address. */
-void ovl_codecs_invalidate(void);
+/* The shared images (the CRCs and the codecs) plant themselves in the
+ * vector the shim keeps; the eager release invalidates what it planted
+ * because the copy it keeps is at a different address. */
+void ovl_shared_invalidate(void);
 
 /* ROM85, the low-memory word that is > 0 on a 128K ROM or later, read by
  * ovl_reloc.c's flush. A macro so that

@@ -120,7 +120,8 @@ OverlayEntry ovl_image(short id) { return ovl_image_q(id, 0); }
  *
  * The keep set is the decoder for the format — for zip, two images, the
  * reader and Shrink/Reduce — the ciphers where an entry might be encrypted,
- * and always the codecs; the plan below lists it (mac/release_plan.inc.c).
+ * and the shared images those call; the plan below lists it
+ * (mac/release_plan.inc.c).
  *
  * A keep is a count in the image's directory entry: one image can be kept
  * twice, an LZ4 frame's and the MAR's in it, and given back once. */
@@ -174,9 +175,9 @@ static void ovl_pack(void)
     }
     ovl_flush_code();
     SetHandleSize(gBundle, (Size)(dst - b));
-    /* The codecs may have moved: the vector is re-patched to wherever they
-     * are now by its next caller. */
-    ovl_codecs_invalidate();
+    /* The shared images may have moved: the vector is re-patched to wherever
+     * they are now by its next caller. */
+    ovl_shared_invalidate();
 }
 
 /* What to keep is decided in the bundle, by the set's setup image, while
@@ -224,7 +225,7 @@ void OVL_LAYER(UncIO *io, unsigned char *dir);
  * credit back, and no ordering to get wrong. */
 void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 {
-    unsigned char plan[12];
+    unsigned char plan[24];   /* two header bytes and up to 22 images */
     int n;
 
     if (gBundle == NULL || gPacked) {
@@ -277,7 +278,7 @@ int ovl_reload(void)
     gBundle = NULL;
     gPacked = 0;
     gPeeked = 0;
-    ovl_codecs_invalidate();
+    ovl_shared_invalidate();
     /* Only called once ovl_spent() says the bundle was released. */
     {
         /* LOW in the heap, as at launch. Left to itself the Memory Manager

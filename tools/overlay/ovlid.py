@@ -12,6 +12,11 @@ So the build takes the number from src/unc_images.h by NAME, here, and nowhere
 else writes one down (overlay.h's OVL_ID_* are made from the same rows).
 
     ovlid.py OVL_ID_LZH         -> 131
+    ovlid.py --uses OVL_ID_LZH  -> the image's byte of shared images it uses:
+                                   a bit for each of src/unc_images.h's
+                                   UNC_IMAGE_USES, in the order of the VECTOR
+                                   rows (mkoverlay.sh puts it in the image's
+                                   header, where mac/ovl_shim.c reads it)
 
 A number is refused rather than passed through: accepting one is how the
 second copy of the table would come back.
@@ -40,7 +45,23 @@ def resolve(name):
     return ids[name[len("OVL_ID_"):]]
 
 
+def uses(name):
+    """The byte of shared images the image uses (a bit each, the order of
+    the VECTOR rows)."""
+    resolve(name)
+    image = name[len("OVL_ID_"):]
+    shared = unc_images.shared()
+    if len(shared) > 8:
+        raise SystemExit("ovlid: %d shared images do not fit a byte"
+                         % len(shared))
+    return sum(1 << shared.index(n)
+               for n in unc_images.uses().get(image, []))
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--uses":
+        print(uses(sys.argv[2]))
+        return 0
     if len(sys.argv) != 2:
         raise SystemExit(__doc__.strip().split("\n")[-3].strip())
     print(resolve(sys.argv[1]))

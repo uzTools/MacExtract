@@ -192,7 +192,20 @@ build_golden() {   # <out> <extra -I>
 }
 echo "overlay-host: the release plan against its table (native)"
 build_golden $B/golden ""
+# OVL_GOLDEN_DUMP=<file> writes the table the plan makes, to be read through
+# tests/ovlbox/golden_uses.py before it is committed, and stops: a table
+# dumped from the code it grades says only what the code says.
+if [ -n "$OVL_GOLDEN_DUMP" ]; then
+    $B/golden dump > "$OVL_GOLDEN_DUMP" || fail "dumping the plan's table"
+    echo "overlay-host: the plan's table dumped to $OVL_GOLDEN_DUMP"
+    exit 0
+fi
 $B/golden check tests/ovlbox/plan_golden.txt || fail "the plan differs from tests/ovlbox/plan_golden.txt"
+# The table is dumped from the plan it grades, so it is also held to the
+# relation of src/unc_images.h that a reader of the table does not share a
+# line with: the shared images listed are the ones the images listed use.
+python3 tests/ovlbox/golden_uses.py tests/ovlbox/plan_golden.txt --selftest \
+    || fail "the plan's table disagrees with UNC_IMAGE_USES"
 
 if ! command -v qemu-m68k >/dev/null 2>&1; then
     echo "overlay-host: no qemu-m68k — the native loader lanes passed; the "
@@ -327,7 +340,7 @@ echo "overlay-host: $perimage fixture(s) identical to the resident build, both l
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? six breaks in the loader, six in the plan's table"
+    echo "overlay-host: can it fail? six breaks in the loader, eight in the plan's table"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -382,12 +395,12 @@ if [ "$1" = "--mutate" ]; then
     mutate "the lazy loader does not lock" mac/ovl_load_lazy.c "" \
         $B/manifest_lazy.txt ovl_load_lazy.c \
         "        HLock(h);" "        /* HLock(h); */"
-    # And the release that keeps nothing it must: the codecs image, which
-    # every decoder reaches through the host vector. The plan is the set's
+    # And the release that keeps nothing it must: the shared images, which
+    # every image reaches through the host vector. The plan is the set's
     # setup image's on the Macintosh and compiled in here (ovlbox_plan.c).
-    mutate "the codecs image is not kept" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+    mutate "the shared images are not kept" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
         $B/manifest_eager.txt release_plan.inc.c \
-        "    *k++ = OVL_ID_CODECS - OVL_ID_CRYPT;" "    /* not kept */"
+        "    k = shared_images(out + 2, k);" "    /* not kept */"
     # A wrong mask, which compiles and shows only as a per-entry "not enough
     # memory" on the archive that needs the image: the golden table must
     # catch each group's mask cut by one bit, and a group's images swapped.
@@ -410,6 +423,11 @@ if [ "$1" = "--mutate" ]; then
     gmut "ARC's mask taking Trimmed's 12" "METHOD(ARCPAK, ARCPAK, 0x0C00L)" "METHOD(ARCPAK, ARCPAK, 0x1C00L)"
     gmut "a method group in another image" "METHOD(SSALG, SSALG, 0x18L)" "METHOD(SSALG, LZHDYN, 0x18L)"
     gmut "PackIt listed as a count of its own" "GROUP(PACKITENC, COUNT_ONLY)" "GROUP(PACKITENC, COUNT)"
+    # And a USES row, which compiles and shows as a call through a vector
+    # slot nobody patched: the golden table must catch a shared image
+    # missing from an image's row and one given to another.
+    gmut "SpaceSaver's Alg 3 and 4 without the bit reader" "USES(SSALG, UNC_SHARED(BITIN))" "USES(SSALG, UNC_SHARED(CRCXM))"
+    gmut "AppleLink's LZW swapped for LZAH" "USES(SQP, UNC_SHARED(LZW))" "USES(SQP, UNC_SHARED(LZAH))"
 fi
 
 echo "overlay-host: ok"

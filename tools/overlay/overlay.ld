@@ -1,5 +1,7 @@
 /* Flat overlay image: entry at offset 0, code then read-only data, nothing
- * else. .data/.bss are deliberately absent — an overlay with mutable globals
+ * else. Offset 0 is a four-byte header, a branch over a byte of the shared
+ * images the image uses (tools/overlay/mkoverlay.sh), and ovl_main follows.
+ * .data/.bss are deliberately absent — an overlay with mutable globals
  * would need an A5 world it does not have. The build fails if any appear. */
 ENTRY(ovl_main)
 SECTIONS
@@ -10,7 +12,7 @@ SECTIONS
      * byte heap for the format that keeps the image. */
     /DISCARD/ : { *(.text.*.macsbug) }
     . = 0;
-    .text : { *(.text.ovl_main) *(.text*) *(.rodata*) }
+    .text : { KEEP(*(.text.ovlhdr)) *(.text.ovl_main) *(.text*) *(.rodata*) }
     .data : { *(.data*) }
     .bss  : { *(.bss*) *(COMMON) }
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }

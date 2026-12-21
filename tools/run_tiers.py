@@ -325,7 +325,7 @@ IMAGES = budgets.images()
 ROLE = {}
 for _i in unc_images.image_rows():
     ROLE.setdefault(_i.role, []).append("OVL_ID_" + _i.name)
-VECTOR = ROLE["VECTOR"][0]       # the codecs: every format's keep has them
+USES = unc_images.uses()         # the shared images each image calls
 _table = {n for names in ROLE.values() for n in names}
 if set(IMAGES) != _table:
     raise SystemExit("run_tiers: tools/budgets.txt and src/unc_images.h "
@@ -418,31 +418,32 @@ def keep_sets(path=PLAN):
     text = CCOMMENT.sub(" ", open(path, encoding="utf-8").read())
     # The plan's keeps, one `*k++ =` each: the format's own image, the two a
     # peeked envelope adds (peek_keep()'s), zip's old methods, the ciphers
-    # the codecs, and a set scheme's shell code (gIsSet: the rows with a
-    # join). A keep of another shape would be an image the model
+    # and a set scheme's shell code (gIsSet: the rows with a join), and
+    # beside them the shared images those use (shared_images(), which gain()
+    # adds). A keep of another shape would be an image the model
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
-    want = [("p->group == grp && meth_uses(m, p)", "p->image"),
+    want = [("m & 1", "(unsigned char)(OVL_ID_CRC32 - OVL_ID_CRYPT + i)"),
+            ("p->group == grp && meth_uses(m, p)", "p->image"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
-            ("", VECTOR + " - OVL_ID_CRYPT"),
             ("fmt < UNC_FORMAT__COUNT && gIsSet[fmt]",
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
-    if [(c.strip(), v.strip()) for c, v in keeps] != want:
+    if [(c.strip(), v.strip()) for c, v in keeps] != want or \
+            "k = shared_images(out + 2, k);" not in text:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads the method loop and eight keeps, the "
-                         "codecs always: %r"
-                         % keeps)
+                         "— this model reads the method loop and seven keeps, "
+                         "and the shared images beside them: %r" % keeps)
     out = {"default": frozenset()}
     for fmt, image, fl in plan_rows(text):
         if "KEEP_PEEK" in fl:
             continue                     # an envelope: peek_rows()
-        keep = {image, VECTOR}
+        keep = {image}
         if "KEEP_CRYPT" in fl:
             keep.add("OVL_ID_CRYPT")
         if "KEEP_ZLIB" in fl:
@@ -669,10 +670,21 @@ def check_saved(ship=os.path.join(REPO, "build", "mac"),
                OVL_SAVED))
 
 
+def with_uses(keep):
+    """The images a release keeps for `keep`: those and the shared images
+    they call (src/unc_images.h, UNC_IMAGE_USES), each once, which is what
+    the plan's shared_images() lists."""
+    out = set(keep)
+    for i in list(out):
+        out |= {"OVL_ID_" + s for s in USES.get(i[len("OVL_ID_"):], [])}
+    return out
+
+
 def gain(keep):
     """What the overlay release gives this format's layer, in bytes."""
     if not keep:                          # the whole bundle stays
         return OVL_SAVED + OVL_RESIDUE - BUNDLE - OVL_HANDLE
+    keep = with_uses(keep)
     return (OVL_SAVED + OVL_RESIDUE - OVL_HANDLE - OVL_DIR_HEAD
             - sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
 

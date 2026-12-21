@@ -46,6 +46,12 @@ static const unsigned char kEnvelope[UNC_FORMAT__COUNT] = {
     UNC_FORMATS(ENV_ROW)
 };
 
+/* Every image's id, in the table's order: the ids are not a run (139 was
+ * given back, and is not given to another). */
+#define ALL_ID(name, id, role, files) id,
+static const short kAllIds[] = { UNC_IMAGES(ALL_ID) };
+#define NALL ((int)(sizeof kAllIds / sizeof kAllIds[0]))
+
 static FILE *gRef;
 static int gDump, gBad;
 static long gLines;
@@ -231,7 +237,7 @@ int main(int argc, char **argv)
         int nt = 6, k;
         for (k = 0; k < (sit ? 33 : nt); k++) {
             unsigned char dir[4 + 12 * 64];
-            int i, nimg = OVL_IMAGE_MAX;
+            int i, nimg = NALL;
             char *p;
             if (sit && k < 32)
                 t = ((k & 1) ? 0x2000L : 0) | ((k & 2) ? 0x4000L : 0) |
@@ -244,7 +250,7 @@ int main(int argc, char **argv)
             dir[1] = (unsigned char)nimg;
             for (i = 0; i < nimg; i++) {
                 dir[4 + 12 * i] = 0;
-                dir[4 + 12 * i + 1] = (unsigned char)(OVL_ID_CRYPT + i);
+                dir[4 + 12 * i + 1] = (unsigned char)kAllIds[i];
                 dir[4 + 12 * i + 3] = 2;
             }
             ovlbox_golden_layer(&gIo, dir, OVL_ID_BINHEX, as, t);
@@ -252,9 +258,53 @@ int main(int argc, char **argv)
             p = line + strlen(line);
             for (i = 0; i < nimg; i++)
                 if (dir[4 + 12 * i + 3] != 2)
-                    p += sprintf(p, " %d:%d", OVL_ID_CRYPT + i,
+                    p += sprintf(p, " %d:%d", kAllIds[i],
                                  dir[4 + 12 * i + 3]);
             emit(line);
+        }
+    }
+
+    /* The layer release over what a plan really keeps: an envelope's plan
+     * for the format its peek names, kept as the loader keeps it (a count an
+     * image), then the layer's release, then what is left. The directory of
+     * the lines above has two keeps of everything and so shows no shared
+     * image going back; this one does, and
+     * tests/ovlbox/golden_uses.py holds what is left to the table's own
+     * relation. */
+    for (f = 0; f < UNC_FORMAT__COUNT; f++) {
+        if (!kEnvelope[f] || !kName[f]) continue;
+        for (as = 0; as < UNC_FORMAT__COUNT; as++) {
+            int sit = as == fmt_by_name("SIT") || as == fmt_by_name("SIT5");
+            int ntrack = sit ? 4 : 1, k, n, i;
+            static const int32_t trk[4] = { -1, 0, 0x2000L, 0x34000L };
+            if (!kName[as]) continue;
+            for (k = 0; k < ntrack; k++) {
+                unsigned char dir[4 + 12 * 64];
+                char *p;
+                n = ovlbox_golden_plan((UncFormat)f, 1, as, -1, -1, -1, -1,
+                                       -1, &gIo, gOut);
+                if (n <= 0 || gOut[0] != as) continue;
+                memset(dir, 0, sizeof dir);
+                dir[0] = (unsigned char)(NALL >> 8);
+                dir[1] = (unsigned char)NALL;
+                for (i = 0; i < NALL; i++)
+                    dir[4 + 12 * i + 1] = (unsigned char)kAllIds[i];
+                for (i = 0; i < n; i++) {
+                    int id = OVL_ID_CRYPT + gOut[2 + i], j;
+                    for (j = 0; j < NALL; j++)
+                        if (kAllIds[j] == id) dir[4 + 12 * j + 3]++;
+                }
+                ovlbox_golden_layer(&gIo, dir, (short)(OVL_ID_CRYPT + gOut[1]),
+                                    as, trk[k]);
+                sprintf(line, "layer2 %s as=%s track=%lx =>", fname(f),
+                        fname(as), (long)trk[k]);
+                p = line + strlen(line);
+                for (i = 0; i < NALL; i++)
+                    if (dir[4 + 12 * i + 3] != 0)
+                        p += sprintf(p, " %d:%d", kAllIds[i],
+                                     dir[4 + 12 * i + 3]);
+                emit(line);
+            }
         }
     }
 

@@ -213,8 +213,8 @@ add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_init_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
+           ${OVL_VECTOR_GEN}
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_vector_exports_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
            ${OVL_CALLS_GEN}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}
@@ -281,8 +281,8 @@ add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_init_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-           ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
+           ${OVL_VECTOR_GEN}
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_vector_exports_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
            ${OVL_CALLS_GEN}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}

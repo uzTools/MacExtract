@@ -3,7 +3,7 @@
 rule from the formats' own output, and hold it against specimens.
 
 This is the evidence behind `docs/formats/serialized-huffman-tree.md`,
-which is what `src/unc_huffman.c` cites for the serialisation instead
+which is what `src/unc_huff.inc` cites for the serialisation instead
 of somebody else's implementation. It consults no reference: it tries a
 grid of plausible serialisations at every byte offset of an archive and
 keeps only the combination whose decode reproduces the sha256 an

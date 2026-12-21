@@ -14,12 +14,14 @@ it, read them through this module, by the parser unc_formats.py uses.
     calls()       -> [Call(shim, image, func, op, struct, proto, assigns)]
     groups()      -> [(group, listed)], in the order that numbers them
     methods()     -> [(group, image, mask)], in the order the release keeps them
+    uses()        -> {image: [shared image]}, the VECTOR images each calls
+    shared()      -> [name], the VECTOR images in the order of their bits
     resident_out()-> the engine sources the images take out of the resident
                      link, in the table's order
 
 A list that parses to nearly nothing raises SystemExit.
 
-Run directly, it prints the three lists.
+Run directly, it prints the lists.
 """
 import collections
 import pathlib
@@ -56,9 +58,11 @@ def _strings(arg):
 def parse_file(word):
     """One word of an image's `files`: its repository path, whether it is
     generated into the build directory (path is then the bare name), whether
-    it leaves the resident link and whether it is only depended on."""
-    dep, resident = word.startswith("+"), word.startswith("!")
-    w = word.lstrip("+!")
+    it leaves the resident link and whether it is only depended on. `!+` is
+    both: the file the image includes a part of (unc_huffman.c)."""
+    flags = re.match(r"[+!]*", word).group(0)
+    dep, resident = "+" in flags, "!" in flags
+    w = word[len(flags):]
     if w.startswith("$B/"):
         return File(word, w[3:], True, False, dep)
     if "/" in w:
@@ -108,6 +112,43 @@ def calls_generated(calls):
         f = "ovl_%s.c" % c.shim
         if c.proto and f not in out:
             out.append(f)
+    return out
+
+
+def uses(text=None):
+    """UNC_IMAGE_USES: the shared images (role VECTOR) each image calls, in
+    the row's order. An image with no row calls none."""
+    out = {}
+    for img, mask in _rows("UNC_IMAGE_USES", "USES", text):
+        if img in out:
+            raise SystemExit("unc_images.py: image %s has two USES rows" % img)
+        out[img] = re.findall(r"UNC_SHARED\((\w+)\)", mask)
+        if not out[img]:
+            raise SystemExit("unc_images.py: the USES row of %s names no "
+                             "shared image" % img)
+    if len(out) < 10:
+        raise SystemExit("unc_images.py: the UNC_IMAGE_USES list changed "
+                         "shape")
+    return out
+
+
+def shared(text=None):
+    """The VECTOR images' names in the order of their bits: id order."""
+    return [i.name for i in sorted(image_rows(text), key=lambda r: r.id)
+            if i.role == "VECTOR"]
+
+
+def defined_symbols(paths, root=None):
+    """The unc_* functions the engine files in `paths` (repository paths)
+    define, with their comments out: what a shared image exports, and what
+    an image that carries a source of its own already has."""
+    root = pathlib.Path(root or unc_formats.ROOT)
+    out = []
+    for p in paths:
+        text = re.sub(r"/\*.*?\*/", " ",
+                      (root / p).read_text(encoding="utf-8"), flags=re.S)
+        out += re.findall(r"^(?!static|typedef|#)[A-Za-z_][\w \t*]*?\b"
+                          r"(unc_\w+)\s*\([^;{]*\)\s*\{", text, re.M)
     return out
 
 

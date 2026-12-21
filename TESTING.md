@@ -3026,7 +3026,7 @@ gone, the next `GetResource` counted as a fresh read.
 **Made to fail, every run.** `--mutate` breaks the loader six ways and
 requires each to be caught: the delta dropped, the trailer's table
 mislocated, a kept copy relocated by its own address, the bundle fixup not
-flushing, the lazy loader not locking, the codecs image not kept (in the plan).
+flushing, the lazy loader not locking, the shared images not kept (in the plan).
 `tests/ovlbox/mutate.py` FAILS when its pattern is absent (a `sed` version
 had reported unapplied mutations as uncaught defects).
 

@@ -49,6 +49,47 @@ extern uint32_t __udivsi3(uint32_t, uint32_t);
 const OverlayHost gOvlHost = { ovl_call, OVL_MULSI3, OVL_UDIVSI3,
                                       (const struct OverlayHostFns *)&gOvlFns };
 
+/* Ready the shared images an image calls: the CRCs, the bit reader and the
+ * coders, which plant themselves in the host vector and so must be there
+ * before any image that reaches them through it is entered, or the call
+ * jumps to zero. Which ones are in the image's own header, a byte at offset
+ * 2 that tools/overlay/mkoverlay.sh writes from src/unc_images.h's
+ * UNC_IMAGE_USES, a bit a shared image in the order of their ids; the
+ * release keeps exactly the ones a kept image uses
+ * (mac/release_plan.inc.c). Where one cannot be had the caller reports a
+ * per-entry memory error, which is what this shell does with every other
+ * allocation failure.
+ *
+ * The vector is patched to an ADDRESS, so a bit of gShared holds only while
+ * the image it points into stays put: the eager release moves what it keeps
+ * and calls ovl_shared_invalidate, and the next entry plants the vector
+ * again. The lazy lifetime never moves an image and never calls it. */
+static unsigned char gShared;
+
+static OverlayEntry ovl_ready(short id)
+{
+    OverlayEntry e = ovl_image(id);
+    unsigned m, bit = 1;
+    short v = OVL_ID_CRC32;
+    if (e == NULL) return NULL;
+    m = ((const unsigned char *)(const void *)e)[2] & ~(unsigned)gShared;
+    for (; m != 0; v++, bit <<= 1) {
+        OverlayEntry sh;
+        if (!(m & bit)) continue;
+        m &= ~bit;
+        sh = ovl_image(v);
+        if (sh == NULL) return NULL;
+        sh(&gOvlHost, OVL_EXPORTS, &gOvlFns, NULL);
+        gShared |= (unsigned char)bit;
+    }
+    return e;
+}
+
+void ovl_shared_invalidate(void)
+{
+    gShared = 0;
+}
+
 /* Image `id`, entered at `which` with a and b, or UNC_ERR_MEM where it
  * cannot be had: a per-entry error, as every shim below reports it. The
  * decoders' dispatch (ovl_run), the set code's hooks in the sniffer's image
@@ -59,46 +100,9 @@ const OverlayHost gOvlHost = { ovl_call, OVL_MULSI3, OVL_UDIVSI3,
 __attribute__((optimize("no-optimize-sibling-calls")))
 int32_t ovl_call(int32_t id, int32_t which, void *a, void *b)
 {
-    OverlayEntry e = ovl_image((short)id);
+    OverlayEntry e = ovl_ready((short)id);
     if (!e) return UNC_ERR_MEM;
     return e(&gOvlHost, which, a, b);
-}
-
-/* Load the codec machinery and let it plant itself in the vector. Every
- * decoder shim calls this BEFORE dispatching, because a decoder that ran with
- * NULL codec pointers would not fail — it would jump to zero.
- *
- * Returns 0 if the overlay could not be had, and the caller then reports a
- * per-entry memory error, which is what this shell does with every other
- * allocation failure. */
-static int gCodecsIn;   /* the vector is patched to an ADDRESS, so it is only
-                         * valid while the image it points into stays put.
-                         * One bit per image that patches it: 1 the codecs,
-                         * the only one since 2026-12-19. */
-
-static int ovl_patched(short id, int bit)
-{
-    OverlayEntry e;
-    if (gCodecsIn & bit) return 1;
-    e = ovl_image(id);
-    if (!e) return 0;
-    e(&gOvlHost, OVL_CODEC_EXPORTS, &gOvlFns, NULL);
-    gCodecsIn |= bit;
-    return 1;
-}
-
-static int ovl_codecs_ready(void)
-{
-    return ovl_patched(OVL_ID_CODECS, 1);
-}
-
-/* The eager release copies the codecs image out of the bundle, so the vector
- * has to be re-patched to the copy's address; it calls this and the next
- * decoder plants the vector again. The lazy lifetime never moves an image and
- * never calls it. */
-void ovl_codecs_invalidate(void)
-{
-    gCodecsIn = 0;
 }
 
 static OverlayEntry ovl_entry(void)
@@ -184,15 +188,17 @@ int unc_segment_describe(UncIO *io, UncSegmentDesc *desc)
  *
  * The engine calls each format's entry point by name, as it does on Linux,
  * and on this build every one of those names did the same four things with
- * two different constants: plant the codec vector, find the image, return
- * UNC_ERR_MEM if either failed, and call the image at its entry point. Since
+ * two different constants: ready the image's shared images (ovl_ready),
+ * find the image, return UNC_ERR_MEM if either failed, and call the image at
+ * its entry point. Since
  * 2026-10-23 the four things are ovl_run, once; since 2026-11-11 every name
  * IS ovl_run, an alias, and the constants are a row of gRun, found by the
  * format the engine is reading — UncCtx.fmt, which unc_extract_as sets, and
  * which the segment joiner sets to the set's scheme (src/unc_segment.c). A
  * row is the image (as an offset from 128, five bits), the entry point
- * (eight) and what has to be planted first; two bytes a format, where a
- * name of its own was an 18-byte call.
+ * (eight) and a flag; two bytes a format, where a name of its own was an
+ * 18-byte call. What has to be planted first is the image's (gUses), not
+ * the format's.
  *
  * A format with no row reaches the ciphers' self-test and returns its
  * 0x4F4B, which the shell reports as an error of no name: every format the
@@ -201,9 +207,6 @@ int unc_segment_describe(UncIO *io, UncSegmentDesc *desc)
  *
  * Failure to load is a per-entry error like any other allocation failure —
  * UNC_ERR_MEM, and the rest of the archive still comes out. */
-#define RUN_CODECS 0x2000   /* the shared codecs, which every decoder calls
-                             * into through the vector — all but the readers
-                             * that copy stored forks */
 #define RUN_MATCH  0x8000   /* a set whose release keeps this image and not
                              * the sniffer's: its parts are matched here
                              * (unc_segment_match), by OVL_SEG_MATCH */
@@ -375,7 +378,6 @@ int unc_resfork_find(const uint8_t *fork, uint32_t forklen, uint32_t type,
 static int ovl_run(UncCtx *c)
 {
     unsigned short how = gRun[c->fmt];
-    if ((how & RUN_CODECS) && !ovl_codecs_ready()) return UNC_ERR_MEM;
     return (int)ovl_call(OVL_ID_CRYPT + ((how >> 8) & 0x1f), how & 0xff, c,
                          NULL);
 }

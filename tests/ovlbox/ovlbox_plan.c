@@ -53,6 +53,16 @@ static const OverlayHost *ovlbox_host(void)
 }
 #endif
 
+/* The shared images an image calls, as the plan reads them (gUses): the
+ * loader test holds each image's own header to it, the two being written
+ * from one table by two programs (the C preprocessor and mkoverlay.sh). */
+unsigned ovlbox_plan_uses(short id);
+unsigned ovlbox_plan_uses(short id)
+{
+    return (unsigned)(id - OVL_ID_CRYPT) < sizeof gUses ? gUses[id - OVL_ID_CRYPT]
+                                                         : 0;
+}
+
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out);
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 {
