@@ -180,6 +180,23 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
+## What every archive keeps that it may not use: the CRC tables, the codecs, the images several formats share
+
+**Open, by decision** (the maintainer, 2026-12-21), the sequel of
+DECISIONS.md 2026-12-21, *every method and container in an image of its
+own, closed*, under the rule recorded there. Sizes are *estimates* (object
+sizes and the symbol tables), unless marked:
+
+| what | size | who pays for it | what it needs first |
+|---|---|---|---|
+| the three CRC tables, resident (`src/unc_util.c`) | 2,048 B (measured) | every archive; most use one table, tar, `.Z`, uuencode, base64, btoa, Now Compress, SuperDisk! and SpaceSaver none | each table built in the heap when an archive needs it, reached without global state |
+| `ovl_codecs`: LZW, LZAH, classic and canonical Huffman, the bit reader | 6,088 B (measured) | every format with a decoder image, whichever it calls | a ready check per codec, and which codecs a format calls as a column of `src/unc_images.h` |
+| `ovl_martome`: MAR, the LZ4 frame, Apple Backup, the Installer Tome | 14,776 B (measured) | each of the four keeps the other three | whether MAR inside an LZ4 frame keeps both |
+| `ovl_stuffit`: StuffIt classic and StuffIt 5 | 11,128 B (measured) | each keeps the other's container | methods 0–8 and the segment code are shared by both: a third image, or copies |
+| `ovl_crypt`: eight ciphers | 9,260 B (measured) | an encrypted archive keeps all eight | a keep set per cipher instead of one flag |
+| `ovl_macbin`: MacBinary and AppleSingle/AppleDouble | 2,680 B (measured) | each keeps the other | AppleSingle's share measured against an image's ~300 B |
+| `ovl_binhex`: BinHex 4 and Davis's `.hex` | `.hex` 338 B | a BinHex file keeps `.hex` | under an image's cost: stays unless that changes |
+
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed
