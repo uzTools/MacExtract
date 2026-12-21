@@ -687,7 +687,10 @@ int32_t unc_lzw_read(UncLzw *z, uint8_t *out, int32_t want);
  * Used by MacBinary II and BinHex 4.
  * Source: reference/notes/binhex40_lewis.txt, section "CRCs". The
  * table is checked against that polynomial by
- * tools/check_crc_tables.py; see src/unc_util.c. */
+ * tools/check_crc_tables.py; see src/unc_crc_xmodem.c, which an image
+ * that calls it lists and the resident build does not link (DECISIONS.md
+ * 2026-12-21, *the three CRC tables*); likewise unc_crc_arc.c and
+ * unc_crc_32.c below. */
 uint16_t unc_crc16_xmodem(uint16_t crc, const uint8_t *buf, int32_t len);
 
 /* CRC-16/ARC: poly 0xA001 (reflected), init 0, no final xor.
@@ -1057,14 +1060,18 @@ static inline int unc_rle90_feed(UncRle90 *r, int b)
 /* Which checksum the writer keeps over what it produces. A format    */
 /* whose checksum is per-byte, or is taken over something other than  */
 /* the output, keeps its own and asks for NONE.                       */
-enum {
-    UNC_CK_NONE = 0,
-    UNC_CK_CRC16_ARC,   /* StuffIt classic, LZH, ARC                  */
-    UNC_CK_CRC32,       /* Compact Pro                                */
-    UNC_CK_CRC32_16     /* Compact Pro inside a DiskDoubler container:
-                         * the CRC-32 it always keeps, and the
-                         * CRC-16/ARC that container checks against   */
-};
+/*                                                                    */
+/* The loops come with the choice: a UncCk names them, and a caller   */
+/* whose image carries a CRC (src/unc_crc_*.c, which each image that  */
+/* checksums lists for itself) reaches them by naming the kind.       */
+/* The resident flush has no CRC of its own and no table; what a      */
+/* caller names is what it runs (DECISIONS.md 2026-12-21, *the three  */
+/* CRC tables*).                                                      */
+typedef uint32_t (*UncCk)(uint32_t crc, const uint8_t *buf, int32_t len);
+uint32_t unc_ck_arc(uint32_t crc, const uint8_t *buf, int32_t len);  /* unc_crc_arc.c */
+#define UNC_CK_NONE      ((UncCk)0)
+#define UNC_CK_CRC16_ARC unc_ck_arc         /* StuffIt classic, LZH, ARC   */
+#define UNC_CK_CRC32     unc_crc32          /* Compact Pro, yEnc, Arsenic  */
 
 /* Staging size for a writer whose buffer is not the caller's own. */
 #define UNC_STAGE 512u
@@ -1121,7 +1128,7 @@ typedef struct UncForkOut {
     uint8_t *buf;        /* staging, owned by the caller              */
     uint32_t cap, len;
     uint32_t written;    /* bytes already handed to the sink          */
-    uint8_t  ck;
+    UncCk    ck;
     /* 0: decode and checksum, write nothing. WHAT that means is the
      * caller's: `test_only` alone for some formats, that and
      * `list_only` for others, and Compact Pro's password grading needs
@@ -1129,8 +1136,7 @@ typedef struct UncForkOut {
      * arguments rather than four flush functions that looked alike. */
     uint8_t  write;
     uint8_t  split;      /* nonzero: route by the four spans below    */
-    uint16_t crc16;
-    uint32_t crc32;
+    uint32_t crc32;      /* what `ck` computes: a CRC-16's in the low half */
     /* Two forks inside ONE decoded stream, as absolute positions in
      * it: MacLHA compresses a MacBinary payload and ArcMac splits at
      * one offset. Only meaningful while `split` is set. */
@@ -1160,7 +1166,7 @@ typedef struct UncForkOut {
  * A format that seeds its checksum (Compact Pro carries one CRC-32
  * across both forks) assigns o->crc32 afterwards. */
 void unc_fork_out(UncForkOut *o, UncCtx *c, UncFork fork, int write,
-                  int ck, uint8_t *buf, uint32_t cap);
+                  UncCk ck, uint8_t *buf, uint32_t cap);
 
 /* Route what follows to two forks by position in the decoded stream. */
 void unc_fork_split(UncForkOut *o, uint32_t dstart, uint32_t dend,
@@ -1226,9 +1232,9 @@ typedef int (*UncPutRun)(void *ctx, const uint8_t *p, uint32_t n);
 
 typedef struct CptRle {
     /* The CRC-32 is Compact Pro's and runs across BOTH forks, so the
-     * caller seeds out.crc32; the CRC-16/ARC is only asked for by the
-     * DiskDoubler container that borrows this stage, which says so by
-     * setting out.ck to UNC_CK_CRC32_16. See fmt_dd.c. */
+     * caller seeds out.crc32; the DiskDoubler container that borrows
+     * this stage asks for the CRC-16/ARC it checks instead, in the `ck`
+     * unc_cpt_rle_start is given. See fmt_dd.c. */
     UncForkOut out;
     uint32_t remaining;   /* output bytes still owed */
     int      state;
@@ -1241,7 +1247,8 @@ typedef struct CptLzh {
 } CptLzh;
 
 void unc_cpt_rle_start(CptRle *r, UncCtx *c, UncFork fork, uint32_t outlen,
-                       uint32_t crc, uint8_t *obuf, uint32_t ocap);
+                       uint32_t crc, uint8_t *obuf, uint32_t ocap,
+                       UncCk ck);
 int unc_cpt_lzh_fork(CptRle *rle, UncBufIn *in, CptLzh *hz,
                      uint8_t *window, uint32_t blocksize);
 int unc_cpt_rle_fork(CptRle *rle, UncBufIn *in, uint32_t complen);

@@ -44,7 +44,7 @@ CREATED, MODIFIED = 0xA8B4C1E0, 0xA8B4C2F0
 
 def crc16_xmodem(data, crc=0):
     """CRC-16/XMODEM: poly 0x1021, init 0, no reflection, no final xor.
-    The same function src/unc_util.c implements for the decoders."""
+    The same function src/unc_crc_xmodem.c implements for the decoders."""
     for ch in data:
         crc ^= ch << 8
         for _ in range(8):

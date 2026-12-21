@@ -629,7 +629,7 @@ static int arc_entry_data(const ArcJob *j, UncBufIn *in, int write)
     if (err != UNC_OK) return err;
     if (outsize != UNC_SIZE_UNKNOWN && unc_fork_pos(&t.out) != outsize)
         return UNC_ERR_TRUNCATED;
-    if (t.out.crc16 != j->crc16) return UNC_ERR_CRC;
+    if ((uint16_t)t.out.crc32 != j->crc16) return UNC_ERR_CRC;
     return UNC_OK;
 }
 

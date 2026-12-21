@@ -3765,7 +3765,7 @@ static const SegRunFns gSegRunFns = {
     NULL,
 #endif
     &gSegShort, &gBackground,
-    unc_run, unc_read_at, unc_io_size32, unc_crc16_arc, unc_crc16_xmodem,
+    unc_run, unc_read_at, unc_io_size32,
     ovl_call, cache_part, &gC
 };
 

@@ -76,7 +76,7 @@ HISTORICAL = {
     "fmt_superdisk.c",
     "fmt_uu.c", "fmt_binhex.c",
     "sit_arsenic.c", "unc_encinfo.c", "unc_huffman.c", "crypt_tables.h",
-    "fmt_cpt.c", "fmt_cptseg.c", "fmt_now.c", "unc_util.c",
+    "fmt_cpt.c", "fmt_cptseg.c", "fmt_now.c", "unc_util.c", "unc_crc_32.c", "unc_crc_arc.c", "unc_crc_xmodem.c",
     "fmt_binhex_priv.h", "sit6_tables.h", "fmt_mime.c", "fmt_lzh.c",
     "fmt_packit.c", "unc_shrink.c", "fmt_sit5.c",
     "unc_crypt.c",  # StuffIt 5's key and ARC's garble left 2026-11-09

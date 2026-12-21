@@ -176,8 +176,6 @@ typedef struct {
     int       (*unc_run)(struct UncCtx *);
     int       (*unc_read_at)(UncIO *, unc_off_t, void *, int32_t);
     uint32_t  (*unc_io_size32)(UncIO *);
-    uint16_t  (*unc_crc16_arc)(uint16_t, const uint8_t *, int32_t);
-    uint16_t  (*unc_crc16_xmodem)(uint16_t, const uint8_t *, int32_t);
     int32_t   (*ovl_call)(int32_t, int32_t, void *, void *);
     void (*cache_part)(FileIO *, struct SegHost *, int); /* the read ahead */
     SegCache *cache;                      /* its block */

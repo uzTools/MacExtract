@@ -682,7 +682,7 @@ static int lzh_decode(UncCtx *c, const LzhEnt *e, UncForkOut *o, uint8_t *iobuf,
     if (err == UNC_OK) err = unc_fork_flush(o);
     if (err != UNC_OK) return err;
     if (unc_fork_pos(o) != e->origsize) return UNC_ERR_TRUNCATED;
-    if (o->crc16 != e->crc) return UNC_ERR_CRC;
+    if ((uint16_t)o->crc32 != e->crc) return UNC_ERR_CRC;
     return UNC_OK;
 }
 

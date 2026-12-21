@@ -192,7 +192,8 @@ def build(source, tag=""):
            "-I" + os.path.join(REPO, "include"),
            '-DUNC_CRYPT_C="%s"' % os.path.abspath(source), "-o", ours,
            os.path.join(HERE, "sitdes_ours.c"),
-           os.path.join(REPO, "src", "unc_util.c"), env=env)
+           os.path.join(REPO, "src", "unc_util.c"),
+           os.path.join(REPO, "src", "unc_crc_32.c"), env=env)
     if r.returncode:
         raise SystemExit("run-sitdes: building sitdes_ours failed:\n" + r.stderr)
     return theirs, ours

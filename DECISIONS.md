@@ -730,6 +730,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-21 (the release's method images as a table) — which images an archive's methods keep is `src/unc_images.h`'s rows and one loop, graded against a golden of the old plan's 5,108 answers; `ovl_segsetup` −94 B, resident 0 B, every budget the same
 - 2026-12-21 (an image declared once) — each image is one row of `src/unc_images.h`, and its CMake rule, id, resident-link exclusions, mechanical call shims and the codecs' symbols are generated from it; 861 lines of CMake gone, the build byte-identical
 - 2026-12-21 (every method and container in an image of its own, closed) — the thirteen splits since 2026-12-19 move no tally on the 1 MB and both 512Ke tiers and add no floppy swap on one drive; the rule each met
+- 2026-12-21 (the three CRC tables, each in the images that call it) — 2,048 B of tables and 652 B of loops off the resident build: CODE+A5 −2,800 B eager and lazy, −32 B control; ticks unchanged; the 1 MB budgets of an envelope and of encrypted Compact Pro 2,924 and 628 B lower
 
 ---
 
@@ -30690,3 +30691,30 @@ Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 22
 | uuencode | synth-uu-mac.uu | 0 → 0 |
 
 With the application's floppy out, a read of its bundle is a request for that floppy (the walk's own docstring records a build that asked for it so), so these counts are also the bundle reads. Every run asked for both floppies after the quit, as before (*the swaps after the quit*). Not run one-drive: an encrypted archive (the walk types no password); the cipher image is kept for one, as before.
+
+## 2026-12-21 (the three CRC tables, each in the images that call it) — 2,048 B of tables and 652 B of loops off the resident build: CODE+A5 −2,800 B eager and lazy, −32 B control; ticks unchanged; the 1 MB budgets of an envelope and of encrypted Compact Pro 2,924 and 628 B lower
+
+**Claim (measured, against 3ae4b9cc, 1 MB Mac Plus).** The first row of OPEN_ITEMS.md, *What every archive keeps that it may not use*. The CRC-16/XMODEM, CRC-32 and CRC-16/ARC moved from `src/unc_util.c` to `src/unc_crc_xmodem.c`, `unc_crc_32.c` and `unc_crc_arc.c`, and each image's row in `src/unc_images.h` lists the ones it calls with a `!`, so no resident link holds a table (an image whose row leaves one out fails to link, measured). The fork writer takes its checksum from its caller: `UncForkOut.ck` is a function pointer (`UNC_CK_NONE`, `UNC_CK_CRC32`, `UNC_CK_CRC16_ARC` a 10-byte wrapper), so the loop and table it runs are the calling image's. The one resident CRC left is MacBinary II's header check in the probe, now bit by bit with no table (`mb_crc`, +20 B). The sniffer keeps the byte-wide CRC-16/ARC (its StuffIt tracker checks every entry header) and a four-bit XMODEM and CRC-32 (96 B of table). DiskDoubler no longer computes a CRC-32 nothing read. The CLI and unit tests compile the same three files; the host build is unchanged.
+
+| configuration | CODE | A5 | summed |
+|---|---|---|---|
+| eager | 30,960 → 30,240 | 5,552 → 3,472 | −2,800 |
+| lazy | 30,056 → 29,336 | 5,544 → 3,464 | −2,800 |
+| resident control | 223,944 → 223,928 | 27,400 → 27,384 | −32 |
+
+| archive (CRC kind) | 1 MB budget | change |
+|---|---|---|
+| `synth-arc-mixed.arc` (ARC) | 777,300 → 778,100 | +800 |
+| `derived-Export.sit` (ARC) | 775,324 → 777,320 | +1,996 |
+| `keyahead.cpt` (CRC-32, encrypted) | 738,044 → 737,416 | −628 |
+| `arcplus712.zip` (CRC-32) | 756,904 → 757,308 | +404 |
+| `PCCTS.tar.gz` (CRC-32) | 735,836 → 736,404 | +568 |
+| `export-hc.hqx` (XMODEM, an envelope) | 718,596 → 715,672 | −2,924 |
+| `synth-exo-tar.tar` (none) | 785,484 → 788,276 | +2,792 |
+| `derived-MacPass390.sea` (DiskDoubler) | 778,708 → 780,692 | +1,984 |
+
+**Costs.** Each image that calls a CRC carries its own table and loop: CRC-32 about 1,200 B (CPT, YENC, EXO, ZIP, ZIPOLD, ARSENIC, CRYPT), ARC about 800 B (ARC, LZH, STUFFIT, DD, CCUBE), XMODEM about 680 B (BINHEX, PACKIT, NUFX), SEGRUN +1,456 B (two kinds), the sniffer +1,032 B; bundle 259,448 → 276,356 B. An archive keeping several images with the same CRC keeps several copies, which is where the two lower budgets come from: an envelope keeps the sniffer beside its decoder, and encrypted Compact Pro keeps CPT, CRYPT and the sniffer. No tier's tally moved (74/74, 72/74, 72/74) and no keep set changed, so no image is read that was not before. `stack_depth.py` (deepest chain 3,472 B, as before) does not charge the CRC loop behind `ck` on the flush path: about 40 B, computed, under the 4,096 B limit either way.
+
+**Evidence.** Ticks (4M-1x, two runs of each build, alternated): `derived-Export.sit` 54 → 54; `arcplus712.zip` (a stored 335 KB entry, bad CRC by construction) 602 → 602; `macburger-helper.hqx` 1,300 → 1,300; `derived-XferIt_1.5b4.sea` (Compact Pro) 4,322 → 4,322; `derived-EmpireBuilderDemo.sit` (StuffIt LZW) 2,388 → 2,386. Emulator byte-exact: `sample.txt` 74/74 at 4 MB and 1 MB, `segcheck.py` 10/10 at both, 14 of 15 further fixtures (the 15th `arcplus712.zip`); the qemu-m68k host lane 23 byte-exact. Mutants: one CRC-32 table entry bent fails the unit test, the CLI on two archives and `tools/check_crc_tables.py`; LZH naming no checksum fails three unit checks; `check_crc_tables.py --selftest` bends each byte-wide table, both four-bit tables and `mb_crc`'s polynomial, and the checker now runs the four-bit loops and `mb_crc` against the byte-wide ones on 4,000 seeded buffers each. `ci.sh` green.
+
+**Not taken.** Tables built in the heap when an archive needs them (computed: a builder, a free hook, a per-entry failure path and a pointer through about 45 call sites, and the build on every archive's clock, for the same resident saving). All three byte-wide tables in the sniffer (measured +2,676 B, an envelope's budget 4,568 B lower). Four-bit CRCs throughout (measured for the sniffer only: `export-hc.hqx` 1,300 → 1,395 ticks, +7.3 %, from the tracker's CRC-16/ARC). Only the tables in images, the loops resident (652 B resident in every archive). The MacBinary probe in the images that call it (about 1 KB in each of three images for 20 B resident).

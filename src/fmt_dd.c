@@ -1047,10 +1047,11 @@ static int dd_fork_cpt(UncCtx *c, UncFork fork, uint32_t complen,
             if (b < 0) { unc_free(c->al, mem); return in.err; }
             sub += (uint32_t)b;
         }
-        unc_cpt_rle_start(&rle, c, fork, uncomplen, 0, mem + iocap, ocap);
+        unc_cpt_rle_start(&rle, c, fork, uncomplen, 0, mem + iocap, ocap,
+                          UNC_CK_CRC16_ARC);
         /* This container checks a CRC-16/ARC that Compact Pro itself
-         * does not keep. */
-        rle.out.ck = UNC_CK_CRC32_16;
+         * does not keep, and none of Compact Pro's CRC-32 (it ran
+         * before 2026-12-21 and was read by nothing here). */
         if (sub == 0) {
             hz = (CptLzh *)unc_alloc(c->al, (uint32_t)sizeof *hz);
             window = (uint8_t *)unc_alloc(c->al, CPT_DD_WINDOW);
@@ -1068,7 +1069,7 @@ static int dd_fork_cpt(UncCtx *c, UncFork fork, uint32_t complen,
     unc_free(c->al, window);
     if (err == UNC_OK) err = unc_cpt_rle_flush(&rle);
     if (err == UNC_OK && rle.remaining != 0) err = UNC_ERR_TRUNCATED;
-    if (err == UNC_OK && crc != 0 && rle.out.crc16 != crc) err = UNC_ERR_CRC;
+    if (err == UNC_OK && crc != 0 && (uint16_t)rle.out.crc32 != crc) err = UNC_ERR_CRC;
     unc_free(c->al, mem);
     return err;
 }

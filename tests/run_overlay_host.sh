@@ -109,8 +109,12 @@ RESIDENT_SRC=$(python3 - <<'PY'
 import glob, os, subprocess
 ex = set(subprocess.check_output(
     ["python3", "tools/overlay/images.py", "--resident"]).decode().split())
+# The CRC files (unc_crc_*.c) are every image's own and the Macintosh's
+# resident link has none; this lane links natively with no --gc-sections,
+# so the probe files it keeps would not find them. They stay in it.
 print(" ".join(p for p in sorted(glob.glob("src/*.c"))
-                if os.path.basename(p) not in ex))
+                if os.path.basename(p) not in ex
+                or os.path.basename(p).startswith("unc_crc_")))
 PY
 )
 

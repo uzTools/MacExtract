@@ -324,7 +324,7 @@ def plausible(e, end=None):
 
 
 def crc16_arc(b):
-    """CRC-16/ARC, `src/unc_util.c`'s: reflected 0x8005, init 0. Check
+    """CRC-16/ARC, `src/unc_crc_arc.c`'s: reflected 0x8005, init 0. Check
     value 0xBB3D over "123456789"."""
     c = 0
     for x in b:

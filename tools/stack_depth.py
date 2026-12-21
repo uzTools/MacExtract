@@ -137,7 +137,8 @@ SHELL_SRC = ["mac/macextract_mac.c", "mac/mac_start.c"]
 # The shell image the engine calls into: a set's code (mac/seg_run.inc.c),
 # whose seg_need is the joiner's `need`. Compiled with --shell, as the
 # image is; the other two shell images run before the engine.
-SHELL_IMAGES = {"segrun": ["tools/overlay/ovl_segrun.c"]}
+SHELL_IMAGES = {"segrun": ["tools/overlay/ovl_segrun.c", "src/unc_crc_arc.c",
+                                   "src/unc_crc_xmodem.c"]}
 # What it calls in the shell, by the names it uses (ovl_segrun.c's
 # defines, each a SegRunFns entry).
 SEGRUN_CALLS = ["MyOpenFork", "MyHCreate", "MyHDelete", "PStrCat",
@@ -216,8 +217,8 @@ CLASSES = {
     "fill": [SH + "ovl_segrun.c:SegFill"],
     "reopen": [SH + "ovl_segrun.c:SegReopen"],
     "SegShowSetName": [SH + "ovl_segrun.c:SegShowSetName"],
-    # OverlayHost's own crc32, for the crypt image (tools/overlay/overlay.h)
-    "crc32": ["ovl_shim.c:ovl_host_crc32"],
+    # UncForkOut's checksum, named by the caller (UNC_CK_*, unc_internal.h)
+    "ck": ["unc_ck_arc", "unc_crc32"],
     # the segment map a joined set hands its decoder (src/unc_internal.h)
     "seek_part": ["unc_segment.c:seg_seek_part"],
     "skip": ["unc_segment.c:seg_skip_fwd"],

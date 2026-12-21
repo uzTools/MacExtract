@@ -22,7 +22,6 @@
 struct OverlayHostFns;
 
 typedef struct OverlayHost {
-    uint32_t (*crc32)(uint32_t crc, const uint8_t *p, uint32_t n);
     /* Another image, called: `id` (loaded if it can be: mac/ovl_load.h,
      * ovl_image) entered at `which` with this host, a and b, or
      * UNC_ERR_MEM where it cannot be had (mac/ovl_shim.c, ovl_call). */
@@ -47,7 +46,6 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                 void *a, void *b);
 
 #define OVL_SELFTEST     0  /* returns 0x4F4B ('OK') — proves the mechanism */
-#define OVL_CRC_VIA_HOST 1  /* calls back through the host vector           */
 
 /* The cipher overlay's entry points. One resource has one start address, so
  * every one of these arrives through ovl_main with a `which` and a struct;

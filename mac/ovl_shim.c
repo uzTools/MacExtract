@@ -28,11 +28,6 @@
 #include "unc_internal.h"
 #include <Memory.h>
 
-static uint32_t ovl_host_crc32(uint32_t crc, const uint8_t *p, uint32_t n)
-{
-    return unc_crc32(crc, p, (int32_t)n);
-}
-
 static OverlayHostFns gOvlFns = OVL_HOST_FNS_INIT;
 
 /* libgcc's, as linked here: what an image calls for a 32-bit multiply or
@@ -51,7 +46,7 @@ extern uint32_t __udivsi3(uint32_t, uint32_t);
 /* Not static: the eager release hands it to the image that plans it
  * (mac/ovl_load_eager.c, ovl_plan), which asks the sniffer's. Its `call`
  * is how an image calls another (ovl_call, below). */
-const OverlayHost gOvlHost = { ovl_host_crc32, ovl_call, OVL_MULSI3, OVL_UDIVSI3,
+const OverlayHost gOvlHost = { ovl_call, OVL_MULSI3, OVL_UDIVSI3,
                                       (const struct OverlayHostFns *)&gOvlFns };
 
 /* Image `id`, entered at `which` with a and b, or UNC_ERR_MEM where it

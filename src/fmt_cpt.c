@@ -80,10 +80,9 @@ enum { CPT_RLE_NONE, CPT_RLE_ESC1, CPT_RLE_ESC2 };
 
 void unc_cpt_rle_start(CptRle *r, UncCtx *c, UncFork fork,
                           uint32_t outlen, uint32_t crc,
-                          uint8_t *obuf, uint32_t ocap)
+                          uint8_t *obuf, uint32_t ocap, UncCk ck)
 {
-    unc_fork_out(&r->out, c, fork, !c->opt.test_only, UNC_CK_CRC32,
-                 obuf, ocap);
+    unc_fork_out(&r->out, c, fork, !c->opt.test_only, ck, obuf, ocap);
     r->out.crc32 = crc;
     r->remaining = outlen;
     r->state = CPT_RLE_NONE;
@@ -604,7 +603,7 @@ static int cpt_fork(UncCtx *c, UncFork fork, uint32_t vol, uint32_t at,
         if (unc_bufin_next(&in) < 0) return in.err;
     }
 
-    unc_cpt_rle_start(&rle, c, fork, outlen, *crc, obuf, ocap);
+    unc_cpt_rle_start(&rle, c, fork, outlen, *crc, obuf, ocap, UNC_CK_CRC32);
     /* A password candidate is graded by the CRC alone; it must not
      * reach the sink. */
     if (quiet) rle.out.write = 0;

@@ -604,7 +604,7 @@ CRC_T = _crc_table()
 
 
 def _crc_step(crc, b):
-    """One byte through the same reflected register src/unc_util.c's
+    """One byte through the same reflected register src/unc_crc_32.c's
     unc_crc32 uses — NOT zlib.crc32, whose running value is complemented
     at both ends."""
     return (crc >> 8) ^ CRC_T[(crc ^ b) & 0xFF]

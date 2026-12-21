@@ -34,6 +34,27 @@
  */
 #include "fmt_macbinary_priv.h"
 
+/* CRC-16/XMODEM a bit at a time, with no table: the probe is resident (two
+ * images reach it through the host vector) and a byte-wide table is 512 B
+ * of every archive's memory, which the header's 124 bytes do not earn
+ * (DECISIONS.md 2026-12-21, *the three CRC tables*). The register shifts
+ * left and takes the polynomial when the bit shifted out was 1: the
+ * algorithm reference/notes/binhex40_lewis.txt, section "CRCs", states
+ * step by step. tools/check_crc_tables.py runs this function's polynomial
+ * against the published check value. */
+static uint16_t mb_crc(const uint8_t *b, int32_t n)
+{
+    uint16_t crc = 0;
+    int i;
+    while (n-- > 0) {
+        crc ^= (uint16_t)((unsigned)*b++ << 8);
+        for (i = 0; i < 8; i++)
+            crc = (uint16_t)((crc & 0x8000u) ? ((unsigned)crc << 1) ^ 0x1021u
+                                             : (unsigned)crc << 1);
+    }
+    return crc;
+}
+
 /* Returns MacBinary version 1..3, or 0 if the header is not MacBinary.
  *
  * The III standard says to look at the 'mBIN' signature FIRST and fall
@@ -65,7 +86,7 @@ int mb_version(const uint8_t *b, int32_t len)
      * table, which no standard and no file here supports, went
      * 2026-12-14 (the maintainer's call; DECISIONS.md, *the tolerances
      * only XADMaster had*). */
-    if (unc_crc16_xmodem(0, b, 124) == stored) {
+    if (mb_crc(b, 124) == stored) {
         if (b[102] == 'm' && b[103] == 'B' && b[104] == 'I' && b[105] == 'N')
             return 3;
         return 2;

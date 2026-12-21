@@ -137,30 +137,30 @@
 #define UNC_IMAGES_H
 
 #define UNC_IMAGES(IMAGE) \
-    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !unc_crypt.c") \
+    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !unc_crypt.c !unc_crc_32.c") \
     IMAGE(SPACESAVER, 129, CONTAINER, "ovl_spacesaver.c ovl_sscall.c $B/ovl_forwards_gen.c " \
                                       "!fmt_spacesaver.c fmt_spacesaver_probe.c") \
-    IMAGE(CPT, 130, CONTAINER, "ovl_cpt.c $B/ovl_forwards_gen.c !fmt_cpt.c fmt_cptseg.c") \
-    IMAGE(LZH, 131, CONTAINER, "ovl_lzh.c ovl_lzhcall.c $B/ovl_forwards_gen.c !fmt_lzh.c") \
+    IMAGE(CPT, 130, CONTAINER, "ovl_cpt.c $B/ovl_forwards_gen.c !fmt_cpt.c fmt_cptseg.c !unc_crc_32.c") \
+    IMAGE(LZH, 131, CONTAINER, "ovl_lzh.c ovl_lzhcall.c $B/ovl_forwards_gen.c !fmt_lzh.c !unc_crc_arc.c") \
     IMAGE(ARC, 132, CONTAINER, "ovl_arc.c ovl_arcpakcall.c $B/ovl_forwards_gen.c !fmt_arc.c " \
-                               "fmt_arc_probe.c") \
+                               "fmt_arc_probe.c !unc_crc_arc.c") \
     IMAGE(NOW, 133, CONTAINER, "ovl_now.c $B/ovl_forwards_gen.c !fmt_now.c") \
     IMAGE(SUPERDISK, 134, CONTAINER, "ovl_superdisk.c ovl_sdlzcall.c $B/ovl_forwards_gen.c " \
                                      "!fmt_superdisk.c fmt_superdisk_probe.c") \
     IMAGE(PACKIT, 135, CONTAINER, "ovl_packit.c $B/ovl_forwards_gen.c !fmt_packit.c " \
-                                  "fmt_packit_probe.c") \
+                                  "fmt_packit_probe.c !unc_crc_xmodem.c") \
     IMAGE(TEXT, 136, CONTAINER, "ovl_text.c ovl_uub64call.c $B/ovl_forwards_gen.c !fmt_mime.c " \
                                 "fmt_mime_probe.c") \
     IMAGE(STUFFIT, 137, CONTAINER, "ovl_stuffit.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sit.c " \
-                                   "fmt_sit_probe.c !fmt_sit5.c fmt_sit5_probe.c") \
+                                   "fmt_sit_probe.c !fmt_sit5.c fmt_sit5_probe.c !unc_crc_arc.c") \
     IMAGE(EXO, 138, CONTAINER, "ovl_exo.c $B/ovl_forwards_gen.c !fmt_exo.c !unc_inflate.c " \
                                "third_party/zlib/inflate.c third_party/zlib/inftrees.c " \
                                "third_party/zlib/inffast.c third_party/zlib/adler32.c " \
-                               "third_party/zlib/crc32.c third_party/zlib/zutil.c") \
+                               "third_party/zlib/crc32.c third_party/zlib/zutil.c !unc_crc_32.c") \
     IMAGE(CODECS, 139, VECTOR, "ovl_codecs.c $B/ovl_forwards_codecs_gen.c !unc_huffman.c " \
                                "!unc_lzw.c !unc_lzah.c") \
     IMAGE(BINHEX, 140, CONTAINER, "ovl_binhex.c $B/ovl_forwards_gen.c !fmt_binhex.c !fmt_hecx.c " \
-                                  "fmt_binhex_probe.c") \
+                                  "fmt_binhex_probe.c !unc_crc_xmodem.c") \
     IMAGE(BTOA, 141, CONTAINER, "ovl_btoa.c $B/ovl_forwards_gen.c !fmt_btoa.c fmt_btoa_probe.c") \
     IMAGE(SQP, 142, CONTAINER, "ovl_sqp.c $B/ovl_forwards_gen.c !fmt_sqp.c") \
     IMAGE(TAR, 143, CONTAINER, "ovl_tar.c $B/ovl_forwards_gen.c !fmt_tar.c fmt_tar_probe.c " \
@@ -179,7 +179,7 @@
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
                              "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
-                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c !fmt_pf.c") \
+                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c !fmt_pf.c !unc_crc_arc.c ovl_crcsmall.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
@@ -188,19 +188,19 @@
                                 "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
     IMAGE(SEGRUN, 147, SHELL, "ovl_segrun.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                               "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
-                              "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
-    IMAGE(YENC, 148, CONTAINER, "ovl_yenc.c $B/ovl_forwards_gen.c !fmt_yenc.c") \
-    IMAGE(NUFX, 149, CONTAINER, "ovl_nufx.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_nufx.c") \
+                              "+unc_images.h +mac/seg_types.h +mac/fm_inline.h !unc_crc_arc.c !unc_crc_xmodem.c") \
+    IMAGE(YENC, 148, CONTAINER, "ovl_yenc.c $B/ovl_forwards_gen.c !fmt_yenc.c !unc_crc_32.c") \
+    IMAGE(NUFX, 149, CONTAINER, "ovl_nufx.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_nufx.c !unc_crc_xmodem.c") \
     IMAGE(COMPRESSZ, 150, CONTAINER, "ovl_compressz.c $B/ovl_forwards_gen.c !fmt_compressz.c") \
     IMAGE(SIT13, 151, METHOD, "ovl_sit13.c $B/ovl_forwards_gen.c !sit14.c") \
     IMAGE(SIT14, 152, METHOD, "ovl_sit14.c $B/ovl_forwards_gen.c !sit14.c") \
-    IMAGE(ARSENIC, 153, METHOD, "ovl_arsenic.c $B/ovl_forwards_gen.c !sit_arsenic.c") \
-    IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c") \
-    IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c") \
+    IMAGE(ARSENIC, 153, METHOD, "ovl_arsenic.c $B/ovl_forwards_gen.c !sit_arsenic.c !unc_crc_32.c") \
+    IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c !unc_crc_arc.c") \
+    IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c !unc_crc_arc.c") \
     IMAGE(MARTOME, 156, CONTAINER, "ovl_martome.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c " \
                                    "!fmt_lz4.c !fmt_abk.c fmt_abkset.c !fmt_tome.c") \
     IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c " \
-                               "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
+                               "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c !unc_crc_32.c") \
     IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c " \
                                   "!fmt_applesingle.c") \
     IMAGE(UUB64, 159, CONTAINER, "ovl_uub64.c $B/ovl_forwards_gen.c !fmt_uu.c fmt_uu_probe.c " \
@@ -208,7 +208,7 @@
     IMAGE(SSALG, 160, METHOD, "ovl_ssalg.c $B/ovl_forwards_gen.c !ss_alg.c") \
     IMAGE(LZHDYN, 161, METHOD, "ovl_lzhdyn.c $B/ovl_forwards_gen.c !unc_lzdyn.c") \
     IMAGE(ZIPOLD, 162, METHOD, "ovl_zipold.c $B/ovl_forwards_gen.c !unc_shrink.c !unc_reduce.c " \
-                               "!unc_implode.c") \
+                               "!unc_implode.c !unc_crc_32.c") \
     IMAGE(SDLZ, 163, METHOD, "ovl_sdlz.c $B/ovl_forwards_gen.c !fmt_superdisk_lz.c") \
     IMAGE(ARCPAK, 164, METHOD, "ovl_arcpak.c $B/ovl_forwards_gen.c !fmt_arc_pak.c") \
     IMAGE(NUFXZ, 165, METHOD, "ovl_nufxz.c $B/ovl_forwards_gen.c !fmt_nufx_defl.c " \

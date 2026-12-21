@@ -1131,7 +1131,7 @@ int unc_sit_decode_fork(UncCtx *c, UncFork fork, uint32_t at,
      * both fields, where an entry `Sound 1` optimized carries the
      * ORIGINAL file's CRC and so checks out once the delta is undone. */
     if (err == UNC_OK && (method & 0x0f) != 15 &&
-        optdec != SIT_OPTDEC_PNTG && f.crc16 != wantcrc)
+        optdec != SIT_OPTDEC_PNTG && (uint16_t)f.crc32 != wantcrc)
         err = UNC_ERR_CRC;
     return err;
 }

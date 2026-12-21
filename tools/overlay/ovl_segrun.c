@@ -38,17 +38,6 @@ static const SegRunFns *gR = (const SegRunFns *)1;
 #define unc_run                 (gR->unc_run)
 #define unc_read_at             (gR->unc_read_at)
 #define unc_io_size32           (gR->unc_io_size32)
-/* In the joiner's table of hooks, which a constant initialiser fills. */
-static uint16_t jn_crc_arc(uint16_t crc, const uint8_t *b, int32_t n)
-{
-    return gR->unc_crc16_arc(crc, b, n);
-}
-static uint16_t jn_crc_xmodem(uint16_t crc, const uint8_t *b, int32_t n)
-{
-    return gR->unc_crc16_xmodem(crc, b, n);
-}
-#define unc_crc16_arc           jn_crc_arc
-#define unc_crc16_xmodem        jn_crc_xmodem
 int unc_sitseg_emit(UncCtx *c, const UncSegmentDesc *desc, uint32_t base,
                     int data_first, const int *ioerr)
 {

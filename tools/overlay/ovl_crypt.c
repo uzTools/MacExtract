@@ -3,7 +3,7 @@
  * unc_crypt.c is compiled in UNMODIFIED. It was chosen as the first real
  * overlay because its seam is clean: four of its five external references are
  * libgcc arithmetic helpers, which link into the image, and the fifth is
- * unc_crc32, routed through the host vector below. Nothing in the engine
+ * unc_crc32, which the image carries with its table (src/unc_crc.c). Nothing in the engine
  * reaches into it except through the entry points dispatched here.
  *
  * Everything it holds is only wanted when an archive turns out to be
@@ -19,11 +19,6 @@
  * into the heap. .data is inside the image, which is a locked Handle and
  * writable. mkoverlay.sh refuses .bss for exactly this reason. */
 static const OverlayHost *g_host = (const OverlayHost *)-1;
-
-uint32_t unc_crc32(uint32_t crc, const uint8_t *buf, int32_t len)
-{
-    return g_host->crc32(crc, buf, (uint32_t)len);
-}
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
