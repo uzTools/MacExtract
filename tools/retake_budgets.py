@@ -184,7 +184,7 @@ def rewrite_formats(dry):
         return "<!-- gain: %s -->%s%s%s B" % (
             names, bold, "+" if new >= 0 else "−", s)
 
-    text = re.sub(r"<!-- gain: ([a-z ]+) -->(\**)([+−-])([\d,]+) B",
+    text = re.sub(r"<!-- gain: ([a-z0-9 ]+) -->(\**)([+−-])([\d,]+) B",
                   gain_sub, text)
 
     def grant_sub(m):
@@ -204,7 +204,7 @@ def rewrite_formats(dry):
         return "<!-- grant: %s %s -->%s%s B" % (tier, names, bold,
                                                 "{:,}".format(new))
 
-    text = re.sub(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z ]+) -->(\**)([\d,]+) B",
+    text = re.sub(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)([\d,]+) B",
                   grant_sub, text)
     fig = "{:,}".format
     for pat, val in (

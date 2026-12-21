@@ -726,6 +726,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-19 (the ciphers a listing could release) — classic StuffIt gives the ciphers (9,272 B) back unless a method byte says a fork is encrypted, from the count the method images already read or the envelope's tracker; PackIt only when the destination dialog's count finished; ARC keeps them; a classic archive +9,292 B at 1 MB, resident 0 B shipped
 - 2026-12-20 (SuperDisk!'s SlowFastA and SlowFastB, an image of their own) — methods 10 and 11 are `ovl_sdlz` (1,740 B), kept only when a fork names a method of 10 or more: a method-7 archive keeps 1,440 B less, an LZSS one 312 B more; resident 0 B shipped, −192 B control; Now Compress's and PackIt's methods stay in their containers
 - 2026-12-20 (ARC's Crushed and Distilled, an image of their own) — `ovl_arcpak` (2,482 B) is kept only when a listing names method 10 or 11: methods 1–9 and ARC 7's Trimmed keep 2,180 B less, Crushed and Distilled 316 B more; resident 0 B; every ARC method fills a buffer per call, 8 to 53 % fewer ticks
+- 2026-12-20 (uuencode and base64, an image of their own) — `ovl_uub64` (5,670 B) out of MIME's `ovl_text` (12,614 → 7,426 B): a `.uu` or `.b64` keeps 6,944 B less, MIME 496 B more; base64 decodes a buffer per call, MIME 15 % fewer ticks; resident 0 B shipped, −160 B control
 
 ---
 
@@ -30462,7 +30463,7 @@ A zip's figure is mostly `ovl_zipold`'s (next entry): its own two images cost 68
 
 **Evidence.** Emulator: the sample's five MacBinary and four BinHex fixtures byte-exact, with every `.sit.bin`/`.sit.hqx` and Compact Pro chain among them (`3d_windows.sea.bin`, `macburger-helper.hqx`). Ticks: `macburger-helper.hqx` 1,301 → 1,301. A build that drops the peeked inner format's image from the plan still extracts `PCCTS.tar.gz`, `3d_windows.sea.bin` and `macburger-helper.hqx` byte-exact, by reading the bundle again for the layer under the envelope (the wrong-peek path, mac/ovl_load_eager.c): that path is a disk read, so the plan, not the fallback, is what the budget tables assume, and **this mutant is not a test of the plan** (not measured: whether `wa` fires).
 
-**Not taken.** uuencode and base64 out of MIME's image (a `.uu` would keep 7.2 KB less): MIME calls `unc_b64_feed` per character, so the two must stay in its image, and a second copy for the envelopes adds 5.4 KB to the bundle every whole-bundle format holds. OPEN_ITEMS.md.
+**Not taken.** uuencode and base64 out of MIME's image (a `.uu` would keep 7.2 KB less): MIME calls `unc_b64_feed` per character, so the two must stay in its image, and a second copy for the envelopes adds 5.4 KB to the bundle every whole-bundle format holds. Taken 2026-12-20 with no copy (*uuencode and base64, an image of their own*): MIME's base64 already went a span at a time.
 
 ## 2026-12-19 (ShrinkIt's deflate and bzip2, an image of their own) — `ovl_nufxz` (4,710 B) is released unless a thread names format 6 or 7: an LZW ShrinkIt archive keeps 4,384 B less; 0 B resident
 
@@ -30617,3 +30618,22 @@ Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 22
 **Evidence.** Emulator, 4 MB: 25 archives byte-exact against the Linux CLI (the ARC fixtures, the PAK and ARC 7 corpora, generated methods 1–9 and mixed, a 150 KB-per-method archive); a Distilled archive under a `.gz` through `--chain` at 1 MB byte-exact. Mutant: `ARCPAK_BITS` zeroed fails INTRECHO and passes the methods 1–9 archive and ARCDOS. Natively: the buffer change against 1d60451a over the 26 ARC archives and 750 damaged or truncated inputs, identical (a wrong build differs on 39 of 300); unit checks that fail without their code for Trimmed listed as 12, damage after a Crushed entry's declared length (`tail_ok`), and a declared 0xFFFFFFFF. `run_tiers.py --check`, `stack_depth` (3,472 B), the host lane and `ci.sh` green.
 
 **Not taken.** Crushed and Distilled as two images (the cost twice; PAK's default archive holds both). Trimmed in the image (its sink copied).
+
+## 2026-12-20 (uuencode and base64, an image of their own) — `ovl_uub64` (5,670 B) out of MIME's `ovl_text` (12,614 → 7,426 B): a `.uu` or `.b64` keeps 6,944 B less, MIME 496 B more; base64 decodes a buffer per call, MIME 15 % fewer ticks; resident 0 B shipped, −160 B control
+
+**Claim (measured, against 75670c20, 1 MB Mac Plus).** The gate first. MIME already fed base64 a span at a time since 2026-11-21 (`unc_b64_span`), so OPEN_ITEMS.md's "a character per call" was stale; what still went a character per call was `mime_dec_next`'s byte path (skips, limits, the AppleDouble prefix), and `unc_b64_extract` had its own copy of the loop. Both now call `unc_b64_pull`, one call per buffer: alone, in the same image, `big.mim` 2,019 → 1,590 ticks, `big.b64` 1,700 → 1,636, `uu-wild-terrainman.uu` 603 → 603. Then uuencode and base64 are `ovl_uub64`: `.uu` and `.b64` run from it, and MIME's image calls it through `ovl_call` (`ovl_uub64call.c`), a buffer of base64 or a line of uuencode at a time. MIME keeps the whole bundle, so it keeps the new image with no plan change. A run row names its image in 5 bits, so `ovl_uub64` took id 159 and `ovl_nufxz`, never a run row's, moved to 165.
+
+| archive | budget | largest free block |
+|---|---|---|
+| uu-wild-dictcol.uu, ab.b64 (`adobenumbers.sit` as `begin-base64`) | 728,016 → 734,960 (+6,944) | +6,944 |
+| synth-os9-mime.mim (the whole bundle) | 542,172 → 541,676 (−496) | −496 |
+
+Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 224,108/27,396 → 223,944/27,400.
+
+**Costs.** Bundle +482 B; against the call change alone +638 B (a second `ovl_main` and the five call stubs). Ticks with the split: `big.mim` 1,711 (the calls across images cost 121 over the call change alone, still 15 % under 75670c20), `big.b64` 1,636, the `.uu` 603. `big.mim` (180 KB of base64 in an AppleDouble message), `big.b64`, `qp.mim` and `muu.mim` are generated in `.tmp/ub64/fx`, not committed.
+
+**Evidence.** Emulator, 4 MB, byte-exact against the Linux CLI: `uu-wild-dictcol.uu`, `uu-wild-terrainman.uu`, `synth-uu-mac.uu`, `synth-os9-mime.mim`, `ab.b64`, and the four generated messages, `muu.mim` (a uuencoded part inside a message) among them for the cross-image line path. Mutant: the stub calling another image fails `synth-os9-mime.mim` and passes `qp.mim` (quoted-printable only). Through the destination dialog at 1 MB a `.sit.uu` finishes with no report, its files in `Achain` as on 75670c20 (not compared there). `run_tiers.py --check`, `stack_depth`, `check_ovl_rows` and `ci.sh` green.
+
+**Also found.** The `<!-- gain: -->` and `<!-- grant: -->` patterns in `tools/check_docs.py` and `tools/retake_budgets.py` read image names as `[a-z ]+`, so a tag naming `uub64` was neither checked nor rewritten, silently: its figure stood at `ovl_text`'s +154,070 B where `gain()` is +155,826. Both read digits now, and `check_docs.py` fails when a tag in FORMATS.md is one its pattern cannot read (shown failing on that tag first).
+
+**Not taken.** A copy of uuencode and base64 in MIME's image: +5.4 KB on every whole-bundle format. A longer queue on MIME's byte path to win back the 121 ticks.

@@ -789,19 +789,39 @@ add_custom_command(
             sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_text.r
             ${ENGINE_DIR}/tools/overlay/ovl_text.c
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64call.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${ENGINE_DIR}/src/fmt_mime.c
             ${ENGINE_DIR}/src/fmt_mime_probe.c
-            ${ENGINE_DIR}/src/fmt_uu.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_b64.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
     DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_text.c
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64call.c
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64.h
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_mime.c
             ${ENGINE_DIR}/src/fmt_mime_probe.c
+            ${OVL_DEPS})
+
+# uuencode and base64: the readers of a `.uu` and a `.b64`, and what MIME's
+# image calls through the host's `call` (tools/overlay/ovl_uub64.h).
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_UUB64
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${ENGINE_DIR}/src/fmt_uu.c
+            ${ENGINE_DIR}/src/fmt_uu_probe.c
+            ${ENGINE_DIR}/src/fmt_b64.c
+            ${ENGINE_DIR}/src/fmt_b64_probe.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
+            ${ENGINE_DIR}/tools/overlay/ovl_uub64.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
             ${ENGINE_DIR}/src/fmt_uu.c
             ${ENGINE_DIR}/src/fmt_uu_probe.c
             ${ENGINE_DIR}/src/fmt_b64.c

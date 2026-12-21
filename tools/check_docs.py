@@ -494,10 +494,10 @@ def _run_tiers_consts():
 # GitHub: `<!-- gain: sqp codecs -->**+174,022 B**` (`bundle` for the whole
 # bundle kept). tools/retake_budgets.py rewrites them; this holds each one
 # to the function, which nothing did until 2026-11-13.
-GAIN = re.compile(r"<!-- gain: ([a-z ]+) -->(\**)([+\u2212-])([\d,]+) B")
+GAIN = re.compile(r"<!-- gain: ([a-z0-9 ]+) -->(\**)([+\u2212-])([\d,]+) B")
 # And a tier's budget for a format, in prose: `TIERS[tier]` plus the same
 # gain, `<!-- grant: sys6-512K zipold codecs -->233,186 B`.
-GRANT = re.compile(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z ]+) -->(\**)([\d,]+) B")
+GRANT = re.compile(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)([\d,]+) B")
 
 
 def gain_of(names):
@@ -525,6 +525,14 @@ def check_grants(text=None):
                        "is %s B — run tools/retake_budgets.py"
                        % (num, tier, names, "{:,}".format(want)))
     found = GAIN.findall(text)
+    # A tag the patterns cannot read is checked by nothing and rewritten by
+    # nothing: `uub64`'s digits escaped both until 2026-12-21.
+    for kind, pat in (("gain", GAIN), ("grant", GRANT)):
+        tags = len(re.findall(r"<!-- %s: [\w -]+ -->" % kind, text))
+        if tags != len(pat.findall(text)):
+            out.append("FORMATS.md: %d `<!-- %s: -->` tags, %d of them "
+                       "readable — correct the one this check cannot parse"
+                       % (tags, kind, len(pat.findall(text))))
     if len(found) < 20:
         return ["FORMATS.md: %d annotated grants — this check has stopped "
                 "checking *What each format is granted*" % len(found)]

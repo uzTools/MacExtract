@@ -425,9 +425,7 @@ typedef struct MimeDec {
     UncBufIn in;
     int      cte;
     UncB64   b64;
-    uint8_t  out[3];
-    int      nout, iout;
-    int      flushed;
+    int      nout, iout;       /* base64: the decoded bytes queued in ub */
     /* uuencode: one decoded line at a time, in the walker's buffer
      * rather than this frame's — 45 bytes on a 4 KB stack budget. */
     uint8_t *ub;
@@ -441,7 +439,6 @@ static int mime_dec_open(MimeDec *d, MimeCtx *m, const MimePart *p,
     d->m = m;
     d->cte = p->cte;
     d->nout = d->iout = 0;
-    d->flushed = 0;
     d->ub = m->uub;
     d->unout = d->uiout = 0;
     d->udone = 0;
@@ -502,28 +499,20 @@ static int mime_uu_next(MimeDec *d)
 static int mime_dec_next(MimeDec *d)
 {
     if (d->cte == MIME_CTE_UU) return mime_uu_next(d);
-    if (d->iout < d->nout) return d->out[d->iout++];
+    if (d->iout < d->nout) return d->ub[d->iout++];
+
+    if (d->cte == MIME_CTE_B64) {
+        uint32_t n = unc_b64_pull(&d->b64, &d->in, d->ub, UNC_UU_DEC_MAX);
+        if (n == 0) return -1;
+        d->nout = (int)n;
+        d->iout = 1;
+        return d->ub[0];
+    }
 
     for (;;) {
         int ch = unc_bufin_next(&d->in);
 
-        if (ch < 0) {
-            if (d->cte == MIME_CTE_B64 && !d->flushed) {
-                d->flushed = 1;
-                d->nout = unc_b64_flush(&d->b64, d->out);
-                d->iout = 0;
-                if (d->nout > 0) return d->out[d->iout++];
-            }
-            return -1;
-        }
-
-        if (d->cte == MIME_CTE_B64) {
-            int n;
-            if (d->b64.done) return -1;
-            n = unc_b64_feed(&d->b64, ch, d->out);
-            if (n > 0) { d->nout = n; d->iout = 1; return d->out[0]; }
-            continue;
-        }
+        if (ch < 0) return -1;
 
         if (d->cte == MIME_CTE_QP) {
             int c1, c2, h1, h2;
@@ -573,28 +562,22 @@ static int mime_dec_run(MimeCtx *m, const MimePart *p, UncFork fork,
     for (;;) {
         int ch;
         if (limit != UNC_SIZE_UNKNOWN && *bytes >= limit) break;
-        /* base64 a run at a time, straight out of the input buffer, when
-         * nothing is queued and no limit can cut a group: a call a
-         * character was most of an attachment's decode (2026-11-21).
-         * The byte path below takes the refill, '=' and the end. */
-        if (d.cte == MIME_CTE_B64 && d.iout >= d.nout && !d.b64.done &&
+        /* base64 a run at a time, straight into buf, when nothing is queued
+         * and no limit can cut a group (unc_b64_pull). */
+        if (d.cte == MIME_CTE_B64 && d.iout >= d.nout &&
             limit == UNC_SIZE_UNKNOWN && sizeof buf - n >= 3) {
-            const uint8_t *q;
-            uint32_t used, k, span = unc_bufin_span(&d.in, &q);
-            k = unc_b64_span(&d.b64, q, span, buf + n,
-                             (uint32_t)(sizeof buf - n), &used);
-            unc_bufin_drop(&d.in, used);
+            uint32_t k = unc_b64_pull(&d.b64, &d.in, buf + n,
+                                      (uint32_t)(sizeof buf - n));
+            if (k == 0) break;
             n += k;
             *bytes += k;
-            if (used) {
-                if (sizeof buf - n < 3) {
-                    if (write && m->c->sink->write(m->c->sink->ctx, fork,
-                                                   buf, (int32_t)n) != 0)
-                        break;
-                    n = 0;
-                }
-                continue;
+            if (sizeof buf - n < 3) {
+                if (write && m->c->sink->write(m->c->sink->ctx, fork,
+                                               buf, (int32_t)n) != 0)
+                    break;
+                n = 0;
             }
+            continue;
         }
         ch = mime_dec_next(&d);
         if (ch < 0) break;

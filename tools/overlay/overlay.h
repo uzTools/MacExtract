@@ -87,10 +87,10 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_ID_NOW           133
 #define OVL_ID_SUPERDISK     134
 #define OVL_ID_PACKIT        135
-#define OVL_ID_TEXT          136   /* MIME and the text envelopes together:
-                                    * a MIME part may be base64 or uuencoded,
-                                    * so the decoder calls into both and an
-                                    * overlay cannot call another overlay */
+#define OVL_ID_TEXT          136   /* MIME. uuencode and base64 left it
+                                    * 2026-12-20 (OVL_ID_UUB64): a MIME part
+                                    * may be either, and calls it through
+                                    * the host's `call` (ovl_uub64.h)   */
 #define OVL_ID_STUFFIT       137   /* StuffIt classic and StuffIt 5, which
                                     * share the methods. Private File's
                                     * reader left it for the sniffer's
@@ -103,11 +103,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
                                     * below; zip's reader 2026-12-19    */
 #define OVL_ID_CODECS        139   /* the shared machinery, which patches
                                     * itself into the host vector         */
-/* BinHex and btoa stand alone: only MIME calls into uu and base64, so only
- * those three have to travel together. Splitting these two out means opening
- * a .hqx loads ~3 KB rather than the 15,864 B the whole text group cost —
- * which is the difference between a decoder that fits a small machine and one
- * that does not. Measured by nm over the objects, not assumed. */
+/* BinHex and btoa stand alone: only MIME calls into uu and base64. Splitting
+ * these two out means opening a .hqx loads ~3 KB rather than the 15,864 B
+ * the whole text group cost — which is the difference between a decoder that
+ * fits a small machine and one that does not. Measured by nm over the
+ * objects, not assumed. */
 #define OVL_ID_BINHEX        140   /* BinHex 4, .hex, .hcx and .dl. MacBinary
                                     * and AppleSingle/AppleDouble were here
                                     * from 2026-10-25 to 2026-12-19
@@ -187,7 +187,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * each an image the format's own image calls through the host's `call`,
  * kept only where an archive's headers name one of its methods
  * (mac/release_plan.inc.c). */
-#define OVL_ID_NUFXZ         159
+/* uuencode and base64, which `ovl_text` carried beside MIME until
+ * 2026-12-20: `.uu` and `.b64` run from it, and MIME calls it through the
+ * host's `call` (ovl_uub64.h). A run row names its image in five bits, so it
+ * takes the last low id and ShrinkIt's deflate and bzip2 (OVL_ID_NUFXZ,
+ * never a run row) moved up to 165. */
+#define OVL_ID_UUB64         159
 #define OVL_ID_SSALG         160
 #define OVL_ID_LZHDYN        161   /* LZH's -lh2- and -lh3-, likewise    */
 /* Zip's Shrink, Reduce and Implode, PKZIP 0.9x's methods: called by the zip
@@ -203,7 +208,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * ARC image through the host's `call` (ovl_arcpak.h), never from a run row,
  * and kept only by an archive whose headers name method 10 or 11. */
 #define OVL_ID_ARCPAK        164
-#define OVL_IMAGE_MAX         37
+#define OVL_ID_NUFXZ         165
+#define OVL_IMAGE_MAX         38
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31
@@ -291,6 +297,11 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_SDLZ_A             97  /* ...and SlowFastA (method 10), the same arguments */
 #define OVL_ARCPAK_INIT        98  /* ARC's Crushed/Distilled tables: a = ArcPakArgs* (ovl_arcpak.h) */
 #define OVL_ARCPAK_FILL        99  /* ...and a buffer of their output, the same arguments */
+#define OVL_UUB64_PULL        100  /* unc_b64_pull: a = UuB64Args* (ovl_uub64.h) */
+#define OVL_UUB64_DATALINE    101  /* unc_uu_data_line, the same arguments */
+#define OVL_UUB64_ISDATA      102  /* unc_uu_line_is_data */
+#define OVL_UUB64_MODELOCK    103  /* unc_uu_mode_lock */
+#define OVL_UUB64_NAMESPAN    104  /* unc_uu_name_span */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork, or -1

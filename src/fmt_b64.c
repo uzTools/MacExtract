@@ -40,13 +40,7 @@
 /* The alphabet, in the range form deark uses (b-65, b-71, b+4, 62, 63).
  * Source: reference/deark/modules/xfer.c do_base64_internal. */
 
-void unc_b64_reset(UncB64 *b)
-{
-    b->n = 0;
-    b->done = 0;
-}
-
-int unc_b64_flush(UncB64 *b, uint8_t out[3])
+static int b64_flush(UncB64 *b, uint8_t out[3])
 {
     int n = b->n;
     b->n = 0;
@@ -57,8 +51,8 @@ int unc_b64_flush(UncB64 *b, uint8_t out[3])
     return 2;
 }
 
-uint32_t unc_b64_span(UncB64 *b, const uint8_t *p, uint32_t n,
-                      uint8_t *out, uint32_t room, uint32_t *used)
+static uint32_t b64_span(UncB64 *b, const uint8_t *p, uint32_t n,
+                         uint8_t *out, uint32_t room, uint32_t *used)
 {
     uint32_t i = 0, o = 0;
     int k = b->n;
@@ -67,7 +61,7 @@ uint32_t unc_b64_span(UncB64 *b, const uint8_t *p, uint32_t n,
      * a base64 attachment's decode (tools/m68kprof.py, 2026-11-21). */
     while (i < n && room - o >= 3) {
         int ch = p[i], v;
-        if (ch == '=') break;               /* unc_b64_feed ends the data */
+        if (ch == '=') break;               /* b64_feed ends the data */
         i++;
         v = b64_val_inline(ch);
         if (v < 0) continue;                /* newline, space, mail garbage */
@@ -84,14 +78,14 @@ uint32_t unc_b64_span(UncB64 *b, const uint8_t *p, uint32_t n,
     return o;
 }
 
-int unc_b64_feed(UncB64 *b, int ch, uint8_t out[3])
+static int b64_feed(UncB64 *b, int ch, uint8_t out[3])
 {
     int v;
 
     if (b->done) return 0;
     if (ch == '=') {                        /* padding: the data ends here */
         b->done = 1;
-        return unc_b64_flush(b, out);
+        return b64_flush(b, out);
     }
     v = b64_val(ch);
     if (v < 0) return 0;                    /* newline, space, mail garbage */
@@ -102,6 +96,32 @@ int unc_b64_feed(UncB64 *b, int ch, uint8_t out[3])
     out[1] = (uint8_t)((b->q[1] << 4) | (b->q[2] >> 2));
     out[2] = (uint8_t)((b->q[2] << 6) |  b->q[3]);
     return 3;
+}
+
+/* The next run of decoded bytes from `in`, into `out` (room of 3 or more):
+ * the bytes written, 0 when the data ended — at '=', or at the end of the
+ * input, where the part-decoded group yields what it implies. A call a
+ * buffer, rather than one a character (or one across images a character,
+ * when this is an image of its own). The byte path inside takes the
+ * refill, the '=' and the end. */
+uint32_t unc_b64_pull(UncB64 *b, UncBufIn *in, uint8_t *out, uint32_t room)
+{
+    for (;;) {
+        const uint8_t *q;
+        uint32_t used, k;
+        int ch;
+
+        if (b->done) return 0;
+        k = unc_bufin_span(in, &q);
+        k = b64_span(b, q, k, out, room, &used);
+        unc_bufin_drop(in, used);
+        if (k) return k;
+        if (used) continue;
+        ch = unc_bufin_next(in);
+        if (ch < 0) return (uint32_t)b64_flush(b, out);  /* 0 twice */
+        k = (uint32_t)b64_feed(b, ch, out);
+        if (k) return k;
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -144,14 +164,11 @@ static int b64_run(UncCtx *c, uint32_t start, int write,
     unc_bufin_init(&in, c->io, &c->ps, iobuf, B64_IOBUF);
     unc_b64_reset(&st);
 
-    /* A run of characters at a time into `out`, written 256 bytes at a
-     * time: a sink write every three bytes, and a call a character, were
-     * most of a document's decode (2026-11-21). One character at a time
-     * only for the refill, '=' and the end. */
+    /* A buffer's run at a time into `out`, written 256 bytes at a time: a
+     * sink write every three bytes, and a call a character, were most of a
+     * document's decode (2026-11-21). */
     for (;;) {
-        const uint8_t *q;
-        uint32_t used, k;
-        int ch;
+        uint32_t k;
         if (sizeof out - n < 3) {
             if (write && c->sink->write(c->sink->ctx, UNC_FORK_DATA, out,
                                         (int32_t)n) != 0) {
@@ -160,25 +177,13 @@ static int b64_run(UncCtx *c, uint32_t start, int write,
             }
             n = 0;
         }
-        k = unc_bufin_span(&in, &q);
-        k = unc_b64_span(&st, q, k, out + n, (uint32_t)(sizeof out - n),
-                         &used);
-        unc_bufin_drop(&in, used);
-        n += k;
-        *bytes += k;
-        if (used) continue;
-        ch = unc_bufin_next(&in);
-        if (ch < 0) {
-            if (in.err != UNC_ERR_TRUNCATED) err = in.err;
-            k = (uint32_t)unc_b64_flush(&st, out + n);
-            n += k;
-            *bytes += k;
+        k = unc_b64_pull(&st, &in, out + n, (uint32_t)(sizeof out - n));
+        if (k == 0) {
+            if (!st.done && in.err != UNC_ERR_TRUNCATED) err = in.err;
             break;
         }
-        k = (uint32_t)unc_b64_feed(&st, ch, out + n);
         n += k;
         *bytes += k;
-        if (st.done) break;
     }
     if (err == UNC_OK && n && write &&
         c->sink->write(c->sink->ctx, UNC_FORK_DATA, out, (int32_t)n) != 0)

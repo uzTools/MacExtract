@@ -190,13 +190,11 @@ MacBinary, ShrinkIt's deflate and bzip2, SpaceSaver's Alg 3/4, LZH's
 -lh2-/-lh3-, zip's Shrink/Reduce/Implode, the ciphers for classic StuffIt and PackIt
 (ARC keeps them: no flag), SuperDisk!'s methods 10 and 11 (Now Compress's
 and PackIt's stay: under an image's cost, or used by every real archive), ARC's
-Crushed and Distilled (Trimmed stays in ARC) (DECISIONS.md 2026-12-19
-and 2026-12-20, one entry each). Left, sized from the
-symbol tables (*measured*):
-
-| what | size | what it needs first |
-|---|---|---|
-| uuencode and base64, in MIME's image | 5.4 KB | MIME feeding a line or buffer instead of a character (`unc_b64_feed`) |
+Crushed and Distilled (Trimmed stays in ARC), uuencode and base64 out of
+MIME's image (DECISIONS.md 2026-12-19 and 2026-12-20, one entry each).
+Every row this item listed is built. **Closes on** the 1 MB and both 512Ke
+sweeps and a one-drive floppy-swap trace per changed family, against
+b87f89d9 (no tally may fall, no swap may be added).
 
 **The rule a split must meet:** resident CODE+A5 summed ≤ 0 B on all three
 configurations; ticks within 0.5 %; no new disk read or floppy swap during an
