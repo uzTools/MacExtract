@@ -180,29 +180,6 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
-## Images two formats share: every method and container in an image of its own
-
-**Open, by decision** (the maintainer, 2026-12-19): every method and every
-container gets an image of its own even where no outcome moves, so that an
-archive keeps only the code it uses. Done: StuffIt's methods, Compact Pro and
-DiskDoubler, zip and gzip, tar and MAR/Tome/LZ4/Apple Backup, BinHex and
-MacBinary, ShrinkIt's deflate and bzip2, SpaceSaver's Alg 3/4, LZH's
--lh2-/-lh3-, zip's Shrink/Reduce/Implode, the ciphers for classic StuffIt and PackIt
-(ARC keeps them: no flag), SuperDisk!'s methods 10 and 11 (Now Compress's
-and PackIt's stay: under an image's cost, or used by every real archive), ARC's
-Crushed and Distilled (Trimmed stays in ARC), uuencode and base64 out of
-MIME's image (DECISIONS.md 2026-12-19 and 2026-12-20, one entry each).
-Every row this item listed is built. **Closes on** the 1 MB and both 512Ke
-sweeps and a one-drive floppy-swap trace per changed family, against
-b87f89d9 (no tally may fall, no swap may be added).
-
-**The rule a split must meet:** resident CODE+A5 summed ≤ 0 B on all three
-configurations; ticks within 0.5 %; no new disk read or floppy swap during an
-extraction; byte-exact, and a build that drops a needed image fails. Growth of
-the bundle, the floppies and what the whole-bundle formats (MIME, joined sets,
-Private File) keep is accepted. A method smaller than an image's own cost
-(stored, RLE) stays in its container.
-
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed
