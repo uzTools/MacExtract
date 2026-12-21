@@ -5,7 +5,7 @@
  *
  * On the Macintosh they are an image of their own (tools/overlay/ovl_sdlz.c,
  * called through ovl_sdlzcall.c), kept only by an archive whose headers name
- * a method of 10 or more (mac/release_plan.inc.c, SDLZ_BITS; DECISIONS.md
+ * a method of 10 or more (src/unc_images.h, the SDLZ group; DECISIONS.md
  * 2026-12-20, *SuperDisk!'s SlowFastA and SlowFastB, an image of their
  * own*). Everywhere else fmt_superdisk.c includes this file, with the
  * linkage `static`; compiled alone, as the engine's wildcard does, it

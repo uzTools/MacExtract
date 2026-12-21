@@ -112,3 +112,90 @@ void ovlbox_layer(UncIO *io, unsigned char *dir)
     release_layer(ovlbox_host(), dir, io);
 }
 
+
+/* ---------------------------------------------------------------------------
+ * The plan's whole input space, for tests/ovlbox/ovlbox_golden.c.
+ *
+ * `sniff` answers what a case says (a peek's format and encryption answer, an
+ * archive's encryption answer, a zip directory's walk), and the listing the
+ * plan runs when the destination dialog's count did not see the archive is a
+ * stand-in that reports the entries a case names, or fails. Nothing here is
+ * the plan's: it only supplies the plan's inputs.
+ * ------------------------------------------------------------------------ */
+static struct {
+    int peek_as, peek_enc, arch_enc;
+    int32_t zip, dest;
+    int spec;
+} gG;
+
+static int32_t g_sniff(const OverlayHost *host, int32_t which, void *a, void *b)
+{
+    (void)host; (void)a; (void)b;
+    if (which == OVL_ENVELOPE_PEEK)
+        return ((int32_t)(gG.peek_enc + 1) << 8) | (gG.peek_as & 0xff);
+    if (which == OVL_ARCHIVE_ENCRYPTED) return gG.arch_enc;
+    if (which == OVL_ZIP_SCAN) return gG.zip;
+    return -1;
+}
+
+/* The entries a listing reports: data method, resource method, module. */
+static const unsigned char kSpecs[][3] = {
+    {0,0,0}, {1,0,0}, {2,0,0}, {3,0,0}, {4,0,0}, {5,0,0}, {6,0,0}, {7,0,0},
+    {8,0,0}, {9,0,0}, {10,0,0}, {11,0,0}, {12,0,0}, {13,0,0}, {14,0,0},
+    {15,0,0}, {0,13,0}, {0,10,0}, {0x80,0,0}, {0x10,0,0}, {0,0,1}, {5,9,0},
+    {0x8d,0,0}
+};
+#define GOLDEN_SPECS ((int)(sizeof kSpecs / sizeof kSpecs[0]))
+
+static int g_extract(UncFormat f, UncIO *io, UncSink *sk, UncAlloc *al,
+                     UncProgress *pg, const UncOptions *opt)
+{
+    UncEntryInfo ei;
+    unsigned i;
+    (void)f; (void)io; (void)al; (void)pg; (void)opt;
+    if (gG.spec < 0) return UNC_ERR_MEM;
+    for (i = 0; i < sizeof ei; i++) ((char *)&ei)[i] = 0;
+    ei.method_data = kSpecs[gG.spec][0];
+    ei.method_rsrc = kSpecs[gG.spec][1];
+    ei.module_kind = kSpecs[gG.spec][2];
+    sk->begin_entry(sk->ctx, &ei);
+    return UNC_OK;
+}
+
+static int32_t g_call(int32_t id, int32_t which, void *a, void *b)
+{
+    (void)id; (void)a; (void)b;
+    return which == OVL_DEST_METHODS ? gG.dest : -1;
+}
+
+int ovlbox_golden_specs(void);
+int ovlbox_golden_specs(void) { return GOLDEN_SPECS; }
+
+/* One plan. `sniff` 0 for none; `spec` -1 for a listing that fails. */
+int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
+                       int arch_enc, int32_t zip, int32_t dest, int spec,
+                       UncIO *io, unsigned char *out);
+int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
+                       int arch_enc, int32_t zip, int32_t dest, int spec,
+                       UncIO *io, unsigned char *out)
+{
+    OverlayHost h = gOvlHost;
+    OverlayHostFns fns = *(const OverlayHostFns *)gOvlHost.fns;
+    gG.peek_as = peek_as; gG.peek_enc = peek_enc; gG.arch_enc = arch_enc;
+    gG.zip = zip; gG.dest = dest; gG.spec = spec;
+    fns.extract_as = g_extract;
+    h.call = g_call;
+    h.fns = (const struct OverlayHostFns *)&fns;
+    return release_plan(&h, sniff ? g_sniff : NULL, fmt, io, out);
+}
+
+/* The layer release over a directory of every image, two keeps each:
+ * `dir` is set up by the caller (a count, then twelve bytes an image). */
+void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                         int32_t track);
+void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                         int32_t track)
+{
+    ovlbox_layer_set(drop, as);
+    ovlbox_layer_answers(io, dir, track);
+}

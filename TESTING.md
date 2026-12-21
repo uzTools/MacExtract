@@ -3046,6 +3046,16 @@ emulator tiers cover these):
   `OVL_PLAN`), and under `qemu-m68k` that plan asks the real sniffer image
   for its peek (DECISIONS.md 2026-11-11, *the release decided in the
   bundle*).
+- **The plan's answers are graded against a table**
+  (`tests/ovlbox/ovlbox_golden.c`, `plan_golden.txt`, in the native lane
+  and under `--mutate`): every format, every subset of each method group's
+  bits and the unfinished count, every encryption answer, every format a
+  peek can name, and the layer release's every StuffIt method set, dumped
+  from the plan before its method images became `src/unc_images.h`'s table
+  (`ovlbox_golden dump` rewrites it, which a change to the plan's answers
+  must justify). It cannot see the sniffer, the dialog's count or the
+  engine's listing, which are stand-ins that answer what a case says, nor a
+  bit the golden's own list of a format's bits omits.
 - **No fragmentation** — `tools/run_tiers.py`'s blind spot too.
 - **Nothing about the interface**, and no budget: `UNC_AT_BUDGET` is
   defined for the loader lane only.

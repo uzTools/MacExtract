@@ -727,6 +727,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-20 (SuperDisk!'s SlowFastA and SlowFastB, an image of their own) — methods 10 and 11 are `ovl_sdlz` (1,740 B), kept only when a fork names a method of 10 or more: a method-7 archive keeps 1,440 B less, an LZSS one 312 B more; resident 0 B shipped, −192 B control; Now Compress's and PackIt's methods stay in their containers
 - 2026-12-20 (ARC's Crushed and Distilled, an image of their own) — `ovl_arcpak` (2,482 B) is kept only when a listing names method 10 or 11: methods 1–9 and ARC 7's Trimmed keep 2,180 B less, Crushed and Distilled 316 B more; resident 0 B; every ARC method fills a buffer per call, 8 to 53 % fewer ticks
 - 2026-12-20 (uuencode and base64, an image of their own) — `ovl_uub64` (5,670 B) out of MIME's `ovl_text` (12,614 → 7,426 B): a `.uu` or `.b64` keeps 6,944 B less, MIME 496 B more; base64 decodes a buffer per call, MIME 15 % fewer ticks; resident 0 B shipped, −160 B control
+- 2026-12-21 (the release's method images as a table) — which images an archive's methods keep is `src/unc_images.h`'s rows and one loop, graded against a golden of the old plan's 5,108 answers; `ovl_segsetup` −94 B, resident 0 B, every budget the same
 
 ---
 
@@ -30637,3 +30638,19 @@ Resident CODE/A5: eager 30,960/5,552 and lazy 30,056/5,544 unchanged, control 22
 **Also found.** The `<!-- gain: -->` and `<!-- grant: -->` patterns in `tools/check_docs.py` and `tools/retake_budgets.py` read image names as `[a-z ]+`, so a tag naming `uub64` was neither checked nor rewritten, silently: its figure stood at `ovl_text`'s +154,070 B where `gain()` is +155,826. Both read digits now, and `check_docs.py` fails when a tag in FORMATS.md is one its pattern cannot read (shown failing on that tag first).
 
 **Not taken.** A copy of uuencode and base64 in MIME's image: +5.4 KB on every whole-bundle format. A longer queue on MIME's byte path to win back the 121 ticks.
+
+## 2026-12-21 (the release's method images as a table) — which images an archive's methods keep is `src/unc_images.h`'s rows and one loop, graded against a golden of the old plan's 5,108 answers; `ovl_segsetup` −94 B, resident 0 B, every budget the same
+
+**Claim (measured, against 13544a36).** By the maintainer's choice (2026-12-21), where images are drawn is to be one declaration rather than lines in seven files; this is the first part. The method images were seven `KEEP_*` flags in an `unsigned short` that was full, seven `*_BITS` masks, `gSitMeth`, and a test per format in `meth_images`. They are now `src/unc_images.h`: `UNC_IMAGES` (name, id, all 38), `UNC_METHOD_GROUPS` (how a group is known: `COUNT`, `COUNT_ONLY` for PackIt, `ZIPSCAN` for zip's directory walk) and `UNC_METHOD_IMAGES` (group, image, mask; 10 rows). A format row names its group (`KEEPG`), the keep word holds it in four bits, and `meth_images` and `release_layer` loop over the rows; `tools/unc_images.py` reads the same file. Still code: the peek and layer flow, the encryption checks, the zip walk, StuffIt's envelope tracker, the ciphers rule for StuffIt and PackIt, a spanned zip keeping every method.
+
+| | 13544a36 | now |
+|---|---|---|
+| resident CODE/A5, eager / lazy / control | 30,960/5,552, 30,056/5,544, 223,944/27,400 | the same |
+| `ovl_segsetup` | 4,464 B | 4,370 B |
+| 1 MB budget, nine fixtures over seven groups (`UNC_AT_BUDGET`) | | identical |
+
+**The golden.** Before the plan changed, a native dumper (`tests/ovlbox/ovlbox_golden.c`) wrote its answers to `plan_golden.txt`: every format alone and under each encryption answer, every subset of each group's bits with the others clear and set, the unfinished count, 23 listing cases, zip's walk, every format a peek can name, and the layer release for 33 StuffIt method and encryption sets. The new plan matches all 5,108; six table mutants (two masks cut, one widened, a module bit moved, a row on the wrong image, PackIt's `COUNT_ONLY` made `COUNT`) each fail it. What it cannot see is TESTING.md's.
+
+**Costs.** The ids are written twice, `overlay.h` and the table, held equal by a compile-time check in the plan and by `check_ovl_rows.py` (both directions, unique, at most 15 groups, every reference resolved; its self-test changes each of 48 rows). `run_tiers.py` reads the new plan's shape by pattern. The estimate before building it was −150 to −250 B of `ovl_segsetup`; −94 B was measured.
+
+**Evidence.** The golden in the host lane, plain and `--shipped-only`; the six mutants in `--mutate`; the 4 MB sample 74/74; the same budget, largest block and refusal figures before and after on `synth-sit14.sit`, `synth-sit-fixhuf.sit`, `derived-KeyGraphics.sit`, `made-nulib2-deflate.shk`, `reduce-wild-america.zip`, `derived-SD__Utilities.x`, `derived-INTRECHO.pak`, `synth-packit-2.pit`, `lhasa-maclha-l1_lh5.lzh`. SpaceSaver's methods 3 and 4 and LZH's -lh2-/-lh3- are graded by the golden only, not run on the emulator. `run_tiers.py --check`, `stack_depth` (3,472 B) and `ci.sh` green.

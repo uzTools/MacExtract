@@ -5945,7 +5945,7 @@ static void test_superdisk(void)
      * the first block's: a stored block, then a block of method 13 (4 B
      * of body, declined at extraction), reads 13 in the listing; a block
      * of method 200 reads 15. The shell keeps the LZSS methods' image for
-     * 10 and up (mac/release_plan.inc.c, SDLZ_BITS), and a first block
+     * 10 and up (src/unc_images.h, the SDLZ group), and a first block
      * that was stored, or a method 7 one, would have hidden them. */
     at = sd_rec(arc, at, 0x28, "late");
     put32(arc + at, 8);
@@ -6280,7 +6280,7 @@ static void test_arc(void)
 
     /* A listing names each entry's method and decodes nothing. The shell
      * reads it to keep Crushed's and Distilled's image (mac/release_plan.inc.c,
-     * ARCPAK_BITS) only for an archive that names 10 or 11: a stored one, a
+     * ARCPAK group) only for an archive that names 10 or 11: a stored one, a
      * method 8 one (bodies that would fail to decode, which a listing must
      * not reach) and the two PAK methods. */
     {

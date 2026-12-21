@@ -1,7 +1,7 @@
 /* ovl_sdlz.c — SuperDisk!'s SlowFastA and SlowFastB (methods 10 and 11, the
  * two LZSS coders) as an overlay of their own, called by the SuperDisk!
  * image (ovl_sdlzcall.c) and kept only by an archive whose headers name a
- * method of 10 or more (mac/release_plan.inc.c, KEEP_SDLZ; DECISIONS.md
+ * method of 10 or more (src/unc_images.h, the SDLZ group; DECISIONS.md
  * 2026-12-20, *SuperDisk!'s SlowFastA and SlowFastB, an image of their
  * own*).
  *

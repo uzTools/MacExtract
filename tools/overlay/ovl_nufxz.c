@@ -1,6 +1,6 @@
 /* ovl_nufxz.c — ShrinkIt's deflate and bzip2 threads as an overlay of their
  * own, called by the NuFX image (ovl_nufxcall.c) and kept only by an archive
- * whose threads name one of them (mac/release_plan.inc.c, KEEP_NUFXZ;
+ * whose threads name one of them (src/unc_images.h, the NUFXZ group;
  * DECISIONS.md 2026-12-19, *ShrinkIt's deflate and bzip2, an image of their
  * own*).
  *

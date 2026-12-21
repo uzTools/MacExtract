@@ -963,7 +963,7 @@ int unc_arc_extract(UncCtx *c)
         e.comp_data_size = compsize;
         /* A listing tells Trimmed from Crushed, which share the number, so
          * that the Macintosh shell keeps Crushed's image for one and not
-         * the other (mac/release_plan.inc.c, ARCPAK_BITS): 12, which no
+         * the other (src/unc_images.h, the ARCPAK group): 12, which no
          * method has. */
         e.method_data = (uint8_t)((method & 0x7f) +
                         (trimmed && (method & 0x7f) == ARC_M_CRUSHED ? 2 : 0));

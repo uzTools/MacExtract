@@ -259,7 +259,7 @@ def check_encinfo(_macextract, problems, tmp):
 def check_zip_methods(probe, problems, tmp):
     """unc_zip_scan(): the methods a zip's directory names, a bit each by
     the method's low four bits, which the Macintosh release keeps Shrink,
-    Reduce and Implode for (mac/release_plan.inc.c, ZIPOLD_BITS). Graded
+    Reduce and Implode for (src/unc_images.h, the ZIPOLD group). Graded
     against Python's zipfile, which reads the same directory with no code of
     ours, over every zip in the corpus it can open; and a directory the walk
     cannot read (a part of a spanned set, forced as zip) answers -1, which

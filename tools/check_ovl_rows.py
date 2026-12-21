@@ -59,6 +59,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "overlay"))
 import images  # noqa: E402
 import unc_formats  # noqa: E402
+import unc_images  # noqa: E402
+
+IMAGES = ROOT / "src" / "unc_images.h"
 
 
 def strip_comments(s):
@@ -87,11 +90,65 @@ def image_ids(ovl_text):
                         flags=re.M)}
 
 
-def problems(shim_text, hdr_text, ovl_text=None):
+def table_problems(img_text, ovl_text, fmts):
+    """src/unc_images.h against overlay.h and the format rows: the same ids
+    (the C refuses to compile without them, and a tool that reads this file
+    must not be told another), every group and image a row names listed,
+    and a keep word's four bits for the group number."""
+    out = []
+    ids_of = image_ids(ovl_text)
+    ids_of.pop("OVL_ID_BUNDLE", None)
+    try:
+        imgs = unc_images.images(img_text)
+        groups = unc_images.groups(img_text)
+        methods = unc_images.methods(img_text)
+    except SystemExit as e:
+        return ["src/unc_images.h: %s" % e]
+    for n, i in imgs.items():
+        if ids_of.get("OVL_ID_" + n) != i:
+            out.append("src/unc_images.h: %s is %d and tools/overlay/overlay."
+                       "h says %s" % (n, i, ids_of.get("OVL_ID_" + n)))
+    for n in ids_of:
+        if n[len("OVL_ID_"):] not in imgs:
+            out.append("src/unc_images.h: no IMAGE row for %s" % n)
+    if len(set(imgs.values())) != len(imgs):
+        out.append("src/unc_images.h: two images share an id")
+    names = [g for g, _ in groups]
+    if len(names) != len(set(names)) or len(names) > 15:
+        out.append("src/unc_images.h: %d method groups, which a keep word's "
+                   "four bits number from 1 to 15 once each" % len(names))
+    seen = set()
+    for g, i, m in methods:
+        if g not in names:
+            out.append("src/unc_images.h: a method row names group %s, "
+                       "which is not listed" % g)
+        if i not in imgs:
+            out.append("src/unc_images.h: a method row names image %s, "
+                       "which is not listed" % i)
+        if m <= 0 or m >= 1 << 31:
+            out.append("src/unc_images.h: %s/%s has mask %#x" % (g, i, m))
+        if i in seen:
+            out.append("src/unc_images.h: image %s is a method of two "
+                       "groups" % i)
+        seen.add(i)
+    for f in fmts:
+        if f.group is not None and f.group not in names:
+            out.append("src/unc_formats.h: %s keeps group %s, which "
+                       "src/unc_images.h does not list" % (f.id, f.group))
+    for g in names:
+        if not any(f.group == g for f in fmts):
+            out.append("src/unc_images.h: group %s is kept by no format" % g)
+    return out
+
+
+def problems(shim_text, hdr_text, ovl_text=None, img_text=None):
     shim = strip_comments(shim_text)
     out = []
     if ovl_text is None:
         ovl_text = OVERLAY.read_text()
+    if img_text is None:
+        img_text = IMAGES.read_text()
+    out += table_problems(img_text, ovl_text, unc_formats.formats(hdr_text))
     ids_of = image_ids(ovl_text)
     base = ids_of.get("OVL_ID_CRYPT")
     if base is None or len(ids_of) < 20:
@@ -247,6 +304,23 @@ def main():
                       "not caught" % (img, image_ids(ovl)["OVL_ID_CRYPT"]
                                       + (1 << RUN_ID_BITS)))
                 return 1
+        # The image table: each id changed, each group renamed in its
+        # method rows, each method row's image renamed.
+        img = IMAGES.read_text()
+        cuts = [(m.group(0), "IMAGE(%s, %d)" % (m.group(1),
+                                                  int(m.group(2)) + 1))
+                for m in re.finditer(r"\bIMAGE\((\w+), (\d+)\)", img)]
+        cuts += [(m.group(0), m.group(0).replace(m.group(1), "NOSUCH", 1))
+                 for m in re.finditer(r"\bMETHOD\(([A-Z]\w+), [A-Z]\w+, 0x\w+\)",
+                                      img)]
+        if len(cuts) < 40:
+            print("check_ovl_rows: selftest found %d image rows" % len(cuts))
+            return 1
+        for old, new in cuts:
+            if not problems(shim, hdr, None, img.replace(old, new, 1)):
+                print("check_ovl_rows: SELFTEST FAILED — %r -> %r was not "
+                      "caught" % (old, new))
+                return 1
         for old in here:
             if not problems(shim.replace(old, "", 1), hdr):
                 print("check_ovl_rows: SELFTEST FAILED — removing %r was not "
@@ -255,8 +329,10 @@ def main():
         print("check_ovl_rows: selftest — each of %d run rows, %d RUN_MATCH "
               "flags, %d aliases and %d resident readers removed, each "
               "caught; each of %d images a run row names, moved past the "
-              "five-bit field, caught"
-              % (len(hcuts), len(flags), len(decs), len(here), len(named)))
+              "five-bit field, caught; each of %d image-table and method rows "
+              "changed, caught"
+              % (len(hcuts), len(flags), len(decs), len(here), len(named),
+                 len(cuts)))
     print("check_ovl_rows: every format and set sent to ovl_run has a run "
           "row and an alias, every alias a format, and every set matched "
           "outside the sniffer its RUN_MATCH, every image a run row names an "

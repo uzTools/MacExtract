@@ -1,7 +1,7 @@
 /* ovl_ssalg.c — SpaceSaver's "Alg 3" and "Alg 4" as an overlay of their own,
  * with the 9.7 KB preset dictionary they start their window from: called by
  * the SpaceSaver image (ovl_sscall.c) and kept only by a file whose forks
- * name method 3 or 4 (mac/release_plan.inc.c, KEEP_SSALG; DECISIONS.md
+ * name method 3 or 4 (src/unc_images.h, the SSALG group; DECISIONS.md
  * 2026-12-19, *SpaceSaver's Alg 3 and Alg 4, an image of their own*).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls

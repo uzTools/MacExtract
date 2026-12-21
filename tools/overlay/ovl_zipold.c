@@ -1,7 +1,7 @@
 /* ovl_zipold.c — zip's Shrink, Reduce and Implode (PKZIP 0.9x's methods) as
  * an overlay of their own, called by the zip image (ovl_zipoldcall.c) and
  * kept only by a zip whose directory names method 1 to 6
- * (mac/release_plan.inc.c, KEEP_ZIPOLD; DECISIONS.md 2026-12-19, *zip's
+ * (src/unc_images.h, the ZIPOLD group; DECISIONS.md 2026-12-19, *zip's
  * Shrink, Reduce and Implode, an image of their own*).
  *
  * Until then this image also held tar's reader and the Mac OS X sidecars,

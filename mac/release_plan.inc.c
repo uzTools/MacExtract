@@ -27,12 +27,12 @@
  * knows — unless the archive says otherwise before anything is decoded
  * (release_plan below): Compact Pro's and zip's directory, StuffIt 5's
  * header, and a listing of StuffIt classic or PackIt that saw every entry.
- * ARC alone has nothing to read for them. KEEP_ZIPOLD is zip's Shrink, Reduce and
- * Implode, kept when its directory names one (meth_images); KEEP_SDLZ is
- * SuperDisk!'s SlowFastA and SlowFastB, kept when a listing of the archive
- * names a method of 10 or more, and KEEP_ARCPAK ARC's Crushed and Distilled,
- * kept the same way (an ARC entry's header names its method; ARC 7's
- * Trimmed, which shares number 10, is listed as 12 and needs none).
+ * ARC alone has nothing to read for them. A format's METHOD GROUP
+ * (src/unc_images.h) is images that its archive's own headers choose among
+ * — StuffIt's methods, zip's Shrink, Reduce and Implode, SuperDisk!'s
+ * SlowFastA and SlowFastB, ARC's Crushed and Distilled, and the rest —
+ * kept when a listing of the archive names a method the image decodes
+ * (meth_images); one loop over the table, no flag a group.
  *
  * An ENVELOPE, KEEP_PEEK, keeps its own reader and what the format under it
  * keeps, when the first bytes of its payload say what that is
@@ -53,44 +53,47 @@
  * own format from the whole bundle (DECISIONS.md 2026-12-19, *the formats
  * that keep the whole bundle*). */
 #include "unc_formats.h"
+#include "unc_images.h"
 
-#define KEEP_ZIPOLD 0x40
-#define KEEP_PEEK   0x80
-#define KEEP_CRYPT  0x100
-/* StuffIt's methods in images of their own (tools/overlay/ovl_sitmeth.h):
- * kept by a StuffIt archive, all four, unless the destination dialog's
- * count walked every header and saw which it uses (meth_images below). */
-#define KEEP_SITMETH 0x200
-/* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4, in
- * images of their own (tools/overlay/ovl_nufxz.h, ovl_sscall.h): kept unless
- * the headers were walked and name none of them (arch_methods below). Zip's
- * Shrink, Reduce and Implode (ovl_zipold.h), KEEP_ZIPOLD, the same. */
-#define KEEP_NUFXZ  0x800
-#define KEEP_SSALG  0x1000
-/* LZH's -lh2- and -lh3-, the same (tools/overlay/ovl_lzhdyn.h). */
-#define KEEP_LZHDYN 0x2000
-/* SuperDisk!'s SlowFastA and SlowFastB, methods 10 and 11 (ovl_sdlz.h), the
- * same: a fork's method is the highest its blocks name. */
-#define KEEP_SDLZ   0x4000
-/* ARC's Crushed and Distilled, methods 10 and 11 (ovl_arcpak.h), the same: an
- * ARC entry's header names its method. */
-#define KEEP_ARCPAK 0x8000
-/* zlib, which zip's reader calls into from its own image
- * (tools/overlay/ovl_zlibcall.h): it stays in gzip's. */
-#define KEEP_ZLIB   0x400
-/* The image's offset from 128, plus one, in the low six bits. */
+/* src/unc_images.h's ids are overlay.h's: a build that disagrees does not
+ * compile (a negative array size), and check_ovl_rows.py reads both. */
+#define IMG_SAME(name, id) typedef char unc_img_##name[OVL_ID_##name == (id) ? 1 : -1];
+UNC_IMAGES(IMG_SAME)
+
+/* A format's keep word: its decoder's image as an offset from 128, plus one
+ * so that 0 can mean "not here", in the low six bits; KEEP_PEEK, KEEP_CRYPT
+ * if an entry might be encrypted (the eligibility rule the mechanism has
+ * always had) and KEEP_ZLIB, which zip's reader calls into from its own
+ * image (tools/overlay/ovl_zlibcall.h): it stays in gzip's; and above them
+ * the number of its method group, 0 for none. */
+#define KEEP_PEEK   0x40
+#define KEEP_CRYPT  0x80
+#define KEEP_ZLIB   0x100
+#define KEEP_GROUP_SHIFT 9
+#define KEEP_GROUP(row) ((row) >> KEEP_GROUP_SHIFT)
 #define KEEP_IMAGE_MASK 0x3f
-#define KEEP(id, flags) ((unsigned short)(((id) - OVL_ID_CRYPT + 1) | (flags)))
+/* Group numbers, from 1, in src/unc_images.h's order. */
+#define MG_ENUM(g, listed) MG_##g,
+enum { MG_NONE, UNC_METHOD_GROUPS(MG_ENUM) MG__COUNT };
+#if MG__COUNT > 16
+#error "a keep word has four bits for its method group"
+#endif
+#define KEEP(id, flags) \
+    ((unsigned short)(((id) - OVL_ID_CRYPT + 1) | (flags)))
+#define KEEPG_WORD(id, flags, g) \
+    ((unsigned short)(KEEP(id, flags) | ((unsigned)MG_##g << KEEP_GROUP_SHIFT)))
 /* A row for every FORMAT of src/unc_formats.h, from its keep column, with
  * the image its run column names; NOKEEP is 0, the whole bundle. */
 #define KEEP_IMAGE_RUN(id, which, flags) id
 #define KEEP_IMAGE_NORUN                 OVL_ID_CRYPT
 #define KEEP_COL_KEEP(flags)             KEEP_HAS, flags
+#define KEEP_COL_KEEPG(flags, g)         KEEP_HASG, flags, g
 #define KEEP_COL_NOKEEP                  KEEP_NONE, 0
 #define KEEP_HAS(id, flags)              KEEP(id, flags)
+#define KEEP_HASG(id, flags, g)          KEEPG_WORD(id, flags, g)
 #define KEEP_NONE(id, flags)             0
 #define KEEP_CALL(id, ...)               KEEP_CALL2(id, __VA_ARGS__)
-#define KEEP_CALL2(id, m, flags)         m(id, flags)
+#define KEEP_CALL2(id, m, ...)           m(id, __VA_ARGS__)
 #define KEEP_SET_ROW(f, n, k, x, run, keep, join) \
     [f] = KEEP_CALL(KEEP_IMAGE_##run, KEEP_COL_##keep),
 static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
@@ -207,39 +210,28 @@ static int32_t at_count(const OverlayHost *host, UncFormat fmt, UncIO *io)
     return m;
 }
 
-/* StuffIt's method images, a bit each in what at_count answers (negative:
- * every one), each an offset from 128. A fork's method is its nibble
- * (src/fmt_sit.c, unc_sit_decode_fork, which dispatches on it alone); an
- * entry naming any module keeps C-Cube, which decodes `JPEG Lossy`'s. */
-static const unsigned char gSitMeth[4] = {
-    OVL_ID_SIT13 - OVL_ID_CRYPT, OVL_ID_SIT14 - OVL_ID_CRYPT,
-    OVL_ID_ARSENIC - OVL_ID_CRYPT, OVL_ID_CCUBE - OVL_ID_CRYPT
+/* The method groups (src/unc_images.h): where each group's mask comes from,
+ * and its images, each an offset from 128 and the method bits that keep it.
+ * A fork's method in a StuffIt archive is its nibble. */
+#define MG_LISTED_COUNT      0
+#define MG_LISTED_COUNT_ONLY 1
+#define MG_LISTED_ZIPSCAN    2
+#define MG_LISTED_ROW(g, listed) MG_LISTED_##listed,
+static const unsigned char gListed[MG__COUNT] = {
+    MG_LISTED_COUNT, UNC_METHOD_GROUPS(MG_LISTED_ROW)
 };
-static int sit_uses(int32_t m, unsigned i)
+typedef struct MethImage {
+    unsigned char group, image;
+    int32_t mask;
+} MethImage;
+#define MI_ROW(g, img, mask) { MG_##g, OVL_ID_##img - OVL_ID_CRYPT, mask },
+static const MethImage gMeth[] = { UNC_METHOD_IMAGES(MI_ROW) };
+#define METH_END (gMeth + sizeof gMeth / sizeof gMeth[0])
+/* Whether a mask (negative: every one) keeps an image of a group. */
+static int meth_uses(int32_t m, const MethImage *p)
 {
-    return m < 0 || (m & (i == 3 ? 0x10000L : 1L << (13 + i)));
+    return m < 0 || (m & p->mask);
 }
-
-/* ShrinkIt's thread formats 6 (deflate) and 7 (bzip2), and SpaceSaver's
- * methods 3 and 4 (a method byte's low seven bits), each a bit of the same
- * count. */
-#define NUFXZ_BITS 0xC0L
-#define SSALG_BITS 0x18L
-/* LZH's method digit, which its listing reports: 2 and 3. */
-#define LZHDYN_BITS 0x0CL
-/* SuperDisk!'s methods 10 and 11, and any above: its listing reports the
- * highest method a fork's blocks name, 15 for one past 15 (src/fmt_superdisk.c,
- * sd_fork_span). */
-#define SDLZ_BITS 0xFC00L
-/* ARC's methods 10 (Crushed) and 11 (Distilled). A listing reports ARC 7's
- * Trimmed, which shares the number 10, as 12 (src/fmt_arc.c), and that needs
- * no image. Every other method byte is one the engine declines or one that
- * needs none (the low four bits of 0x7f read as 15). */
-#define ARCPAK_BITS 0x0C00L
-/* Zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), the low four
- * bits of the method its directory names. A method above 15 reads as one
- * below it, and keeps the image it need not: the safe side. */
-#define ZIPOLD_BITS 0x7EL
 
 /* What the archive's headers name, as at_count answers: a bit per method,
  * 0x10000 for a module and 0x20000 for an encrypted fork (0x80 or
@@ -253,7 +245,7 @@ static int sit_uses(int32_t m, unsigned i)
  * next begins, which is the whole archive read twice on the way to the first
  * entry. Asked once per plan: the count answers once. */
 static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
-                         UncFormat as, UncIO *io)
+                         UncFormat as, unsigned grp, UncIO *io)
 {
     OvlArgs g;
     int32_t m = -1;
@@ -266,13 +258,14 @@ static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
          * zip two ticks at 4 MB, and neither count sees a Mac OS X sidecar's
          * own method (fmt_exo.c reads the sidecar and never offers it). -1
          * where the walk could not read the directory: every method stays. */
-        if (fmt == UNC_FORMAT_ZIP) {
+        if (gListed[grp] == MG_LISTED_ZIPSCAN) {
             m = zm;
         } else {
             g.len = (uint32_t)fmt;
             g.in = io;
             m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
-            if (m < 0 && fmt != UNC_FORMAT_PACKIT) m = at_count(host, fmt, io);
+            if (m < 0 && gListed[grp] != MG_LISTED_COUNT_ONLY)
+                m = at_count(host, fmt, io);
         }
     }
     return m;
@@ -280,24 +273,11 @@ static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
 
 /* The method images an archive keeps, one per out byte, from the mask above
  * (`m`); returns the end. */
-static unsigned char *meth_images(int32_t m, unsigned row, unsigned char *k)
+static unsigned char *meth_images(int32_t m, unsigned grp, unsigned char *k)
 {
-    unsigned i;
-    if (row & KEEP_SITMETH)
-        for (i = 0; i < 4; i++)
-            if (sit_uses(m, i)) *k++ = gSitMeth[i];
-    if ((row & KEEP_NUFXZ) && (m < 0 || (m & NUFXZ_BITS)))
-        *k++ = OVL_ID_NUFXZ - OVL_ID_CRYPT;
-    if ((row & KEEP_SSALG) && (m < 0 || (m & SSALG_BITS)))
-        *k++ = OVL_ID_SSALG - OVL_ID_CRYPT;
-    if ((row & KEEP_LZHDYN) && (m < 0 || (m & LZHDYN_BITS)))
-        *k++ = OVL_ID_LZHDYN - OVL_ID_CRYPT;
-    if ((row & KEEP_ZIPOLD) && (m < 0 || (m & ZIPOLD_BITS)))
-        *k++ = OVL_ID_ZIPOLD - OVL_ID_CRYPT;
-    if ((row & KEEP_SDLZ) && (m < 0 || (m & SDLZ_BITS)))
-        *k++ = OVL_ID_SDLZ - OVL_ID_CRYPT;
-    if ((row & KEEP_ARCPAK) && (m < 0 || (m & ARCPAK_BITS)))
-        *k++ = OVL_ID_ARCPAK - OVL_ID_CRYPT;
+    const MethImage *p;
+    for (p = gMeth; p < METH_END; p++)
+        if (p->group == grp && meth_uses(m, p)) *k++ = p->image;
     return k;
 }
 
@@ -332,11 +312,12 @@ static void release_layer(const OverlayHost *host, unsigned char *bundle,
     dir_drop(bundle, OVL_ID_CRYPT + gLayerDrop);
     dir_drop(bundle, OVL_ID_SNIFF);
     if (gLayerAs < UNC_FORMAT__COUNT &&
-        (gKeepSet[gLayerAs] & KEEP_SITMETH)) {
+        KEEP_GROUP(gKeepSet[gLayerAs]) == MG_SITMETH) {
         int32_t m = host->call(OVL_ID_SNIFF, OVL_TRACK_RESULT, NULL, NULL);
-        unsigned i;
-        for (i = 0; i < 4; i++)
-            if (!sit_uses(m, i)) dir_drop(bundle, OVL_ID_CRYPT + gSitMeth[i]);
+        const MethImage *p;
+        for (p = gMeth; p < METH_END; p++)
+            if (p->group == MG_SITMETH && !meth_uses(m, p))
+                dir_drop(bundle, OVL_ID_CRYPT + p->image);
         /* And the ciphers, for a classic archive none of whose entries said
          * it was encrypted (a StuffIt 5 one's peek has answered). */
         if (gLayerAs == UNC_FORMAT_SIT && m >= 0 && !(m & 0x20000L))
@@ -363,7 +344,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                         UncFormat fmt, UncIO *io, unsigned char *out)
 {
     unsigned char *k = out + 2;
-    unsigned row, want, inner = 0;
+    unsigned row, grp, want, inner = 0;
     int enc = UNC_ENC_UNKNOWN;
     int32_t zm = -1;        /* a zip's methods, from its directory's walk */
     int32_t m = -1;         /* what a count or a listing of it names */
@@ -455,10 +436,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * listing that ended answers: anything else is -1, and the ciphers
      * stay. Under an envelope the layer's own plan decides (release_layer).
      * ARC has no flag at all (FORMATS.md, *Encryption*) and keeps them. */
-    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD | KEEP_SDLZ | KEEP_ARCPAK) ||
-        fmt == UNC_FORMAT_PACKIT)
-        m = meth_mask(host, zm, fmt, as, io);
+    grp = KEEP_GROUP(row);
+    if (grp) m = meth_mask(host, zm, fmt, as, grp, io);
     if ((row & KEEP_CRYPT) && as == fmt &&
         (fmt == UNC_FORMAT_SIT || fmt == UNC_FORMAT_PACKIT) &&
         m >= 0 && !(m & 0x20000L))
@@ -474,9 +453,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
-    if (row & (KEEP_SITMETH | KEEP_NUFXZ | KEEP_SSALG | KEEP_LZHDYN |
-               KEEP_ZIPOLD | KEEP_SDLZ | KEEP_ARCPAK))
-        k = meth_images(m, row, k);
+    if (grp) k = meth_images(m, grp, k);
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     /* And ALWAYS the codecs, because every decoder calls into them: the bit
      * reader, the Huffman and canonical coders, LZW and LZAH live there and

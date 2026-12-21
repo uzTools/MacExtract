@@ -34,8 +34,11 @@
  *            RUN(image, entry point, flags), or NORUN for a format that
  *            dispatches through no image (mac/ovl_shim.c, unc_run_file)
  *   keep     what the eager release keeps for it (mac/release_plan.inc.c,
- *            gKeepSet): KEEP(flags), its run row's image and those flags,
- *            or NOKEEP, which keeps the whole bundle
+ *            gKeepSet): KEEP(flags), its run row's image and those flags
+ *            (KEEP_PEEK, KEEP_CRYPT, KEEP_ZLIB, or 0), KEEPG(flags, group),
+ *            the same and the method group of src/unc_images.h whose
+ *            images it keeps by what its archive names, or NOKEEP, which
+ *            keeps the whole bundle
  *   join     what it is as a set scheme (src/unc_segment.c, seg_schemes):
  *            JOIN_READ(flags, reader), parts read as an archive by
  *            `reader`; JOIN_EMIT(flags), parts joined into one file; or
@@ -130,9 +133,9 @@
      * (KEEP_CRYPT): encryption is found per entry, and the release decides \
      * before it knows. */ \
     FORMAT(UNC_FORMAT_SIT, "StuffIt", FILE, unc_sit_extract, \
-           RUN(OVL_ID_STUFFIT, OVL_SIT_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT | KEEP_SITMETH), NOJOIN) \
+           RUN(OVL_ID_STUFFIT, OVL_SIT_EXTRACT, RUN_CODECS), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
     FORMAT(UNC_FORMAT_SIT5, "StuffIt 5", FILE, unc_sit5_extract, \
-           RUN(OVL_ID_STUFFIT, OVL_SIT5_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT | KEEP_SITMETH), NOJOIN) \
+           RUN(OVL_ID_STUFFIT, OVL_SIT5_EXTRACT, RUN_CODECS), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
     /* A StuffIt segment: its parts join into one FILE, which unc_sitseg_emit \
      * writes; what that file is is unknown until it is joined, so it keeps \
      * the whole bundle. */ \
@@ -141,7 +144,7 @@
            JOIN_EMIT(SEG_HOOK_SIT)) \
     FORMAT(UNC_FORMAT_SPACESAVER, "StuffIt SpaceSaver", FILE, unc_spacesaver_extract, \
            RUN(OVL_ID_SPACESAVER, OVL_SPACESAVER_EXTRACT, RUN_CODECS), \
-           KEEP(KEEP_SSALG), NOJOIN) \
+           KEEPG(0, SSALG), NOJOIN) \
     /* An envelope: one file in, one file out — and the file PF Encrypt puts \
      * in is always a StuffIt archive it made first (fmt_pf.c), unwrapped \
      * next. Its cipher calls cross to the crypt image through the resident \
@@ -169,30 +172,30 @@
            JOIN_EMIT(SEG_HOOK_DD)) \
     \
     /* Zip, and a spanned zip, read by zip's reader over the joined parts. \
-     * KEEP_ZIPOLD is zip's Shrink, Reduce and Implode, an image of their own \
-     * kept when the directory names one (mac/release_plan.inc.c). */ \
+     * Its ZIPOLD group is Shrink, Reduce and Implode, an image of their own \
+     * kept when the directory names one (src/unc_images.h). */ \
     FORMAT(UNC_FORMAT_ZIP, "Zip", FILE, unc_zip_extract, \
            RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS), \
-           KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), NOJOIN) \
+           KEEPG(KEEP_CRYPT | KEEP_ZLIB, ZIPOLD), NOJOIN) \
     FORMAT(UNC_FORMAT_ZIPSEG, "Zip segment", FILE, unc_zipseg_extract, \
            RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, RUN_CODECS), \
-           KEEP(KEEP_CRYPT | KEEP_ZIPOLD | KEEP_ZLIB), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
+           KEEPG(KEEP_CRYPT | KEEP_ZLIB, ZIPOLD), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
     \
     /* The rest of the archives, each in its own image or beside a relative. */ \
     FORMAT(UNC_FORMAT_PACKIT, "PackIt", FILE, unc_packit_extract, \
-           RUN(OVL_ID_PACKIT, OVL_PACKIT_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT), NOJOIN) \
+           RUN(OVL_ID_PACKIT, OVL_PACKIT_EXTRACT, RUN_CODECS), KEEPG(KEEP_CRYPT, PACKITENC), NOJOIN) \
     FORMAT(UNC_FORMAT_LZH, "LZH", FILE, unc_lzh_extract, \
-           RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEP(KEEP_LZHDYN), NOJOIN) \
+           RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, RUN_CODECS), KEEPG(0, LZHDYN), NOJOIN) \
     FORMAT(UNC_FORMAT_ARC, "ARC", FILE, unc_arc_extract, \
-           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEP(KEEP_CRYPT | KEEP_ARCPAK), NOJOIN) \
+           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, RUN_CODECS), KEEPG(KEEP_CRYPT, ARCPAK), NOJOIN) \
     /* ShrinkIt / NuFX: no password anywhere in the format. Its own image, \
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \
-           RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, RUN_CODECS), KEEP(KEEP_NUFXZ), NOJOIN) \
+           RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, RUN_CODECS), KEEPG(0, NUFXZ), NOJOIN) \
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, RUN_CODECS), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
-           RUN(OVL_ID_SUPERDISK, OVL_SUPERDISK_EXTRACT, RUN_CODECS), KEEP(KEEP_SDLZ), NOJOIN) \
+           RUN(OVL_ID_SUPERDISK, OVL_SUPERDISK_EXTRACT, RUN_CODECS), KEEPG(0, SDLZ), NOJOIN) \
     /* An AppleLink package cannot be encrypted: the format has no password \
      * anywhere in it, and its own expander never asks for one. */ \
     FORMAT(UNC_FORMAT_SQP, "AppleLink package", FILE, unc_sqp_extract, \

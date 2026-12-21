@@ -1,7 +1,7 @@
 /* ovl_arcpak.c — ARC's Crushed and Distilled (methods 0x0a and 0x0b, PAK's)
  * as an overlay of their own, called by the ARC image (ovl_arcpakcall.c)
  * and kept only by an archive whose headers name method 10 or 11
- * (mac/release_plan.inc.c, KEEP_ARCPAK).
+ * (src/unc_images.h, the ARCPAK group).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector

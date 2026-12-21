@@ -1,0 +1,286 @@
+/* ovlbox_golden.c — the release plan's answers over its whole input space,
+ * graded against a committed table (tests/ovlbox/plan_golden.txt).
+ *
+ * The plan (mac/release_plan.inc.c, driven by src/unc_images.h) decides which
+ * images the eager release keeps, and a wrong mask in it compiles and shows
+ * only as a per-entry "not enough memory" on the one archive that needs the
+ * image. This enumerates what the plan reads — every format, every
+ * subset of each method group's bits (and the unfinished count, -1), every
+ * encryption answer, every format an envelope's peek can name, and the layer
+ * release's every StuffIt method set — and compares the answers with the
+ * table, which was dumped from the plan as it stood before the method images
+ * became a table (13544a36).
+ *
+ * The bit sets below are written out here on purpose: they are the oracle's
+ * knowledge of which bits a format's methods use, not read from the table
+ * they grade.
+ *
+ *   ovlbox_golden dump            writes the table to stdout
+ *   ovlbox_golden check FILE      exits 1 on the first line that differs
+ *
+ * WHAT IT CANNOT SEE: the sniffer, the destination dialog's count and the
+ * engine's listing, which are stand-ins here (ovlbox_plan.c, g_sniff,
+ * g_extract); a bit the table's author never listed here is not enumerated.
+ *
+ * SPDX-License-Identifier: 0BSD
+ */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include "ovl_load.h"
+
+int ovlbox_golden_specs(void);
+int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
+                       int arch_enc, int32_t zip, int32_t dest, int spec,
+                       UncIO *io, unsigned char *out);
+void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                         int32_t track);
+
+#define NAME_ROW(f, n, k, x, run, keep, join) [f] = #f,
+static const char *const kName[UNC_FORMAT__COUNT] = { UNC_FORMATS(NAME_ROW) };
+#define KIND_FILE     0
+#define KIND_ENVELOPE 1
+#define KIND_PART     0
+#define ENV_ROW(f, n, k, x, run, keep, join) [f] = KIND_##k,
+static const unsigned char kEnvelope[UNC_FORMAT__COUNT] = {
+    UNC_FORMATS(ENV_ROW)
+};
+
+static FILE *gRef;
+static int gDump, gBad;
+static long gLines;
+
+static void emit(const char *line)
+{
+    gLines++;
+    if (gDump) { puts(line); return; }
+    if (gBad) return;
+    {
+        char ref[512];
+        if (!fgets(ref, sizeof ref, gRef)) {
+            fprintf(stderr, "golden: the table ends at line %ld; got\n  %s\n",
+                    gLines, line);
+            gBad = 1;
+            return;
+        }
+        ref[strcspn(ref, "\n")] = 0;
+        if (strcmp(ref, line) != 0) {
+            fprintf(stderr, "golden: line %ld differs\n  table: %s\n  plan:  %s\n",
+                    gLines, ref, line);
+            gBad = 1;
+        }
+    }
+}
+
+static int32_t io_seek_pos;
+static int dseek(void *c, unc_off_t p) { (void)c; io_seek_pos = (int32_t)p; return 0; }
+
+static const char *fname(int f)
+{
+    return f >= 0 && f < UNC_FORMAT__COUNT && kName[f] ? kName[f] + 11
+                                                   : "NOROW";
+}
+
+static void result(char *line, int n, const unsigned char *out)
+{
+    char *p = line + strlen(line);
+    int i;
+    p += sprintf(p, " => %d", n);
+    if (n > 0) {
+        p += sprintf(p, " |");
+        for (i = 0; i < n + 2; i++) p += sprintf(p, " %02x", out[i]);
+    }
+}
+
+static UncIO gIo;
+static unsigned char gOut[64];
+
+static int fmt_by_name(const char *n)
+{
+    int i;
+    for (i = 0; i < UNC_FORMAT__COUNT; i++)
+        if (kName[i] && strcmp(kName[i] + 11, n) == 0) return i;
+    fprintf(stderr, "golden: no format %s\n", n);
+    exit(2);
+}
+
+/* The bits a format's method images read, 0 if none: the oracle's own. */
+static int32_t relevant(int f)
+{
+    int32_t sit = (1L << 13) | (1L << 14) | (1L << 15) | 0x10000L | 0x20000L;
+    if (f == fmt_by_name("SIT") || f == fmt_by_name("SIT5")) return sit;
+    if (f == fmt_by_name("SPACESAVER")) return 0x18L | 0x20000L;
+    if (f == fmt_by_name("LZH")) return 0x0CL | 0x20000L;
+    if (f == fmt_by_name("ARC")) return 0x0C00L | 0x20000L;
+    if (f == fmt_by_name("NUFX")) return 0xC0L | 0x20000L;
+    if (f == fmt_by_name("SUPERDISK")) return 0xFC00L | 0x20000L;
+    if (f == fmt_by_name("PACKIT")) return 0x20000L;
+    return 0;
+}
+
+static void one(char *line, UncFormat f, int sniff, int pas, int pen, int aen,
+                int32_t zip, int32_t dest, int spec)
+{
+    int n = ovlbox_golden_plan(f, sniff, pas, pen, aen, zip, dest, spec,
+                               &gIo, gOut);
+    result(line, n, gOut);
+    emit(line);
+}
+
+int main(int argc, char **argv)
+{
+    int f, as, en, sn, spec, nspec = ovlbox_golden_specs();
+    char line[512];
+    static const int encs[3] = { -1, 0, 1 };      /* UNKNOWN, NO, YES */
+    static const char *const encn[3] = { "unk", "no", "yes" };
+
+    if (argc < 2) return 2;
+    gDump = strcmp(argv[1], "dump") == 0;
+    if (!gDump) {
+        if (argc < 3 || strcmp(argv[1], "check") != 0) return 2;
+        gRef = fopen(argv[2], "r");
+        if (!gRef) { perror(argv[2]); return 2; }
+    }
+    memset(&gIo, 0, sizeof gIo);
+    gIo.seek = dseek;
+
+    /* A format read as itself: with no sniffer, and with one answering each
+     * encryption check; the methods a count names (every subset of the bits
+     * the format's images read, the same with every other bit set, and -1);
+     * a listing that reports entries, and one that fails. */
+    for (f = 0; f < UNC_FORMAT__COUNT; f++) {
+        int32_t rel = relevant(f), all = 0x3FFFFL, sub;
+        if (!kName[f]) continue;
+        for (sn = 0; sn < 4; sn++) {          /* 0 none, 1..3 an answer */
+            int aen = sn ? encs[sn - 1] : -1;
+            const char *sname = sn ? encn[sn - 1] : "nosniff";
+            if (!rel) {
+                if (sn && (f == fmt_by_name("ZIP") || f == fmt_by_name("ZIPSEG")))
+                    continue;           /* zipscan, below, answers those */
+                sprintf(line, "%s plain %s", fname(f), sname);
+                one(line, f, sn != 0, 0, -1, aen, -1, -1, -1);
+                continue;
+            }
+            for (sub = rel;; sub = (sub - 1) & rel) {
+                sprintf(line, "%s %s m=%lx", fname(f), sname, (long)sub);
+                one(line, f, sn != 0, 0, -1, aen, -1, sub, -1);
+                sprintf(line, "%s %s m=%lx+noise", fname(f), sname, (long)sub);
+                one(line, f, sn != 0, 0, -1, aen, -1, sub | (all & ~rel), -1);
+                if (sub == 0) break;
+            }
+            sprintf(line, "%s %s m=-1", fname(f), sname);
+            one(line, f, sn != 0, 0, -1, aen, -1, -1, -1);
+            for (spec = 0; sn == 0 && spec < nspec; spec++) {
+                sprintf(line, "%s %s listing %d", fname(f), sname, spec);
+                one(line, f, sn != 0, 0, -1, aen, -1, -1, spec);
+            }
+        }
+    }
+
+    /* Zip's directory walk, the sniffer's answer: its method bits shifted
+     * past two bits of encryption answer, or "no methods read". */
+    for (f = 0; f < UNC_FORMAT__COUNT; f++) {
+        int32_t zmask = 0x7EL, zm;
+        if (f != fmt_by_name("ZIP") && f != fmt_by_name("ZIPSEG")) continue;
+        for (en = 0; en < 3; en++)
+            for (zm = zmask;; zm = (zm - 1) & zmask) {
+                int32_t zr = (zm << 2) | (encs[en] + 1);
+                sprintf(line, "%s zipscan %s zm=%lx", fname(f), encn[en], (long)zm);
+                one(line, f, 1, 0, -1, -1, zr, -1, -1);
+                zr = ((zm | (0xFFFFL & ~zmask)) << 2) | (encs[en] + 1);
+                sprintf(line, "%s zipscan %s zm=%lx+noise", fname(f), encn[en], (long)zm);
+                one(line, f, 1, 0, -1, -1, zr, -1, -1);
+                if (zm == 0) break;
+            }
+        for (en = 0; en < 3; en++) {
+            int32_t zr = (0x10000L << 2) | (encs[en] + 1);   /* no methods read */
+            sprintf(line, "%s zipscan %s nomethods", fname(f), encn[en]);
+            one(line, f, 1, 0, -1, -1, zr, -1, -1);
+        }
+    }
+
+    /* An envelope: whatever its peek names, with each encryption answer, the
+     * format it names being any, none, or past the table. */
+    for (f = 0; f < UNC_FORMAT__COUNT; f++) {
+        if (!kEnvelope[f] || !kName[f]) continue;
+        for (as = 0; as <= UNC_FORMAT__COUNT + 1; as++) {
+            int named = as == UNC_FORMAT__COUNT + 1 ? 255 : as;
+            if (as < UNC_FORMAT__COUNT && !kName[as]) continue;
+            for (en = 0; en < 3; en++) {
+                sprintf(line, "%s peek %s %s", fname(f), fname(named),
+                        encn[en]);
+                one(line, f, 1, named, encs[en], -1, -1, -1, -1);
+            }
+        }
+        sprintf(line, "%s peek nosniff", fname(f));
+        one(line, f, 0, 0, -1, -1, -1, -1, -1);
+    }
+
+    /* A format out of the table, and the plan past its bound. */
+    sprintf(line, "OUT_OF_RANGE plain");
+    one(line, (UncFormat)UNC_FORMAT__COUNT, 1, 0, -1, -1, -1, -1, -1);
+    sprintf(line, "OUT_OF_RANGE 255");
+    one(line, (UncFormat)255, 1, 0, -1, -1, -1, -1, -1);
+
+    /* The layer release: a directory of every image with two keeps, the
+     * envelope's reader and whatever its tracker said, for every format the
+     * peek could have named. */
+    for (as = 0; as <= UNC_FORMAT__COUNT; as++) {
+        int sit = as == fmt_by_name("SIT") || as == fmt_by_name("SIT5");
+        int32_t t, tracks[6] = { -1, 0, 0x2000L, 0x20000L, 0x10000L, 0x1E000L };
+        int nt = 6, k;
+        for (k = 0; k < (sit ? 33 : nt); k++) {
+            unsigned char dir[4 + 12 * 64];
+            int i, nimg = OVL_IMAGE_MAX;
+            char *p;
+            if (sit && k < 32)
+                t = ((k & 1) ? 0x2000L : 0) | ((k & 2) ? 0x4000L : 0) |
+                    ((k & 4) ? 0x8000L : 0) | ((k & 8) ? 0x10000L : 0) |
+                    ((k & 16) ? 0x20000L : 0);
+            else
+                t = sit ? -1 : tracks[k];
+            memset(dir, 0, sizeof dir);
+            dir[0] = (unsigned char)(nimg >> 8);
+            dir[1] = (unsigned char)nimg;
+            for (i = 0; i < nimg; i++) {
+                dir[4 + 12 * i] = 0;
+                dir[4 + 12 * i + 1] = (unsigned char)(OVL_ID_CRYPT + i);
+                dir[4 + 12 * i + 3] = 2;
+            }
+            ovlbox_golden_layer(&gIo, dir, OVL_ID_BINHEX, as, t);
+            sprintf(line, "layer %s track=%lx =>", fname(as), (long)t);
+            p = line + strlen(line);
+            for (i = 0; i < nimg; i++)
+                if (dir[4 + 12 * i + 3] != 2)
+                    p += sprintf(p, " %d:%d", OVL_ID_CRYPT + i,
+                                 dir[4 + 12 * i + 3]);
+            emit(line);
+        }
+    }
+
+    if (!gDump) {
+        char ref[8];
+        if (!gBad && fgets(ref, sizeof ref, gRef)) {
+            fprintf(stderr, "golden: the table has more lines than the plan "
+                            "made (after line %ld)\n", gLines);
+            gBad = 1;
+        }
+        fclose(gRef);
+        if (gBad) return 1;
+        printf("overlay-host: the plan matches its table (%ld cases)\n", gLines);
+    }
+    return 0;
+}
+
+/* What the plan's file asks of a Macintosh, and nothing it uses here: the
+ * peek allocator (never reached, the sniffer being a stand-in) and the
+ * image lookup the host's call goes through. */
+Ptr NewPtr(Size n) { return (Ptr)malloc((size_t)n); }
+void DisposePtr(Ptr p) { free(p); }
+OverlayEntry ovl_image(short id) { (void)id; return NULL; }
+OverlayEntry ovl_image_q(short id, int quiet) { (void)id; (void)quiet; return NULL; }
+/* The listing's buffers, which the stand-in listing never asks for. */
+Handle NewHandle(Size n) { (void)n; return NULL; }
+void DisposeHandle(Handle h) { (void)h; }
+void MoveHHi(Handle h) { (void)h; }
+void HLock(Handle h) { (void)h; }

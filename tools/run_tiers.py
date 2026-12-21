@@ -121,6 +121,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import budgets  # noqa: E402
 import unc_formats  # noqa: E402
+import unc_images  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -384,11 +385,11 @@ def plan_rows(text):
             raise SystemExit("run_tiers: %s keeps its run row's image and "
                              "has no run row" % f.id)
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
-        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZIPOLD", "KEEP_SITMETH",
-                    "KEEP_ZLIB", "KEEP_NUFXZ", "KEEP_SSALG",
-                    "KEEP_LZHDYN", "KEEP_SDLZ", "KEEP_ARCPAK"}:
+        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZLIB"}:
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
+        if f.group is not None:
+            fl.add("GROUP:" + f.group)
         if f.join is not None:
             fl.add("SET")
         out.append((f.id, f.run[0], fl))
@@ -410,19 +411,7 @@ def keep_sets(path=PLAN):
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
-    want = [("sit_uses(m, i)", "gSitMeth[i]"),
-            ("(row & KEEP_NUFXZ) && (m < 0 || (m & NUFXZ_BITS))",
-             "OVL_ID_NUFXZ - OVL_ID_CRYPT"),
-            ("(row & KEEP_SSALG) && (m < 0 || (m & SSALG_BITS))",
-             "OVL_ID_SSALG - OVL_ID_CRYPT"),
-            ("(row & KEEP_LZHDYN) && (m < 0 || (m & LZHDYN_BITS))",
-             "OVL_ID_LZHDYN - OVL_ID_CRYPT"),
-            ("(row & KEEP_ZIPOLD) && (m < 0 || (m & ZIPOLD_BITS))",
-             "OVL_ID_ZIPOLD - OVL_ID_CRYPT"),
-            ("(row & KEEP_SDLZ) && (m < 0 || (m & SDLZ_BITS))",
-             "OVL_ID_SDLZ - OVL_ID_CRYPT"),
-            ("(row & KEEP_ARCPAK) && (m < 0 || (m & ARCPAK_BITS))",
-             "OVL_ID_ARCPAK - OVL_ID_CRYPT"),
+    want = [("p->group == grp && meth_uses(m, p)", "p->image"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
@@ -434,7 +423,8 @@ def keep_sets(path=PLAN):
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads eight, the codecs always: %r"
+                         "— this model reads the method loop and eight keeps, the "
+                         "codecs always: %r"
                          % keeps)
     out = {"default": frozenset()}
     for fmt, image, fl in plan_rows(text):
@@ -443,29 +433,16 @@ def keep_sets(path=PLAN):
         keep = {image, "OVL_ID_CODECS"}
         if "KEEP_CRYPT" in fl:
             keep.add("OVL_ID_CRYPT")
-        if "KEEP_ZIPOLD" in fl:
-            keep.add("OVL_ID_ZIPOLD")
         if "KEEP_ZLIB" in fl:
             keep.add("OVL_ID_EXO")
-        # StuffIt's method images: all four. The release keeps only those
-        # the archive's headers name (mac/release_plan.inc.c, meth_images),
-        # which this model does not read: it charges every one, so a
-        # StuffIt archive's budget here is a lower bound.
-        if "KEEP_SITMETH" in fl:
-            keep |= {"OVL_ID_SIT13", "OVL_ID_SIT14", "OVL_ID_ARSENIC",
-                     "OVL_ID_CCUBE"}
-        # Zip's old methods, ShrinkIt's and SpaceSaver's method images,
-        # charged the same way.
-        if "KEEP_NUFXZ" in fl:
-            keep.add("OVL_ID_NUFXZ")
-        if "KEEP_SSALG" in fl:
-            keep.add("OVL_ID_SSALG")
-        if "KEEP_LZHDYN" in fl:
-            keep.add("OVL_ID_LZHDYN")
-        if "KEEP_SDLZ" in fl:
-            keep.add("OVL_ID_SDLZ")
-        if "KEEP_ARCPAK" in fl:
-            keep.add("OVL_ID_ARCPAK")
+        # A method group's images (src/unc_images.h): all of them. The
+        # release keeps only those the archive's headers name
+        # (mac/release_plan.inc.c, meth_images), which this model does not
+        # read: it charges every one, so a StuffIt archive's budget here is
+        # a lower bound.
+        for g in [x[6:] for x in fl if x.startswith("GROUP:")]:
+            keep |= {"OVL_ID_" + i for gg, i, _ in unc_images.methods()
+                     if gg == g}
         if "SET" in fl:
             keep.add("OVL_ID_SEGRUN")
         out[fmt] = frozenset(keep)

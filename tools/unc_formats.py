@@ -27,9 +27,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "src" / "unc_formats.h"
 
 Format = collections.namedtuple(
-    "Format", "id name kind extract run keep join")
+    "Format", "id name kind extract run keep join group",
+    defaults=(None,))
 # run:  None, or (image, entry, flags)   flags a string, "0" for none
 # keep: None, or flags                   a string, "0" for none
+# group: None, or the method group (src/unc_images.h) a KEEPG row names
 # join: None, or ("READ", flags, reader) or ("EMIT", flags, None)
 
 
@@ -108,7 +110,16 @@ def formats(text=None):
         r = None if run == "NORUN" else tuple(_inner(run, "RUN") or ())
         if r is not None and len(r) != 3:
             raise SystemExit("unc_formats.py: %s's run is %s" % (fid, run))
-        k = None if keep == "NOKEEP" else (_inner(keep, "KEEP") or [None])[0]
+        k, grp = None, None
+        if keep != "NOKEEP":
+            kg = _inner(keep, "KEEPG")
+            if kg:
+                if len(kg) != 2:
+                    raise SystemExit("unc_formats.py: %s's keep is %s"
+                                     % (fid, keep))
+                k, grp = kg
+            else:
+                k = (_inner(keep, "KEEP") or [None])[0]
         if keep != "NOKEEP" and k is None:
             raise SystemExit("unc_formats.py: %s's keep is %s" % (fid, keep))
         if join == "NOJOIN":
@@ -121,7 +132,7 @@ def formats(text=None):
         else:
             raise SystemExit("unc_formats.py: %s's join is %s" % (fid, join))
         out.append(Format(fid, _str(name), kind,
-                          None if extract == "0" else extract, r, k, j))
+                          None if extract == "0" else extract, r, k, j, grp))
     if len(out) < 30:
         raise SystemExit("unc_formats.py: parsed %d FORMAT rows — the list "
                          "changed shape" % len(out))

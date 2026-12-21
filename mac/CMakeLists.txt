@@ -1339,6 +1339,7 @@ foreach(img destdlg segsetup segrun)
                 ${CMAKE_CURRENT_SOURCE_DIR}/seg_run.inc.c
                 ${ENGINE_DIR}/src/unc_segment.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/release_plan.inc.c
+                ${ENGINE_DIR}/src/unc_images.h
                 ${CMAKE_CURRENT_SOURCE_DIR}/seg_types.h
                 ${CMAKE_CURRENT_SOURCE_DIR}/fm_inline.h
                 ${OVL_DEPS})

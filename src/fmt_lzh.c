@@ -826,7 +826,7 @@ static int lzh_header(UncCtx *c, uint32_t pos, LzhEnt *e, UncEntryInfo *info,
     e->xmtime = e->xctime = 0;
     unc_entry_clear(info);
     /* The method's digit, for the listing the release reads: -lh2- and -lh3-
-     * keep the image of their decoders (mac/release_plan.inc.c, KEEP_LZHDYN;
+     * keep the image of their decoders (src/unc_images.h, the LZHDYN group;
      * -lzs- reads as 3 and keeps it too, harmlessly). */
     info->method_data = e->method[3] & 15;
     /* The base header's time and attribute byte. Levels 0 and 1 store an

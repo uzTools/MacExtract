@@ -172,6 +172,23 @@ OVLBOX_IMAGES=$B/manifest_lazy.txt $B/loadtest_lazy $IMG \
 OVLBOX_NO_FLUSH_ROUTE=1 OVLBOX_IMAGES=$B/manifest_eager.txt $B/loadtest_eager $IMG \
     >/dev/null || fail "the eager loader with no flush trap"
 
+# The release plan, over everything it reads, against a committed table
+# (tests/ovlbox/ovlbox_golden.c): which images each format keeps for every
+# subset of its method bits, under every envelope, and what the layer release
+# gives back. The plan is the real one, compiled natively as it is for the
+# loader test; the sniffer and the listing are stand-ins.
+build_golden() {   # <out> <extra -I>
+    out=$1; extra=$2
+    eval "$NATIVE -std=gnu99 $extra $INC $DEFS -DOVLBOX_NO_CALLS \
+        tests/ovlbox/ovlbox_golden.c tests/ovlbox/ovlbox_plan.c mac/ovl_shim.c \
+        tests/ovlbox/ovlbox_seghooks.c $RESIDENT_SRC -o $out" 2>$B/cc.log \
+        || { grep -v multi-char $B/cc.log | head -20; \
+             fail "building the plan's golden test"; }
+}
+echo "overlay-host: the release plan against its table (native)"
+build_golden $B/golden ""
+$B/golden check tests/ovlbox/plan_golden.txt || fail "the plan differs from tests/ovlbox/plan_golden.txt"
+
 if ! command -v qemu-m68k >/dev/null 2>&1; then
     echo "overlay-host: no qemu-m68k — the native loader lanes passed; the "
     echo "overlay-host: images cannot be CALLED without it, skipping the rest"
@@ -305,7 +322,7 @@ echo "overlay-host: $perimage fixture(s) identical to the resident build, both l
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? six breaks"
+    echo "overlay-host: can it fail? six breaks in the loader, six in the plan's table"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -366,6 +383,28 @@ if [ "$1" = "--mutate" ]; then
     mutate "the codecs image is not kept" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
         $B/manifest_eager.txt release_plan.inc.c \
         "    *k++ = OVL_ID_CODECS - OVL_ID_CRYPT;" "    /* not kept */"
+    # A wrong mask, which compiles and shows only as a per-entry "not enough
+    # memory" on the archive that needs the image: the golden table must
+    # catch each group's mask cut by one bit, and a group's images swapped.
+    gmut() {
+        name=$1; old=$2; new=$3
+        rm -rf $MUT; mkdir -p $MUT
+        cp mac/release_plan.inc.c src/unc_images.h $MUT/
+        python3 tests/ovlbox/mutate.py "$MUT/unc_images.h" "$old" "$new" \
+            || fail "the mutation '$name' did not apply"
+        build_golden $B/mut_golden "-I$MUT"
+        if $B/mut_golden check tests/ovlbox/plan_golden.txt >/dev/null 2>&1; then
+            echo "  NOT CAUGHT: $name" >&2
+            fail "the plan's golden test passed with '$name' broken"
+        fi
+        echo "  caught: $name"
+    }
+    gmut "the zip mask cut by a bit" "METHOD(ZIPOLD, ZIPOLD, 0x7EL)" "METHOD(ZIPOLD, ZIPOLD, 0x7CL)"
+    gmut "StuffIt's module bit moved" "METHOD(SITMETH, CCUBE, 0x10000L)" "METHOD(SITMETH, CCUBE, 0x20000L)"
+    gmut "SuperDisk!'s mask short of 15" "METHOD(SDLZ, SDLZ, 0xFC00L)" "METHOD(SDLZ, SDLZ, 0x7C00L)"
+    gmut "ARC's mask taking Trimmed's 12" "METHOD(ARCPAK, ARCPAK, 0x0C00L)" "METHOD(ARCPAK, ARCPAK, 0x1C00L)"
+    gmut "a method group in another image" "METHOD(SSALG, SSALG, 0x18L)" "METHOD(SSALG, LZHDYN, 0x18L)"
+    gmut "PackIt listed as a count of its own" "GROUP(PACKITENC, COUNT_ONLY)" "GROUP(PACKITENC, COUNT)"
 fi
 
 echo "overlay-host: ok"

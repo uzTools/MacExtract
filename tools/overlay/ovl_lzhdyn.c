@@ -1,7 +1,7 @@
 /* ovl_lzhdyn.c — LHarc's -lh2- (adaptive) and -lh3- (static, per block) as an
  * overlay of their own, called by the LZH image (ovl_lzhcall.c) and kept
  * only by an archive with an entry of either (mac/release_plan.inc.c,
- * KEEP_LZHDYN; DECISIONS.md 2026-12-19, *LZH's -lh2- and -lh3-, an image of
+ * the LZHDYN group; DECISIONS.md 2026-12-19, *LZH's -lh2- and -lh3-, an image of
  * their own*).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
