@@ -319,6 +319,18 @@ OVL_RESIDUE = budgets.get("OVL_RESIDUE")
 # check_images() below grades them against that build whenever it is
 # present, so this table cannot drift from what the Macintosh reads.
 IMAGES = budgets.images()
+# The table's images (src/unc_images.h), by role. The budgets and the build
+# are graded against it: an image added there and not here, or the other way
+# round, is not a budget.
+ROLE = {}
+for _i in unc_images.image_rows():
+    ROLE.setdefault(_i.role, []).append("OVL_ID_" + _i.name)
+VECTOR = ROLE["VECTOR"][0]       # the codecs: every format's keep has them
+_table = {n for names in ROLE.values() for n in names}
+if set(IMAGES) != _table:
+    raise SystemExit("run_tiers: tools/budgets.txt and src/unc_images.h "
+                     "differ in %s — run tools/retake_budgets.py after "
+                     "building" % sorted(set(IMAGES) ^ _table))
 BUNDLE = budgets.get("BUNDLE")
 
 # What the SHIPPED lane asserts, and it is the refused fixtures BY NAME
@@ -418,7 +430,7 @@ def keep_sets(path=PLAN):
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
-            ("", "OVL_ID_CODECS - OVL_ID_CRYPT"),
+            ("", VECTOR + " - OVL_ID_CRYPT"),
             ("fmt < UNC_FORMAT__COUNT && gIsSet[fmt]",
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want:
@@ -430,7 +442,7 @@ def keep_sets(path=PLAN):
     for fmt, image, fl in plan_rows(text):
         if "KEEP_PEEK" in fl:
             continue                     # an envelope: peek_rows()
-        keep = {image, "OVL_ID_CODECS"}
+        keep = {image, VECTOR}
         if "KEEP_CRYPT" in fl:
             keep.add("OVL_ID_CRYPT")
         if "KEEP_ZLIB" in fl:

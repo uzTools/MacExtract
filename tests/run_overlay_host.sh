@@ -59,8 +59,8 @@ fail() { echo "overlay-host: FAILED — $1" >&2; exit 1; }
 rm -rf $B
 mkdir -p $GEN $IMG
 
-# The inventory is mac/CMakeLists.txt's, parsed rather than restated: a second
-# copy of it here would grade images that are not the ones the Macintosh loads
+# The inventory is src/unc_images.h's, which also writes mac/CMakeLists.txt's
+# rules, read rather than restated: a second copy of it here would grade images that are not the ones the Macintosh loads
 # (tools/overlay/images.py).
 python3 tools/overlay/images.py --check || fail "the image inventory"
 NIMG=$(python3 tools/overlay/images.py --count) || fail "the image count"
@@ -103,7 +103,8 @@ printf '128 %s/bundle.bin\n' "$IMG" > $B/manifest_eager.txt
 fi
 
 # The engine sources that are NOT resident in an overlay build — the same list
-# mac/CMakeLists.txt filters out, read from it for the same reason.
+# mac/CMakeLists.txt filters out (a `!` in src/unc_images.h), read from it for
+# the same reason.
 RESIDENT_SRC=$(python3 - <<'PY'
 import glob, os, subprocess
 ex = set(subprocess.check_output(

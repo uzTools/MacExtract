@@ -55,11 +55,6 @@
 #include "unc_formats.h"
 #include "unc_images.h"
 
-/* src/unc_images.h's ids are overlay.h's: a build that disagrees does not
- * compile (a negative array size), and check_ovl_rows.py reads both. */
-#define IMG_SAME(name, id) typedef char unc_img_##name[OVL_ID_##name == (id) ? 1 : -1];
-UNC_IMAGES(IMG_SAME)
-
 /* A format's keep word: its decoder's image as an offset from 128, plus one
  * so that 0 can mean "not here", in the low six bits; KEEP_PEEK, KEEP_CRYPT
  * if an entry might be encrypted (the eligibility rule the mechanism has

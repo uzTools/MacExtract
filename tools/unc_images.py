@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 """unc_images.py — src/unc_images.h, read once for every tool that needs it.
 
-src/unc_images.h lists the overlay images (name, id), the method groups a
-format's keep row can name, and the images each group chooses among with the
-method bits that keep one. The C side (mac/release_plan.inc.c) expands the
-lists into the eager release's tables; the tools that model or check them
-read the same lists through this module, by the parser unc_formats.py uses.
+src/unc_images.h is the one place an image is declared: its name, id, role and
+files, the calls of one image into another, the method groups a format's keep
+row can name, and the images each group chooses among with the method bits
+that keep one. The C side (tools/overlay/overlay.h, mac/release_plan.inc.c)
+expands the lists; the tools that write the build from them, or model or check
+it, read them through this module, by the parser unc_formats.py uses.
 
-    images()  -> {name: id}, in the list's order
-    groups()  -> [(group, listed)], in the order that numbers them
-    methods() -> [(group, image, mask)], in the order the release keeps them
+    images()      -> {name: id}, in the list's order
+    image_rows()  -> [Image(name, id, role, files)], in the list's order
+    call_args()   -> {struct: [declaration]}, in the fields' order
+    calls()       -> [Call(shim, image, func, op, struct, proto, assigns)]
+    groups()      -> [(group, listed)], in the order that numbers them
+    methods()     -> [(group, image, mask)], in the order the release keeps them
+    resident_out()-> the engine sources the images take out of the resident
+                     link, in the table's order
 
 A list that parses to nearly nothing raises SystemExit.
 
 Run directly, it prints the three lists.
 """
+import collections
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -23,6 +31,12 @@ import unc_formats  # noqa: E402
 
 HEADER = pathlib.Path(unc_formats.ROOT) / "src" / "unc_images.h"
 LISTED = ("COUNT", "COUNT_ONLY", "ZIPSCAN")
+ROLES = ("CONTAINER", "METHOD", "VECTOR", "INFRA", "SHELL")
+
+Image = collections.namedtuple("Image", "name id role files")
+File = collections.namedtuple("File", "token path build resident dep")
+Call = collections.namedtuple("Call",
+                              "shim image func op struct proto assigns")
 
 
 def _text(text):
@@ -34,9 +48,82 @@ def _rows(name, macro, text):
     return unc_formats.calls(body, macro)
 
 
+def _strings(arg):
+    """The text of a C string literal, or of several joined."""
+    return "".join(re.findall(r'"([^"]*)"', arg))
+
+
+def parse_file(word):
+    """One word of an image's `files`: its repository path, whether it is
+    generated into the build directory (path is then the bare name), whether
+    it leaves the resident link and whether it is only depended on."""
+    dep, resident = word.startswith("+"), word.startswith("!")
+    w = word.lstrip("+!")
+    if w.startswith("$B/"):
+        return File(word, w[3:], True, False, dep)
+    if "/" in w:
+        path = w
+    elif w.startswith("ovl_"):
+        path = "tools/overlay/" + w
+    else:
+        path = "src/" + w
+    return File(word, path, False, resident, dep)
+
+
+def image_rows(text=None):
+    out = []
+    for r in _rows("UNC_IMAGES", "IMAGE", text):
+        if len(r) != 4 or r[2] not in ROLES:
+            raise SystemExit("unc_images.py: image row %r changed shape" % r)
+        out.append(Image(r[0], int(r[1]), r[2],
+                         [parse_file(w) for w in _strings(r[3]).split()]))
+    return out
+
+
+def call_args(text=None):
+    out = {}
+    for st, decl in _rows("UNC_CALL_ARGS", "ARG", text):
+        out.setdefault(st, []).append(_strings(decl))
+    return out
+
+
+def calls(text=None):
+    out = []
+    for r in _rows("UNC_CALLS", "CALL", text):
+        if len(r) == 4 and r[3] == "HAND":
+            out.append(Call(r[0], r[1], r[2], None, None, None, None))
+        elif len(r) == 7:
+            out.append(Call(r[0], r[1], r[2], r[3], r[4], _strings(r[5]),
+                            _strings(r[6])))
+        else:
+            raise SystemExit("unc_images.py: call row %r changed shape" % r)
+    return out
+
+
+def calls_generated(calls):
+    """The files tools/overlay/mkcalls.py writes: ovl_calls_gen.h, and a shim
+    file for each shim a CALL row gives a prototype."""
+    out = ["ovl_calls_gen.h"] if any(c.proto for c in calls) else []
+    for c in calls:
+        f = "ovl_%s.c" % c.shim
+        if c.proto and f not in out:
+            out.append(f)
+    return out
+
+
+def resident_out(text=None):
+    out = []
+    for im in image_rows(text):
+        for f in im.files:
+            n = pathlib.PurePosixPath(f.path).name
+            if f.resident and n not in out:
+                out.append(n)
+    return out
+
+
 def images(text=None):
     out = {}
-    for n, i in _rows("UNC_IMAGES", "IMAGE", text):
+    for n, i, *_ in _rows("UNC_IMAGES", "IMAGE", text):
         if n in out:
             raise SystemExit("unc_images.py: image %s listed twice" % n)
         out[n] = int(i)

@@ -100,6 +100,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "overlay"))
 import mkforwards  # noqa: E402  (CODECS: who the vector points at)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import unc_formats  # noqa: E402
+import unc_images  # noqa: E402
 
 TOOL = os.path.join(os.environ.get("RETRO68", "/opt/Retro68-build/toolchain"),
                     "bin", "m68k-apple-macos-")
@@ -357,6 +358,11 @@ CLASSES["SegDriveOf"] = [SH + "ovl_segrun.c:SegDriveOf"]
 # what the joiner (in ovl_segrun) calls through SegRunFns, and the shell
 # calls through SegRunExports
 # Readers whose source two images compile: the image that keeps each.
+# The shim files, and the (image, function) each defines: the table's.
+CALL_SHIMS = {}
+for _c in unc_images.calls():
+    CALL_SHIMS.setdefault("ovl_%s.c" % _c.shim, []).append(
+        (_c.image.lower(), _c.func))
 SHARED_READER = {"unc_gzip_extract": "exo", "unc_zip_extract": "zip",
                  "unc_cpt_extract": "cpt", "unc_dd_extract": "dd"}
 # ovl_call (mac/ovl_shim.c): an image entered by id. Its targets are its
@@ -470,32 +476,27 @@ def check_flags():
 
 
 def overlay_images():
-    """image -> [sources], parsed from mac/CMakeLists.txt's mkoverlay rules."""
-    t = open(os.path.join(ROOT, "mac", "CMakeLists.txt")).read()
+    """image -> [sources], from src/unc_images.h's rows for the decoders'
+    images (what mac/CMakeLists.txt's rules, written from them, compile)."""
     out = {}
-    for m in re.finditer(r"add_custom_command\(\s*OUTPUT\s+\$\{CMAKE_CURRENT_"
-                         r"BINARY_DIR\}/ovl_(\w+)\.r(.*?)\n\s*DEPENDS", t,
-                         re.S):
-        mm = re.search(r"mkoverlay\.sh\s+\S+\.r\s+(.*)", m.group(2), re.S)
-        if mm:
-            out[m.group(1)] = [s.replace("${ENGINE_DIR}/", "")
-                               .replace("${CMAKE_CURRENT_BINARY_DIR}/", "GEN/")
-                               for s in mm.group(1).split()]
+    for im in unc_images.image_rows():
+        if im.role != "SHELL":
+            out[im.name.lower()] = [("GEN/" + f.path) if f.build else f.path
+                                    for f in im.files if not f.dep]
     if len(out) < 17:
-        die("found %d overlay images in mac/CMakeLists.txt, expected 17"
+        die("found %d overlay images in src/unc_images.h, expected 17"
             % len(out))
     return out
 
 
 def resident_engine():
-    """src/*.c minus every file mac/CMakeLists.txt filters out of the link."""
-    t = open(os.path.join(ROOT, "mac", "CMakeLists.txt")).read()
-    gone = set(re.findall(r'list\(FILTER ENGINE_SRC EXCLUDE REGEX "(\w+)'
-                          r'\\\\\.c\$"\)', t))
+    """src/*.c minus every file the images take out of the link (a `!` in
+    src/unc_images.h)."""
+    gone = {n[:-2] for n in unc_images.resident_out()}
     srcs = sorted(f for f in os.listdir(os.path.join(ROOT, "src"))
                   if f.endswith(".c"))
     if not gone:
-        die("no ENGINE_SRC filters found in mac/CMakeLists.txt")
+        die("no resident exclusions found in src/unc_images.h")
     # unc_segment.c stays in the link for the two leaves the shell calls
     # (its scratch size, its stats); the joiner is ovl_segrun's, and
     # --gc-sections drops the resident copy (nothing resident calls it).
@@ -910,50 +911,15 @@ class Graph:
             # (tools/overlay/ovl_sitmeth.h): libgcc's own, charged as such
             return [(("lib", n), "libgcc") for n in ("__mulsi3", "__udivsi3")
                     if ("lib", n) in self.fns]
-        if fil == "ovl_sitcall.c" and last == "call":
-            # StuffIt's methods in images of their own (ovl_sitmeth.h)
-            return [(self.call_clone("sitcall", [
-                ("sit13", "unc_sit13_decode"), ("sit14", "unc_sit14_decode"),
-                ("arsenic", "unc_arsenic_decode"),
-                ("ccube", "unc_ccube_decode")]), "image")]
-        # The other formats' methods in images of their own: zip's zlib and
-        # old methods, ShrinkIt's deflate and bzip2, SpaceSaver's methods 3
-        # and 4, LZH's -lh2- and -lh3-, SuperDisk!'s methods 10 and 11, ARC's
-        # Crushed and Distilled, and MIME's calls into uuencode and base64.
-        if fil == "ovl_zlibcall.c" and last == "call":
-            return [(self.call_clone("zlibcall", [
-                ("exo", "unc_inflate_raw")]), "image")]
-        if fil == "ovl_zipoldcall.c" and last == "call":
-            return [(self.call_clone("zipoldcall", [
-                ("zipold", "unc_shrink_decode"),
-                ("zipold", "unc_reduce_decode"),
-                ("zipold", "unc_implode_decode")]), "image")]
-        if fil == "ovl_nufxcall.c" and last == "call":
-            return [(self.call_clone("nufxcall", [
-                ("nufxz", "unc_nufx_inflate"), ("nufxz", "unc_bz2_decode")]),
-                "image")]
-        if fil == "ovl_sscall.c" and last == "call":
-            return [(self.call_clone("sscall", [
-                ("ssalg", "unc_ss_alg3"), ("ssalg", "unc_ss_alg4")]),
-                "image")]
-        if fil == "ovl_lzhcall.c" and last == "call":
-            return [(self.call_clone("lzhcall", [
-                ("lzhdyn", "unc_lzdyn_decode"),
-                ("lzhdyn", "unc_lzst0_decode")]), "image")]
-        if fil == "ovl_sdlzcall.c" and last == "call":
-            return [(self.call_clone("sdlzcall", [
-                ("sdlz", "sd_slowfastb"), ("sdlz", "sd_slowfasta")]),
-                "image")]
-        if fil == "ovl_arcpakcall.c" and last == "call":
-            return [(self.call_clone("arcpakcall", [
-                ("arcpak", "arc_pak_init"), ("arcpak", "arc_pak_fill")]),
-                "image")]
-        if fil == "ovl_uub64call.c" and last == "call":
-            return [(self.call_clone("uub64call", [
-                ("uub64", "unc_b64_pull"), ("uub64", "unc_uu_data_line"),
-                ("uub64", "unc_uu_line_is_data"),
-                ("uub64", "unc_uu_mode_lock"),
-                ("uub64", "unc_uu_name_span")]), "image")]
+        # StuffIt's methods, zip's zlib and old methods, ShrinkIt's deflate
+        # and bzip2, SpaceSaver's methods 3 and 4, LZH's -lh2- and -lh3-,
+        # SuperDisk!'s methods 10 and 11, ARC's Crushed and Distilled, and
+        # MIME's calls into uuencode and base64: each in images of their
+        # own, called through the host's `call` by the shim file the table's
+        # CALL rows name (src/unc_images.h).
+        if last == "call" and fil in CALL_SHIMS:
+            return [(self.call_clone(fil[len("ovl_"):-len(".c")],
+                                     CALL_SHIMS[fil]), "image")]
         if fil == "ovl_shim.c" and last in ("e", "OVL_CALL", "VOID_KEYED",
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:

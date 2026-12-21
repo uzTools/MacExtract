@@ -60,21 +60,22 @@ if(DEFINED ENV{UNC_AT_OVERLAY})
     message(STATUS "overlay: UNC_AT_OVERLAY is the default since 2026-09-25 "
                    "— switch ignored")
 endif()
-# The decoders' images, in id order, read off the rules below and checked
-# against tools/overlay/overlay.h's ids by images.py, so that no list of them
-# is kept here.
+# The images are declared once, in src/unc_images.h; tools/overlay/gen_images.py
+# writes their names, what they take out of the resident link and one rule an
+# image from it, and the rules are included below, where ${OVL_DEPS} is known.
 execute_process(
-    COMMAND python3 ${ENGINE_DIR}/tools/overlay/images.py --names
-    OUTPUT_VARIABLE OVL_FORMAT_IMAGES
-    RESULT_VARIABLE OVL_IMAGES_OK
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
+    COMMAND python3 ${ENGINE_DIR}/tools/overlay/gen_images.py
+            ${CMAKE_CURRENT_BINARY_DIR}
+    RESULT_VARIABLE OVL_IMAGES_OK)
 if(NOT OVL_IMAGES_OK EQUAL 0)
-    message(FATAL_ERROR "overlay: tools/overlay/images.py --names failed")
+    message(FATAL_ERROR "overlay: tools/overlay/gen_images.py failed")
 endif()
-separate_arguments(OVL_FORMAT_IMAGES)
+include(${CMAKE_CURRENT_BINARY_DIR}/ovl_images_vars.cmake)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-             ${ENGINE_DIR}/tools/overlay/overlay.h
-             ${ENGINE_DIR}/tools/overlay/images.py)
+             ${ENGINE_DIR}/src/unc_images.h
+             ${ENGINE_DIR}/tools/overlay/gen_images.py
+             ${ENGINE_DIR}/tools/unc_images.py
+             ${ENGINE_DIR}/tools/unc_formats.py)
 list(LENGTH OVL_FORMAT_IMAGES OVL_N)
 set(OVL_COMPILE_DEFS "")
 if(DEFINED ENV{UNC_OVL_RESIDENT})
@@ -105,7 +106,7 @@ else()
         # only into the bundle until 2026-11-23, so this build had no
         # destination dialog and no set (DECISIONS.md 2026-11-23, *the
         # shell images the lazy build lacked*).
-        foreach(img ${OVL_FORMAT_IMAGES} destdlg segsetup segrun)
+        foreach(img ${OVL_FORMAT_IMAGES} ${OVL_SHELL_IMAGES})
             list(APPEND OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_${img}.r)
         endforeach()
     endif()
@@ -115,71 +116,15 @@ else()
     # nothing resident calls one once unc_sniff.c has left — except
     # unc_macbinary_probe, which two images reach through the host vector
     # (DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_crypt\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_sitseg_end\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_encinfo\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_peek\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_macbinary\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_applesingle\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_spacesaver\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_cpt\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_dd\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_lzh\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_arc\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_arc_pak\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_now\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_superdisk_lz\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_packit\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_sqp\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_mime\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_uu\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_btoa\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_yenc\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_compressz\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_bz2\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_nufx_defl\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "ss_alg\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_b64\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_binhex\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_hecx\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_sit\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_sit5\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_pf\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "sit_arsenic\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "sit14\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "sit_ccube\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_exo\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_tar\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_mar\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_lz4\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_abk\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "fmt_tome\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_sniff\\.c$")
-    # Which set a file belongs to goes with the sniffer, whose image holds
-    # every parser it calls; mac/ovl_shim.c is what the shell links against
-    # (DECISIONS.md 2026-11-09, *the set's identity that left*).
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_segid\\.c$")
-    # The Mac OS X sidecars zip and tar share are compiled into both their
-    # images, a copy each (DECISIONS.md 2026-12-19, *zip's Shrink, Reduce
-    # and Implode, an image of their own*).
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_sidecar\\.c$")
-    # zlib and the inflate wrapper go with them: fmt_exo is their only caller,
-    # so nothing resident is left needing deflate.
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_inflate\\.c$")
+    # Which sources leave is the table's (a `!` in an image's files,
+    # src/unc_images.h); the sidecars zip and tar share are compiled into both
+    # their images, a copy each (DECISIONS.md 2026-12-19, *zip's Shrink,
+    # Reduce and Implode, an image of their own*).
+    foreach(f ${OVL_RESIDENT_OUT})
+        list(FILTER ENGINE_SRC EXCLUDE REGEX "/${f}\\.c$")
+    endforeach()
+    # zlib goes with the inflate wrapper: fmt_exo is their only caller.
     set(ZLIB_SRC "")
-    # And unc_lzdyn is not shared either — LZH is its only caller — so it
-    # moves into that overlay rather than staying resident for one format.
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_lzdyn\\.c$")
-    # The shared machinery leaves too — see tools/overlay/ovl_codecs.c for how
-    # a blob can be called by other blobs at all.
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_huffman\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_lzw\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_reduce\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_shrink\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_implode\\.c$")
-    list(FILTER ENGINE_SRC EXCLUDE REGEX "unc_lzah\\.c$")
 endif()
 
 # CREATOR is not decoration: the Finder binds an icon family to an
@@ -271,195 +216,87 @@ add_custom_command(
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
+           ${OVL_CALLS_GEN}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}
     COMMAND python3 ${ENGINE_DIR}/tools/overlay/mkforwards.py
             ${CMAKE_CURRENT_BINARY_DIR}
     DEPENDS ${ENGINE_DIR}/tools/overlay/mkforwards.py
+            ${ENGINE_DIR}/tools/overlay/mkcalls.py
+            ${ENGINE_DIR}/src/unc_images.h
             ${ENGINE_DIR}/src/unc_internal.h
             ${ENGINE_DIR}/include/macextract.h)
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_crypt.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CRYPT
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_crypt.r
-            ${ENGINE_DIR}/tools/overlay/ovl_crypt.c
-            ${ENGINE_DIR}/src/unc_crypt.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_crypt.c
-            ${ENGINE_DIR}/src/unc_crypt.c
-            ${OVL_DEPS})
+target_include_directories(MacExtract PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_spacesaver.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SPACESAVER
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_spacesaver.r
-            ${ENGINE_DIR}/tools/overlay/ovl_spacesaver.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sscall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_spacesaver.c
-            ${ENGINE_DIR}/src/fmt_spacesaver_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_spacesaver.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sscall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sscall.h
-            ${ENGINE_DIR}/src/ss_state.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_spacesaver.c
-            ${ENGINE_DIR}/src/fmt_spacesaver_probe.c
-            ${OVL_DEPS})
+# The three dialog files read their words from macextract_strings.h too.
+foreach(r macextract_destdlg macextract_colorbar macextract_partdlg)
+    add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/${r}.r.rsrc.bin
+        APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/macextract_strings.h)
+endforeach()
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_ssalg.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SSALG
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_ssalg.r
-            ${ENGINE_DIR}/tools/overlay/ovl_ssalg.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/ss_alg.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_ssalg.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sscall.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/ss_alg.c
-            ${ENGINE_DIR}/src/ss_state.h
-            ${ENGINE_DIR}/src/ss_dict.h
-            ${OVL_DEPS})
+# Retro68's rule for a .r depends on that file alone, so without this an
+# edit to the text in macextract_strings.h rebuilt the code and left the
+# dialogs saying the old words.
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/macextract.r.rsrc.bin
+    APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/macextract_strings.h)
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_cpt.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CPT
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_cpt.r
-            ${ENGINE_DIR}/tools/overlay/ovl_cpt.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_cpt.c
-            ${ENGINE_DIR}/src/fmt_cptseg.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_cpt.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_cpt.c
-            ${ENGINE_DIR}/src/fmt_cptseg.c
-            ${OVL_DEPS})
+# What EVERY image is built from, in one list because it was in fifteen.
+#
+# Each rule below named its own sources and then repeated the shared ones, and
+# the repetition had drifted two ways. overlay.h and overlay.ld were listed by
+# 7 of the 15 rules, so `touch tools/overlay/overlay.h` regenerated 7 images
+# and left 8 (measured 2026-09-25); and NO rule listed a single one of the 26
+# headers its own sources include, counted with `gcc -MM`, so a field added to
+# include/macextract.h or a change to src/unc_internal.h rebuilt the resident
+# application and left every image as it was.
+#
+# Neither is a link error. overlay.h is where the OVL_* entry-point ids live
+# and macextract.h is where UncEntryInfo lives, and an image compiles against
+# both — a decoder overlay compiles the decoder. Stale bytes here are a host
+# and an image disagreeing about a number or a struct layout, on a Macintosh.
+#
+# Headers come in by glob rather than by name, because the names are what
+# drifted; CONFIGURE_DEPENDS re-globs at build time, so a header added
+# tomorrow is covered without anybody remembering this line. The cost is that
+# touching any header rebuilds every image — 9.4 s for the whole build,
+# measured — and a no-op rebuild still regenerates nothing.
+file(GLOB OVL_HDRS CONFIGURE_DEPENDS
+     ${ENGINE_DIR}/src/*.h
+     ${ENGINE_DIR}/include/*.h
+     ${ENGINE_DIR}/third_party/zlib/*.h
+     ${ENGINE_DIR}/tools/overlay/*.h)
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_dd.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_DD
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_dd.r
-            ${ENGINE_DIR}/tools/overlay/ovl_dd.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_dd.c
-            ${ENGINE_DIR}/src/fmt_cpt.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_dd.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_dd.c
-            ${ENGINE_DIR}/src/fmt_cpt.c
-            ${OVL_DEPS})
+set(OVL_DEPS ${ENGINE_DIR}/tools/overlay/overlay.ld
+             ${ENGINE_DIR}/tools/overlay/ovl_sittrack.h
+             ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+             ${ENGINE_DIR}/tools/overlay/mkreloctrailer.py
+             ${ENGINE_DIR}/tools/overlay/ovlid.py
+             ${ENGINE_DIR}/tools/overlay/ovl_rt.c
+             ${OVL_HDRS})
 
+# The host vector and its forwards are GENERATED from the engine's own
+# prototypes: forty-odd functions written by hand is how a wrong argument list
+# crosses the boundary silently (tools/overlay/mkforwards.py).
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_lzh.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_LZH
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_lzh.r
-            ${ENGINE_DIR}/tools/overlay/ovl_lzh.c
-            ${ENGINE_DIR}/tools/overlay/ovl_lzhcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_lzh.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_lzh.c
-            ${ENGINE_DIR}/tools/overlay/ovl_lzhcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_lzhdyn.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_lzh.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_lzhdyn.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_LZHDYN
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_lzhdyn.r
-            ${ENGINE_DIR}/tools/overlay/ovl_lzhdyn.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/unc_lzdyn.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_lzhdyn.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/unc_lzdyn.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_arc.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ARC
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_arc.r
-            ${ENGINE_DIR}/tools/overlay/ovl_arc.c
-            ${ENGINE_DIR}/tools/overlay/ovl_arcpakcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_arc.c
-            ${ENGINE_DIR}/src/fmt_arc_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arc.c
-            ${ENGINE_DIR}/tools/overlay/ovl_arcpakcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_arc.c
-            ${ENGINE_DIR}/src/fmt_arcpak_priv.h
-            ${ENGINE_DIR}/src/fmt_arc_probe.c
-            ${OVL_DEPS})
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_init_gen.h
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
+           ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
+           ${OVL_CALLS_GEN}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}
+    COMMAND python3 ${ENGINE_DIR}/tools/overlay/mkforwards.py
+            ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS ${ENGINE_DIR}/tools/overlay/mkforwards.py
+            ${ENGINE_DIR}/tools/overlay/mkcalls.py
+            ${ENGINE_DIR}/src/unc_images.h
+            ${ENGINE_DIR}/src/unc_internal.h
+            ${ENGINE_DIR}/include/macextract.h)
 
 # ARC's Crushed and Distilled (methods 0x0a and 0x0b, PAK's): called by the
 # ARC image through the host's `call` (tools/overlay/ovl_arcpak.h), kept only
 # by an archive whose headers name method 10 or 11.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_arcpak.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ARCPAK
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_arcpak.r
-            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_arc_pak.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arcpak.c
-            ${ENGINE_DIR}/tools/overlay/ovl_arcpak.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_arc_pak.c
-            ${ENGINE_DIR}/src/fmt_arcpak_priv.h
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_now.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_NOW
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_now.r
-            ${ENGINE_DIR}/tools/overlay/ovl_now.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_now.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_now.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_now.c
-            ${OVL_DEPS})
-
 target_include_directories(MacExtract PRIVATE
     ${ENGINE_DIR}/tools/overlay
     ${ENGINE_DIR}/include
@@ -721,591 +558,6 @@ add_custom_command(TARGET MacExtract_APPL POST_BUILD
             $<TARGET_FILE_DIR:MacExtract>/MacExtract.dsk MacExtract
     VERBATIM)
 
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_superdisk.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SUPERDISK
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_superdisk.r
-            ${ENGINE_DIR}/tools/overlay/ovl_superdisk.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sdlzcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_superdisk.c
-            ${ENGINE_DIR}/src/fmt_superdisk_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_superdisk.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sdlzcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_superdisk.c
-            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
-            ${ENGINE_DIR}/src/fmt_superdisk_priv.h
-            ${ENGINE_DIR}/src/fmt_superdisk_probe.c
-            ${OVL_DEPS})
-
-# SuperDisk!'s SlowFastA and SlowFastB (methods 10 and 11): called by the
-# SuperDisk! image through the host's `call` (tools/overlay/ovl_sdlz.h), kept
-# only by an archive whose headers name a method of 10 or more.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sdlz.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SDLZ
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sdlz.r
-            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sdlz.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sdlz.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_superdisk_lz.c
-            ${ENGINE_DIR}/src/fmt_superdisk_priv.h
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_packit.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_PACKIT
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_packit.r
-            ${ENGINE_DIR}/tools/overlay/ovl_packit.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_packit.c
-            ${ENGINE_DIR}/src/fmt_packit_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_packit.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_packit.c
-            ${ENGINE_DIR}/src/fmt_packit_probe.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_text.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_TEXT
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_text.r
-            ${ENGINE_DIR}/tools/overlay/ovl_text.c
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64call.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_mime.c
-            ${ENGINE_DIR}/src/fmt_mime_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_text.c
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64call.c
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_mime.c
-            ${ENGINE_DIR}/src/fmt_mime_probe.c
-            ${OVL_DEPS})
-
-# uuencode and base64: the readers of a `.uu` and a `.b64`, and what MIME's
-# image calls through the host's `call` (tools/overlay/ovl_uub64.h).
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_UUB64
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_uub64.r
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_uu.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_b64.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_uub64.c
-            ${ENGINE_DIR}/tools/overlay/ovl_uub64.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_uu.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_b64.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_stuffit.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_STUFFIT
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_stuffit.r
-            ${ENGINE_DIR}/tools/overlay/ovl_stuffit.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_sit.c
-            ${ENGINE_DIR}/src/fmt_sit_probe.c
-            ${ENGINE_DIR}/src/fmt_sit5.c
-            ${ENGINE_DIR}/src/fmt_sit5_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_stuffit.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_sit.c
-            ${ENGINE_DIR}/src/fmt_sit_probe.c
-            ${ENGINE_DIR}/src/fmt_sit5.c
-            ${ENGINE_DIR}/src/fmt_sit5_probe.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit13.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SIT13
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit13.r
-            ${ENGINE_DIR}/tools/overlay/ovl_sit13.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/sit14.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sit13.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/sit14.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit14.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SIT14
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sit14.r
-            ${ENGINE_DIR}/tools/overlay/ovl_sit14.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/sit14.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sit14.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/sit14.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_arsenic.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ARSENIC
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_arsenic.r
-            ${ENGINE_DIR}/tools/overlay/ovl_arsenic.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/sit_arsenic.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_arsenic.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/sit_arsenic.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_ccube.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CCUBE
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_ccube.r
-            ${ENGINE_DIR}/tools/overlay/ovl_ccube.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/sit_ccube.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_ccube.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sitmeth.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/sit_ccube.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_exo.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_EXO
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_exo.r
-            ${ENGINE_DIR}/tools/overlay/ovl_exo.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_exo.c
-            ${ENGINE_DIR}/src/unc_inflate.c
-            ${ENGINE_DIR}/third_party/zlib/inflate.c
-            ${ENGINE_DIR}/third_party/zlib/inftrees.c
-            ${ENGINE_DIR}/third_party/zlib/inffast.c
-            ${ENGINE_DIR}/third_party/zlib/adler32.c
-            ${ENGINE_DIR}/third_party/zlib/crc32.c
-            ${ENGINE_DIR}/third_party/zlib/zutil.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_exo.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_exo.c
-            ${ENGINE_DIR}/src/unc_inflate.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.h
-            ${OVL_DEPS})
-
-# Zip's reader, which calls into the image above for zlib
-# (tools/overlay/ovl_zlibcall.h).
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_zip.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ZIP
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_zip.r
-            ${ENGINE_DIR}/tools/overlay/ovl_zip.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zipoldcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_exo.c
-            ${ENGINE_DIR}/src/unc_sidecar.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zip.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zlibcall.h
-            ${ENGINE_DIR}/tools/overlay/ovl_zipoldcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zipold.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_exo.c
-            ${ENGINE_DIR}/src/unc_sidecar.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_codecs.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_CODECS
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_codecs.r
-            ${ENGINE_DIR}/tools/overlay/ovl_codecs.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${ENGINE_DIR}/src/unc_huffman.c
-            ${ENGINE_DIR}/src/unc_lzw.c
-            ${ENGINE_DIR}/src/unc_lzah.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_codecs.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_codec_exports_gen.h
-            ${ENGINE_DIR}/src/unc_huffman.c
-            ${ENGINE_DIR}/src/unc_lzw.c
-            ${ENGINE_DIR}/src/unc_lzah.c
-            ${OVL_DEPS})
-
-# Zip's Shrink, Reduce and Implode, which the zip image calls through the host
-# (tools/overlay/ovl_zipold.h), kept only by a zip whose directory names one.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_ZIPOLD
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_zipold.r
-            ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/unc_shrink.c
-            ${ENGINE_DIR}/src/unc_reduce.c
-            ${ENGINE_DIR}/src/unc_implode.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_zipold.c
-            ${ENGINE_DIR}/tools/overlay/ovl_zipold.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/unc_shrink.c
-            ${ENGINE_DIR}/src/unc_reduce.c
-            ${ENGINE_DIR}/src/unc_implode.c
-            ${OVL_DEPS})
-
-# Tar's reader, with the Mac OS X sidecars it puts on a file (a copy of
-# them is in the zip image).
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_tar.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_TAR
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_tar.r
-            ${ENGINE_DIR}/tools/overlay/ovl_tar.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_tar.c
-            ${ENGINE_DIR}/src/fmt_tar_probe.c
-            ${ENGINE_DIR}/src/unc_sidecar.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_tar.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_tar.c
-            ${ENGINE_DIR}/src/fmt_tar_probe.c
-            ${ENGINE_DIR}/src/unc_sidecar.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_martome.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_MARTOME
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_martome.r
-            ${ENGINE_DIR}/tools/overlay/ovl_martome.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_mar.c
-            ${ENGINE_DIR}/src/fmt_mar_probe.c
-            ${ENGINE_DIR}/src/fmt_lz4.c
-            ${ENGINE_DIR}/src/fmt_abk.c
-            ${ENGINE_DIR}/src/fmt_abkset.c
-            ${ENGINE_DIR}/src/fmt_tome.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_martome.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_codecs_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_mar.c
-            ${ENGINE_DIR}/src/fmt_mar_probe.c
-            ${ENGINE_DIR}/src/fmt_lz4.c
-            ${ENGINE_DIR}/src/fmt_abk.c
-            ${ENGINE_DIR}/src/fmt_abkset.c
-            ${ENGINE_DIR}/src/fmt_tome.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_binhex.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_BINHEX
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_binhex.r
-            ${ENGINE_DIR}/tools/overlay/ovl_binhex.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_binhex.c
-            ${ENGINE_DIR}/src/fmt_hecx.c
-            ${ENGINE_DIR}/src/fmt_binhex_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_binhex.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_binhex.c
-            ${ENGINE_DIR}/src/fmt_hecx.c
-            ${ENGINE_DIR}/src/fmt_binhex_probe.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_macbin.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_MACBIN
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_macbin.r
-            ${ENGINE_DIR}/tools/overlay/ovl_macbin.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_macbinary.c
-            ${ENGINE_DIR}/src/fmt_applesingle.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_macbin.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_macbinary.c
-            ${ENGINE_DIR}/src/fmt_applesingle.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_btoa.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_BTOA
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_btoa.r
-            ${ENGINE_DIR}/tools/overlay/ovl_btoa.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_btoa.c
-            ${ENGINE_DIR}/src/fmt_btoa_probe.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_btoa.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_btoa.c
-            ${ENGINE_DIR}/src/fmt_btoa_probe.c
-            ${OVL_DEPS})
-
-# Unix compress: its own image. It calls only the codecs' LZW, and was kept
-# with zlib and the zip reader's 30 KB until 2026-12-15. The PROBE stays out,
-# with every other probe.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_compressz.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_COMPRESSZ
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_compressz.r
-            ${ENGINE_DIR}/tools/overlay/ovl_compressz.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_compressz.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_compressz.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_compressz.c
-            ${OVL_DEPS})
-
-# ShrinkIt / NuFX and its bzip2 thread format: its own image, the 22nd.
-# Nothing calls into it and it calls nothing but the codecs image's LZW and
-# canonical Huffman (through the host vector, as every image does).
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufx.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_NUFX
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufx.r
-            ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
-            ${ENGINE_DIR}/tools/overlay/ovl_nufxcall.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_nufx.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_nufx.c
-            ${ENGINE_DIR}/tools/overlay/ovl_nufxcall.c
-            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_nufx.c
-            ${OVL_DEPS})
-
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufxz.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_NUFXZ
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_nufxz.r
-            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_nufx_defl.c
-            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_nufxz.c
-            ${ENGINE_DIR}/tools/overlay/ovl_nufxz.h
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_nufx_defl.c
-            ${ENGINE_DIR}/src/fmt_nufx_bz2.c
-            ${OVL_DEPS})
-
-# yEnc. Its own image, as btoa has: nothing calls into it and it calls
-# nothing. The PROBE stays out, with every other probe.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_yenc.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_YENC
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_yenc.r
-            ${ENGINE_DIR}/tools/overlay/ovl_yenc.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_yenc.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_yenc.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_yenc.c
-            ${OVL_DEPS})
-
-# AppleLink packages. The PROBE is not in the image — it is resident, like
-# every other probe — so this is the walk and the two fork readers alone,
-# and the LZW they call is the codecs image's.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sqp.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SQP
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sqp.r
-            ${ENGINE_DIR}/tools/overlay/ovl_sqp.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${ENGINE_DIR}/src/fmt_sqp.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sqp.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_gen.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/fmt_sqp.c
-            ${OVL_DEPS})
-# The sniffer and every probe, and which set a file belongs to (unc_segid.c
-# and the schemes' describe and match, which share the probes' parsers), in
-# one image run from the bundle before the release and in no keep set
-# (DECISIONS.md 2026-10-21, *the probes that left with the bundle*). Listed by file, not by glob: tools/overlay/images.py
-# reads THIS rule to build the same image for the host lane. Its forwards
-# file leaves out the one probe the image defines and two decoders reach
-# through the vector, unc_macbinary_probe.
-add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_sniff.r
-    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_SNIFF
-            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_sniff.r
-            ${ENGINE_DIR}/tools/overlay/ovl_sniff.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sittrack.c
-            ${ENGINE_DIR}/src/unc_sniff.c
-            ${ENGINE_DIR}/src/fmt_applesingle_probe.c
-            ${ENGINE_DIR}/src/fmt_arc_probe.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-            ${ENGINE_DIR}/src/fmt_binhex_probe.c
-            ${ENGINE_DIR}/src/fmt_btoa_probe.c
-            ${ENGINE_DIR}/src/fmt_yenc_probe.c
-            ${ENGINE_DIR}/src/fmt_nufx_probe.c
-            ${ENGINE_DIR}/src/fmt_yencseg_probe.c
-            ${ENGINE_DIR}/src/fmt_cpt_probe.c
-            ${ENGINE_DIR}/src/fmt_cptseg_probe.c
-            ${ENGINE_DIR}/src/fmt_dd_probe.c
-            ${ENGINE_DIR}/src/fmt_ddseg_probe.c
-            ${ENGINE_DIR}/src/fmt_exo_probe.c
-            ${ENGINE_DIR}/src/fmt_lzh_probe.c
-            ${ENGINE_DIR}/src/fmt_macbinary_probe.c
-            ${ENGINE_DIR}/src/fmt_mar_probe.c
-            ${ENGINE_DIR}/src/fmt_abk_probe.c
-            ${ENGINE_DIR}/src/fmt_lz4_probe.c
-            ${ENGINE_DIR}/src/fmt_tome_probe.c
-            ${ENGINE_DIR}/src/fmt_mime_probe.c
-            ${ENGINE_DIR}/src/fmt_mimeseg_probe.c
-            ${ENGINE_DIR}/src/fmt_now_probe.c
-            ${ENGINE_DIR}/src/fmt_packit_probe.c
-            ${ENGINE_DIR}/src/fmt_pf_probe.c
-            ${ENGINE_DIR}/src/fmt_sit5_probe.c
-            ${ENGINE_DIR}/src/fmt_sit_probe.c
-            ${ENGINE_DIR}/src/fmt_sitseg_probe.c
-            ${ENGINE_DIR}/src/fmt_sitseg_end.c
-            ${ENGINE_DIR}/src/unc_encinfo.c
-            ${ENGINE_DIR}/src/unc_peek.c
-            ${ENGINE_DIR}/src/fmt_spacesaver_probe.c
-            ${ENGINE_DIR}/src/fmt_sqp_probe.c
-            ${ENGINE_DIR}/src/fmt_superdisk_probe.c
-            ${ENGINE_DIR}/src/fmt_tar_probe.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_zipseg_probe.c
-            ${ENGINE_DIR}/src/unc_segid.c
-            ${ENGINE_DIR}/src/fmt_cptseg.c
-            ${ENGINE_DIR}/src/fmt_ddseg.c
-            ${ENGINE_DIR}/src/fmt_mimeseg.c
-            ${ENGINE_DIR}/src/fmt_sitseg.c
-            ${ENGINE_DIR}/src/fmt_abkset.c
-            ${ENGINE_DIR}/src/fmt_pf.c
-    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_sniff.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_forwards_sniff_gen.c
-            ${ENGINE_DIR}/tools/overlay/ovl_sittrack.c
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
-            ${ENGINE_DIR}/src/unc_sniff.c
-            ${ENGINE_DIR}/src/fmt_applesingle_probe.c
-            ${ENGINE_DIR}/src/fmt_arc_probe.c
-            ${ENGINE_DIR}/src/fmt_b64_probe.c
-            ${ENGINE_DIR}/src/fmt_binhex_probe.c
-            ${ENGINE_DIR}/src/fmt_btoa_probe.c
-            ${ENGINE_DIR}/src/fmt_yenc_probe.c
-            ${ENGINE_DIR}/src/fmt_nufx_probe.c
-            ${ENGINE_DIR}/src/fmt_yencseg_probe.c
-            ${ENGINE_DIR}/src/fmt_cpt_probe.c
-            ${ENGINE_DIR}/src/fmt_cptseg_probe.c
-            ${ENGINE_DIR}/src/fmt_dd_probe.c
-            ${ENGINE_DIR}/src/fmt_ddseg_probe.c
-            ${ENGINE_DIR}/src/fmt_exo_probe.c
-            ${ENGINE_DIR}/src/fmt_lzh_probe.c
-            ${ENGINE_DIR}/src/fmt_macbinary_probe.c
-            ${ENGINE_DIR}/src/fmt_mar_probe.c
-            ${ENGINE_DIR}/src/fmt_abk_probe.c
-            ${ENGINE_DIR}/src/fmt_lz4_probe.c
-            ${ENGINE_DIR}/src/fmt_tome_probe.c
-            ${ENGINE_DIR}/src/fmt_mime_probe.c
-            ${ENGINE_DIR}/src/fmt_mimeseg_probe.c
-            ${ENGINE_DIR}/src/fmt_now_probe.c
-            ${ENGINE_DIR}/src/fmt_packit_probe.c
-            ${ENGINE_DIR}/src/fmt_pf_probe.c
-            ${ENGINE_DIR}/src/fmt_sit5_probe.c
-            ${ENGINE_DIR}/src/fmt_sit_probe.c
-            ${ENGINE_DIR}/src/fmt_sitseg_probe.c
-            ${ENGINE_DIR}/src/fmt_sitseg_end.c
-            ${ENGINE_DIR}/src/unc_encinfo.c
-            ${ENGINE_DIR}/src/unc_peek.c
-            ${ENGINE_DIR}/src/fmt_spacesaver_probe.c
-            ${ENGINE_DIR}/src/fmt_sqp_probe.c
-            ${ENGINE_DIR}/src/fmt_superdisk_probe.c
-            ${ENGINE_DIR}/src/fmt_tar_probe.c
-            ${ENGINE_DIR}/src/fmt_uu_probe.c
-            ${ENGINE_DIR}/src/fmt_zipseg_probe.c
-            ${ENGINE_DIR}/src/unc_segid.c
-            ${ENGINE_DIR}/src/fmt_cptseg.c
-            ${ENGINE_DIR}/src/fmt_ddseg.c
-            ${ENGINE_DIR}/src/fmt_mimeseg.c
-            ${ENGINE_DIR}/src/fmt_sitseg.c
-            ${ENGINE_DIR}/src/fmt_abkset.c
-            ${ENGINE_DIR}/src/fmt_pf.c
-            ${OVL_DEPS})
 # The destination dialog and a set's setup: shell code in images of their
 # own, bundled so that they are read at launch and given back with the bundle
 # (mac/macextract_mac.c, UNC_SHELL_IMAGES). The eager lifetime links them in
@@ -1323,27 +575,8 @@ endif()
 if("$ENV{UNC_AT_DESTCOUNT}")
     set(OVL_SHELL_DEFS "${OVL_SHELL_DEFS} -DUNC_AT_DESTCOUNT")
 endif()
-foreach(img destdlg segsetup segrun)
-    string(TOUPPER ${img} IMG)
-    add_custom_command(
-        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_${img}.r
-        COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_${IMG}
-                OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
-                "OVL_DEFS=${OVL_SHELL_DEFS}"
-                sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
-                ${CMAKE_CURRENT_BINARY_DIR}/ovl_${img}.r
-                ${ENGINE_DIR}/tools/overlay/ovl_${img}.c
-        DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_${img}.c
-                ${CMAKE_CURRENT_SOURCE_DIR}/macextract_strings.h
-                ${CMAKE_CURRENT_SOURCE_DIR}/seg_setup.inc.c
-                ${CMAKE_CURRENT_SOURCE_DIR}/seg_run.inc.c
-                ${ENGINE_DIR}/src/unc_segment.c
-                ${CMAKE_CURRENT_SOURCE_DIR}/release_plan.inc.c
-                ${ENGINE_DIR}/src/unc_images.h
-                ${CMAKE_CURRENT_SOURCE_DIR}/seg_types.h
-                ${CMAKE_CURRENT_SOURCE_DIR}/fm_inline.h
-                ${OVL_DEPS})
-endforeach()
+# One rule an image, written from the table (tools/overlay/gen_images.py).
+include(${CMAKE_CURRENT_BINARY_DIR}/ovl_images_rules.cmake)
 # The bundle. Depends on the per-format .r rules only so that their .bin
 # side-products exist; mkoverlay.sh writes <out>.bin beside <out>.r.
 #
@@ -1354,7 +587,7 @@ endforeach()
 # nothing else.
 set(OVL_BUNDLE_ARGS "")
 set(OVL_BUNDLE_DEPS "")
-foreach(img ${OVL_FORMAT_IMAGES})
+foreach(img ${OVL_FORMAT_IMAGES} ${OVL_SHELL_IMAGES})
     string(TOUPPER ${img} IMG)
     list(APPEND OVL_BUNDLE_ARGS
          OVL_ID_${IMG}:${CMAKE_CURRENT_BINARY_DIR}/ovl_${img}.bin)
@@ -1366,14 +599,8 @@ add_custom_command(
             ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
             --bin ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.bin
             ${OVL_BUNDLE_ARGS}
-            OVL_ID_DESTDLG:${CMAKE_CURRENT_BINARY_DIR}/ovl_destdlg.bin
-            OVL_ID_SEGSETUP:${CMAKE_CURRENT_BINARY_DIR}/ovl_segsetup.bin
-            OVL_ID_SEGRUN:${CMAKE_CURRENT_BINARY_DIR}/ovl_segrun.bin
     DEPENDS
             ${OVL_BUNDLE_DEPS}
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_destdlg.r
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_segsetup.r
-            ${CMAKE_CURRENT_BINARY_DIR}/ovl_segrun.r
             ${ENGINE_DIR}/tools/overlay/mkbundle.py
             ${ENGINE_DIR}/tools/overlay/ovlid.py
             ${ENGINE_DIR}/tools/overlay/overlay.h)

@@ -16,17 +16,7 @@
 #include "overlay.h"
 #include "ovl_host_gen.h"
 
-/* Every argument of unc_inflate_raw. */
-typedef struct ZlibArgs {
-    UncBufIn *in;
-    UncAlloc *al;
-    uint8_t  *obuf;
-    uint32_t  ocap;
-    uint32_t  maxout;
-    uint32_t *produced;
-    uint32_t *crc;
-    int     (*emit)(void *ctx, const uint8_t *p, int32_t n);
-    void     *ectx;
-} ZlibArgs;
+/* ZlibArgs is generated from src/unc_images.h (UNC_CALL_ARGS). */
+#include "ovl_calls_gen.h"
 
 #endif

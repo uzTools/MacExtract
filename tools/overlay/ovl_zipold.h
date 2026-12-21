@@ -13,17 +13,7 @@
 #include "overlay.h"
 #include "ovl_host_gen.h"
 
-typedef struct ZipOldArgs {
-    UncAlloc *al;
-    UncBufIn *in;
-    uint32_t  p;                /* Implode's flags, Reduce's factor */
-    uint32_t  usize;
-    uint32_t *crc;
-    uint32_t  mmlbug;           /* Implode's */
-    uint8_t  *obuf;             /* Shrink's and Reduce's */
-    uint32_t  ocap;
-    UncPutRun emit;
-    void     *ectx;
-} ZipOldArgs;
+/* ZipOldArgs is generated from src/unc_images.h (UNC_CALL_ARGS). */
+#include "ovl_calls_gen.h"
 
 #endif

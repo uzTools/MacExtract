@@ -67,10 +67,14 @@ def calls(body, macro):
         m = re.compile(r"\b%s\s*\(" % macro).search(body, i)
         if not m:
             return out
-        depth, j, args, start = 1, m.end(), [], m.end()
+        depth, j, args, start, quoted = 1, m.end(), [], m.end(), False
         while depth:
             c = body[j]
-            if c == "(":
+            if c == '"':
+                quoted = not quoted      # a string's commas and parens
+            elif quoted:
+                pass
+            elif c == "(":
                 depth += 1
             elif c == ")":
                 depth -= 1

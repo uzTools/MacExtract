@@ -68,148 +68,24 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 #define OVL_CRYPT_FREE        23  /* give the key-setup table back */
 #define OVL_CRYPT_PF          24  /* Private File: RC4 under MD5(password) */
 
-/* The SpaceSaver overlay — a DECODER rather than a cipher, and the first
- * proof that a decoder can be one at all. It is 'OVLY' 129: a separate
- * resource from the ciphers, because an encrypted zip has no reason to load
- * a SpaceSaver decoder or the other way round. */
-/* In the EAGER lifetime, which is what ships, all seventeen images live in ONE
+/* The images' ids. They are the table's (src/unc_images.h, UNC_IMAGES), which
+ * is the one place an image is declared; this makes the C names of them.
+ *
+ * In the EAGER lifetime, which is what ships, all the images live in ONE
  * resource, 'OVLY' 128, read once at launch (tools/overlay/mkbundle.py). The
- * per-image ids below are then indexes INTO that bundle rather than resource
- * numbers; under UNC_OVL_LAZY=1 they are the resource numbers themselves. */
+ * per-image ids are then indexes INTO that bundle rather than resource
+ * numbers; under UNC_OVL_LAZY=1 they are the resource numbers themselves.
+ *
+ * OVL_IMAGE_MAX is how many there are, for sizing a table rather than for
+ * numbering one: mac/ovl_load_lazy.c keeps a loaded image per slot. Ids run
+ * from OVL_ID_BUNDLE and are never reused; tools/overlay/ovlid.py reads the
+ * same table for the build. */
+#include "unc_images.h"
 #define OVL_ID_BUNDLE        128
-#define OVL_ID_CRYPT         128
-#define OVL_ID_SPACESAVER    129
-#define OVL_ID_CPT           130   /* Compact Pro, and its sets' match.
-                                    * DiskDoubler left it 2026-12-19
-                                    * (OVL_ID_DD)                       */
-#define OVL_ID_LZH           131
-#define OVL_ID_ARC           132
-#define OVL_ID_NOW           133
-#define OVL_ID_SUPERDISK     134
-#define OVL_ID_PACKIT        135
-#define OVL_ID_TEXT          136   /* MIME. uuencode and base64 left it
-                                    * 2026-12-20 (OVL_ID_UUB64): a MIME part
-                                    * may be either, and calls it through
-                                    * the host's `call` (ovl_uub64.h)   */
-#define OVL_ID_STUFFIT       137   /* StuffIt classic and StuffIt 5, which
-                                    * share the methods. Private File's
-                                    * reader left it for the sniffer's
-                                    * image 2026-12-15 (a format that keeps
-                                    * the whole bundle runs from the image
-                                    * that is always in it)             */
-#define OVL_ID_EXO           138   /* gzip — and zlib, which zip's reader
-                                    * (OVL_ID_ZIP) calls into. Unix compress
-                                    * left it 2026-12-15, ovl_compressz
-                                    * below; zip's reader 2026-12-19    */
-#define OVL_ID_CODECS        139   /* the shared machinery, which patches
-                                    * itself into the host vector         */
-/* BinHex and btoa stand alone: only MIME calls into uu and base64. Splitting
- * these two out means opening a .hqx loads ~3 KB rather than the 15,864 B
- * the whole text group cost — which is the difference between a decoder that
- * fits a small machine and one that does not. Measured by nm over the
- * objects, not assumed. */
-#define OVL_ID_BINHEX        140   /* BinHex 4, .hex, .hcx and .dl. MacBinary
-                                    * and AppleSingle/AppleDouble were here
-                                    * from 2026-10-25 to 2026-12-19
-                                    * (OVL_ID_MACBIN)                   */
-#define OVL_ID_BTOA          141   /* btoa/atob, which nothing calls into
-                                    * and which calls nothing            */
-#define OVL_ID_SQP           142   /* AppleLink packages. Its own image for
-                                    * the same reason as the two above: it
-                                    * calls into the codecs image for LZW
-                                    * and nothing calls into it         */
-#define OVL_ID_TAR           143   /* tar's reader and the Mac OS X
-                                    * sidecars it puts on a file (a copy of
-                                    * them is in OVL_ID_ZIP). This was
-                                    * `ovl_zipold`, which held zip's Shrink,
-                                    * Reduce and Implode beside them until
-                                    * 2026-12-19: the id stays with tar
-                                    * because a run row names its image in
-                                    * five bits (mac/ovl_shim.c, RUN), and
-                                    * those three moved to 162. MAR, the LZ4
-                                    * frame, Apple Backup and the Tome left
-                                    * it 2026-12-19 (OVL_ID_MARTOME) */
-
-/* How many images there can be, for sizing a table rather than for numbering
- * one: mac/ovl_load_lazy.c keeps a loaded image per slot and must not be able
- * to overflow when an id is added above. Ids run from OVL_ID_BUNDLE and are
- * dense; this is the count with room to spare, and ovlid.py is what keeps the
- * numbers themselves in one place. */
-#define OVL_ID_SNIFF         144   /* the sniffer and every probe. Run from
-                                    * the bundle before the release and in
-                                    * no keep set: a probe decides which
-                                    * image is kept, and is not that image
-                                    * (DECISIONS.md 2026-10-21) */
-#define OVL_ID_DESTDLG       145   /* the destination
-                                    * dialog with its New Folder button.
-                                    * Shell code, the only image that calls
-                                    * the Toolbox; run from the bundle
-                                    * before the release, in no keep set */
-#define OVL_ID_SEGSETUP      146   /* a segmented set's
-                                   * setup, before the join (seg_setup.inc.c). */
-#define OVL_ID_SEGRUN        147   /* a set's run-time shell code
-                                   * (seg_run.inc.c): kept by a set */
-#define OVL_ID_YENC          148   /* yEnc, which nothing calls into and
-                                    * which calls nothing: its own image,
-                                    * as btoa has, for the reader of the
-                                    * code (DECISIONS.md 2026-12-14, *the
-                                    * encoding Usenet took up*)         */
-#define OVL_ID_NUFX          149   /* ShrinkIt / NuFX, which nothing calls into
-                                    * and which calls nothing: its own image
-                                    * (DECISIONS.md 2026-12-15, *the Apple II's
-                                    * archive*)                         */
-#define OVL_ID_COMPRESSZ     150   /* Unix compress, which calls only the
-                                    * codecs' LZW and was kept with zlib's
-                                    * 30 KB until it left ovl_exo
-                                    * (DECISIONS.md 2026-12-15, *the .Z
-                                    * that kept zlib*)                 */
-/* StuffIt's four large methods, each an image of its own, called by the
- * StuffIt image through the host's `call` (ovl_sitcall.c) and kept only
- * where the archive can use them (mac/release_plan.inc.c). */
-#define OVL_ID_SIT13         151   /* method 13, LZSS + Huffman      */
-#define OVL_ID_SIT14         152   /* method 14, the installer's     */
-#define OVL_ID_ARSENIC       153   /* method 15, Arsenic             */
-#define OVL_ID_CCUBE         154   /* `JPEG Lossy`'s C-Cube decoder   */
-/* DiskDoubler, which linked into Compact Pro's image to share its RLE and
- * LZH forks: since 2026-12-19 its own, carrying a copy of those two, so that
- * neither format keeps the other's reader. */
-#define OVL_ID_DD            155
-/* Tome, MAR, LZ4 and Apple Backup, which `ovl_zipold` carried beside tar
- * and zip's old methods until 2026-12-19. */
-#define OVL_ID_MARTOME       156
-/* Zip's reader, which was in `ovl_exo` beside gzip's and zlib's (zlib stays
- * there, and a zip keeps both). */
-#define OVL_ID_ZIP           157
-/* MacBinary and AppleSingle/AppleDouble, which `ovl_binhex` carried beside
- * BinHex's own until 2026-12-19. */
-#define OVL_ID_MACBIN        158
-/* ShrinkIt's deflate and bzip2 threads, and SpaceSaver's methods 3 and 4:
- * each an image the format's own image calls through the host's `call`,
- * kept only where an archive's headers name one of its methods
- * (mac/release_plan.inc.c). */
-/* uuencode and base64, which `ovl_text` carried beside MIME until
- * 2026-12-20: `.uu` and `.b64` run from it, and MIME calls it through the
- * host's `call` (ovl_uub64.h). A run row names its image in five bits, so it
- * takes the last low id and ShrinkIt's deflate and bzip2 (OVL_ID_NUFXZ,
- * never a run row) moved up to 165. */
-#define OVL_ID_UUB64         159
-#define OVL_ID_SSALG         160
-#define OVL_ID_LZHDYN        161   /* LZH's -lh2- and -lh3-, likewise    */
-/* Zip's Shrink, Reduce and Implode, PKZIP 0.9x's methods: called by the zip
- * image through the host's `call` (ovl_zipold.h), never from a run row, and
- * kept only by a zip whose directory names one of them. */
-#define OVL_ID_ZIPOLD        162
-/* SuperDisk!'s SlowFastA and SlowFastB (methods 10 and 11): called by the
- * SuperDisk! image through the host's `call` (ovl_sdlz.h), never from a run
- * row, and kept only by an archive whose headers name a method of 10 or
- * more. */
-#define OVL_ID_SDLZ          163
-/* ARC's Crushed and Distilled (PAK's methods 0x0a and 0x0b): called by the
- * ARC image through the host's `call` (ovl_arcpak.h), never from a run row,
- * and kept only by an archive whose headers name method 10 or 11. */
-#define OVL_ID_ARCPAK        164
-#define OVL_ID_NUFXZ         165
-#define OVL_IMAGE_MAX         38
+#define OVL_ID_ENUM(name, id, role, files) OVL_ID_##name = id,
+#define OVL_ID_COUNT(name, id, role, files) + 1
+enum { UNC_IMAGES(OVL_ID_ENUM) };
+enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 
 #define OVL_SPACESAVER_EXTRACT 30
 #define OVL_CPT_EXTRACT        31

@@ -25,7 +25,11 @@ from a compile error into a wrong call at run time.
 
 The symbol list is below, in this file, because it IS the interface: adding a
 decoder to an overlay means adding whatever it calls here, and the build fails
-loudly (undefined reference) if something is missing.
+loudly (undefined reference) if something is missing. Which of them the codecs
+image exports is not listed: it is what the sources of the table's VECTOR
+image (src/unc_images.h) define.
+
+It also writes the call shims the table gives a prototype (mkcalls.py).
 """
 import os
 import re
@@ -72,12 +76,40 @@ SNIFF = ["unc_macbinary_probe", "unc_macbinary_meta", "unc_as_record"]
 # vector when it loads, so a decoder overlay calls them exactly as before and
 # never knows the difference. What that buys is that they are in memory only
 # while some decoder wants them.
-CODECS = """
-unc_bitin_align unc_bitin_bits unc_bitin_bits_le unc_bitin_bytepos
-unc_bitin_init unc_bitin_init_le unc_canon_build unc_canon_build_ext
-unc_canon_decode unc_huff_decode unc_huff_read_tree unc_lzah_decode
-unc_lzw_free unc_lzw_init unc_lzw_read
-""".split()
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import unc_images  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mkcalls  # noqa: E402
+
+
+def codec_symbols():
+    """What the VECTOR image exports: the functions its engine sources
+    define (src/unc_images.h, the one image of that role), so that the list
+    is the files' and not a second copy of them."""
+    srcs = [f.path for im in unc_images.image_rows() if im.role == "VECTOR"
+            for f in im.files if f.path.startswith("src/") and not f.dep]
+    out = []
+    for p in srcs:
+        text = re.sub(r"/\*.*?\*/", " ",
+                      open(os.path.join(ROOT, p), encoding="utf-8").read(),
+                      flags=re.S)
+        out += re.findall(r"^(?!static|typedef|#)[A-Za-z_][\w \t*]*?\b"
+                          r"(unc_\w+)\s*\([^;{]*\)\s*\{", text, re.M)
+    if len(out) < 10:
+        raise SystemExit("mkforwards: the VECTOR image's sources define %d "
+                         "functions — the pattern or the row changed"
+                         % len(out))
+    missing = [n for n in out if n not in SYMBOLS]
+    if missing:
+        raise SystemExit("mkforwards: the VECTOR image defines %s, which is "
+                         "not in SYMBOLS (the vector has no slot for it)"
+                         % missing)
+    return out
+
+
+CODECS = codec_symbols()
 
 # Zip's Shrink, Reduce and Implode and the Mac OS X sidecars were here as a
 # third set, patched into the vector by `ovl_zipold`, until 2026-12-19: the
@@ -224,11 +256,7 @@ def declarations(root):
 
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
-    root = os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))))
-    root = os.path.join(root, "unclassic") if not os.path.exists(
-        os.path.join(root, "src")) else root
-    decls, err = declarations(root)
+    decls, err = declarations(ROOT)
     if err:
         print("mkforwards: " + err, file=sys.stderr)
         return 1
@@ -281,6 +309,7 @@ def main():
                         ("ovl_forwards_codecs_gen.c", CODECS),
                         ("ovl_forwards_sniff_gen.c", SNIFF)):
         write_forwards(os.path.join(outdir, fname), decls, sig, skip)
+    mkcalls.write(outdir)
     print("mkforwards: %d symbol(s), %d of them in the codecs overlay"
           % (len(SYMBOLS), len(CODECS)))
     return 0

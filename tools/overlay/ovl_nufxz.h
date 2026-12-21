@@ -11,16 +11,8 @@
 #include "overlay.h"
 #include "ovl_host_gen.h"
 
-typedef struct NufxZArgs {
-    UncBufIn *in;
-    UncAlloc *al;
-    const uint8_t *h;           /* deflate's: the zlib header's two bytes */
-    uint32_t  total;
-    int     (*emit)(void *ctx, const uint8_t *p, int32_t n);
-    void     *ctx;
-    uint8_t  *stage;
-    uint32_t  cap;
-} NufxZArgs;
+/* NufxZArgs is generated from src/unc_images.h (UNC_CALL_ARGS). */
+#include "ovl_calls_gen.h"
 
 /* fmt_nufx_defl.c's and fmt_nufx_bz2.c's, as the two images see them. */
 int unc_nufx_inflate(UncBufIn *in, UncAlloc *al, const uint8_t h[2],

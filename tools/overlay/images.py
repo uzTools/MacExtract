@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""images.py — which sources make up each overlay image, read from the BUILD.
+"""images.py — which sources make up each overlay image, read from the TABLE.
 
-`mac/CMakeLists.txt` is where the decoders' images are defined, one
-`add_custom_command` each, and it is the only place that list may live: a
-second copy is a host-side test grading images that are not the ones the
-Macintosh runs. So this parses it rather than restating it, and fails loudly
-if the shape it expects is gone.
+`src/unc_images.h` is where the images are declared, one row each, and the
+only place that list may live: a second copy is a host-side test grading
+images that are not the ones the Macintosh runs. This reads it (through
+tools/unc_images.py) and fails loudly if what it holds is not consistent:
+the roles, the files, the calls, the ids.
 
     tools/overlay/images.py            # one line per image: ID source...
-    tools/overlay/images.py --check    # just assert the parse
+    tools/overlay/images.py --check    # just assert the table
     tools/overlay/images.py --names    # their names, in id order (the build's)
     tools/overlay/images.py --count    # how many; --shell-count, the shell's
     tools/overlay/images.py --c-ids    # their ids as a C list (the loader test)
@@ -17,76 +17,101 @@ if the shape it expects is gone.
 
 Used by tests/run_overlay_host.sh, which builds the same images with the
 m68k-linux toolchain and runs the real loader against them off the Macintosh
-(tests/ovlbox/README.md).
+(tests/ovlbox/README.md). The Macintosh build's own rules are written from the
+same rows by tools/overlay/gen_images.py.
 """
 import os
-import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if not os.path.isdir(os.path.join(ROOT, "mac")):
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CMAKE = os.path.join(ROOT, "mac", "CMakeLists.txt")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import unc_images  # noqa: E402
 
-HEADER = os.path.join(ROOT, "tools", "overlay", "overlay.h")
-
-# The list is asserted against overlay.h's ids, not against a count kept
-# here: an image added to the build and not to the host lane is exactly the
-# drift this file exists to prevent, and a parse that silently finds
-# thirteen would hide it. Every OVL_ID_* but the bundle's and the shell's
-# own images (the build's `foreach(img ...)` rule, Toolbox code) must be
-# one rule below, and every rule one id.
+# What the build writes into its directory (mkforwards.py, mkcalls.py): the
+# `$B/` files an image's row may name.
+FORWARDS = ["ovl_forwards_gen.c", "ovl_forwards_codecs_gen.c",
+            "ovl_forwards_sniff_gen.c"]
 
 
-def header_ids(path=HEADER):
-    """overlay.h's image ids, as {OVL_ID_*: number}, the bundle's left out."""
-    text = open(path, encoding="utf-8").read()
-    return {m.group(1): int(m.group(2)) for m in
-            re.finditer(r"^#define\s+(OVL_ID_\w+)\s+(\d+)", text, re.M)
-            if m.group(1) != "OVL_ID_BUNDLE"}
+def shell_images():
+    """The shell's own images, which are Toolbox code."""
+    return [i.name.lower() for i in unc_images.image_rows()
+            if i.role == "SHELL"]
 
 
-def shell_images(path=CMAKE):
-    """The shell's own images: the names the build's one `foreach(img ...)`
-    rule for them makes."""
-    text = open(path, encoding="utf-8").read()
-    m = re.search(r"foreach\(img ([a-z ]+)\)\s*\n\s*string\(TOUPPER", text)
-    if not m:
-        raise SystemExit("images.py: mac/CMakeLists.txt has no rule for the "
-                         "shell's images")
-    return m.group(1).split()
-
-
-def images(path=CMAKE):
-    text = open(path, encoding="utf-8").read()
+def problems(root=ROOT, text=None):
+    """What is inconsistent in the table (the file's, or `text`), one line
+    each."""
+    rows = unc_images.image_rows(text)
+    calls = unc_images.calls(text)
     out = []
-    # One rule per image: `OVL_ID=<name> ... mkoverlay.sh <out.r> <sources...>`
-    # up to the DEPENDS that ends the COMMAND.
-    for m in re.finditer(r"OVL_ID=(OVL_ID_\w+)(.*?)DEPENDS", text, re.S):
-        ident, body = m.group(1), m.group(2)
-        if "mkoverlay.sh" not in body:
-            continue
-        srcs = []
-        for tok in re.findall(r"\$\{(?:ENGINE_DIR|CMAKE_CURRENT_BINARY_DIR)\}/([\w./-]+)",
-                              body.split("mkoverlay.sh", 1)[1]):
-            if tok.endswith(".r"):          # the output, not a source
-                continue
-            srcs.append(tok)
-        if srcs:
-            out.append((ident, srcs))
+    ids = [r.id for r in rows]
+    if len(set(ids)) != len(ids):
+        out.append("two images share an id")
+    if min(ids) != 128:
+        out.append("ids do not start at OVL_ID_BUNDLE (128)")
+    meth = {i for _g, i, _m in unc_images.methods(text)}
+    roles = {}
+    for r in rows:
+        roles.setdefault(r.role, []).append(r.name)
+        if (r.role == "METHOD") != (r.name in meth):
+            out.append("%s: role %s, and it %s a UNC_METHOD_IMAGES row"
+                       % (r.name, r.role,
+                          "has" if r.name in meth else "has no"))
+        gen = [f.path for f in r.files if f.build]
+        made = FORWARDS + unc_images.calls_generated(calls)
+        for g in gen:
+            if g not in made:
+                out.append("%s: $B/%s is written by nothing" % (r.name, g))
+        for f in r.files:
+            if not f.build and not os.path.isfile(os.path.join(root, f.path)):
+                out.append("%s: no file %s" % (r.name, f.path))
+        if r.files[0].path != "tools/overlay/ovl_%s.c" % r.name.lower():
+            out.append("%s: its first file is not ovl_%s.c"
+                       % (r.name, r.name.lower()))
+        if r.role == "SHELL" and gen:
+            out.append("%s: a shell image links no host forwards" % r.name)
+        if r.role in ("CONTAINER", "METHOD", "VECTOR") and not [g for g in gen if "forwards" in g]:
+            out.append("%s: no host forwards file" % r.name)
+    for want, n in (("VECTOR", 1), ("SHELL", 3)):
+        if len(roles.get(want, [])) != n:
+            out.append("%d %s images, expected %d"
+                       % (len(roles.get(want, [])), want, n))
+    if roles.get("VECTOR") and not any(
+            f.path == "ovl_forwards_codecs_gen.c" for r in rows
+            if r.role == "VECTOR" for f in r.files):
+        out.append("the VECTOR image links no ovl_forwards_codecs_gen.c")
+    # a source that leaves the resident link does so in every image that
+    # compiles it, or two images would disagree what the application keeps
+    seen = {}
+    for r in rows:
+        for f in r.files:
+            if not f.build and not f.dep:
+                seen.setdefault(f.path, set()).add(f.resident)
+    out += ["%s: `!` in one image's row and not another's" % p
+            for p, v in seen.items() if len(v) > 1]
+    names = {r.name for r in rows}
+    bundle = {r.name: [f.path for f in r.files] for r in rows}
+    for c in calls:
+        if c.image not in names:
+            out.append("call %s: no image %s" % (c.func, c.image))
+        if not any(f.path.endswith("ovl_%s.c" % c.shim) for r in rows
+                   for f in r.files):
+            out.append("call %s: no image links ovl_%s.c" % (c.func, c.shim))
     return out
 
 
-def excluded(path=CMAKE):
-    """The engine sources the overlay build takes out of the resident link.
+def images():
+    """[(OVL_ID_NAME, [source path or generated file's bare name])], for the
+    decoders' images, in the table's order."""
+    return [("OVL_ID_" + r.name, [f.path for f in r.files if not f.dep])
+            for r in unc_images.image_rows() if r.role != "SHELL"]
 
-    Same reason as `images()`: mac/CMakeLists.txt is where this is decided, and
-    a host lane that kept its own copy would link a decoder the Macintosh
-    loads from an image — which is the one configuration neither side tests.
-    """
-    text = open(path, encoding="utf-8").read()
-    return re.findall(r'list\(FILTER ENGINE_SRC EXCLUDE REGEX "([\w]+)\\\\\.c\$"\)',
-                      text)
+
+def excluded():
+    return unc_images.resident_out()
 
 
 def main():
@@ -97,20 +122,17 @@ def main():
                   % len(ex), file=sys.stderr)
             return 1
         for name in ex:
-            print(name + ".c")
+            print(name)
         return 0
-    imgs = images()
-    ids = header_ids()
-    want = set(ids) - {"OVL_ID_" + n.upper() for n in shell_images()}
-    got = set(i for i, _ in imgs)
-    if got != want or len(imgs) < 10:
-        print("images.py: mac/CMakeLists.txt builds %s; overlay.h has ids %s"
-              % (sorted(got), sorted(want)), file=sys.stderr)
-        print("images.py: an image in one and not the other, or a parse that "
-              "broke — fix it before trusting any host-side overlay result",
-              file=sys.stderr)
+    bad = problems()
+    if bad:
+        for b in bad:
+            print("images.py: src/unc_images.h: " + b, file=sys.stderr)
+        print("images.py: fix the table before trusting any host-side "
+              "overlay result", file=sys.stderr)
         return 1
-    imgs.sort(key=lambda r: ids[r[0]])
+    ids = unc_images.images()
+    imgs = sorted(images(), key=lambda r: ids[r[0][len("OVL_ID_"):]])
     if "--names" in sys.argv:          # the build's lazy list, in id order
         print(" ".join(i[len("OVL_ID_"):].lower() for i, _ in imgs))
         return 0
@@ -123,16 +145,11 @@ def main():
     if "--c-ids" in sys.argv:          # tests/ovlbox/ovl_load_test.c's kIds
         print("#define OVL_TEST_IDS " + ", ".join(i for i, _ in imgs))
         return 0
-    seen = set()
-    for ident, srcs in imgs:
-        if ident in seen:
-            print("images.py: %s is defined twice" % ident, file=sys.stderr)
-            return 1
-        seen.add(ident)
-        if "--check" not in sys.argv:
-            print("%s %s" % (ident, " ".join(srcs)))
     if "--check" in sys.argv:
         print("images.py: %d images, ok" % len(imgs))
+        return 0
+    for ident, srcs in imgs:
+        print("%s %s" % (ident, " ".join(srcs)))
     return 0
 
 

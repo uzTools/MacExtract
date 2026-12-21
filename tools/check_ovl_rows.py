@@ -54,7 +54,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHIM = ROOT / "mac" / "ovl_shim.c"
 HEADER = ROOT / "src" / "unc_formats.h"
-OVERLAY = ROOT / "tools" / "overlay" / "overlay.h"
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "overlay"))
 import images  # noqa: E402
@@ -83,34 +82,24 @@ def block(text, opener, where, closer="};"):
 RUN_ID_BITS = 5
 
 
-def image_ids(ovl_text):
-    """OVL_ID_* -> number, from tools/overlay/overlay.h's #defines."""
-    return {m.group(1): int(m.group(2)) for m in
-            re.finditer(r"^#define\s+(OVL_ID_\w+)\s+(\d+)\b", ovl_text,
-                        flags=re.M)}
+def image_ids(img_text):
+    """OVL_ID_* -> number, from src/unc_images.h (overlay.h's enum is made
+    from the same rows)."""
+    return {"OVL_ID_" + n: i for n, i in unc_images.images(img_text).items()}
 
 
-def table_problems(img_text, ovl_text, fmts):
-    """src/unc_images.h against overlay.h and the format rows: the same ids
-    (the C refuses to compile without them, and a tool that reads this file
-    must not be told another), every group and image a row names listed,
-    and a keep word's four bits for the group number."""
-    out = []
-    ids_of = image_ids(ovl_text)
-    ids_of.pop("OVL_ID_BUNDLE", None)
+def table_problems(img_text, fmts):
+    """src/unc_images.h itself (tools/overlay/images.py: its roles, files and
+    calls), and against the format rows: every group and image a row names
+    listed, and a keep word's four bits for the group number."""
+    out = ["src/unc_images.h: " + e
+           for e in images.problems(ROOT, img_text)]
     try:
         imgs = unc_images.images(img_text)
         groups = unc_images.groups(img_text)
         methods = unc_images.methods(img_text)
     except SystemExit as e:
         return ["src/unc_images.h: %s" % e]
-    for n, i in imgs.items():
-        if ids_of.get("OVL_ID_" + n) != i:
-            out.append("src/unc_images.h: %s is %d and tools/overlay/overlay."
-                       "h says %s" % (n, i, ids_of.get("OVL_ID_" + n)))
-    for n in ids_of:
-        if n[len("OVL_ID_"):] not in imgs:
-            out.append("src/unc_images.h: no IMAGE row for %s" % n)
     if len(set(imgs.values())) != len(imgs):
         out.append("src/unc_images.h: two images share an id")
     names = [g for g, _ in groups]
@@ -141,18 +130,16 @@ def table_problems(img_text, ovl_text, fmts):
     return out
 
 
-def problems(shim_text, hdr_text, ovl_text=None, img_text=None):
+def problems(shim_text, hdr_text, img_text=None):
     shim = strip_comments(shim_text)
     out = []
-    if ovl_text is None:
-        ovl_text = OVERLAY.read_text()
     if img_text is None:
         img_text = IMAGES.read_text()
-    out += table_problems(img_text, ovl_text, unc_formats.formats(hdr_text))
-    ids_of = image_ids(ovl_text)
+    out += table_problems(img_text, unc_formats.formats(hdr_text))
+    ids_of = image_ids(img_text)
     base = ids_of.get("OVL_ID_CRYPT")
     if base is None or len(ids_of) < 20:
-        out.append("tools/overlay/overlay.h: parsed %d image ids and no "
+        out.append("src/unc_images.h: parsed %d image ids and no "
                    "OVL_ID_CRYPT — this check has stopped checking"
                    % len(ids_of))
     fmts = unc_formats.formats(hdr_text)
@@ -181,7 +168,7 @@ def problems(shim_text, hdr_text, ovl_text=None, img_text=None):
             n = ids_of.get(f.run[0])
             if n is None:
                 out.append("src/unc_formats.h: %s's run row names %s, which "
-                           "tools/overlay/overlay.h does not define"
+                           "src/unc_images.h does not list"
                            % (f.id, f.run[0]))
             elif not 0 <= n - base < (1 << RUN_ID_BITS):
                 out.append("src/unc_formats.h: %s's run row names %s = %d, "
@@ -291,25 +278,26 @@ def main():
                       "caught" % (old.strip(), new.strip()))
                 return 1
         # Each image a run row names, given an id past the field in turn.
-        ovl = OVERLAY.read_text()
+        table = IMAGES.read_text()
+        ids = image_ids(table)
         named = sorted({m.group(1) for m in
                         re.finditer(r"\bRUN\((OVL_ID_\w+),", hdr)})
-        for img in named:
-            moved = re.sub(r"^(#define\s+%s\s+)\d+\b" % img,
-                           lambda m: m.group(1) + str(image_ids(ovl)[
-                               "OVL_ID_CRYPT"] + (1 << RUN_ID_BITS)),
-                           ovl, count=1, flags=re.M)
-            if moved == ovl or not problems(shim, hdr, moved):
+        for name in named:
+            to = ids["OVL_ID_CRYPT"] + (1 << RUN_ID_BITS)
+            moved = re.sub(r"(\bIMAGE\(%s, )\d+\b" % name[len("OVL_ID_"):],
+                           lambda m: m.group(1) + str(to), table, count=1)
+            if moved == table or not problems(shim, hdr, moved):
                 print("check_ovl_rows: SELFTEST FAILED — %s at id %d was "
-                      "not caught" % (img, image_ids(ovl)["OVL_ID_CRYPT"]
-                                      + (1 << RUN_ID_BITS)))
+                      "not caught" % (name, to))
                 return 1
         # The image table: each id changed, each group renamed in its
         # method rows, each method row's image renamed.
-        img = IMAGES.read_text()
-        cuts = [(m.group(0), "IMAGE(%s, %d)" % (m.group(1),
-                                                  int(m.group(2)) + 1))
-                for m in re.finditer(r"\bIMAGE\((\w+), (\d+)\)", img)]
+        # each image given the id of its neighbour
+        img = table
+        rows = list(re.finditer(r"\bIMAGE\((\w+), (\d+), ", img))
+        cuts = [(m.group(0), "IMAGE(%s, %s, " % (
+                    m.group(1), rows[k - 1 if k else 1].group(2)))
+                for k, m in enumerate(rows)]
         cuts += [(m.group(0), m.group(0).replace(m.group(1), "NOSUCH", 1))
                  for m in re.finditer(r"\bMETHOD\(([A-Z]\w+), [A-Z]\w+, 0x\w+\)",
                                       img)]
@@ -317,7 +305,7 @@ def main():
             print("check_ovl_rows: selftest found %d image rows" % len(cuts))
             return 1
         for old, new in cuts:
-            if not problems(shim, hdr, None, img.replace(old, new, 1)):
+            if not problems(shim, hdr, img.replace(old, new, 1)):
                 print("check_ovl_rows: SELFTEST FAILED — %r -> %r was not "
                       "caught" % (old, new))
                 return 1
