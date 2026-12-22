@@ -34,7 +34,7 @@ Where each polynomial is published, none of it from an implementation:
     value and on 4,000 seeded buffers against the table-driven result of
     the polynomial above.
 
-  * The sniffer image's four-bit versions (tools/overlay/ovl_crcsmall.c, 16
+  * The ciphers' image's four-bit versions (tools/overlay/ovl_crcsmall.c, 16
     entries a table): each table rebuilt from the same polynomial, and the
     two functions compiled with `cc` and run against the byte-wide ones on
     4,000 seeded buffers from seeded starting values, so a four-bit loop
@@ -170,7 +170,7 @@ def build_lib(sources, tag):
 
 
 def check_small(bad, small_text, wide, small, quiet=False):
-    """The sniffer's four-bit tables and functions against the polynomials
+    """The ciphers' image's four-bit tables and functions against the polynomials
     and against the byte-wide functions."""
     import ctypes
     import random
@@ -255,7 +255,7 @@ def check(tables, quiet=False):
         check_small(bad, *tables["small"])
 
     if not bad and not quiet:
-        print("check_crc_tables: ok (3 tables, 768 entries, 3 check values; the probe\'s bitwise CRC and the sniffer's four-bit tables and loops agree)")
+        print("check_crc_tables: ok (3 tables, 768 entries, 3 check values; the probe\'s bitwise CRC and the ciphers' four-bit tables and loops agree)")
     return bad
 
 

@@ -2735,7 +2735,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_martome`, the sniffer and the
-shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K martome sniff -->242,538 B at System 6.0.8 /
+shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K martome sniff -->240,586 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -4504,7 +4504,7 @@ between the shipped pair against 116,720 B between the probe pair**, both
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **265,840 B** — the 45 images sum to 265,250 B, so its
+The bundle is **263,408 B** — the 45 images sum to 262,818 B, so its
 index costs **590 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
@@ -4614,9 +4614,9 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Installer Tome | martome | <!-- gain: martome -->+202,350 B (arithmetic: no Tome is in the Mac sample) |
 | StuffIt, StuffIt 5 | stuffit, ciphers | <!-- gain: stuffit crypt -->**+190,362 B** (measured), and <!-- gain: stuffit -->**+199,766 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
 | Zip, spanned zip | zip, exo, ciphers and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt -->+166,526 B (arithmetic), <!-- gain: zip exo zipold -->**+175,930 B** unencrypted (measured), <!-- gain: zip exo -->+180,830 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+163,102 B** for a `.tar.gz` (arithmetic), <!-- gain: martome sniff -->**+177,086 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt -->**+158,738 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit crypt -->+162,406 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), the ciphers | <!-- gain: exo sniff cpt superdisk sdlz crypt -->**+144,894 B** for a `.gz` or `.Z`, <!-- gain: martome sniff cpt superdisk sdlz crypt -->+151,142 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt -->+159,570 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt -->+163,238 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt -->+160,246 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt -->+163,370 B for btoa (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−48,698 B** (−29,118 B measured, before 2026-11-07) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+162,438 B** for a `.tar.gz` (arithmetic), <!-- gain: martome sniff -->**+175,134 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit crypt -->**+158,462 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit crypt -->+161,354 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), the ciphers | <!-- gain: exo sniff cpt superdisk sdlz crypt -->**+144,230 B** for a `.gz` or `.Z`, <!-- gain: martome sniff cpt superdisk sdlz crypt -->+150,478 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt -->+159,682 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt -->+162,574 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt -->+159,582 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt -->+162,706 B for btoa (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−46,266 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4627,12 +4627,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-265,840 B held against 217,552 B saved. Until 2026-11-12 that was every
+263,408 B held against 217,552 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->228,554 B there instead of <!-- grant: sys6-512K bundle -->16,754 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->227,890 B there instead of <!-- grant: sys6-512K bundle -->19,186 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.

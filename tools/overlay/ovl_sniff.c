@@ -9,7 +9,10 @@
  * (DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
  *
  * Its forwards file leaves out unc_macbinary_probe, which this image
- * defines itself (tools/overlay/mkforwards.py, SNIFF).
+ * defines itself (tools/overlay/mkforwards.py, SNIFF). The CRCs it calls
+ * (the probes', and the StuffIt tracker's over every entry header) are the
+ * shared images' (src/unc_images.h, UNC_IMAGE_USES): every way into this
+ * image is mac/ovl_shim.c's ovl_ready, which patches them in first.
  *
  * SPDX-License-Identifier: 0BSD
  */

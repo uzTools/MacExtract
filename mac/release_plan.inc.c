@@ -378,8 +378,10 @@ static unsigned keep_row(unsigned fmt)
  * envelope's own reader, for the layer under it to give back, and from
  * out[2] the images to keep, each as an offset from 128, one per keep — an
  * image kept twice is listed twice. Returns how many, or 0 to keep the
- * whole bundle. `sniff` is the sniffer's image, which answers the peek and
- * the encryption check; without it every answer is UNKNOWN. */
+ * whole bundle. `sniff` is whether the sniffer's image is there (non-NULL),
+ * which answers the peek and the encryption check, called through
+ * host->call so that the CRCs it uses are patched in first
+ * (mac/ovl_shim.c, ovl_ready); without it every answer is UNKNOWN. */
 static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                         UncFormat fmt, UncIO *io, unsigned char *out)
 {
@@ -406,7 +408,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         pal.ctx = NULL;
         pal.alloc = peek_alloc;
         pal.free = peek_free;
-        r = sniff(host, OVL_ENVELOPE_PEEK, io, &pal);
+        r = host->call(OVL_ID_SNIFF, OVL_ENVELOPE_PEEK, io, &pal);
         enc = (int)((r >> 8) & 0xff) - 1;
         as = (UncFormat)(r & 0xff);
         /* For the layer under it, which this image gives back with the
@@ -437,7 +439,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * encryption answer below and the methods its entries name
      * (src/unc_encinfo.c, unc_zip_scan). */
     if (fmt == UNC_FORMAT_ZIP && sniff) {
-        int32_t zr = sniff(host, OVL_ZIP_SCAN, io, NULL);
+        int32_t zr = host->call(OVL_ID_SNIFF, OVL_ZIP_SCAN, io, NULL);
         enc = (int)(zr & 3) - 1;
         zm = zr >> 2;
         if (zm >= UNC_ZIP_SCAN_NOMETH) zm = -1;
@@ -460,8 +462,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     if ((row & KEEP_CRYPT) && (as == UNC_FORMAT_COMPACTPRO ||
                                as == UNC_FORMAT_ZIP || as == UNC_FORMAT_SIT5)) {
         if (as == fmt && sniff && fmt != UNC_FORMAT_ZIP)
-            enc = (int)sniff(host, OVL_ARCHIVE_ENCRYPTED, io,
-                             (void *)(long)fmt);
+            enc = (int)host->call(OVL_ID_SNIFF, OVL_ARCHIVE_ENCRYPTED, io,
+                                  (void *)(long)fmt);
         if (enc == UNC_ENC_NO) row &= ~KEEP_CRYPT;
     }
 

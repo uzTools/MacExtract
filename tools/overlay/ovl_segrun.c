@@ -4,7 +4,8 @@
  * and given back with it by anything else. The code is mac/seg_run.inc.c,
  * which the lazy and resident instruments compile into the application
  * (mac/macextract_mac.c, UNC_SHELL_IMAGES); here every resident name it
- * uses is the SegRunFns entry the application passes as `b`.
+ * uses is the SegRunFns entry the application passes as `b`, and its two
+ * CRCs are the shared images' (OVL_SEGRUN_HOST).
  *
  * SPDX-License-Identifier: 0BSD
  */
@@ -24,11 +25,27 @@
 #include <LowMem.h>
 #include "macextract.h"
 #include "unc_internal.h"
+#include "ovl_host_gen.h"
 #include "../../mac/macextract_strings.h"
 #include "../../mac/seg_types.h"
 
 /* In .data, not .bss (mkoverlay.sh): set on every entry. */
 static const SegRunFns *gR = (const SegRunFns *)1;
+
+/* The host vector, for the two CRCs the joiner's hooks fold with
+ * (src/unc_segment.c): the shared images CRCARC and CRCXM, which the shim
+ * readies before it enters this image (UNC_IMAGE_USES) and which patch
+ * themselves in there. A shell image is built with no forwards file, so
+ * these two are written out, as ovl_forwards_gen.c writes them. */
+static const OverlayHostFns *gF = (const OverlayHostFns *)1;
+uint16_t unc_crc16_arc(uint16_t crc, const uint8_t *buf, int32_t len)
+{
+    return gF->crc16_arc(crc, buf, len);
+}
+uint16_t unc_crc16_xmodem(uint16_t crc, const uint8_t *buf, int32_t len)
+{
+    return gF->crc16_xmodem(crc, buf, len);
+}
 
 /* The joiner (src/unc_segment.c) is this image's too: only a set reaches it,
  * after the release plan has kept this image. What it calls in the engine
@@ -113,8 +130,19 @@ static const SegRunExports gX = {
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
-    (void)host; (void)a;
+    (void)a;
+    if (which == OVL_SEGRUN_HOST) {
+        gF = host->fns;
+        return 0;
+    }
     if (which != OVL_SEGRUN_INIT) return 0;
     gR = (const SegRunFns *)b;
+    /* Entered by hand with no host, so ask the shim to enter this image
+     * once more: ovl_call readies the CRCs it calls and gives it the host
+     * the vector is in (OVL_SEGRUN_HOST). The release has moved the images
+     * since the last time (SegRun, mac/macextract_mac.c: asked for after
+     * it), which is why this is done on every INIT. */
+    if (gR->ovl_call(OVL_ID_SEGRUN, OVL_SEGRUN_HOST, NULL, NULL) != 0)
+        return 0;
     return (int32_t)(long)&gX;
 }

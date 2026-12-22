@@ -174,7 +174,9 @@ static int g_extract(UncFormat f, UncIO *io, UncSink *sk, UncAlloc *al,
 
 static int32_t g_call(int32_t id, int32_t which, void *a, void *b)
 {
-    (void)id; (void)a; (void)b;
+    /* The plan asks the sniffer through the host's call, which readies the
+     * CRCs it uses (mac/ovl_shim.c). */
+    if (id == OVL_ID_SNIFF) return g_sniff(NULL, which, a, b);
     return which == OVL_DEST_METHODS ? gG.dest : -1;
 }
 

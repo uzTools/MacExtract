@@ -138,7 +138,8 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_SITSEG_EMIT        72  /* a = OvlArgs* (obj c, in desc, len base, pos data_first, out ioerr) */
 #define OVL_DDSEG_PAYLOAD      73  /* a = OvlArgs* (obj desc, in head, len, pos part, extra size, off_out) */
 #define OVL_MIMESEG_HEAD       74  /* a = OvlArgs* (obj desc, in io, pos part, extra size, off_out) */
-#define OVL_SEGRUN_INIT        75  /* a = NULL, b = SegRunFns*; returns its SegRunExports* */
+#define OVL_SEGRUN_INIT        75  /* a = NULL, b = SegRunFns*; returns its SegRunExports*, or NULL
+                                    * if the CRC images it calls cannot be had */
 #define OVL_DEST_RELEASE       76  /* Standard File's System resources, held since
                                     * OVL_DEST_LOADICON, purgeable again */
 #define OVL_YENC_EXTRACT       77
@@ -176,6 +177,9 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_UUB64_ISDATA      102  /* unc_uu_line_is_data */
 #define OVL_UUB64_MODELOCK    103  /* unc_uu_mode_lock */
 #define OVL_UUB64_NAMESPAN    104  /* unc_uu_name_span */
+#define OVL_SEGRUN_HOST       105  /* the set code takes the host vector from the host the
+                                    * shim enters it with: what OVL_SEGRUN_INIT, which is
+                                    * entered with none, asks of ovl_call */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork, or -1

@@ -180,9 +180,8 @@ def uses_problems(root, rows, text=None):
     call: a shared image called and not listed is a vector slot nobody
     patches (the call jumps to zero), one listed and not called is bytes
     kept for nothing, and a row must be closed (an image that uses HUFF lists
-    BITIN, which HUFF's own row says it calls). An image that carries a copy
-    of what it calls (the sniffer's CRCs) calls nothing through the vector
-    for that one."""
+    BITIN, which HUFF's own row says it calls). A shell image's own are the
+    vector members its sources name."""
     out = []
     try:
         listed = unc_images.uses(text)
@@ -200,9 +199,16 @@ def uses_problems(root, rows, text=None):
     called = {}
     for r in rows:
         if r.role == "SHELL":
-            if r.name in listed:
-                out.append("%s: a shell image links no host forwards and "
-                           "cannot call a shared image" % r.name)
+            # A shell image links no host forwards file; one that calls a
+            # shared image writes the forward itself, through the host
+            # vector (ovl_segrun.c's `gF->crc16_arc`), and that member
+            # access is what says it calls the image.
+            body = ""
+            for f in r.files:
+                if not f.build and not f.dep:
+                    body += _code(root, f.path)
+            called[r.name] = {n for n in shared if any(
+                re.search(r"->%s\b" % s[4:], body) for s in exports[n])}
             continue
         srcs = [f.path for f in r.files if not f.build and not f.dep]
         seen, body = set(), ""

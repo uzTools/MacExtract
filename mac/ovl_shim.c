@@ -115,24 +115,24 @@ static OverlayEntry ovl_entry(void)
  * back with everything else: a later layer under an envelope is sniffed
  * with the bundle still whole, and the next archive in the Finder's list
  * after the reload. No image means no answer, and UNKNOWN is the honest
- * one — with the bundle missing, nothing could be extracted anyway. The
- * codecs are not needed: a probe reads bytes, CRCs and the file's size
- * through resident slots of the vector (DECISIONS.md 2026-10-21, *the
+ * one — with the bundle missing, nothing could be extracted anyway. Its
+ * probes and its StuffIt tracker call the CRC images through the vector,
+ * which is why every way in is ovl_call's, which readies them, and not
+ * ovl_image's: the three are patched in before the image runs, as for any
+ * other (gUses). The codecs are not needed (DECISIONS.md 2026-10-21, *the
  * probes that left with the bundle*). */
 UncFormat unc_sniff(UncIO *io)
 {
-    OverlayEntry e = ovl_image(OVL_ID_SNIFF);
-    if (!e) return UNC_FORMAT_UNKNOWN;
-    return (UncFormat)e(&gOvlHost, OVL_SNIFF, io, NULL);
+    int32_t r = ovl_call(OVL_ID_SNIFF, OVL_SNIFF, io, NULL);
+    return r < 0 ? UNC_FORMAT_UNKNOWN : (UncFormat)r;
 }
 
 /* In the same image: the envelope a file would be unwrapped as, for the
  * scan of a folder for a set's parts inside envelopes. */
 UncFormat unc_sniff_envelope(UncIO *io)
 {
-    OverlayEntry e = ovl_image(OVL_ID_SNIFF);
-    if (!e) return UNC_FORMAT_UNKNOWN;
-    return (UncFormat)e(&gOvlHost, OVL_SNIFF_ENVELOPE, io, NULL);
+    int32_t r = ovl_call(OVL_ID_SNIFF, OVL_SNIFF_ENVELOPE, io, NULL);
+    return r < 0 ? UNC_FORMAT_UNKNOWN : (UncFormat)r;
 }
 
 /* In the same image: where a fat installer's part 1 ends. A StuffIt set
@@ -142,11 +142,11 @@ UncFormat unc_sniff_envelope(UncIO *io)
 uint32_t unc_segment_first_end(const UncSegmentDesc *desc, UncIO *rsrc,
                                uint32_t datalen)
 {
-    OverlayEntry e = ovl_image(OVL_ID_SNIFF);
     OvlArgs g;
-    if (!e) return datalen;
+    int32_t r;
     g.obj = (void *)desc; g.in = rsrc; g.len = datalen;
-    return (uint32_t)e(&gOvlHost, OVL_SEG_FIRST_END, &g, NULL);
+    r = ovl_call(OVL_ID_SNIFF, OVL_SEG_FIRST_END, &g, NULL);
+    return r == UNC_ERR_MEM ? datalen : (uint32_t)r;
 }
 
 
@@ -161,11 +161,11 @@ uint32_t unc_segment_first_end(const UncSegmentDesc *desc, UncIO *rsrc,
 static int32_t seg_id(short id, int32_t which, const void *obj,
                       const void *in, uint32_t len)
 {
-    OverlayEntry e = ovl_image(id);
     OvlArgs g;
-    if (!e) return UNC_ERR_FORMAT;
+    int32_t r;
     g.obj = (void *)obj; g.in = in; g.len = len;
-    return e(&gOvlHost, which, &g, NULL);
+    r = ovl_call(id, which, &g, NULL);
+    return r == UNC_ERR_MEM ? UNC_ERR_FORMAT : r;
 }
 
 int unc_segment_describe_as(UncIO *io, UncFormat scheme,

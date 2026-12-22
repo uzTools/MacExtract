@@ -70,12 +70,7 @@ HEADERS = ("src/unc_internal.h", "include/macextract.h")
 # leave that one out, or the linker sees it twice. Since 2026-10-25 the same
 # for the two readers' shared helpers, which live in the probe files beside
 # their probes now that the readers are an image (ovl_binhex.c).
-# And the CRCs it carries a copy of (ovl_crcsmall.c, unc_crc_arc.c): the
-# probes and the StuffIt tracker run from the whole bundle, and sharing the
-# CRC images would keep them through an envelope's layer (DECISIONS.md
-# 2026-12-21, *the shared images*).
-SNIFF = ["unc_macbinary_probe", "unc_macbinary_meta", "unc_as_record",
-         "unc_crc32", "unc_crc16_xmodem", "unc_crc16_arc", "unc_ck_arc"]
+SNIFF = ["unc_macbinary_probe", "unc_macbinary_meta", "unc_as_record"]
 
 # The shared images: the three CRCs and the bit reader, the Huffman and
 # canonical coders, LZW and LZAH, which several decoders call and which

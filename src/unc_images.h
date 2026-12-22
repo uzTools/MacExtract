@@ -188,7 +188,7 @@
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
                              "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
-                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c !fmt_pf.c !unc_crc_arc.c ovl_crcsmall.c") \
+                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c !fmt_pf.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
@@ -197,7 +197,7 @@
                                 "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
     IMAGE(SEGRUN, 147, SHELL, "ovl_segrun.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                               "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
-                              "+unc_images.h +mac/seg_types.h +mac/fm_inline.h !unc_crc_arc.c !unc_crc_xmodem.c") \
+                              "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
     IMAGE(YENC, 148, CONTAINER, "ovl_yenc.c $B/ovl_forwards_gen.c !fmt_yenc.c") \
     IMAGE(NUFX, 149, CONTAINER, "ovl_nufx.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_nufx.c") \
     IMAGE(COMPRESSZ, 150, CONTAINER, "ovl_compressz.c $B/ovl_forwards_gen.c !fmt_compressz.c") \
@@ -234,10 +234,9 @@
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),
  * and mac/ovl_shim.c patches them into the host vector before it enters the
- * image (its gUses). One row an image that calls any; an image that carries
- * a copy of its own (the sniffer and the set's run-time code, whose copies
- * are smaller than their share of an image kept beside them) lists none of
- * that one. The row is the set a reader of the image's sources finds, and
+ * image (its gUses). One row an image that calls any; the sniffer's and the
+ * set's run-time code's are the CRCs, which they carried copies of until
+ * 2026-12-22. The row is the set a reader of the image's sources finds, and
  * the list is closed: an image that uses HUFF lists BITIN, which HUFF's
  * own row says it calls. tools/overlay/images.py holds each row to its
  * sources, in both directions. A bit of a shared image is the one the
@@ -269,7 +268,9 @@
     USES(ZIPOLD, UNC_SHARED(BITIN) | UNC_SHARED(CRC32)) \
     USES(ARCPAK, UNC_SHARED(BITIN)) \
     USES(NUFXZ, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
-    USES(HUFF, UNC_SHARED(BITIN))
+    USES(HUFF, UNC_SHARED(BITIN)) \
+    USES(SNIFF, UNC_SHARED(CRC32) | UNC_SHARED(CRCARC) | UNC_SHARED(CRCXM)) \
+    USES(SEGRUN, UNC_SHARED(CRCARC) | UNC_SHARED(CRCXM))
 
 /* The structures the generated call shims fill (mkcalls.py writes them to
  * ovl_calls_gen.h): one ARG row a field, in order. */

@@ -1,24 +1,17 @@
-/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for the sniffer
- * and the ciphers.
+/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for the ciphers.
  * SPDX-License-Identifier: 0BSD
  *
- * The sniffer's image (ovl_sniff) holds every probe, and the probes check
- * headers and indexes of a few hundred bytes to a few KB once per file:
- * Compact Pro's index, a DiskDoubler header, a yEnc trailer. The byte-wide
- * tables of src/unc_crc_xmodem.c and src/unc_crc_32.c are 1,536 B of that
- * image, which stays in memory for an envelope; these are 96 B of table
- * and two lookups a byte (DECISIONS.md 2026-12-21, *the three CRC tables*).
- * Same names, same results: the probes call them as they call the engine's,
- * and an image that lists this file lists neither of those two, nor calls
- * the shared images that carry them (src/unc_images.h, CRC32 and CRCXM:
- * the sniffer is kept beside an envelope's layer, and a share would keep
- * two CRC images with it for the layer's sniff). The ciphers (ovl_crypt) list
- * it for the zip cipher's CRC-32, one byte a call.
+ * The ciphers' image (ovl_crypt) calls unc_crc32 for the zip cipher, a byte
+ * a call (ovl_crypt.c). The byte-wide tables of src/unc_crc_xmodem.c and
+ * src/unc_crc_32.c are 1,536 B;
+ * these are 96 B of table and two lookups a byte (DECISIONS.md 2026-12-21,
+ * *the three CRC tables*). Same names, same results.
  *
- * NOT the CRC-16/ARC, which the sniffer's StuffIt tracker (ovl_sittrack.c)
- * runs over every entry header of a StuffIt inside an envelope: 624 files
- * in macburger-helper.hqx, and a four-bit loop there was +95 ticks of
- * 1,300 (+7.3 %) measured on a Mac Plus. That one is src/unc_crc_arc.c's.
+ * The sniffer's image carried them too, and the byte-wide CRC-16/ARC beside
+ * them, until 2026-12-22: it calls the shared images now (src/unc_images.h,
+ * CRC32, CRCARC and CRCXM), as every other image does. The ciphers do not,
+ * because a share would keep a CRC image with them for the length of an
+ * encrypted archive.
  * tools/check_crc_tables.py rebuilds each table from its polynomial and
  * runs these functions against the byte-wide ones.
  *

@@ -3,21 +3,21 @@ UNKNOWN plain unk => 0
 UNKNOWN plain no => 0
 UNKNOWN plain yes => 0
 MACBINARY plain nosniff => 0
-MACBINARY plain unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-MACBINARY plain no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-MACBINARY plain yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+MACBINARY plain unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+MACBINARY plain no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+MACBINARY plain yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 APPLESINGLE plain nosniff => 0
-APPLESINGLE plain unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLESINGLE plain no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLESINGLE plain yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+APPLESINGLE plain unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLESINGLE plain no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLESINGLE plain yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 APPLEDOUBLE plain nosniff => 0
-APPLEDOUBLE plain unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLEDOUBLE plain no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLEDOUBLE plain yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+APPLEDOUBLE plain unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLEDOUBLE plain no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLEDOUBLE plain yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 BINHEX plain nosniff => 0
-BINHEX plain unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX plain no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX plain yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+BINHEX plain unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX plain no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX plain yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 PACKIT nosniff m=20000 => 5 | 00 07 07 00 28 29 2a
 PACKIT nosniff m=20000+noise => 5 | 00 07 07 00 28 29 2a
 PACKIT nosniff m=0 => 4 | 00 07 07 28 29 2a
@@ -633,13 +633,13 @@ SIT5 yes m=0+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
 SIT5 yes m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
 ZIP plain nosniff => 6 | 00 1d 1d 0a 22 00 26 29
 GZIP plain nosniff => 0
-GZIP plain unk => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
-GZIP plain no => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
-GZIP plain yes => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
+GZIP plain unk => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
+GZIP plain no => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
+GZIP plain yes => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
 COMPRESS_Z plain nosniff => 0
-COMPRESS_Z plain unk => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
-COMPRESS_Z plain no => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
-COMPRESS_Z plain yes => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
+COMPRESS_Z plain unk => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
+COMPRESS_Z plain no => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
+COMPRESS_Z plain yes => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
 TAR plain nosniff => 1 | 00 0f 0f
 TAR plain unk => 1 | 00 0f 0f
 TAR plain no => 1 | 00 0f 0f
@@ -747,19 +747,19 @@ SITSEG plain nosniff => 0
 SITSEG plain unk => 0
 SITSEG plain no => 0
 SITSEG plain yes => 0
-ZIPSEG plain nosniff => 7 | 00 1d 1d 0a 22 00 13 26 29
+ZIPSEG plain nosniff => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
 SPLIT plain nosniff => 0
 SPLIT plain unk => 0
 SPLIT plain no => 0
 SPLIT plain yes => 0
-CPTSEG plain nosniff => 6 | 00 02 02 00 13 26 29 2b
-CPTSEG plain unk => 6 | 00 02 02 00 13 26 29 2b
-CPTSEG plain no => 6 | 00 02 02 00 13 26 29 2b
-CPTSEG plain yes => 6 | 00 02 02 00 13 26 29 2b
+CPTSEG plain nosniff => 8 | 00 02 02 00 13 26 27 28 29 2b
+CPTSEG plain unk => 8 | 00 02 02 00 13 26 27 28 29 2b
+CPTSEG plain no => 8 | 00 02 02 00 13 26 27 28 29 2b
+CPTSEG plain yes => 8 | 00 02 02 00 13 26 27 28 29 2b
 UU plain nosniff => 0
-UU plain unk => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-UU plain no => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-UU plain yes => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
+UU plain unk => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+UU plain no => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+UU plain yes => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
 ARC nosniff m=20c00 => 7 | 00 04 04 24 00 27 29 2c 2d
 ARC nosniff m=20c00+noise => 7 | 00 04 04 24 00 27 29 2c 2d
 ARC nosniff m=20800 => 7 | 00 04 04 24 00 27 29 2c 2d
@@ -1998,13 +1998,13 @@ SPACESAVER yes m=0 => 1 | 00 01 01
 SPACESAVER yes m=0+noise => 1 | 00 01 01
 SPACESAVER yes m=-1 => 3 | 00 01 01 20 29
 BTOA plain nosniff => 0
-BTOA plain unk => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
-BTOA plain no => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
-BTOA plain yes => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
+BTOA plain unk => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
+BTOA plain no => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
+BTOA plain yes => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
 BASE64 plain nosniff => 0
-BASE64 plain unk => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-BASE64 plain no => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-BASE64 plain yes => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
+BASE64 plain unk => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+BASE64 plain no => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+BASE64 plain yes => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
 MIME plain nosniff => 0
 MIME plain unk => 0
 MIME plain no => 0
@@ -2022,33 +2022,33 @@ PRIVATEFILE plain unk => 0
 PRIVATEFILE plain no => 0
 PRIVATEFILE plain yes => 0
 BINHEX_OLD plain nosniff => 0
-BINHEX_OLD plain unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX_OLD plain no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX_OLD plain yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+BINHEX_OLD plain unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX_OLD plain no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX_OLD plain yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 DL plain nosniff => 0
-DL plain unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-DL plain no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-DL plain yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+DL plain unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+DL plain no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+DL plain yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 MAR plain nosniff => 1 | 00 1c 1c
 MAR plain unk => 1 | 00 1c 1c
 MAR plain no => 1 | 00 1c 1c
 MAR plain yes => 1 | 00 1c 1c
 LZ4 plain nosniff => 0
-LZ4 plain unk => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
-LZ4 plain no => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
-LZ4 plain yes => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
-ABK plain nosniff => 2 | 00 1c 1c 13
-ABK plain unk => 2 | 00 1c 1c 13
-ABK plain no => 2 | 00 1c 1c 13
-ABK plain yes => 2 | 00 1c 1c 13
+LZ4 plain unk => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
+LZ4 plain no => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
+LZ4 plain yes => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
+ABK plain nosniff => 4 | 00 1c 1c 13 27 28
+ABK plain unk => 4 | 00 1c 1c 13 27 28
+ABK plain no => 4 | 00 1c 1c 13 27 28
+ABK plain yes => 4 | 00 1c 1c 13 27 28
 TOME plain nosniff => 1 | 00 1c 1c
 TOME plain unk => 1 | 00 1c 1c
 TOME plain no => 1 | 00 1c 1c
 TOME plain yes => 1 | 00 1c 1c
 YENC plain nosniff => 0
-YENC plain unk => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
-YENC plain no => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
-YENC plain yes => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
+YENC plain unk => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
+YENC plain no => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
+YENC plain yes => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
 YENCSEG plain nosniff => 0
 YENCSEG plain unk => 0
 YENCSEG plain no => 0
@@ -2531,396 +2531,396 @@ ZIP zipscan yes zm=0+noise => 4 | 00 1d 1d 0a 00 26
 ZIP zipscan unk nomethods => 6 | 00 1d 1d 0a 22 00 26 29
 ZIP zipscan no nomethods => 5 | 00 1d 1d 0a 22 26 29
 ZIP zipscan yes nomethods => 6 | 00 1d 1d 0a 22 00 26 29
-ZIPSEG zipscan unk zm=7e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=7e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=7c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=7c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=7a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=7a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=78 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=78+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=76 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=76+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=74 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=74+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=72 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=72+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=70 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=70+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=68 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=68+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=66 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=66+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=64 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=64+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=62 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=62+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=60 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=60+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=5a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=58 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=58+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=56 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=56+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=54 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=54+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=52 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=52+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=50 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=50+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=48 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=48+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=46 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=46+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=44 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=44+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=42 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=42+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=40 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=40+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=3a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=38 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=38+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=36 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=36+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=34 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=34+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=32 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=32+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=30 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=30+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=28 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=28+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=26 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=26+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=24 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=24+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=22 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=22+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=20 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=20+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=1a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=18 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=18+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=16 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=16+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=14 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=14+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=12 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=12+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=10 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=10+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=8 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=8+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=6+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=4+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=2+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=0 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk zm=0+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=7a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=78 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=78+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=76 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=76+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=74 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=74+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=72 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=72+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=70 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=70+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=68 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=68+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=66 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=66+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=64 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=64+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=62 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=62+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=60 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=60+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=5a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=58 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=58+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=56 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=56+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=54 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=54+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=52 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=52+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=50 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=50+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=48 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=48+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=46 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=46+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=44 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=44+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=42 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=42+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=40 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=40+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=3a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=38 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=38+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=36 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=36+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=34 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=34+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=32 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=32+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=30 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=30+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=28 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=28+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=26 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=26+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=24 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=24+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=22 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=22+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=20 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=20+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=1a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=18 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=18+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=16 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=16+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=14 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=14+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=12 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=12+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=10 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=10+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=8 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=8+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=6+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=4+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=2+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=0 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no zm=0+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=7a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=78 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=78+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=76 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=76+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=74 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=74+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=72 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=72+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=70 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=70+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=68 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=68+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=66 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=66+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=64 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=64+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=62 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=62+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=60 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=60+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=5a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=58 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=58+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=56 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=56+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=54 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=54+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=52 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=52+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=50 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=50+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=48 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=48+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=46 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=46+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=44 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=44+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=42 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=42+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=40 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=40+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=3a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=38 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=38+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=36 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=36+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=34 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=34+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=32 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=32+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=30 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=30+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=28 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=28+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=26 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=26+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=24 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=24+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=22 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=22+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=20 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=20+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=1a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=18 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=18+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=16 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=16+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=14 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=14+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=12 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=12+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=10 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=10+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=e => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=e+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=c => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=c+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=a => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=a+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=8 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=8+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=6+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=4+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=2+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=0 => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes zm=0+noise => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan unk nomethods => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan no nomethods => 7 | 00 1d 1d 0a 22 00 13 26 29
-ZIPSEG zipscan yes nomethods => 7 | 00 1d 1d 0a 22 00 13 26 29
-MACBINARY peek UNKNOWN unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-MACBINARY peek UNKNOWN no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-MACBINARY peek UNKNOWN yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+ZIPSEG zipscan unk zm=7e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=7e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=7c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=7c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=7a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=7a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=78 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=78+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=76 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=76+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=74 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=74+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=72 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=72+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=70 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=70+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=68 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=68+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=66 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=66+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=64 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=64+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=62 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=62+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=60 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=60+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=5a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=58 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=58+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=56 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=56+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=54 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=54+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=52 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=52+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=50 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=50+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=48 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=48+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=46 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=46+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=44 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=44+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=42 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=42+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=40 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=40+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=3a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=38 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=38+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=36 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=36+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=34 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=34+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=32 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=32+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=30 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=30+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=28 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=28+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=26 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=26+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=24 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=24+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=22 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=22+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=20 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=20+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=1a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=18 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=18+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=16 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=16+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=14 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=14+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=12 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=12+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=10 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=10+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=8 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=8+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=6+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=4+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=2+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=0 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk zm=0+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=7a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=78 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=78+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=76 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=76+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=74 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=74+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=72 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=72+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=70 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=70+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=68 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=68+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=66 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=66+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=64 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=64+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=62 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=62+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=60 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=60+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=5a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=58 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=58+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=56 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=56+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=54 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=54+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=52 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=52+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=50 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=50+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=48 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=48+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=46 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=46+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=44 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=44+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=42 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=42+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=40 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=40+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=3a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=38 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=38+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=36 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=36+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=34 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=34+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=32 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=32+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=30 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=30+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=28 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=28+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=26 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=26+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=24 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=24+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=22 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=22+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=20 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=20+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=1a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=18 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=18+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=16 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=16+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=14 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=14+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=12 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=12+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=10 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=10+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=8 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=8+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=6+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=4+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=2+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=0 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no zm=0+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=7a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=78 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=78+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=76 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=76+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=74 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=74+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=72 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=72+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=70 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=70+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=68 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=68+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=66 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=66+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=64 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=64+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=62 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=62+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=60 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=60+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=5a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=58 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=58+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=56 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=56+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=54 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=54+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=52 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=52+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=50 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=50+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=48 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=48+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=46 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=46+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=44 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=44+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=42 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=42+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=40 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=40+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=3a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=38 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=38+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=36 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=36+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=34 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=34+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=32 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=32+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=30 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=30+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=28 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=28+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=26 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=26+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=24 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=24+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=22 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=22+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=20 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=20+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=1a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=18 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=18+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=16 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=16+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=14 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=14+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=12 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=12+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=10 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=10+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=e => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=e+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=c => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=c+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=a => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=a+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=8 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=8+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=6+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=4+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=2+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=0 => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes zm=0+noise => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan unk nomethods => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan no nomethods => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+ZIPSEG zipscan yes nomethods => 9 | 00 1d 1d 0a 22 00 13 26 27 28 29
+MACBINARY peek UNKNOWN unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+MACBINARY peek UNKNOWN no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+MACBINARY peek UNKNOWN yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 MACBINARY peek MACBINARY unk => 0
 MACBINARY peek MACBINARY no => 0
 MACBINARY peek MACBINARY yes => 0
@@ -2933,66 +2933,66 @@ MACBINARY peek APPLEDOUBLE yes => 0
 MACBINARY peek BINHEX unk => 0
 MACBINARY peek BINHEX no => 0
 MACBINARY peek BINHEX yes => 0
-MACBINARY peek PACKIT unk => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-MACBINARY peek PACKIT no => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-MACBINARY peek PACKIT yes => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-MACBINARY peek COMPACTPRO unk => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-MACBINARY peek COMPACTPRO no => 7 | 06 1e 1e 02 10 12 26 29 2b
-MACBINARY peek COMPACTPRO yes => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-MACBINARY peek SIT unk => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-MACBINARY peek SIT no => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-MACBINARY peek SIT yes => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-MACBINARY peek SIT5 unk => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-MACBINARY peek SIT5 no => 15 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-MACBINARY peek SIT5 yes => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-MACBINARY peek ZIP unk => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
-MACBINARY peek ZIP no => 8 | 09 1e 1e 1d 10 12 0a 22 26 29
-MACBINARY peek ZIP yes => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
+MACBINARY peek PACKIT unk => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+MACBINARY peek PACKIT no => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+MACBINARY peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+MACBINARY peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+MACBINARY peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
+MACBINARY peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+MACBINARY peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+MACBINARY peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
+MACBINARY peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 MACBINARY peek GZIP unk => 0
 MACBINARY peek GZIP no => 0
 MACBINARY peek GZIP yes => 0
 MACBINARY peek COMPRESS_Z unk => 0
 MACBINARY peek COMPRESS_Z no => 0
 MACBINARY peek COMPRESS_Z yes => 0
-MACBINARY peek TAR unk => 4 | 0c 1e 1e 0f 10 12
-MACBINARY peek TAR no => 4 | 0c 1e 1e 0f 10 12
-MACBINARY peek TAR yes => 4 | 0c 1e 1e 0f 10 12
-MACBINARY peek DISKDOUBLER unk => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-MACBINARY peek DISKDOUBLER no => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-MACBINARY peek DISKDOUBLER yes => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-MACBINARY peek NOWCOMPRESS unk => 6 | 10 1e 1e 05 10 12 29 2b
-MACBINARY peek NOWCOMPRESS no => 6 | 10 1e 1e 05 10 12 29 2b
-MACBINARY peek NOWCOMPRESS yes => 6 | 10 1e 1e 05 10 12 29 2b
-MACBINARY peek LZH unk => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-MACBINARY peek LZH no => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-MACBINARY peek LZH yes => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
+MACBINARY peek TAR unk => 7 | 0c 1e 1e 0f 10 12 26 27 28
+MACBINARY peek TAR no => 7 | 0c 1e 1e 0f 10 12 26 27 28
+MACBINARY peek TAR yes => 7 | 0c 1e 1e 0f 10 12 26 27 28
+MACBINARY peek DISKDOUBLER unk => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+MACBINARY peek DISKDOUBLER no => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+MACBINARY peek DISKDOUBLER yes => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+MACBINARY peek NOWCOMPRESS unk => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+MACBINARY peek NOWCOMPRESS no => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+MACBINARY peek NOWCOMPRESS yes => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+MACBINARY peek LZH unk => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+MACBINARY peek LZH no => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+MACBINARY peek LZH yes => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
 MACBINARY peek SITSEG unk => 0
 MACBINARY peek SITSEG no => 0
 MACBINARY peek SITSEG yes => 0
-MACBINARY peek ZIPSEG unk => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-MACBINARY peek ZIPSEG no => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-MACBINARY peek ZIPSEG yes => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
+MACBINARY peek ZIPSEG unk => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+MACBINARY peek ZIPSEG no => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+MACBINARY peek ZIPSEG yes => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 MACBINARY peek SPLIT unk => 0
 MACBINARY peek SPLIT no => 0
 MACBINARY peek SPLIT yes => 0
-MACBINARY peek CPTSEG unk => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-MACBINARY peek CPTSEG no => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-MACBINARY peek CPTSEG yes => 8 | 15 1e 1e 02 10 12 00 26 29 2b
+MACBINARY peek CPTSEG unk => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+MACBINARY peek CPTSEG no => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+MACBINARY peek CPTSEG yes => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
 MACBINARY peek UU unk => 0
 MACBINARY peek UU no => 0
 MACBINARY peek UU yes => 0
-MACBINARY peek ARC unk => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-MACBINARY peek ARC no => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-MACBINARY peek ARC yes => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-MACBINARY peek SUPERDISK unk => 5 | 18 1e 1e 06 10 12 23
-MACBINARY peek SUPERDISK no => 5 | 18 1e 1e 06 10 12 23
-MACBINARY peek SUPERDISK yes => 5 | 18 1e 1e 06 10 12 23
+MACBINARY peek ARC unk => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+MACBINARY peek ARC no => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+MACBINARY peek ARC yes => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+MACBINARY peek SUPERDISK unk => 8 | 18 1e 1e 06 10 12 23 26 27 28
+MACBINARY peek SUPERDISK no => 8 | 18 1e 1e 06 10 12 23 26 27 28
+MACBINARY peek SUPERDISK yes => 8 | 18 1e 1e 06 10 12 23 26 27 28
 MACBINARY peek DDSEG unk => 0
 MACBINARY peek DDSEG no => 0
 MACBINARY peek DDSEG yes => 0
-MACBINARY peek SPACESAVER unk => 6 | 1a 1e 1e 01 10 12 20 29
-MACBINARY peek SPACESAVER no => 6 | 1a 1e 1e 01 10 12 20 29
-MACBINARY peek SPACESAVER yes => 6 | 1a 1e 1e 01 10 12 20 29
+MACBINARY peek SPACESAVER unk => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+MACBINARY peek SPACESAVER no => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+MACBINARY peek SPACESAVER yes => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
 MACBINARY peek BTOA unk => 0
 MACBINARY peek BTOA no => 0
 MACBINARY peek BTOA yes => 0
@@ -3005,9 +3005,9 @@ MACBINARY peek MIME yes => 0
 MACBINARY peek MIMESEG unk => 0
 MACBINARY peek MIMESEG no => 0
 MACBINARY peek MIMESEG yes => 0
-MACBINARY peek SQP unk => 5 | 2e 1e 1e 0e 10 12 2c
-MACBINARY peek SQP no => 5 | 2e 1e 1e 0e 10 12 2c
-MACBINARY peek SQP yes => 5 | 2e 1e 1e 0e 10 12 2c
+MACBINARY peek SQP unk => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+MACBINARY peek SQP no => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+MACBINARY peek SQP yes => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
 MACBINARY peek PRIVATEFILE unk => 0
 MACBINARY peek PRIVATEFILE no => 0
 MACBINARY peek PRIVATEFILE yes => 0
@@ -3017,27 +3017,27 @@ MACBINARY peek BINHEX_OLD yes => 0
 MACBINARY peek DL unk => 0
 MACBINARY peek DL no => 0
 MACBINARY peek DL yes => 0
-MACBINARY peek MAR unk => 4 | 32 1e 1e 1c 10 12
-MACBINARY peek MAR no => 4 | 32 1e 1e 1c 10 12
-MACBINARY peek MAR yes => 4 | 32 1e 1e 1c 10 12
+MACBINARY peek MAR unk => 7 | 32 1e 1e 1c 10 12 26 27 28
+MACBINARY peek MAR no => 7 | 32 1e 1e 1c 10 12 26 27 28
+MACBINARY peek MAR yes => 7 | 32 1e 1e 1c 10 12 26 27 28
 MACBINARY peek LZ4 unk => 0
 MACBINARY peek LZ4 no => 0
 MACBINARY peek LZ4 yes => 0
-MACBINARY peek ABK unk => 4 | 34 1e 1e 1c 10 12
-MACBINARY peek ABK no => 4 | 34 1e 1e 1c 10 12
-MACBINARY peek ABK yes => 4 | 34 1e 1e 1c 10 12
-MACBINARY peek TOME unk => 4 | 35 1e 1e 1c 10 12
-MACBINARY peek TOME no => 4 | 35 1e 1e 1c 10 12
-MACBINARY peek TOME yes => 4 | 35 1e 1e 1c 10 12
+MACBINARY peek ABK unk => 7 | 34 1e 1e 1c 10 12 26 27 28
+MACBINARY peek ABK no => 7 | 34 1e 1e 1c 10 12 26 27 28
+MACBINARY peek ABK yes => 7 | 34 1e 1e 1c 10 12 26 27 28
+MACBINARY peek TOME unk => 7 | 35 1e 1e 1c 10 12 26 27 28
+MACBINARY peek TOME no => 7 | 35 1e 1e 1c 10 12 26 27 28
+MACBINARY peek TOME yes => 7 | 35 1e 1e 1c 10 12 26 27 28
 MACBINARY peek YENC unk => 0
 MACBINARY peek YENC no => 0
 MACBINARY peek YENC yes => 0
 MACBINARY peek YENCSEG unk => 0
 MACBINARY peek YENCSEG no => 0
 MACBINARY peek YENCSEG yes => 0
-MACBINARY peek NUFX unk => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-MACBINARY peek NUFX no => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-MACBINARY peek NUFX yes => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
+MACBINARY peek NUFX unk => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+MACBINARY peek NUFX no => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+MACBINARY peek NUFX yes => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
 MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
@@ -3045,9 +3045,9 @@ MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
 MACBINARY peek nosniff => 0
-APPLESINGLE peek UNKNOWN unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLESINGLE peek UNKNOWN no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLESINGLE peek UNKNOWN yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+APPLESINGLE peek UNKNOWN unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLESINGLE peek UNKNOWN no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLESINGLE peek UNKNOWN yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 APPLESINGLE peek MACBINARY unk => 0
 APPLESINGLE peek MACBINARY no => 0
 APPLESINGLE peek MACBINARY yes => 0
@@ -3060,66 +3060,66 @@ APPLESINGLE peek APPLEDOUBLE yes => 0
 APPLESINGLE peek BINHEX unk => 0
 APPLESINGLE peek BINHEX no => 0
 APPLESINGLE peek BINHEX yes => 0
-APPLESINGLE peek PACKIT unk => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLESINGLE peek PACKIT no => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLESINGLE peek PACKIT yes => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLESINGLE peek COMPACTPRO unk => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-APPLESINGLE peek COMPACTPRO no => 7 | 06 1e 1e 02 10 12 26 29 2b
-APPLESINGLE peek COMPACTPRO yes => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-APPLESINGLE peek SIT unk => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek SIT no => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek SIT yes => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 unk => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 no => 15 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 yes => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLESINGLE peek ZIP unk => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
-APPLESINGLE peek ZIP no => 8 | 09 1e 1e 1d 10 12 0a 22 26 29
-APPLESINGLE peek ZIP yes => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
+APPLESINGLE peek PACKIT unk => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLESINGLE peek PACKIT no => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLESINGLE peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLESINGLE peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLESINGLE peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
+APPLESINGLE peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLESINGLE peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLESINGLE peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
+APPLESINGLE peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLESINGLE peek GZIP unk => 0
 APPLESINGLE peek GZIP no => 0
 APPLESINGLE peek GZIP yes => 0
 APPLESINGLE peek COMPRESS_Z unk => 0
 APPLESINGLE peek COMPRESS_Z no => 0
 APPLESINGLE peek COMPRESS_Z yes => 0
-APPLESINGLE peek TAR unk => 4 | 0c 1e 1e 0f 10 12
-APPLESINGLE peek TAR no => 4 | 0c 1e 1e 0f 10 12
-APPLESINGLE peek TAR yes => 4 | 0c 1e 1e 0f 10 12
-APPLESINGLE peek DISKDOUBLER unk => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLESINGLE peek DISKDOUBLER no => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLESINGLE peek DISKDOUBLER yes => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLESINGLE peek NOWCOMPRESS unk => 6 | 10 1e 1e 05 10 12 29 2b
-APPLESINGLE peek NOWCOMPRESS no => 6 | 10 1e 1e 05 10 12 29 2b
-APPLESINGLE peek NOWCOMPRESS yes => 6 | 10 1e 1e 05 10 12 29 2b
-APPLESINGLE peek LZH unk => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-APPLESINGLE peek LZH no => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-APPLESINGLE peek LZH yes => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
+APPLESINGLE peek TAR unk => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLESINGLE peek TAR no => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLESINGLE peek TAR yes => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLESINGLE peek DISKDOUBLER unk => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLESINGLE peek DISKDOUBLER no => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLESINGLE peek DISKDOUBLER yes => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLESINGLE peek NOWCOMPRESS unk => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLESINGLE peek NOWCOMPRESS no => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLESINGLE peek NOWCOMPRESS yes => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLESINGLE peek LZH unk => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+APPLESINGLE peek LZH no => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+APPLESINGLE peek LZH yes => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
 APPLESINGLE peek SITSEG unk => 0
 APPLESINGLE peek SITSEG no => 0
 APPLESINGLE peek SITSEG yes => 0
-APPLESINGLE peek ZIPSEG unk => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-APPLESINGLE peek ZIPSEG no => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-APPLESINGLE peek ZIPSEG yes => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
+APPLESINGLE peek ZIPSEG unk => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLESINGLE peek ZIPSEG no => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLESINGLE peek ZIPSEG yes => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLESINGLE peek SPLIT unk => 0
 APPLESINGLE peek SPLIT no => 0
 APPLESINGLE peek SPLIT yes => 0
-APPLESINGLE peek CPTSEG unk => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-APPLESINGLE peek CPTSEG no => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-APPLESINGLE peek CPTSEG yes => 8 | 15 1e 1e 02 10 12 00 26 29 2b
+APPLESINGLE peek CPTSEG unk => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLESINGLE peek CPTSEG no => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLESINGLE peek CPTSEG yes => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
 APPLESINGLE peek UU unk => 0
 APPLESINGLE peek UU no => 0
 APPLESINGLE peek UU yes => 0
-APPLESINGLE peek ARC unk => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLESINGLE peek ARC no => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLESINGLE peek ARC yes => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLESINGLE peek SUPERDISK unk => 5 | 18 1e 1e 06 10 12 23
-APPLESINGLE peek SUPERDISK no => 5 | 18 1e 1e 06 10 12 23
-APPLESINGLE peek SUPERDISK yes => 5 | 18 1e 1e 06 10 12 23
+APPLESINGLE peek ARC unk => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLESINGLE peek ARC no => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLESINGLE peek ARC yes => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLESINGLE peek SUPERDISK unk => 8 | 18 1e 1e 06 10 12 23 26 27 28
+APPLESINGLE peek SUPERDISK no => 8 | 18 1e 1e 06 10 12 23 26 27 28
+APPLESINGLE peek SUPERDISK yes => 8 | 18 1e 1e 06 10 12 23 26 27 28
 APPLESINGLE peek DDSEG unk => 0
 APPLESINGLE peek DDSEG no => 0
 APPLESINGLE peek DDSEG yes => 0
-APPLESINGLE peek SPACESAVER unk => 6 | 1a 1e 1e 01 10 12 20 29
-APPLESINGLE peek SPACESAVER no => 6 | 1a 1e 1e 01 10 12 20 29
-APPLESINGLE peek SPACESAVER yes => 6 | 1a 1e 1e 01 10 12 20 29
+APPLESINGLE peek SPACESAVER unk => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+APPLESINGLE peek SPACESAVER no => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+APPLESINGLE peek SPACESAVER yes => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
 APPLESINGLE peek BTOA unk => 0
 APPLESINGLE peek BTOA no => 0
 APPLESINGLE peek BTOA yes => 0
@@ -3132,9 +3132,9 @@ APPLESINGLE peek MIME yes => 0
 APPLESINGLE peek MIMESEG unk => 0
 APPLESINGLE peek MIMESEG no => 0
 APPLESINGLE peek MIMESEG yes => 0
-APPLESINGLE peek SQP unk => 5 | 2e 1e 1e 0e 10 12 2c
-APPLESINGLE peek SQP no => 5 | 2e 1e 1e 0e 10 12 2c
-APPLESINGLE peek SQP yes => 5 | 2e 1e 1e 0e 10 12 2c
+APPLESINGLE peek SQP unk => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+APPLESINGLE peek SQP no => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+APPLESINGLE peek SQP yes => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
 APPLESINGLE peek PRIVATEFILE unk => 0
 APPLESINGLE peek PRIVATEFILE no => 0
 APPLESINGLE peek PRIVATEFILE yes => 0
@@ -3144,27 +3144,27 @@ APPLESINGLE peek BINHEX_OLD yes => 0
 APPLESINGLE peek DL unk => 0
 APPLESINGLE peek DL no => 0
 APPLESINGLE peek DL yes => 0
-APPLESINGLE peek MAR unk => 4 | 32 1e 1e 1c 10 12
-APPLESINGLE peek MAR no => 4 | 32 1e 1e 1c 10 12
-APPLESINGLE peek MAR yes => 4 | 32 1e 1e 1c 10 12
+APPLESINGLE peek MAR unk => 7 | 32 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek MAR no => 7 | 32 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek MAR yes => 7 | 32 1e 1e 1c 10 12 26 27 28
 APPLESINGLE peek LZ4 unk => 0
 APPLESINGLE peek LZ4 no => 0
 APPLESINGLE peek LZ4 yes => 0
-APPLESINGLE peek ABK unk => 4 | 34 1e 1e 1c 10 12
-APPLESINGLE peek ABK no => 4 | 34 1e 1e 1c 10 12
-APPLESINGLE peek ABK yes => 4 | 34 1e 1e 1c 10 12
-APPLESINGLE peek TOME unk => 4 | 35 1e 1e 1c 10 12
-APPLESINGLE peek TOME no => 4 | 35 1e 1e 1c 10 12
-APPLESINGLE peek TOME yes => 4 | 35 1e 1e 1c 10 12
+APPLESINGLE peek ABK unk => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek ABK no => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek ABK yes => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek TOME unk => 7 | 35 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek TOME no => 7 | 35 1e 1e 1c 10 12 26 27 28
+APPLESINGLE peek TOME yes => 7 | 35 1e 1e 1c 10 12 26 27 28
 APPLESINGLE peek YENC unk => 0
 APPLESINGLE peek YENC no => 0
 APPLESINGLE peek YENC yes => 0
 APPLESINGLE peek YENCSEG unk => 0
 APPLESINGLE peek YENCSEG no => 0
 APPLESINGLE peek YENCSEG yes => 0
-APPLESINGLE peek NUFX unk => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-APPLESINGLE peek NUFX no => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-APPLESINGLE peek NUFX yes => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
+APPLESINGLE peek NUFX unk => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+APPLESINGLE peek NUFX no => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+APPLESINGLE peek NUFX yes => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
 APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
@@ -3172,9 +3172,9 @@ APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
 APPLESINGLE peek nosniff => 0
-APPLEDOUBLE peek UNKNOWN unk => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLEDOUBLE peek UNKNOWN no => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
-APPLEDOUBLE peek UNKNOWN yes => 10 | ff 1e 1e 10 12 02 06 23 00 26 29 2b
+APPLEDOUBLE peek UNKNOWN unk => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLEDOUBLE peek UNKNOWN no => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
+APPLEDOUBLE peek UNKNOWN yes => 12 | ff 1e 1e 10 12 02 06 23 00 26 27 28 29 2b
 APPLEDOUBLE peek MACBINARY unk => 0
 APPLEDOUBLE peek MACBINARY no => 0
 APPLEDOUBLE peek MACBINARY yes => 0
@@ -3187,66 +3187,66 @@ APPLEDOUBLE peek APPLEDOUBLE yes => 0
 APPLEDOUBLE peek BINHEX unk => 0
 APPLEDOUBLE peek BINHEX no => 0
 APPLEDOUBLE peek BINHEX yes => 0
-APPLEDOUBLE peek PACKIT unk => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLEDOUBLE peek PACKIT no => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLEDOUBLE peek PACKIT yes => 8 | 05 1e 1e 07 10 12 00 28 29 2a
-APPLEDOUBLE peek COMPACTPRO unk => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-APPLEDOUBLE peek COMPACTPRO no => 7 | 06 1e 1e 02 10 12 26 29 2b
-APPLEDOUBLE peek COMPACTPRO yes => 8 | 06 1e 1e 02 10 12 00 26 29 2b
-APPLEDOUBLE peek SIT unk => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT no => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT yes => 16 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 unk => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 no => 15 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 yes => 16 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-APPLEDOUBLE peek ZIP unk => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
-APPLEDOUBLE peek ZIP no => 8 | 09 1e 1e 1d 10 12 0a 22 26 29
-APPLEDOUBLE peek ZIP yes => 9 | 09 1e 1e 1d 10 12 0a 22 00 26 29
+APPLEDOUBLE peek PACKIT unk => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLEDOUBLE peek PACKIT no => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLEDOUBLE peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
+APPLEDOUBLE peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLEDOUBLE peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
+APPLEDOUBLE peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLEDOUBLE peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLEDOUBLE peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
+APPLEDOUBLE peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLEDOUBLE peek GZIP unk => 0
 APPLEDOUBLE peek GZIP no => 0
 APPLEDOUBLE peek GZIP yes => 0
 APPLEDOUBLE peek COMPRESS_Z unk => 0
 APPLEDOUBLE peek COMPRESS_Z no => 0
 APPLEDOUBLE peek COMPRESS_Z yes => 0
-APPLEDOUBLE peek TAR unk => 4 | 0c 1e 1e 0f 10 12
-APPLEDOUBLE peek TAR no => 4 | 0c 1e 1e 0f 10 12
-APPLEDOUBLE peek TAR yes => 4 | 0c 1e 1e 0f 10 12
-APPLEDOUBLE peek DISKDOUBLER unk => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLEDOUBLE peek DISKDOUBLER no => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLEDOUBLE peek DISKDOUBLER yes => 10 | 0e 1e 1e 1b 10 12 26 27 29 2a 2b 2c
-APPLEDOUBLE peek NOWCOMPRESS unk => 6 | 10 1e 1e 05 10 12 29 2b
-APPLEDOUBLE peek NOWCOMPRESS no => 6 | 10 1e 1e 05 10 12 29 2b
-APPLEDOUBLE peek NOWCOMPRESS yes => 6 | 10 1e 1e 05 10 12 29 2b
-APPLEDOUBLE peek LZH unk => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-APPLEDOUBLE peek LZH no => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
-APPLEDOUBLE peek LZH yes => 9 | 11 1e 1e 03 10 12 21 27 29 2b 2d
+APPLEDOUBLE peek TAR unk => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLEDOUBLE peek TAR no => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLEDOUBLE peek TAR yes => 7 | 0c 1e 1e 0f 10 12 26 27 28
+APPLEDOUBLE peek DISKDOUBLER unk => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLEDOUBLE peek DISKDOUBLER no => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLEDOUBLE peek DISKDOUBLER yes => 11 | 0e 1e 1e 1b 10 12 26 27 28 29 2a 2b 2c
+APPLEDOUBLE peek NOWCOMPRESS unk => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLEDOUBLE peek NOWCOMPRESS no => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLEDOUBLE peek NOWCOMPRESS yes => 9 | 10 1e 1e 05 10 12 26 27 28 29 2b
+APPLEDOUBLE peek LZH unk => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+APPLEDOUBLE peek LZH no => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
+APPLEDOUBLE peek LZH yes => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
 APPLEDOUBLE peek SITSEG unk => 0
 APPLEDOUBLE peek SITSEG no => 0
 APPLEDOUBLE peek SITSEG yes => 0
-APPLEDOUBLE peek ZIPSEG unk => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-APPLEDOUBLE peek ZIPSEG no => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
-APPLEDOUBLE peek ZIPSEG yes => 9 | 13 1e 1e 1d 10 12 0a 22 00 26 29
+APPLEDOUBLE peek ZIPSEG unk => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLEDOUBLE peek ZIPSEG no => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
+APPLEDOUBLE peek ZIPSEG yes => 11 | 13 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLEDOUBLE peek SPLIT unk => 0
 APPLEDOUBLE peek SPLIT no => 0
 APPLEDOUBLE peek SPLIT yes => 0
-APPLEDOUBLE peek CPTSEG unk => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-APPLEDOUBLE peek CPTSEG no => 8 | 15 1e 1e 02 10 12 00 26 29 2b
-APPLEDOUBLE peek CPTSEG yes => 8 | 15 1e 1e 02 10 12 00 26 29 2b
+APPLEDOUBLE peek CPTSEG unk => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLEDOUBLE peek CPTSEG no => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
+APPLEDOUBLE peek CPTSEG yes => 10 | 15 1e 1e 02 10 12 00 26 27 28 29 2b
 APPLEDOUBLE peek UU unk => 0
 APPLEDOUBLE peek UU no => 0
 APPLEDOUBLE peek UU yes => 0
-APPLEDOUBLE peek ARC unk => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLEDOUBLE peek ARC no => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLEDOUBLE peek ARC yes => 10 | 17 1e 1e 04 10 12 24 00 27 29 2c 2d
-APPLEDOUBLE peek SUPERDISK unk => 5 | 18 1e 1e 06 10 12 23
-APPLEDOUBLE peek SUPERDISK no => 5 | 18 1e 1e 06 10 12 23
-APPLEDOUBLE peek SUPERDISK yes => 5 | 18 1e 1e 06 10 12 23
+APPLEDOUBLE peek ARC unk => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLEDOUBLE peek ARC no => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLEDOUBLE peek ARC yes => 12 | 17 1e 1e 04 10 12 24 00 26 27 28 29 2c 2d
+APPLEDOUBLE peek SUPERDISK unk => 8 | 18 1e 1e 06 10 12 23 26 27 28
+APPLEDOUBLE peek SUPERDISK no => 8 | 18 1e 1e 06 10 12 23 26 27 28
+APPLEDOUBLE peek SUPERDISK yes => 8 | 18 1e 1e 06 10 12 23 26 27 28
 APPLEDOUBLE peek DDSEG unk => 0
 APPLEDOUBLE peek DDSEG no => 0
 APPLEDOUBLE peek DDSEG yes => 0
-APPLEDOUBLE peek SPACESAVER unk => 6 | 1a 1e 1e 01 10 12 20 29
-APPLEDOUBLE peek SPACESAVER no => 6 | 1a 1e 1e 01 10 12 20 29
-APPLEDOUBLE peek SPACESAVER yes => 6 | 1a 1e 1e 01 10 12 20 29
+APPLEDOUBLE peek SPACESAVER unk => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+APPLEDOUBLE peek SPACESAVER no => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
+APPLEDOUBLE peek SPACESAVER yes => 9 | 1a 1e 1e 01 10 12 20 26 27 28 29
 APPLEDOUBLE peek BTOA unk => 0
 APPLEDOUBLE peek BTOA no => 0
 APPLEDOUBLE peek BTOA yes => 0
@@ -3259,9 +3259,9 @@ APPLEDOUBLE peek MIME yes => 0
 APPLEDOUBLE peek MIMESEG unk => 0
 APPLEDOUBLE peek MIMESEG no => 0
 APPLEDOUBLE peek MIMESEG yes => 0
-APPLEDOUBLE peek SQP unk => 5 | 2e 1e 1e 0e 10 12 2c
-APPLEDOUBLE peek SQP no => 5 | 2e 1e 1e 0e 10 12 2c
-APPLEDOUBLE peek SQP yes => 5 | 2e 1e 1e 0e 10 12 2c
+APPLEDOUBLE peek SQP unk => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+APPLEDOUBLE peek SQP no => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
+APPLEDOUBLE peek SQP yes => 8 | 2e 1e 1e 0e 10 12 26 27 28 2c
 APPLEDOUBLE peek PRIVATEFILE unk => 0
 APPLEDOUBLE peek PRIVATEFILE no => 0
 APPLEDOUBLE peek PRIVATEFILE yes => 0
@@ -3271,27 +3271,27 @@ APPLEDOUBLE peek BINHEX_OLD yes => 0
 APPLEDOUBLE peek DL unk => 0
 APPLEDOUBLE peek DL no => 0
 APPLEDOUBLE peek DL yes => 0
-APPLEDOUBLE peek MAR unk => 4 | 32 1e 1e 1c 10 12
-APPLEDOUBLE peek MAR no => 4 | 32 1e 1e 1c 10 12
-APPLEDOUBLE peek MAR yes => 4 | 32 1e 1e 1c 10 12
+APPLEDOUBLE peek MAR unk => 7 | 32 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek MAR no => 7 | 32 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek MAR yes => 7 | 32 1e 1e 1c 10 12 26 27 28
 APPLEDOUBLE peek LZ4 unk => 0
 APPLEDOUBLE peek LZ4 no => 0
 APPLEDOUBLE peek LZ4 yes => 0
-APPLEDOUBLE peek ABK unk => 4 | 34 1e 1e 1c 10 12
-APPLEDOUBLE peek ABK no => 4 | 34 1e 1e 1c 10 12
-APPLEDOUBLE peek ABK yes => 4 | 34 1e 1e 1c 10 12
-APPLEDOUBLE peek TOME unk => 4 | 35 1e 1e 1c 10 12
-APPLEDOUBLE peek TOME no => 4 | 35 1e 1e 1c 10 12
-APPLEDOUBLE peek TOME yes => 4 | 35 1e 1e 1c 10 12
+APPLEDOUBLE peek ABK unk => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek ABK no => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek ABK yes => 7 | 34 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek TOME unk => 7 | 35 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek TOME no => 7 | 35 1e 1e 1c 10 12 26 27 28
+APPLEDOUBLE peek TOME yes => 7 | 35 1e 1e 1c 10 12 26 27 28
 APPLEDOUBLE peek YENC unk => 0
 APPLEDOUBLE peek YENC no => 0
 APPLEDOUBLE peek YENC yes => 0
 APPLEDOUBLE peek YENCSEG unk => 0
 APPLEDOUBLE peek YENCSEG no => 0
 APPLEDOUBLE peek YENCSEG yes => 0
-APPLEDOUBLE peek NUFX unk => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-APPLEDOUBLE peek NUFX no => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
-APPLEDOUBLE peek NUFX yes => 9 | 39 1e 1e 15 10 12 25 28 29 2b 2c
+APPLEDOUBLE peek NUFX unk => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+APPLEDOUBLE peek NUFX no => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+APPLEDOUBLE peek NUFX yes => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
 APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
@@ -3299,9 +3299,9 @@ APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
 APPLEDOUBLE peek nosniff => 0
-BINHEX peek UNKNOWN unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX peek UNKNOWN no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX peek UNKNOWN yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+BINHEX peek UNKNOWN unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX peek UNKNOWN no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX peek UNKNOWN yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 BINHEX peek MACBINARY unk => 0
 BINHEX peek MACBINARY no => 0
 BINHEX peek MACBINARY yes => 0
@@ -3314,66 +3314,66 @@ BINHEX peek APPLEDOUBLE yes => 0
 BINHEX peek BINHEX unk => 0
 BINHEX peek BINHEX no => 0
 BINHEX peek BINHEX yes => 0
-BINHEX peek PACKIT unk => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX peek PACKIT no => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX peek PACKIT yes => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX peek COMPACTPRO unk => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX peek COMPACTPRO no => 8 | 06 0c 0c 02 10 12 26 28 29 2b
-BINHEX peek COMPACTPRO yes => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
+BINHEX peek PACKIT unk => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX peek PACKIT no => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
+BINHEX peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
 BINHEX peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX peek ZIP unk => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX peek ZIP no => 9 | 09 0c 0c 1d 10 12 0a 22 26 28 29
-BINHEX peek ZIP yes => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
+BINHEX peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
+BINHEX peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX peek GZIP unk => 0
 BINHEX peek GZIP no => 0
 BINHEX peek GZIP yes => 0
 BINHEX peek COMPRESS_Z unk => 0
 BINHEX peek COMPRESS_Z no => 0
 BINHEX peek COMPRESS_Z yes => 0
-BINHEX peek TAR unk => 5 | 0c 0c 0c 0f 10 12 28
-BINHEX peek TAR no => 5 | 0c 0c 0c 0f 10 12 28
-BINHEX peek TAR yes => 5 | 0c 0c 0c 0f 10 12 28
+BINHEX peek TAR unk => 7 | 0c 0c 0c 0f 10 12 26 27 28
+BINHEX peek TAR no => 7 | 0c 0c 0c 0f 10 12 26 27 28
+BINHEX peek TAR yes => 7 | 0c 0c 0c 0f 10 12 26 27 28
 BINHEX peek DISKDOUBLER unk => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 BINHEX peek DISKDOUBLER no => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 BINHEX peek DISKDOUBLER yes => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
-BINHEX peek NOWCOMPRESS unk => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX peek NOWCOMPRESS no => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX peek NOWCOMPRESS yes => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX peek LZH unk => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-BINHEX peek LZH no => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-BINHEX peek LZH yes => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
+BINHEX peek NOWCOMPRESS unk => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX peek NOWCOMPRESS no => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX peek NOWCOMPRESS yes => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX peek LZH unk => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+BINHEX peek LZH no => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+BINHEX peek LZH yes => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
 BINHEX peek SITSEG unk => 0
 BINHEX peek SITSEG no => 0
 BINHEX peek SITSEG yes => 0
-BINHEX peek ZIPSEG unk => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX peek ZIPSEG no => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX peek ZIPSEG yes => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
+BINHEX peek ZIPSEG unk => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX peek ZIPSEG no => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX peek ZIPSEG yes => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX peek SPLIT unk => 0
 BINHEX peek SPLIT no => 0
 BINHEX peek SPLIT yes => 0
-BINHEX peek CPTSEG unk => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX peek CPTSEG no => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX peek CPTSEG yes => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
+BINHEX peek CPTSEG unk => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX peek CPTSEG no => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX peek CPTSEG yes => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX peek UU unk => 0
 BINHEX peek UU no => 0
 BINHEX peek UU yes => 0
-BINHEX peek ARC unk => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX peek ARC no => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX peek ARC yes => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX peek SUPERDISK unk => 6 | 18 0c 0c 06 10 12 23 28
-BINHEX peek SUPERDISK no => 6 | 18 0c 0c 06 10 12 23 28
-BINHEX peek SUPERDISK yes => 6 | 18 0c 0c 06 10 12 23 28
+BINHEX peek ARC unk => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX peek ARC no => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX peek ARC yes => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX peek SUPERDISK unk => 8 | 18 0c 0c 06 10 12 23 26 27 28
+BINHEX peek SUPERDISK no => 8 | 18 0c 0c 06 10 12 23 26 27 28
+BINHEX peek SUPERDISK yes => 8 | 18 0c 0c 06 10 12 23 26 27 28
 BINHEX peek DDSEG unk => 0
 BINHEX peek DDSEG no => 0
 BINHEX peek DDSEG yes => 0
-BINHEX peek SPACESAVER unk => 7 | 1a 0c 0c 01 10 12 20 28 29
-BINHEX peek SPACESAVER no => 7 | 1a 0c 0c 01 10 12 20 28 29
-BINHEX peek SPACESAVER yes => 7 | 1a 0c 0c 01 10 12 20 28 29
+BINHEX peek SPACESAVER unk => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+BINHEX peek SPACESAVER no => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+BINHEX peek SPACESAVER yes => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
 BINHEX peek BTOA unk => 0
 BINHEX peek BTOA no => 0
 BINHEX peek BTOA yes => 0
@@ -3386,9 +3386,9 @@ BINHEX peek MIME yes => 0
 BINHEX peek MIMESEG unk => 0
 BINHEX peek MIMESEG no => 0
 BINHEX peek MIMESEG yes => 0
-BINHEX peek SQP unk => 6 | 2e 0c 0c 0e 10 12 28 2c
-BINHEX peek SQP no => 6 | 2e 0c 0c 0e 10 12 28 2c
-BINHEX peek SQP yes => 6 | 2e 0c 0c 0e 10 12 28 2c
+BINHEX peek SQP unk => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+BINHEX peek SQP no => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+BINHEX peek SQP yes => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
 BINHEX peek PRIVATEFILE unk => 0
 BINHEX peek PRIVATEFILE no => 0
 BINHEX peek PRIVATEFILE yes => 0
@@ -3398,27 +3398,27 @@ BINHEX peek BINHEX_OLD yes => 0
 BINHEX peek DL unk => 0
 BINHEX peek DL no => 0
 BINHEX peek DL yes => 0
-BINHEX peek MAR unk => 5 | 32 0c 0c 1c 10 12 28
-BINHEX peek MAR no => 5 | 32 0c 0c 1c 10 12 28
-BINHEX peek MAR yes => 5 | 32 0c 0c 1c 10 12 28
+BINHEX peek MAR unk => 7 | 32 0c 0c 1c 10 12 26 27 28
+BINHEX peek MAR no => 7 | 32 0c 0c 1c 10 12 26 27 28
+BINHEX peek MAR yes => 7 | 32 0c 0c 1c 10 12 26 27 28
 BINHEX peek LZ4 unk => 0
 BINHEX peek LZ4 no => 0
 BINHEX peek LZ4 yes => 0
-BINHEX peek ABK unk => 5 | 34 0c 0c 1c 10 12 28
-BINHEX peek ABK no => 5 | 34 0c 0c 1c 10 12 28
-BINHEX peek ABK yes => 5 | 34 0c 0c 1c 10 12 28
-BINHEX peek TOME unk => 5 | 35 0c 0c 1c 10 12 28
-BINHEX peek TOME no => 5 | 35 0c 0c 1c 10 12 28
-BINHEX peek TOME yes => 5 | 35 0c 0c 1c 10 12 28
+BINHEX peek ABK unk => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX peek ABK no => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX peek ABK yes => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX peek TOME unk => 7 | 35 0c 0c 1c 10 12 26 27 28
+BINHEX peek TOME no => 7 | 35 0c 0c 1c 10 12 26 27 28
+BINHEX peek TOME yes => 7 | 35 0c 0c 1c 10 12 26 27 28
 BINHEX peek YENC unk => 0
 BINHEX peek YENC no => 0
 BINHEX peek YENC yes => 0
 BINHEX peek YENCSEG unk => 0
 BINHEX peek YENCSEG no => 0
 BINHEX peek YENCSEG yes => 0
-BINHEX peek NUFX unk => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-BINHEX peek NUFX no => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-BINHEX peek NUFX yes => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
+BINHEX peek NUFX unk => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+BINHEX peek NUFX no => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+BINHEX peek NUFX yes => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
 BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
@@ -3426,9 +3426,9 @@ BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
 BINHEX peek nosniff => 0
-GZIP peek UNKNOWN unk => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
-GZIP peek UNKNOWN no => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
-GZIP peek UNKNOWN yes => 10 | ff 0a 0a 10 12 02 06 23 00 26 29 2b
+GZIP peek UNKNOWN unk => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
+GZIP peek UNKNOWN no => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
+GZIP peek UNKNOWN yes => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
 GZIP peek MACBINARY unk => 0
 GZIP peek MACBINARY no => 0
 GZIP peek MACBINARY yes => 0
@@ -3441,66 +3441,66 @@ GZIP peek APPLEDOUBLE yes => 0
 GZIP peek BINHEX unk => 0
 GZIP peek BINHEX no => 0
 GZIP peek BINHEX yes => 0
-GZIP peek PACKIT unk => 9 | 05 0a 0a 07 10 12 00 26 28 29 2a
-GZIP peek PACKIT no => 9 | 05 0a 0a 07 10 12 00 26 28 29 2a
-GZIP peek PACKIT yes => 9 | 05 0a 0a 07 10 12 00 26 28 29 2a
-GZIP peek COMPACTPRO unk => 8 | 06 0a 0a 02 10 12 00 26 29 2b
-GZIP peek COMPACTPRO no => 7 | 06 0a 0a 02 10 12 26 29 2b
-GZIP peek COMPACTPRO yes => 8 | 06 0a 0a 02 10 12 00 26 29 2b
-GZIP peek SIT unk => 16 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-GZIP peek SIT no => 16 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-GZIP peek SIT yes => 16 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-GZIP peek SIT5 unk => 16 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-GZIP peek SIT5 no => 15 | 08 0a 0a 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-GZIP peek SIT5 yes => 16 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-GZIP peek ZIP unk => 9 | 09 0a 0a 1d 10 12 0a 22 00 26 29
-GZIP peek ZIP no => 8 | 09 0a 0a 1d 10 12 0a 22 26 29
-GZIP peek ZIP yes => 9 | 09 0a 0a 1d 10 12 0a 22 00 26 29
+GZIP peek PACKIT unk => 10 | 05 0a 0a 07 10 12 00 26 27 28 29 2a
+GZIP peek PACKIT no => 10 | 05 0a 0a 07 10 12 00 26 27 28 29 2a
+GZIP peek PACKIT yes => 10 | 05 0a 0a 07 10 12 00 26 27 28 29 2a
+GZIP peek COMPACTPRO unk => 10 | 06 0a 0a 02 10 12 00 26 27 28 29 2b
+GZIP peek COMPACTPRO no => 9 | 06 0a 0a 02 10 12 26 27 28 29 2b
+GZIP peek COMPACTPRO yes => 10 | 06 0a 0a 02 10 12 00 26 27 28 29 2b
+GZIP peek SIT unk => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT no => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT yes => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 unk => 17 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 no => 16 | 08 0a 0a 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 yes => 17 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek ZIP unk => 11 | 09 0a 0a 1d 10 12 0a 22 00 26 27 28 29
+GZIP peek ZIP no => 10 | 09 0a 0a 1d 10 12 0a 22 26 27 28 29
+GZIP peek ZIP yes => 11 | 09 0a 0a 1d 10 12 0a 22 00 26 27 28 29
 GZIP peek GZIP unk => 0
 GZIP peek GZIP no => 0
 GZIP peek GZIP yes => 0
 GZIP peek COMPRESS_Z unk => 0
 GZIP peek COMPRESS_Z no => 0
 GZIP peek COMPRESS_Z yes => 0
-GZIP peek TAR unk => 5 | 0c 0a 0a 0f 10 12 26
-GZIP peek TAR no => 5 | 0c 0a 0a 0f 10 12 26
-GZIP peek TAR yes => 5 | 0c 0a 0a 0f 10 12 26
-GZIP peek DISKDOUBLER unk => 10 | 0e 0a 0a 1b 10 12 26 27 29 2a 2b 2c
-GZIP peek DISKDOUBLER no => 10 | 0e 0a 0a 1b 10 12 26 27 29 2a 2b 2c
-GZIP peek DISKDOUBLER yes => 10 | 0e 0a 0a 1b 10 12 26 27 29 2a 2b 2c
-GZIP peek NOWCOMPRESS unk => 7 | 10 0a 0a 05 10 12 26 29 2b
-GZIP peek NOWCOMPRESS no => 7 | 10 0a 0a 05 10 12 26 29 2b
-GZIP peek NOWCOMPRESS yes => 7 | 10 0a 0a 05 10 12 26 29 2b
-GZIP peek LZH unk => 10 | 11 0a 0a 03 10 12 21 26 27 29 2b 2d
-GZIP peek LZH no => 10 | 11 0a 0a 03 10 12 21 26 27 29 2b 2d
-GZIP peek LZH yes => 10 | 11 0a 0a 03 10 12 21 26 27 29 2b 2d
+GZIP peek TAR unk => 7 | 0c 0a 0a 0f 10 12 26 27 28
+GZIP peek TAR no => 7 | 0c 0a 0a 0f 10 12 26 27 28
+GZIP peek TAR yes => 7 | 0c 0a 0a 0f 10 12 26 27 28
+GZIP peek DISKDOUBLER unk => 11 | 0e 0a 0a 1b 10 12 26 27 28 29 2a 2b 2c
+GZIP peek DISKDOUBLER no => 11 | 0e 0a 0a 1b 10 12 26 27 28 29 2a 2b 2c
+GZIP peek DISKDOUBLER yes => 11 | 0e 0a 0a 1b 10 12 26 27 28 29 2a 2b 2c
+GZIP peek NOWCOMPRESS unk => 9 | 10 0a 0a 05 10 12 26 27 28 29 2b
+GZIP peek NOWCOMPRESS no => 9 | 10 0a 0a 05 10 12 26 27 28 29 2b
+GZIP peek NOWCOMPRESS yes => 9 | 10 0a 0a 05 10 12 26 27 28 29 2b
+GZIP peek LZH unk => 11 | 11 0a 0a 03 10 12 21 26 27 28 29 2b 2d
+GZIP peek LZH no => 11 | 11 0a 0a 03 10 12 21 26 27 28 29 2b 2d
+GZIP peek LZH yes => 11 | 11 0a 0a 03 10 12 21 26 27 28 29 2b 2d
 GZIP peek SITSEG unk => 0
 GZIP peek SITSEG no => 0
 GZIP peek SITSEG yes => 0
-GZIP peek ZIPSEG unk => 9 | 13 0a 0a 1d 10 12 0a 22 00 26 29
-GZIP peek ZIPSEG no => 9 | 13 0a 0a 1d 10 12 0a 22 00 26 29
-GZIP peek ZIPSEG yes => 9 | 13 0a 0a 1d 10 12 0a 22 00 26 29
+GZIP peek ZIPSEG unk => 11 | 13 0a 0a 1d 10 12 0a 22 00 26 27 28 29
+GZIP peek ZIPSEG no => 11 | 13 0a 0a 1d 10 12 0a 22 00 26 27 28 29
+GZIP peek ZIPSEG yes => 11 | 13 0a 0a 1d 10 12 0a 22 00 26 27 28 29
 GZIP peek SPLIT unk => 0
 GZIP peek SPLIT no => 0
 GZIP peek SPLIT yes => 0
-GZIP peek CPTSEG unk => 8 | 15 0a 0a 02 10 12 00 26 29 2b
-GZIP peek CPTSEG no => 8 | 15 0a 0a 02 10 12 00 26 29 2b
-GZIP peek CPTSEG yes => 8 | 15 0a 0a 02 10 12 00 26 29 2b
+GZIP peek CPTSEG unk => 10 | 15 0a 0a 02 10 12 00 26 27 28 29 2b
+GZIP peek CPTSEG no => 10 | 15 0a 0a 02 10 12 00 26 27 28 29 2b
+GZIP peek CPTSEG yes => 10 | 15 0a 0a 02 10 12 00 26 27 28 29 2b
 GZIP peek UU unk => 0
 GZIP peek UU no => 0
 GZIP peek UU yes => 0
-GZIP peek ARC unk => 11 | 17 0a 0a 04 10 12 24 00 26 27 29 2c 2d
-GZIP peek ARC no => 11 | 17 0a 0a 04 10 12 24 00 26 27 29 2c 2d
-GZIP peek ARC yes => 11 | 17 0a 0a 04 10 12 24 00 26 27 29 2c 2d
-GZIP peek SUPERDISK unk => 6 | 18 0a 0a 06 10 12 23 26
-GZIP peek SUPERDISK no => 6 | 18 0a 0a 06 10 12 23 26
-GZIP peek SUPERDISK yes => 6 | 18 0a 0a 06 10 12 23 26
+GZIP peek ARC unk => 12 | 17 0a 0a 04 10 12 24 00 26 27 28 29 2c 2d
+GZIP peek ARC no => 12 | 17 0a 0a 04 10 12 24 00 26 27 28 29 2c 2d
+GZIP peek ARC yes => 12 | 17 0a 0a 04 10 12 24 00 26 27 28 29 2c 2d
+GZIP peek SUPERDISK unk => 8 | 18 0a 0a 06 10 12 23 26 27 28
+GZIP peek SUPERDISK no => 8 | 18 0a 0a 06 10 12 23 26 27 28
+GZIP peek SUPERDISK yes => 8 | 18 0a 0a 06 10 12 23 26 27 28
 GZIP peek DDSEG unk => 0
 GZIP peek DDSEG no => 0
 GZIP peek DDSEG yes => 0
-GZIP peek SPACESAVER unk => 7 | 1a 0a 0a 01 10 12 20 26 29
-GZIP peek SPACESAVER no => 7 | 1a 0a 0a 01 10 12 20 26 29
-GZIP peek SPACESAVER yes => 7 | 1a 0a 0a 01 10 12 20 26 29
+GZIP peek SPACESAVER unk => 9 | 1a 0a 0a 01 10 12 20 26 27 28 29
+GZIP peek SPACESAVER no => 9 | 1a 0a 0a 01 10 12 20 26 27 28 29
+GZIP peek SPACESAVER yes => 9 | 1a 0a 0a 01 10 12 20 26 27 28 29
 GZIP peek BTOA unk => 0
 GZIP peek BTOA no => 0
 GZIP peek BTOA yes => 0
@@ -3513,9 +3513,9 @@ GZIP peek MIME yes => 0
 GZIP peek MIMESEG unk => 0
 GZIP peek MIMESEG no => 0
 GZIP peek MIMESEG yes => 0
-GZIP peek SQP unk => 6 | 2e 0a 0a 0e 10 12 26 2c
-GZIP peek SQP no => 6 | 2e 0a 0a 0e 10 12 26 2c
-GZIP peek SQP yes => 6 | 2e 0a 0a 0e 10 12 26 2c
+GZIP peek SQP unk => 8 | 2e 0a 0a 0e 10 12 26 27 28 2c
+GZIP peek SQP no => 8 | 2e 0a 0a 0e 10 12 26 27 28 2c
+GZIP peek SQP yes => 8 | 2e 0a 0a 0e 10 12 26 27 28 2c
 GZIP peek PRIVATEFILE unk => 0
 GZIP peek PRIVATEFILE no => 0
 GZIP peek PRIVATEFILE yes => 0
@@ -3525,27 +3525,27 @@ GZIP peek BINHEX_OLD yes => 0
 GZIP peek DL unk => 0
 GZIP peek DL no => 0
 GZIP peek DL yes => 0
-GZIP peek MAR unk => 5 | 32 0a 0a 1c 10 12 26
-GZIP peek MAR no => 5 | 32 0a 0a 1c 10 12 26
-GZIP peek MAR yes => 5 | 32 0a 0a 1c 10 12 26
+GZIP peek MAR unk => 7 | 32 0a 0a 1c 10 12 26 27 28
+GZIP peek MAR no => 7 | 32 0a 0a 1c 10 12 26 27 28
+GZIP peek MAR yes => 7 | 32 0a 0a 1c 10 12 26 27 28
 GZIP peek LZ4 unk => 0
 GZIP peek LZ4 no => 0
 GZIP peek LZ4 yes => 0
-GZIP peek ABK unk => 5 | 34 0a 0a 1c 10 12 26
-GZIP peek ABK no => 5 | 34 0a 0a 1c 10 12 26
-GZIP peek ABK yes => 5 | 34 0a 0a 1c 10 12 26
-GZIP peek TOME unk => 5 | 35 0a 0a 1c 10 12 26
-GZIP peek TOME no => 5 | 35 0a 0a 1c 10 12 26
-GZIP peek TOME yes => 5 | 35 0a 0a 1c 10 12 26
+GZIP peek ABK unk => 7 | 34 0a 0a 1c 10 12 26 27 28
+GZIP peek ABK no => 7 | 34 0a 0a 1c 10 12 26 27 28
+GZIP peek ABK yes => 7 | 34 0a 0a 1c 10 12 26 27 28
+GZIP peek TOME unk => 7 | 35 0a 0a 1c 10 12 26 27 28
+GZIP peek TOME no => 7 | 35 0a 0a 1c 10 12 26 27 28
+GZIP peek TOME yes => 7 | 35 0a 0a 1c 10 12 26 27 28
 GZIP peek YENC unk => 0
 GZIP peek YENC no => 0
 GZIP peek YENC yes => 0
 GZIP peek YENCSEG unk => 0
 GZIP peek YENCSEG no => 0
 GZIP peek YENCSEG yes => 0
-GZIP peek NUFX unk => 10 | 39 0a 0a 15 10 12 25 26 28 29 2b 2c
-GZIP peek NUFX no => 10 | 39 0a 0a 15 10 12 25 26 28 29 2b 2c
-GZIP peek NUFX yes => 10 | 39 0a 0a 15 10 12 25 26 28 29 2b 2c
+GZIP peek NUFX unk => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
+GZIP peek NUFX no => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
+GZIP peek NUFX yes => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
 GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
@@ -3553,9 +3553,9 @@ GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
 GZIP peek nosniff => 0
-COMPRESS_Z peek UNKNOWN unk => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
-COMPRESS_Z peek UNKNOWN no => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
-COMPRESS_Z peek UNKNOWN yes => 11 | ff 16 16 10 12 02 06 23 00 26 29 2b 2c
+COMPRESS_Z peek UNKNOWN unk => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
+COMPRESS_Z peek UNKNOWN no => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
+COMPRESS_Z peek UNKNOWN yes => 13 | ff 16 16 10 12 02 06 23 00 26 27 28 29 2b 2c
 COMPRESS_Z peek MACBINARY unk => 0
 COMPRESS_Z peek MACBINARY no => 0
 COMPRESS_Z peek MACBINARY yes => 0
@@ -3568,66 +3568,66 @@ COMPRESS_Z peek APPLEDOUBLE yes => 0
 COMPRESS_Z peek BINHEX unk => 0
 COMPRESS_Z peek BINHEX no => 0
 COMPRESS_Z peek BINHEX yes => 0
-COMPRESS_Z peek PACKIT unk => 9 | 05 16 16 07 10 12 00 28 29 2a 2c
-COMPRESS_Z peek PACKIT no => 9 | 05 16 16 07 10 12 00 28 29 2a 2c
-COMPRESS_Z peek PACKIT yes => 9 | 05 16 16 07 10 12 00 28 29 2a 2c
-COMPRESS_Z peek COMPACTPRO unk => 9 | 06 16 16 02 10 12 00 26 29 2b 2c
-COMPRESS_Z peek COMPACTPRO no => 8 | 06 16 16 02 10 12 26 29 2b 2c
-COMPRESS_Z peek COMPACTPRO yes => 9 | 06 16 16 02 10 12 00 26 29 2b 2c
-COMPRESS_Z peek SIT unk => 16 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT no => 16 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT yes => 16 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 unk => 16 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 no => 15 | 08 16 16 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 yes => 16 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-COMPRESS_Z peek ZIP unk => 10 | 09 16 16 1d 10 12 0a 22 00 26 29 2c
-COMPRESS_Z peek ZIP no => 9 | 09 16 16 1d 10 12 0a 22 26 29 2c
-COMPRESS_Z peek ZIP yes => 10 | 09 16 16 1d 10 12 0a 22 00 26 29 2c
+COMPRESS_Z peek PACKIT unk => 11 | 05 16 16 07 10 12 00 26 27 28 29 2a 2c
+COMPRESS_Z peek PACKIT no => 11 | 05 16 16 07 10 12 00 26 27 28 29 2a 2c
+COMPRESS_Z peek PACKIT yes => 11 | 05 16 16 07 10 12 00 26 27 28 29 2a 2c
+COMPRESS_Z peek COMPACTPRO unk => 11 | 06 16 16 02 10 12 00 26 27 28 29 2b 2c
+COMPRESS_Z peek COMPACTPRO no => 10 | 06 16 16 02 10 12 26 27 28 29 2b 2c
+COMPRESS_Z peek COMPACTPRO yes => 11 | 06 16 16 02 10 12 00 26 27 28 29 2b 2c
+COMPRESS_Z peek SIT unk => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT no => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT yes => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 unk => 17 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 no => 16 | 08 16 16 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 yes => 17 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek ZIP unk => 12 | 09 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
+COMPRESS_Z peek ZIP no => 11 | 09 16 16 1d 10 12 0a 22 26 27 28 29 2c
+COMPRESS_Z peek ZIP yes => 12 | 09 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
 COMPRESS_Z peek GZIP unk => 0
 COMPRESS_Z peek GZIP no => 0
 COMPRESS_Z peek GZIP yes => 0
 COMPRESS_Z peek COMPRESS_Z unk => 0
 COMPRESS_Z peek COMPRESS_Z no => 0
 COMPRESS_Z peek COMPRESS_Z yes => 0
-COMPRESS_Z peek TAR unk => 5 | 0c 16 16 0f 10 12 2c
-COMPRESS_Z peek TAR no => 5 | 0c 16 16 0f 10 12 2c
-COMPRESS_Z peek TAR yes => 5 | 0c 16 16 0f 10 12 2c
-COMPRESS_Z peek DISKDOUBLER unk => 10 | 0e 16 16 1b 10 12 26 27 29 2a 2b 2c
-COMPRESS_Z peek DISKDOUBLER no => 10 | 0e 16 16 1b 10 12 26 27 29 2a 2b 2c
-COMPRESS_Z peek DISKDOUBLER yes => 10 | 0e 16 16 1b 10 12 26 27 29 2a 2b 2c
-COMPRESS_Z peek NOWCOMPRESS unk => 7 | 10 16 16 05 10 12 29 2b 2c
-COMPRESS_Z peek NOWCOMPRESS no => 7 | 10 16 16 05 10 12 29 2b 2c
-COMPRESS_Z peek NOWCOMPRESS yes => 7 | 10 16 16 05 10 12 29 2b 2c
-COMPRESS_Z peek LZH unk => 10 | 11 16 16 03 10 12 21 27 29 2b 2c 2d
-COMPRESS_Z peek LZH no => 10 | 11 16 16 03 10 12 21 27 29 2b 2c 2d
-COMPRESS_Z peek LZH yes => 10 | 11 16 16 03 10 12 21 27 29 2b 2c 2d
+COMPRESS_Z peek TAR unk => 8 | 0c 16 16 0f 10 12 26 27 28 2c
+COMPRESS_Z peek TAR no => 8 | 0c 16 16 0f 10 12 26 27 28 2c
+COMPRESS_Z peek TAR yes => 8 | 0c 16 16 0f 10 12 26 27 28 2c
+COMPRESS_Z peek DISKDOUBLER unk => 11 | 0e 16 16 1b 10 12 26 27 28 29 2a 2b 2c
+COMPRESS_Z peek DISKDOUBLER no => 11 | 0e 16 16 1b 10 12 26 27 28 29 2a 2b 2c
+COMPRESS_Z peek DISKDOUBLER yes => 11 | 0e 16 16 1b 10 12 26 27 28 29 2a 2b 2c
+COMPRESS_Z peek NOWCOMPRESS unk => 10 | 10 16 16 05 10 12 26 27 28 29 2b 2c
+COMPRESS_Z peek NOWCOMPRESS no => 10 | 10 16 16 05 10 12 26 27 28 29 2b 2c
+COMPRESS_Z peek NOWCOMPRESS yes => 10 | 10 16 16 05 10 12 26 27 28 29 2b 2c
+COMPRESS_Z peek LZH unk => 12 | 11 16 16 03 10 12 21 26 27 28 29 2b 2c 2d
+COMPRESS_Z peek LZH no => 12 | 11 16 16 03 10 12 21 26 27 28 29 2b 2c 2d
+COMPRESS_Z peek LZH yes => 12 | 11 16 16 03 10 12 21 26 27 28 29 2b 2c 2d
 COMPRESS_Z peek SITSEG unk => 0
 COMPRESS_Z peek SITSEG no => 0
 COMPRESS_Z peek SITSEG yes => 0
-COMPRESS_Z peek ZIPSEG unk => 10 | 13 16 16 1d 10 12 0a 22 00 26 29 2c
-COMPRESS_Z peek ZIPSEG no => 10 | 13 16 16 1d 10 12 0a 22 00 26 29 2c
-COMPRESS_Z peek ZIPSEG yes => 10 | 13 16 16 1d 10 12 0a 22 00 26 29 2c
+COMPRESS_Z peek ZIPSEG unk => 12 | 13 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
+COMPRESS_Z peek ZIPSEG no => 12 | 13 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
+COMPRESS_Z peek ZIPSEG yes => 12 | 13 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
 COMPRESS_Z peek SPLIT unk => 0
 COMPRESS_Z peek SPLIT no => 0
 COMPRESS_Z peek SPLIT yes => 0
-COMPRESS_Z peek CPTSEG unk => 9 | 15 16 16 02 10 12 00 26 29 2b 2c
-COMPRESS_Z peek CPTSEG no => 9 | 15 16 16 02 10 12 00 26 29 2b 2c
-COMPRESS_Z peek CPTSEG yes => 9 | 15 16 16 02 10 12 00 26 29 2b 2c
+COMPRESS_Z peek CPTSEG unk => 11 | 15 16 16 02 10 12 00 26 27 28 29 2b 2c
+COMPRESS_Z peek CPTSEG no => 11 | 15 16 16 02 10 12 00 26 27 28 29 2b 2c
+COMPRESS_Z peek CPTSEG yes => 11 | 15 16 16 02 10 12 00 26 27 28 29 2b 2c
 COMPRESS_Z peek UU unk => 0
 COMPRESS_Z peek UU no => 0
 COMPRESS_Z peek UU yes => 0
-COMPRESS_Z peek ARC unk => 10 | 17 16 16 04 10 12 24 00 27 29 2c 2d
-COMPRESS_Z peek ARC no => 10 | 17 16 16 04 10 12 24 00 27 29 2c 2d
-COMPRESS_Z peek ARC yes => 10 | 17 16 16 04 10 12 24 00 27 29 2c 2d
-COMPRESS_Z peek SUPERDISK unk => 6 | 18 16 16 06 10 12 23 2c
-COMPRESS_Z peek SUPERDISK no => 6 | 18 16 16 06 10 12 23 2c
-COMPRESS_Z peek SUPERDISK yes => 6 | 18 16 16 06 10 12 23 2c
+COMPRESS_Z peek ARC unk => 12 | 17 16 16 04 10 12 24 00 26 27 28 29 2c 2d
+COMPRESS_Z peek ARC no => 12 | 17 16 16 04 10 12 24 00 26 27 28 29 2c 2d
+COMPRESS_Z peek ARC yes => 12 | 17 16 16 04 10 12 24 00 26 27 28 29 2c 2d
+COMPRESS_Z peek SUPERDISK unk => 9 | 18 16 16 06 10 12 23 26 27 28 2c
+COMPRESS_Z peek SUPERDISK no => 9 | 18 16 16 06 10 12 23 26 27 28 2c
+COMPRESS_Z peek SUPERDISK yes => 9 | 18 16 16 06 10 12 23 26 27 28 2c
 COMPRESS_Z peek DDSEG unk => 0
 COMPRESS_Z peek DDSEG no => 0
 COMPRESS_Z peek DDSEG yes => 0
-COMPRESS_Z peek SPACESAVER unk => 7 | 1a 16 16 01 10 12 20 29 2c
-COMPRESS_Z peek SPACESAVER no => 7 | 1a 16 16 01 10 12 20 29 2c
-COMPRESS_Z peek SPACESAVER yes => 7 | 1a 16 16 01 10 12 20 29 2c
+COMPRESS_Z peek SPACESAVER unk => 10 | 1a 16 16 01 10 12 20 26 27 28 29 2c
+COMPRESS_Z peek SPACESAVER no => 10 | 1a 16 16 01 10 12 20 26 27 28 29 2c
+COMPRESS_Z peek SPACESAVER yes => 10 | 1a 16 16 01 10 12 20 26 27 28 29 2c
 COMPRESS_Z peek BTOA unk => 0
 COMPRESS_Z peek BTOA no => 0
 COMPRESS_Z peek BTOA yes => 0
@@ -3640,9 +3640,9 @@ COMPRESS_Z peek MIME yes => 0
 COMPRESS_Z peek MIMESEG unk => 0
 COMPRESS_Z peek MIMESEG no => 0
 COMPRESS_Z peek MIMESEG yes => 0
-COMPRESS_Z peek SQP unk => 5 | 2e 16 16 0e 10 12 2c
-COMPRESS_Z peek SQP no => 5 | 2e 16 16 0e 10 12 2c
-COMPRESS_Z peek SQP yes => 5 | 2e 16 16 0e 10 12 2c
+COMPRESS_Z peek SQP unk => 8 | 2e 16 16 0e 10 12 26 27 28 2c
+COMPRESS_Z peek SQP no => 8 | 2e 16 16 0e 10 12 26 27 28 2c
+COMPRESS_Z peek SQP yes => 8 | 2e 16 16 0e 10 12 26 27 28 2c
 COMPRESS_Z peek PRIVATEFILE unk => 0
 COMPRESS_Z peek PRIVATEFILE no => 0
 COMPRESS_Z peek PRIVATEFILE yes => 0
@@ -3652,27 +3652,27 @@ COMPRESS_Z peek BINHEX_OLD yes => 0
 COMPRESS_Z peek DL unk => 0
 COMPRESS_Z peek DL no => 0
 COMPRESS_Z peek DL yes => 0
-COMPRESS_Z peek MAR unk => 5 | 32 16 16 1c 10 12 2c
-COMPRESS_Z peek MAR no => 5 | 32 16 16 1c 10 12 2c
-COMPRESS_Z peek MAR yes => 5 | 32 16 16 1c 10 12 2c
+COMPRESS_Z peek MAR unk => 8 | 32 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek MAR no => 8 | 32 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek MAR yes => 8 | 32 16 16 1c 10 12 26 27 28 2c
 COMPRESS_Z peek LZ4 unk => 0
 COMPRESS_Z peek LZ4 no => 0
 COMPRESS_Z peek LZ4 yes => 0
-COMPRESS_Z peek ABK unk => 5 | 34 16 16 1c 10 12 2c
-COMPRESS_Z peek ABK no => 5 | 34 16 16 1c 10 12 2c
-COMPRESS_Z peek ABK yes => 5 | 34 16 16 1c 10 12 2c
-COMPRESS_Z peek TOME unk => 5 | 35 16 16 1c 10 12 2c
-COMPRESS_Z peek TOME no => 5 | 35 16 16 1c 10 12 2c
-COMPRESS_Z peek TOME yes => 5 | 35 16 16 1c 10 12 2c
+COMPRESS_Z peek ABK unk => 8 | 34 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek ABK no => 8 | 34 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek ABK yes => 8 | 34 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek TOME unk => 8 | 35 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek TOME no => 8 | 35 16 16 1c 10 12 26 27 28 2c
+COMPRESS_Z peek TOME yes => 8 | 35 16 16 1c 10 12 26 27 28 2c
 COMPRESS_Z peek YENC unk => 0
 COMPRESS_Z peek YENC no => 0
 COMPRESS_Z peek YENC yes => 0
 COMPRESS_Z peek YENCSEG unk => 0
 COMPRESS_Z peek YENCSEG no => 0
 COMPRESS_Z peek YENCSEG yes => 0
-COMPRESS_Z peek NUFX unk => 9 | 39 16 16 15 10 12 25 28 29 2b 2c
-COMPRESS_Z peek NUFX no => 9 | 39 16 16 15 10 12 25 28 29 2b 2c
-COMPRESS_Z peek NUFX yes => 9 | 39 16 16 15 10 12 25 28 29 2b 2c
+COMPRESS_Z peek NUFX unk => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
+COMPRESS_Z peek NUFX no => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
+COMPRESS_Z peek NUFX yes => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
 COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
@@ -3680,9 +3680,9 @@ COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
 COMPRESS_Z peek nosniff => 0
-UU peek UNKNOWN unk => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-UU peek UNKNOWN no => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-UU peek UNKNOWN yes => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
+UU peek UNKNOWN unk => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+UU peek UNKNOWN no => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+UU peek UNKNOWN yes => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
 UU peek MACBINARY unk => 0
 UU peek MACBINARY no => 0
 UU peek MACBINARY yes => 0
@@ -3695,66 +3695,66 @@ UU peek APPLEDOUBLE yes => 0
 UU peek BINHEX unk => 0
 UU peek BINHEX no => 0
 UU peek BINHEX yes => 0
-UU peek PACKIT unk => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-UU peek PACKIT no => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-UU peek PACKIT yes => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-UU peek COMPACTPRO unk => 8 | 06 1f 1f 02 10 12 00 26 29 2b
-UU peek COMPACTPRO no => 7 | 06 1f 1f 02 10 12 26 29 2b
-UU peek COMPACTPRO yes => 8 | 06 1f 1f 02 10 12 00 26 29 2b
-UU peek SIT unk => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-UU peek SIT no => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-UU peek SIT yes => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-UU peek SIT5 unk => 16 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-UU peek SIT5 no => 15 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-UU peek SIT5 yes => 16 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-UU peek ZIP unk => 9 | 09 1f 1f 1d 10 12 0a 22 00 26 29
-UU peek ZIP no => 8 | 09 1f 1f 1d 10 12 0a 22 26 29
-UU peek ZIP yes => 9 | 09 1f 1f 1d 10 12 0a 22 00 26 29
+UU peek PACKIT unk => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+UU peek PACKIT no => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+UU peek PACKIT yes => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+UU peek COMPACTPRO unk => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
+UU peek COMPACTPRO no => 9 | 06 1f 1f 02 10 12 26 27 28 29 2b
+UU peek COMPACTPRO yes => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
+UU peek SIT unk => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT no => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT yes => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 unk => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 no => 16 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 yes => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek ZIP unk => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+UU peek ZIP no => 10 | 09 1f 1f 1d 10 12 0a 22 26 27 28 29
+UU peek ZIP yes => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 UU peek GZIP unk => 0
 UU peek GZIP no => 0
 UU peek GZIP yes => 0
 UU peek COMPRESS_Z unk => 0
 UU peek COMPRESS_Z no => 0
 UU peek COMPRESS_Z yes => 0
-UU peek TAR unk => 4 | 0c 1f 1f 0f 10 12
-UU peek TAR no => 4 | 0c 1f 1f 0f 10 12
-UU peek TAR yes => 4 | 0c 1f 1f 0f 10 12
-UU peek DISKDOUBLER unk => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-UU peek DISKDOUBLER no => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-UU peek DISKDOUBLER yes => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-UU peek NOWCOMPRESS unk => 6 | 10 1f 1f 05 10 12 29 2b
-UU peek NOWCOMPRESS no => 6 | 10 1f 1f 05 10 12 29 2b
-UU peek NOWCOMPRESS yes => 6 | 10 1f 1f 05 10 12 29 2b
-UU peek LZH unk => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
-UU peek LZH no => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
-UU peek LZH yes => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
+UU peek TAR unk => 7 | 0c 1f 1f 0f 10 12 26 27 28
+UU peek TAR no => 7 | 0c 1f 1f 0f 10 12 26 27 28
+UU peek TAR yes => 7 | 0c 1f 1f 0f 10 12 26 27 28
+UU peek DISKDOUBLER unk => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+UU peek DISKDOUBLER no => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+UU peek DISKDOUBLER yes => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+UU peek NOWCOMPRESS unk => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+UU peek NOWCOMPRESS no => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+UU peek NOWCOMPRESS yes => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+UU peek LZH unk => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
+UU peek LZH no => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
+UU peek LZH yes => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
 UU peek SITSEG unk => 0
 UU peek SITSEG no => 0
 UU peek SITSEG yes => 0
-UU peek ZIPSEG unk => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
-UU peek ZIPSEG no => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
-UU peek ZIPSEG yes => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
+UU peek ZIPSEG unk => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+UU peek ZIPSEG no => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+UU peek ZIPSEG yes => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 UU peek SPLIT unk => 0
 UU peek SPLIT no => 0
 UU peek SPLIT yes => 0
-UU peek CPTSEG unk => 8 | 15 1f 1f 02 10 12 00 26 29 2b
-UU peek CPTSEG no => 8 | 15 1f 1f 02 10 12 00 26 29 2b
-UU peek CPTSEG yes => 8 | 15 1f 1f 02 10 12 00 26 29 2b
+UU peek CPTSEG unk => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
+UU peek CPTSEG no => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
+UU peek CPTSEG yes => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
 UU peek UU unk => 0
 UU peek UU no => 0
 UU peek UU yes => 0
-UU peek ARC unk => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-UU peek ARC no => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-UU peek ARC yes => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-UU peek SUPERDISK unk => 5 | 18 1f 1f 06 10 12 23
-UU peek SUPERDISK no => 5 | 18 1f 1f 06 10 12 23
-UU peek SUPERDISK yes => 5 | 18 1f 1f 06 10 12 23
+UU peek ARC unk => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+UU peek ARC no => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+UU peek ARC yes => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+UU peek SUPERDISK unk => 8 | 18 1f 1f 06 10 12 23 26 27 28
+UU peek SUPERDISK no => 8 | 18 1f 1f 06 10 12 23 26 27 28
+UU peek SUPERDISK yes => 8 | 18 1f 1f 06 10 12 23 26 27 28
 UU peek DDSEG unk => 0
 UU peek DDSEG no => 0
 UU peek DDSEG yes => 0
-UU peek SPACESAVER unk => 6 | 1a 1f 1f 01 10 12 20 29
-UU peek SPACESAVER no => 6 | 1a 1f 1f 01 10 12 20 29
-UU peek SPACESAVER yes => 6 | 1a 1f 1f 01 10 12 20 29
+UU peek SPACESAVER unk => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
+UU peek SPACESAVER no => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
+UU peek SPACESAVER yes => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
 UU peek BTOA unk => 0
 UU peek BTOA no => 0
 UU peek BTOA yes => 0
@@ -3767,9 +3767,9 @@ UU peek MIME yes => 0
 UU peek MIMESEG unk => 0
 UU peek MIMESEG no => 0
 UU peek MIMESEG yes => 0
-UU peek SQP unk => 5 | 2e 1f 1f 0e 10 12 2c
-UU peek SQP no => 5 | 2e 1f 1f 0e 10 12 2c
-UU peek SQP yes => 5 | 2e 1f 1f 0e 10 12 2c
+UU peek SQP unk => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
+UU peek SQP no => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
+UU peek SQP yes => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
 UU peek PRIVATEFILE unk => 0
 UU peek PRIVATEFILE no => 0
 UU peek PRIVATEFILE yes => 0
@@ -3779,27 +3779,27 @@ UU peek BINHEX_OLD yes => 0
 UU peek DL unk => 0
 UU peek DL no => 0
 UU peek DL yes => 0
-UU peek MAR unk => 4 | 32 1f 1f 1c 10 12
-UU peek MAR no => 4 | 32 1f 1f 1c 10 12
-UU peek MAR yes => 4 | 32 1f 1f 1c 10 12
+UU peek MAR unk => 7 | 32 1f 1f 1c 10 12 26 27 28
+UU peek MAR no => 7 | 32 1f 1f 1c 10 12 26 27 28
+UU peek MAR yes => 7 | 32 1f 1f 1c 10 12 26 27 28
 UU peek LZ4 unk => 0
 UU peek LZ4 no => 0
 UU peek LZ4 yes => 0
-UU peek ABK unk => 4 | 34 1f 1f 1c 10 12
-UU peek ABK no => 4 | 34 1f 1f 1c 10 12
-UU peek ABK yes => 4 | 34 1f 1f 1c 10 12
-UU peek TOME unk => 4 | 35 1f 1f 1c 10 12
-UU peek TOME no => 4 | 35 1f 1f 1c 10 12
-UU peek TOME yes => 4 | 35 1f 1f 1c 10 12
+UU peek ABK unk => 7 | 34 1f 1f 1c 10 12 26 27 28
+UU peek ABK no => 7 | 34 1f 1f 1c 10 12 26 27 28
+UU peek ABK yes => 7 | 34 1f 1f 1c 10 12 26 27 28
+UU peek TOME unk => 7 | 35 1f 1f 1c 10 12 26 27 28
+UU peek TOME no => 7 | 35 1f 1f 1c 10 12 26 27 28
+UU peek TOME yes => 7 | 35 1f 1f 1c 10 12 26 27 28
 UU peek YENC unk => 0
 UU peek YENC no => 0
 UU peek YENC yes => 0
 UU peek YENCSEG unk => 0
 UU peek YENCSEG no => 0
 UU peek YENCSEG yes => 0
-UU peek NUFX unk => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
-UU peek NUFX no => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
-UU peek NUFX yes => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
+UU peek NUFX unk => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+UU peek NUFX no => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+UU peek NUFX yes => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
@@ -3807,9 +3807,9 @@ UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
 UU peek nosniff => 0
-BTOA peek UNKNOWN unk => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
-BTOA peek UNKNOWN no => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
-BTOA peek UNKNOWN yes => 10 | ff 0d 0d 10 12 02 06 23 00 26 29 2b
+BTOA peek UNKNOWN unk => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
+BTOA peek UNKNOWN no => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
+BTOA peek UNKNOWN yes => 12 | ff 0d 0d 10 12 02 06 23 00 26 27 28 29 2b
 BTOA peek MACBINARY unk => 0
 BTOA peek MACBINARY no => 0
 BTOA peek MACBINARY yes => 0
@@ -3822,66 +3822,66 @@ BTOA peek APPLEDOUBLE yes => 0
 BTOA peek BINHEX unk => 0
 BTOA peek BINHEX no => 0
 BTOA peek BINHEX yes => 0
-BTOA peek PACKIT unk => 8 | 05 0d 0d 07 10 12 00 28 29 2a
-BTOA peek PACKIT no => 8 | 05 0d 0d 07 10 12 00 28 29 2a
-BTOA peek PACKIT yes => 8 | 05 0d 0d 07 10 12 00 28 29 2a
-BTOA peek COMPACTPRO unk => 8 | 06 0d 0d 02 10 12 00 26 29 2b
-BTOA peek COMPACTPRO no => 7 | 06 0d 0d 02 10 12 26 29 2b
-BTOA peek COMPACTPRO yes => 8 | 06 0d 0d 02 10 12 00 26 29 2b
-BTOA peek SIT unk => 16 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BTOA peek SIT no => 16 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BTOA peek SIT yes => 16 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BTOA peek SIT5 unk => 16 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BTOA peek SIT5 no => 15 | 08 0d 0d 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-BTOA peek SIT5 yes => 16 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BTOA peek ZIP unk => 9 | 09 0d 0d 1d 10 12 0a 22 00 26 29
-BTOA peek ZIP no => 8 | 09 0d 0d 1d 10 12 0a 22 26 29
-BTOA peek ZIP yes => 9 | 09 0d 0d 1d 10 12 0a 22 00 26 29
+BTOA peek PACKIT unk => 10 | 05 0d 0d 07 10 12 00 26 27 28 29 2a
+BTOA peek PACKIT no => 10 | 05 0d 0d 07 10 12 00 26 27 28 29 2a
+BTOA peek PACKIT yes => 10 | 05 0d 0d 07 10 12 00 26 27 28 29 2a
+BTOA peek COMPACTPRO unk => 10 | 06 0d 0d 02 10 12 00 26 27 28 29 2b
+BTOA peek COMPACTPRO no => 9 | 06 0d 0d 02 10 12 26 27 28 29 2b
+BTOA peek COMPACTPRO yes => 10 | 06 0d 0d 02 10 12 00 26 27 28 29 2b
+BTOA peek SIT unk => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT no => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT yes => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 unk => 17 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 no => 16 | 08 0d 0d 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 yes => 17 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek ZIP unk => 11 | 09 0d 0d 1d 10 12 0a 22 00 26 27 28 29
+BTOA peek ZIP no => 10 | 09 0d 0d 1d 10 12 0a 22 26 27 28 29
+BTOA peek ZIP yes => 11 | 09 0d 0d 1d 10 12 0a 22 00 26 27 28 29
 BTOA peek GZIP unk => 0
 BTOA peek GZIP no => 0
 BTOA peek GZIP yes => 0
 BTOA peek COMPRESS_Z unk => 0
 BTOA peek COMPRESS_Z no => 0
 BTOA peek COMPRESS_Z yes => 0
-BTOA peek TAR unk => 4 | 0c 0d 0d 0f 10 12
-BTOA peek TAR no => 4 | 0c 0d 0d 0f 10 12
-BTOA peek TAR yes => 4 | 0c 0d 0d 0f 10 12
-BTOA peek DISKDOUBLER unk => 10 | 0e 0d 0d 1b 10 12 26 27 29 2a 2b 2c
-BTOA peek DISKDOUBLER no => 10 | 0e 0d 0d 1b 10 12 26 27 29 2a 2b 2c
-BTOA peek DISKDOUBLER yes => 10 | 0e 0d 0d 1b 10 12 26 27 29 2a 2b 2c
-BTOA peek NOWCOMPRESS unk => 6 | 10 0d 0d 05 10 12 29 2b
-BTOA peek NOWCOMPRESS no => 6 | 10 0d 0d 05 10 12 29 2b
-BTOA peek NOWCOMPRESS yes => 6 | 10 0d 0d 05 10 12 29 2b
-BTOA peek LZH unk => 9 | 11 0d 0d 03 10 12 21 27 29 2b 2d
-BTOA peek LZH no => 9 | 11 0d 0d 03 10 12 21 27 29 2b 2d
-BTOA peek LZH yes => 9 | 11 0d 0d 03 10 12 21 27 29 2b 2d
+BTOA peek TAR unk => 7 | 0c 0d 0d 0f 10 12 26 27 28
+BTOA peek TAR no => 7 | 0c 0d 0d 0f 10 12 26 27 28
+BTOA peek TAR yes => 7 | 0c 0d 0d 0f 10 12 26 27 28
+BTOA peek DISKDOUBLER unk => 11 | 0e 0d 0d 1b 10 12 26 27 28 29 2a 2b 2c
+BTOA peek DISKDOUBLER no => 11 | 0e 0d 0d 1b 10 12 26 27 28 29 2a 2b 2c
+BTOA peek DISKDOUBLER yes => 11 | 0e 0d 0d 1b 10 12 26 27 28 29 2a 2b 2c
+BTOA peek NOWCOMPRESS unk => 9 | 10 0d 0d 05 10 12 26 27 28 29 2b
+BTOA peek NOWCOMPRESS no => 9 | 10 0d 0d 05 10 12 26 27 28 29 2b
+BTOA peek NOWCOMPRESS yes => 9 | 10 0d 0d 05 10 12 26 27 28 29 2b
+BTOA peek LZH unk => 11 | 11 0d 0d 03 10 12 21 26 27 28 29 2b 2d
+BTOA peek LZH no => 11 | 11 0d 0d 03 10 12 21 26 27 28 29 2b 2d
+BTOA peek LZH yes => 11 | 11 0d 0d 03 10 12 21 26 27 28 29 2b 2d
 BTOA peek SITSEG unk => 0
 BTOA peek SITSEG no => 0
 BTOA peek SITSEG yes => 0
-BTOA peek ZIPSEG unk => 9 | 13 0d 0d 1d 10 12 0a 22 00 26 29
-BTOA peek ZIPSEG no => 9 | 13 0d 0d 1d 10 12 0a 22 00 26 29
-BTOA peek ZIPSEG yes => 9 | 13 0d 0d 1d 10 12 0a 22 00 26 29
+BTOA peek ZIPSEG unk => 11 | 13 0d 0d 1d 10 12 0a 22 00 26 27 28 29
+BTOA peek ZIPSEG no => 11 | 13 0d 0d 1d 10 12 0a 22 00 26 27 28 29
+BTOA peek ZIPSEG yes => 11 | 13 0d 0d 1d 10 12 0a 22 00 26 27 28 29
 BTOA peek SPLIT unk => 0
 BTOA peek SPLIT no => 0
 BTOA peek SPLIT yes => 0
-BTOA peek CPTSEG unk => 8 | 15 0d 0d 02 10 12 00 26 29 2b
-BTOA peek CPTSEG no => 8 | 15 0d 0d 02 10 12 00 26 29 2b
-BTOA peek CPTSEG yes => 8 | 15 0d 0d 02 10 12 00 26 29 2b
+BTOA peek CPTSEG unk => 10 | 15 0d 0d 02 10 12 00 26 27 28 29 2b
+BTOA peek CPTSEG no => 10 | 15 0d 0d 02 10 12 00 26 27 28 29 2b
+BTOA peek CPTSEG yes => 10 | 15 0d 0d 02 10 12 00 26 27 28 29 2b
 BTOA peek UU unk => 0
 BTOA peek UU no => 0
 BTOA peek UU yes => 0
-BTOA peek ARC unk => 10 | 17 0d 0d 04 10 12 24 00 27 29 2c 2d
-BTOA peek ARC no => 10 | 17 0d 0d 04 10 12 24 00 27 29 2c 2d
-BTOA peek ARC yes => 10 | 17 0d 0d 04 10 12 24 00 27 29 2c 2d
-BTOA peek SUPERDISK unk => 5 | 18 0d 0d 06 10 12 23
-BTOA peek SUPERDISK no => 5 | 18 0d 0d 06 10 12 23
-BTOA peek SUPERDISK yes => 5 | 18 0d 0d 06 10 12 23
+BTOA peek ARC unk => 12 | 17 0d 0d 04 10 12 24 00 26 27 28 29 2c 2d
+BTOA peek ARC no => 12 | 17 0d 0d 04 10 12 24 00 26 27 28 29 2c 2d
+BTOA peek ARC yes => 12 | 17 0d 0d 04 10 12 24 00 26 27 28 29 2c 2d
+BTOA peek SUPERDISK unk => 8 | 18 0d 0d 06 10 12 23 26 27 28
+BTOA peek SUPERDISK no => 8 | 18 0d 0d 06 10 12 23 26 27 28
+BTOA peek SUPERDISK yes => 8 | 18 0d 0d 06 10 12 23 26 27 28
 BTOA peek DDSEG unk => 0
 BTOA peek DDSEG no => 0
 BTOA peek DDSEG yes => 0
-BTOA peek SPACESAVER unk => 6 | 1a 0d 0d 01 10 12 20 29
-BTOA peek SPACESAVER no => 6 | 1a 0d 0d 01 10 12 20 29
-BTOA peek SPACESAVER yes => 6 | 1a 0d 0d 01 10 12 20 29
+BTOA peek SPACESAVER unk => 9 | 1a 0d 0d 01 10 12 20 26 27 28 29
+BTOA peek SPACESAVER no => 9 | 1a 0d 0d 01 10 12 20 26 27 28 29
+BTOA peek SPACESAVER yes => 9 | 1a 0d 0d 01 10 12 20 26 27 28 29
 BTOA peek BTOA unk => 0
 BTOA peek BTOA no => 0
 BTOA peek BTOA yes => 0
@@ -3894,9 +3894,9 @@ BTOA peek MIME yes => 0
 BTOA peek MIMESEG unk => 0
 BTOA peek MIMESEG no => 0
 BTOA peek MIMESEG yes => 0
-BTOA peek SQP unk => 5 | 2e 0d 0d 0e 10 12 2c
-BTOA peek SQP no => 5 | 2e 0d 0d 0e 10 12 2c
-BTOA peek SQP yes => 5 | 2e 0d 0d 0e 10 12 2c
+BTOA peek SQP unk => 8 | 2e 0d 0d 0e 10 12 26 27 28 2c
+BTOA peek SQP no => 8 | 2e 0d 0d 0e 10 12 26 27 28 2c
+BTOA peek SQP yes => 8 | 2e 0d 0d 0e 10 12 26 27 28 2c
 BTOA peek PRIVATEFILE unk => 0
 BTOA peek PRIVATEFILE no => 0
 BTOA peek PRIVATEFILE yes => 0
@@ -3906,27 +3906,27 @@ BTOA peek BINHEX_OLD yes => 0
 BTOA peek DL unk => 0
 BTOA peek DL no => 0
 BTOA peek DL yes => 0
-BTOA peek MAR unk => 4 | 32 0d 0d 1c 10 12
-BTOA peek MAR no => 4 | 32 0d 0d 1c 10 12
-BTOA peek MAR yes => 4 | 32 0d 0d 1c 10 12
+BTOA peek MAR unk => 7 | 32 0d 0d 1c 10 12 26 27 28
+BTOA peek MAR no => 7 | 32 0d 0d 1c 10 12 26 27 28
+BTOA peek MAR yes => 7 | 32 0d 0d 1c 10 12 26 27 28
 BTOA peek LZ4 unk => 0
 BTOA peek LZ4 no => 0
 BTOA peek LZ4 yes => 0
-BTOA peek ABK unk => 4 | 34 0d 0d 1c 10 12
-BTOA peek ABK no => 4 | 34 0d 0d 1c 10 12
-BTOA peek ABK yes => 4 | 34 0d 0d 1c 10 12
-BTOA peek TOME unk => 4 | 35 0d 0d 1c 10 12
-BTOA peek TOME no => 4 | 35 0d 0d 1c 10 12
-BTOA peek TOME yes => 4 | 35 0d 0d 1c 10 12
+BTOA peek ABK unk => 7 | 34 0d 0d 1c 10 12 26 27 28
+BTOA peek ABK no => 7 | 34 0d 0d 1c 10 12 26 27 28
+BTOA peek ABK yes => 7 | 34 0d 0d 1c 10 12 26 27 28
+BTOA peek TOME unk => 7 | 35 0d 0d 1c 10 12 26 27 28
+BTOA peek TOME no => 7 | 35 0d 0d 1c 10 12 26 27 28
+BTOA peek TOME yes => 7 | 35 0d 0d 1c 10 12 26 27 28
 BTOA peek YENC unk => 0
 BTOA peek YENC no => 0
 BTOA peek YENC yes => 0
 BTOA peek YENCSEG unk => 0
 BTOA peek YENCSEG no => 0
 BTOA peek YENCSEG yes => 0
-BTOA peek NUFX unk => 9 | 39 0d 0d 15 10 12 25 28 29 2b 2c
-BTOA peek NUFX no => 9 | 39 0d 0d 15 10 12 25 28 29 2b 2c
-BTOA peek NUFX yes => 9 | 39 0d 0d 15 10 12 25 28 29 2b 2c
+BTOA peek NUFX unk => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
+BTOA peek NUFX no => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
+BTOA peek NUFX yes => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
 BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
@@ -3934,9 +3934,9 @@ BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
 BTOA peek nosniff => 0
-BASE64 peek UNKNOWN unk => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-BASE64 peek UNKNOWN no => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
-BASE64 peek UNKNOWN yes => 10 | ff 1f 1f 10 12 02 06 23 00 26 29 2b
+BASE64 peek UNKNOWN unk => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+BASE64 peek UNKNOWN no => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
+BASE64 peek UNKNOWN yes => 12 | ff 1f 1f 10 12 02 06 23 00 26 27 28 29 2b
 BASE64 peek MACBINARY unk => 0
 BASE64 peek MACBINARY no => 0
 BASE64 peek MACBINARY yes => 0
@@ -3949,66 +3949,66 @@ BASE64 peek APPLEDOUBLE yes => 0
 BASE64 peek BINHEX unk => 0
 BASE64 peek BINHEX no => 0
 BASE64 peek BINHEX yes => 0
-BASE64 peek PACKIT unk => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-BASE64 peek PACKIT no => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-BASE64 peek PACKIT yes => 8 | 05 1f 1f 07 10 12 00 28 29 2a
-BASE64 peek COMPACTPRO unk => 8 | 06 1f 1f 02 10 12 00 26 29 2b
-BASE64 peek COMPACTPRO no => 7 | 06 1f 1f 02 10 12 26 29 2b
-BASE64 peek COMPACTPRO yes => 8 | 06 1f 1f 02 10 12 00 26 29 2b
-BASE64 peek SIT unk => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BASE64 peek SIT no => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BASE64 peek SIT yes => 16 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BASE64 peek SIT5 unk => 16 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BASE64 peek SIT5 no => 15 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-BASE64 peek SIT5 yes => 16 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-BASE64 peek ZIP unk => 9 | 09 1f 1f 1d 10 12 0a 22 00 26 29
-BASE64 peek ZIP no => 8 | 09 1f 1f 1d 10 12 0a 22 26 29
-BASE64 peek ZIP yes => 9 | 09 1f 1f 1d 10 12 0a 22 00 26 29
+BASE64 peek PACKIT unk => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+BASE64 peek PACKIT no => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+BASE64 peek PACKIT yes => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
+BASE64 peek COMPACTPRO unk => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
+BASE64 peek COMPACTPRO no => 9 | 06 1f 1f 02 10 12 26 27 28 29 2b
+BASE64 peek COMPACTPRO yes => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
+BASE64 peek SIT unk => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT no => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT yes => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 unk => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 no => 16 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 yes => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek ZIP unk => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+BASE64 peek ZIP no => 10 | 09 1f 1f 1d 10 12 0a 22 26 27 28 29
+BASE64 peek ZIP yes => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 BASE64 peek GZIP unk => 0
 BASE64 peek GZIP no => 0
 BASE64 peek GZIP yes => 0
 BASE64 peek COMPRESS_Z unk => 0
 BASE64 peek COMPRESS_Z no => 0
 BASE64 peek COMPRESS_Z yes => 0
-BASE64 peek TAR unk => 4 | 0c 1f 1f 0f 10 12
-BASE64 peek TAR no => 4 | 0c 1f 1f 0f 10 12
-BASE64 peek TAR yes => 4 | 0c 1f 1f 0f 10 12
-BASE64 peek DISKDOUBLER unk => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-BASE64 peek DISKDOUBLER no => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-BASE64 peek DISKDOUBLER yes => 10 | 0e 1f 1f 1b 10 12 26 27 29 2a 2b 2c
-BASE64 peek NOWCOMPRESS unk => 6 | 10 1f 1f 05 10 12 29 2b
-BASE64 peek NOWCOMPRESS no => 6 | 10 1f 1f 05 10 12 29 2b
-BASE64 peek NOWCOMPRESS yes => 6 | 10 1f 1f 05 10 12 29 2b
-BASE64 peek LZH unk => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
-BASE64 peek LZH no => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
-BASE64 peek LZH yes => 9 | 11 1f 1f 03 10 12 21 27 29 2b 2d
+BASE64 peek TAR unk => 7 | 0c 1f 1f 0f 10 12 26 27 28
+BASE64 peek TAR no => 7 | 0c 1f 1f 0f 10 12 26 27 28
+BASE64 peek TAR yes => 7 | 0c 1f 1f 0f 10 12 26 27 28
+BASE64 peek DISKDOUBLER unk => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+BASE64 peek DISKDOUBLER no => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+BASE64 peek DISKDOUBLER yes => 11 | 0e 1f 1f 1b 10 12 26 27 28 29 2a 2b 2c
+BASE64 peek NOWCOMPRESS unk => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+BASE64 peek NOWCOMPRESS no => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+BASE64 peek NOWCOMPRESS yes => 9 | 10 1f 1f 05 10 12 26 27 28 29 2b
+BASE64 peek LZH unk => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
+BASE64 peek LZH no => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
+BASE64 peek LZH yes => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
 BASE64 peek SITSEG unk => 0
 BASE64 peek SITSEG no => 0
 BASE64 peek SITSEG yes => 0
-BASE64 peek ZIPSEG unk => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
-BASE64 peek ZIPSEG no => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
-BASE64 peek ZIPSEG yes => 9 | 13 1f 1f 1d 10 12 0a 22 00 26 29
+BASE64 peek ZIPSEG unk => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+BASE64 peek ZIPSEG no => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
+BASE64 peek ZIPSEG yes => 11 | 13 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 BASE64 peek SPLIT unk => 0
 BASE64 peek SPLIT no => 0
 BASE64 peek SPLIT yes => 0
-BASE64 peek CPTSEG unk => 8 | 15 1f 1f 02 10 12 00 26 29 2b
-BASE64 peek CPTSEG no => 8 | 15 1f 1f 02 10 12 00 26 29 2b
-BASE64 peek CPTSEG yes => 8 | 15 1f 1f 02 10 12 00 26 29 2b
+BASE64 peek CPTSEG unk => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
+BASE64 peek CPTSEG no => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
+BASE64 peek CPTSEG yes => 10 | 15 1f 1f 02 10 12 00 26 27 28 29 2b
 BASE64 peek UU unk => 0
 BASE64 peek UU no => 0
 BASE64 peek UU yes => 0
-BASE64 peek ARC unk => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-BASE64 peek ARC no => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-BASE64 peek ARC yes => 10 | 17 1f 1f 04 10 12 24 00 27 29 2c 2d
-BASE64 peek SUPERDISK unk => 5 | 18 1f 1f 06 10 12 23
-BASE64 peek SUPERDISK no => 5 | 18 1f 1f 06 10 12 23
-BASE64 peek SUPERDISK yes => 5 | 18 1f 1f 06 10 12 23
+BASE64 peek ARC unk => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+BASE64 peek ARC no => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+BASE64 peek ARC yes => 12 | 17 1f 1f 04 10 12 24 00 26 27 28 29 2c 2d
+BASE64 peek SUPERDISK unk => 8 | 18 1f 1f 06 10 12 23 26 27 28
+BASE64 peek SUPERDISK no => 8 | 18 1f 1f 06 10 12 23 26 27 28
+BASE64 peek SUPERDISK yes => 8 | 18 1f 1f 06 10 12 23 26 27 28
 BASE64 peek DDSEG unk => 0
 BASE64 peek DDSEG no => 0
 BASE64 peek DDSEG yes => 0
-BASE64 peek SPACESAVER unk => 6 | 1a 1f 1f 01 10 12 20 29
-BASE64 peek SPACESAVER no => 6 | 1a 1f 1f 01 10 12 20 29
-BASE64 peek SPACESAVER yes => 6 | 1a 1f 1f 01 10 12 20 29
+BASE64 peek SPACESAVER unk => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
+BASE64 peek SPACESAVER no => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
+BASE64 peek SPACESAVER yes => 9 | 1a 1f 1f 01 10 12 20 26 27 28 29
 BASE64 peek BTOA unk => 0
 BASE64 peek BTOA no => 0
 BASE64 peek BTOA yes => 0
@@ -4021,9 +4021,9 @@ BASE64 peek MIME yes => 0
 BASE64 peek MIMESEG unk => 0
 BASE64 peek MIMESEG no => 0
 BASE64 peek MIMESEG yes => 0
-BASE64 peek SQP unk => 5 | 2e 1f 1f 0e 10 12 2c
-BASE64 peek SQP no => 5 | 2e 1f 1f 0e 10 12 2c
-BASE64 peek SQP yes => 5 | 2e 1f 1f 0e 10 12 2c
+BASE64 peek SQP unk => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
+BASE64 peek SQP no => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
+BASE64 peek SQP yes => 8 | 2e 1f 1f 0e 10 12 26 27 28 2c
 BASE64 peek PRIVATEFILE unk => 0
 BASE64 peek PRIVATEFILE no => 0
 BASE64 peek PRIVATEFILE yes => 0
@@ -4033,27 +4033,27 @@ BASE64 peek BINHEX_OLD yes => 0
 BASE64 peek DL unk => 0
 BASE64 peek DL no => 0
 BASE64 peek DL yes => 0
-BASE64 peek MAR unk => 4 | 32 1f 1f 1c 10 12
-BASE64 peek MAR no => 4 | 32 1f 1f 1c 10 12
-BASE64 peek MAR yes => 4 | 32 1f 1f 1c 10 12
+BASE64 peek MAR unk => 7 | 32 1f 1f 1c 10 12 26 27 28
+BASE64 peek MAR no => 7 | 32 1f 1f 1c 10 12 26 27 28
+BASE64 peek MAR yes => 7 | 32 1f 1f 1c 10 12 26 27 28
 BASE64 peek LZ4 unk => 0
 BASE64 peek LZ4 no => 0
 BASE64 peek LZ4 yes => 0
-BASE64 peek ABK unk => 4 | 34 1f 1f 1c 10 12
-BASE64 peek ABK no => 4 | 34 1f 1f 1c 10 12
-BASE64 peek ABK yes => 4 | 34 1f 1f 1c 10 12
-BASE64 peek TOME unk => 4 | 35 1f 1f 1c 10 12
-BASE64 peek TOME no => 4 | 35 1f 1f 1c 10 12
-BASE64 peek TOME yes => 4 | 35 1f 1f 1c 10 12
+BASE64 peek ABK unk => 7 | 34 1f 1f 1c 10 12 26 27 28
+BASE64 peek ABK no => 7 | 34 1f 1f 1c 10 12 26 27 28
+BASE64 peek ABK yes => 7 | 34 1f 1f 1c 10 12 26 27 28
+BASE64 peek TOME unk => 7 | 35 1f 1f 1c 10 12 26 27 28
+BASE64 peek TOME no => 7 | 35 1f 1f 1c 10 12 26 27 28
+BASE64 peek TOME yes => 7 | 35 1f 1f 1c 10 12 26 27 28
 BASE64 peek YENC unk => 0
 BASE64 peek YENC no => 0
 BASE64 peek YENC yes => 0
 BASE64 peek YENCSEG unk => 0
 BASE64 peek YENCSEG no => 0
 BASE64 peek YENCSEG yes => 0
-BASE64 peek NUFX unk => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
-BASE64 peek NUFX no => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
-BASE64 peek NUFX yes => 9 | 39 1f 1f 15 10 12 25 28 29 2b 2c
+BASE64 peek NUFX unk => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+BASE64 peek NUFX no => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+BASE64 peek NUFX yes => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 BASE64 peek NOROW unk => 0
 BASE64 peek NOROW no => 0
 BASE64 peek NOROW yes => 0
@@ -4188,9 +4188,9 @@ PRIVATEFILE peek NOROW unk => 0
 PRIVATEFILE peek NOROW no => 0
 PRIVATEFILE peek NOROW yes => 0
 PRIVATEFILE peek nosniff => 0
-BINHEX_OLD peek UNKNOWN unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX_OLD peek UNKNOWN no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-BINHEX_OLD peek UNKNOWN yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+BINHEX_OLD peek UNKNOWN unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX_OLD peek UNKNOWN no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+BINHEX_OLD peek UNKNOWN yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 BINHEX_OLD peek MACBINARY unk => 0
 BINHEX_OLD peek MACBINARY no => 0
 BINHEX_OLD peek MACBINARY yes => 0
@@ -4203,66 +4203,66 @@ BINHEX_OLD peek APPLEDOUBLE yes => 0
 BINHEX_OLD peek BINHEX unk => 0
 BINHEX_OLD peek BINHEX no => 0
 BINHEX_OLD peek BINHEX yes => 0
-BINHEX_OLD peek PACKIT unk => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX_OLD peek PACKIT no => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX_OLD peek PACKIT yes => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-BINHEX_OLD peek COMPACTPRO unk => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX_OLD peek COMPACTPRO no => 8 | 06 0c 0c 02 10 12 26 28 29 2b
-BINHEX_OLD peek COMPACTPRO yes => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
+BINHEX_OLD peek PACKIT unk => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX_OLD peek PACKIT no => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX_OLD peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+BINHEX_OLD peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX_OLD peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
+BINHEX_OLD peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX_OLD peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek ZIP unk => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX_OLD peek ZIP no => 9 | 09 0c 0c 1d 10 12 0a 22 26 28 29
-BINHEX_OLD peek ZIP yes => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
+BINHEX_OLD peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX_OLD peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
+BINHEX_OLD peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX_OLD peek GZIP unk => 0
 BINHEX_OLD peek GZIP no => 0
 BINHEX_OLD peek GZIP yes => 0
 BINHEX_OLD peek COMPRESS_Z unk => 0
 BINHEX_OLD peek COMPRESS_Z no => 0
 BINHEX_OLD peek COMPRESS_Z yes => 0
-BINHEX_OLD peek TAR unk => 5 | 0c 0c 0c 0f 10 12 28
-BINHEX_OLD peek TAR no => 5 | 0c 0c 0c 0f 10 12 28
-BINHEX_OLD peek TAR yes => 5 | 0c 0c 0c 0f 10 12 28
+BINHEX_OLD peek TAR unk => 7 | 0c 0c 0c 0f 10 12 26 27 28
+BINHEX_OLD peek TAR no => 7 | 0c 0c 0c 0f 10 12 26 27 28
+BINHEX_OLD peek TAR yes => 7 | 0c 0c 0c 0f 10 12 26 27 28
 BINHEX_OLD peek DISKDOUBLER unk => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 BINHEX_OLD peek DISKDOUBLER no => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 BINHEX_OLD peek DISKDOUBLER yes => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
-BINHEX_OLD peek NOWCOMPRESS unk => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX_OLD peek NOWCOMPRESS no => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX_OLD peek NOWCOMPRESS yes => 7 | 10 0c 0c 05 10 12 28 29 2b
-BINHEX_OLD peek LZH unk => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-BINHEX_OLD peek LZH no => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-BINHEX_OLD peek LZH yes => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
+BINHEX_OLD peek NOWCOMPRESS unk => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX_OLD peek NOWCOMPRESS no => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX_OLD peek NOWCOMPRESS yes => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+BINHEX_OLD peek LZH unk => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+BINHEX_OLD peek LZH no => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+BINHEX_OLD peek LZH yes => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
 BINHEX_OLD peek SITSEG unk => 0
 BINHEX_OLD peek SITSEG no => 0
 BINHEX_OLD peek SITSEG yes => 0
-BINHEX_OLD peek ZIPSEG unk => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX_OLD peek ZIPSEG no => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-BINHEX_OLD peek ZIPSEG yes => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
+BINHEX_OLD peek ZIPSEG unk => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX_OLD peek ZIPSEG no => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+BINHEX_OLD peek ZIPSEG yes => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX_OLD peek SPLIT unk => 0
 BINHEX_OLD peek SPLIT no => 0
 BINHEX_OLD peek SPLIT yes => 0
-BINHEX_OLD peek CPTSEG unk => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX_OLD peek CPTSEG no => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-BINHEX_OLD peek CPTSEG yes => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
+BINHEX_OLD peek CPTSEG unk => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX_OLD peek CPTSEG no => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+BINHEX_OLD peek CPTSEG yes => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX_OLD peek UU unk => 0
 BINHEX_OLD peek UU no => 0
 BINHEX_OLD peek UU yes => 0
-BINHEX_OLD peek ARC unk => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX_OLD peek ARC no => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX_OLD peek ARC yes => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-BINHEX_OLD peek SUPERDISK unk => 6 | 18 0c 0c 06 10 12 23 28
-BINHEX_OLD peek SUPERDISK no => 6 | 18 0c 0c 06 10 12 23 28
-BINHEX_OLD peek SUPERDISK yes => 6 | 18 0c 0c 06 10 12 23 28
+BINHEX_OLD peek ARC unk => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX_OLD peek ARC no => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX_OLD peek ARC yes => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+BINHEX_OLD peek SUPERDISK unk => 8 | 18 0c 0c 06 10 12 23 26 27 28
+BINHEX_OLD peek SUPERDISK no => 8 | 18 0c 0c 06 10 12 23 26 27 28
+BINHEX_OLD peek SUPERDISK yes => 8 | 18 0c 0c 06 10 12 23 26 27 28
 BINHEX_OLD peek DDSEG unk => 0
 BINHEX_OLD peek DDSEG no => 0
 BINHEX_OLD peek DDSEG yes => 0
-BINHEX_OLD peek SPACESAVER unk => 7 | 1a 0c 0c 01 10 12 20 28 29
-BINHEX_OLD peek SPACESAVER no => 7 | 1a 0c 0c 01 10 12 20 28 29
-BINHEX_OLD peek SPACESAVER yes => 7 | 1a 0c 0c 01 10 12 20 28 29
+BINHEX_OLD peek SPACESAVER unk => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+BINHEX_OLD peek SPACESAVER no => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+BINHEX_OLD peek SPACESAVER yes => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
 BINHEX_OLD peek BTOA unk => 0
 BINHEX_OLD peek BTOA no => 0
 BINHEX_OLD peek BTOA yes => 0
@@ -4275,9 +4275,9 @@ BINHEX_OLD peek MIME yes => 0
 BINHEX_OLD peek MIMESEG unk => 0
 BINHEX_OLD peek MIMESEG no => 0
 BINHEX_OLD peek MIMESEG yes => 0
-BINHEX_OLD peek SQP unk => 6 | 2e 0c 0c 0e 10 12 28 2c
-BINHEX_OLD peek SQP no => 6 | 2e 0c 0c 0e 10 12 28 2c
-BINHEX_OLD peek SQP yes => 6 | 2e 0c 0c 0e 10 12 28 2c
+BINHEX_OLD peek SQP unk => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+BINHEX_OLD peek SQP no => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+BINHEX_OLD peek SQP yes => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
 BINHEX_OLD peek PRIVATEFILE unk => 0
 BINHEX_OLD peek PRIVATEFILE no => 0
 BINHEX_OLD peek PRIVATEFILE yes => 0
@@ -4287,27 +4287,27 @@ BINHEX_OLD peek BINHEX_OLD yes => 0
 BINHEX_OLD peek DL unk => 0
 BINHEX_OLD peek DL no => 0
 BINHEX_OLD peek DL yes => 0
-BINHEX_OLD peek MAR unk => 5 | 32 0c 0c 1c 10 12 28
-BINHEX_OLD peek MAR no => 5 | 32 0c 0c 1c 10 12 28
-BINHEX_OLD peek MAR yes => 5 | 32 0c 0c 1c 10 12 28
+BINHEX_OLD peek MAR unk => 7 | 32 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek MAR no => 7 | 32 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek MAR yes => 7 | 32 0c 0c 1c 10 12 26 27 28
 BINHEX_OLD peek LZ4 unk => 0
 BINHEX_OLD peek LZ4 no => 0
 BINHEX_OLD peek LZ4 yes => 0
-BINHEX_OLD peek ABK unk => 5 | 34 0c 0c 1c 10 12 28
-BINHEX_OLD peek ABK no => 5 | 34 0c 0c 1c 10 12 28
-BINHEX_OLD peek ABK yes => 5 | 34 0c 0c 1c 10 12 28
-BINHEX_OLD peek TOME unk => 5 | 35 0c 0c 1c 10 12 28
-BINHEX_OLD peek TOME no => 5 | 35 0c 0c 1c 10 12 28
-BINHEX_OLD peek TOME yes => 5 | 35 0c 0c 1c 10 12 28
+BINHEX_OLD peek ABK unk => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek ABK no => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek ABK yes => 7 | 34 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek TOME unk => 7 | 35 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek TOME no => 7 | 35 0c 0c 1c 10 12 26 27 28
+BINHEX_OLD peek TOME yes => 7 | 35 0c 0c 1c 10 12 26 27 28
 BINHEX_OLD peek YENC unk => 0
 BINHEX_OLD peek YENC no => 0
 BINHEX_OLD peek YENC yes => 0
 BINHEX_OLD peek YENCSEG unk => 0
 BINHEX_OLD peek YENCSEG no => 0
 BINHEX_OLD peek YENCSEG yes => 0
-BINHEX_OLD peek NUFX unk => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-BINHEX_OLD peek NUFX no => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-BINHEX_OLD peek NUFX yes => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
+BINHEX_OLD peek NUFX unk => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+BINHEX_OLD peek NUFX no => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+BINHEX_OLD peek NUFX yes => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
 BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
@@ -4315,9 +4315,9 @@ BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
 BINHEX_OLD peek nosniff => 0
-DL peek UNKNOWN unk => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-DL peek UNKNOWN no => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
-DL peek UNKNOWN yes => 11 | ff 0c 0c 10 12 02 06 23 00 26 28 29 2b
+DL peek UNKNOWN unk => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+DL peek UNKNOWN no => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
+DL peek UNKNOWN yes => 12 | ff 0c 0c 10 12 02 06 23 00 26 27 28 29 2b
 DL peek MACBINARY unk => 0
 DL peek MACBINARY no => 0
 DL peek MACBINARY yes => 0
@@ -4330,66 +4330,66 @@ DL peek APPLEDOUBLE yes => 0
 DL peek BINHEX unk => 0
 DL peek BINHEX no => 0
 DL peek BINHEX yes => 0
-DL peek PACKIT unk => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-DL peek PACKIT no => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-DL peek PACKIT yes => 8 | 05 0c 0c 07 10 12 00 28 29 2a
-DL peek COMPACTPRO unk => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
-DL peek COMPACTPRO no => 8 | 06 0c 0c 02 10 12 26 28 29 2b
-DL peek COMPACTPRO yes => 9 | 06 0c 0c 02 10 12 00 26 28 29 2b
+DL peek PACKIT unk => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+DL peek PACKIT no => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+DL peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
+DL peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
+DL peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
+DL peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 DL peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 DL peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 DL peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 DL peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 DL peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
 DL peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-DL peek ZIP unk => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
-DL peek ZIP no => 9 | 09 0c 0c 1d 10 12 0a 22 26 28 29
-DL peek ZIP yes => 10 | 09 0c 0c 1d 10 12 0a 22 00 26 28 29
+DL peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+DL peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
+DL peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 DL peek GZIP unk => 0
 DL peek GZIP no => 0
 DL peek GZIP yes => 0
 DL peek COMPRESS_Z unk => 0
 DL peek COMPRESS_Z no => 0
 DL peek COMPRESS_Z yes => 0
-DL peek TAR unk => 5 | 0c 0c 0c 0f 10 12 28
-DL peek TAR no => 5 | 0c 0c 0c 0f 10 12 28
-DL peek TAR yes => 5 | 0c 0c 0c 0f 10 12 28
+DL peek TAR unk => 7 | 0c 0c 0c 0f 10 12 26 27 28
+DL peek TAR no => 7 | 0c 0c 0c 0f 10 12 26 27 28
+DL peek TAR yes => 7 | 0c 0c 0c 0f 10 12 26 27 28
 DL peek DISKDOUBLER unk => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 DL peek DISKDOUBLER no => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
 DL peek DISKDOUBLER yes => 11 | 0e 0c 0c 1b 10 12 26 27 28 29 2a 2b 2c
-DL peek NOWCOMPRESS unk => 7 | 10 0c 0c 05 10 12 28 29 2b
-DL peek NOWCOMPRESS no => 7 | 10 0c 0c 05 10 12 28 29 2b
-DL peek NOWCOMPRESS yes => 7 | 10 0c 0c 05 10 12 28 29 2b
-DL peek LZH unk => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-DL peek LZH no => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
-DL peek LZH yes => 10 | 11 0c 0c 03 10 12 21 27 28 29 2b 2d
+DL peek NOWCOMPRESS unk => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+DL peek NOWCOMPRESS no => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+DL peek NOWCOMPRESS yes => 9 | 10 0c 0c 05 10 12 26 27 28 29 2b
+DL peek LZH unk => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+DL peek LZH no => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
+DL peek LZH yes => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
 DL peek SITSEG unk => 0
 DL peek SITSEG no => 0
 DL peek SITSEG yes => 0
-DL peek ZIPSEG unk => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-DL peek ZIPSEG no => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
-DL peek ZIPSEG yes => 10 | 13 0c 0c 1d 10 12 0a 22 00 26 28 29
+DL peek ZIPSEG unk => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+DL peek ZIPSEG no => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
+DL peek ZIPSEG yes => 11 | 13 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 DL peek SPLIT unk => 0
 DL peek SPLIT no => 0
 DL peek SPLIT yes => 0
-DL peek CPTSEG unk => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-DL peek CPTSEG no => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
-DL peek CPTSEG yes => 9 | 15 0c 0c 02 10 12 00 26 28 29 2b
+DL peek CPTSEG unk => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+DL peek CPTSEG no => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
+DL peek CPTSEG yes => 10 | 15 0c 0c 02 10 12 00 26 27 28 29 2b
 DL peek UU unk => 0
 DL peek UU no => 0
 DL peek UU yes => 0
-DL peek ARC unk => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-DL peek ARC no => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-DL peek ARC yes => 11 | 17 0c 0c 04 10 12 24 00 27 28 29 2c 2d
-DL peek SUPERDISK unk => 6 | 18 0c 0c 06 10 12 23 28
-DL peek SUPERDISK no => 6 | 18 0c 0c 06 10 12 23 28
-DL peek SUPERDISK yes => 6 | 18 0c 0c 06 10 12 23 28
+DL peek ARC unk => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+DL peek ARC no => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+DL peek ARC yes => 12 | 17 0c 0c 04 10 12 24 00 26 27 28 29 2c 2d
+DL peek SUPERDISK unk => 8 | 18 0c 0c 06 10 12 23 26 27 28
+DL peek SUPERDISK no => 8 | 18 0c 0c 06 10 12 23 26 27 28
+DL peek SUPERDISK yes => 8 | 18 0c 0c 06 10 12 23 26 27 28
 DL peek DDSEG unk => 0
 DL peek DDSEG no => 0
 DL peek DDSEG yes => 0
-DL peek SPACESAVER unk => 7 | 1a 0c 0c 01 10 12 20 28 29
-DL peek SPACESAVER no => 7 | 1a 0c 0c 01 10 12 20 28 29
-DL peek SPACESAVER yes => 7 | 1a 0c 0c 01 10 12 20 28 29
+DL peek SPACESAVER unk => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+DL peek SPACESAVER no => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
+DL peek SPACESAVER yes => 9 | 1a 0c 0c 01 10 12 20 26 27 28 29
 DL peek BTOA unk => 0
 DL peek BTOA no => 0
 DL peek BTOA yes => 0
@@ -4402,9 +4402,9 @@ DL peek MIME yes => 0
 DL peek MIMESEG unk => 0
 DL peek MIMESEG no => 0
 DL peek MIMESEG yes => 0
-DL peek SQP unk => 6 | 2e 0c 0c 0e 10 12 28 2c
-DL peek SQP no => 6 | 2e 0c 0c 0e 10 12 28 2c
-DL peek SQP yes => 6 | 2e 0c 0c 0e 10 12 28 2c
+DL peek SQP unk => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+DL peek SQP no => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
+DL peek SQP yes => 8 | 2e 0c 0c 0e 10 12 26 27 28 2c
 DL peek PRIVATEFILE unk => 0
 DL peek PRIVATEFILE no => 0
 DL peek PRIVATEFILE yes => 0
@@ -4414,27 +4414,27 @@ DL peek BINHEX_OLD yes => 0
 DL peek DL unk => 0
 DL peek DL no => 0
 DL peek DL yes => 0
-DL peek MAR unk => 5 | 32 0c 0c 1c 10 12 28
-DL peek MAR no => 5 | 32 0c 0c 1c 10 12 28
-DL peek MAR yes => 5 | 32 0c 0c 1c 10 12 28
+DL peek MAR unk => 7 | 32 0c 0c 1c 10 12 26 27 28
+DL peek MAR no => 7 | 32 0c 0c 1c 10 12 26 27 28
+DL peek MAR yes => 7 | 32 0c 0c 1c 10 12 26 27 28
 DL peek LZ4 unk => 0
 DL peek LZ4 no => 0
 DL peek LZ4 yes => 0
-DL peek ABK unk => 5 | 34 0c 0c 1c 10 12 28
-DL peek ABK no => 5 | 34 0c 0c 1c 10 12 28
-DL peek ABK yes => 5 | 34 0c 0c 1c 10 12 28
-DL peek TOME unk => 5 | 35 0c 0c 1c 10 12 28
-DL peek TOME no => 5 | 35 0c 0c 1c 10 12 28
-DL peek TOME yes => 5 | 35 0c 0c 1c 10 12 28
+DL peek ABK unk => 7 | 34 0c 0c 1c 10 12 26 27 28
+DL peek ABK no => 7 | 34 0c 0c 1c 10 12 26 27 28
+DL peek ABK yes => 7 | 34 0c 0c 1c 10 12 26 27 28
+DL peek TOME unk => 7 | 35 0c 0c 1c 10 12 26 27 28
+DL peek TOME no => 7 | 35 0c 0c 1c 10 12 26 27 28
+DL peek TOME yes => 7 | 35 0c 0c 1c 10 12 26 27 28
 DL peek YENC unk => 0
 DL peek YENC no => 0
 DL peek YENC yes => 0
 DL peek YENCSEG unk => 0
 DL peek YENCSEG no => 0
 DL peek YENCSEG yes => 0
-DL peek NUFX unk => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-DL peek NUFX no => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
-DL peek NUFX yes => 9 | 39 0c 0c 15 10 12 25 28 29 2b 2c
+DL peek NUFX unk => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+DL peek NUFX no => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+DL peek NUFX yes => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
 DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
@@ -4442,9 +4442,9 @@ DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
 DL peek nosniff => 0
-LZ4 peek UNKNOWN unk => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
-LZ4 peek UNKNOWN no => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
-LZ4 peek UNKNOWN yes => 10 | ff 1c 1c 10 12 02 06 23 00 26 29 2b
+LZ4 peek UNKNOWN unk => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
+LZ4 peek UNKNOWN no => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
+LZ4 peek UNKNOWN yes => 12 | ff 1c 1c 10 12 02 06 23 00 26 27 28 29 2b
 LZ4 peek MACBINARY unk => 0
 LZ4 peek MACBINARY no => 0
 LZ4 peek MACBINARY yes => 0
@@ -4457,66 +4457,66 @@ LZ4 peek APPLEDOUBLE yes => 0
 LZ4 peek BINHEX unk => 0
 LZ4 peek BINHEX no => 0
 LZ4 peek BINHEX yes => 0
-LZ4 peek PACKIT unk => 8 | 05 1c 1c 07 10 12 00 28 29 2a
-LZ4 peek PACKIT no => 8 | 05 1c 1c 07 10 12 00 28 29 2a
-LZ4 peek PACKIT yes => 8 | 05 1c 1c 07 10 12 00 28 29 2a
-LZ4 peek COMPACTPRO unk => 8 | 06 1c 1c 02 10 12 00 26 29 2b
-LZ4 peek COMPACTPRO no => 7 | 06 1c 1c 02 10 12 26 29 2b
-LZ4 peek COMPACTPRO yes => 8 | 06 1c 1c 02 10 12 00 26 29 2b
-LZ4 peek SIT unk => 16 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-LZ4 peek SIT no => 16 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-LZ4 peek SIT yes => 16 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-LZ4 peek SIT5 unk => 16 | 08 1c 1c 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-LZ4 peek SIT5 no => 15 | 08 1c 1c 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-LZ4 peek SIT5 yes => 16 | 08 1c 1c 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-LZ4 peek ZIP unk => 9 | 09 1c 1c 1d 10 12 0a 22 00 26 29
-LZ4 peek ZIP no => 8 | 09 1c 1c 1d 10 12 0a 22 26 29
-LZ4 peek ZIP yes => 9 | 09 1c 1c 1d 10 12 0a 22 00 26 29
+LZ4 peek PACKIT unk => 10 | 05 1c 1c 07 10 12 00 26 27 28 29 2a
+LZ4 peek PACKIT no => 10 | 05 1c 1c 07 10 12 00 26 27 28 29 2a
+LZ4 peek PACKIT yes => 10 | 05 1c 1c 07 10 12 00 26 27 28 29 2a
+LZ4 peek COMPACTPRO unk => 10 | 06 1c 1c 02 10 12 00 26 27 28 29 2b
+LZ4 peek COMPACTPRO no => 9 | 06 1c 1c 02 10 12 26 27 28 29 2b
+LZ4 peek COMPACTPRO yes => 10 | 06 1c 1c 02 10 12 00 26 27 28 29 2b
+LZ4 peek SIT unk => 17 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT no => 17 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT yes => 17 | 07 1c 1c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 unk => 17 | 08 1c 1c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 no => 16 | 08 1c 1c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 yes => 17 | 08 1c 1c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek ZIP unk => 11 | 09 1c 1c 1d 10 12 0a 22 00 26 27 28 29
+LZ4 peek ZIP no => 10 | 09 1c 1c 1d 10 12 0a 22 26 27 28 29
+LZ4 peek ZIP yes => 11 | 09 1c 1c 1d 10 12 0a 22 00 26 27 28 29
 LZ4 peek GZIP unk => 0
 LZ4 peek GZIP no => 0
 LZ4 peek GZIP yes => 0
 LZ4 peek COMPRESS_Z unk => 0
 LZ4 peek COMPRESS_Z no => 0
 LZ4 peek COMPRESS_Z yes => 0
-LZ4 peek TAR unk => 4 | 0c 1c 1c 0f 10 12
-LZ4 peek TAR no => 4 | 0c 1c 1c 0f 10 12
-LZ4 peek TAR yes => 4 | 0c 1c 1c 0f 10 12
-LZ4 peek DISKDOUBLER unk => 10 | 0e 1c 1c 1b 10 12 26 27 29 2a 2b 2c
-LZ4 peek DISKDOUBLER no => 10 | 0e 1c 1c 1b 10 12 26 27 29 2a 2b 2c
-LZ4 peek DISKDOUBLER yes => 10 | 0e 1c 1c 1b 10 12 26 27 29 2a 2b 2c
-LZ4 peek NOWCOMPRESS unk => 6 | 10 1c 1c 05 10 12 29 2b
-LZ4 peek NOWCOMPRESS no => 6 | 10 1c 1c 05 10 12 29 2b
-LZ4 peek NOWCOMPRESS yes => 6 | 10 1c 1c 05 10 12 29 2b
-LZ4 peek LZH unk => 9 | 11 1c 1c 03 10 12 21 27 29 2b 2d
-LZ4 peek LZH no => 9 | 11 1c 1c 03 10 12 21 27 29 2b 2d
-LZ4 peek LZH yes => 9 | 11 1c 1c 03 10 12 21 27 29 2b 2d
+LZ4 peek TAR unk => 7 | 0c 1c 1c 0f 10 12 26 27 28
+LZ4 peek TAR no => 7 | 0c 1c 1c 0f 10 12 26 27 28
+LZ4 peek TAR yes => 7 | 0c 1c 1c 0f 10 12 26 27 28
+LZ4 peek DISKDOUBLER unk => 11 | 0e 1c 1c 1b 10 12 26 27 28 29 2a 2b 2c
+LZ4 peek DISKDOUBLER no => 11 | 0e 1c 1c 1b 10 12 26 27 28 29 2a 2b 2c
+LZ4 peek DISKDOUBLER yes => 11 | 0e 1c 1c 1b 10 12 26 27 28 29 2a 2b 2c
+LZ4 peek NOWCOMPRESS unk => 9 | 10 1c 1c 05 10 12 26 27 28 29 2b
+LZ4 peek NOWCOMPRESS no => 9 | 10 1c 1c 05 10 12 26 27 28 29 2b
+LZ4 peek NOWCOMPRESS yes => 9 | 10 1c 1c 05 10 12 26 27 28 29 2b
+LZ4 peek LZH unk => 11 | 11 1c 1c 03 10 12 21 26 27 28 29 2b 2d
+LZ4 peek LZH no => 11 | 11 1c 1c 03 10 12 21 26 27 28 29 2b 2d
+LZ4 peek LZH yes => 11 | 11 1c 1c 03 10 12 21 26 27 28 29 2b 2d
 LZ4 peek SITSEG unk => 0
 LZ4 peek SITSEG no => 0
 LZ4 peek SITSEG yes => 0
-LZ4 peek ZIPSEG unk => 9 | 13 1c 1c 1d 10 12 0a 22 00 26 29
-LZ4 peek ZIPSEG no => 9 | 13 1c 1c 1d 10 12 0a 22 00 26 29
-LZ4 peek ZIPSEG yes => 9 | 13 1c 1c 1d 10 12 0a 22 00 26 29
+LZ4 peek ZIPSEG unk => 11 | 13 1c 1c 1d 10 12 0a 22 00 26 27 28 29
+LZ4 peek ZIPSEG no => 11 | 13 1c 1c 1d 10 12 0a 22 00 26 27 28 29
+LZ4 peek ZIPSEG yes => 11 | 13 1c 1c 1d 10 12 0a 22 00 26 27 28 29
 LZ4 peek SPLIT unk => 0
 LZ4 peek SPLIT no => 0
 LZ4 peek SPLIT yes => 0
-LZ4 peek CPTSEG unk => 8 | 15 1c 1c 02 10 12 00 26 29 2b
-LZ4 peek CPTSEG no => 8 | 15 1c 1c 02 10 12 00 26 29 2b
-LZ4 peek CPTSEG yes => 8 | 15 1c 1c 02 10 12 00 26 29 2b
+LZ4 peek CPTSEG unk => 10 | 15 1c 1c 02 10 12 00 26 27 28 29 2b
+LZ4 peek CPTSEG no => 10 | 15 1c 1c 02 10 12 00 26 27 28 29 2b
+LZ4 peek CPTSEG yes => 10 | 15 1c 1c 02 10 12 00 26 27 28 29 2b
 LZ4 peek UU unk => 0
 LZ4 peek UU no => 0
 LZ4 peek UU yes => 0
-LZ4 peek ARC unk => 10 | 17 1c 1c 04 10 12 24 00 27 29 2c 2d
-LZ4 peek ARC no => 10 | 17 1c 1c 04 10 12 24 00 27 29 2c 2d
-LZ4 peek ARC yes => 10 | 17 1c 1c 04 10 12 24 00 27 29 2c 2d
-LZ4 peek SUPERDISK unk => 5 | 18 1c 1c 06 10 12 23
-LZ4 peek SUPERDISK no => 5 | 18 1c 1c 06 10 12 23
-LZ4 peek SUPERDISK yes => 5 | 18 1c 1c 06 10 12 23
+LZ4 peek ARC unk => 12 | 17 1c 1c 04 10 12 24 00 26 27 28 29 2c 2d
+LZ4 peek ARC no => 12 | 17 1c 1c 04 10 12 24 00 26 27 28 29 2c 2d
+LZ4 peek ARC yes => 12 | 17 1c 1c 04 10 12 24 00 26 27 28 29 2c 2d
+LZ4 peek SUPERDISK unk => 8 | 18 1c 1c 06 10 12 23 26 27 28
+LZ4 peek SUPERDISK no => 8 | 18 1c 1c 06 10 12 23 26 27 28
+LZ4 peek SUPERDISK yes => 8 | 18 1c 1c 06 10 12 23 26 27 28
 LZ4 peek DDSEG unk => 0
 LZ4 peek DDSEG no => 0
 LZ4 peek DDSEG yes => 0
-LZ4 peek SPACESAVER unk => 6 | 1a 1c 1c 01 10 12 20 29
-LZ4 peek SPACESAVER no => 6 | 1a 1c 1c 01 10 12 20 29
-LZ4 peek SPACESAVER yes => 6 | 1a 1c 1c 01 10 12 20 29
+LZ4 peek SPACESAVER unk => 9 | 1a 1c 1c 01 10 12 20 26 27 28 29
+LZ4 peek SPACESAVER no => 9 | 1a 1c 1c 01 10 12 20 26 27 28 29
+LZ4 peek SPACESAVER yes => 9 | 1a 1c 1c 01 10 12 20 26 27 28 29
 LZ4 peek BTOA unk => 0
 LZ4 peek BTOA no => 0
 LZ4 peek BTOA yes => 0
@@ -4529,9 +4529,9 @@ LZ4 peek MIME yes => 0
 LZ4 peek MIMESEG unk => 0
 LZ4 peek MIMESEG no => 0
 LZ4 peek MIMESEG yes => 0
-LZ4 peek SQP unk => 5 | 2e 1c 1c 0e 10 12 2c
-LZ4 peek SQP no => 5 | 2e 1c 1c 0e 10 12 2c
-LZ4 peek SQP yes => 5 | 2e 1c 1c 0e 10 12 2c
+LZ4 peek SQP unk => 8 | 2e 1c 1c 0e 10 12 26 27 28 2c
+LZ4 peek SQP no => 8 | 2e 1c 1c 0e 10 12 26 27 28 2c
+LZ4 peek SQP yes => 8 | 2e 1c 1c 0e 10 12 26 27 28 2c
 LZ4 peek PRIVATEFILE unk => 0
 LZ4 peek PRIVATEFILE no => 0
 LZ4 peek PRIVATEFILE yes => 0
@@ -4541,27 +4541,27 @@ LZ4 peek BINHEX_OLD yes => 0
 LZ4 peek DL unk => 0
 LZ4 peek DL no => 0
 LZ4 peek DL yes => 0
-LZ4 peek MAR unk => 4 | 32 1c 1c 1c 10 12
-LZ4 peek MAR no => 4 | 32 1c 1c 1c 10 12
-LZ4 peek MAR yes => 4 | 32 1c 1c 1c 10 12
+LZ4 peek MAR unk => 7 | 32 1c 1c 1c 10 12 26 27 28
+LZ4 peek MAR no => 7 | 32 1c 1c 1c 10 12 26 27 28
+LZ4 peek MAR yes => 7 | 32 1c 1c 1c 10 12 26 27 28
 LZ4 peek LZ4 unk => 0
 LZ4 peek LZ4 no => 0
 LZ4 peek LZ4 yes => 0
-LZ4 peek ABK unk => 4 | 34 1c 1c 1c 10 12
-LZ4 peek ABK no => 4 | 34 1c 1c 1c 10 12
-LZ4 peek ABK yes => 4 | 34 1c 1c 1c 10 12
-LZ4 peek TOME unk => 4 | 35 1c 1c 1c 10 12
-LZ4 peek TOME no => 4 | 35 1c 1c 1c 10 12
-LZ4 peek TOME yes => 4 | 35 1c 1c 1c 10 12
+LZ4 peek ABK unk => 7 | 34 1c 1c 1c 10 12 26 27 28
+LZ4 peek ABK no => 7 | 34 1c 1c 1c 10 12 26 27 28
+LZ4 peek ABK yes => 7 | 34 1c 1c 1c 10 12 26 27 28
+LZ4 peek TOME unk => 7 | 35 1c 1c 1c 10 12 26 27 28
+LZ4 peek TOME no => 7 | 35 1c 1c 1c 10 12 26 27 28
+LZ4 peek TOME yes => 7 | 35 1c 1c 1c 10 12 26 27 28
 LZ4 peek YENC unk => 0
 LZ4 peek YENC no => 0
 LZ4 peek YENC yes => 0
 LZ4 peek YENCSEG unk => 0
 LZ4 peek YENCSEG no => 0
 LZ4 peek YENCSEG yes => 0
-LZ4 peek NUFX unk => 9 | 39 1c 1c 15 10 12 25 28 29 2b 2c
-LZ4 peek NUFX no => 9 | 39 1c 1c 15 10 12 25 28 29 2b 2c
-LZ4 peek NUFX yes => 9 | 39 1c 1c 15 10 12 25 28 29 2b 2c
+LZ4 peek NUFX unk => 11 | 39 1c 1c 15 10 12 25 26 27 28 29 2b 2c
+LZ4 peek NUFX no => 11 | 39 1c 1c 15 10 12 25 26 27 28 29 2b 2c
+LZ4 peek NUFX yes => 11 | 39 1c 1c 15 10 12 25 26 27 28 29 2b 2c
 LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
@@ -4569,9 +4569,9 @@ LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
 LZ4 peek nosniff => 0
-YENC peek UNKNOWN unk => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
-YENC peek UNKNOWN no => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
-YENC peek UNKNOWN yes => 10 | ff 14 14 10 12 02 06 23 00 26 29 2b
+YENC peek UNKNOWN unk => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
+YENC peek UNKNOWN no => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
+YENC peek UNKNOWN yes => 12 | ff 14 14 10 12 02 06 23 00 26 27 28 29 2b
 YENC peek MACBINARY unk => 0
 YENC peek MACBINARY no => 0
 YENC peek MACBINARY yes => 0
@@ -4584,66 +4584,66 @@ YENC peek APPLEDOUBLE yes => 0
 YENC peek BINHEX unk => 0
 YENC peek BINHEX no => 0
 YENC peek BINHEX yes => 0
-YENC peek PACKIT unk => 9 | 05 14 14 07 10 12 00 26 28 29 2a
-YENC peek PACKIT no => 9 | 05 14 14 07 10 12 00 26 28 29 2a
-YENC peek PACKIT yes => 9 | 05 14 14 07 10 12 00 26 28 29 2a
-YENC peek COMPACTPRO unk => 8 | 06 14 14 02 10 12 00 26 29 2b
-YENC peek COMPACTPRO no => 7 | 06 14 14 02 10 12 26 29 2b
-YENC peek COMPACTPRO yes => 8 | 06 14 14 02 10 12 00 26 29 2b
-YENC peek SIT unk => 16 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-YENC peek SIT no => 16 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-YENC peek SIT yes => 16 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-YENC peek SIT5 unk => 16 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-YENC peek SIT5 no => 15 | 08 14 14 09 10 12 17 18 19 1a 26 27 29 2a 2b 2c 2d
-YENC peek SIT5 yes => 16 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-YENC peek ZIP unk => 9 | 09 14 14 1d 10 12 0a 22 00 26 29
-YENC peek ZIP no => 8 | 09 14 14 1d 10 12 0a 22 26 29
-YENC peek ZIP yes => 9 | 09 14 14 1d 10 12 0a 22 00 26 29
+YENC peek PACKIT unk => 10 | 05 14 14 07 10 12 00 26 27 28 29 2a
+YENC peek PACKIT no => 10 | 05 14 14 07 10 12 00 26 27 28 29 2a
+YENC peek PACKIT yes => 10 | 05 14 14 07 10 12 00 26 27 28 29 2a
+YENC peek COMPACTPRO unk => 10 | 06 14 14 02 10 12 00 26 27 28 29 2b
+YENC peek COMPACTPRO no => 9 | 06 14 14 02 10 12 26 27 28 29 2b
+YENC peek COMPACTPRO yes => 10 | 06 14 14 02 10 12 00 26 27 28 29 2b
+YENC peek SIT unk => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT no => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT yes => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 unk => 17 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 no => 16 | 08 14 14 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 yes => 17 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek ZIP unk => 11 | 09 14 14 1d 10 12 0a 22 00 26 27 28 29
+YENC peek ZIP no => 10 | 09 14 14 1d 10 12 0a 22 26 27 28 29
+YENC peek ZIP yes => 11 | 09 14 14 1d 10 12 0a 22 00 26 27 28 29
 YENC peek GZIP unk => 0
 YENC peek GZIP no => 0
 YENC peek GZIP yes => 0
 YENC peek COMPRESS_Z unk => 0
 YENC peek COMPRESS_Z no => 0
 YENC peek COMPRESS_Z yes => 0
-YENC peek TAR unk => 5 | 0c 14 14 0f 10 12 26
-YENC peek TAR no => 5 | 0c 14 14 0f 10 12 26
-YENC peek TAR yes => 5 | 0c 14 14 0f 10 12 26
-YENC peek DISKDOUBLER unk => 10 | 0e 14 14 1b 10 12 26 27 29 2a 2b 2c
-YENC peek DISKDOUBLER no => 10 | 0e 14 14 1b 10 12 26 27 29 2a 2b 2c
-YENC peek DISKDOUBLER yes => 10 | 0e 14 14 1b 10 12 26 27 29 2a 2b 2c
-YENC peek NOWCOMPRESS unk => 7 | 10 14 14 05 10 12 26 29 2b
-YENC peek NOWCOMPRESS no => 7 | 10 14 14 05 10 12 26 29 2b
-YENC peek NOWCOMPRESS yes => 7 | 10 14 14 05 10 12 26 29 2b
-YENC peek LZH unk => 10 | 11 14 14 03 10 12 21 26 27 29 2b 2d
-YENC peek LZH no => 10 | 11 14 14 03 10 12 21 26 27 29 2b 2d
-YENC peek LZH yes => 10 | 11 14 14 03 10 12 21 26 27 29 2b 2d
+YENC peek TAR unk => 7 | 0c 14 14 0f 10 12 26 27 28
+YENC peek TAR no => 7 | 0c 14 14 0f 10 12 26 27 28
+YENC peek TAR yes => 7 | 0c 14 14 0f 10 12 26 27 28
+YENC peek DISKDOUBLER unk => 11 | 0e 14 14 1b 10 12 26 27 28 29 2a 2b 2c
+YENC peek DISKDOUBLER no => 11 | 0e 14 14 1b 10 12 26 27 28 29 2a 2b 2c
+YENC peek DISKDOUBLER yes => 11 | 0e 14 14 1b 10 12 26 27 28 29 2a 2b 2c
+YENC peek NOWCOMPRESS unk => 9 | 10 14 14 05 10 12 26 27 28 29 2b
+YENC peek NOWCOMPRESS no => 9 | 10 14 14 05 10 12 26 27 28 29 2b
+YENC peek NOWCOMPRESS yes => 9 | 10 14 14 05 10 12 26 27 28 29 2b
+YENC peek LZH unk => 11 | 11 14 14 03 10 12 21 26 27 28 29 2b 2d
+YENC peek LZH no => 11 | 11 14 14 03 10 12 21 26 27 28 29 2b 2d
+YENC peek LZH yes => 11 | 11 14 14 03 10 12 21 26 27 28 29 2b 2d
 YENC peek SITSEG unk => 0
 YENC peek SITSEG no => 0
 YENC peek SITSEG yes => 0
-YENC peek ZIPSEG unk => 9 | 13 14 14 1d 10 12 0a 22 00 26 29
-YENC peek ZIPSEG no => 9 | 13 14 14 1d 10 12 0a 22 00 26 29
-YENC peek ZIPSEG yes => 9 | 13 14 14 1d 10 12 0a 22 00 26 29
+YENC peek ZIPSEG unk => 11 | 13 14 14 1d 10 12 0a 22 00 26 27 28 29
+YENC peek ZIPSEG no => 11 | 13 14 14 1d 10 12 0a 22 00 26 27 28 29
+YENC peek ZIPSEG yes => 11 | 13 14 14 1d 10 12 0a 22 00 26 27 28 29
 YENC peek SPLIT unk => 0
 YENC peek SPLIT no => 0
 YENC peek SPLIT yes => 0
-YENC peek CPTSEG unk => 8 | 15 14 14 02 10 12 00 26 29 2b
-YENC peek CPTSEG no => 8 | 15 14 14 02 10 12 00 26 29 2b
-YENC peek CPTSEG yes => 8 | 15 14 14 02 10 12 00 26 29 2b
+YENC peek CPTSEG unk => 10 | 15 14 14 02 10 12 00 26 27 28 29 2b
+YENC peek CPTSEG no => 10 | 15 14 14 02 10 12 00 26 27 28 29 2b
+YENC peek CPTSEG yes => 10 | 15 14 14 02 10 12 00 26 27 28 29 2b
 YENC peek UU unk => 0
 YENC peek UU no => 0
 YENC peek UU yes => 0
-YENC peek ARC unk => 11 | 17 14 14 04 10 12 24 00 26 27 29 2c 2d
-YENC peek ARC no => 11 | 17 14 14 04 10 12 24 00 26 27 29 2c 2d
-YENC peek ARC yes => 11 | 17 14 14 04 10 12 24 00 26 27 29 2c 2d
-YENC peek SUPERDISK unk => 6 | 18 14 14 06 10 12 23 26
-YENC peek SUPERDISK no => 6 | 18 14 14 06 10 12 23 26
-YENC peek SUPERDISK yes => 6 | 18 14 14 06 10 12 23 26
+YENC peek ARC unk => 12 | 17 14 14 04 10 12 24 00 26 27 28 29 2c 2d
+YENC peek ARC no => 12 | 17 14 14 04 10 12 24 00 26 27 28 29 2c 2d
+YENC peek ARC yes => 12 | 17 14 14 04 10 12 24 00 26 27 28 29 2c 2d
+YENC peek SUPERDISK unk => 8 | 18 14 14 06 10 12 23 26 27 28
+YENC peek SUPERDISK no => 8 | 18 14 14 06 10 12 23 26 27 28
+YENC peek SUPERDISK yes => 8 | 18 14 14 06 10 12 23 26 27 28
 YENC peek DDSEG unk => 0
 YENC peek DDSEG no => 0
 YENC peek DDSEG yes => 0
-YENC peek SPACESAVER unk => 7 | 1a 14 14 01 10 12 20 26 29
-YENC peek SPACESAVER no => 7 | 1a 14 14 01 10 12 20 26 29
-YENC peek SPACESAVER yes => 7 | 1a 14 14 01 10 12 20 26 29
+YENC peek SPACESAVER unk => 9 | 1a 14 14 01 10 12 20 26 27 28 29
+YENC peek SPACESAVER no => 9 | 1a 14 14 01 10 12 20 26 27 28 29
+YENC peek SPACESAVER yes => 9 | 1a 14 14 01 10 12 20 26 27 28 29
 YENC peek BTOA unk => 0
 YENC peek BTOA no => 0
 YENC peek BTOA yes => 0
@@ -4656,9 +4656,9 @@ YENC peek MIME yes => 0
 YENC peek MIMESEG unk => 0
 YENC peek MIMESEG no => 0
 YENC peek MIMESEG yes => 0
-YENC peek SQP unk => 6 | 2e 14 14 0e 10 12 26 2c
-YENC peek SQP no => 6 | 2e 14 14 0e 10 12 26 2c
-YENC peek SQP yes => 6 | 2e 14 14 0e 10 12 26 2c
+YENC peek SQP unk => 8 | 2e 14 14 0e 10 12 26 27 28 2c
+YENC peek SQP no => 8 | 2e 14 14 0e 10 12 26 27 28 2c
+YENC peek SQP yes => 8 | 2e 14 14 0e 10 12 26 27 28 2c
 YENC peek PRIVATEFILE unk => 0
 YENC peek PRIVATEFILE no => 0
 YENC peek PRIVATEFILE yes => 0
@@ -4668,27 +4668,27 @@ YENC peek BINHEX_OLD yes => 0
 YENC peek DL unk => 0
 YENC peek DL no => 0
 YENC peek DL yes => 0
-YENC peek MAR unk => 5 | 32 14 14 1c 10 12 26
-YENC peek MAR no => 5 | 32 14 14 1c 10 12 26
-YENC peek MAR yes => 5 | 32 14 14 1c 10 12 26
+YENC peek MAR unk => 7 | 32 14 14 1c 10 12 26 27 28
+YENC peek MAR no => 7 | 32 14 14 1c 10 12 26 27 28
+YENC peek MAR yes => 7 | 32 14 14 1c 10 12 26 27 28
 YENC peek LZ4 unk => 0
 YENC peek LZ4 no => 0
 YENC peek LZ4 yes => 0
-YENC peek ABK unk => 5 | 34 14 14 1c 10 12 26
-YENC peek ABK no => 5 | 34 14 14 1c 10 12 26
-YENC peek ABK yes => 5 | 34 14 14 1c 10 12 26
-YENC peek TOME unk => 5 | 35 14 14 1c 10 12 26
-YENC peek TOME no => 5 | 35 14 14 1c 10 12 26
-YENC peek TOME yes => 5 | 35 14 14 1c 10 12 26
+YENC peek ABK unk => 7 | 34 14 14 1c 10 12 26 27 28
+YENC peek ABK no => 7 | 34 14 14 1c 10 12 26 27 28
+YENC peek ABK yes => 7 | 34 14 14 1c 10 12 26 27 28
+YENC peek TOME unk => 7 | 35 14 14 1c 10 12 26 27 28
+YENC peek TOME no => 7 | 35 14 14 1c 10 12 26 27 28
+YENC peek TOME yes => 7 | 35 14 14 1c 10 12 26 27 28
 YENC peek YENC unk => 0
 YENC peek YENC no => 0
 YENC peek YENC yes => 0
 YENC peek YENCSEG unk => 0
 YENC peek YENCSEG no => 0
 YENC peek YENCSEG yes => 0
-YENC peek NUFX unk => 10 | 39 14 14 15 10 12 25 26 28 29 2b 2c
-YENC peek NUFX no => 10 | 39 14 14 15 10 12 25 26 28 29 2b 2c
-YENC peek NUFX yes => 10 | 39 14 14 15 10 12 25 26 28 29 2b 2c
+YENC peek NUFX unk => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
+YENC peek NUFX no => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
+YENC peek NUFX yes => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
 YENC peek NOROW unk => 0
 YENC peek NOROW no => 0
 YENC peek NOROW yes => 0
