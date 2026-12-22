@@ -77,10 +77,11 @@ def block(text, opener, where, closer="};"):
 
 
 # The image field of a run row: the id's offset from OVL_ID_CRYPT, in the
-# five bits under the flags (mac/ovl_shim.c, RUN; the `& 0x1f` of its
-# readers). The shared images (VECTOR) are named by no run row and keep ids
-# past it.
-RUN_ID_BITS = 5
+# six bits under the flags (mac/ovl_shim.c, RUN; the `& 0x3f` of its
+# readers; five until 2026-12-22, when MAR, the LZ4 frame, Apple Backup and
+# the Tome needed ids past 159). The shared images (VECTOR) are named by no
+# run row and keep ids past it.
+RUN_ID_BITS = 6
 
 
 def image_ids(img_text):
@@ -177,6 +178,19 @@ def problems(shim_text, hdr_text, img_text=None):
                            "fit the row's %d-bit image field (0 to %d)"
                            % (f.id, f.run[0], n, n - base, RUN_ID_BITS,
                               (1 << RUN_ID_BITS) - 1))
+
+    # The readers of the field name the same width: a mask narrower than
+    # the table's ids reads an image that is not the one the row names, and
+    # nothing else says so (5f599883 swapped ids to stay inside it).
+    masks = re.findall(r"\(how\s*>>\s*8\)\s*&\s*(0x[0-9a-fA-F]+)", shim)
+    if len(masks) < 2:
+        out.append("mac/ovl_shim.c: parsed %d readers of a run row's image "
+                   "field — this check has stopped checking" % len(masks))
+    for m in masks:
+        if int(m, 16) != (1 << RUN_ID_BITS) - 1:
+            out.append("mac/ovl_shim.c: a reader of a run row's image field "
+                       "masks it with %s, not %#x (RUN_ID_BITS = %d)"
+                       % (m, (1 << RUN_ID_BITS) - 1, RUN_ID_BITS))
 
     used = set()
     for f in fmts:
@@ -344,14 +358,14 @@ def main():
         print("check_ovl_rows: selftest — each of %d run rows, %d RUN_MATCH "
               "flags, %d aliases and %d resident readers removed, each "
               "caught; each of %d images a run row names, moved past the "
-              "five-bit field, caught; each of %d image-table, method and "
+              "six-bit field, caught; each of %d image-table, method and "
               "uses rows changed, caught"
               % (len(hcuts), len(flags), len(decs), len(here), len(named),
                  len(cuts)))
     print("check_ovl_rows: every format and set sent to ovl_run has a run "
           "row and an alias, every alias a format, and every set matched "
           "outside the sniffer its RUN_MATCH, every image a run row names an "
-          "id inside its five-bit field")
+          "id inside its six-bit field")
     return 0
 
 

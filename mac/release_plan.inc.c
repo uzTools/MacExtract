@@ -125,7 +125,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_LZAH - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_TOME - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -329,7 +329,7 @@ static void shared_resync(unsigned char *b)
     for (pass = 0; pass < 2; pass++)
         for (e = b + 4, left = n; left != 0; left--, e += 12) {
             unsigned me = ((unsigned)e[0] << 8) | e[1];
-            if (me < OVL_ID_CRC32) {
+            if (me < OVL_ID_CRC32 || me > OVL_ID_LZAH) {
                 if (pass == 0 && e[3] != 0)
                     m |= gUses[me - OVL_ID_CRYPT];
             } else if (pass == 1 && !((m >> (me - OVL_ID_CRC32)) & 1)) {

@@ -1,5 +1,5 @@
 /* fmt_mar_probe.c — MAR's probe and its CRC, in the sniffer's image and,
- * for the reader, in ovl_martome beside it.
+ * for the reader, in ovl_mar beside it.
  *
  * The format, and where every rule here comes from, is in fmt_mar.c's
  * header comment.

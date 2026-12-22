@@ -24,7 +24,7 @@
  *   UNC_IMAGE_USES(USES)        USES(image, shared): the shared images
  *                               (VECTOR role) an image calls, as bits
  *
- * ids are the bundle's ABI: a run row names its image in five bits
+ * ids are the bundle's ABI: a run row names its image in six bits
  * (tools/check_ovl_rows.py checks that), the bundle's directory names each by
  * it, and a number given to an image is never given to another, nor is one
  * ever renumbered. overlay.h's OVL_ID_* are these numbers (an enum made from
@@ -107,8 +107,9 @@
  *             readers, HUFF the bit-serialized Huffman tree and CANON the
  *             canonical codes, which read their bits through BITIN. They
  *             were one image, CODECS, id 139, until 2026-12-21; 139 is not
- *             given to another. Their ids follow the last of the others and
- *             are in no run row, so they may pass 159.
+ *             given to another. Their ids are consecutive, 166 to 173 (a bit
+ *             each), and in no run row, so they may pass 159; the images
+ *             added after them (LZ4, ABK, TOME) have the ids past 173.
  *   BINHEX    BinHex 4, .hex, .hcx and .dl. MacBinary and AppleSingle/
  *             AppleDouble were here from 2026-10-25 to 2026-12-19 (MACBIN).
  *             BinHex and btoa stand alone: only MIME calls into uu and
@@ -124,7 +125,15 @@
  *             2026-12-19: the id stays with tar because a run row names its
  *             image in five bits (mac/ovl_shim.c, RUN), and those three
  *             moved to 162. MAR, the LZ4 frame, Apple Backup and the Tome
- *             left it 2026-12-19 (MARTOME).
+ *             left it 2026-12-19 (one image, `ovl_martome`, until 2026-12-22).
+ *   MAR, LZ4, ABK, TOME   MAR, the LZ4 frame mar 0.2.0 reads, Apple Backup
+ *             (with its set's match) and the Installer Tome: one image each
+ *             since 2026-12-22, where each kept the other three in
+ *             `ovl_martome`, id 156, which MAR keeps. They share no code of their
+ *             own, only the engine helpers each calls through the host
+ *             vector. The three new ids pass 159, which a run row could not
+ *             name in five bits: it names six now (mac/ovl_shim.c, RUN).
+ *             A `.mar.lz4` keeps LZ4 and MAR.
  *   SNIFF     the sniffer and every probe. Run from the bundle before the
  *             release and in no keep set: a probe decides which images a
  *             format keeps.
@@ -206,8 +215,7 @@
     IMAGE(ARSENIC, 153, METHOD, "ovl_arsenic.c $B/ovl_forwards_gen.c !sit_arsenic.c") \
     IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c") \
     IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c") \
-    IMAGE(MARTOME, 156, CONTAINER, "ovl_martome.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c " \
-                                   "!fmt_lz4.c !fmt_abk.c fmt_abkset.c !fmt_tome.c") \
+    IMAGE(MAR, 156, CONTAINER, "ovl_mar.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c") \
     IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c " \
                                "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
     IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c " \
@@ -229,7 +237,10 @@
     IMAGE(HUFF, 170, VECTOR, "ovl_huff.c $B/ovl_forwards_huff_gen.c !+unc_huffman.c +unc_huff.inc") \
     IMAGE(CANON, 171, VECTOR, "ovl_canon.c $B/ovl_forwards_canon_gen.c !+unc_huffman.c +unc_canon.inc") \
     IMAGE(LZW, 172, VECTOR, "ovl_lzw.c $B/ovl_forwards_lzw_gen.c !unc_lzw.c") \
-    IMAGE(LZAH, 173, VECTOR, "ovl_lzah.c $B/ovl_forwards_lzah_gen.c !unc_lzah.c")
+    IMAGE(LZAH, 173, VECTOR, "ovl_lzah.c $B/ovl_forwards_lzah_gen.c !unc_lzah.c") \
+    IMAGE(LZ4, 174, CONTAINER, "ovl_lz4.c $B/ovl_forwards_gen.c !fmt_lz4.c") \
+    IMAGE(ABK, 175, CONTAINER, "ovl_abk.c $B/ovl_forwards_gen.c !fmt_abk.c fmt_abkset.c") \
+    IMAGE(TOME, 176, CONTAINER, "ovl_tome.c $B/ovl_forwards_gen.c !fmt_tome.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

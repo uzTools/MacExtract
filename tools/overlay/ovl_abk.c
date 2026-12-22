@@ -1,7 +1,6 @@
-/* ovl_martome.c — the Installer Tome, MAR, the LZ4 frame mar 0.2.0 reads and
- * Apple Backup, since 2026-12-19 (DECISIONS.md, *what zip and tar kept that
- * only a Tome reads*): readers that call no codec and share nothing with zip
- * or tar, which had kept them in `ovl_zipold` beside tar since 2026-11.
+/* ovl_abk.c — Apple Backup, an image of its own since 2026-12-22 (DECISIONS.md,
+ * *MAR, the LZ4 frame, Apple Backup and the Installer Tome, an image each*).
+ * They were `ovl_martome` from 2026-12-19, each keeping the other three.
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -11,8 +10,9 @@
  */
 #include "overlay.h"
 #include "ovl_host_gen.h"
-#include "ovl_sittrack.h"
 
+/* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
+ * leaves out of the image and mkoverlay.sh refuses. */
 const OverlayHostFns *g_ovl_fns = (const OverlayHostFns *)-1;
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
@@ -23,10 +23,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     switch (which) {
     case OVL_SELFTEST:
         return 0x4F4B;
-    case OVL_MAR_EXTRACT:
-        return (int32_t)unc_mar_extract((UncCtx *)a);
-    case OVL_LZ4_EXTRACT:
-        return trk_extract(host, unc_lz4_extract, (UncCtx *)a);
     case OVL_ABK_EXTRACT:
         return (int32_t)unc_abk_extract((UncCtx *)a);
     /* An Apple Backup set keeps this image and not the sniffer's, and its
@@ -38,8 +34,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
                                       (const uint8_t *)g->in,
                                       (int32_t)g->len);
     }
-    case OVL_TOME_EXTRACT:
-        return (int32_t)unc_tome_extract((UncCtx *)a);
     default:
         return -1;
     }

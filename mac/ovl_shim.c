@@ -195,7 +195,7 @@ int unc_segment_describe(UncIO *io, UncSegmentDesc *desc)
  * IS ovl_run, an alias, and the constants are a row of gRun, found by the
  * format the engine is reading — UncCtx.fmt, which unc_extract_as sets, and
  * which the segment joiner sets to the set's scheme (src/unc_segment.c). A
- * row is the image (as an offset from 128, five bits), the entry point
+ * row is the image (as an offset from 128, six bits), the entry point
  * (eight) and a flag; two bytes a format, where a name of its own was an
  * 18-byte call. What has to be planted first is the image's (gUses), not
  * the format's.
@@ -231,7 +231,7 @@ int unc_segment_match(const UncSegmentDesc *desc, const uint8_t *head,
     if (desc) {
         unsigned short how = gRun[desc->scheme];
         if (how & RUN_MATCH)
-            id = (short)(OVL_ID_CRYPT + ((how >> 8) & 0x1f));
+            id = (short)(OVL_ID_CRYPT + ((how >> 8) & 0x3f));
     }
     r = seg_id(id, OVL_SEG_MATCH, desc, head, (uint32_t)len);
     return r > 0 ? (int)r : 0;
@@ -378,7 +378,7 @@ int unc_resfork_find(const uint8_t *fork, uint32_t forklen, uint32_t type,
 static int ovl_run(UncCtx *c)
 {
     unsigned short how = gRun[c->fmt];
-    return (int)ovl_call(OVL_ID_CRYPT + ((how >> 8) & 0x1f), how & 0xff, c,
+    return (int)ovl_call(OVL_ID_CRYPT + ((how >> 8) & 0x3f), how & 0xff, c,
                          NULL);
 }
 

@@ -119,7 +119,7 @@
     /* One stream in a frame, as `.Z`: mar 0.2.0's other compressed form of a \
      * MAR (src/fmt_lz4.c). */ \
     FORMAT(UNC_FORMAT_LZ4, "LZ4", ENVELOPE, unc_lz4_extract, \
-           RUN(OVL_ID_MARTOME, OVL_LZ4_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_LZ4, OVL_LZ4_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_UU, "uuencode", ENVELOPE, unc_uu_extract, \
            RUN(OVL_ID_UUB64, OVL_UU_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BTOA, "btoa", ENVELOPE, unc_btoa_extract, \
@@ -202,23 +202,24 @@
            RUN(OVL_ID_SQP, OVL_SQP_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* Tar has an image of its own, with the sidecars (ovl_tar.c); src/fmt_tar.c \
      * says why it is not in zip's. MAR, the Tome and Apple Backup, which read \
-     * nothing of zip's or tar's, are in one of their own (ovl_martome.c). */ \
+     * nothing of zip's or tar's, have one each (ovl_mar.c, ovl_tome.c, \
+     * ovl_abk.c), as the LZ4 frame has (ovl_lz4.c). */ \
     FORMAT(UNC_FORMAT_TAR, "Tar", FILE, unc_tar_extract, \
            RUN(OVL_ID_TAR, OVL_TAR_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* MAR beside it: stored forks, no codec, no password (src/fmt_mar.c). Not \
      * an envelope even as a `.mac`, which holds one file: the format is the \
      * same when it holds a folder. */ \
     FORMAT(UNC_FORMAT_MAR, "MAR", FILE, unc_mar_extract, \
-           RUN(OVL_ID_MARTOME, OVL_MAR_EXTRACT, 0), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_MAR, OVL_MAR_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* And the Installer Tome: its own window, no codec (src/fmt_tome.c). */ \
     FORMAT(UNC_FORMAT_TOME, "Installer Tome", FILE, unc_tome_extract, \
-           RUN(OVL_ID_MARTOME, OVL_TOME_EXTRACT, 0), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_TOME, OVL_TOME_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* Apple Backup, one disk of a set: read only as a set, a set of one \
      * included, because only the joiner can hand the reader the next disk. \
      * Addressed, its reader asking for each disk in turn and never reading \
      * past one's used length; matched in its reader's image (fmt_abk.c). */ \
     FORMAT(UNC_FORMAT_ABK, "Apple Backup", PART, 0, \
-           RUN(OVL_ID_MARTOME, OVL_ABK_EXTRACT, RUN_MATCH), KEEP(0), \
+           RUN(OVL_ID_ABK, OVL_ABK_EXTRACT, RUN_MATCH), KEEP(0), \
            JOIN_READ(SEG_ADDRESSED, unc_abk_extract)) \
     \
     /* MIME. A message keeps the whole bundle: its parts can be anything. A \

@@ -3,7 +3,7 @@
  *
  * In a file of its own, apart from the reader, because the Macintosh
  * build carries it in two images: the sniffer's, which answers every
- * scheme's describe and match while the bundle is whole, and ovl_martome,
+ * scheme's describe and match while the bundle is whole, and ovl_abk,
  * the reader's, which is the one image an Apple Backup set keeps while
  * its part search runs after the release (mac/ovl_shim.c; DECISIONS.md
  * 2026-11-09, *the set's identity that left*).

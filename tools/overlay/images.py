@@ -90,8 +90,10 @@ def problems(root=ROOT, text=None):
                                                  vec[0].id + len(vec))):
         out.append("the VECTOR images' ids are not consecutive: the bit of "
                    "one is its id less the first's")
-    if vec and max(r.id for r in rows if r.role != "VECTOR") > vec[0].id:
-        out.append("a VECTOR image's id is not past every other's")
+    if vec and any(vec[0].id <= r.id <= vec[-1].id
+                   for r in rows if r.role != "VECTOR"):
+        out.append("an image that is not a VECTOR image has an id among "
+                   "theirs")
     for r in vec:
         if "$B/ovl_forwards_%s_gen.c" % r.name.lower() not in \
                 [f.token for f in r.files]:

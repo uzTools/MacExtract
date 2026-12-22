@@ -733,6 +733,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-21 (the three CRC tables, each in the images that call it) — 2,048 B of tables and 652 B of loops off the resident build: CODE+A5 −2,800 B eager and lazy, −32 B control; ticks unchanged; the 1 MB budgets of an envelope and of encrypted Compact Pro 2,924 and 628 B lower
 - 2026-12-21 (the CRCs and the codecs as shared images) — eight shared images, the three CRCs, the bit reader, classic and canonical Huffman, LZW and LZAH, replace the codecs image and the CRC copies of the entry before: the bundle 10,516 B smaller, the whole-bundle grant at System 6 / 512 KB 6,286 → 16,754 B, every measured 1 MB budget larger (+616 to +10,468 B); resident +48 B eager and lazy, by the maintainer's exception; ticks within 0.3 %
 - 2026-12-22 (the sniffer and the set's shell code call the shared CRCs) — the last two CRC copies gone: bundle −2,432 B, whole-bundle grant at System 6 / 512 KB 16,754 → 19,186 B; resident CODE+A5 0 / −32 / 0 B; ticks identical; two 1 MB budgets lower, uuencode −616 B and a Compact Pro set −240 B
+- 2026-12-22 (MAR, the LZ4 frame, Apple Backup and the Installer Tome, an image each) — `ovl_martome` (14,776 B) is `ovl_mar` (1,860 B), `ovl_lz4` (3,018 B), `ovl_abk` (2,658 B) and `ovl_tome` (7,528 B): a MAR keeps 12.9 KB less, an Apple Backup set 12.1 KB, a Tome 7.2 KB, a `.mar.lz4` 9.9 KB; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,864 → 10,532 B
 
 ---
 
@@ -30777,3 +30778,22 @@ With the application's floppy out, a read of its bundle is a request for that fl
 **Evidence.** `sample.txt` 74/74 at 4 MB, `segcheck.py` 10/10; one drive (`onedrive.py`), `macburger-helper.hqx` and a three-part StuffIt set, nothing asked for while MacExtract ran, before and after; shipped tiers 74/74, 72/74, 72/74; the plan's golden regenerated (1,188 lines, each an added CRC image); `ci.sh` green. Mutants (a row given the wrong shared image, since a row of 0 is refused): the sniffer's fails `macburger-helper.hqx` (a crash) and `sit-scattered` and passes `derived-EmpireBuilderDemo.sit`, `synth-exo-tar.tar`, `cpt-middle` and `ddseg-real`; both rows also fails `ddseg-real`; the set code's alone fails no emulator case (the sniffer readies both CRCs first, and no scheme that releases folds one) and is caught by `images.py` and the host lane.
 
 **Not taken.** An exported `ovl_ready` called from the plan (+32 B resident, measured). A pointer in `SegRunFns` (+8 B resident, computed). Four-bit copies in the set code (image about −1.3 KB, and a released set would keep no CRC image, but a CRC fold about twice as slow on every joined byte; not built). The set code alone, the sniffer's copies kept (no budget falls; grant about 18,158 B, computed).
+
+## 2026-12-22 (MAR, the LZ4 frame, Apple Backup and the Installer Tome, an image each) — `ovl_martome` (14,776 B) is `ovl_mar` (1,860 B), `ovl_lz4` (3,018 B), `ovl_abk` (2,658 B) and `ovl_tome` (7,528 B): a MAR keeps 12.9 KB less, an Apple Backup set 12.1 KB, a Tome 7.2 KB, a `.mar.lz4` 9.9 KB; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,864 → 10,532 B
+
+**Claim (measured, against a6f108e9, 1 MB Mac Plus).** The four readers share no code of their own, only engine helpers reached through the host vector (the copies they hold twice are `unc_get_u32be`, 42 B, and `unc_free`, 14 B, inline), so each kept the other three for nothing. Each is a container image; `ovl_mar` keeps id 156, the others are 174–176. A run row now names its image in six bits instead of five (ids 128–159 were all taken), 0 B of code, and `tools/check_ovl_rows.py` checks the shim's mask against `RUN_ID_BITS`, which nothing checked before (shown failing with one mask left at `0x1f`). A `.mar.lz4` keeps `ovl_lz4`, `ovl_mar` and the sniffer.
+
+| archive | 1 MB budget |
+|---|---|
+| `synth-mar-tree.mar`, `synth-mar-single.mac`, `mar-wild-mar020.mar` | 786,016 → 798,932 (+12,916) |
+| `synth-mar-tree.mar.lz4`, `synth-mar020.mar.lz4` | 754,196 → 764,076 (+9,880) |
+| an LZ4 frame over a tar (`tools/synth_lz4.py` of `synth-exo-tar.tar`, not in `fixtures/`) | 747,748 → 759,500 (+11,752) |
+| `tome-wild-websharing`, `tome-wild-install7` | 786,016 → 793,264 (+7,248) |
+
+Apple Backup +12,116 B by `gain()`, not measured. Resident CODE/A5 eager 30,244/3,516, lazy 29,344/3,472, control 223,928/27,384, unchanged.
+
+**Costs.** The four images sum 288 B over the one; bundle 263,408 → 263,740 B; the whole-bundle grant at System 6 / 512 KB 19,186 → 18,854 B (margin over the 8,322 B peak 10,864 → 10,532), at System 3.0 / 512 KB 114,590 → 114,258. All eight bits of an image's uses byte are taken: a ninth shared image needs a wider field.
+
+**Evidence.** 4 MB byte-exact: 9 of 10 MAR, LZ4 and Tome fixtures; `tome-wild-install7` 7 of 13, the same on a6f108e9; the lazy configuration 5/5. Ticks (4M-1x, alternated): `synth-mar-tree.mar` 61, `synth-mar-tree.mar.lz4` 117, `tome-wild-websharing` 14,723, unchanged on four runs each. One drive: `mar-wild-mar020.mar` and `tome-wild-websharing` ask for nothing while MacExtract runs, before and after; an Apple Backup set through `interactive.py --abk` (mv-1M-1d) runs the same sequence before and after (the harness counts no swaps). Mutant: the Tome's keep naming MAR's image fails every Tome and passes MAR. Plan golden regenerated (169 lines: the new ids, and `.mar.lz4` keeping both). `run_tiers.py --check`, stack 3,512 B unchanged, the host lane with `--mutate`, `ci.sh` green.
+
+**Not taken** (sizes built with `mkoverlay.sh`). MAR and LZ4 as one image (4,822 B): −68 B of bundle, +2,962 B kept by a MAR. MAR, LZ4 and Apple Backup as one (7,370 B): about −200 B of bundle, +5.5 KB kept by a MAR. A shared image for the two inlines: about 18 B (computed), and no uses bit left.

@@ -35,17 +35,25 @@ BASE = 128                                    # OVL_ID_CRYPT
 IDS = unc_images.images()
 SHARED = unc_images.shared()
 FIRST = IDS[SHARED[0]]
+LAST = IDS[SHARED[-1]]
 USES = unc_images.uses()
 NAME = {i: n for n, i in IDS.items()}
 PLAN = re.compile(r"^(?P<what>.*) => (?P<n>\d+)(?: \| (?P<hex>[0-9a-f ]+))?$")
 LAYER2 = re.compile(r"^layer2 (?P<what>.*) =>(?P<left>(?: \d+:\d+)*)$")
 
 
+def shared(i):
+    """Whether id `i` is a shared image: the VECTOR ids are consecutive
+    (tools/overlay/images.py) and no other image's is among them, but an
+    image may follow them (LZ4, ABK and TOME, 2026-12-22)."""
+    return FIRST <= i <= LAST
+
+
 def wanted(ids):
     """The shared images the images in `ids` (numbers) use."""
     out = set()
     for i in ids:
-        if i < FIRST:
+        if not shared(i):
             out |= {IDS[s] for s in USES.get(NAME[i], [])}
     return out
 
@@ -57,7 +65,7 @@ def problems(lines):
         if m:
             left = [tuple(map(int, x.split(":"))) for x in m.group("left").split()]
             ids = [i for i, _c in left]
-            have = {i for i in ids if i >= FIRST}
+            have = {i for i in ids if shared(i)}
             if have != wanted(ids):
                 out.append("line %d: %s keeps %s, its images use %s"
                            % (no, m.group("what"),
@@ -74,7 +82,7 @@ def problems(lines):
                        % (no, len(b), m.group("n")))
             continue
         ids = [BASE + x for x in b[2:]]
-        have = [i for i in ids if i >= FIRST]
+        have = [i for i in ids if shared(i)]
         if sorted(have) != have or len(set(have)) != len(have):
             out.append("line %d: %s lists a shared image twice or out of "
                        "order" % (no, m.group("what")))
