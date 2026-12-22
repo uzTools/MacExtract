@@ -734,6 +734,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-21 (the CRCs and the codecs as shared images) — eight shared images, the three CRCs, the bit reader, classic and canonical Huffman, LZW and LZAH, replace the codecs image and the CRC copies of the entry before: the bundle 10,516 B smaller, the whole-bundle grant at System 6 / 512 KB 6,286 → 16,754 B, every measured 1 MB budget larger (+616 to +10,468 B); resident +48 B eager and lazy, by the maintainer's exception; ticks within 0.3 %
 - 2026-12-22 (the sniffer and the set's shell code call the shared CRCs) — the last two CRC copies gone: bundle −2,432 B, whole-bundle grant at System 6 / 512 KB 16,754 → 19,186 B; resident CODE+A5 0 / −32 / 0 B; ticks identical; two 1 MB budgets lower, uuencode −616 B and a Compact Pro set −240 B
 - 2026-12-22 (MAR, the LZ4 frame, Apple Backup and the Installer Tome, an image each) — `ovl_martome` (14,776 B) is `ovl_mar` (1,860 B), `ovl_lz4` (3,018 B), `ovl_abk` (2,658 B) and `ovl_tome` (7,528 B): a MAR keeps 12.9 KB less, an Apple Backup set 12.1 KB, a Tome 7.2 KB, a `.mar.lz4` 9.9 KB; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,864 → 10,532 B
+- 2026-12-22 (StuffIt's two containers and its decoders, an image each) — `ovl_stuffit` (11,140 B) is `ovl_stuffit` (3,136 B, classic's container), `ovl_sit5` (3,220 B) and `ovl_sitdec` (5,274 B, the fork decoders both call): a classic archive keeps 2,730 B less, a StuffIt 5 one 2,646 B, an envelope over either the same; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,532 → 10,008 B
 
 ---
 
@@ -30797,3 +30798,22 @@ Apple Backup +12,116 B by `gain()`, not measured. Resident CODE/A5 eager 30,244/
 **Evidence.** 4 MB byte-exact: 9 of 10 MAR, LZ4 and Tome fixtures; `tome-wild-install7` 7 of 13, the same on a6f108e9; the lazy configuration 5/5. Ticks (4M-1x, alternated): `synth-mar-tree.mar` 61, `synth-mar-tree.mar.lz4` 117, `tome-wild-websharing` 14,723, unchanged on four runs each. One drive: `mar-wild-mar020.mar` and `tome-wild-websharing` ask for nothing while MacExtract runs, before and after; an Apple Backup set through `interactive.py --abk` (mv-1M-1d) runs the same sequence before and after (the harness counts no swaps). Mutant: the Tome's keep naming MAR's image fails every Tome and passes MAR. Plan golden regenerated (169 lines: the new ids, and `.mar.lz4` keeping both). `run_tiers.py --check`, stack 3,512 B unchanged, the host lane with `--mutate`, `ci.sh` green.
 
 **Not taken** (sizes built with `mkoverlay.sh`). MAR and LZ4 as one image (4,822 B): −68 B of bundle, +2,962 B kept by a MAR. MAR, LZ4 and Apple Backup as one (7,370 B): about −200 B of bundle, +5.5 KB kept by a MAR. A shared image for the two inlines: about 18 B (computed), and no uses bit left.
+
+## 2026-12-22 (StuffIt's two containers and its decoders, an image each) — `ovl_stuffit` (11,140 B) is `ovl_stuffit` (3,136 B, classic's container), `ovl_sit5` (3,220 B) and `ovl_sitdec` (5,274 B, the fork decoders both call): a classic archive keeps 2,730 B less, a StuffIt 5 one 2,646 B, an envelope over either the same; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,532 → 10,008 B
+
+**Claim (measured, against ce00c74f, 1 MB Mac Plus).** Each container kept the other's (2,722 B classic, 2,812 B StuffIt 5, by `nm -S`), and the decoders both call, `unc_sit_decode_fork` and what it reaches (methods 0–8 and the shims to 13, 14, 15 and C-Cube, 4,754 B), were in the image with both. `src/fmt_sit.c` is now the containers and `src/fmt_sitdec.c` the decoders (`src/fmt_sit_priv.h` holds the Optimizer constants both read). `ovl_sitdec` is entered through `ovl_call` from a generated call shim (`ovl_sitdeccall.c`, 112 B in each container) and is the first row of StuffIt's method group (mask 0x3FFFF), so an archive whose listing names a fork to decode keeps it and a folders-only one does not. StuffIt 5's run row names `ovl_sit5` (id 177).
+
+| archive | 1 MB budget |
+|---|---|
+| `derived-EmpireBuilderDemo.sit` (classic) | 783,432 → 786,148 (+2,716) |
+| `derived-Export.sit` (classic) | 776,756 → 779,472 (+2,716) |
+| `derived-Phonebook_Plus.sit` (StuffIt 5) | 776,596 → 779,228 (+2,632) |
+| `export-hc.hqx` (BinHex over classic) | 717,552 → 720,260 (+2,708) |
+
+Resident CODE/A5 eager 30,244/3,516 and lazy 29,344/3,472 unchanged; control 223,928/27,384 → 223,932/27,380 (0 summed).
+
+**Costs.** Images +490 B, bundle 263,740 → 264,264 B (`ovl_segsetup` +8, two directory entries); the whole-bundle grant at System 6 / 512 KB 18,854 → 18,330 B (margin over the 8,322 B peak 10,532 → 10,008), at System 3.0 / 512 KB 114,258 → 113,734. A StuffIt archive holds two images where it held one; stack 3,512 → 3,516 B. `tests/ovlbox/ovlbox.c`'s mock heap holds 64 resources (was 48; the shipped set is 50).
+
+**Evidence.** Ticks (4M-1x, two runs of each build, alternated): `derived-EmpireBuilderDemo.sit` 2,387, `derived-DEF.sit` 393, `derived-PICMeUp.sit` 337, `derived-Jobs_Quote.sit` (StuffIt 5) 2,314, `macburger-helper.hqx` 1,301, identical before and after. 4 MB `sample.txt` 74/74 (one EMUDIED beside another session's emulator, passing alone); `segcheck.py` 10/10. One drive: `onedrive.py` on `derived-Power_Macintosh_PRs.sit` asks for nothing while MacExtract runs, before and after; a StuffIt segment set through `interactive.py --diskeject` ejects and finishes the same (the harness counts no swaps). Mutant: the group's mask zeroed fails `derived-EmpireBuilderDemo.sit` and `derived-KeyGraphics.sit` (StuffIt 5, Arsenic) and passes a zip; the plan golden (750 lines regenerated) keeps no decoder for a folders-only archive. `run_tiers.py --check`, `ci.sh` green.
+
+**Not taken** (sizes built with `mkoverlay.sh`). Two containers with the decoders copied into each (8,168 + 8,252 B): 242 B less kept by an archive for +5,280 B of bundle, half the whole-bundle margin. The decoders as a shared image: about 200 B less bundle, but the uses byte is full; widening it measured +32 B lazy resident, plus a 4 B vector slot (computed).

@@ -189,7 +189,6 @@ sizes and the symbol tables), unless marked:
 
 | what | size | who pays for it | what it needs first |
 |---|---|---|---|
-| `ovl_stuffit`: StuffIt classic and StuffIt 5 | 11,128 B (measured) | each keeps the other's container | methods 0–8 and the segment code are shared by both: a third image, or copies |
 | `ovl_crypt`: eight ciphers | 9,260 B (measured) | an encrypted archive keeps all eight | a keep set per cipher instead of one flag |
 | `ovl_macbin`: MacBinary and AppleSingle/AppleDouble | 2,680 B (measured) | each keeps the other | AppleSingle's share measured against an image's ~300 B |
 | `ovl_binhex`: BinHex 4 and Davis's `.hex` | `.hex` 338 B | a BinHex file keeps `.hex` | under an image's cost: stays unless that changes |

@@ -1461,7 +1461,7 @@ UncFormat unc_envelope_peek(UncIO *io, UncAlloc *al, int *enc);
  * and SIT5 containers. Returns a per-entry status.
  *
  * `optdec` says what a StuffIt 2.0 Optimizer left behind and how to put
- * it back — one of fmt_sit.c's SIT_OPTDEC_* values, and 0 for every
+ * it back — one of fmt_sit_priv.h's SIT_OPTDEC_* values, and 0 for every
  * caller that has no such thing. It can change what is STORED as well
  * as what comes out: `MacPaint 1` declares the original length and
  * stores a shorter remnant. */

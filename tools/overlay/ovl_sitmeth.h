@@ -1,12 +1,13 @@
 /* ovl_sitmeth.h — a StuffIt method in an image of its own, and its caller.
  *
- * The StuffIt image (ovl_stuffit.c) reads both containers and decodes the
- * small methods itself; methods 13, 14 and 15 and C-Cube's JPEG are an
- * image each, entered at OVL_SITMETH_DECODE through the host's `call`
- * (overlay.h), so an archive keeps only the methods it uses
- * (mac/release_plan.inc.c). ovl_sitcall.c is the caller's side, linked into
- * the StuffIt image under the decoders' own names; SITMETH_IMAGE below is
- * the callee's, one line in each method image.
+ * The StuffIt fork decoders' image (ovl_sitdec.c, called by the two
+ * containers' images, ovl_stuffit.c and ovl_sit5.c) decodes the small
+ * methods itself; methods 13, 14 and 15 and C-Cube's JPEG are an image each,
+ * entered at OVL_SITMETH_DECODE through the host's `call` (overlay.h), so an
+ * archive keeps only the methods it uses (mac/release_plan.inc.c).
+ * ovl_sitcall.c is the caller's side, linked into the fork decoders' image
+ * under the decoders' own names; SITMETH_IMAGE below is the callee's, one
+ * line in each method image.
  *
  * SPDX-License-Identifier: 0BSD
  */

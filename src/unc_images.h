@@ -94,10 +94,17 @@
  *             2026-12-19 (DD).
  *   TEXT      MIME. uuencode and base64 left it 2026-12-20 (UUB64): a MIME
  *             part may be either, and calls it through the host's `call`.
- *   STUFFIT   StuffIt classic and StuffIt 5, which share the methods.
- *             Private File's reader left it for the sniffer's image
- *             2026-12-15 (a format that keeps the whole bundle runs from the
- *             image that is always in it).
+ *   STUFFIT, SIT5, SITDEC   StuffIt classic's container, StuffIt 5's, and
+ *             the fork decoders both call (src/fmt_sitdec.c: methods 0 to 8
+ *             and the Optimizer treatments, and the dispatch to the method
+ *             images). One image, STUFFIT, held all three until 2026-12-22,
+ *             and each container kept the other's. SITDEC is entered
+ *             through the host's `call` (the generated ovl_sitdeccall.c) and
+ *             is the SITMETH group's first row, kept by any archive whose
+ *             listing names a fork to decode. Private File's reader left
+ *             STUFFIT for the sniffer's image 2026-12-15 (a format that
+ *             keeps the whole bundle runs from the image that is always in
+ *             it).
  *   EXO       gzip, and zlib, which zip's reader (ZIP) calls into. Unix
  *             compress left it 2026-12-15 (COMPRESSZ), zip's reader
  *             2026-12-19.
@@ -171,8 +178,8 @@
                                   "fmt_packit_probe.c") \
     IMAGE(TEXT, 136, CONTAINER, "ovl_text.c ovl_uub64call.c $B/ovl_forwards_gen.c !fmt_mime.c " \
                                 "fmt_mime_probe.c") \
-    IMAGE(STUFFIT, 137, CONTAINER, "ovl_stuffit.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sit.c " \
-                                   "fmt_sit_probe.c !fmt_sit5.c fmt_sit5_probe.c") \
+    IMAGE(STUFFIT, 137, CONTAINER, "ovl_stuffit.c $B/ovl_sitdeccall.c $B/ovl_forwards_gen.c " \
+                                   "!fmt_sit.c fmt_sit_probe.c") \
     IMAGE(EXO, 138, CONTAINER, "ovl_exo.c $B/ovl_forwards_gen.c !fmt_exo.c !unc_inflate.c " \
                                "third_party/zlib/inflate.c third_party/zlib/inftrees.c " \
                                "third_party/zlib/inffast.c third_party/zlib/adler32.c " \
@@ -240,7 +247,10 @@
     IMAGE(LZAH, 173, VECTOR, "ovl_lzah.c $B/ovl_forwards_lzah_gen.c !unc_lzah.c") \
     IMAGE(LZ4, 174, CONTAINER, "ovl_lz4.c $B/ovl_forwards_gen.c !fmt_lz4.c") \
     IMAGE(ABK, 175, CONTAINER, "ovl_abk.c $B/ovl_forwards_gen.c !fmt_abk.c fmt_abkset.c") \
-    IMAGE(TOME, 176, CONTAINER, "ovl_tome.c $B/ovl_forwards_gen.c !fmt_tome.c")
+    IMAGE(TOME, 176, CONTAINER, "ovl_tome.c $B/ovl_forwards_gen.c !fmt_tome.c") \
+    IMAGE(SIT5, 177, CONTAINER, "ovl_sit5.c $B/ovl_sitdeccall.c $B/ovl_forwards_gen.c " \
+                                "!fmt_sit5.c fmt_sit5_probe.c") \
+    IMAGE(SITDEC, 178, METHOD, "ovl_sitdec.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sitdec.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),
@@ -259,8 +269,10 @@
     USES(ARC, UNC_SHARED(BITIN) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
     USES(NOW, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
     USES(PACKIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(CRCXM)) \
-    USES(STUFFIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | \
-                  UNC_SHARED(CRCARC)) \
+    USES(STUFFIT, UNC_SHARED(CRCARC)) \
+    USES(SIT5, UNC_SHARED(CRCARC)) \
+    USES(SITDEC, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | \
+                 UNC_SHARED(CRCARC)) \
     USES(EXO, UNC_SHARED(CRC32)) \
     USES(BINHEX, UNC_SHARED(CRCXM)) \
     USES(SQP, UNC_SHARED(LZW)) \
@@ -312,7 +324,20 @@
     ARG(NufxZArgs, "int (*emit)(void *ctx, const uint8_t *p, int32_t n)") \
     ARG(NufxZArgs, "void *ctx") \
     ARG(NufxZArgs, "uint8_t *stage") \
-    ARG(NufxZArgs, "uint32_t cap")
+    ARG(NufxZArgs, "uint32_t cap") \
+    ARG(SitDecArgs, "UncCtx *c") \
+    ARG(SitDecArgs, "UncFork fork") \
+    ARG(SitDecArgs, "uint32_t at") \
+    ARG(SitDecArgs, "uint32_t complen") \
+    ARG(SitDecArgs, "uint32_t outlen") \
+    ARG(SitDecArgs, "int method") \
+    ARG(SitDecArgs, "int optdec") \
+    ARG(SitDecArgs, "uint16_t wantcrc") \
+    ARG(SitDecArgs, "uint8_t *iobuf") \
+    ARG(SitDecArgs, "uint32_t iocap") \
+    ARG(SitDecArgs, "uint8_t *obuf") \
+    ARG(SitDecArgs, "uint32_t ocap") \
+    ARG(SitDecArgs, "UncCrypt *cr")
 
 /* The calls of one image into another, a row a function: the shim file
  * (`ovl_<shim>.c`), the image it calls, the function it defines, and for a
@@ -360,6 +385,14 @@
          "void *ctx, uint8_t *stage, uint32_t stagecap)", \
          "in=in al=al h=NULL total=total emit=emit ctx=ctx stage=stage " \
          "cap=stagecap") \
+    CALL(sitdeccall, SITDEC, unc_sit_decode_fork, OVL_SITDEC_FORK, SitDecArgs, \
+         "int unc_sit_decode_fork(UncCtx *c, UncFork fork, uint32_t at, " \
+         "uint32_t complen, uint32_t outlen, int method, int optdec, " \
+         "uint16_t wantcrc, uint8_t *iobuf, uint32_t iocap, uint8_t *obuf, " \
+         "uint32_t ocap, UncCrypt *cr)", \
+         "c=c fork=fork at=at complen=complen outlen=outlen method=method " \
+         "optdec=optdec wantcrc=wantcrc iobuf=iobuf iocap=iocap obuf=obuf " \
+         "ocap=ocap cr=cr") \
     CALL(sitcall, SIT13, unc_sit13_decode, HAND) \
     CALL(sitcall, SIT14, unc_sit14_decode, HAND) \
     CALL(sitcall, ARSENIC, unc_arsenic_decode, HAND) \
@@ -392,10 +425,12 @@
 
 /* A mask is a bit per method in what a listing of the archive answers, and
  * its images come out in this order.
- *   SITMETH   a StuffIt fork's method is its nibble (src/fmt_sit.c,
- *             unc_sit_decode_fork, which dispatches on it alone): 13, 14
- *             and 15, and 0x10000 for an entry that names a module, which
- *             keeps C-Cube (it decodes `JPEG Lossy`'s).
+ *   SITMETH   a StuffIt fork's method is its nibble (src/fmt_sitdec.c,
+ *             unc_sit_decode_fork, which dispatches on it alone): SITDEC
+ *             for every method and module (0x3FFFF: a fork to decode at
+ *             all), 13, 14 and 15 each its own, and 0x10000 for an entry
+ *             that names a module, which keeps C-Cube (it decodes `JPEG
+ *             Lossy`'s).
  *   NUFXZ     ShrinkIt's thread formats 6 (deflate) and 7 (bzip2).
  *   SSALG     SpaceSaver's methods 3 and 4 (a method byte's low seven bits).
  *   LZHDYN    LZH's method digit, which its listing reports: 2 and 3.
@@ -412,6 +447,7 @@
  *             byte is one the engine declines or one that needs none (the
  *             low four bits of 0x7f read as 15). */
 #define UNC_METHOD_IMAGES(METHOD) \
+    METHOD(SITMETH, SITDEC, 0x3FFFFL) \
     METHOD(SITMETH, SIT13, 0x2000L) \
     METHOD(SITMETH, SIT14, 0x4000L) \
     METHOD(SITMETH, ARSENIC, 0x8000L) \

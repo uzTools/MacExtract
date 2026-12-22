@@ -61,7 +61,7 @@ static int gFlushRoute = 1;
 static short gROM85 = 1;          /* >0: a 128K ROM, so a trap can exist */
 
 #define MAX_BLK   64
-#define MAX_RES   48
+#define MAX_RES   64
 
 /* One mapping per block, with the block's last byte flush against a guard
  * page. `cell` is the master pointer; a Handle is its address, which is why

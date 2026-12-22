@@ -65,572 +65,572 @@ COMPACTPRO plain nosniff => 5 | 00 02 02 00 26 29 2b
 COMPACTPRO plain unk => 5 | 00 02 02 00 26 29 2b
 COMPACTPRO plain no => 4 | 00 02 02 26 29 2b
 COMPACTPRO plain yes => 5 | 00 02 02 00 26 29 2b
-SIT nosniff m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT nosniff m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT nosniff m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT nosniff m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT nosniff m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT nosniff m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT nosniff m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT nosniff m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT nosniff m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT nosniff m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT nosniff m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT nosniff m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT nosniff m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT nosniff m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT nosniff m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT nosniff m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT nosniff m=1e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=1e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=1c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=1c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=1a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=1a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT nosniff m=18000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT nosniff m=18000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT nosniff m=16000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=16000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=14000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=14000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=12000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=12000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT nosniff m=10000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT nosniff m=10000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT nosniff m=e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT nosniff m=8000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT nosniff m=8000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT nosniff m=6000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT nosniff m=6000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT nosniff m=4000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT nosniff m=4000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT nosniff m=2000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT nosniff m=2000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT nosniff m=0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff m=0+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT nosniff listing 0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 1 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 2 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 3 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 4 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 5 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 6 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 7 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 8 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 9 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 10 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 11 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 12 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 13 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT nosniff listing 14 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT nosniff listing 15 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT nosniff listing 16 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT nosniff listing 17 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 18 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT nosniff listing 19 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT nosniff listing 20 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT nosniff listing 21 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT nosniff listing 22 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT unk m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT unk m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT unk m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT unk m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT unk m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT unk m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT unk m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT unk m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT unk m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT unk m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT unk m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT unk m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT unk m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT unk m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT unk m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT unk m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT unk m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT unk m=1e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=1e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=1c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=1c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=1a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=1a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT unk m=18000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT unk m=18000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT unk m=16000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT unk m=16000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT unk m=14000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT unk m=14000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT unk m=12000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT unk m=12000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT unk m=10000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT unk m=10000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT unk m=e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT unk m=e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT unk m=c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT unk m=c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT unk m=a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT unk m=a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT unk m=8000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT unk m=8000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT unk m=6000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT unk m=6000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT unk m=4000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT unk m=4000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT unk m=2000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT unk m=2000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT unk m=0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT unk m=0+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT unk m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT no m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT no m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT no m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT no m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT no m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT no m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT no m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT no m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT no m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT no m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT no m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT no m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT no m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT no m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT no m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT no m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT no m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT no m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT no m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT no m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT no m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT no m=1e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=1e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=1c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=1c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=1a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=1a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT no m=18000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT no m=18000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT no m=16000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT no m=16000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT no m=14000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT no m=14000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT no m=12000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT no m=12000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT no m=10000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT no m=10000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT no m=e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT no m=e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT no m=c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT no m=c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT no m=a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT no m=a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT no m=8000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT no m=8000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT no m=6000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT no m=6000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT no m=4000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT no m=4000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT no m=2000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT no m=2000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT no m=0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT no m=0+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT no m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT yes m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT yes m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT yes m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT yes m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT yes m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT yes m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT yes m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT yes m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT yes m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT yes m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT yes m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT yes m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT yes m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT yes m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT yes m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT yes m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT yes m=1e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=1e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=1c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=1c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=1a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=1a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT yes m=18000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT yes m=18000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT yes m=16000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT yes m=16000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT yes m=14000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT yes m=14000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT yes m=12000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT yes m=12000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT yes m=10000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT yes m=10000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT yes m=e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT yes m=e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT yes m=c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT yes m=c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT yes m=a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT yes m=a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT yes m=8000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT yes m=8000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT yes m=6000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT yes m=6000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT yes m=4000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT yes m=4000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT yes m=2000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT yes m=2000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT yes m=0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT yes m=0+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT yes m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 nosniff m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 nosniff m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff m=1e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=1e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=1c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=1c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=1a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=1a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=18000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=18000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=16000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=16000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=14000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=14000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=12000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=12000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=10000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 nosniff m=10000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 nosniff m=e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff m=8000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=8000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 nosniff m=6000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=6000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=4000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=4000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=2000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff m=0 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff m=0+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 nosniff listing 0 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 1 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 2 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 3 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 4 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 5 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 6 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 7 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 8 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 9 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 10 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 11 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 12 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 13 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff listing 14 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 nosniff listing 15 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 nosniff listing 16 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 nosniff listing 17 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 18 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 19 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 20 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 nosniff listing 21 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 nosniff listing 22 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 unk m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 unk m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 unk m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 unk m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 unk m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 unk m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 unk m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 unk m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 unk m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 unk m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 unk m=1e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=1e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=1c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=1c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=1a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=1a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=18000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 unk m=18000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 unk m=16000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=16000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=14000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=14000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=12000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=12000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 unk m=10000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 unk m=10000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 unk m=e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 unk m=8000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 unk m=8000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 unk m=6000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=6000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=4000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=4000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 unk m=2000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 unk m=2000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 unk m=0 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 unk m=0+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 unk m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 no m=3e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=3e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=3c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=3c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=3a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=3a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=38000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT5 no m=38000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT5 no m=36000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=36000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=34000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=34000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=32000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT5 no m=32000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT5 no m=30000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT5 no m=30000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT5 no m=2e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=2e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=2c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=2c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=2a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=2a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=28000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT5 no m=28000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT5 no m=26000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT5 no m=26000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT5 no m=24000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT5 no m=24000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT5 no m=22000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT5 no m=22000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT5 no m=20000 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT5 no m=20000+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT5 no m=1e000 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=1e000+noise => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=1c000 => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=1c000+noise => 11 | 00 09 09 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=1a000 => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=1a000+noise => 11 | 00 09 09 17 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 no m=18000 => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT5 no m=18000+noise => 9 | 00 09 09 19 1a 26 27 29 2a 2c 2d
-SIT5 no m=16000 => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=16000+noise => 10 | 00 09 09 17 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=14000 => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=14000+noise => 9 | 00 09 09 18 1a 27 29 2a 2b 2c 2d
-SIT5 no m=12000 => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT5 no m=12000+noise => 9 | 00 09 09 17 1a 27 29 2a 2b 2c 2d
-SIT5 no m=10000 => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT5 no m=10000+noise => 7 | 00 09 09 1a 27 29 2a 2c 2d
-SIT5 no m=e000 => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=e000+noise => 11 | 00 09 09 17 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=c000 => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=c000+noise => 10 | 00 09 09 18 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=a000 => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=a000+noise => 10 | 00 09 09 17 19 26 27 29 2a 2b 2c 2d
-SIT5 no m=8000 => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT5 no m=8000+noise => 8 | 00 09 09 19 26 27 29 2a 2c 2d
-SIT5 no m=6000 => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT5 no m=6000+noise => 9 | 00 09 09 17 18 27 29 2a 2b 2c 2d
-SIT5 no m=4000 => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT5 no m=4000+noise => 8 | 00 09 09 18 27 29 2a 2b 2c 2d
-SIT5 no m=2000 => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT5 no m=2000+noise => 8 | 00 09 09 17 27 29 2a 2b 2c 2d
-SIT5 no m=0 => 6 | 00 09 09 27 29 2a 2c 2d
-SIT5 no m=0+noise => 6 | 00 09 09 27 29 2a 2c 2d
-SIT5 no m=-1 => 12 | 00 09 09 17 18 19 1a 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=3a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=38000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 yes m=38000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 yes m=36000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=36000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=34000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=34000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=32000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=32000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=30000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 yes m=30000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 yes m=2e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=2e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=2c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=2c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=2a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=2a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=28000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 yes m=28000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 yes m=26000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=26000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=24000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=24000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=22000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 yes m=22000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 yes m=20000 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 yes m=20000+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 yes m=1e000 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=1e000+noise => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=1c000 => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=1c000+noise => 12 | 00 09 09 18 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=1a000 => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=1a000+noise => 12 | 00 09 09 17 19 1a 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=18000 => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 yes m=18000+noise => 10 | 00 09 09 19 1a 00 26 27 29 2a 2c 2d
-SIT5 yes m=16000 => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=16000+noise => 11 | 00 09 09 17 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=14000 => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=14000+noise => 10 | 00 09 09 18 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=12000 => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=12000+noise => 10 | 00 09 09 17 1a 00 27 29 2a 2b 2c 2d
-SIT5 yes m=10000 => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 yes m=10000+noise => 8 | 00 09 09 1a 00 27 29 2a 2c 2d
-SIT5 yes m=e000 => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=e000+noise => 12 | 00 09 09 17 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=c000 => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=c000+noise => 11 | 00 09 09 18 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=a000 => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=a000+noise => 11 | 00 09 09 17 19 00 26 27 29 2a 2b 2c 2d
-SIT5 yes m=8000 => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 yes m=8000+noise => 9 | 00 09 09 19 00 26 27 29 2a 2c 2d
-SIT5 yes m=6000 => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=6000+noise => 10 | 00 09 09 17 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=4000 => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=4000+noise => 9 | 00 09 09 18 00 27 29 2a 2b 2c 2d
-SIT5 yes m=2000 => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 yes m=2000+noise => 9 | 00 09 09 17 00 27 29 2a 2b 2c 2d
-SIT5 yes m=0 => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 yes m=0+noise => 7 | 00 09 09 00 27 29 2a 2c 2d
-SIT5 yes m=-1 => 13 | 00 09 09 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3e000 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3e000+noise => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3c000 => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3c000+noise => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3a000 => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=3a000+noise => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=38000 => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT nosniff m=38000+noise => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT nosniff m=36000 => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=36000+noise => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=34000 => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=34000+noise => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=32000 => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=32000+noise => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT nosniff m=30000 => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT nosniff m=30000+noise => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT nosniff m=2e000 => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=2e000+noise => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=2c000 => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=2c000+noise => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=2a000 => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=2a000+noise => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT nosniff m=28000 => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT nosniff m=28000+noise => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT nosniff m=26000 => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT nosniff m=26000+noise => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT nosniff m=24000 => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT nosniff m=24000+noise => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT nosniff m=22000 => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT nosniff m=22000+noise => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT nosniff m=20000 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT nosniff m=20000+noise => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT nosniff m=1e000 => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=1e000+noise => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=1c000 => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=1c000+noise => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=1a000 => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=1a000+noise => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT nosniff m=18000 => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT nosniff m=18000+noise => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT nosniff m=16000 => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=16000+noise => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=14000 => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=14000+noise => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=12000 => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=12000+noise => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT nosniff m=10000 => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT nosniff m=10000+noise => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT nosniff m=e000 => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=e000+noise => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=c000 => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=c000+noise => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=a000 => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=a000+noise => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT nosniff m=8000 => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT nosniff m=8000+noise => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT nosniff m=6000 => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT nosniff m=6000+noise => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT nosniff m=4000 => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT nosniff m=4000+noise => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT nosniff m=2000 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT nosniff m=2000+noise => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT nosniff m=0 => 2 | 00 09 09 27
+SIT nosniff m=0+noise => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff m=-1 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT nosniff listing 0 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 1 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 2 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 3 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 4 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 5 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 6 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 7 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 8 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 9 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 10 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 11 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 12 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 13 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT nosniff listing 14 => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT nosniff listing 15 => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT nosniff listing 16 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT nosniff listing 17 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 18 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT nosniff listing 19 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT nosniff listing 20 => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT nosniff listing 21 => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT nosniff listing 22 => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT unk m=3e000 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=3e000+noise => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=3c000 => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=3c000+noise => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=3a000 => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=3a000+noise => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT unk m=38000 => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT unk m=38000+noise => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT unk m=36000 => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=36000+noise => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=34000 => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=34000+noise => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=32000 => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=32000+noise => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT unk m=30000 => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT unk m=30000+noise => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT unk m=2e000 => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=2e000+noise => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=2c000 => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=2c000+noise => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=2a000 => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=2a000+noise => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT unk m=28000 => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT unk m=28000+noise => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT unk m=26000 => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT unk m=26000+noise => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT unk m=24000 => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT unk m=24000+noise => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT unk m=22000 => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT unk m=22000+noise => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT unk m=20000 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT unk m=20000+noise => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT unk m=1e000 => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=1e000+noise => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=1c000 => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=1c000+noise => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=1a000 => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=1a000+noise => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT unk m=18000 => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT unk m=18000+noise => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT unk m=16000 => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT unk m=16000+noise => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT unk m=14000 => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT unk m=14000+noise => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT unk m=12000 => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT unk m=12000+noise => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT unk m=10000 => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT unk m=10000+noise => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT unk m=e000 => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT unk m=e000+noise => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT unk m=c000 => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT unk m=c000+noise => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT unk m=a000 => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT unk m=a000+noise => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT unk m=8000 => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT unk m=8000+noise => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT unk m=6000 => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT unk m=6000+noise => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT unk m=4000 => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT unk m=4000+noise => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT unk m=2000 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT unk m=2000+noise => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT unk m=0 => 2 | 00 09 09 27
+SIT unk m=0+noise => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT unk m=-1 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3e000 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3e000+noise => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3c000 => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3c000+noise => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3a000 => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=3a000+noise => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT no m=38000 => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT no m=38000+noise => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT no m=36000 => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT no m=36000+noise => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT no m=34000 => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT no m=34000+noise => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT no m=32000 => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT no m=32000+noise => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT no m=30000 => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT no m=30000+noise => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT no m=2e000 => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=2e000+noise => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=2c000 => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=2c000+noise => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=2a000 => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=2a000+noise => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT no m=28000 => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT no m=28000+noise => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT no m=26000 => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT no m=26000+noise => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT no m=24000 => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT no m=24000+noise => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT no m=22000 => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT no m=22000+noise => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT no m=20000 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT no m=20000+noise => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT no m=1e000 => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=1e000+noise => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=1c000 => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=1c000+noise => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=1a000 => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=1a000+noise => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT no m=18000 => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT no m=18000+noise => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT no m=16000 => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT no m=16000+noise => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT no m=14000 => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT no m=14000+noise => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT no m=12000 => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT no m=12000+noise => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT no m=10000 => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT no m=10000+noise => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT no m=e000 => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT no m=e000+noise => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT no m=c000 => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT no m=c000+noise => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT no m=a000 => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT no m=a000+noise => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT no m=8000 => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT no m=8000+noise => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT no m=6000 => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT no m=6000+noise => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT no m=4000 => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT no m=4000+noise => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT no m=2000 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT no m=2000+noise => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT no m=0 => 2 | 00 09 09 27
+SIT no m=0+noise => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT no m=-1 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3e000 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3e000+noise => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3c000 => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3c000+noise => 13 | 00 09 09 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3a000 => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=3a000+noise => 13 | 00 09 09 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT yes m=38000 => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT yes m=38000+noise => 11 | 00 09 09 32 19 1a 00 26 27 29 2a 2c 2d
+SIT yes m=36000 => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=36000+noise => 12 | 00 09 09 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=34000 => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=34000+noise => 11 | 00 09 09 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=32000 => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=32000+noise => 11 | 00 09 09 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT yes m=30000 => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT yes m=30000+noise => 9 | 00 09 09 32 1a 00 27 29 2a 2c 2d
+SIT yes m=2e000 => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=2e000+noise => 13 | 00 09 09 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=2c000 => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=2c000+noise => 12 | 00 09 09 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=2a000 => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=2a000+noise => 12 | 00 09 09 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT yes m=28000 => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT yes m=28000+noise => 10 | 00 09 09 32 19 00 26 27 29 2a 2c 2d
+SIT yes m=26000 => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT yes m=26000+noise => 11 | 00 09 09 32 17 18 00 27 29 2a 2b 2c 2d
+SIT yes m=24000 => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT yes m=24000+noise => 10 | 00 09 09 32 18 00 27 29 2a 2b 2c 2d
+SIT yes m=22000 => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT yes m=22000+noise => 10 | 00 09 09 32 17 00 27 29 2a 2b 2c 2d
+SIT yes m=20000 => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT yes m=20000+noise => 8 | 00 09 09 32 00 27 29 2a 2c 2d
+SIT yes m=1e000 => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=1e000+noise => 13 | 00 09 09 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=1c000 => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=1c000+noise => 12 | 00 09 09 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=1a000 => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=1a000+noise => 12 | 00 09 09 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT yes m=18000 => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT yes m=18000+noise => 10 | 00 09 09 32 19 1a 26 27 29 2a 2c 2d
+SIT yes m=16000 => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT yes m=16000+noise => 11 | 00 09 09 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT yes m=14000 => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT yes m=14000+noise => 10 | 00 09 09 32 18 1a 27 29 2a 2b 2c 2d
+SIT yes m=12000 => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT yes m=12000+noise => 10 | 00 09 09 32 17 1a 27 29 2a 2b 2c 2d
+SIT yes m=10000 => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT yes m=10000+noise => 8 | 00 09 09 32 1a 27 29 2a 2c 2d
+SIT yes m=e000 => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT yes m=e000+noise => 12 | 00 09 09 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT yes m=c000 => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT yes m=c000+noise => 11 | 00 09 09 32 18 19 26 27 29 2a 2b 2c 2d
+SIT yes m=a000 => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT yes m=a000+noise => 11 | 00 09 09 32 17 19 26 27 29 2a 2b 2c 2d
+SIT yes m=8000 => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT yes m=8000+noise => 9 | 00 09 09 32 19 26 27 29 2a 2c 2d
+SIT yes m=6000 => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT yes m=6000+noise => 10 | 00 09 09 32 17 18 27 29 2a 2b 2c 2d
+SIT yes m=4000 => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT yes m=4000+noise => 9 | 00 09 09 32 18 27 29 2a 2b 2c 2d
+SIT yes m=2000 => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT yes m=2000+noise => 9 | 00 09 09 32 17 27 29 2a 2b 2c 2d
+SIT yes m=0 => 2 | 00 09 09 27
+SIT yes m=0+noise => 7 | 00 09 09 32 27 29 2a 2c 2d
+SIT yes m=-1 => 14 | 00 09 09 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=3a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=38000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=38000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=36000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=36000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=34000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=34000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=32000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=32000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=30000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 nosniff m=30000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 nosniff m=2e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=28000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=28000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=26000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=26000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=24000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=24000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=22000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=22000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=20000 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff m=20000+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff m=1e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=1e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=1c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=1c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=1a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=1a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=18000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=18000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=16000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=16000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=14000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=14000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=12000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=12000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=10000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 nosniff m=10000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 nosniff m=e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff m=8000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=8000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 nosniff m=6000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=6000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=4000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=4000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=2000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff m=0 => 3 | 00 31 31 00 27
+SIT5 nosniff m=0+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff m=-1 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 nosniff listing 0 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 1 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 2 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 3 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 4 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 5 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 6 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 7 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 8 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 9 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 10 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 11 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 12 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 13 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff listing 14 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 nosniff listing 15 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 nosniff listing 16 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 nosniff listing 17 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 18 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 19 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 20 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 nosniff listing 21 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 nosniff listing 22 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 unk m=3e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=3e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=3c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=3c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=3a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=3a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=38000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 unk m=38000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 unk m=36000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=36000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=34000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=34000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=32000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=32000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=30000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 unk m=30000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 unk m=2e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=2e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=2c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=2c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=2a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=2a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=28000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 unk m=28000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 unk m=26000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=26000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=24000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=24000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=22000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 unk m=22000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 unk m=20000 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 unk m=20000+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 unk m=1e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=1e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=1c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=1c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=1a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=1a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=18000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 unk m=18000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 unk m=16000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=16000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=14000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=14000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=12000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=12000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 unk m=10000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 unk m=10000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 unk m=e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 unk m=8000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 unk m=8000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 unk m=6000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=6000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=4000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=4000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 unk m=2000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 unk m=2000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 unk m=0 => 3 | 00 31 31 00 27
+SIT5 unk m=0+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 unk m=-1 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 no m=3e000 => 13 | 00 31 31 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=3e000+noise => 13 | 00 31 31 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=3c000 => 12 | 00 31 31 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=3c000+noise => 12 | 00 31 31 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=3a000 => 12 | 00 31 31 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=3a000+noise => 12 | 00 31 31 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=38000 => 10 | 00 31 31 32 19 1a 26 27 29 2a 2c 2d
+SIT5 no m=38000+noise => 10 | 00 31 31 32 19 1a 26 27 29 2a 2c 2d
+SIT5 no m=36000 => 11 | 00 31 31 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=36000+noise => 11 | 00 31 31 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=34000 => 10 | 00 31 31 32 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=34000+noise => 10 | 00 31 31 32 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=32000 => 10 | 00 31 31 32 17 1a 27 29 2a 2b 2c 2d
+SIT5 no m=32000+noise => 10 | 00 31 31 32 17 1a 27 29 2a 2b 2c 2d
+SIT5 no m=30000 => 8 | 00 31 31 32 1a 27 29 2a 2c 2d
+SIT5 no m=30000+noise => 8 | 00 31 31 32 1a 27 29 2a 2c 2d
+SIT5 no m=2e000 => 12 | 00 31 31 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=2e000+noise => 12 | 00 31 31 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=2c000 => 11 | 00 31 31 32 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=2c000+noise => 11 | 00 31 31 32 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=2a000 => 11 | 00 31 31 32 17 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=2a000+noise => 11 | 00 31 31 32 17 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=28000 => 9 | 00 31 31 32 19 26 27 29 2a 2c 2d
+SIT5 no m=28000+noise => 9 | 00 31 31 32 19 26 27 29 2a 2c 2d
+SIT5 no m=26000 => 10 | 00 31 31 32 17 18 27 29 2a 2b 2c 2d
+SIT5 no m=26000+noise => 10 | 00 31 31 32 17 18 27 29 2a 2b 2c 2d
+SIT5 no m=24000 => 9 | 00 31 31 32 18 27 29 2a 2b 2c 2d
+SIT5 no m=24000+noise => 9 | 00 31 31 32 18 27 29 2a 2b 2c 2d
+SIT5 no m=22000 => 9 | 00 31 31 32 17 27 29 2a 2b 2c 2d
+SIT5 no m=22000+noise => 9 | 00 31 31 32 17 27 29 2a 2b 2c 2d
+SIT5 no m=20000 => 7 | 00 31 31 32 27 29 2a 2c 2d
+SIT5 no m=20000+noise => 7 | 00 31 31 32 27 29 2a 2c 2d
+SIT5 no m=1e000 => 13 | 00 31 31 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=1e000+noise => 13 | 00 31 31 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=1c000 => 12 | 00 31 31 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=1c000+noise => 12 | 00 31 31 32 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=1a000 => 12 | 00 31 31 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=1a000+noise => 12 | 00 31 31 32 17 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 no m=18000 => 10 | 00 31 31 32 19 1a 26 27 29 2a 2c 2d
+SIT5 no m=18000+noise => 10 | 00 31 31 32 19 1a 26 27 29 2a 2c 2d
+SIT5 no m=16000 => 11 | 00 31 31 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=16000+noise => 11 | 00 31 31 32 17 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=14000 => 10 | 00 31 31 32 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=14000+noise => 10 | 00 31 31 32 18 1a 27 29 2a 2b 2c 2d
+SIT5 no m=12000 => 10 | 00 31 31 32 17 1a 27 29 2a 2b 2c 2d
+SIT5 no m=12000+noise => 10 | 00 31 31 32 17 1a 27 29 2a 2b 2c 2d
+SIT5 no m=10000 => 8 | 00 31 31 32 1a 27 29 2a 2c 2d
+SIT5 no m=10000+noise => 8 | 00 31 31 32 1a 27 29 2a 2c 2d
+SIT5 no m=e000 => 12 | 00 31 31 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=e000+noise => 12 | 00 31 31 32 17 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=c000 => 11 | 00 31 31 32 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=c000+noise => 11 | 00 31 31 32 18 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=a000 => 11 | 00 31 31 32 17 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=a000+noise => 11 | 00 31 31 32 17 19 26 27 29 2a 2b 2c 2d
+SIT5 no m=8000 => 9 | 00 31 31 32 19 26 27 29 2a 2c 2d
+SIT5 no m=8000+noise => 9 | 00 31 31 32 19 26 27 29 2a 2c 2d
+SIT5 no m=6000 => 10 | 00 31 31 32 17 18 27 29 2a 2b 2c 2d
+SIT5 no m=6000+noise => 10 | 00 31 31 32 17 18 27 29 2a 2b 2c 2d
+SIT5 no m=4000 => 9 | 00 31 31 32 18 27 29 2a 2b 2c 2d
+SIT5 no m=4000+noise => 9 | 00 31 31 32 18 27 29 2a 2b 2c 2d
+SIT5 no m=2000 => 9 | 00 31 31 32 17 27 29 2a 2b 2c 2d
+SIT5 no m=2000+noise => 9 | 00 31 31 32 17 27 29 2a 2b 2c 2d
+SIT5 no m=0 => 2 | 00 31 31 27
+SIT5 no m=0+noise => 7 | 00 31 31 32 27 29 2a 2c 2d
+SIT5 no m=-1 => 13 | 00 31 31 32 17 18 19 1a 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=3a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=38000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 yes m=38000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 yes m=36000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=36000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=34000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=34000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=32000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=32000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=30000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 yes m=30000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 yes m=2e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=2e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=2c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=2c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=2a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=2a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=28000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 yes m=28000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 yes m=26000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=26000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=24000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=24000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=22000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 yes m=22000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 yes m=20000 => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 yes m=20000+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 yes m=1e000 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=1e000+noise => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=1c000 => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=1c000+noise => 13 | 00 31 31 32 18 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=1a000 => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=1a000+noise => 13 | 00 31 31 32 17 19 1a 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=18000 => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 yes m=18000+noise => 11 | 00 31 31 32 19 1a 00 26 27 29 2a 2c 2d
+SIT5 yes m=16000 => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=16000+noise => 12 | 00 31 31 32 17 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=14000 => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=14000+noise => 11 | 00 31 31 32 18 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=12000 => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=12000+noise => 11 | 00 31 31 32 17 1a 00 27 29 2a 2b 2c 2d
+SIT5 yes m=10000 => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 yes m=10000+noise => 9 | 00 31 31 32 1a 00 27 29 2a 2c 2d
+SIT5 yes m=e000 => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=e000+noise => 13 | 00 31 31 32 17 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=c000 => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=c000+noise => 12 | 00 31 31 32 18 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=a000 => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=a000+noise => 12 | 00 31 31 32 17 19 00 26 27 29 2a 2b 2c 2d
+SIT5 yes m=8000 => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 yes m=8000+noise => 10 | 00 31 31 32 19 00 26 27 29 2a 2c 2d
+SIT5 yes m=6000 => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=6000+noise => 11 | 00 31 31 32 17 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=4000 => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=4000+noise => 10 | 00 31 31 32 18 00 27 29 2a 2b 2c 2d
+SIT5 yes m=2000 => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 yes m=2000+noise => 10 | 00 31 31 32 17 00 27 29 2a 2b 2c 2d
+SIT5 yes m=0 => 3 | 00 31 31 00 27
+SIT5 yes m=0+noise => 8 | 00 31 31 32 00 27 29 2a 2c 2d
+SIT5 yes m=-1 => 14 | 00 31 31 32 17 18 19 1a 00 26 27 29 2a 2b 2c 2d
 ZIP plain nosniff => 6 | 00 1d 1d 0a 22 00 26 29
 GZIP plain nosniff => 0
 GZIP plain unk => 12 | ff 0a 0a 10 12 02 06 23 00 26 27 28 29 2b
@@ -2939,12 +2939,12 @@ MACBINARY peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
 MACBINARY peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
 MACBINARY peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
 MACBINARY peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
-MACBINARY peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-MACBINARY peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-MACBINARY peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-MACBINARY peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-MACBINARY peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-MACBINARY peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT unk => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT no => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT yes => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 unk => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 no => 17 | 08 1e 1e 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+MACBINARY peek SIT5 yes => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 MACBINARY peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 MACBINARY peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
 MACBINARY peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
@@ -3066,12 +3066,12 @@ APPLESINGLE peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
 APPLESINGLE peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
 APPLESINGLE peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
 APPLESINGLE peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
-APPLESINGLE peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLESINGLE peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLESINGLE peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-APPLESINGLE peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT unk => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT no => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT yes => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 unk => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 no => 17 | 08 1e 1e 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+APPLESINGLE peek SIT5 yes => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 APPLESINGLE peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLESINGLE peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
 APPLESINGLE peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
@@ -3193,12 +3193,12 @@ APPLEDOUBLE peek PACKIT yes => 10 | 05 1e 1e 07 10 12 00 26 27 28 29 2a
 APPLEDOUBLE peek COMPACTPRO unk => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
 APPLEDOUBLE peek COMPACTPRO no => 9 | 06 1e 1e 02 10 12 26 27 28 29 2b
 APPLEDOUBLE peek COMPACTPRO yes => 10 | 06 1e 1e 02 10 12 00 26 27 28 29 2b
-APPLEDOUBLE peek SIT unk => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT no => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT yes => 17 | 07 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 unk => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 no => 16 | 08 1e 1e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-APPLEDOUBLE peek SIT5 yes => 17 | 08 1e 1e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT unk => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT no => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT yes => 18 | 07 1e 1e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 unk => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 no => 17 | 08 1e 1e 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+APPLEDOUBLE peek SIT5 yes => 18 | 08 1e 1e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 APPLEDOUBLE peek ZIP unk => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
 APPLEDOUBLE peek ZIP no => 10 | 09 1e 1e 1d 10 12 0a 22 26 27 28 29
 APPLEDOUBLE peek ZIP yes => 11 | 09 1e 1e 1d 10 12 0a 22 00 26 27 28 29
@@ -3320,12 +3320,12 @@ BINHEX peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
 BINHEX peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
 BINHEX peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
-BINHEX peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-BINHEX peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT unk => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT no => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT yes => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT5 unk => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT5 no => 17 | 08 0c 0c 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BINHEX peek SIT5 yes => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
 BINHEX peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
@@ -3447,12 +3447,12 @@ GZIP peek PACKIT yes => 10 | 05 0a 0a 07 10 12 00 26 27 28 29 2a
 GZIP peek COMPACTPRO unk => 10 | 06 0a 0a 02 10 12 00 26 27 28 29 2b
 GZIP peek COMPACTPRO no => 9 | 06 0a 0a 02 10 12 26 27 28 29 2b
 GZIP peek COMPACTPRO yes => 10 | 06 0a 0a 02 10 12 00 26 27 28 29 2b
-GZIP peek SIT unk => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-GZIP peek SIT no => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-GZIP peek SIT yes => 17 | 07 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-GZIP peek SIT5 unk => 17 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-GZIP peek SIT5 no => 16 | 08 0a 0a 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-GZIP peek SIT5 yes => 17 | 08 0a 0a 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT unk => 18 | 07 0a 0a 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT no => 18 | 07 0a 0a 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT yes => 18 | 07 0a 0a 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 unk => 18 | 08 0a 0a 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 no => 17 | 08 0a 0a 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+GZIP peek SIT5 yes => 18 | 08 0a 0a 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 GZIP peek ZIP unk => 11 | 09 0a 0a 1d 10 12 0a 22 00 26 27 28 29
 GZIP peek ZIP no => 10 | 09 0a 0a 1d 10 12 0a 22 26 27 28 29
 GZIP peek ZIP yes => 11 | 09 0a 0a 1d 10 12 0a 22 00 26 27 28 29
@@ -3574,12 +3574,12 @@ COMPRESS_Z peek PACKIT yes => 11 | 05 16 16 07 10 12 00 26 27 28 29 2a 2c
 COMPRESS_Z peek COMPACTPRO unk => 11 | 06 16 16 02 10 12 00 26 27 28 29 2b 2c
 COMPRESS_Z peek COMPACTPRO no => 10 | 06 16 16 02 10 12 26 27 28 29 2b 2c
 COMPRESS_Z peek COMPACTPRO yes => 11 | 06 16 16 02 10 12 00 26 27 28 29 2b 2c
-COMPRESS_Z peek SIT unk => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT no => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT yes => 17 | 07 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 unk => 17 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 no => 16 | 08 16 16 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-COMPRESS_Z peek SIT5 yes => 17 | 08 16 16 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT unk => 18 | 07 16 16 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT no => 18 | 07 16 16 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT yes => 18 | 07 16 16 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 unk => 18 | 08 16 16 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 no => 17 | 08 16 16 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+COMPRESS_Z peek SIT5 yes => 18 | 08 16 16 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 COMPRESS_Z peek ZIP unk => 12 | 09 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
 COMPRESS_Z peek ZIP no => 11 | 09 16 16 1d 10 12 0a 22 26 27 28 29 2c
 COMPRESS_Z peek ZIP yes => 12 | 09 16 16 1d 10 12 0a 22 00 26 27 28 29 2c
@@ -3701,12 +3701,12 @@ UU peek PACKIT yes => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
 UU peek COMPACTPRO unk => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
 UU peek COMPACTPRO no => 9 | 06 1f 1f 02 10 12 26 27 28 29 2b
 UU peek COMPACTPRO yes => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
-UU peek SIT unk => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-UU peek SIT no => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-UU peek SIT yes => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-UU peek SIT5 unk => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-UU peek SIT5 no => 16 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-UU peek SIT5 yes => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT unk => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT no => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT yes => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 unk => 18 | 08 1f 1f 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 no => 17 | 08 1f 1f 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+UU peek SIT5 yes => 18 | 08 1f 1f 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 UU peek ZIP unk => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 UU peek ZIP no => 10 | 09 1f 1f 1d 10 12 0a 22 26 27 28 29
 UU peek ZIP yes => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
@@ -3828,12 +3828,12 @@ BTOA peek PACKIT yes => 10 | 05 0d 0d 07 10 12 00 26 27 28 29 2a
 BTOA peek COMPACTPRO unk => 10 | 06 0d 0d 02 10 12 00 26 27 28 29 2b
 BTOA peek COMPACTPRO no => 9 | 06 0d 0d 02 10 12 26 27 28 29 2b
 BTOA peek COMPACTPRO yes => 10 | 06 0d 0d 02 10 12 00 26 27 28 29 2b
-BTOA peek SIT unk => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BTOA peek SIT no => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BTOA peek SIT yes => 17 | 07 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BTOA peek SIT5 unk => 17 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BTOA peek SIT5 no => 16 | 08 0d 0d 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-BTOA peek SIT5 yes => 17 | 08 0d 0d 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT unk => 18 | 07 0d 0d 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT no => 18 | 07 0d 0d 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT yes => 18 | 07 0d 0d 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 unk => 18 | 08 0d 0d 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 no => 17 | 08 0d 0d 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BTOA peek SIT5 yes => 18 | 08 0d 0d 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BTOA peek ZIP unk => 11 | 09 0d 0d 1d 10 12 0a 22 00 26 27 28 29
 BTOA peek ZIP no => 10 | 09 0d 0d 1d 10 12 0a 22 26 27 28 29
 BTOA peek ZIP yes => 11 | 09 0d 0d 1d 10 12 0a 22 00 26 27 28 29
@@ -3955,12 +3955,12 @@ BASE64 peek PACKIT yes => 10 | 05 1f 1f 07 10 12 00 26 27 28 29 2a
 BASE64 peek COMPACTPRO unk => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
 BASE64 peek COMPACTPRO no => 9 | 06 1f 1f 02 10 12 26 27 28 29 2b
 BASE64 peek COMPACTPRO yes => 10 | 06 1f 1f 02 10 12 00 26 27 28 29 2b
-BASE64 peek SIT unk => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BASE64 peek SIT no => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BASE64 peek SIT yes => 17 | 07 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BASE64 peek SIT5 unk => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BASE64 peek SIT5 no => 16 | 08 1f 1f 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-BASE64 peek SIT5 yes => 17 | 08 1f 1f 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT unk => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT no => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT yes => 18 | 07 1f 1f 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 unk => 18 | 08 1f 1f 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 no => 17 | 08 1f 1f 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BASE64 peek SIT5 yes => 18 | 08 1f 1f 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BASE64 peek ZIP unk => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
 BASE64 peek ZIP no => 10 | 09 1f 1f 1d 10 12 0a 22 26 27 28 29
 BASE64 peek ZIP yes => 11 | 09 1f 1f 1d 10 12 0a 22 00 26 27 28 29
@@ -4209,12 +4209,12 @@ BINHEX_OLD peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
 BINHEX_OLD peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 BINHEX_OLD peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
 BINHEX_OLD peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
-BINHEX_OLD peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-BINHEX_OLD peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT unk => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT no => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT yes => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT5 unk => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT5 no => 17 | 08 0c 0c 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+BINHEX_OLD peek SIT5 yes => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 BINHEX_OLD peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 BINHEX_OLD peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
 BINHEX_OLD peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
@@ -4336,12 +4336,12 @@ DL peek PACKIT yes => 10 | 05 0c 0c 07 10 12 00 26 27 28 29 2a
 DL peek COMPACTPRO unk => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
 DL peek COMPACTPRO no => 9 | 06 0c 0c 02 10 12 26 27 28 29 2b
 DL peek COMPACTPRO yes => 10 | 06 0c 0c 02 10 12 00 26 27 28 29 2b
-DL peek SIT unk => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-DL peek SIT no => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-DL peek SIT yes => 17 | 07 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-DL peek SIT5 unk => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-DL peek SIT5 no => 16 | 08 0c 0c 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-DL peek SIT5 yes => 17 | 08 0c 0c 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+DL peek SIT unk => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+DL peek SIT no => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+DL peek SIT yes => 18 | 07 0c 0c 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+DL peek SIT5 unk => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+DL peek SIT5 no => 17 | 08 0c 0c 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+DL peek SIT5 yes => 18 | 08 0c 0c 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 DL peek ZIP unk => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
 DL peek ZIP no => 10 | 09 0c 0c 1d 10 12 0a 22 26 27 28 29
 DL peek ZIP yes => 11 | 09 0c 0c 1d 10 12 0a 22 00 26 27 28 29
@@ -4463,12 +4463,12 @@ LZ4 peek PACKIT yes => 10 | 05 2e 2e 07 10 12 00 26 27 28 29 2a
 LZ4 peek COMPACTPRO unk => 10 | 06 2e 2e 02 10 12 00 26 27 28 29 2b
 LZ4 peek COMPACTPRO no => 9 | 06 2e 2e 02 10 12 26 27 28 29 2b
 LZ4 peek COMPACTPRO yes => 10 | 06 2e 2e 02 10 12 00 26 27 28 29 2b
-LZ4 peek SIT unk => 17 | 07 2e 2e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-LZ4 peek SIT no => 17 | 07 2e 2e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-LZ4 peek SIT yes => 17 | 07 2e 2e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-LZ4 peek SIT5 unk => 17 | 08 2e 2e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-LZ4 peek SIT5 no => 16 | 08 2e 2e 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-LZ4 peek SIT5 yes => 17 | 08 2e 2e 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT unk => 18 | 07 2e 2e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT no => 18 | 07 2e 2e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT yes => 18 | 07 2e 2e 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 unk => 18 | 08 2e 2e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 no => 17 | 08 2e 2e 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+LZ4 peek SIT5 yes => 18 | 08 2e 2e 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 LZ4 peek ZIP unk => 11 | 09 2e 2e 1d 10 12 0a 22 00 26 27 28 29
 LZ4 peek ZIP no => 10 | 09 2e 2e 1d 10 12 0a 22 26 27 28 29
 LZ4 peek ZIP yes => 11 | 09 2e 2e 1d 10 12 0a 22 00 26 27 28 29
@@ -4590,12 +4590,12 @@ YENC peek PACKIT yes => 10 | 05 14 14 07 10 12 00 26 27 28 29 2a
 YENC peek COMPACTPRO unk => 10 | 06 14 14 02 10 12 00 26 27 28 29 2b
 YENC peek COMPACTPRO no => 9 | 06 14 14 02 10 12 26 27 28 29 2b
 YENC peek COMPACTPRO yes => 10 | 06 14 14 02 10 12 00 26 27 28 29 2b
-YENC peek SIT unk => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-YENC peek SIT no => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-YENC peek SIT yes => 17 | 07 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-YENC peek SIT5 unk => 17 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
-YENC peek SIT5 no => 16 | 08 14 14 09 10 12 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
-YENC peek SIT5 yes => 17 | 08 14 14 09 10 12 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT unk => 18 | 07 14 14 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT no => 18 | 07 14 14 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT yes => 18 | 07 14 14 09 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 unk => 18 | 08 14 14 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 no => 17 | 08 14 14 31 10 12 32 17 18 19 1a 26 27 28 29 2a 2b 2c 2d
+YENC peek SIT5 yes => 18 | 08 14 14 31 10 12 32 17 18 19 1a 00 26 27 28 29 2a 2b 2c 2d
 YENC peek ZIP unk => 11 | 09 14 14 1d 10 12 0a 22 00 26 27 28 29
 YENC peek ZIP no => 10 | 09 14 14 1d 10 12 0a 22 26 27 28 29
 YENC peek ZIP yes => 11 | 09 14 14 1d 10 12 0a 22 00 26 27 28 29
@@ -4740,7 +4740,7 @@ layer COMPACTPRO track=2000 => 140:1 144:1 146:1
 layer COMPACTPRO track=20000 => 140:1 144:1 146:1
 layer COMPACTPRO track=10000 => 140:1 144:1 146:1
 layer COMPACTPRO track=1e000 => 140:1 144:1 146:1
-layer SIT track=0 => 128:1 140:1 144:1 146:1 151:1 152:1 153:1 154:1
+layer SIT track=0 => 128:1 140:1 144:1 146:1 151:1 152:1 153:1 154:1 178:1
 layer SIT track=2000 => 128:1 140:1 144:1 146:1 152:1 153:1 154:1
 layer SIT track=4000 => 128:1 140:1 144:1 146:1 151:1 153:1 154:1
 layer SIT track=6000 => 128:1 140:1 144:1 146:1 153:1 154:1
@@ -4773,7 +4773,7 @@ layer SIT track=3a000 => 140:1 144:1 146:1 152:1
 layer SIT track=3c000 => 140:1 144:1 146:1 151:1
 layer SIT track=3e000 => 140:1 144:1 146:1
 layer SIT track=ffffffffffffffff => 140:1 144:1 146:1
-layer SIT5 track=0 => 140:1 144:1 146:1 151:1 152:1 153:1 154:1
+layer SIT5 track=0 => 140:1 144:1 146:1 151:1 152:1 153:1 154:1 178:1
 layer SIT5 track=2000 => 140:1 144:1 146:1 152:1 153:1 154:1
 layer SIT5 track=4000 => 140:1 144:1 146:1 151:1 153:1 154:1
 layer SIT5 track=6000 => 140:1 144:1 146:1 153:1 154:1
@@ -5108,14 +5108,14 @@ layer NOROW track=10000 => 140:1 144:1 146:1
 layer NOROW track=1e000 => 140:1 144:1 146:1
 layer2 MACBINARY as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 MACBINARY as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 MACBINARY as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 MACBINARY as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 MACBINARY as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 MACBINARY as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 MACBINARY as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 MACBINARY as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 MACBINARY as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 MACBINARY as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 MACBINARY as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 MACBINARY as=SIT track=0 => 137:1 167:1
+layer2 MACBINARY as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 MACBINARY as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 MACBINARY as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 MACBINARY as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 MACBINARY as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 MACBINARY as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 MACBINARY as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 MACBINARY as=TAR track=ffffffffffffffff => 143:1
 layer2 MACBINARY as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5133,14 +5133,14 @@ layer2 MACBINARY as=TOME track=ffffffffffffffff => 176:1
 layer2 MACBINARY as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 APPLESINGLE as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 APPLESINGLE as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 APPLESINGLE as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLESINGLE as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 APPLESINGLE as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLESINGLE as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLESINGLE as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLESINGLE as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 APPLESINGLE as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLESINGLE as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 APPLESINGLE as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLESINGLE as=SIT track=0 => 137:1 167:1
+layer2 APPLESINGLE as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLESINGLE as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLESINGLE as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 APPLESINGLE as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 APPLESINGLE as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 APPLESINGLE as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 APPLESINGLE as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 APPLESINGLE as=TAR track=ffffffffffffffff => 143:1
 layer2 APPLESINGLE as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5158,14 +5158,14 @@ layer2 APPLESINGLE as=TOME track=ffffffffffffffff => 176:1
 layer2 APPLESINGLE as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 APPLEDOUBLE as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 APPLEDOUBLE as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 APPLEDOUBLE as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 APPLEDOUBLE as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 APPLEDOUBLE as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLEDOUBLE as=SIT track=0 => 137:1 167:1
+layer2 APPLEDOUBLE as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLEDOUBLE as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 APPLEDOUBLE as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 APPLEDOUBLE as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 APPLEDOUBLE as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 APPLEDOUBLE as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 APPLEDOUBLE as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 APPLEDOUBLE as=TAR track=ffffffffffffffff => 143:1
 layer2 APPLEDOUBLE as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5183,14 +5183,14 @@ layer2 APPLEDOUBLE as=TOME track=ffffffffffffffff => 176:1
 layer2 APPLEDOUBLE as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BINHEX as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 BINHEX as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 BINHEX as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BINHEX as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BINHEX as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 BINHEX as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX as=SIT track=0 => 137:1 167:1
+layer2 BINHEX as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BINHEX as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 BINHEX as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BINHEX as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 BINHEX as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 BINHEX as=TAR track=ffffffffffffffff => 143:1
 layer2 BINHEX as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5208,14 +5208,14 @@ layer2 BINHEX as=TOME track=ffffffffffffffff => 176:1
 layer2 BINHEX as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 GZIP as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 GZIP as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 GZIP as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 GZIP as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 GZIP as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 GZIP as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 GZIP as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 GZIP as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 GZIP as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 GZIP as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 GZIP as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 GZIP as=SIT track=0 => 137:1 167:1
+layer2 GZIP as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 GZIP as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 GZIP as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 GZIP as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 GZIP as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 GZIP as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 GZIP as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 GZIP as=TAR track=ffffffffffffffff => 143:1
 layer2 GZIP as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5233,14 +5233,14 @@ layer2 GZIP as=TOME track=ffffffffffffffff => 176:1
 layer2 GZIP as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 COMPRESS_Z as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 COMPRESS_Z as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 COMPRESS_Z as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 COMPRESS_Z as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 COMPRESS_Z as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 COMPRESS_Z as=SIT track=0 => 137:1 167:1
+layer2 COMPRESS_Z as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 COMPRESS_Z as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 COMPRESS_Z as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 COMPRESS_Z as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 COMPRESS_Z as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 COMPRESS_Z as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 COMPRESS_Z as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 COMPRESS_Z as=TAR track=ffffffffffffffff => 143:1
 layer2 COMPRESS_Z as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5258,14 +5258,14 @@ layer2 COMPRESS_Z as=TOME track=ffffffffffffffff => 176:1
 layer2 COMPRESS_Z as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 UU as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 UU as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 UU as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 UU as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 UU as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 UU as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 UU as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 UU as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 UU as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 UU as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 UU as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 UU as=SIT track=0 => 137:1 167:1
+layer2 UU as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 UU as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 UU as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 UU as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 UU as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 UU as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 UU as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 UU as=TAR track=ffffffffffffffff => 143:1
 layer2 UU as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5283,14 +5283,14 @@ layer2 UU as=TOME track=ffffffffffffffff => 176:1
 layer2 UU as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BTOA as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 BTOA as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 BTOA as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BTOA as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BTOA as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BTOA as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BTOA as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BTOA as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BTOA as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BTOA as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 BTOA as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BTOA as=SIT track=0 => 137:1 167:1
+layer2 BTOA as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BTOA as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BTOA as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BTOA as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 BTOA as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BTOA as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 BTOA as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 BTOA as=TAR track=ffffffffffffffff => 143:1
 layer2 BTOA as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5308,14 +5308,14 @@ layer2 BTOA as=TOME track=ffffffffffffffff => 176:1
 layer2 BTOA as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BASE64 as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 BASE64 as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 BASE64 as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BASE64 as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BASE64 as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BASE64 as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BASE64 as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BASE64 as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BASE64 as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BASE64 as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 BASE64 as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BASE64 as=SIT track=0 => 137:1 167:1
+layer2 BASE64 as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BASE64 as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BASE64 as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BASE64 as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 BASE64 as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BASE64 as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 BASE64 as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 BASE64 as=TAR track=ffffffffffffffff => 143:1
 layer2 BASE64 as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5333,14 +5333,14 @@ layer2 BASE64 as=TOME track=ffffffffffffffff => 176:1
 layer2 BASE64 as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BINHEX_OLD as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 BINHEX_OLD as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 BINHEX_OLD as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 BINHEX_OLD as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 BINHEX_OLD as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX_OLD as=SIT track=0 => 137:1 167:1
+layer2 BINHEX_OLD as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX_OLD as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 BINHEX_OLD as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BINHEX_OLD as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 BINHEX_OLD as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 BINHEX_OLD as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 BINHEX_OLD as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 BINHEX_OLD as=TAR track=ffffffffffffffff => 143:1
 layer2 BINHEX_OLD as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5358,14 +5358,14 @@ layer2 BINHEX_OLD as=TOME track=ffffffffffffffff => 176:1
 layer2 BINHEX_OLD as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 DL as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 DL as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 DL as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 DL as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 DL as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 DL as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 DL as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 DL as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 DL as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 DL as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 DL as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 DL as=SIT track=0 => 137:1 167:1
+layer2 DL as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 DL as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 DL as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 DL as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 DL as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 DL as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 DL as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 DL as=TAR track=ffffffffffffffff => 143:1
 layer2 DL as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5383,14 +5383,14 @@ layer2 DL as=TOME track=ffffffffffffffff => 176:1
 layer2 DL as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 LZ4 as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 LZ4 as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 LZ4 as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 LZ4 as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 LZ4 as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 LZ4 as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 LZ4 as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 LZ4 as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 LZ4 as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 LZ4 as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 LZ4 as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 LZ4 as=SIT track=0 => 137:1 167:1
+layer2 LZ4 as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 LZ4 as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 LZ4 as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 LZ4 as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 LZ4 as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 LZ4 as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 LZ4 as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 LZ4 as=TAR track=ffffffffffffffff => 143:1
 layer2 LZ4 as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
@@ -5408,14 +5408,14 @@ layer2 LZ4 as=TOME track=ffffffffffffffff => 176:1
 layer2 LZ4 as=NUFX track=ffffffffffffffff => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 YENC as=PACKIT track=ffffffffffffffff => 128:1 135:1 168:1 169:1 170:1
 layer2 YENC as=COMPACTPRO track=ffffffffffffffff => 128:1 130:1 166:1 169:1 171:1
-layer2 YENC as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 YENC as=SIT track=0 => 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 YENC as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 YENC as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 YENC as=SIT5 track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 YENC as=SIT5 track=0 => 128:1 137:1 167:1 169:1 170:1 172:1 173:1
-layer2 YENC as=SIT5 track=2000 => 128:1 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1
-layer2 YENC as=SIT5 track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1
+layer2 YENC as=SIT track=ffffffffffffffff => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 YENC as=SIT track=0 => 137:1 167:1
+layer2 YENC as=SIT track=2000 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 YENC as=SIT track=34000 => 128:1 137:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
+layer2 YENC as=SIT5 track=ffffffffffffffff => 128:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 YENC as=SIT5 track=0 => 128:1 167:1 177:1
+layer2 YENC as=SIT5 track=2000 => 128:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
+layer2 YENC as=SIT5 track=34000 => 128:1 152:1 154:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1
 layer2 YENC as=ZIP track=ffffffffffffffff => 128:1 138:1 157:1 162:1 166:1 169:1
 layer2 YENC as=TAR track=ffffffffffffffff => 143:1
 layer2 YENC as=DISKDOUBLER track=ffffffffffffffff => 155:1 166:1 167:1 169:1 170:1 171:1 172:1

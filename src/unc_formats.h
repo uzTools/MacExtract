@@ -135,7 +135,7 @@
     FORMAT(UNC_FORMAT_SIT, "StuffIt", FILE, unc_sit_extract, \
            RUN(OVL_ID_STUFFIT, OVL_SIT_EXTRACT, 0), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
     FORMAT(UNC_FORMAT_SIT5, "StuffIt 5", FILE, unc_sit5_extract, \
-           RUN(OVL_ID_STUFFIT, OVL_SIT5_EXTRACT, 0), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
+           RUN(OVL_ID_SIT5, OVL_SIT5_EXTRACT, 0), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
     /* A StuffIt segment: its parts join into one FILE, which unc_sitseg_emit \
      * writes; what that file is is unknown until it is joined, so it keeps \
      * the whole bundle. */ \

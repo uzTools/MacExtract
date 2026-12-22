@@ -157,7 +157,7 @@ transcribed any more:
     (`tools/derive_sit13.py`), and the tables compared array by array
     against XADStuffIt13Handle.m's before `gen_sit13_tables.py` was
     pointed at the page instead. **Since 2026-09-22 `src/fmt_sit.c`
-    owes XADCompressHandle.m and `macunpack/sit.c` nothing at all,
+    (and `src/fmt_sitdec.c`, its fork decoders since 2026-12-22) owes XADCompressHandle.m and `macunpack/sit.c` nothing at all,
     and XADStuffItParser.m nothing on the plain path** — method 6 was
     the last of it. **Its ENCRYPTED fork's key layout** — sixteen bytes
     of key material at the end of the fork — was XADStuffItParser.m's
@@ -261,7 +261,7 @@ transcribed any more:
     allowed, and that "for some parts of it the GNU software license
     does apply".
     Used as a secondary reference for the oldest formats. **Not
-    `src/fmt_sit.c` since 2026-09-22**: that file's method 6, "fixed
+    `src/fmt_sit.c` since 2026-09-22**: that file's (now `src/fmt_sitdec.c`'s) method 6, "fixed
     Huffman", was transcribed from `macunpack/sit.c` because XADMaster
     recognizes the method and refuses it, and it is
     `docs/formats/stuffit-method-6.md`'s now — deark implements the

@@ -1,6 +1,6 @@
-/* ovl_sitcall.c — the StuffIt image's side of its methods' images: each
- * decoder's name, defined as a call to the image that carries it
- * (ovl_sitmeth.h). An image that cannot be had is UNC_ERR_MEM, a per-entry
+/* ovl_sitcall.c — the fork decoders' image's (ovl_sitdec.c) side of the
+ * methods' images: each decoder's name, defined as a call to the image that
+ * carries it (ovl_sitmeth.h). An image that cannot be had is UNC_ERR_MEM, a per-entry
  * error, as from every other image.
  *
  * SPDX-License-Identifier: 0BSD
