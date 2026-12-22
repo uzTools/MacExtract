@@ -689,6 +689,29 @@ def gain(keep):
             - sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
 
 
+# The formats that keep the whole bundle (MIME, the sets that join to a
+# file, Private File, an envelope in an envelope) decode their own layer with
+# every image held, so their grant is gain(()), and each image added to the
+# bundle comes out of it. Their peaks are flat: MIME 8,322 B, a join 8,208 B,
+# Private File under 6,000 B (measured, DECISIONS.md 2026-12-19, *the formats
+# that keep the whole bundle*). A grant below the largest refuses them on
+# that tier, and no tally shows it: the Mac sample holds none of them.
+WHOLE_BUNDLE_PEAK = 8322
+
+
+def check_whole_bundle():
+    """(failures, lines): each tier's whole-bundle grant against the peak."""
+    bad, lines = 0, []
+    for tier in sorted(TIERS):
+        grant = TIERS[tier][0] + gain(())
+        short = grant < WHOLE_BUNDLE_PEAK
+        bad += short
+        lines.append("run_tiers: whole bundle %-11s granted %d B, %s %d B"
+                     % (tier, grant, "SHORT of the peak by" if short else
+                        "the peak's margin", abs(grant - WHOLE_BUNDLE_PEAK)))
+    return bad, lines
+
+
 def names(listfile):
     out = []
     for line in open(listfile, encoding="utf-8"):
@@ -872,7 +895,9 @@ def main():
         ask = encinfo_probe(tmp)
     try:
         if a.check:
-            bad = 0
+            bad, lines = check_whole_bundle()
+            for line in lines:
+                print(line)
             for tier, want in sorted(EXPECT.items()):
                 fails = sweep(a.macextract, fixtures, TIERS[tier][0],
                               a.fixtures)
