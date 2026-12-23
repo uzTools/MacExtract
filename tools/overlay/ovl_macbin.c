@@ -1,7 +1,7 @@
-/* ovl_macbin.c — MacBinary and AppleSingle/AppleDouble, the two envelopes
- * beside BinHex a Macintosh file travels in: ovl_binhex.c's from 2026-10-25
- * to 2026-12-19 (DECISIONS.md, *the envelopes a Macintosh file travels in,
- * an image each*).
+/* ovl_macbin.c — MacBinary, the envelope beside BinHex a Macintosh file
+ * travels in: ovl_binhex.c's from 2026-10-25 to 2026-12-19 (DECISIONS.md,
+ * *the envelopes a Macintosh file travels in, an image each*). AppleSingle
+ * and AppleDouble were in it until 2026-12-23 (ovl_applesingle.c).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
@@ -28,8 +28,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return 0x4F4B;
     case OVL_MACBINARY_EXTRACT:
         return trk_extract(host, unc_macbinary_extract, (UncCtx *)a);
-    case OVL_APPLEDOUBLE_EXTRACT:
-        return trk_extract(host, unc_appledouble_extract, (UncCtx *)a);
     default:
         return -1;
     }

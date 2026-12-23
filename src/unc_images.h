@@ -134,6 +134,9 @@
  *             added after them (LZ4, ABK, TOME) have the ids past 173.
  *   BINHEX    BinHex 4, .hex, .hcx and .dl. MacBinary and AppleSingle/
  *             AppleDouble were here from 2026-10-25 to 2026-12-19 (MACBIN).
+ *   MACBIN, APPLESINGLE   MacBinary; and AppleSingle/AppleDouble, which left
+ *             MACBIN 2026-12-23 and have the id past the ciphers' (184, a run
+ *             row names it in six bits). Neither reads the other's code.
  *             BinHex and btoa stand alone: only MIME calls into uu and
  *             base64, and splitting them out means opening a .hqx loads
  *             ~3 KB rather than the 15,864 B the whole text group cost
@@ -240,8 +243,7 @@
     IMAGE(MAR, 156, CONTAINER, "ovl_mar.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c") \
     IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c " \
                                "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
-    IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c " \
-                                  "!fmt_applesingle.c") \
+    IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c") \
     IMAGE(UUB64, 159, CONTAINER, "ovl_uub64.c $B/ovl_forwards_gen.c !fmt_uu.c fmt_uu_probe.c " \
                                  "!fmt_b64.c fmt_b64_probe.c") \
     IMAGE(SSALG, 160, METHOD, "ovl_ssalg.c $B/ovl_forwards_gen.c !ss_alg.c") \
@@ -270,7 +272,8 @@
     IMAGE(CRYPTRC4, 180, INFRA, "ovl_cryptrc4.c !+unc_crypt.c") \
     IMAGE(CRYPTCPT, 181, INFRA, "ovl_cryptcpt.c !+unc_crypt.c") \
     IMAGE(CRYPTZIP, 182, INFRA, "ovl_cryptzip.c !unc_crypt_zip.c ovl_crcsmall.c !+unc_crypt.c") \
-    IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c")
+    IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c") \
+    IMAGE(APPLESINGLE, 184, CONTAINER, "ovl_applesingle.c $B/ovl_forwards_gen.c !fmt_applesingle.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

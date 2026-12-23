@@ -189,8 +189,7 @@ sizes and the symbol tables), unless marked:
 
 | what | size | who pays for it | what it needs first |
 |---|---|---|---|
-| `ovl_macbin`: MacBinary and AppleSingle/AppleDouble | 2,680 B (measured) | each keeps the other | AppleSingle's share measured against an image's ~300 B |
-| `ovl_binhex`: BinHex 4 and Davis's `.hex` | `.hex` 338 B | a BinHex file keeps `.hex` | under an image's cost: stays unless that changes |
+| `ovl_binhex`: BinHex 4 and Davis's `.hex` | `.hex` 338 B | a BinHex file keeps `.hex` | a container image costs about 116 B (measured 2026-12-23, *AppleSingle and AppleDouble out of MacBinary's image*): 338 B a BinHex file keeps against 116 B of bundle every whole-bundle format holds |
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 

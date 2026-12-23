@@ -100,9 +100,9 @@
     FORMAT(UNC_FORMAT_MACBINARY, "MacBinary", ENVELOPE, unc_macbinary_extract, \
            RUN(OVL_ID_MACBIN, OVL_MACBINARY_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_APPLESINGLE, "AppleSingle", ENVELOPE, unc_appledouble_extract, \
-           RUN(OVL_ID_MACBIN, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_APPLESINGLE, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_APPLEDOUBLE, "AppleDouble", ENVELOPE, unc_appledouble_extract, \
-           RUN(OVL_ID_MACBIN, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+           RUN(OVL_ID_APPLESINGLE, OVL_APPLEDOUBLE_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BINHEX, "BinHex 4", ENVELOPE, unc_binhex_extract, \
            RUN(OVL_ID_BINHEX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     /* .hex and .hcx, both written by BinHex 2.0 (src/fmt_hecx.c). An envelope \

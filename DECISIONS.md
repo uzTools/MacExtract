@@ -736,6 +736,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-22 (MAR, the LZ4 frame, Apple Backup and the Installer Tome, an image each) — `ovl_martome` (14,776 B) is `ovl_mar` (1,860 B), `ovl_lz4` (3,018 B), `ovl_abk` (2,658 B) and `ovl_tome` (7,528 B): a MAR keeps 12.9 KB less, an Apple Backup set 12.1 KB, a Tome 7.2 KB, a `.mar.lz4` 9.9 KB; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,864 → 10,532 B
 - 2026-12-22 (StuffIt's two containers and its decoders, an image each) — `ovl_stuffit` (11,140 B) is `ovl_stuffit` (3,136 B, classic's container), `ovl_sit5` (3,220 B) and `ovl_sitdec` (5,274 B, the fork decoders both call): a classic archive keeps 2,730 B less, a StuffIt 5 one 2,646 B, an envelope over either the same; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,532 → 10,008 B
 - 2026-12-22 (the ciphers an archive's format names) — `ovl_crypt` (9,392 B, eight ciphers kept whole) is CRYPT (1,258 B) and five cipher images, and a format keeps those its entries can need: ARC 8,132 B less, a ZipCrypto zip 7,500 B, Compact Pro 7,492 B, StuffIt 5 6,316 B, StuffIt classic and PackIt 4,264 B; resident 0 B; bundle +2,028 B, the whole-bundle margin at System 6 / 512 KB 10,008 → 7,980 B
+- 2026-12-23 (AppleSingle and AppleDouble out of MacBinary's image) — `ovl_macbin` (2,680 B) is `ovl_macbin` (1,160 B) and `ovl_applesingle` (1,624 B): a MacBinary layer keeps 1,520 B less, an AppleSingle or AppleDouble layer 1,056 B; 0 B resident; bundle +120 B, the whole-bundle margin at System 6 / 512 KB 7,980 → 7,860 B
 
 ---
 
@@ -30839,3 +30840,23 @@ The encrypted zip, StuffIt 5, Compact Pro, PackIt and ARC archives are `tools/sy
 **Evidence.** The application's own password walk (`interactive.py --password`, 1 MB) decrypts nine kinds byte-exact: `sit`, `sit-bin`, `sit5`, `zip`, `zip-aes` (new), `cpt`, `pit-xor`, `pit-des`, `arc`. Mutants: each cipher image dropped from the plan fails its archive and passes another's, five in the emulator (DES, AES, RC4, CPT, ZIP; run before the last code-generation change, not repeated) and in the host lane, new in ci, eight encrypted archives through the images under qemu-m68k in both lifetimes, identical to the resident build, with each image's keep removed in turn. One drive (`onedrive.py --encrypted`, new): nothing asked for while MacExtract ran, before and after, on encrypted StuffIt 5, ARC and zip; whether those runs wrote their files is not reliable in that harness before or after (cause not found). `sample.txt` 74/74; `run_crypt.py` 80 cases; plan golden regenerated (7,755 lines) and its cipher keeps checked by an independent script; stack 3,516 B; `ci.sh` green.
 
 **Not taken.** Cipher groups, each paid for in the 1 MB budget of the formats that would keep another's cipher: CPT and ZIP together −126 B of bundle, ZIP and AES −178 B (a ZipCrypto zip keeps 2.7 KB more), all four non-DES −648 B. A separate XOR image (about 300 B). ZipCrypto through the shared CRC-32 (−136 B, a forward the uses check cannot see). PackIt told apart by its magic (the count would have to record it). Routing by a field in `UncCrypt` (resident +6 to +8 B).
+
+## 2026-12-23 (AppleSingle and AppleDouble out of MacBinary's image) — `ovl_macbin` (2,680 B) is `ovl_macbin` (1,160 B) and `ovl_applesingle` (1,624 B): a MacBinary layer keeps 1,520 B less, an AppleSingle or AppleDouble layer 1,056 B; 0 B resident; bundle +120 B, the whole-bundle margin at System 6 / 512 KB 7,980 → 7,860 B
+
+**Claim (measured, against 42627921, 1 MB Mac Plus).** MacBinary's reader is 936 B and AppleSingle's 1,344 B with a 56 B table (`nm -S`); they share a 42 B inline and nothing else, so each kept the other's reader for nothing. `ovl_applesingle` is id 184; AppleSingle's and AppleDouble's run rows name it. Its only way in is `OVL_APPLEDOUBLE_EXTRACT`: the Mac OS X sidecars (`unc_sidecar.c`) and MIME reach the resident `unc_as_record`, not the image (code-read; the mutants below agree).
+
+| | before | after |
+|---|---|---|
+| `ovl_macbin` / `ovl_applesingle` | 2,680 / — | 1,160 / 1,624 |
+| bundle | 266,292 | 266,412 |
+| whole bundle, granted at System 6 / 512 KB | 16,302 | 16,182 (margin 7,980 → 7,860) |
+| 1 MB budget, `ACInfo_Comm.sit.bin` | 727,200 | 728,716 (+1,516) |
+| 1 MB budget, `synth-as-meta.as` | 748,900 | 749,952 (+1,052) |
+
+Resident CODE/A5 eager 30,244/3,516, lazy 29,344/3,472, control 223,928/27,384, unchanged.
+
+**Costs.** Bundle +120 B: the two images are 104 B over the one, plus a directory entry and rounding. So a container image costs about 116 B, not the 298–304 B a method image does (that figure carries a method's glue to its container); measured here, and the figure the `.hex` row of OPEN_ITEMS.md is weighed against. Ticks (4M-1x, two runs each, alternated) `ACInfo_Comm.sit.bin` 30, `mystic_8-ball.sit.bin` 32, `synth-as-meta.as` 14, identical; runs this short cannot show less than about 3 %.
+
+**Evidence.** 4 MB byte-exact on the three; `sample.txt` 74/74 (on the new tree only). One drive: `onedrive.py` on `ACInfo_Comm.sit.bin`, nothing asked for while MacExtract ran, before and after. Mutants in the host lane's qemu-m68k sink: each format's run row naming the other's image fails the format that needs it and leaves the other identical to the resident build. Plan golden regenerated (252 lines, the AppleSingle and AppleDouble id). `run_tiers.py --check`; `ci.sh` green.
+
+**Not taken.** AppleSingle apart from AppleDouble: they share `unc_appledouble_extract`.
