@@ -48,8 +48,7 @@
  *
  * A format that is NOT here keeps the whole bundle, which costs memory and
  * loses nothing: the segment schemes that join to a FILE (StuffIt's,
- * DiskDoubler's, plain NAME.001, MIME's partial, whose part search runs the
- * sniffer's image while the set is read), because what they join is unknown
+ * DiskDoubler's, plain NAME.001, yEnc's), because what they join is unknown
  * until it is joined; and any format nobody has added here yet, which is the
  * answer that cannot be wrong. Each of those peaks flat, at 8.3 KB at most,
  * under the grant FORMATS.md gives the whole bundle at each tier (*What each
@@ -57,10 +56,14 @@
  * from the whole bundle (DECISIONS.md 2026-12-19, *the formats that keep the
  * whole bundle*).
  *
- * MIME and Private File were two of them until 2026-12-23. A MIME message
- * keeps its reader and the image its reader calls for a uuencoded or base64
- * part (KEEP_UUB64); what a part is, is never opened by the shell (a message
- * is no envelope, IsLayer in mac/macextract_mac.c). Private File keeps its
+ * MIME, message/partial and Private File were three of them until
+ * 2026-12-23. A MIME message keeps its reader and the image its reader calls
+ * for a uuencoded or base64 part (KEEP_UUB64); what a part is, is never
+ * opened by the shell (a message is no envelope, IsLayer in
+ * mac/macextract_mac.c). A message/partial set keeps the same two, and its
+ * set code (gIsSet): the part search and the joiner's header check are in
+ * the reader's image (tools/overlay/ovl_text.c), and the joined message is
+ * read by the same walk. Private File keeps its
  * reader, which is the sniffer's image, the two ciphers it and a StuffIt 5
  * archive can need and everything the StuffIt archive it always decrypts to
  * can need (KEEP_UNDER_SIT, release_plan below); the layer gives back what
@@ -158,7 +161,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_APPLESINGLE - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_HECX - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -501,7 +504,12 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                          (out + 2));
         }
         row = keep_row(as);
-        if (!row || (row & (KEEP_PEEK | KEEP_UNDER_SIT))) return 0;
+        /* A message/partial part is a set's, which needs its set code beside
+         * its reader, and only its own plan keeps that (gIsSet, below): a
+         * layer that peeks as one keeps the whole bundle, as it did while the
+         * set had no row. */
+        if (!row || (row & (KEEP_PEEK | KEEP_UNDER_SIT)) ||
+            as == UNC_FORMAT_MIMESEG) return 0;
         inner = (row & KEEP_IMAGE_MASK) - 1;
         /* One image can serve both: an LZ4 frame and the MAR in it are
          * both `ovl_zipold`'s, kept twice and given back once. Kept once

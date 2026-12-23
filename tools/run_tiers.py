@@ -741,14 +741,15 @@ def gain(keep):
             - sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
 
 
-# The formats that keep the whole bundle (the sets that join to a file,
-# message/partial, an envelope in an envelope) decode their own layer with
-# every image held, so their grant is gain(()), and each image added to the
-# bundle comes out of it. Their peaks are flat: a message/partial's is MIME's,
-# 8,322 B, a join 8,208 B (measured, DECISIONS.md 2026-12-19, *the formats
-# that keep the whole bundle*; MIME and Private File left it 2026-12-23 and
-# keep what they need). A grant below the largest refuses them on that tier,
-# and no tally shows it: the Mac sample holds none of them.
+# The formats that keep the whole bundle (the sets that join to a file, an
+# envelope in an envelope) decode their own layer with every image held, so
+# their grant is gain(()), and each image added to the bundle comes out of it.
+# Their peaks are flat: a join's is 8,208 B (measured, DECISIONS.md
+# 2026-12-19, *the formats that keep the whole bundle*). MIME, message/partial
+# and Private File left them 2026-12-23 and keep what they need; the peak
+# below is still MIME's 8,322 B, the larger, which they were held to. A grant
+# below the largest refuses them on that tier, and no tally shows it: the Mac
+# sample holds none of them.
 WHOLE_BUNDLE_PEAK = 8322
 
 

@@ -111,7 +111,11 @@
  *             part may be either, and calls it through the host's `call`.
  *             A message keeps both and nothing else since 2026-12-23
  *             (KEEP_UUB64); it is no envelope, so nothing watches it for a
- *             StuffIt archive.
+ *             StuffIt archive. So does a message/partial set, whose part
+ *             search (unc_mimeseg_describe) and joiner's header check
+ *             (unc_mimeseg_head) run from here, over the header scan the
+ *             sniffer's probe has too (fmt_mimeseg_probe.c): they asked the
+ *             sniffer's image, and so kept the whole bundle, until then.
  *   STUFFIT, SIT5, SITDEC   StuffIt classic's container, StuffIt 5's, and
  *             the fork decoders both call (src/fmt_sitdec.c: methods 0 to 8
  *             and the Optimizer treatments, and the dispatch to the method
@@ -136,8 +140,10 @@
  *             given to another. Their ids are consecutive, 166 to 173 (a bit
  *             each), and in no run row, so they may pass 159; the images
  *             added after them (LZ4, ABK, TOME) have the ids past 173.
- *   BINHEX    BinHex 4, .hex, .hcx and .dl. MacBinary and AppleSingle/
- *             AppleDouble were here from 2026-10-25 to 2026-12-19 (MACBIN).
+ *   BINHEX    BinHex 4. .hex, .hcx and .dl were here until 2026-12-23
+ *             (HECX, id 185 after the ciphers', a run row names it in six
+ *             bits), and MacBinary and AppleSingle/AppleDouble from
+ *             2026-10-25 to 2026-12-19 (MACBIN).
  *   MACBIN, APPLESINGLE   MacBinary; and AppleSingle/AppleDouble, which left
  *             MACBIN 2026-12-23 and have the id past the ciphers' (184, a run
  *             row names it in six bits). Neither reads the other's code.
@@ -200,14 +206,14 @@
     IMAGE(PACKIT, 135, CONTAINER, "ovl_packit.c $B/ovl_forwards_gen.c !fmt_packit.c " \
                                   "fmt_packit_probe.c") \
     IMAGE(TEXT, 136, CONTAINER, "ovl_text.c ovl_uub64call.c $B/ovl_forwards_gen.c !fmt_mime.c " \
-                                "fmt_mime_probe.c") \
+                                "fmt_mime_probe.c fmt_mimeseg_probe.c fmt_mimeseg.c") \
     IMAGE(STUFFIT, 137, CONTAINER, "ovl_stuffit.c $B/ovl_sitdeccall.c $B/ovl_forwards_gen.c " \
                                    "!fmt_sit.c fmt_sit_probe.c") \
     IMAGE(EXO, 138, CONTAINER, "ovl_exo.c $B/ovl_forwards_gen.c !fmt_exo.c !unc_inflate.c " \
                                "third_party/zlib/inflate.c third_party/zlib/inftrees.c " \
                                "third_party/zlib/inffast.c third_party/zlib/adler32.c " \
                                "third_party/zlib/crc32.c third_party/zlib/zutil.c") \
-    IMAGE(BINHEX, 140, CONTAINER, "ovl_binhex.c $B/ovl_forwards_gen.c !fmt_binhex.c !fmt_hecx.c " \
+    IMAGE(BINHEX, 140, CONTAINER, "ovl_binhex.c $B/ovl_forwards_gen.c !fmt_binhex.c " \
                                   "fmt_binhex_probe.c") \
     IMAGE(BTOA, 141, CONTAINER, "ovl_btoa.c $B/ovl_forwards_gen.c !fmt_btoa.c fmt_btoa_probe.c") \
     IMAGE(SQP, 142, CONTAINER, "ovl_sqp.c $B/ovl_forwards_gen.c !fmt_sqp.c") \
@@ -278,7 +284,8 @@
     IMAGE(CRYPTCPT, 181, INFRA, "ovl_cryptcpt.c !+unc_crypt.c") \
     IMAGE(CRYPTZIP, 182, INFRA, "ovl_cryptzip.c !unc_crypt_zip.c ovl_crcsmall.c !+unc_crypt.c") \
     IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c") \
-    IMAGE(APPLESINGLE, 184, CONTAINER, "ovl_applesingle.c $B/ovl_forwards_gen.c !fmt_applesingle.c")
+    IMAGE(APPLESINGLE, 184, CONTAINER, "ovl_applesingle.c $B/ovl_forwards_gen.c !fmt_applesingle.c") \
+    IMAGE(HECX, 185, CONTAINER, "ovl_hecx.c $B/ovl_forwards_gen.c !fmt_hecx.c fmt_binhex_probe.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

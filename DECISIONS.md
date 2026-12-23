@@ -739,6 +739,8 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-23 (AppleSingle and AppleDouble out of MacBinary's image) — `ovl_macbin` (2,680 B) is `ovl_macbin` (1,160 B) and `ovl_applesingle` (1,624 B): a MacBinary layer keeps 1,520 B less, an AppleSingle or AppleDouble layer 1,056 B; 0 B resident; bundle +120 B, the whole-bundle margin at System 6 / 512 KB 7,980 → 7,860 B
 - 2026-12-23 (the shared images and the last splits, verified) — from 3ae4b9cc to f6d6a53c the 1 MB and both 512Ke sweeps keep 74/74, 72/74, 72/74 with the same two refused, and no family's one-drive trace asks for a disk while MacExtract runs; resident CODE+A5 −2,752 B eager, the whole-bundle margin at System 6 / 512 KB 12,072 → 7,860 B
 - 2026-12-23 (the messages and the Private File that kept the whole bundle) — a MIME message keeps 13.0 KB (`ovl_text`, `ovl_uub64`) instead of 266.8 KB, a Private File 76 KB; resident 0 B; bundle +344 B, the whole-bundle margin at System 6 / 512 KB 7,860 → 7,516 B
+- 2026-12-23 (Davis's `.hex` out of BinHex's image) — `ovl_hecx` (3,080 B) out of `ovl_binhex` (5,572 → 2,618 B): a BinHex 4 file keeps 2,954 B less; 0 B resident; bundle +138 B
+- 2026-12-23 (message/partial keeping what it needs) — a set of parts keeps `ovl_text`, `ovl_uub64` and `ovl_segrun` instead of the whole bundle: +240,452 B at 1 MB; 0 B resident; bundle +1,498 B, the whole-bundle margin at System 6 / 512 KB 7,516 → 5,880 B over the two
 
 ---
 
@@ -30896,4 +30898,37 @@ Grants (`gain()`): MIME +204,066, Private File +140,782, against the whole bundl
 
 **Evidence.** 4 MB byte-exact (`--expect`) on the three messages; the real `Forked.pf` through the dialogs, both forks, before and after; one drive (`onedrive.py`, new `--file`, `--name`, `--macbin`, `--password`): `Forked.pf`, a message and synthetic Private Files with classic and StuffIt 5 payloads ask for nothing while MacExtract runs, before and after. Mutants: MIME's row emptied fails the base64 message and passes the quoted-printable one; Private File without `KEEP_UNDER_SIT`, without RC4, or without StuffIt 5's reader each fail what needs it. Plan golden 7,803 cases; `run_tiers.py --check` 74/74, 72/74, 72/74; `ci.sh` green. The fixtures are not in `fixtures/` (`synth_pf.py`, `tests/harness/run_mime.py`'s helpers).
 
-**Not taken.** `message/partial` on MIME's row: its part search runs the sniffer while the set is read; a row with the sniffer and `ovl_segrun` would grant about +166,674 B (computed), a separate item. Private File with no layer release (the StuffIt layer would keep the sniffer and the setup image). Reusing the zlib bit for MIME's second image (about 120 B less, a flag whose meaning would depend on the run image).
+**Not taken.** `message/partial` on MIME's row: its part search runs the sniffer while the set is read; a row with the sniffer and `ovl_segrun` would grant about +166,674 B (computed), a separate item (done the same day: *message/partial keeping what it needs*). Private File with no layer release (the StuffIt layer would keep the sniffer and the setup image). Reusing the zlib bit for MIME's second image (about 120 B less, a flag whose meaning would depend on the run image).
+
+## 2026-12-23 (Davis's `.hex` out of BinHex's image) — `ovl_hecx` (3,080 B) out of `ovl_binhex` (5,572 → 2,618 B): a BinHex 4 file keeps 2,954 B less; 0 B resident; bundle +138 B
+
+**Claim (measured, against 9afd671c, 1 MB Mac Plus).** `.hex`, `.hcx` and `.dl` (`fmt_hecx.c`, entered through `unc_hecx_extract`, which reads `UncCtx.fmt`) are an image of their own, id 185. `unc_binhex_extract` no longer dispatches to them; `BINHEX_OLD` and `DL` name `unc_hecx_extract` (a `DECODER` alias, 0 B), and the image carries its own copy of `unc_hecx_is_header`. Their share of `ovl_binhex` was 2,954 B, not the 338 B OPEN_ITEMS.md had (BLOCKERS.md, *Corrected figures*).
+
+| archive | 1 MB budget | System 6 / 512Ke budget |
+|---|---|---|
+| `macburger-helper.hqx` (BinHex 4) | 723,912 → 726,856 (+2,944) | 199,624 → 202,568 |
+| `derived-bh2-XF.hex`, `hcx-wild-xlisp.hcx` | 745,612 → 748,096 (+2,484) | — |
+
+Resident CODE+A5 eager and lazy 0 B; control −32 B (the dispatch gone), which moves `OVL_SAVED` and every `gain()` by −32 B, bookkeeping only.
+
+**Costs.** Bundle +138 B (+126 of image, 12 of directory). Ticks (4M-1x, two runs each, alternated) `macburger-helper.hqx` 1,302 → 1,301.
+
+**Evidence.** 4 MB `--expect` on five `.hex`, `.hcx` and `.dl` fixtures, `macburger-helper.hqx` and `export-hc.hqx`, 10/10; `run_hecx.py` 126 variants clean; one drive (`onedrive.py`) on `macburger-helper.hqx` and `derived-bh2-XF.hex`, nothing asked for while MacExtract ran, before and after. Mutant: `ovl_hecx` left out of the plan fails all three `.hex`-family fixtures and passes both BinHex 4 files. `run_tiers.py --check` 74/74, 72/74, 72/74; `ci.sh` green.
+
+## 2026-12-23 (message/partial keeping what it needs) — a set of parts keeps `ovl_text`, `ovl_uub64` and `ovl_segrun` instead of the whole bundle: +240,452 B at 1 MB; 0 B resident; bundle +1,498 B, the whole-bundle margin at System 6 / 512 KB 7,516 → 5,880 B over the two
+
+**Claim (measured, against 9afd671c, 1 MB Mac Plus).** The part search (`SegPartOf` → `unc_segment_describe_as`) and the joiner's header check (`unc_mimeseg_head`) ran in the sniffer's image while a set was read, and the joined message is read by the MIME walk (code-read). Both are now answered by `ovl_text`, which compiles `fmt_mimeseg_probe.c` and `fmt_mimeseg.c` (the sniffer keeps its copy for the sniff), through `ovl_segrun.c`'s own `describe_part` and head hook, so no resident byte moves; the row is `KEEP(KEEP_UUB64)` and the set code comes with every set (`gIsSet`). Where `ovl_text` is not there (under an envelope whose payload named nothing, where the sniffer is kept and the bundle is read again anyway) the part search falls back to the sniffer. A peek that names `message/partial` still keeps the whole bundle.
+
+| archive | 1 MB budget | System 6 / 512Ke budget |
+|---|---|---|
+| a four-part `message/partial` set (appledouble, base64) | 529,544 → 769,996 (+240,452) | 32,768 → 245,708 |
+
+`gain()` −49,614 → +190,806. Nothing refused at 512Ke before or after. Resident CODE+A5 0 B.
+
+**Costs.** Bundle +1,498 B (`ovl_text` +1,386, `ovl_segrun` +104, `ovl_segsetup` +8); with the entry above, the whole-bundle grant at System 6 / 512 KB 15,838 → 14,202 B, margin 7,516 → 5,880 B. Ticks, a 300 KB set: 2,360 → 2,299 (−2.6 %, cause not isolated).
+
+**Evidence.** `segcheck.py --case mimeseg` at 4 MB, 1 MB and the 512Ke, both forks byte-exact; `segcheck.py` 10/10; `sample.txt` 74/74; one drive (`interactive.py --diskeject --mimeseg`, new, `mv-1M-1d`), part 1 on one floppy and parts 2 and 3 on another: ejected, the application's disk in, the names the CLI's, before and after; no bundle reload in any run (`wa=0 kf=0`). Mutants: the row without `KEEP_UUB64` fails the base64 set and passes a quoted-printable one; the head hook pointed back at the sniffer fails both; the part search forced to fail fails the base64 set. Plan golden regenerated (272 lines); `ci.sh` green.
+
+**Not taken.** The sniffer kept in the set's row instead of a copy in `ovl_text` (no bundle growth, grant about +165,154 B, computed). A shared image for the header scan (no uses bit left).
+
+**Also found (hypothesis, not tested).** The plan's answers for a peek naming `ZIPSEG`, `CPTSEG` or `ABK` keep no `ovl_segrun`, though such a layer is a set's; if a peek can name one (a spanned zip's first part inside an envelope, say), the set code would be missing.

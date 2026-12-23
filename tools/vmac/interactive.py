@@ -1756,14 +1756,37 @@ SEG_CANCEL = (225, 192)
 SF_SECOND_ROW = (SF_FIRST_ROW[0], SF_FIRST_ROW[1] + SF_ROW_HEIGHT)
 
 
-def cut_into_parts(fixture, workdir, n=3, yenc=False):
+def cut_into_parts(fixture, workdir, n=3, yenc=False, mimeseg=False):
     """Cut an archive into `n` StuffIt segment parts. Returns (bytes, name,
     [paths]) — the same split --segments uses, so both phases agree on what
     a part is.
 
     With `yenc`, `n` parts of a yEnc post instead, one a file, written by
     tests/harness/run_yenc.py's own writer (`parts`) and named for the
-    fixture, as a newsreader saves a post a part (FORMATS.md, *yEnc*)."""
+    fixture, as a newsreader saves a post a part (FORMATS.md, *yEnc*).
+
+    With `mimeseg`, `n` message/partial files instead: the fixture as one
+    base64 part of a message, cut by tests/harness/run_mime.py's own
+    `partial_set` (what mpack -m writes), so the set's part search, its
+    header check and the joined message's base64 walk all run (DECISIONS.md
+    2026-12-23, *message/partial keeping what it needs*)."""
+    if mimeseg:
+        sys.path.insert(0, os.path.join(R.REPO, "tests", "harness"))
+        import run_mime                                     # noqa: E402
+        original = open(fixture, "rb").read()
+        name = os.path.basename(fixture).encode("mac_roman")[:31]
+        msg = run_mime.message(
+            [(b'Content-Type: application/octet-stream; name="%s"\r\n' % name
+              + b"Content-Transfer-Encoding: base64\r\n",
+              run_mime.b64(original))])
+        parts = []
+        for i, blob in enumerate(run_mime.partial_set(msg, b"diskeject@example",
+                                                      n)):
+            p = os.path.join(workdir, "part%d.eml" % (i + 1))
+            with open(p, "wb") as f:
+                f.write(blob)
+            parts.append(p)
+        return original, name, parts
     if yenc:
         sys.path.insert(0, os.path.join(R.REPO, "tests", "harness"))
         import run_yenc                                     # noqa: E402
@@ -1795,10 +1818,10 @@ def cut_into_parts(fixture, workdir, n=3, yenc=False):
 
 def set_names(args, parts, workdir):
     """What the swap phases look for: the fixture's contents, or with
-    --yenc what the CLI writes from the same parts, joined as the
+    --yenc or --mimeseg what the CLI writes from the same parts, joined as the
     application joins them (the decoded file, unwrapped if it is an
     envelope; `stage_as_seen`)."""
-    if args.yenc:
+    if args.yenc or args.mimeseg:
         return expected_names(parts[0], workdir, parts=parts)
     return expected_names(args.fixture, workdir)
 
@@ -1841,7 +1864,8 @@ def phase_diskswap(args, appbin, workdir, shot):
     complete." is not evidence; names, not bytes, as phase_segments.
     """
     original, name, parts = cut_into_parts(args.fixture, workdir,
-                                           yenc=args.yenc)
+                                           yenc=args.yenc,
+                                           mimeseg=args.mimeseg)
 
     bootimg = os.path.join(workdir, "boot-swap.hfv")
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"),
@@ -1968,7 +1992,8 @@ def phase_diskeject(args, appbin, workdir, shot):
     contents are on the boot volume afterwards.
     """
     original, name, parts = cut_into_parts(args.fixture, workdir,
-                                           yenc=args.yenc)
+                                           yenc=args.yenc,
+                                           mimeseg=args.mimeseg)
 
     bootimg = os.path.join(workdir, "boot-eject.hfv")
     # System 3.0 reads no shell name (sys30.py), so there the application
@@ -3739,6 +3764,12 @@ def main():
                          "yEnc part files (run_yenc.py's writer) instead of "
                          "StuffIt segments; graded by the CLI's join of the "
                          "same parts")
+    ap.add_argument("--mimeseg", action="store_true",
+                    help="with --diskswap or --diskeject: the set is three "
+                         "message/partial files (run_mime.py's partial_set, "
+                         "the fixture as a base64 part) instead of StuffIt "
+                         "segments; graded by the CLI's join of the same "
+                         "parts")
     ap.add_argument("--diskeject", action="store_true",
                     help="the eject phase: part 1 on a floppy of its own, "
                          "the rest on a second one that is not in. The "

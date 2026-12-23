@@ -38,5 +38,5 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
     OvlArgs g;
     g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
     g.off_out = out;
-    return (int)ovl_call(OVL_ID_SNIFF, OVL_MIMESEG_HEAD, &g, NULL);
+    return (int)ovl_call(OVL_ID_TEXT, OVL_MIMESEG_HEAD, &g, NULL);
 }

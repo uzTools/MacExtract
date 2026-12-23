@@ -180,17 +180,6 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
-## What every archive keeps that it may not use: the images several formats share
-
-**Open, by decision** (the maintainer, 2026-12-21), the sequel of
-DECISIONS.md 2026-12-21, *every method and container in an image of its
-own, closed*, under the rule recorded there. Sizes are *estimates* (object
-sizes and the symbol tables), unless marked:
-
-| what | size | who pays for it | what it needs first |
-|---|---|---|---|
-| `ovl_binhex`: BinHex 4 and Davis's `.hex` | `.hex` 338 B | a BinHex file keeps `.hex` | a container image costs about 116 B (measured 2026-12-23, *AppleSingle and AppleDouble out of MacBinary's image*): 338 B a BinHex file keeps against 116 B of bundle every whole-bundle format holds |
-
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed

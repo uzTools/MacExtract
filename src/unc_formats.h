@@ -107,14 +107,15 @@
     FORMAT(UNC_FORMAT_BINHEX, "BinHex 4", ENVELOPE, unc_binhex_extract, \
            RUN(OVL_ID_BINHEX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     /* .hex and .hcx, both written by BinHex 2.0 (src/fmt_hecx.c). An envelope \
-     * on the same terms as BinHex 4: it carries its own forks. Reached through \
-     * unc_binhex_extract, which looks at UncCtx.fmt. */ \
-    FORMAT(UNC_FORMAT_BINHEX_OLD, "BinHex hex/hcx", ENVELOPE, unc_binhex_extract, \
-           RUN(OVL_ID_BINHEX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+     * on the same terms as BinHex 4: it carries its own forks. Its reader, \
+     * which looks at UncCtx.fmt, is an image of its own since 2026-12-23: a \
+     * BinHex 4 file keeps none of it. */ \
+    FORMAT(UNC_FORMAT_BINHEX_OLD, "BinHex hex/hcx", ENVELOPE, unc_hecx_extract, \
+           RUN(OVL_ID_HECX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     /* .dl, SUMacC's, older than both: a resource fork alone. The same decoder, \
      * entered the same way. */ \
-    FORMAT(UNC_FORMAT_DL, "SUMacC dl", ENVELOPE, unc_binhex_extract, \
-           RUN(OVL_ID_BINHEX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+    FORMAT(UNC_FORMAT_DL, "SUMacC dl", ENVELOPE, unc_hecx_extract, \
+           RUN(OVL_ID_HECX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_GZIP, "Gzip", ENVELOPE, unc_gzip_extract, \
            RUN(OVL_ID_EXO, OVL_GZIP_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_COMPRESS_Z, "Unix compress", ENVELOPE, unc_compressz_extract, \
@@ -236,12 +237,13 @@
      * and the fixed records of an AppleDouble header are its own or the \
      * resident engine's. A message/partial part is half a message; the parts \
      * join into a MESSAGE, read by the MIME walk, with no file emitted in \
-     * between, and the part search that asks the sniffer's image while the \
-     * set is read keeps the whole bundle. */ \
+     * between, and the set keeps the same two images: the part search and \
+     * the joiner's header check, which asked the sniffer's image until \
+     * 2026-12-23, are in the reader's (ovl_text.c). */ \
     FORMAT(UNC_FORMAT_MIME, "MIME message", FILE, unc_mime_extract, \
            RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), KEEP(KEEP_UUB64), NOJOIN) \
     FORMAT(UNC_FORMAT_MIMESEG, "message/partial part", PART, 0, \
-           RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), NOKEEP, \
+           RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), KEEP(KEEP_UUB64), \
            JOIN_READ(SEG_HOOK_MIME, unc_mime_extract)) \
     \
     /* A yEnc part saved as a file of its own: the parts join into the \
@@ -493,6 +495,7 @@
     DECODER(unc_nufx_extract) \
     DECODER(unc_b64_extract) \
     DECODER(unc_binhex_extract) \
+    DECODER(unc_hecx_extract) \
     DECODER(unc_macbinary_extract) \
     DECODER(unc_appledouble_extract) \
     DECODER(unc_sit_extract) \

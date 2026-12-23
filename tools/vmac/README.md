@@ -2625,7 +2625,9 @@ drive*).
 `/proc/<pid>/fd` — the emulator's, under `timeout(1)`, since 2026-12-19
 (BLOCKERS.md, *Withdrawn claims*). `--yenc` makes its set, and
 `--diskswap`'s, three yEnc part files instead of StuffIt segments, graded
-by the CLI's join of the same parts. Passed on `System6.hfv`, `Sys7.img` and `Sys30.img`
+by the CLI's join of the same parts; `--mimeseg` does the same with three
+`message/partial` files (the fixture as a base64 part, `run_mime.py`'s
+`partial_set`). Passed on `System6.hfv`, `Sys7.img` and `Sys30.img`
 (2026-10-13, `derived-ScrollbarPattern.sit`); the build before fails it. On
 System 7 it also checks the Finder afterwards (`DESK7_THIRD_DISK`): an ejected
 but still mounted Floppy A stays as a dimmed icon, 636 px off the desktop

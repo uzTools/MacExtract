@@ -1251,6 +1251,15 @@ route, and an item naming the wrong obstacle.
 
 ### Corrected figures and superseded write-ups
 
+- **"Davis's `.hex` is 338 B of BinHex's image, under an image's cost: it stays"**
+  (OPEN_ITEMS.md's sequel table, 2026-12-21, from the 2026-12-14 entry's
+  "+338 B", which was `.hex` alone before `.hcx` and `.dl` joined it).
+  **Withdrawn 2026-12-23**: `nm -S` put the `.hex` family at 2,954 B of
+  `ovl_binhex`. **Cost:** every BinHex 4 file kept 2.9 KB it never used for
+  the two days the row stood, and the row was the last one priced, on a
+  figure nobody re-measured (DECISIONS.md 2026-12-23, *Davis's `.hex` out of
+  BinHex's image*). A figure quoted from an entry is that entry's day.
+
 - **"9e9dafca's removal of the per-fork `FlushVol` leaves the Dest volume's
   catalog leaf node 3 zeros; the end-of-run `FlushVol` misses it"** —
   2026-11-30, bisected and fixed in da4f6352. **Withdrawn the same day**:

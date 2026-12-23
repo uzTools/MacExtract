@@ -2141,8 +2141,8 @@ different refusals:
 
 **And the whole bundle, which no tally sees.** `--check` also fails when
 a tier's grant to the formats that keep the whole bundle (the sets that
-join to a file, `message/partial`, an envelope in an envelope; MIME and
-Private File until 2026-12-23) falls below `WHOLE_BUNDLE_PEAK`, 8,322 B,
+join to a file, an envelope in an envelope; MIME, Private File and
+`message/partial` until 2026-12-23) falls below `WHOLE_BUNDLE_PEAK`, 8,322 B,
 MIME's peak when it kept the bundle and above a join's 8,208 B
 (DECISIONS.md 2026-12-19, *the formats that keep the whole bundle*), and prints each
 tier's margin: the sample holds none of them, so a bundle that grew past

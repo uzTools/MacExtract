@@ -19,7 +19,7 @@ const char bh_banner[40] = "(This file must be converted with BinHex";
  * binhex2.md); the '$' is found five from the end, so a line with a type
  * and no creator, as one 1985 file has, is one too. The four digits are
  * what lets a probe trust one line. Shared with fmt_hecx.c, which is compiled into
- * the overlay beside a copy of this file. */
+ * its own overlay (ovl_hecx.c) beside a copy of this file. */
 int unc_hecx_is_header(const uint8_t *l, int32_t n)
 {
     int32_t i;

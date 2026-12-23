@@ -152,11 +152,13 @@ uint32_t unc_segment_first_end(const UncSegmentDesc *desc, UncIO *rsrc,
 
 /* In the same image: which set a file belongs to (src/unc_segid.c). Asked
  * with the bundle whole, before the release, and again while a set is
- * read, by the part search a disk swap starts (mac/macextract_mac.c,
- * SegPartOf). The bundle is whole then for every scheme but three: a spanned
- * zip's parts are placed by name and never asked, and Compact Pro's and
- * Apple Backup's are matched in their reader's image, which the set keeps.
- * No image is no set:
+ * read, by the part search a disk swap starts (mac/seg_run.inc.c,
+ * SegPartOf). The bundle is whole then for every scheme but four: a spanned
+ * zip's parts are placed by name and never asked, Compact Pro's and
+ * Apple Backup's are matched in their reader's image, which the set keeps,
+ * and a message/partial part is described in its reader's image too, by the
+ * set code itself (tools/overlay/ovl_segrun.c, describe_part). No image is
+ * no set:
  * UNC_ERR_FORMAT, which a match reads as 0. */
 static int32_t seg_id(short id, int32_t which, const void *obj,
                       const void *in, uint32_t len)

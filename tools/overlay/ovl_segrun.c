@@ -71,13 +71,30 @@ int unc_ddseg_payload(const UncSegmentDesc *desc, const uint8_t *head,
     g.pos = (uint32_t)part; g.extra = size; g.off_out = payload;
     return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_DDSEG_PAYLOAD, &g, NULL);
 }
+/* A message/partial set keeps its reader's image and not the sniffer's, which
+ * is where its header check and its part search are (ovl_text.c). */
 int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
                      uint32_t size, uint32_t *out)
 {
     OvlArgs g;
     g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
     g.off_out = out;
-    return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_MIMESEG_HEAD, &g, NULL);
+    return (int)gR->ovl_call(OVL_ID_TEXT, OVL_MIMESEG_HEAD, &g, NULL);
+}
+static int describe_part(UncIO *io, UncFormat scheme, UncSegmentDesc *desc)
+{
+    OvlArgs g;
+    int32_t r;
+    if (scheme != UNC_FORMAT_MIMESEG)
+        return gR->unc_segment_describe_as(io, scheme, desc);
+    g.obj = desc; g.in = io; g.len = (uint32_t)scheme;
+    r = gR->ovl_call(OVL_ID_TEXT, OVL_SEG_DESCRIBE, &g, NULL);
+    /* Its reader's image is not there only under an envelope whose payload
+     * named nothing (a part shorter than the peek's 512 bytes), whose layer
+     * has the sniffer still: the release that follows reads the bundle again
+     * for this set (mac/ovl_load_eager.c). */
+    return r == UNC_ERR_MEM ? gR->unc_segment_describe_as(io, scheme, desc)
+                            : (int)r;
 }
 #define seg_release  join_release
 #define seg_part_size join_part_size
@@ -93,7 +110,7 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
 #define ShowNote                (gR->ShowNote)
 #define WaitForFront            (gR->WaitForFront)
 #define HideInvisible           (gR->HideInvisible)
-#define unc_segment_describe_as (gR->unc_segment_describe_as)
+#define unc_segment_describe_as describe_part
 #define unc_segment_first_end   (gR->unc_segment_first_end)
 #define unc_segment_match       (gR->unc_segment_match)
 #define unc_segment_name_part   (gR->unc_segment_name_part)

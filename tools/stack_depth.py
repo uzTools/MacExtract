@@ -483,6 +483,8 @@ def check_rules():
     ENVELOPE must name the same formats."""
     got = [p[len("unc_"):-len("_probe")].replace("applesingle", "appledouble")
            for p, answers in unc_formats.probes() if answers == "ENVELOPE"]
+    if "binhex" in got:      # its probe names .hex, .hcx and .dl as well,
+        got.append("hecx")   # whose reader is its own since 2026-12-23
     if sorted(got) != sorted(ENVELOPES):
         die("src/unc_formats.h's ENVELOPE probes are %s; its ENVELOPE rows' "
             "extractors are %s" % (sorted(got), sorted(ENVELOPES)))
@@ -936,8 +938,9 @@ class Graph:
         if fil == "ovl_segrun.c" and last == "ovl_call":
             # the sniffer's three hooks, which the joiner (ovl_segrun) calls
             return [(self.call_clone("segrun", [
-                ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload",
-                                       "unc_mimeseg_head")]), "image")]
+                ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload")
+            ] + [("text", n) for n in ("unc_mimeseg_head",
+                                       "unc_mimeseg_describe")]), "image")]
         if "ovl_sittrack.h" in loc and last == "fn":
             # the envelope reader that image runs, watched: its own
             out = []

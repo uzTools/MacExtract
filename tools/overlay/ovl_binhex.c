@@ -1,9 +1,10 @@
-/* ovl_binhex.c — BinHex 4, and the two formats beside it that write the same
- * way (BinHex 2.0's .hex and .hcx, SUMacC's .dl). MacBinary and AppleSingle/
- * AppleDouble were here from 2026-10-25 to 2026-12-19 and are ovl_macbin.c
- * (MacBinary) and ovl_applesingle.c now: the layer of a .hqx kept 3 KB of
- * them (DECISIONS.md, *the envelopes a Macintosh file travels in, an image
- * each*).
+/* ovl_binhex.c — BinHex 4. The formats beside it that write the same way
+ * (BinHex 2.0's .hex and .hcx, SUMacC's .dl) are ovl_hecx.c since 2026-12-23
+ * (DECISIONS.md, *Davis's .hex out of BinHex's image*). MacBinary and
+ * AppleSingle/AppleDouble were here from 2026-10-25 to 2026-12-19 and are
+ * ovl_macbin.c (MacBinary) and ovl_applesingle.c now: the layer of a .hqx
+ * kept 3 KB of them (DECISIONS.md, *the envelopes a Macintosh file travels
+ * in, an image each*).
  *
  * The decoder source is compiled in UNMODIFIED; every engine helper it calls
  * is defined by ovl_forwards_gen.c as a forward through the host vector
