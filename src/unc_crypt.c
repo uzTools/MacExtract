@@ -77,6 +77,26 @@
 #include "unc_internal.h"
 #include "crypt_tables.h"
 
+/* WHICH CIPHERS THIS COMPILE HOLDS. Every build but the Macintosh's cipher
+ * images holds all six groups: the CLI, the unit tests and the resident
+ * control. An image (tools/overlay/ovl_crypt*.c) defines UNC_CRYPT_GROUPS to
+ * the groups it carries before it includes this file, so that the two
+ * functions that name every cipher, unc_crypt_apply and crypt_build, name
+ * only what the image keeps; every other function is dropped by the link
+ * when nothing in the image reaches it (-ffunction-sections,
+ * --gc-sections). The groups are the images' (src/unc_images.h): the XOR
+ * ones, with the password and the table's release, in CRYPT itself; DES;
+ * RC4 with MD5; Compact Pro's; zip's; WinZip's AES with SHA-1 and PBKDF2. */
+#define UNC_CG_XOR 0x01     /* ARC's, PackIt PMa5's: image CRYPT */
+#define UNC_CG_DES 0x02     /* StuffIt classic's three, PackIt PMa6's */
+#define UNC_CG_RC4 0x04     /* StuffIt 5's, Private File's, with MD5 */
+#define UNC_CG_CPT 0x08     /* Compact Pro's */
+#define UNC_CG_ZIP 0x10     /* zip's traditional cipher */
+#define UNC_CG_AES 0x20     /* WinZip's AES */
+#ifndef UNC_CRYPT_GROUPS
+#define UNC_CRYPT_GROUPS 0x3f
+#endif
+
 /* ------------------------------------------------------------------ */
 /* Standard DES (PackIt PMa6, and nothing else)                        */
 /*                                                                    */
@@ -147,6 +167,7 @@ static void crypt_build(uint32_t *tab, int kind)
 {
     int i, j;
 
+#if UNC_CRYPT_GROUPS & UNC_CG_CPT
     if (kind == CRYPT_TAB_CRC64) {
         /* Compact Pro 1.51 `CODE` 3 @0x408e, as an algorithm: eight
          * reflected steps of a 64-bit CRC with 0xEDB88320 in both
@@ -163,11 +184,14 @@ static void crypt_build(uint32_t *tab, int kind)
             tab[2 * i] = hi;
             tab[2 * i + 1] = lo;
         }
-    } else {
-        for (i = 0; i < 8; i++)
-            for (j = 0; j < 64; j++)
-                tab[i * 64 + j] = des_sp_entry(i, j);
+        return;
     }
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_DES
+    for (i = 0; i < 8; i++)
+        for (j = 0; j < 64; j++)
+            tab[i * 64 + j] = des_sp_entry(i, j);
+#endif
 }
 
 /* Make sure cr->tab holds `kind`, allocating it on first use. */
@@ -396,7 +420,7 @@ void unc_md5(const uint8_t *msg, uint32_t len, uint8_t out[16])
     }
 }
 
-static void crypt_clear(UncCrypt *cr, int kind, uint32_t blocksize);
+
 
 /* ------------------------------------------------------------------ */
 /* SHA-1, HMAC-SHA1 and PBKDF2 (WinZip's AES, and nothing else)        */
@@ -678,7 +702,7 @@ int unc_crypt_winzip_aes(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen,
     uint8_t keybuf[2 * 32 + 2];
     int i;
 
-    crypt_clear(cr, UNC_CRYPT_AES, 1);
+    unc_crypt_clear(cr, UNC_CRYPT_AES, 1);
     pbkdf2(pw, pwlen, salt, (uint32_t)(keybytes / 2), 1000, keybuf,
            (uint32_t)(2 * keybytes + 2));
     if (keybuf[2 * keybytes] != verifier[0] ||
@@ -696,7 +720,7 @@ int unc_crypt_winzip_aes(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen,
 /* Constructors                                                        */
 /* ------------------------------------------------------------------ */
 
-static void crypt_clear(UncCrypt *cr, int kind, uint32_t blocksize)
+void unc_crypt_clear(UncCrypt *cr, int kind, uint32_t blocksize)
 {
     uint8_t *p = (uint8_t *)cr;
     uint32_t *tab = cr->tab;          /* the caller's to free, not ours */
@@ -719,7 +743,7 @@ static void crypt_clear(UncCrypt *cr, int kind, uint32_t blocksize)
 void unc_crypt_xor(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen)
 {
     uint16_t i;
-    crypt_clear(cr, UNC_CRYPT_XOR, 1);
+    unc_crypt_clear(cr, UNC_CRYPT_XOR, 1);
     if (pwlen > (uint16_t)sizeof cr->key) pwlen = (uint16_t)sizeof cr->key;
     for (i = 0; i < pwlen; i++) cr->key[i] = pw[i];
     cr->keylen = pwlen;
@@ -737,7 +761,7 @@ void unc_crypt_packit_xor(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen)
     uint8_t passbuf[8];
     int i;
 
-    crypt_clear(cr, UNC_CRYPT_PIT_XOR, 1);
+    unc_crypt_clear(cr, UNC_CRYPT_PIT_XOR, 1);
     for (i = 0; i < 8; i++) passbuf[i] = i < pwlen ? pw[i] : 0;
     for (i = 0; i < 56; i++) {
         /* PC-1, its C half then its D half, which is how the
@@ -762,35 +786,10 @@ int unc_crypt_packit_des(UncCrypt *cr, UncAlloc *al, const uint8_t *pw,
     uint8_t key[8];
     int i, err;
     if ((err = crypt_table(cr, al, CRYPT_TAB_DES)) != UNC_OK) return err;
-    crypt_clear(cr, UNC_CRYPT_PIT_DES, 8);
+    unc_crypt_clear(cr, UNC_CRYPT_PIT_DES, 8);
     for (i = 0; i < 8; i++) key[i] = i < pwlen ? pw[i] : 0;
     des_setkey(cr->ks, key);
     return UNC_OK;
-}
-
-/* The traditional zip cipher. Source: reference/notes/zip_appnote.txt,
- * section 6.1 — the three key constants, `update_keys` and
- * `decrypt_byte`, all of it written out there. */
-int unc_crypt_zip(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen)
-{
-    uint16_t i;
-    crypt_clear(cr, UNC_CRYPT_ZIP, 1);
-    cr->k0 = 305419896u;
-    cr->k1 = 591751049u;
-    cr->k2 = 878082192u;
-    for (i = 0; i < pwlen; i++) unc_crypt_zip_update(cr, pw[i]);
-    return UNC_OK;
-}
-
-void unc_crypt_zip_update(UncCrypt *cr, uint8_t b)
-{
-    cr->k0 = unc_crc32(cr->k0, &b, 1);
-    cr->k1 += cr->k0 & 0xff;
-    cr->k1 = cr->k1 * 134775813u + 1u;
-    {
-        uint8_t hi = (uint8_t)(cr->k1 >> 24);
-        cr->k2 = unc_crc32(cr->k2, &hi, 1);
-    }
 }
 
 /* Compact Pro. The password becomes a nine-byte key: a length capped
@@ -806,7 +805,7 @@ int unc_crypt_cpt(UncCrypt *cr, UncAlloc *al, const uint8_t *pw,
     int i, n, err;
 
     if ((err = crypt_table(cr, al, CRYPT_TAB_CRC64)) != UNC_OK) return err;
-    crypt_clear(cr, UNC_CRYPT_CPT, 1);
+    unc_crypt_clear(cr, UNC_CRYPT_CPT, 1);
     for (i = 0; i < 9; i++) key[i] = 0;
     for (i = 0; i < (int)pwlen; i++)
         key[(i & 7) + 1] = (uint8_t)(key[(i & 7) + 1] + pw[i]);
@@ -831,7 +830,7 @@ void unc_crypt_rc4(UncCrypt *cr, const uint8_t *key, uint16_t keylen)
 {
     int i;
     uint8_t j = 0;
-    crypt_clear(cr, UNC_CRYPT_RC4, 1);
+    unc_crypt_clear(cr, UNC_CRYPT_RC4, 1);
     for (i = 0; i < 256; i++) cr->s[i] = (uint8_t)i;
     if (keylen == 0) { cr->kind = UNC_CRYPT_NONE; return; }
     for (i = 0; i < 256; i++) {
@@ -945,13 +944,13 @@ int unc_crypt_sit(UncCrypt *cr, UncAlloc *al, const uint8_t *pw,
      * ciphertexts (tools/vmac/sitopt.py --psdes). Both come out with 0
      * bytes differing. */
     if (scheme == UNC_SIT_SCHEME_DES) {
-        crypt_clear(cr, UNC_CRYPT_SIT_CBC, 8);
+        unc_crypt_clear(cr, UNC_CRYPT_SIT_CBC, 8);
         des_setkey(cr->ks, fk);
     } else if (scheme == UNC_SIT_SCHEME_NEWDE) {
-        crypt_clear(cr, UNC_CRYPT_SIT_NEWDE, 8);
+        unc_crypt_clear(cr, UNC_CRYPT_SIT_NEWDE, 8);
         sitdes_setkey(fk, cr->ks);
     } else {
-        crypt_clear(cr, UNC_CRYPT_SIT_DES, 8);
+        unc_crypt_clear(cr, UNC_CRYPT_SIT_DES, 8);
         cr->a = unc_get_u32be(&fk[0]);
         cr->b = unc_get_u32be(&fk[4]);
     }
@@ -973,132 +972,205 @@ int unc_crypt_sit(UncCrypt *cr, UncAlloc *al, const uint8_t *pw,
 /* and a decoder that needs to jump re-initialises the whole reader.   */
 /* ------------------------------------------------------------------ */
 
-void unc_crypt_apply(UncCrypt *cr, uint8_t *buf, uint32_t len, uint32_t pos)
+/* The loops that run a byte at a time are functions of their own in an
+ * image, built for speed, and inline in every other build. A decryption
+ * spends its time in them, and in an image of a few ciphers the compiler's
+ * size mode left each one's end test, buffer or key on the stack where the
+ * switch of all of them had had them in registers (measured on a Mac Plus:
+ * ARC's garble +1.9 % of an extraction, zip's +0.4 %; DECISIONS.md
+ * 2026-12-22, *the ciphers an archive's format names*). The DES loops work a
+ * block at a time and stay in the switch. */
+#ifdef OVL_IMAGE
+#define CRYPT_HOT static __attribute__((noinline, optimize("O2")))
+#else
+#define CRYPT_HOT static inline __attribute__((always_inline))
+#endif
+#define CRYPT_RUN static inline __attribute__((always_inline))
+
+#if UNC_CRYPT_GROUPS & UNC_CG_XOR
+CRYPT_HOT void run_xor(UncCrypt *cr, uint8_t *buf, uint32_t len, uint32_t pos)
+{
+    /* One division a refill, then an index that wraps: a `%` a byte
+     * was a __umodsi3 call each on the 68000. PackIt's keylen is 7. */
+    const uint8_t *key = cr->key, *kend = key + cr->keylen;
+    const uint8_t *k = key + pos % cr->keylen;
+    uint8_t *end = buf + len;
+    while (buf != end) {
+        *buf++ ^= *k++;
+        if (k == kend) k = key;
+    }
+}
+#endif
+
+#if UNC_CRYPT_GROUPS & UNC_CG_DES
+CRYPT_RUN void run_pit_des(UncCrypt *cr, uint8_t *buf, uint32_t len)
 {
     uint32_t i;
+    for (i = 0; i + 8 <= len; i += 8) des_crypt(cr->ks, buf + i, 1, cr->tab);
+}
 
+CRYPT_RUN void run_sit_feedback(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    /* An eight-byte feedback XOR: the two halves are masked with
+     * A^C and B^D, and D then folds in the CIPHERtext of the block
+     * just consumed. A and B never change. */
+    for (i = 0; i + 8 <= len; i += 8) {
+        uint32_t left = unc_get_u32be(buf + i);
+        uint32_t right = unc_get_u32be(buf + i + 4);
+        unc_put_u32be(buf + i, left ^ cr->a ^ cr->c);
+        unc_put_u32be(buf + i + 4, right ^ cr->b ^ cr->d);
+        cr->c = cr->d;
+        cr->d = rotr32(left ^ right ^ cr->a ^ cr->b ^ cr->d, 1);
+    }
+}
+
+CRYPT_RUN void run_sit_cbc(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    /* CBC: decrypt the block, XOR the previous CIPHERtext into it,
+     * and carry that ciphertext forward — across refills too, which
+     * is why it lives in the struct. `DES` is the standard cipher,
+     * IP and FP included; `NewDE` is StuffItDES, which omits them.
+     * The key schedule is the same shape for both and was built at
+     * key setup. */
+    for (i = 0; i + 8 <= len; i += 8) {
+        uint32_t cl = unc_get_u32be(buf + i);
+        uint32_t cr2 = unc_get_u32be(buf + i + 4);
+        if (cr->kind == UNC_CRYPT_SIT_CBC)
+            des_crypt(cr->ks, buf + i, 1, cr->tab);
+        else
+            sitdes_crypt(buf + i, cr->ks, 0, cr->tab);
+        unc_put_u32be(buf + i, unc_get_u32be(buf + i) ^ cr->c);
+        unc_put_u32be(buf + i + 4, unc_get_u32be(buf + i + 4) ^ cr->d);
+        cr->c = cl;
+        cr->d = cr2;
+    }
+}
+#endif
+
+#if UNC_CRYPT_GROUPS & UNC_CG_RC4
+CRYPT_HOT void run_rc4(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    /* The two indices are copied out for the loop and written back
+     * once. Through the struct they were loaded and stored on every
+     * byte, because `buf` is a uint8_t * and may alias them, so the
+     * compiler could not keep them in registers: 21 68000
+     * instructions a byte, measured with tools/m68kprof.py, and this
+     * loop is two thirds of decrypting a Private File (DECISIONS.md
+     * 2026-10-09). */
+    uint8_t *s = cr->s;
+    uint8_t si = cr->si, sj = cr->sj;
+    for (i = 0; i < len; i++) {
+        uint8_t t = s[++si];
+        sj = (uint8_t)(sj + t);
+        s[si] = s[sj];
+        s[sj] = t;
+        buf[i] ^= s[(uint8_t)(t + s[si])];
+    }
+    cr->si = si;
+    cr->sj = sj;
+}
+#endif
+
+#if UNC_CRYPT_GROUPS & UNC_CG_CPT
+CRYPT_HOT void run_cpt(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    for (i = 0; i < len; i++) {
+        uint32_t idx, lo;
+        buf[i] ^= (uint8_t)(cr->lo >> 8);          /* keystream byte */
+        idx = (uint32_t)(buf[i] ^ (cr->lo & 0xFF));/* on the PLAINtext */
+        lo = ((cr->hi << 24) | (cr->lo >> 8)) ^ cr->tab[2 * idx + 1];
+        cr->hi = (cr->hi >> 8) ^ cr->tab[2 * idx];
+        cr->lo = lo;
+    }
+}
+#endif
+
+#if UNC_CRYPT_GROUPS & UNC_CG_AES
+CRYPT_HOT void run_aes(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    /* Counter mode, and the authentication code is over the
+     * CIPHERtext, so it is fed before the XOR. */
+    unc_hmac_update(&cr->hmac, buf, len);
+    for (i = 0; i < len; i++) {
+        if (cr->ctrpos == 0) {
+            int k;
+            for (k = 0; k < 8; k++) if (++cr->ctr[k] != 0) break;
+            for (k = 0; k < 16; k++) cr->ctrbuf[k] = cr->ctr[k];
+            aes_encrypt_block(cr, cr->ctrbuf);
+        }
+        buf[i] ^= cr->ctrbuf[cr->ctrpos];
+        cr->ctrpos = (uint8_t)((cr->ctrpos + 1) & 15);
+    }
+}
+#endif
+
+#if UNC_CRYPT_GROUPS & UNC_CG_ZIP
+CRYPT_HOT void run_zip(UncCrypt *cr, uint8_t *buf, uint32_t len)
+{
+    uint32_t i;
+    for (i = 0; i < len; i++) {
+        /* 32-bit: the two 16-bit halves multiply to more than a
+         * 16-bit int holds, and on a 32-bit int that is signed
+         * overflow rather than the wrap the algorithm wants. */
+        uint32_t temp = (cr->k2 | 2u) & 0xFFFFu;
+        buf[i] ^= (uint8_t)((temp * (temp ^ 1u)) >> 8);
+        unc_crypt_zip_update(cr, buf[i]);
+    }
+}
+#endif
+
+void unc_crypt_apply(UncCrypt *cr, uint8_t *buf, uint32_t len, uint32_t pos)
+{
+    (void)pos;
     switch (cr->kind) {
     case UNC_CRYPT_NONE:
         break;
-
+#if UNC_CRYPT_GROUPS & UNC_CG_XOR
     case UNC_CRYPT_XOR:
-    case UNC_CRYPT_PIT_XOR: {
-        /* One division a refill, then an index that wraps: a `%` a byte
-         * was a __umodsi3 call each on the 68000. PackIt's keylen is 7. */
-        const uint8_t *key = cr->key, *kend = key + cr->keylen;
-        const uint8_t *k = key + pos % cr->keylen;
-        uint8_t *end = buf + len;
-        while (buf != end) {
-            *buf++ ^= *k++;
-            if (k == kend) k = key;
-        }
+    case UNC_CRYPT_PIT_XOR:
+        run_xor(cr, buf, len, pos);
         break;
-    }
-
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_DES
     case UNC_CRYPT_PIT_DES:
-        for (i = 0; i + 8 <= len; i += 8) des_crypt(cr->ks, buf + i, 1, cr->tab);
+        run_pit_des(cr, buf, len);
         break;
-
     case UNC_CRYPT_SIT_DES:
-        /* An eight-byte feedback XOR: the two halves are masked with
-         * A^C and B^D, and D then folds in the CIPHERTEXT of the block
-         * just consumed. A and B never change. */
-        for (i = 0; i + 8 <= len; i += 8) {
-            uint32_t left = unc_get_u32be(buf + i);
-            uint32_t right = unc_get_u32be(buf + i + 4);
-            unc_put_u32be(buf + i, left ^ cr->a ^ cr->c);
-            unc_put_u32be(buf + i + 4, right ^ cr->b ^ cr->d);
-            cr->c = cr->d;
-            cr->d = rotr32(left ^ right ^ cr->a ^ cr->b ^ cr->d, 1);
-        }
+        run_sit_feedback(cr, buf, len);
         break;
-
     case UNC_CRYPT_SIT_CBC:
     case UNC_CRYPT_SIT_NEWDE:
-        /* CBC: decrypt the block, XOR the previous CIPHERTEXT into it,
-         * and carry that ciphertext forward — across refills too, which
-         * is why it lives in the struct. `DES` is the standard cipher,
-         * IP and FP included; `NewDE` is StuffItDES, which omits them.
-         * The key schedule is the same shape for both and was built at
-         * key setup. */
-        for (i = 0; i + 8 <= len; i += 8) {
-            uint32_t cl = unc_get_u32be(buf + i);
-            uint32_t cr2 = unc_get_u32be(buf + i + 4);
-            if (cr->kind == UNC_CRYPT_SIT_CBC)
-                des_crypt(cr->ks, buf + i, 1, cr->tab);
-            else
-                sitdes_crypt(buf + i, cr->ks, 0, cr->tab);
-            unc_put_u32be(buf + i, unc_get_u32be(buf + i) ^ cr->c);
-            unc_put_u32be(buf + i + 4, unc_get_u32be(buf + i + 4) ^ cr->d);
-            cr->c = cl;
-            cr->d = cr2;
-        }
+        run_sit_cbc(cr, buf, len);
         break;
-
-    case UNC_CRYPT_RC4: {
-        /* The two indices are copied out for the loop and written back
-         * once. Through the struct they were loaded and stored on every
-         * byte, because `buf` is a uint8_t * and may alias them, so the
-         * compiler could not keep them in registers: 21 68000
-         * instructions a byte, measured with tools/m68kprof.py, and this
-         * loop is two thirds of decrypting a Private File (DECISIONS.md
-         * 2026-10-09). */
-        uint8_t *s = cr->s;
-        uint8_t si = cr->si, sj = cr->sj;
-        for (i = 0; i < len; i++) {
-            uint8_t t = s[++si];
-            sj = (uint8_t)(sj + t);
-            s[si] = s[sj];
-            s[sj] = t;
-            buf[i] ^= s[(uint8_t)(t + s[si])];
-        }
-        cr->si = si;
-        cr->sj = sj;
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_RC4
+    case UNC_CRYPT_RC4:
+        run_rc4(cr, buf, len);
         break;
-    }
-
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_CPT
     case UNC_CRYPT_CPT:
-        for (i = 0; i < len; i++) {
-            uint32_t idx, lo;
-            buf[i] ^= (uint8_t)(cr->lo >> 8);          /* keystream byte */
-            idx = (uint32_t)(buf[i] ^ (cr->lo & 0xFF));/* on the PLAINtext */
-            lo = ((cr->hi << 24) | (cr->lo >> 8)) ^ cr->tab[2 * idx + 1];
-            cr->hi = (cr->hi >> 8) ^ cr->tab[2 * idx];
-            cr->lo = lo;
-        }
+        run_cpt(cr, buf, len);
         break;
-
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_AES
     case UNC_CRYPT_AES:
-        /* Counter mode, and the authentication code is over the
-         * CIPHERtext, so it is fed before the XOR. */
-        unc_hmac_update(&cr->hmac, buf, len);
-        for (i = 0; i < len; i++) {
-            if (cr->ctrpos == 0) {
-                int k;
-                for (k = 0; k < 8; k++) if (++cr->ctr[k] != 0) break;
-                for (k = 0; k < 16; k++) cr->ctrbuf[k] = cr->ctr[k];
-                aes_encrypt_block(cr, cr->ctrbuf);
-            }
-            buf[i] ^= cr->ctrbuf[cr->ctrpos];
-            cr->ctrpos = (uint8_t)((cr->ctrpos + 1) & 15);
-        }
+        run_aes(cr, buf, len);
         break;
-
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_ZIP
     case UNC_CRYPT_ZIP:
-        for (i = 0; i < len; i++) {
-            /* 32-bit: the two 16-bit halves multiply to more than a
-             * 16-bit int holds, and on a 32-bit int that is signed
-             * overflow rather than the wrap the algorithm wants. */
-            uint32_t temp = (cr->k2 | 2u) & 0xFFFFu;
-            buf[i] ^= (uint8_t)((temp * (temp ^ 1u)) >> 8);
-            unc_crypt_zip_update(cr, buf[i]);
-        }
+        run_zip(cr, buf, len);
         break;
-
+#endif
     default:
         break;
     }
-    (void)pos;
 }
 
 /* ------------------------------------------------------------------ */

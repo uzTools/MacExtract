@@ -7,9 +7,10 @@
  * and it has no CLI surface of its own.
  *
  * With --methods it asks unc_zip_scan() instead and prints "<hex bits>
- * <yes|no|unknown> <path>", "-1" for the bits where the directory cannot be
- * read: the methods the Macintosh release keeps zip's Shrink, Reduce and
- * Implode for, and the encryption answer from the same walk.
+ * <yes|no|unknown> <ciphers> <path>", "-1" for the bits where the directory
+ * cannot be read: the methods the Macintosh release keeps zip's Shrink,
+ * Reduce and Implode for, the encryption answer from the same walk, and
+ * which ciphers it needs (1 the traditional one, 2 WinZip's AES).
  *
  * Prints one line per file: "<yes|no|unknown> <path>". With --peek it asks
  * unc_envelope_peek() instead and prints "<inner format> <yes|no|unknown>
@@ -80,13 +81,13 @@ int main(int argc, char **argv)
         io.tell = p_tell; io.size = p_size;
         if (methods) {
             int32_t r = unc_zip_scan(&io);
-            int32_t m = r >> 2;
+            int32_t m = (r >> 2) & (2 * UNC_ZIP_SCAN_NOMETH - 1);
             e = (int)(r & 3) - 1;
             if (m >= UNC_ZIP_SCAN_NOMETH) printf("-1 ");
             else printf("%lx ", (unsigned long)m);
-            printf("%s %s\n",
+            printf("%s %d %s\n",
                    e == UNC_ENC_YES ? "yes" : e == UNC_ENC_NO ? "no" : "unknown",
-                   argv[i]);
+                   (int)((r >> UNC_ZIP_SCAN_CIPHER) & 3), argv[i]);
             fclose(fio.f);
             continue;
         }

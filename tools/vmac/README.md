@@ -2249,6 +2249,7 @@ sweeps run under the default, so a path reached only by another extension
 | `UNC_AT_NOHIDECURSOR` | is `HideCursor()` before painting the grid necessary — yes. The pointer must be INSIDE the emulator window (at (144,129) on the 800x600 Xvfb) and the drag must cross cell CENTRES; `UNC_VMAC_PARK` overrides the parking position | BLOCKERS.md |
 | `UNC_AT_PROGRESS` | how fast the engine is going, mid-run (the byte counter in the grid) | BLOCKERS.md "Timing on a 7 MHz Mac Plus" |
 | `UNC_MAC_SLURP_ARCHIVE` | rebuilds the old read-whole-archive-into-RAM path | DECISIONS.md 2026-08-02 |
+| `UNC_AT_PASSWORD` | the autotest answers every password ask with `secret`, so that a budget or a timing run reaches the ciphers. Not StuffIt classic, whose `'MKey'` the autotest does not load. `tools/synth_crypt.py --password secret` writes the archives; the run FAILS the grid's grade by construction (the host reference has no password), so read the numbers (DECISIONS.md 2026-12-22, *the ciphers an archive's format names*) | the cipher a format names |
 | `UNC_AT_TIMING` | the extraction split into File Manager reads, writes, the rest of the File Manager and the engine, in TICKS, in grid slots 3-6, the harness read-back in slot 7 (so the CRC check FAILS by construction — read the numbers) | FORMATS.md, *What -O3 is worth, and where* |
 | `UNC_AT_TICKGAP` | how long a click waits: the widest gap between two progress callbacks in TICKS (File Manager time included), the input position either side, the widest counting the shell's writes as well (`with-writes=`, the wait itself since 2026-12-11) and the writes (`writes=`), the gaps before the first and after the last, the count, `RunExtract`'s duration (`run=`), and `marks:`, the ticks from its start to the end of the open, of the sniff with the set check (`sniff=`), of a set's setup (`setup=`, nothing for a single file) and of the overlay release with the envelope peek (`release=`), and the engine's own start to its first callback (`engine=`). The grid is untouched, so the run still grades; `run.py` prints the rest from the report file. Run at `--emu mv-4M-1x`. **Cannot see:** the bar's redraw, the 10 Hz gate's up to 0.1 s, another process to switch to, what AppleShare or a slow disk adds | FORMATS.md, *How long a click waits* |
 | `UNC_MAC_STAGE_WRITES` | the older whole-fork staging write path (also in `ci.sh`) | TESTING.md |
@@ -3456,7 +3457,7 @@ MacBinary file: the layer's plan, from the tracker), `pit-xor`, `pit-des` and
 `arc` (2026-12-19) are the other formats whose ciphers the release decides;
 all decrypt on System 6.0.8; `sit`, `sit-bin` and `pit-xor` each fail with
 their release forced to drop the ciphers (ARC always keeps them) (DECISIONS.md 2026-12-19, *the ciphers a listing could
-release*). The entries are read from the `Secret` folder the application
+release*). `zip-aes` and `sit5` (2026-12-22) are the two ciphers that had no walk: WinZip's AES and StuffIt 5's RC4, each in an image of its own beside CRYPT (DECISIONS.md 2026-12-22, *the ciphers an archive's format names*). The entries are read from the `Secret` folder the application
 writes around them; until 2026-12-19 the phase read the root and failed
 every kind.
 

@@ -187,22 +187,34 @@ int main(int argc, char **argv)
      * past two bits of encryption answer, or "no methods read". */
     for (f = 0; f < UNC_FORMAT__COUNT; f++) {
         int32_t zmask = 0x7EL, zm;
+        int zc;
         if (f != fmt_by_name("ZIP") && f != fmt_by_name("ZIPSEG")) continue;
+        /* The ciphers the encrypted records need (UNC_ZIP_SCAN_CIPHER): none,
+         * the traditional one, AES, both. */
         for (en = 0; en < 3; en++)
-            for (zm = zmask;; zm = (zm - 1) & zmask) {
-                int32_t zr = (zm << 2) | (encs[en] + 1);
-                sprintf(line, "%s zipscan %s zm=%lx", fname(f), encn[en], (long)zm);
+            for (zc = 0; zc < 4; zc++)
+                for (zm = zmask;; zm = (zm - 1) & zmask) {
+                    int32_t zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
+                                 (zm << 2) | (encs[en] + 1);
+                    sprintf(line, "%s zipscan %s zc=%d zm=%lx", fname(f),
+                            encn[en], zc, (long)zm);
+                    one(line, f, 1, 0, -1, -1, zr, -1, -1);
+                    zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
+                         ((zm | (0xFFFFL & ~zmask)) << 2) | (encs[en] + 1);
+                    sprintf(line, "%s zipscan %s zc=%d zm=%lx+noise", fname(f),
+                            encn[en], zc, (long)zm);
+                    one(line, f, 1, 0, -1, -1, zr, -1, -1);
+                    if (zm == 0) break;
+                }
+        for (en = 0; en < 3; en++)
+            for (zc = 0; zc < 4; zc++) {
+                /* no methods read */
+                int32_t zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
+                             (0x10000L << 2) | (encs[en] + 1);
+                sprintf(line, "%s zipscan %s zc=%d nomethods", fname(f),
+                        encn[en], zc);
                 one(line, f, 1, 0, -1, -1, zr, -1, -1);
-                zr = ((zm | (0xFFFFL & ~zmask)) << 2) | (encs[en] + 1);
-                sprintf(line, "%s zipscan %s zm=%lx+noise", fname(f), encn[en], (long)zm);
-                one(line, f, 1, 0, -1, -1, zr, -1, -1);
-                if (zm == 0) break;
             }
-        for (en = 0; en < 3; en++) {
-            int32_t zr = (0x10000L << 2) | (encs[en] + 1);   /* no methods read */
-            sprintf(line, "%s zipscan %s nomethods", fname(f), encn[en]);
-            one(line, f, 1, 0, -1, -1, zr, -1, -1);
-        }
     }
 
     /* An envelope: whatever its peek names, with each encryption answer, the

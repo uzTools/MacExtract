@@ -140,7 +140,7 @@ static int zip_dir(UncIO *io, uint32_t *offs, uint32_t *size, uint32_t *count)
  * keeps what it need not. With `meth` the walk does not stop at the first
  * encrypted record. Where the directory cannot be read the answer is
  * UNKNOWN and `*meth` is -1. */
-static int zip_walk(UncIO *io, int32_t *meth)
+static int zip_walk(UncIO *io, int32_t *meth, int32_t *ciph)
 {
     uint8_t rec[ZIP_CD_FIXED];
     uint32_t n, i, cdoffs, cdsize, pos;
@@ -148,6 +148,7 @@ static int zip_walk(UncIO *io, int32_t *meth)
     int enc = UNC_ENC_NO;
 
     if (meth) *meth = -1;
+    if (ciph) *ciph = 0;
     if (!zip_dir(io, &cdoffs, &cdsize, &n)) return UNC_ENC_UNKNOWN;
     pos = cdoffs;
     for (i = 0; i < n; i++) {
@@ -159,6 +160,12 @@ static int zip_walk(UncIO *io, int32_t *meth)
         if (unc_get_u16le(rec + 8) & 1) {
             enc = UNC_ENC_YES;
             if (!meth) return enc;
+            /* Which cipher: a method of 99 is WinZip's AES (src/fmt_exo.c,
+             * which reads its key length from the entry's extra field and
+             * takes it for the traditional cipher where that is not valid),
+             * any other method the traditional one. The same record, the
+             * same read. */
+            if (ciph) *ciph |= unc_get_u16le(rec + 10) == 99 ? 2 : 1;
         }
         bits |= 1L << (unc_get_u16le(rec + 10) & 15);
         namelen    = unc_get_u16le(rec + 28);
@@ -172,16 +179,17 @@ static int zip_walk(UncIO *io, int32_t *meth)
 
 static int zip_has_encrypted(UncIO *io)
 {
-    return zip_walk(io, NULL);
+    return zip_walk(io, NULL, NULL);
 }
 
 int32_t unc_zip_scan(UncIO *io)
 {
-    int32_t m;
+    int32_t m, c;
     int enc;
     if (io == NULL) return UNC_ZIP_SCAN_NONE;
-    enc = zip_walk(io, &m);
-    return ((m < 0 ? UNC_ZIP_SCAN_NOMETH : m) << 2) | (enc + 1);
+    enc = zip_walk(io, &m, &c);
+    return ((int32_t)c << UNC_ZIP_SCAN_CIPHER) |
+           ((m < 0 ? UNC_ZIP_SCAN_NOMETH : m) << 2) | (enc + 1);
 }
 
 /* StuffIt 5. Not a walk: the archive's password hash is read only when

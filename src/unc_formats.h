@@ -35,7 +35,9 @@
  *            dispatches through no image (mac/ovl_shim.c, unc_run_file)
  *   keep     what the eager release keeps for it (mac/release_plan.inc.c,
  *            gKeepSet): KEEP(flags), its run row's image and those flags
- *            (KEEP_PEEK, KEEP_CRYPT, KEEP_ZLIB, or 0), KEEPG(flags, group),
+ *            (KEEP_PEEK, KEEP_ZLIB, or 0, and, for a format whose entries may
+ *            be encrypted, the cipher images it can need: KEEP_CRYPT_XOR
+ *            (CRYPT alone), _DES, _RC4, _CPT or _ZIP), KEEPG(flags, group),
  *            the same and the method group of src/unc_images.h whose
  *            images it keeps by what its archive names, or NOKEEP, which
  *            keeps the whole bundle
@@ -130,12 +132,13 @@
            RUN(OVL_ID_UUB64, OVL_B64_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     \
     /* StuffIt. A format that may carry an encrypted entry keeps the ciphers \
-     * (KEEP_CRYPT): encryption is found per entry, and the release decides \
+     * and the one cipher image its entries can need (KEEP_CRYPT_DES, _RC4): \
+     * encryption is found per entry, and the release decides \
      * before it knows. */ \
     FORMAT(UNC_FORMAT_SIT, "StuffIt", FILE, unc_sit_extract, \
-           RUN(OVL_ID_STUFFIT, OVL_SIT_EXTRACT, 0), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
+           RUN(OVL_ID_STUFFIT, OVL_SIT_EXTRACT, 0), KEEPG(KEEP_CRYPT_DES, SITMETH), NOJOIN) \
     FORMAT(UNC_FORMAT_SIT5, "StuffIt 5", FILE, unc_sit5_extract, \
-           RUN(OVL_ID_SIT5, OVL_SIT5_EXTRACT, 0), KEEPG(KEEP_CRYPT, SITMETH), NOJOIN) \
+           RUN(OVL_ID_SIT5, OVL_SIT5_EXTRACT, 0), KEEPG(KEEP_CRYPT_RC4, SITMETH), NOJOIN) \
     /* A StuffIt segment: its parts join into one FILE, which unc_sitseg_emit \
      * writes; what that file is is unknown until it is joined, so it keeps \
      * the whole bundle. */ \
@@ -158,10 +161,10 @@
      * joined parts, and matched in that reader's image, which the set keeps \
      * (RUN_MATCH). */ \
     FORMAT(UNC_FORMAT_COMPACTPRO, "Compact Pro", FILE, unc_cpt_extract, \
-           RUN(OVL_ID_CPT, OVL_CPT_EXTRACT, 0), KEEP(KEEP_CRYPT), NOJOIN) \
+           RUN(OVL_ID_CPT, OVL_CPT_EXTRACT, 0), KEEP(KEEP_CRYPT_CPT), NOJOIN) \
     FORMAT(UNC_FORMAT_CPTSEG, "Compact Pro segment", PART, 0, \
            RUN(OVL_ID_CPT, OVL_CPT_EXTRACT, RUN_MATCH), \
-           KEEP(KEEP_CRYPT), JOIN_READ(SEG_ADDRESSED, unc_cpt_extract)) \
+           KEEP(KEEP_CRYPT_CPT), JOIN_READ(SEG_ADDRESSED, unc_cpt_extract)) \
     \
     /* DiskDoubler, and its `SPLT` sets: the only scheme whose parts state their \
      * own payload length, joined into one FILE. */ \
@@ -176,18 +179,18 @@
      * kept when the directory names one (src/unc_images.h). */ \
     FORMAT(UNC_FORMAT_ZIP, "Zip", FILE, unc_zip_extract, \
            RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, 0), \
-           KEEPG(KEEP_CRYPT | KEEP_ZLIB, ZIPOLD), NOJOIN) \
+           KEEPG(KEEP_CRYPT_ZIP | KEEP_ZLIB, ZIPOLD), NOJOIN) \
     FORMAT(UNC_FORMAT_ZIPSEG, "Zip segment", FILE, unc_zipseg_extract, \
            RUN(OVL_ID_ZIP, OVL_ZIP_EXTRACT, 0), \
-           KEEPG(KEEP_CRYPT | KEEP_ZLIB, ZIPOLD), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
+           KEEPG(KEEP_CRYPT_ZIP | KEEP_ZLIB, ZIPOLD), JOIN_READ(SEG_ADDRESSED, unc_zip_extract)) \
     \
     /* The rest of the archives, each in its own image or beside a relative. */ \
     FORMAT(UNC_FORMAT_PACKIT, "PackIt", FILE, unc_packit_extract, \
-           RUN(OVL_ID_PACKIT, OVL_PACKIT_EXTRACT, 0), KEEPG(KEEP_CRYPT, PACKITENC), NOJOIN) \
+           RUN(OVL_ID_PACKIT, OVL_PACKIT_EXTRACT, 0), KEEPG(KEEP_CRYPT_DES, PACKITENC), NOJOIN) \
     FORMAT(UNC_FORMAT_LZH, "LZH", FILE, unc_lzh_extract, \
            RUN(OVL_ID_LZH, OVL_LZH_EXTRACT, 0), KEEPG(0, LZHDYN), NOJOIN) \
     FORMAT(UNC_FORMAT_ARC, "ARC", FILE, unc_arc_extract, \
-           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, 0), KEEPG(KEEP_CRYPT, ARCPAK), NOJOIN) \
+           RUN(OVL_ID_ARC, OVL_ARC_EXTRACT, 0), KEEPG(KEEP_CRYPT_XOR, ARCPAK), NOJOIN) \
     /* ShrinkIt / NuFX: no password anywhere in the format. Its own image, \
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \

@@ -379,6 +379,18 @@ def formats():
 PLAN = os.path.join(REPO, "mac", "release_plan.inc.c")
 
 
+# The keep flags that say a format's entries may be encrypted, by the cipher
+# set the plan's gCipherSet gives each (mac/release_plan.inc.c, KEEP_CIPHER
+# codes): 0 is every cipher image, 1 CRYPT's alone.
+CIPHER_FLAGS = {"KEEP_CRYPT_XOR": 1, "KEEP_CRYPT_DES": 2,
+                "KEEP_CRYPT_RC4": 3, "KEEP_CRYPT_CPT": 4,
+                "KEEP_CRYPT_ZIP": 5}
+# And every image that holds a cipher, which a definite NO from the archive
+# gives back together.
+CIPHER_IMAGES = frozenset("OVL_ID_" + n for n in (
+    "CRYPT", "CRYPTDES", "CRYPTRC4", "CRYPTCPT", "CRYPTZIP", "CRYPTAES"))
+
+
 def plan_rows(text):
     """The release table's rows as (format, image, set of flags): every
     FORMAT of src/unc_formats.h with a KEEP column, the image its run row
@@ -397,7 +409,7 @@ def plan_rows(text):
             raise SystemExit("run_tiers: %s keeps its run row's image and "
                              "has no run row" % f.id)
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
-        if fl - {"KEEP_CRYPT", "KEEP_PEEK", "KEEP_ZLIB"}:
+        if fl - {"KEEP_PEEK", "KEEP_ZLIB"} - set(CIPHER_FLAGS):
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
         if f.group is not None:
@@ -432,20 +444,46 @@ def keep_sets(path=PLAN):
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
+            ("cs & CS_DES", "OVL_ID_CRYPTDES - OVL_ID_CRYPT"),
+            ("cs & CS_RC4", "OVL_ID_CRYPTRC4 - OVL_ID_CRYPT"),
+            ("cs & CS_CPT", "OVL_ID_CRYPTCPT - OVL_ID_CRYPT"),
+            ("cs & CS_ZIP", "OVL_ID_CRYPTZIP - OVL_ID_CRYPT"),
+            ("cs & CS_AES", "OVL_ID_CRYPTAES - OVL_ID_CRYPT"),
             ("fmt < UNC_FORMAT__COUNT && gIsSet[fmt]",
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want or \
             "k = shared_images(out + 2, k);" not in text:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads the method loop and seven keeps, "
+                         "— this model reads the method loop and twelve keeps, "
                          "and the shared images beside them: %r" % keeps)
+    # The cipher images a code keeps beside CRYPT, read from the plan's own
+    # table: gCipherSet's entries, bits CS_* by the images the plan lists
+    # them for. A zip's two are both charged (its directory tells them
+    # apart, which this model does not read).
+    bits = {n: int(v) for n, v in re.findall(r"#define\s+(CS_\w+)\s+(\d+)",
+                                             text)}
+    ci = dict(("CS_" + n, "OVL_ID_" + i) for n, i in
+              re.findall(r"cs\s*&\s*CS_(\w+)\)\s*\*k\+\+\s*=\s*"
+                         r"OVL_ID_(\w+)\s*-\s*OVL_ID_CRYPT;", text))
+    m = re.search(r"gCipherSet\[8\]\s*=\s*\{([^}]*)\}", text)
+    if not m or not bits or len(ci) != 5:
+        raise SystemExit("run_tiers: the plan's gCipherSet changed shape")
+    cset = []
+    for e in m.group(1).split(","):
+        e = e.strip()
+        if e:
+            cset.append(frozenset(ci[n] for n in re.findall(r"CS_\w+", e)))
+    if len(cset) != 8 or {n for n in ci} != set(bits):
+        raise SystemExit("run_tiers: the plan's gCipherSet changed shape")
     out = {"default": frozenset()}
     for fmt, image, fl in plan_rows(text):
         if "KEEP_PEEK" in fl:
             continue                     # an envelope: peek_rows()
         keep = {image}
-        if "KEEP_CRYPT" in fl:
-            keep.add("OVL_ID_CRYPT")
+        for flag, code in CIPHER_FLAGS.items():
+            if flag in fl:
+                keep.add("OVL_ID_CRYPT")
+                keep |= cset[code]
         if "KEEP_ZLIB" in fl:
             keep.add("OVL_ID_EXO")
         # A method group's images (src/unc_images.h): all of them. The
@@ -476,7 +514,8 @@ def cipher_release(path=PLAN):
     text = CCOMMENT.sub(" ", open(path, encoding="utf-8").read())
     m = re.search(r"if\s*\(\s*\(row\s*&\s*KEEP_CRYPT\)\s*&&\s*\(([^;{}]*?)\)"
                   r"\s*\)\s*\{[^{}]*?OVL_ARCHIVE_ENCRYPTED[^{}]*?"
-                  r"if\s*\(\s*enc\s*==\s*UNC_ENC_NO\s*\)\s*row\s*&=\s*~KEEP_CRYPT",
+                  r"if\s*\(\s*enc\s*==\s*UNC_ENC_NO\s*\)\s*row\s*&=\s*"
+                  r"~\(KEEP_CRYPT\s*\|\s*KEEP_CIPHERS\)",
                   text)
     if not m:
         raise SystemExit("run_tiers: the loader's cipher release changed "
@@ -569,7 +608,7 @@ def peek_keep(ident, path, base, keep, peek, release, ask, fmts):
         return frozenset()
     k = set(keep[inner]) | {peek[ident], "OVL_ID_SNIFF", "OVL_ID_SEGSETUP"}
     if inner in release and enc == "no":
-        k.discard("OVL_ID_CRYPT")
+        k -= CIPHER_IMAGES
     return frozenset(k)
 
 
@@ -818,7 +857,7 @@ def sweep_shipped(binary, fixtures, base, fixdir, keep, fmts, tmp,
                               fmts)
             elif ident in release and "OVL_ID_CRYPT" in k and \
                     ask(path) == "no":
-                k = k - {"OVL_ID_CRYPT"}
+                k = k - CIPHER_IMAGES
             budget = base + gain(k)
             r = subprocess.run([binary, "t", "-nr", "--budget", str(budget),
                                 path], capture_output=True, text=True)

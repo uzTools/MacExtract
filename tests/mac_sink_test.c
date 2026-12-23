@@ -1875,6 +1875,12 @@ int main(int argc, char **argv)
     sk.comment = sink_comment;
 
     memset(&opt, 0, sizeof opt);
+    /* $MACSINK_PASSWORD answers every ask (an encrypted archive from
+     * tools/synth_crypt.py: tests/run_overlay_host.sh, the ciphers' images). */
+    if (getenv("MACSINK_PASSWORD")) {
+        opt.password = (const uint8_t *)getenv("MACSINK_PASSWORD");
+        opt.password_len = (uint16_t)strlen(getenv("MACSINK_PASSWORD"));
+    }
 
 #ifdef UNC_AT_OVERLAY
     /* The two calls mac/macextract_mac.c makes, in its order: preload while

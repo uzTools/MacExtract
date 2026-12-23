@@ -369,6 +369,43 @@ CALL_SHIMS = {}
 for _c in unc_images.calls():
     CALL_SHIMS.setdefault("ovl_%s.c" % _c.shim, []).append(
         (_c.image.lower(), _c.func))
+# The cipher images (src/unc_images.h, CRYPT and the CRYPT* rows): every
+# shim in mac/ovl_shim.c that enters them enters CRYPT, whose ovl_main holds
+# the XOR ciphers and passes every other entry on through the host's `call`
+# to the image that holds it (tools/overlay/ovl_cryptmain.h). One image's
+# ovl_main is each one's own, so the call chain is the shim, CRYPT's
+# ovl_main, ovl_call, that image's ovl_main and the function.
+CRYPT_SHIMS = frozenset((
+    "unc_crypt_apply", "unc_crypt_packit_xor", "unc_crypt_rc4",
+    "unc_crypt_xor", "unc_crypt_cpt", "unc_crypt_packit_des",
+    "unc_crypt_free", "unc_crypt_zip", "unc_crypt_sit", "unc_crypt_pf",
+    "unc_crypt_sit5_key", "unc_crypt_winzip_aes", "unc_hmac_final",
+    "unc_password", "unc_resfork_find"))
+# What each shim passes on, by the image that holds it. CALL_SHIMS below is
+# the union, for ovl_main's own call site; a shim's chain is its own entry.
+CRYPT_FWD = {
+    "unc_crypt_apply": [(i, "unc_crypt_apply") for i in
+                        ("cryptdes", "cryptrc4", "cryptcpt", "cryptzip",
+                         "cryptaes")],
+    "unc_crypt_sit": [("cryptdes", "unc_crypt_sit")],
+    "unc_crypt_packit_des": [("cryptdes", "unc_crypt_packit_des")],
+    "unc_resfork_find": [("cryptdes", "unc_resfork_find")],
+    "unc_crypt_rc4": [("cryptrc4", "unc_crypt_rc4")],
+    "unc_crypt_pf": [("cryptrc4", "unc_crypt_pf")],
+    "unc_crypt_sit5_key": [("cryptrc4", "unc_crypt_sit5_key")],
+    "unc_crypt_cpt": [("cryptcpt", "unc_crypt_cpt")],
+    "unc_crypt_zip": [("cryptzip", "unc_crypt_zip")],
+    "unc_crypt_winzip_aes": [("cryptaes", "unc_crypt_winzip_aes")],
+    "unc_hmac_final": [("cryptaes", "unc_hmac_final")]}
+CALL_SHIMS["ovl_crypt.c"] = [
+    ("cryptdes", "unc_crypt_apply"), ("cryptdes", "unc_crypt_sit"),
+    ("cryptdes", "unc_crypt_packit_des"), ("cryptdes", "unc_resfork_find"),
+    ("cryptrc4", "unc_crypt_apply"), ("cryptrc4", "unc_crypt_rc4"),
+    ("cryptrc4", "unc_crypt_pf"), ("cryptrc4", "unc_crypt_sit5_key"),
+    ("cryptcpt", "unc_crypt_apply"), ("cryptcpt", "unc_crypt_cpt"),
+    ("cryptzip", "unc_crypt_apply"), ("cryptzip", "unc_crypt_zip"),
+    ("cryptaes", "unc_crypt_apply"), ("cryptaes", "unc_crypt_winzip_aes"),
+    ("cryptaes", "unc_hmac_final")]
 SHARED_READER = {"unc_gzip_extract": "exo", "unc_zip_extract": "zip",
                  "unc_cpt_extract": "cpt", "unc_dd_extract": "dd"}
 # ovl_call (mac/ovl_shim.c): an image entered by id. Its targets are its
@@ -452,7 +489,7 @@ def check_rules():
     setup = re.compile(r"\bunc_crypt_(zip|sit|cpt|packit_des|packit_xor|rc4|"
                        r"xor|pf|winzip_aes)\s*\(")
     files = sorted(f for f in os.listdir(os.path.join(ROOT, "src"))
-                   if f.endswith(".c") and f != "unc_crypt.c" and
+                   if f.endswith(".c") and f not in ("unc_crypt.c", "unc_crypt_zip.c") and
                    setup.search(open(os.path.join(ROOT, "src", f)).read()))
     if files != sorted(CIPHER_FILES):
         die("the files that set a cipher up are %s; CIPHER_FILES says %s"
@@ -937,6 +974,8 @@ class Graph:
                                             "INT_KEYED_AL"):
             if f.name in SHARED_SHIMS:
                 return []          # per shim: clone_decoder_shims()
+            if f.name in CRYPT_SHIMS:
+                return [(self.crypt_entry(f.name), "image")]
             return [(self.dispatch(self.image_of(f.name), f.name), "image")]
         for nf in (last + "@" + fil, last):
             if nf in NOT_FOLLOWED:
@@ -983,6 +1022,26 @@ class Graph:
         self.fns[k] = f
         self.edges[k] = [((img, name), False, "")] if name else []
         return k
+
+    def crypt_entry(self, name):
+        """CRYPT's ovl_main as entered for the shim `name`: its own frame,
+        then the function where CRYPT holds it, and ovl_call into the image
+        that holds it where it does not (tools/overlay/ovl_cryptmain.h)."""
+        ck = ("clone", "crypt_main", name)
+        if ck in self.fns:
+            return ck
+        base = self.fns[("crypt", "ovl_main")]
+        c = Fn(ck, "crypt", base.unit, "ovl_main")
+        c.su, c.link, c.kind = base.su, base.link, base.kind
+        self.fns[ck] = c
+        es = []
+        if ("crypt", name) in self.fns:
+            es.append((("crypt", name), False, ""))
+        if name in CRYPT_FWD:
+            es.append((self.call_clone("crypt:" + name, CRYPT_FWD[name]),
+                       False, "image"))
+        self.edges[ck] = es
+        return ck
 
     def call_clone(self, tag, targets):
         """ovl_call (mac/ovl_shim.c), as called by `tag`: its own frame

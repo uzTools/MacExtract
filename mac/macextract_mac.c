@@ -4536,6 +4536,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.password_len = 0;
     opt.ask = NULL;
     opt.mkey = NULL;
+#if defined(UNC_MAC_AUTOTEST) && defined(UNC_AT_PASSWORD)
+    opt.password = (const uint8_t *)"secret";
+    opt.password_len = 6;
+#endif
 #ifndef UNC_MAC_AUTOTEST
     {
         short i;

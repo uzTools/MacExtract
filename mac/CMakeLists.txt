@@ -431,6 +431,11 @@ target_compile_options(MacExtract PRIVATE -mcpu=68000 -Os -Wno-multichar
                        # and release call sites are guarded with it, and they
                        # are in every build but the resident control one.
                        ${OVL_COMPILE_DEFS}
+                       # UNC_AT_PASSWORD: the autotest answers every ask with the
+                       # password "secret", so that a timing or a budget run
+                       # reaches the ciphers (tools/vmac/README.md). Not StuffIt
+                       # classic, whose 'MKey' the autotest does not load.
+                       $<$<BOOL:$ENV{UNC_AT_PASSWORD}>:-DUNC_AT_PASSWORD>
                        $<$<BOOL:$ENV{UNC_AT_META}>:-DUNC_AT_META>
                        # UNC_AT_DTCOMMENT: the report file ends with what the
                        # volume answers PBHGetVolParms and PBDTGetPath, and

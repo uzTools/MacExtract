@@ -92,6 +92,21 @@
  * Notes on single images (what was in overlay.h beside their ids):
  *   CPT       Compact Pro, and its sets' match. DiskDoubler left it
  *             2026-12-19 (DD).
+ *   CRYPT, CRYPTDES, CRYPTRC4, CRYPTCPT, CRYPTZIP, CRYPTAES   the ciphers,
+ *             one image (CRYPT, id 128) until 2026-12-22 that every archive
+ *             that might be encrypted kept whole: src/unc_crypt.c compiled
+ *             by group (UNC_CRYPT_GROUPS), the entry of each in
+ *             tools/overlay/ovl_cryptmain.h. CRYPT holds the password, the
+ *             table's release and ARC's and PackIt PMa5's XOR, and passes
+ *             every other entry on, through the host's `call`, to the image
+ *             that holds it: DES (StuffIt classic's three, PackIt PMa6, and
+ *             the 'MKey' walk), RC4 with MD5 (StuffIt 5, Private File),
+ *             Compact Pro's, zip's traditional cipher (with the four-bit
+ *             CRC-32) and WinZip's AES. A format keeps CRYPT and the one
+ *             beside it that its entries can need (mac/release_plan.inc.c,
+ *             gCipherSet); a zip's directory tells its two apart. CRYPT is
+ *             also the image ovl_call answers a format with no run row
+ *             from, whose self-test it keeps (id 128).
  *   TEXT      MIME. uuencode and base64 left it 2026-12-20 (UUB64): a MIME
  *             part may be either, and calls it through the host's `call`.
  *   STUFFIT, SIT5, SITDEC   StuffIt classic's container, StuffIt 5's, and
@@ -164,7 +179,7 @@
 #define UNC_IMAGES_H
 
 #define UNC_IMAGES(IMAGE) \
-    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !unc_crypt.c ovl_crcsmall.c") \
+    IMAGE(CRYPT, 128, INFRA, "ovl_crypt.c !+unc_crypt.c") \
     IMAGE(SPACESAVER, 129, CONTAINER, "ovl_spacesaver.c ovl_sscall.c $B/ovl_forwards_gen.c " \
                                       "!fmt_spacesaver.c fmt_spacesaver_probe.c") \
     IMAGE(CPT, 130, CONTAINER, "ovl_cpt.c $B/ovl_forwards_gen.c !fmt_cpt.c fmt_cptseg.c") \
@@ -250,7 +265,12 @@
     IMAGE(TOME, 176, CONTAINER, "ovl_tome.c $B/ovl_forwards_gen.c !fmt_tome.c") \
     IMAGE(SIT5, 177, CONTAINER, "ovl_sit5.c $B/ovl_sitdeccall.c $B/ovl_forwards_gen.c " \
                                 "!fmt_sit5.c fmt_sit5_probe.c") \
-    IMAGE(SITDEC, 178, METHOD, "ovl_sitdec.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sitdec.c")
+    IMAGE(SITDEC, 178, METHOD, "ovl_sitdec.c ovl_sitcall.c $B/ovl_forwards_gen.c !fmt_sitdec.c") \
+    IMAGE(CRYPTDES, 179, INFRA, "ovl_cryptdes.c !+unc_crypt.c") \
+    IMAGE(CRYPTRC4, 180, INFRA, "ovl_cryptrc4.c !+unc_crypt.c") \
+    IMAGE(CRYPTCPT, 181, INFRA, "ovl_cryptcpt.c !+unc_crypt.c") \
+    IMAGE(CRYPTZIP, 182, INFRA, "ovl_cryptzip.c !unc_crypt_zip.c ovl_crcsmall.c !+unc_crypt.c") \
+    IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

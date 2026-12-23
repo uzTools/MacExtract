@@ -1,17 +1,22 @@
-/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for the ciphers.
+/* ovl_crcsmall.c — CRC-16/XMODEM and CRC-32 four bits at a time, for zip's
+ * cipher.
  * SPDX-License-Identifier: 0BSD
  *
- * The ciphers' image (ovl_crypt) calls unc_crc32 for the zip cipher, a byte
- * a call (ovl_crypt.c). The byte-wide tables of src/unc_crc_xmodem.c and
- * src/unc_crc_32.c are 1,536 B;
- * these are 96 B of table and two lookups a byte (DECISIONS.md 2026-12-21,
- * *the three CRC tables*). Same names, same results.
+ * The zip cipher's image (ovl_cryptzip) calls unc_crc32 for its key update,
+ * a byte a call (src/unc_crypt_zip.c). The byte-wide tables of
+ * src/unc_crc_xmodem.c and src/unc_crc_32.c are 1,536 B; these are 96 B of
+ * table and two lookups a byte (DECISIONS.md 2026-12-21, *the three CRC
+ * tables*). Same names, same results. Only the CRC-32 is linked: nothing
+ * else the ciphers hold calls the CRC-16, and --gc-sections drops it.
  *
  * The sniffer's image carried them too, and the byte-wide CRC-16/ARC beside
  * them, until 2026-12-22: it calls the shared images now (src/unc_images.h,
- * CRC32, CRCARC and CRCXM), as every other image does. The ciphers do not,
- * because a share would keep a CRC image with them for the length of an
- * encrypted archive.
+ * CRC32, CRCARC and CRCXM), as every other image does. The zip cipher does
+ * not: its image links no forwards file (that file defines the cipher
+ * entries too), so a call of the shared CRC-32 would be a forward written by
+ * hand that tools/overlay/images.py's USES check cannot see; priced in
+ * DECISIONS.md 2026-12-22, *the ciphers an archive's format names*, not
+ * taken.
  * tools/check_crc_tables.py rebuilds each table from its polynomial and
  * runs these functions against the byte-wide ones.
  *

@@ -98,6 +98,14 @@ def main():
     ap.add_argument("--app", help="MacBinary to run (default: build the "
                                   "interactive application from this tree)")
     ap.add_argument("-o", "--outdir", default="vmac-onedrive")
+    ap.add_argument("--encrypted", choices=("zip", "zip-aes", "cpt", "arc",
+                                            "pit-xor", "pit-des", "sit5"),
+                    help="put tools/synth_crypt.py's encrypted archive of "
+                         "this kind on C instead of the fixture, and type "
+                         "its password (hushnow) at the dialog, so that the "
+                         "swaps counted include those a cipher's image "
+                         "could ask for (DECISIONS.md 2026-12-22, *the "
+                         "ciphers an archive's format names*)")
     ap.add_argument("--drop", action="store_true",
                     help="open two archives on C with Cmd-O instead, and "
                          "print every disk asked for (a measurement)")
@@ -124,7 +132,23 @@ def main():
             f.truncate(800 * 1024)
         hfs("hformat", "-l", vol, img)
     hfs("hmount", me); hfs("hcopy", "-m", appbin, ":MacExtract"); hfs("humount")
-    hfs("hmount", c); hfs("hcopy", "-r", FIXTURE, ":First.sit")
+    hfs("hmount", c)
+    if args.encrypted:
+        sys.path.insert(0, os.path.join(R.REPO, "tools"))
+        import synth_crypt as SC                             # noqa: E402
+        pw = b"hushnow"
+        blob = {"zip": lambda: SC.build_zip_crypt(pw),
+                "zip-aes": lambda: SC.build_zip_aes(pw),
+                "cpt": lambda: SC.build_cpt(pw),
+                "arc": lambda: SC.build_arc_garble(pw),
+                "pit-xor": lambda: SC.build_packit(pw, False),
+                "pit-des": lambda: SC.build_packit(pw, True),
+                "sit5": lambda: SC.build_sit5_rc4(pw)}[args.encrypted]()[0]
+        with open(os.path.join(work, "First.enc"), "wb") as f:
+            f.write(blob)
+        hfs("hcopy", "-r", os.path.join(work, "First.enc"), ":First.sit")
+    else:
+        hfs("hcopy", "-r", FIXTURE, ":First.sit")
     if args.drop:
         # MacExtract's creator, so that the Finder opens both with it.
         hfs("hcopy", "-r", SECOND, ":Second.cpt")
@@ -162,6 +186,17 @@ def main():
         mac.click(*SFPUT_DESKTOP); time.sleep(4)
         mac.click(*SFPUT_BOOT_ROW, double=True); time.sleep(3)
         mac.key("Return")
+        if args.encrypted:
+            # The password dialog, first thing the extraction asks.
+            time.sleep(12)
+            shot("password")
+            for ch in "hushnow":
+                mac.key(ch)
+            shot("typed")
+            mac.key("Return")
+            for i in range(6):
+                time.sleep(1)
+                shot("returned-%d" % i)
         # Counted until the Finder's menu bar is back: MacExtract has quit
         # after its one archive, and what is asked for from then on is the
         # System's (the docstring). Those are answered too, and listed, so
@@ -193,6 +228,7 @@ def main():
           + (", ".join(asked) if asked else "nothing"))
     print("onedrive: after the quit, the System's (not counted): "
           + (", ".join(after) if after else "nothing"))
+    print("onedrive: written: %s" % ", ".join("/".join(n) for n in wrote[:8]))
     print("onedrive: %d files written onto the boot disk; %s" % (
         len(wrote), "quit %d s after Save" % quit_at if quit_at is not None
         else "MacExtract had not quit after 400 s"))

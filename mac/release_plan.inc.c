@@ -27,7 +27,12 @@
  * knows — unless the archive says otherwise before anything is decoded
  * (release_plan below): Compact Pro's and zip's directory, StuffIt 5's
  * header, and a listing of StuffIt classic or PackIt that saw every entry.
- * ARC alone has nothing to read for them. A format's METHOD GROUP
+ * ARC alone has nothing to read for them. Which ciphers it keeps is the
+ * format's own (KEEP_CIPHER, gCipherSet): CRYPT, which holds the password
+ * and ARC's XOR, and the one image beside it that holds the cipher its
+ * entries can be encrypted with; a zip's two are told apart by its
+ * directory (DECISIONS.md 2026-12-22, *the ciphers an archive's format
+ * names*). A format's METHOD GROUP
  * (src/unc_images.h) is images that its archive's own headers choose among
  * — StuffIt's methods, zip's Shrink, Reduce and Implode, SuperDisk!'s
  * SlowFastA and SlowFastB, ARC's Crushed and Distilled, and the rest —
@@ -66,7 +71,22 @@
 #define KEEP_CRYPT  0x80
 #define KEEP_ZLIB   0x100
 #define KEEP_GROUP_SHIFT 9
-#define KEEP_GROUP(row) ((row) >> KEEP_GROUP_SHIFT)
+/* Which ciphers a format that may be encrypted can have, in the top three
+ * bits of the word (with KEEP_CRYPT, which says it may be): CRYPT, which
+ * every one keeps for the password and for ARC's and PackIt PMa5's XOR, and
+ * beside it the image of the one cipher a format's entries can be
+ * encrypted with: StuffIt classic's and PackIt PMa6's DES, StuffIt 5's RC4,
+ * Compact Pro's, and zip's two, which its directory then tells apart
+ * (cipher_images). 0 is every one. */
+#define KEEP_CIPHER_SHIFT 13
+#define KEEP_CIPHERS      0xE000
+#define KEEP_CIPHER(c)    ((c) << KEEP_CIPHER_SHIFT)
+#define KEEP_CRYPT_XOR    (KEEP_CRYPT | KEEP_CIPHER(1))
+#define KEEP_CRYPT_DES    (KEEP_CRYPT | KEEP_CIPHER(2))
+#define KEEP_CRYPT_RC4    (KEEP_CRYPT | KEEP_CIPHER(3))
+#define KEEP_CRYPT_CPT    (KEEP_CRYPT | KEEP_CIPHER(4))
+#define KEEP_CRYPT_ZIP    (KEEP_CRYPT | KEEP_CIPHER(5))
+#define KEEP_GROUP(row) (((row) >> KEEP_GROUP_SHIFT) & 0xf)
 #define KEEP_IMAGE_MASK 0x3f
 /* Group numbers, from 1, in src/unc_images.h's order. */
 #define MG_ENUM(g, listed) MG_##g,
@@ -100,7 +120,7 @@ static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
  * own reader: the sniffer for the layer under it, the readers of the two
  * formats only an END can name — Compact Pro's index, SuperDisk!'s last
  * record (src/unc_peek.c) — SuperDisk!'s LZSS methods, which nothing before
- * its blocks says it needs, and the ciphers Compact Pro may want. A layer
+ * its blocks says it needs, and the ciphers Compact Pro may want (CRYPT and its own). A layer
  * that is anything else reads the bundle again, as under a peek that was
  * wrong (mac/ovl_load_eager.c). Each an offset from 128. */
 /* A set scheme, which keeps its run-time shell code (ovl_segrun.c): the
@@ -116,7 +136,7 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
     OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
-    OVL_ID_SDLZ - OVL_ID_CRYPT, 0
+    OVL_ID_SDLZ - OVL_ID_CRYPT, 0, OVL_ID_CRYPTCPT - OVL_ID_CRYPT
 };
 
 /* The shared images (the CRCs and the codecs; src/unc_images.h, UNC_IMAGE_USES)
@@ -125,7 +145,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_SITDEC - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_CRYPTAES - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -300,6 +320,21 @@ static unsigned char *meth_images(int32_t m, unsigned grp, unsigned char *k)
     return k;
 }
 
+/* The cipher images a format keeps beside CRYPT (src/unc_images.h, the
+ * CRYPT* rows), a bit each, by the code in its keep word (KEEP_CIPHER): 0
+ * is every one, for a row that names none. A zip's two are told apart by
+ * its directory (unc_zip_scan, `zc` in release_plan). */
+#define CS_DES 1
+#define CS_RC4 2
+#define CS_CPT 4
+#define CS_ZIP 8
+#define CS_AES 16
+static const unsigned char gCipherSet[8] = {
+    CS_DES | CS_RC4 | CS_CPT | CS_ZIP | CS_AES,     /* none named: every one */
+    0,                                              /* XOR: CRYPT's own */
+    CS_DES, CS_RC4, CS_CPT, CS_ZIP | CS_AES, 0, 0
+};
+
 /* What the layer under a peeked envelope gives back, kept by the plan for
  * it: the envelope's own reader and the format the peek named. In .data
  * (an image carries no .bss), set by every plan that peeks. */
@@ -359,8 +394,10 @@ static void release_layer(const OverlayHost *host, unsigned char *bundle,
                 dir_drop(bundle, OVL_ID_CRYPT + p->image);
         /* And the ciphers, for a classic archive none of whose entries said
          * it was encrypted (a StuffIt 5 one's peek has answered). */
-        if (gLayerAs == UNC_FORMAT_SIT && m >= 0 && !(m & 0x20000L))
+        if (gLayerAs == UNC_FORMAT_SIT && m >= 0 && !(m & 0x20000L)) {
             dir_drop(bundle, OVL_ID_CRYPT);
+            dir_drop(bundle, OVL_ID_CRYPTDES);
+        }
     }
     dir_drop(bundle, OVL_ID_SEGSETUP);
     shared_resync(bundle);
@@ -389,6 +426,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     unsigned row, grp, want, inner = 0;
     int enc = UNC_ENC_UNKNOWN;
     int32_t zm = -1;        /* a zip's methods, from its directory's walk */
+    unsigned zc = CS_ZIP | CS_AES;  /* and the ciphers its directory names */
+    unsigned cs;            /* the cipher images beside CRYPT */
     int32_t m = -1;         /* what a count or a listing of it names */
     UncFormat as = fmt;     /* whose rules the ciphers and zipold follow */
 
@@ -441,8 +480,14 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     if (fmt == UNC_FORMAT_ZIP && sniff) {
         int32_t zr = host->call(OVL_ID_SNIFF, OVL_ZIP_SCAN, io, NULL);
         enc = (int)(zr & 3) - 1;
-        zm = zr >> 2;
+        zm = (zr >> 2) & (2 * UNC_ZIP_SCAN_NOMETH - 1);
         if (zm >= UNC_ZIP_SCAN_NOMETH) zm = -1;
+        /* An encrypted record's method says which: 99 is WinZip's AES. */
+        if (enc == UNC_ENC_YES && ((zr >> UNC_ZIP_SCAN_CIPHER) & 3))
+            zc = (((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_ZIPCRYPT)
+                      ? CS_ZIP : 0) |
+                 (((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_AES)
+                      ? CS_AES : 0);
     }
 
     /* Compact Pro and zip keep a per-entry encryption flag in a directory
@@ -464,7 +509,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         if (as == fmt && sniff && fmt != UNC_FORMAT_ZIP)
             enc = (int)host->call(OVL_ID_SNIFF, OVL_ARCHIVE_ENCRYPTED, io,
                                   (void *)(long)fmt);
-        if (enc == UNC_ENC_NO) row &= ~KEEP_CRYPT;
+        if (enc == UNC_ENC_NO) row &= ~(KEEP_CRYPT | KEEP_CIPHERS);
     }
 
     /* StuffIt's and PackIt's headers say per entry too, and what their
@@ -484,7 +529,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     if ((row & KEEP_CRYPT) && as == fmt &&
         (fmt == UNC_FORMAT_SIT || fmt == UNC_FORMAT_PACKIT) &&
         m >= 0 && !(m & 0x20000L))
-        row &= ~KEEP_CRYPT;
+        row &= ~(KEEP_CRYPT | KEEP_CIPHERS);
 
     out[0] = 0;
     out[1] = (unsigned char)want;
@@ -497,7 +542,16 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (grp) k = meth_images(m, grp, k);
+    cs = gCipherSet[(row & KEEP_CIPHERS) >> KEEP_CIPHER_SHIFT];
+    cs &= (unsigned)~(CS_ZIP | CS_AES) | zc;    /* a zip's directory */
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
+    if (row & KEEP_CRYPT) {
+        if (cs & CS_DES) *k++ = OVL_ID_CRYPTDES - OVL_ID_CRYPT;
+        if (cs & CS_RC4) *k++ = OVL_ID_CRYPTRC4 - OVL_ID_CRYPT;
+        if (cs & CS_CPT) *k++ = OVL_ID_CRYPTCPT - OVL_ID_CRYPT;
+        if (cs & CS_ZIP) *k++ = OVL_ID_CRYPTZIP - OVL_ID_CRYPT;
+        if (cs & CS_AES) *k++ = OVL_ID_CRYPTAES - OVL_ID_CRYPT;
+    }
     /* And a set its own shell code, which asks for and opens each part as
      * the join reaches it (mac/seg_run.inc.c). */
     if (fmt < UNC_FORMAT__COUNT && gIsSet[fmt])

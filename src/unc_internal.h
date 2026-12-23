@@ -211,6 +211,11 @@ static inline void unc_crypt_init(UncCrypt *cr)
     cr->tabkind = 0;
 }
 
+/* Reset a UncCrypt to `kind` (the table it holds stays, for the caller to
+ * free): what every key setup starts with. Not static, because zip's lives
+ * in a file of its own (unc_crypt_zip.c). */
+void unc_crypt_clear(UncCrypt *cr, int kind, uint32_t blocksize);
+
 /* Give the table back. Safe on a UncCrypt that never needed one. */
 void unc_crypt_free(UncCrypt *cr, UncAlloc *al);
 
@@ -1447,6 +1452,12 @@ int unc_archive_encrypted(UncFormat fmt, UncIO *io);
  * set, Zip64, damage), which a caller treats as every method. */
 #define UNC_ZIP_SCAN_NOMETH 0x10000L
 #define UNC_ZIP_SCAN_NONE   (UNC_ZIP_SCAN_NOMETH << 2)
+/* And above those, from bit UNC_ZIP_SCAN_CIPHER, which ciphers the
+ * encrypted records need: bit 0 the traditional one, bit 1 WinZip's AES (a
+ * record whose method is 99). Meaningful where the answer is YES. */
+#define UNC_ZIP_SCAN_CIPHER 19
+#define UNC_ZIP_SCAN_ZIPCRYPT 1
+#define UNC_ZIP_SCAN_AES      2
 int32_t unc_zip_scan(UncIO *io);
 
 /* What the envelope `io` holds, sniffed from the first bytes of its payload

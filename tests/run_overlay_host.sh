@@ -240,10 +240,11 @@ fi
 # ---------------------------------------------------------------------------
 build_sink() {  # <out> <loader.c|""> <defs>
     out=$1; loader=$2; defs=$3
-    eval "$M68K -std=gnu99 $INC $defs \
+    eval "$M68K -std=gnu99 $SINK_EXTRA $INC $defs \
         tests/mac_sink_test.c $loader -o $out" 2>$B/cc.log \
         || { grep -v multi-char $B/cc.log | head -20; fail "building $out"; }
 }
+SINK_EXTRA=""
 echo "overlay-host: extraction through the images (qemu-m68k)"
 build_sink $B/sink_eager "tests/ovlbox/ovlbox.c tests/ovlbox/ovlbox_plan.c mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_eager.c $RESIDENT_SRC" "$SINK_DEFS"
 build_sink $B/sink_lazy  "tests/ovlbox/ovlbox.c mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_lazy.c $RESIDENT_SRC"  "$SINK_DEFS"
@@ -272,9 +273,9 @@ ORACLE_FIXTURES=$(sed -n '/^FIXTURES="/,/"$/p;/^BOTHFORK_FIXTURES="/,/"$/p' \
                   tests/run_mac_sink.sh | sed 's/^[A-Z_]*="//; s/"$//; s/\\$//')
 # One per image, smallest first because every run is emulated. Between them
 # these reach every image but the ciphers' (every one of them runs the
-# sniffer's); the ciphers are loaded and kept
-# by the loader lane above, and no fixture here can exercise them because the
-# sink harness has no password to give.
+# sniffer's); the ciphers' images are reached by the encrypted archives below
+# (the corpus has none, and the sink harness takes a password from
+# $MACSINK_PASSWORD).
 CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   derived-keyAhead.cpt ddtf-dd377dda-testfile.png
                   lhasa-maclha-l1_subdir.lzh arc2pak1.pak synth-now-mixed.now
@@ -334,13 +335,56 @@ for fx in $CONTROL_FIXTURES; do
 done
 echo "overlay-host: $perimage fixture(s) identical to the resident build, both lifetimes"
 
+# The ciphers' images, which no fixture above reaches (the corpus holds
+# nothing encrypted): tools/synth_crypt.py's archive of each cipher but
+# StuffIt classic's (its 'MKey' is the shell's to read from a resource fork),
+# extracted with the password through the images, against the resident build
+# of the same engine with the same password. The control must succeed, so a
+# run in which a cipher image is not kept (CRYPT forwards to the image that
+# holds the cipher, and an image the release did not keep answers
+# UNC_ERR_MEM) differs from it. DECISIONS.md 2026-12-22, *the ciphers an
+# archive's format names*.
+ENC=$B/enc
+mkdir -p $ENC
+for k in sit5-rc4 packit-xor packit-des cpt arc-garble zip-crypt zip-aes \
+         zip-aes128; do
+    python3 tools/synth_crypt.py --kind $k --password hushnow \
+        -o $ENC/$k.bin >/dev/null || fail "synth_crypt $k"
+done
+encrypted_lane() {   # <sink binary suffix: eager|lazy|resident> <archive> <out>
+    if [ "$1" = resident ]; then
+        MACSINK_PASSWORD=hushnow qemu-m68k $B/sink_resident "$2" "$3" \
+            >/dev/null 2>&1
+    else
+        MACSINK_PASSWORD=hushnow OVLBOX_IMAGES=$B/manifest_$1.txt \
+            qemu-m68k $B/sink_$1 "$2" "$3" >/dev/null 2>&1
+    fi
+}
+encgraded=0
+for fx in $ENC/*.bin; do
+    ctl=$(mktemp -d)
+    encrypted_lane resident "$fx" "$ctl" \
+        || { rm -rf "$ctl"; fail "the resident build did not extract $fx with its password"; }
+    for lane in eager lazy; do
+        out=$(mktemp -d)
+        encrypted_lane $lane "$fx" "$out" \
+            || { rm -rf "$out" "$ctl"; fail "$lane: $(basename $fx) did not extract through its cipher image"; }
+        diff -r "$ctl" "$out" >/dev/null \
+            || { rm -rf "$out" "$ctl"; fail "$lane: $(basename $fx) differs from the resident build"; }
+        rm -rf "$out"
+    done
+    rm -rf "$ctl"
+    encgraded=$((encgraded + 1))
+done
+echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher images, identical to the resident build, both lifetimes"
+
 # ---------------------------------------------------------------------------
 # Can it fail? Five breaks, each of which a green run must catch. This is the
 # project's rule about tests that cannot fail, applied to the newest suite
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? six breaks in the loader, eight in the plan's table"
+    echo "overlay-host: can it fail? six breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -428,6 +472,56 @@ if [ "$1" = "--mutate" ]; then
     # missing from an image's row and one given to another.
     gmut "SpaceSaver's Alg 3 and 4 without the bit reader" "USES(SSALG, UNC_SHARED(BITIN))" "USES(SSALG, UNC_SHARED(CRCXM))"
     gmut "AppleLink's LZW swapped for LZAH" "USES(SQP, UNC_SHARED(LZW))" "USES(SQP, UNC_SHARED(LZAH))"
+    # The ciphers' images: which of them a format keeps. The golden table
+    # catches a cipher image not kept, one given to a format that cannot have
+    # it, and a zip's two told apart wrongly; and an encrypted archive
+    # extracted through the images fails where its cipher image is not kept
+    # and passes where another's is not.
+    pmut() {
+        name=$1; old=$2; new=$3
+        rm -rf $MUT; mkdir -p $MUT
+        cp mac/release_plan.inc.c $MUT/
+        python3 tests/ovlbox/mutate.py "$MUT/release_plan.inc.c" "$old" "$new" \
+            || fail "the mutation '$name' did not apply"
+        build_golden $B/mut_golden "-I$MUT"
+        if $B/mut_golden check tests/ovlbox/plan_golden.txt >/dev/null 2>&1; then
+            echo "  NOT CAUGHT: $name" >&2
+            fail "the plan's golden test passed with '$name' broken"
+        fi
+        echo "  caught: $name"
+    }
+    pmut "StuffIt's DES image not kept" \
+        "if (cs & CS_DES) *k++ = OVL_ID_CRYPTDES - OVL_ID_CRYPT;" "/* not kept */"
+    pmut "ARC given the DES image" "    0,                                              /* XOR: CRYPT's own */" \
+        "    CS_DES,                                         /* XOR: CRYPT's own */"
+    pmut "a zip's AES kept for the traditional cipher" \
+        "(((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_AES)" "(((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_ZIPCRYPT)"
+    for k in packit-des:CS_DES packit-xor:CS_DES zip-aes:CS_AES zip-crypt:CS_AES \
+             cpt:CS_CPT sit5-rc4:CS_RC4 arc-garble:CS_DES; do
+        arc=${k%%:*}; img=${k##*:}
+        rm -rf $MUT; mkdir -p $MUT
+        cp mac/release_plan.inc.c $MUT/
+        python3 tests/ovlbox/mutate.py "$MUT/release_plan.inc.c" \
+            "if (cs & $img) *k++ =" "if (0 && (cs & $img)) *k++ =" \
+            || fail "the mutation '$img' did not apply"
+        SINK_EXTRA="-I$MUT"
+        build_sink $B/sink_mut "tests/ovlbox/ovlbox.c tests/ovlbox/ovlbox_plan.c mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_eager.c $RESIDENT_SRC" "$SINK_DEFS"
+        SINK_EXTRA=""
+        ctl=$(mktemp -d); out=$(mktemp -d)
+        encrypted_lane resident "$ENC/$arc.bin" "$ctl" || fail "the control did not extract $arc"
+        if MACSINK_PASSWORD=hushnow OVLBOX_IMAGES=$B/manifest_eager.txt \
+               qemu-m68k $B/sink_mut "$ENC/$arc.bin" "$out" >/dev/null 2>&1 \
+           && diff -r "$ctl" "$out" >/dev/null; then same=1; else same=0; fi
+        rm -rf "$ctl" "$out"
+        # The archive that needs the image must come out differently, the
+        # one that does not (a cipher of another image) the same.
+        case "$k" in
+        packit-des:*|zip-aes:*|cpt:*|sit5-rc4:*)
+            [ $same = 0 ] || fail "$arc extracted with $img not kept" ;;
+        *)  [ $same = 1 ] || fail "$arc failed with $img not kept, which it does not need" ;;
+        esac
+        echo "  caught: $img not kept, $arc $([ $same = 1 ] && echo unaffected || echo fails)"
+    done
 fi
 
 echo "overlay-host: ok"

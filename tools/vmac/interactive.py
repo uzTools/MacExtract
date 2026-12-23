@@ -2887,6 +2887,12 @@ def phase_password(args, appbin, workdir, shot):
         if kind == "zip":
             blob, _ = SC.build_zip_crypt(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
+        elif kind == "zip-aes":
+            blob, _ = SC.build_zip_aes(password.encode("mac_roman"))
+            cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
+        elif kind == "sit5":
+            blob, _ = SC.build_sit5_rc4(password.encode("mac_roman"))
+            cases = list(SC.SIT5_CASES)
         elif kind in ("pit-xor", "pit-des"):
             # PackIt's PMa5 / PMa6 and ARC's garble: no directory and no
             # flag the release could read, so the shipped build keeps the
@@ -2904,7 +2910,8 @@ def phase_password(args, appbin, workdir, shot):
         else:
             blob, _ = SC.build_cpt(password.encode("mac_roman"))
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
-        ext = {"pit-xor": "pit", "pit-des": "pit"}.get(kind, kind)
+        ext = {"pit-xor": "pit", "pit-des": "pit", "zip-aes": "zip",
+               "sit5": "sit"}.get(kind, kind)
         apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
         R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
@@ -2950,8 +2957,13 @@ def phase_password(args, appbin, workdir, shot):
             for i, wait in enumerate((2.0, 6.0, 12.0)):
                 time.sleep(wait)
                 shot(mac, "pw-6%c-ticking.png" % "abc"[i])
-        mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
-                   timeout=args.complete_timeout)
+        # WinZip's AES derives its key with 4,000 SHA-1 blocks an entry, and
+        # the progress window does not repaint while it does: minutes of a
+        # static screen on a Mac Plus, which is not a finished extraction.
+        mac.settle(scratch, interval=5.0,
+                   quiet=900.0 if kind == "zip-aes" else EXTRACT_QUIET,
+                   timeout=max(args.complete_timeout, 3000.0)
+                   if kind == "zip-aes" else args.complete_timeout)
         shot(mac, "pw-7-complete.png")
     finally:
         mac.close()
@@ -3755,8 +3767,8 @@ def main():
                          "back off the boot volume and comparing it to the "
                          "fixture, so this phase can fail on its own.")
     ap.add_argument("--password-kind",
-                    choices=("sit", "sit-bin", "zip", "cpt", "pit-xor", "pit-des",
-                             "arc"),
+                    choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
+                             "pit-des", "arc", "sit5"),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "
