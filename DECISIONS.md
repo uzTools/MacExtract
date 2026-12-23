@@ -737,6 +737,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-22 (StuffIt's two containers and its decoders, an image each) — `ovl_stuffit` (11,140 B) is `ovl_stuffit` (3,136 B, classic's container), `ovl_sit5` (3,220 B) and `ovl_sitdec` (5,274 B, the fork decoders both call): a classic archive keeps 2,730 B less, a StuffIt 5 one 2,646 B, an envelope over either the same; 0 B resident; the whole-bundle margin at System 6 / 512 KB 10,532 → 10,008 B
 - 2026-12-22 (the ciphers an archive's format names) — `ovl_crypt` (9,392 B, eight ciphers kept whole) is CRYPT (1,258 B) and five cipher images, and a format keeps those its entries can need: ARC 8,132 B less, a ZipCrypto zip 7,500 B, Compact Pro 7,492 B, StuffIt 5 6,316 B, StuffIt classic and PackIt 4,264 B; resident 0 B; bundle +2,028 B, the whole-bundle margin at System 6 / 512 KB 10,008 → 7,980 B
 - 2026-12-23 (AppleSingle and AppleDouble out of MacBinary's image) — `ovl_macbin` (2,680 B) is `ovl_macbin` (1,160 B) and `ovl_applesingle` (1,624 B): a MacBinary layer keeps 1,520 B less, an AppleSingle or AppleDouble layer 1,056 B; 0 B resident; bundle +120 B, the whole-bundle margin at System 6 / 512 KB 7,980 → 7,860 B
+- 2026-12-23 (the shared images and the last splits, verified) — from 3ae4b9cc to f6d6a53c the 1 MB and both 512Ke sweeps keep 74/74, 72/74, 72/74 with the same two refused, and no family's one-drive trace asks for a disk while MacExtract runs; resident CODE+A5 −2,752 B eager, the whole-bundle margin at System 6 / 512 KB 12,072 → 7,860 B
 
 ---
 
@@ -30860,3 +30861,21 @@ Resident CODE/A5 eager 30,244/3,516, lazy 29,344/3,472, control 223,928/27,384, 
 **Evidence.** 4 MB byte-exact on the three; `sample.txt` 74/74 (on the new tree only). One drive: `onedrive.py` on `ACInfo_Comm.sit.bin`, nothing asked for while MacExtract ran, before and after. Mutants in the host lane's qemu-m68k sink: each format's run row naming the other's image fails the format that needs it and leaves the other identical to the resident build. Plan golden regenerated (252 lines, the AppleSingle and AppleDouble id). `run_tiers.py --check`; `ci.sh` green.
 
 **Not taken.** AppleSingle apart from AppleDouble: they share `unc_appledouble_extract`.
+
+## 2026-12-23 (the shared images and the last splits, verified) — from 3ae4b9cc to f6d6a53c the 1 MB and both 512Ke sweeps keep 74/74, 72/74, 72/74 with the same two refused, and no family's one-drive trace asks for a disk while MacExtract runs; resident CODE+A5 −2,752 B eager, the whole-bundle margin at System 6 / 512 KB 12,072 → 7,860 B
+
+**Claim (measured, 3ae4b9cc against f6d6a53c, each built in a worktree).** The series of 2026-12-21 to 2026-12-23 (the CRC tables, the shared images, the sniffer and set code on them, the whole-bundle guard, MAR/LZ4/Apple Backup/Tome, StuffIt's containers and decoders, the ciphers, AppleSingle) moves no tally and no swap.
+
+| tier | 3ae4b9cc | f6d6a53c |
+|---|---|---|
+| System 6.0.8 / 1 MB (`run.py --mem 1M`) | 74/74 | 74/74 |
+| System 3.0 / 512Ke (`sys30.py --emu mv-512Ke`) | 72/74 | 72/74 |
+| System 6.0.8 / 512Ke (`run.py --emu mv-512Ke --system System6.hfv`) | 72/74 | 72/74 |
+
+Refused at both commits and on both 512Ke tiers, per entry: `synth-dd-m5.dd` and `derived-Library_ISBN_Barcoder.sit`. Verdicts and grids identical on all 74 at every tier; the peak heaps that moved are `synth-dd-m5.dd`'s at System 3.0 / 512Ke (+1,552 B, still refused) and two classic StuffIt archives' at System 6.0.8 / 512Ke (`derived-a2basic.dmg.sit` +14,826 B, `derived-Troi-ClipSave-Plug-in1.1.sit` +13,091 B, both passing; a larger grant feeding a budget-sized allocation is the hypothesis, not tested). At 3ae4b9cc the System 6.0.8 / 512Ke sweep had two EMUDIED beside another session's emulator; re-run alone they gave the 72/74.
+
+One drive (`onedrive.py`, the walk's own count): a classic StuffIt, a StuffIt 5, `macburger-helper.hqx` (312 files), Compact Pro, LZH, `popper-1.7.tar.Z`, a zip with Implode, `mar-wild-mar020.mar`, `tome-wild-websharing`, `ACInfo_Comm.sit.bin` and `synth-as-meta.as` ask for nothing while MacExtract runs and write the same files at both commits. Encrypted (`--encrypted`, f6d6a53c only, the option being new): nothing asked for on seven kinds; `zip-aes` is logged "ME, C" because the Finder's insert-ME alert after the quit hides the bar the walk reads (frames read), and the files those runs write are not reliable in that harness (*the ciphers an archive's format names*). An Apple Backup set (`interactive.py --abk`, mv-1M-1d) and a StuffIt segment set (`--diskeject`, `derived-SNDPatchV2.sit`) pass at f6d6a53c.
+
+**Over the series.** Resident CODE+A5, eager 36,512 → 33,760 B; the bundle 259,448 → 266,412 B; the whole-bundle grant at System 6 / 512 KB 20,394 → 16,182 B, its margin over the 8,322 B peak 12,072 → 7,860 B (`run_tiers.py --check`). Every named format keeps less (the entries above, each with its figure).
+
+**Also found.** `interactive.py --diskeject` on `derived-ScrollbarPattern.sit` fails the same way at both commits (the set's two files not written, the Open dialog still asking for part 2), though it is the fixture named as passing on 2026-10-13; not investigated. The host lane's resident m68k sink, and the ASan sink, crash on `synth-as-meta.as` (not in any ci list): the sink's mock Resource Manager (`tests/mac_sink_test.c`, `rb32` from `res_type`) reads past a 286-byte resource fork while the shell's desktop-bundle stamping walks it (ASan, measured); whether the real Resource Manager accepts that fork is not known.
