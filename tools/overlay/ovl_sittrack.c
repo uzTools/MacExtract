@@ -12,7 +12,8 @@
  * stored lengths — the walks of src/fmt_sit.c and src/fmt_sit5.c, step for
  * step. OVL_TRACK_RESULT answers as the destination dialog's count does
  * (a bit per method nibble, 0x10000 for a module, 0x20000 for an
- * encrypted fork), or -1 whenever it lost
+ * encrypted fork) and 0x40000 for a StuffIt 5 archive, which Private File's
+ * layer needs to know (mac/release_plan.inc.c, release_layer), or -1 whenever it lost
  * its place: a stream that is not StuffIt, a header that fails its CRC or
  * runs past what is held, a second entry, a cut stream, an offset that
  * goes backwards. -1 keeps every method.
@@ -188,6 +189,7 @@ static void step(void)
         }
         if (unc_sit5_probe(h, 100, NULL) && h[82] == 5) {
             T.state = TRK_SIT5;
+            T.mask |= 0x40000L;             /* which kind it is */
             T.left = (int32_t)be16(h + 92);
             if (T.left <= 0) { T.state = TRK_DONE; return; }
             next_header(be32(h + 94), 48);

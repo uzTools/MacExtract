@@ -409,7 +409,8 @@ def plan_rows(text):
             raise SystemExit("run_tiers: %s keeps its run row's image and "
                              "has no run row" % f.id)
         fl = set(x.strip() for x in f.keep.split("|")) - {"0"}
-        if fl - {"KEEP_PEEK", "KEEP_ZLIB"} - set(CIPHER_FLAGS):
+        if fl - {"KEEP_PEEK", "KEEP_ZLIB", "KEEP_UUB64",
+                 "KEEP_UNDER_SIT"} - set(CIPHER_FLAGS):
             raise SystemExit("run_tiers: a release flag this model does not "
                              "know: %s" % f.keep)
         if f.group is not None:
@@ -443,6 +444,8 @@ def keep_sets(path=PLAN):
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
             ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
+            ("row & KEEP_UUB64", "OVL_ID_UUB64 - OVL_ID_CRYPT"),
+            ("under", "OVL_ID_SIT5 - OVL_ID_CRYPT"),
             ("row & KEEP_CRYPT", "0"),
             ("cs & CS_DES", "OVL_ID_CRYPTDES - OVL_ID_CRYPT"),
             ("cs & CS_RC4", "OVL_ID_CRYPTRC4 - OVL_ID_CRYPT"),
@@ -486,6 +489,8 @@ def keep_sets(path=PLAN):
                 keep |= cset[code]
         if "KEEP_ZLIB" in fl:
             keep.add("OVL_ID_EXO")
+        if "KEEP_UUB64" in fl:
+            keep.add("OVL_ID_UUB64")
         # A method group's images (src/unc_images.h): all of them. The
         # release keeps only those the archive's headers name
         # (mac/release_plan.inc.c, meth_images), which this model does not
@@ -497,6 +502,14 @@ def keep_sets(path=PLAN):
         if "SET" in fl:
             keep.add("OVL_ID_SEGRUN")
         out[fmt] = frozenset(keep)
+    # Private File (KEEP_UNDER_SIT) is planned as an envelope that peeked a
+    # classic StuffIt archive: that format's keep set, the reader of the
+    # other kind, and the sniffer and the set's setup image for the layer
+    # (mac/release_plan.inc.c). Its method group is every image (above).
+    for fmt, image, fl in plan_rows(text):
+        if "KEEP_UNDER_SIT" in fl:
+            out[fmt] = frozenset(out[fmt] | out["UNC_FORMAT_SIT"] | {
+                "OVL_ID_SIT5", "OVL_ID_SNIFF", "OVL_ID_SEGSETUP"})
     if len(out) < 15:
         raise SystemExit("run_tiers: parsed %d release rows, expected 15+"
                          % len(out))
@@ -728,13 +741,14 @@ def gain(keep):
             - sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
 
 
-# The formats that keep the whole bundle (MIME, the sets that join to a
-# file, Private File, an envelope in an envelope) decode their own layer with
+# The formats that keep the whole bundle (the sets that join to a file,
+# message/partial, an envelope in an envelope) decode their own layer with
 # every image held, so their grant is gain(()), and each image added to the
-# bundle comes out of it. Their peaks are flat: MIME 8,322 B, a join 8,208 B,
-# Private File under 6,000 B (measured, DECISIONS.md 2026-12-19, *the formats
-# that keep the whole bundle*). A grant below the largest refuses them on
-# that tier, and no tally shows it: the Mac sample holds none of them.
+# bundle comes out of it. Their peaks are flat: a message/partial's is MIME's,
+# 8,322 B, a join 8,208 B (measured, DECISIONS.md 2026-12-19, *the formats
+# that keep the whole bundle*; MIME and Private File left it 2026-12-23 and
+# keep what they need). A grant below the largest refuses them on that tier,
+# and no tally shows it: the Mac sample holds none of them.
 WHOLE_BUNDLE_PEAK = 8322
 
 

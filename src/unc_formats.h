@@ -35,8 +35,9 @@
  *            dispatches through no image (mac/ovl_shim.c, unc_run_file)
  *   keep     what the eager release keeps for it (mac/release_plan.inc.c,
  *            gKeepSet): KEEP(flags), its run row's image and those flags
- *            (KEEP_PEEK, KEEP_ZLIB, or 0, and, for a format whose entries may
- *            be encrypted, the cipher images it can need: KEEP_CRYPT_XOR
+ *            (KEEP_PEEK, KEEP_ZLIB, KEEP_UUB64, KEEP_UNDER_SIT, or 0, and,
+ *            for a format whose entries may be encrypted, the cipher images
+ *            it can need: KEEP_CRYPT_XOR
  *            (CRYPT alone), _DES, _RC4, _CPT or _ZIP), KEEPG(flags, group),
  *            the same and the method group of src/unc_images.h whose
  *            images it keeps by what its archive names, or NOKEEP, which
@@ -150,12 +151,15 @@
            KEEPG(0, SSALG), NOJOIN) \
     /* An envelope: one file in, one file out — and the file PF Encrypt puts \
      * in is always a StuffIt archive it made first (fmt_pf.c), unwrapped \
-     * next. Its cipher calls cross to the crypt image through the resident \
-     * shims and the archive under it is unknown until it is decrypted, so \
-     * it keeps the whole bundle; its reader is in the sniffer's image, which \
-     * is always in it, and a StuffIt archive keeps none of it. */ \
+     * next. Its reader is in the sniffer's image, which is the image it \
+     * keeps for it, with RC4 and MD5 (KEEP_CRYPT_RC4: its key setup, \
+     * `unc_crypt_pf`) and, as KEEP_UNDER_SIT, everything the archive under \
+     * it can need: the classic reader or StuffIt 5's, every method (the \
+     * archive is ciphertext until it is written) and DES. The layer gives \
+     * back what its archive does not use (mac/release_plan.inc.c). */ \
     FORMAT(UNC_FORMAT_PRIVATEFILE, "Private File", ENVELOPE, unc_pf_extract, \
-           RUN(OVL_ID_SNIFF, OVL_PF_EXTRACT, 0), NOKEEP, NOJOIN) \
+           RUN(OVL_ID_SNIFF, OVL_PF_EXTRACT, 0), \
+           KEEPG(KEEP_CRYPT_RC4 | KEEP_UNDER_SIT, SITMETH), NOJOIN) \
     \
     /* Compact Pro, and its sets: addressed, read by the same reader over the \
      * joined parts, and matched in that reader's image, which the set keeps \
@@ -225,11 +229,17 @@
            RUN(OVL_ID_ABK, OVL_ABK_EXTRACT, RUN_MATCH), KEEP(0), \
            JOIN_READ(SEG_ADDRESSED, unc_abk_extract)) \
     \
-    /* MIME. A message keeps the whole bundle: its parts can be anything. A \
-     * message/partial part is half a message; the parts join into a MESSAGE, \
-     * read by the MIME walk, with no file emitted in between. */ \
+    /* MIME. A message is no envelope: its parts are written as files and \
+     * none is opened (the shell's IsLayer), so it keeps its reader and the \
+     * image that decodes a uuencoded or base64 part, which the reader calls \
+     * through the host (KEEP_UUB64); quoted-printable, multipart/appledouble \
+     * and the fixed records of an AppleDouble header are its own or the \
+     * resident engine's. A message/partial part is half a message; the parts \
+     * join into a MESSAGE, read by the MIME walk, with no file emitted in \
+     * between, and the part search that asks the sniffer's image while the \
+     * set is read keeps the whole bundle. */ \
     FORMAT(UNC_FORMAT_MIME, "MIME message", FILE, unc_mime_extract, \
-           RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), NOKEEP, NOJOIN) \
+           RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), KEEP(KEEP_UUB64), NOJOIN) \
     FORMAT(UNC_FORMAT_MIMESEG, "message/partial part", PART, 0, \
            RUN(OVL_ID_TEXT, OVL_MIME_EXTRACT, 0), NOKEEP, \
            JOIN_READ(SEG_HOOK_MIME, unc_mime_extract)) \

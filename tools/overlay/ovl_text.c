@@ -7,11 +7,13 @@
  * sniffer's image with every other probe (DECISIONS.md 2026-10-21, *the
  * probes that left with the bundle*).
  *
+ * Not watched for a StuffIt archive (ovl_sittrack.h): a message is no
+ * envelope, and what the shell does with a part is write it.
+ *
  * SPDX-License-Identifier: 0BSD
  */
 #include "overlay.h"
 #include "ovl_host_gen.h"
-#include "ovl_sittrack.h"
 
 /* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
  * leaves out of the image and mkoverlay.sh refuses. */
@@ -29,7 +31,7 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     case OVL_SELFTEST:
         return 0x4F4B;
     case OVL_MIME_EXTRACT:
-        return trk_extract(host, unc_mime_extract, (UncCtx *)a);
+        return unc_mime_extract((UncCtx *)a);
     default:
         return -1;
     }

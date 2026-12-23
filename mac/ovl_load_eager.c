@@ -210,13 +210,13 @@ int OVL_PLAN(UncFormat fmt, UncIO *io, unsigned char *out);
  * (mac/release_plan.inc.c, release_layer). The host lane has no such image
  * and compiles release_layer natively (tests/ovlbox), through OVL_LAYER. */
 #ifndef OVL_LAYER
-static void ovl_layer(UncIO *io, unsigned char *dir)
+static int ovl_layer(UncIO *io, unsigned char *dir)
 {
-    ovl_call(OVL_ID_SEGSETUP, OVL_LAYER_RELEASE, io, dir);
+    return (int)ovl_call(OVL_ID_SEGSETUP, OVL_LAYER_RELEASE, io, dir);
 }
 #define OVL_LAYER ovl_layer
 #else
-void OVL_LAYER(UncIO *io, unsigned char *dir);
+int OVL_LAYER(UncIO *io, unsigned char *dir);
 #endif
 
 /* Runs immediately after the sniff and therefore BEFORE the engine's first
@@ -233,7 +233,7 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
          * has run, so the envelope's reader and the sniffer go back, and it
          * keeps what it would have kept had it been opened on its own. */
         if (!gPeeked) return;
-        OVL_LAYER(io, (unsigned char *)*gBundle);
+        gPeeked = OVL_LAYER(io, (unsigned char *)*gBundle);
         /* Unless the whole file is not what its head said: a probe ahead
          * of the peek's answer that reads past 512 bytes — a zip found by
          * its end record behind a tar header — claims it, and its decoder

@@ -2603,6 +2603,12 @@ Finder's menu bar is back, if MacExtract did not quit, or if no file reached
 the boot disk. The ME, C after the quit is the System's, listed and not
 counted (DECISIONS.md 2026-12-12, *the swaps after the quit*). The build
 before `preload` (2026-10-14) asks ME, C, ME, C and fails; after, nothing.
+`onedrive.py --file PATH --name NAME [--macbin] [--password PW]` walks any
+file instead of the fixture: put on C under NAME (`--macbin`: as MacBinary,
+a Private File specimen's forks restored), with PW typed at the password
+dialog. A Private File or a MIME message, before and after their keep rows
+(DECISIONS.md 2026-12-23, *the messages and the Private File that kept the
+whole bundle*): what was written says which layers came off.
 `onedrive.py --drop` is the drop's list of documents, given by Cmd-O on two
 archives carrying MacExtract's creator; it prints every disk asked for and is
 a measurement, not a check (DECISIONS.md 2026-10-14, *the swaps that are the

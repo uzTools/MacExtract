@@ -33,8 +33,8 @@ int ovlbox_golden_specs(void);
 int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
                        int arch_enc, int32_t zip, int32_t dest, int spec,
                        UncIO *io, unsigned char *out);
-void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
-                         int32_t track);
+int32_t ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                            int32_t track);
 
 #define NAME_ROW(f, n, k, x, run, keep, join) [f] = #f,
 static const char *const kName[UNC_FORMAT__COUNT] = { UNC_FORMATS(NAME_ROW) };
@@ -136,6 +136,7 @@ static void one(char *line, UncFormat f, int sniff, int pas, int pen, int aen,
 int main(int argc, char **argv)
 {
     int f, as, en, sn, spec, nspec = ovlbox_golden_specs();
+    int32_t ret;
     char line[512];
     static const int encs[3] = { -1, 0, 1 };      /* UNKNOWN, NO, YES */
     static const char *const encn[3] = { "unk", "no", "yes" };
@@ -247,7 +248,7 @@ int main(int argc, char **argv)
         int sit = as == fmt_by_name("SIT") || as == fmt_by_name("SIT5");
         int32_t t, tracks[6] = { -1, 0, 0x2000L, 0x20000L, 0x10000L, 0x1E000L };
         int nt = 6, k;
-        for (k = 0; k < (sit ? 33 : nt); k++) {
+        for (k = 0; k < (sit ? 35 : nt); k++) {
             unsigned char dir[4 + 12 * 64];
             int i, nimg = NALL;
             char *p;
@@ -255,6 +256,8 @@ int main(int argc, char **argv)
                 t = ((k & 1) ? 0x2000L : 0) | ((k & 2) ? 0x4000L : 0) |
                     ((k & 4) ? 0x8000L : 0) | ((k & 8) ? 0x10000L : 0) |
                     ((k & 16) ? 0x20000L : 0);
+            else if (sit && k > 32)             /* a StuffIt 5 archive */
+                t = 0x40000L | (k == 34 ? 0x2000L | 0x20000L : 0);
             else
                 t = sit ? -1 : tracks[k];
             memset(dir, 0, sizeof dir);
@@ -265,8 +268,9 @@ int main(int argc, char **argv)
                 dir[4 + 12 * i + 1] = (unsigned char)kAllIds[i];
                 dir[4 + 12 * i + 3] = 2;
             }
-            ovlbox_golden_layer(&gIo, dir, OVL_ID_BINHEX, as, t);
-            sprintf(line, "layer %s track=%lx =>", fname(as), (long)t);
+            ret = ovlbox_golden_layer(&gIo, dir, OVL_ID_BINHEX, as, t);
+            sprintf(line, "layer %s track=%lx as=%ld =>", fname(as), (long)t,
+                    (long)ret);
             p = line + strlen(line);
             for (i = 0; i < nimg; i++)
                 if (dir[4 + 12 * i + 3] != 2)
@@ -287,8 +291,9 @@ int main(int argc, char **argv)
         if (!kEnvelope[f] || !kName[f]) continue;
         for (as = 0; as < UNC_FORMAT__COUNT; as++) {
             int sit = as == fmt_by_name("SIT") || as == fmt_by_name("SIT5");
-            int ntrack = sit ? 4 : 1, k, n, i;
-            static const int32_t trk[4] = { -1, 0, 0x2000L, 0x34000L };
+            int ntrack = sit ? 5 : 1, k, n, i;
+            static const int32_t trk[5] = { -1, 0, 0x2000L, 0x34000L,
+                                            0x42000L };
             if (!kName[as]) continue;
             for (k = 0; k < ntrack; k++) {
                 unsigned char dir[4 + 12 * 64];
@@ -306,10 +311,11 @@ int main(int argc, char **argv)
                     for (j = 0; j < NALL; j++)
                         if (kAllIds[j] == id) dir[4 + 12 * j + 3]++;
                 }
-                ovlbox_golden_layer(&gIo, dir, (short)(OVL_ID_CRYPT + gOut[1]),
-                                    as, trk[k]);
-                sprintf(line, "layer2 %s as=%s track=%lx =>", fname(f),
-                        fname(as), (long)trk[k]);
+                ret = ovlbox_golden_layer(&gIo, dir,
+                                          (short)(OVL_ID_CRYPT + gOut[1]),
+                                          as, trk[k]);
+                sprintf(line, "layer2 %s as=%s track=%lx now=%ld =>",
+                        fname(f), fname(as), (long)trk[k], (long)ret);
                 p = line + strlen(line);
                 for (i = 0; i < NALL; i++)
                     if (dir[4 + 12 * i + 3] != 0)

@@ -47,17 +47,24 @@
  * 2026-11-11, *the head that named nothing*).
  *
  * A format that is NOT here keeps the whole bundle, which costs memory and
- * loses nothing: MIME, whose parts can be anything; the segment schemes
- * that join to a FILE (StuffIt's, DiskDoubler's, plain NAME.001, MIME's
- * partial), because what they join is unknown until it is joined; Private
- * File, whose reader is in the sniffer's image and its key setup in the
- * ciphers', and which always decrypts to a StuffIt archive unwrapped next;
- * and any format nobody has added here yet, which is the answer that cannot
- * be wrong. Each of those peaks flat, at 8.3 KB at most, under the grant
- * FORMATS.md gives the whole bundle at each tier (*What each format is
- * granted*), and the layer under it is released for its
- * own format from the whole bundle (DECISIONS.md 2026-12-19, *the formats
- * that keep the whole bundle*). */
+ * loses nothing: the segment schemes that join to a FILE (StuffIt's,
+ * DiskDoubler's, plain NAME.001, MIME's partial, whose part search runs the
+ * sniffer's image while the set is read), because what they join is unknown
+ * until it is joined; and any format nobody has added here yet, which is the
+ * answer that cannot be wrong. Each of those peaks flat, at 8.3 KB at most,
+ * under the grant FORMATS.md gives the whole bundle at each tier (*What each
+ * format is granted*), and the layer under it is released for its own format
+ * from the whole bundle (DECISIONS.md 2026-12-19, *the formats that keep the
+ * whole bundle*).
+ *
+ * MIME and Private File were two of them until 2026-12-23. A MIME message
+ * keeps its reader and the image its reader calls for a uuencoded or base64
+ * part (KEEP_UUB64); what a part is, is never opened by the shell (a message
+ * is no envelope, IsLayer in mac/macextract_mac.c). Private File keeps its
+ * reader, which is the sniffer's image, the two ciphers it and a StuffIt 5
+ * archive can need and everything the StuffIt archive it always decrypts to
+ * can need (KEEP_UNDER_SIT, release_plan below); the layer gives back what
+ * its archive does not use as an envelope's does (release_layer). */
 #include "unc_formats.h"
 #include "unc_images.h"
 
@@ -71,6 +78,12 @@
 #define KEEP_CRYPT  0x80
 #define KEEP_ZLIB   0x100
 #define KEEP_GROUP_SHIFT 9
+/* Above the sixteen bits the fields below fill (the word was an unsigned
+ * short until 2026-12-23): MIME's reader calls uuencode's and base64's image;
+ * Private File's payload is a StuffIt archive, classic or 5, which it keeps
+ * everything for (release_plan). */
+#define KEEP_UUB64      0x10000UL
+#define KEEP_UNDER_SIT  0x20000UL
 /* Which ciphers a format that may be encrypted can have, in the top three
  * bits of the word (with KEEP_CRYPT, which says it may be): CRYPT, which
  * every one keeps for the password and for ARC's and PackIt PMa5's XOR, and
@@ -95,9 +108,9 @@ enum { MG_NONE, UNC_METHOD_GROUPS(MG_ENUM) MG__COUNT };
 #error "a keep word has four bits for its method group"
 #endif
 #define KEEP(id, flags) \
-    ((unsigned short)(((id) - OVL_ID_CRYPT + 1) | (flags)))
+    ((unsigned long)(((id) - OVL_ID_CRYPT + 1) | (flags)))
 #define KEEPG_WORD(id, flags, g) \
-    ((unsigned short)(KEEP(id, flags) | ((unsigned)MG_##g << KEEP_GROUP_SHIFT)))
+    ((unsigned long)(KEEP(id, flags) | ((unsigned long)MG_##g << KEEP_GROUP_SHIFT)))
 /* A row for every FORMAT of src/unc_formats.h, from its keep column, with
  * the image its run column names; NOKEEP is 0, the whole bundle. */
 #define KEEP_IMAGE_RUN(id, which, flags) id
@@ -112,7 +125,7 @@ enum { MG_NONE, UNC_METHOD_GROUPS(MG_ENUM) MG__COUNT };
 #define KEEP_CALL2(id, m, ...)           m(id, __VA_ARGS__)
 #define KEEP_SET_ROW(f, n, k, x, run, keep, join) \
     [f] = KEEP_CALL(KEEP_IMAGE_##run, KEEP_COL_##keep),
-static const unsigned short gKeepSet[UNC_FORMAT__COUNT] = {
+static const unsigned long gKeepSet[UNC_FORMAT__COUNT] = {
     UNC_FORMATS(KEEP_SET_ROW)
 };
 
@@ -379,9 +392,14 @@ static void shared_resync(unsigned char *b)
  * the methods the envelope's output did not name, which the sniffer's
  * image watched it write (tools/overlay/ovl_sittrack.c): no read of the
  * file. A watch that lost its place answers -1, and every method stays. */
-static void release_layer(const OverlayHost *host, unsigned char *bundle,
-                          UncIO *io)
+static int32_t release_layer(const OverlayHost *host, unsigned char *bundle,
+                             UncIO *io)
 {
+    /* What the layer was planned as, which the loader compares with what it
+     * turned out to be: the format the peek named, OVL_PEEK_UNNAMED where
+     * it named none, and for Private File's layer, planned as classic, the
+     * kind the tracker saw. */
+    int32_t as = gLayerAs == UNC_FORMAT_UNKNOWN ? OVL_PEEK_UNNAMED : gLayerAs;
     (void)io;
     dir_drop(bundle, OVL_ID_CRYPT + gLayerDrop);
     dir_drop(bundle, OVL_ID_SNIFF);
@@ -393,19 +411,34 @@ static void release_layer(const OverlayHost *host, unsigned char *bundle,
             if (p->group == MG_SITMETH && !meth_uses(m, p))
                 dir_drop(bundle, OVL_ID_CRYPT + p->image);
         /* And the ciphers, for a classic archive none of whose entries said
-         * it was encrypted (a StuffIt 5 one's peek has answered). */
-        if (gLayerAs == UNC_FORMAT_SIT && m >= 0 && !(m & 0x20000L)) {
-            dir_drop(bundle, OVL_ID_CRYPT);
-            dir_drop(bundle, OVL_ID_CRYPTDES);
+         * it was encrypted (a StuffIt 5 one's peek has answered). A layer
+         * under Private File was planned as classic and may be either
+         * (release_plan): the tracker says which (0x40000), the reader of
+         * the other kind and the cipher of the other kind go back, and a
+         * StuffIt 5 archive keeps CRYPT and RC4 for its own entries. */
+        if (gLayerAs == UNC_FORMAT_SIT && m >= 0) {
+            if (m & 0x40000L) {
+                dir_drop(bundle, OVL_ID_STUFFIT);
+                dir_drop(bundle, OVL_ID_CRYPTDES);
+                as = UNC_FORMAT_SIT5;
+            } else {
+                dir_drop(bundle, OVL_ID_SIT5);
+                dir_drop(bundle, OVL_ID_CRYPTRC4);
+                if (!(m & 0x20000L)) {
+                    dir_drop(bundle, OVL_ID_CRYPT);
+                    dir_drop(bundle, OVL_ID_CRYPTDES);
+                }
+            }
         }
     }
     dir_drop(bundle, OVL_ID_SEGSETUP);
     shared_resync(bundle);
+    return as;
 }
 
 /* The row for `fmt`, or 0. A peek answers in a byte, so the bound is
  * checked here rather than trusted. */
-static unsigned keep_row(unsigned fmt)
+static unsigned long keep_row(unsigned fmt)
 {
     return fmt < UNC_FORMAT__COUNT ? gKeepSet[fmt] : 0;
 }
@@ -423,7 +456,10 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                         UncFormat fmt, UncIO *io, unsigned char *out)
 {
     unsigned char *k = out + 2;
-    unsigned row, grp, want, inner = 0;
+    unsigned long row;
+    unsigned grp, want, inner = 0;
+    unsigned pfc = 0;       /* a Private File's own cipher images */
+    int under = 0;          /* ... whose payload is a StuffIt archive */
     int enc = UNC_ENC_UNKNOWN;
     int32_t zm = -1;        /* a zip's methods, from its directory's walk */
     unsigned zc = CS_ZIP | CS_AES;  /* and the ciphers its directory names */
@@ -465,13 +501,31 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
                          (out + 2));
         }
         row = keep_row(as);
-        if (!row || (row & KEEP_PEEK)) return 0;
+        if (!row || (row & (KEEP_PEEK | KEEP_UNDER_SIT))) return 0;
         inner = (row & KEEP_IMAGE_MASK) - 1;
         /* One image can serve both: an LZ4 frame and the MAR in it are
          * both `ovl_zipold`'s, kept twice and given back once. Kept once
          * and given back with the frame, the MAR layer ran with its image
          * gone, "Archive damaged." (measured 2026-11-03; DECISIONS.md, *the
          * frame mar 0.2.0 reads*). */
+    } else if (row & KEEP_UNDER_SIT) {
+        /* Private File: what its payload is, a StuffIt archive PF Encrypt
+         * made before it encrypted it (src/fmt_pf.c), is not in its first
+         * bytes, which are ciphertext: it is planned as an envelope whose
+         * peek named a classic archive, with the reader of the other kind
+         * (`under`) and RC4, which Private File and a StuffIt 5 archive's
+         * entries are keyed with, beside it. The layer's own release
+         * (release_layer) says from what the tracker watched which kind it
+         * was, and gives the other back; no read of the file. A payload
+         * that is neither is what a wrong peek is: the bundle is read
+         * again. */
+        under = 1;
+        pfc = gCipherSet[(row & KEEP_CIPHERS) >> KEEP_CIPHER_SHIFT];
+        gLayerDrop = (unsigned char)want;
+        gLayerAs = UNC_FORMAT_SIT;
+        as = UNC_FORMAT_SIT;
+        row = keep_row(as);
+        inner = (row & KEEP_IMAGE_MASK) - 1;
     }
 
     /* A zip's directory is walked once, by the sniffer, for both the
@@ -541,9 +595,12 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
+    if (row & KEEP_UUB64) *k++ = OVL_ID_UUB64 - OVL_ID_CRYPT;
+    if (under) *k++ = OVL_ID_SIT5 - OVL_ID_CRYPT;
     if (grp) k = meth_images(m, grp, k);
     cs = gCipherSet[(row & KEEP_CIPHERS) >> KEEP_CIPHER_SHIFT];
     cs &= (unsigned)~(CS_ZIP | CS_AES) | zc;    /* a zip's directory */
+    cs |= pfc;
     if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
     if (row & KEEP_CRYPT) {
         if (cs & CS_DES) *k++ = OVL_ID_CRYPTDES - OVL_ID_CRYPT;

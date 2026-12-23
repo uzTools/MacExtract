@@ -183,7 +183,8 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_SITDEC_FORK       106  /* unc_sit_decode_fork, StuffIt's fork decoders: a = SitDecArgs* (ovl_sitdec.c) */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
-                                    * module, 0x20000 for an encrypted fork, or -1
+                                    * module, 0x20000 for an encrypted fork,
+                                    * 0x40000 for a StuffIt 5 archive, or -1
                                     * (every method) */
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */

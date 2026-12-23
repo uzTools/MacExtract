@@ -42,14 +42,20 @@ static __attribute__((noinline)) int32_t h_head(const OvlArgs *g)
                                      g->off_out);
 }
 
-/* Private File's reader (src/fmt_pf.c), which keeps the whole bundle and so
- * runs from the image that is always in it, as the sets' hooks do. */
+int32_t ovl_sittrack(int32_t which, void *a, int32_t status);
+
+/* Private File's reader (src/fmt_pf.c), which runs from this image as the
+ * sets' hooks do. Its output is the StuffIt archive under it, watched as an
+ * envelope's is (ovl_sittrack.h) for the methods that archive uses. */
 static __attribute__((noinline)) int32_t h_pf(void *c)
 {
-    return (int32_t)unc_pf_extract((UncCtx *)c);
+    int32_t r;
+    ovl_sittrack(OVL_TRACK_WRAP, c, 0);
+    r = (int32_t)unc_pf_extract((UncCtx *)c);
+    ovl_sittrack(OVL_TRACK_DONE, c, r);
+    return r;
 }
 
-int32_t ovl_sittrack(int32_t which, void *a, int32_t status);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {

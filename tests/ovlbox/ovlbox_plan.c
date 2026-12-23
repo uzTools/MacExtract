@@ -99,10 +99,10 @@ int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
     return release_plan(ans_host(dest, -1), NULL, fmt, io, out);
 }
 
-void ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track);
-void ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track)
+int32_t ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track);
+int32_t ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track)
 {
-    release_layer(ans_host(-1, track), dir, io);
+    return release_layer(ans_host(-1, track), dir, io);
 }
 
 /* What a peek would have left for that layer to give back, for the loader
@@ -116,10 +116,10 @@ void ovlbox_layer_set(short drop, int as)
 
 /* The layer under a peeked envelope (mac/ovl_load_eager.c, OVL_LAYER),
  * which the Macintosh runs in the same image. */
-void ovlbox_layer(UncIO *io, unsigned char *dir);
-void ovlbox_layer(UncIO *io, unsigned char *dir)
+int ovlbox_layer(UncIO *io, unsigned char *dir);
+int ovlbox_layer(UncIO *io, unsigned char *dir)
 {
-    release_layer(ovlbox_host(), dir, io);
+    return (int)release_layer(ovlbox_host(), dir, io);
 }
 
 
@@ -203,11 +203,11 @@ int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
 
 /* The layer release over a directory of every image, two keeps each:
  * `dir` is set up by the caller (a count, then twelve bytes an image). */
-void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
-                         int32_t track);
-void ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
-                         int32_t track)
+int32_t ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                            int32_t track);
+int32_t ovlbox_golden_layer(UncIO *io, unsigned char *dir, short drop, int as,
+                            int32_t track)
 {
     ovlbox_layer_set(drop, as);
-    ovlbox_layer_answers(io, dir, track);
+    return ovlbox_layer_answers(io, dir, track);
 }

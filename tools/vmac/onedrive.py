@@ -106,6 +106,20 @@ def main():
                          "swaps counted include those a cipher's image "
                          "could ask for (DECISIONS.md 2026-12-22, *the "
                          "ciphers an archive's format names*)")
+    ap.add_argument("--file", metavar="PATH",
+                    help="put this file on C instead of the fixture, under "
+                         "--name; --macbin for a MacBinary file whose forks "
+                         "and type are to be restored (a Private File "
+                         "specimen), --password for the one typed at the "
+                         "dialog (DECISIONS.md 2026-12-23, *the messages and "
+                         "the Private File that kept the whole bundle*)")
+    ap.add_argument("--name", default="First.sit",
+                    help="with --file: its name on C")
+    ap.add_argument("--macbin", action="store_true",
+                    help="with --file: copy it as MacBinary")
+    ap.add_argument("--password", default=None,
+                    help="with --file: typed at the dialog (--encrypted "
+                         "types hushnow)")
     ap.add_argument("--drop", action="store_true",
                     help="open two archives on C with Cmd-O instead, and "
                          "print every disk asked for (a measurement)")
@@ -133,7 +147,12 @@ def main():
         hfs("hformat", "-l", vol, img)
     hfs("hmount", me); hfs("hcopy", "-m", appbin, ":MacExtract"); hfs("humount")
     hfs("hmount", c)
-    if args.encrypted:
+    if args.file:
+        hfs("hcopy", "-m" if args.macbin else "-r", args.file,
+            ":" + args.name)
+        if not args.macbin:
+            hfs("hattrib", "-t", "SITD", "-c", "SIT!", args.name)
+    elif args.encrypted:
         sys.path.insert(0, os.path.join(R.REPO, "tools"))
         import synth_crypt as SC                             # noqa: E402
         pw = b"hushnow"
@@ -154,7 +173,7 @@ def main():
         hfs("hcopy", "-r", SECOND, ":Second.cpt")
         hfs("hattrib", "-t", "SITD", "-c", "MExt", "First.sit")
         hfs("hattrib", "-t", "PACT", "-c", "MExt", "Second.cpt")
-    else:
+    elif not args.file:
         hfs("hattrib", "-t", "SITD", "-c", "SIT!", "First.sit")
     hfs("humount")
 
@@ -186,11 +205,11 @@ def main():
         mac.click(*SFPUT_DESKTOP); time.sleep(4)
         mac.click(*SFPUT_BOOT_ROW, double=True); time.sleep(3)
         mac.key("Return")
-        if args.encrypted:
+        if args.encrypted or args.password:
             # The password dialog, first thing the extraction asks.
             time.sleep(12)
             shot("password")
-            for ch in "hushnow":
+            for ch in args.password or "hushnow":
                 mac.key(ch)
             shot("typed")
             mac.key("Return")

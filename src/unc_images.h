@@ -109,6 +109,9 @@
  *             from, whose self-test it keeps (id 128).
  *   TEXT      MIME. uuencode and base64 left it 2026-12-20 (UUB64): a MIME
  *             part may be either, and calls it through the host's `call`.
+ *             A message keeps both and nothing else since 2026-12-23
+ *             (KEEP_UUB64); it is no envelope, so nothing watches it for a
+ *             StuffIt archive.
  *   STUFFIT, SIT5, SITDEC   StuffIt classic's container, StuffIt 5's, and
  *             the fork decoders both call (src/fmt_sitdec.c: methods 0 to 8
  *             and the Optimizer treatments, and the dispatch to the method
@@ -118,8 +121,9 @@
  *             is the SITMETH group's first row, kept by any archive whose
  *             listing names a fork to decode. Private File's reader left
  *             STUFFIT for the sniffer's image 2026-12-15 (a format that
- *             keeps the whole bundle runs from the image that is always in
- *             it).
+ *             kept the whole bundle ran from the image that was always in
+ *             it, and keeps that image now: KEEP_UNDER_SIT, which also keeps
+ *             both StuffIt readers).
  *   EXO       gzip, and zlib, which zip's reader (ZIP) calls into. Unix
  *             compress left it 2026-12-15 (COMPRESSZ), zip's reader
  *             2026-12-19.
@@ -160,8 +164,9 @@
  *             name in five bits: it names six now (mac/ovl_shim.c, RUN).
  *             A `.mar.lz4` keeps LZ4 and MAR.
  *   SNIFF     the sniffer and every probe. Run from the bundle before the
- *             release and in no keep set: a probe decides which images a
- *             format keeps.
+ *             release and in no keep set but the ones that run from it:
+ *             a peeked envelope's layer, and Private File, whose reader is in
+ *             it (a probe decides which images a format keeps).
  *   DESTDLG   the destination dialog with its New Folder button: shell
  *             code, the only image that calls the Toolbox, run from the
  *             bundle before the release, in no keep set.

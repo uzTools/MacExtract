@@ -1,9 +1,10 @@
 /* ovl_uub64call.c — MIME's side of uuencode and base64: the decoders' own
  * names (src/unc_internal.h), defined as calls to the image that carries them
- * (ovl_uub64.h). MIME keeps the whole bundle, so the image is there; one that
- * cannot be had is UNC_ERR_MEM, which `unc_b64_pull` leaves in the input's
- * sticky error (a per-entry failure, as from every other image) and the
- * line helpers can only answer as a line that is not uu data.
+ * (ovl_uub64.h). MIME keeps this image beside its own (KEEP_UUB64), so it is
+ * there; one that cannot be had is UNC_ERR_MEM, which `unc_b64_pull` leaves
+ * in the input's sticky error (a per-entry failure, as from every other
+ * image) and the line helpers can only answer as a line that is not uu
+ * data.
  *
  * SPDX-License-Identifier: 0BSD
  */

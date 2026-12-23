@@ -457,8 +457,9 @@ int main(int argc, char **argv)
 
     /* The layer under an envelope whose peek named the wrong format
      * (DECISIONS.md 2026-11-05, *the head that was not the file*). Nothing
-     * here can run a peek, so `gPeeked` is set as the release leaves it: a
-     * peek that said tar, and a layer that sniffs as LZH, whose decoder that
+     * here can run a peek, so `gPeeked` and the format the layer release
+     * answers with (gLayerAs, ovlbox_layer_set) are set as the release leaves
+     * them: a peek that said tar, and a layer that sniffs as LZH, whose decoder that
      * release gave back. The bundle is read again, once, and released for
      * LZH; a peek that was right reads nothing. */
     printf("the layer under a wrong peek reads the bundle again\n");
@@ -466,6 +467,7 @@ int main(int argc, char **argv)
         extern int gPeeked;
         reads0 = ovlbox_reads;
         gPeeked = UNC_FORMAT_TAR;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_TAR);
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
         CHECK(ovlbox_reads == reads0 + 1,
               "a wrong peek took %ld read(s), not 1", ovlbox_reads - reads0);
@@ -484,6 +486,7 @@ int main(int argc, char **argv)
         CHECK(ovlbox_alerts == 0, "an alert for a reload that worked");
         reads0 = ovlbox_reads;
         gPeeked = UNC_FORMAT_LZH;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_LZH);
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
         CHECK(ovlbox_reads == reads0, "a peek that was right re-read the "
               "bundle %ld time(s)", ovlbox_reads - reads0);
@@ -495,6 +498,7 @@ int main(int argc, char **argv)
          * nothing; when it is LZH, it reads the bundle again, once. */
         reads0 = ovlbox_reads;
         gPeeked = OVL_PEEK_UNNAMED;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_UNKNOWN);
         ovl_release_if_unwanted(UNC_FORMAT_SUPERDISK, &io);
         CHECK(ovlbox_reads == reads0, "a SuperDisk! layer under a head that "
               "named nothing re-read the bundle %ld time(s)",
@@ -502,6 +506,7 @@ int main(int argc, char **argv)
         CHECK(gPeeked == 0, "that layer left gPeeked at %d", gPeeked);
         reads0 = ovlbox_reads;
         gPeeked = OVL_PEEK_UNNAMED;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_UNKNOWN);
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
         CHECK(ovlbox_reads == reads0 + 1, "an LZH layer under a head that "
               "named nothing took %ld read(s), not 1", ovlbox_reads - reads0);
@@ -562,8 +567,8 @@ int main(int argc, char **argv)
     {
         int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
                                 int32_t dest);
-        void ovlbox_layer_answers(UncIO *io, unsigned char *dir,
-                                  int32_t track);
+        int32_t ovlbox_layer_answers(UncIO *io, unsigned char *dir,
+                                     int32_t track);
         static const struct { UncFormat f; int32_t dest; int crypt; }
         plan[] = {
             { UNC_FORMAT_SIT,    0x0004L,   0 },   /* method 2, no encrypted */
