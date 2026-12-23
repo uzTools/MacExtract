@@ -6361,7 +6361,7 @@ data and relocations. 63,744 B was measured against 2026-09-01's build;
 10,692 B bss block — **57,612 B** against an application heap of at most
 `ApplLimit − ApplZone` = **78,568 B**, leaving 20,956 B for every buffer
 (*derived*; DECISIONS.md 2026-10-22, *the runtime the application did not
-need*). `CODE` has since fallen 2,584 B; the sum has not been re-derived. The
+need*). Re-derived 2026-12-23 for the LAZY build at 105cbe68, the one a 128K could use (the eager one asks for the bundle whole): `CODE` 1 is 33,196 B in the resource map, 32,100 B once its relocations are given back (`.text` 29,344 + `.data` 2,756, `m68k-apple-macos-size` of `build/mac-lazy/MacExtract.code.bin.gdb`), `CODE` 0 24 B, `.bss` 716 B, and the report's first 2,048 B now a heap block (`kRepFirst`) where 2026-10-22's `.bss` held 8,704: **34,888 B**, leaving **43,680 B** of the 78,568 for the resource map, the windows, an archive's images and every buffer (*derived*, not run on a 128K). The
 eager loader then asks for the `'OVLY'` bundle as ONE **209,800 B** block
 (*Overlays*). The bound is the RAM under the screen buffer, so no smaller
 System moves it (*What the application costs the engine*); the margin is
