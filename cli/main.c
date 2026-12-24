@@ -3333,17 +3333,23 @@ static int seg_setup_split(const CliArgs *a, Layer *L, SegHost *seg)
     seg->desc.name[stemlen] = 0;
     seg->desc.name_len = (uint16_t)stemlen;
 
-    highest = seg_scan_split_family(seg, file);
+    /* --part before the scan, because the first record of a number is
+     * the one kept: the user named that file, and a same-numbered one
+     * beside the anchor won in silence. The anchor's own number is the
+     * anchor's, as in the content schemes, which record it first. */
+    highest = 0;
     for (i = 0; i < a->nparts; i++) {
         int p = own_part(UNC_FORMAT_SPLIT, a->partargs[i]);
         if (p >= 1) {
             if (p > highest) highest = p;
-            seg_record(seg, p, a->partargs[i]);
+            if (p != self) seg_record(seg, p, a->partargs[i]);
         } else {
             fprintf(stderr, "macextract: %s: no .NNN extension to "
                     "place it by, ignored\n", a->partargs[i]);
         }
     }
+    {   int hi = seg_scan_split_family(seg, file);
+        if (hi > highest) highest = hi; }
 
     run = split_run_length(seg, &beyond);
     if (highest > UNC_SEG_MAX_PARTS) {
@@ -3493,7 +3499,7 @@ static int seg_setup_cpt(const CliArgs *a, Layer *L, SegHost *seg)
 static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
 {
     const char *file = L->file;
-    char lastpath[PATHBUF];
+    char lastpath[PATHBUF], lastarg[PATHBUF];
     Family fam;
     const char *stem;
     size_t stemlen;
@@ -3501,9 +3507,28 @@ static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
     FileIO lio_f;
     UncIO lio;
     struct stat lst;
-    int i, derr;
+    int i, derr, self;
 
+    /* --part before the scan, as for a split (seg_setup_split): a named
+     * .zNN is recorded first and so kept, and a named .zip is the last
+     * part unless the anchor is one. The anchor's own number stays its
+     * own. The slot of a named .zip is known only once it is described. */
+    self = own_part(UNC_FORMAT_ZIPSEG, file);
+    lastarg[0] = 0;
+    for (i = 0; i < a->nparts; i++) {
+        int p = own_part(UNC_FORMAT_ZIPSEG, a->partargs[i]);
+        if (p == UNC_SEG_NAME_LAST) {
+            if (self != UNC_SEG_NAME_LAST && !lastarg[0])
+                snprintf(lastarg, sizeof lastarg, "%s", a->partargs[i]);
+        } else if (p) {
+            if (p != self) seg_record(seg, p, a->partargs[i]);
+        } else {
+            fprintf(stderr, "macextract: %s: no .zNN or .zip "
+                    "extension to place it by, ignored\n", a->partargs[i]);
+        }
+    }
     seg_scan_zip_family(seg, file, 0, lastpath, sizeof lastpath);
+    if (lastarg[0]) snprintf(lastpath, sizeof lastpath, "%s", lastarg);
     if (!lastpath[0]) {
         fprintf(stderr, "macextract: %s: this is one part of a spanned "
                 "zip; the last part (named .zip) is not beside it\n",
@@ -3539,15 +3564,6 @@ static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
         memcpy(seg->desc.name, stem, stemlen);
         seg->desc.name[stemlen] = 0;
         seg->desc.name_len = (uint16_t)stemlen;
-    }
-
-    for (i = 0; i < a->nparts; i++) {
-        int p = own_part(UNC_FORMAT_ZIPSEG, a->partargs[i]);
-        if (p == UNC_SEG_NAME_LAST) p = (int)seg->desc.nparts;
-        if (p) seg_record(seg, p, a->partargs[i]);
-        else fprintf(stderr, "macextract: %s: no .zNN or .zip "
-                     "extension to place it by, ignored\n",
-                     a->partargs[i]);
     }
     return 0;
 }

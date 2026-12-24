@@ -557,6 +557,21 @@ def zip_behaviours(macextract, case, d, parts, whole, want, workroot, fails):
         rc, out = ours_extract(macextract, os.path.abspath(last),
                                os.path.join(d, "_foreign"))
         fails.check(rc != 0, "%s: a foreign part extracted cleanly" % case)
+
+        # --part names the right one, from elsewhere: it wins over the
+        # foreign file of that number beside the set. The scan ran first
+        # and the first record won, so --part was dropped in silence
+        # (review of 2026-12-23).
+        good = os.path.join(workroot, case + "-good")
+        os.makedirs(good)
+        goodpath = os.path.join(good, os.path.basename(a))
+        open(goodpath, "wb").write(ba)
+        rc, out = ours_extract(macextract, os.path.abspath(last),
+                               os.path.join(d, "_part"),
+                               extra=["--part", goodpath])
+        fails.check(rc == 0 and read_tree(os.path.join(d, "_part")) == want,
+                    "%s: --part lost to a same-numbered file beside the "
+                    "set: %s" % (case, out.strip()[-200:]))
         open(a, "wb").write(ba)
 
     # Back to health, so a mutation that leaked would be caught here.
@@ -676,6 +691,36 @@ def split_alone_cases(macextract, workroot, fails):
     fails.check(rc == 0 and joined_file(dest, "Lone.bin") == data + data,
                 "split-alone: the control, .001 with .002 beside it, did "
                 "not join (exit %d)" % rc)
+
+
+def split_part_cases(macextract, workroot, fails):
+    """--part wins over a file of the same number beside the anchor: the
+    user named it. The scan ran first and the first record won, so a
+    stale Part.bin.002 beside .001 was joined and the --part named
+    elsewhere dropped without a word (review of 2026-12-23). The anchor
+    itself still wins over a --part of its own number."""
+    d = os.path.join(workroot, "split-part")
+    k = 6001
+    whole = ssynth._payload(43, 2 * k)
+    for sub in ("set", "good"):
+        os.makedirs(os.path.join(d, sub))
+    first = os.path.join(d, "set", "Part.bin.001")
+    open(first, "wb").write(whole[:k])
+    open(os.path.join(d, "set", "Part.bin.002"), "wb").write(
+        ssynth._payload(44, k))                          # the stale one
+    good = os.path.join(d, "good", "Part.bin.002")
+    open(good, "wb").write(whole[k:])
+    other1 = os.path.join(d, "good", "Part.bin.001")
+    open(other1, "wb").write(ssynth._payload(45, k))
+    dest = os.path.join(d, "_o")
+    rc, out = ours_join(macextract, first, dest,
+                        extra=["--part", good, "--part", other1])
+    fails.check(rc == 0 and joined_file(dest, "Part.bin") == whole,
+                "split-part: --part did not win over the .002 beside .001, "
+                "or a --part .001 won over the anchor (exit %d): %s"
+                % (rc, out.strip()[-200:]))
+    print("  split --part: wins over a same-numbered file beside the set, "
+          "not over the anchor")
 
 
 def split_huge_cases(macextract, workroot, fails):
@@ -2064,6 +2109,7 @@ def main():
             split_ask_cases(macextract, workroot, fails)
             split_alone_cases(macextract, workroot, fails)
             split_huge_cases(macextract, workroot, fails)
+            split_part_cases(macextract, workroot, fails)
 
         # --- DiskDoubler `SPLT` sets ------------------------------------
         for c in ddsegcases:
