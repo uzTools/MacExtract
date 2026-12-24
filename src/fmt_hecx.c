@@ -220,11 +220,14 @@ static int hx_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
                 }
             }
             got += (uint32_t)cnt;
+            /* Counted as it goes, not at the fork's end: a document cut
+             * inside the fork still tells begin_entry what the writing
+             * pass will hand over, where it said 0. */
+            doc->size[fork == UNC_FORK_RSRC] = got;
         }
         if (have > 0 &&
             c->sink->write(c->sink->ctx, fork, obuf, (int32_t)have) < 0)
             return UNC_ERR_SINK;
-        doc->size[fork == UNC_FORK_RSRC] = got;
         /* Ended by "***END OF DATA", or a line damaged after its "END".
          * By any other "***" line the fork is refused, where BinHex 2.0
          * would take a fork's line as the next fork, unseen by the CRC,
@@ -261,6 +264,7 @@ static int davis_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
         cnt = hx_decode(line, n, 0);
         if (cnt < 0) return UNC_ERR_CORRUPT;
         got += (uint32_t)cnt;
+        doc->size[0] = got;             /* as hx_walk's, line by line */
         for (k = 0; write && k < cnt; k++) {
             obuf[have++] = line[k];
             if (have == ocap) {
@@ -274,7 +278,6 @@ static int davis_walk(UncCtx *c, UncBufIn *in, uint8_t *line, uint8_t *obuf,
     if (have > 0 &&
         c->sink->write(c->sink->ctx, UNC_FORK_DATA, obuf, (int32_t)have) < 0)
         return UNC_ERR_SINK;
-    doc->size[0] = got;
     return UNC_OK;
 }
 
@@ -291,7 +294,10 @@ static int dl_walk(UncCtx *c, UncBufIn *in, uint8_t *obuf, uint32_t ocap,
 
     while (k < 8) {
         ch = unc_bufin_next(in);
-        if (ch < 0) return in->err;
+        if (ch < 0) {
+            doc->size[1] = n >> 1;      /* what a cut fork did hold */
+            return in->err;
+        }
         ch &= 0x7F;
         if (k >= 0) {
             /* The eight characters straight after '|', as both of
