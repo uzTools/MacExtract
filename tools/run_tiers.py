@@ -431,9 +431,9 @@ def keep_sets(path=PLAN):
     text = CCOMMENT.sub(" ", open(path, encoding="utf-8").read())
     # The plan's keeps, one `*k++ =` each: the format's own image, the two a
     # peeked envelope adds (peek_keep()'s), zip's old methods, the ciphers
-    # and a set scheme's shell code (gIsSet: the rows with a join), and
-    # beside them the shared images those use (shared_images(), which gain()
-    # adds). A keep of another shape would be an image the model
+    # and a set scheme's shell code (gIsSet[as]: the rows with a join, a
+    # layer under a peeked envelope as well), and beside them the shared
+    # images those use (shared_images(), which gain() adds). A keep of another shape would be an image the model
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
@@ -452,7 +452,7 @@ def keep_sets(path=PLAN):
             ("cs & CS_CPT", "OVL_ID_CRYPTCPT - OVL_ID_CRYPT"),
             ("cs & CS_ZIP", "OVL_ID_CRYPTZIP - OVL_ID_CRYPT"),
             ("cs & CS_AES", "OVL_ID_CRYPTAES - OVL_ID_CRYPT"),
-            ("fmt < UNC_FORMAT__COUNT && gIsSet[fmt]",
+            ("as < UNC_FORMAT__COUNT && gIsSet[as]",
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want or \
             "k = shared_images(out + 2, k);" not in text:

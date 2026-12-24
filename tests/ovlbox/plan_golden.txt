@@ -5291,15 +5291,15 @@ MACBINARY peek LZH yes => 11 | 11 1e 1e 03 10 12 21 26 27 28 29 2b 2d
 MACBINARY peek SITSEG unk => 0
 MACBINARY peek SITSEG no => 0
 MACBINARY peek SITSEG yes => 0
-MACBINARY peek ZIPSEG unk => 13 | 13 1e 1e 1d 10 12 0a 22 00 36 37 26 27 28 29
-MACBINARY peek ZIPSEG no => 13 | 13 1e 1e 1d 10 12 0a 22 00 36 37 26 27 28 29
-MACBINARY peek ZIPSEG yes => 13 | 13 1e 1e 1d 10 12 0a 22 00 36 37 26 27 28 29
+MACBINARY peek ZIPSEG unk => 14 | 13 1e 1e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+MACBINARY peek ZIPSEG no => 14 | 13 1e 1e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+MACBINARY peek ZIPSEG yes => 14 | 13 1e 1e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 MACBINARY peek SPLIT unk => 0
 MACBINARY peek SPLIT no => 0
 MACBINARY peek SPLIT yes => 0
-MACBINARY peek CPTSEG unk => 11 | 15 1e 1e 02 10 12 00 35 26 27 28 29 2b
-MACBINARY peek CPTSEG no => 11 | 15 1e 1e 02 10 12 00 35 26 27 28 29 2b
-MACBINARY peek CPTSEG yes => 11 | 15 1e 1e 02 10 12 00 35 26 27 28 29 2b
+MACBINARY peek CPTSEG unk => 12 | 15 1e 1e 02 10 12 00 35 13 26 27 28 29 2b
+MACBINARY peek CPTSEG no => 12 | 15 1e 1e 02 10 12 00 35 13 26 27 28 29 2b
+MACBINARY peek CPTSEG yes => 12 | 15 1e 1e 02 10 12 00 35 13 26 27 28 29 2b
 MACBINARY peek UU unk => 0
 MACBINARY peek UU no => 0
 MACBINARY peek UU yes => 0
@@ -5345,9 +5345,9 @@ MACBINARY peek MAR yes => 7 | 32 1e 1e 1c 10 12 26 27 28
 MACBINARY peek LZ4 unk => 0
 MACBINARY peek LZ4 no => 0
 MACBINARY peek LZ4 yes => 0
-MACBINARY peek ABK unk => 7 | 34 1e 1e 2f 10 12 26 27 28
-MACBINARY peek ABK no => 7 | 34 1e 1e 2f 10 12 26 27 28
-MACBINARY peek ABK yes => 7 | 34 1e 1e 2f 10 12 26 27 28
+MACBINARY peek ABK unk => 8 | 34 1e 1e 2f 10 12 13 26 27 28
+MACBINARY peek ABK no => 8 | 34 1e 1e 2f 10 12 13 26 27 28
+MACBINARY peek ABK yes => 8 | 34 1e 1e 2f 10 12 13 26 27 28
 MACBINARY peek TOME unk => 7 | 35 1e 1e 30 10 12 26 27 28
 MACBINARY peek TOME no => 7 | 35 1e 1e 30 10 12 26 27 28
 MACBINARY peek TOME yes => 7 | 35 1e 1e 30 10 12 26 27 28
@@ -5418,15 +5418,15 @@ APPLESINGLE peek LZH yes => 11 | 11 38 38 03 10 12 21 26 27 28 29 2b 2d
 APPLESINGLE peek SITSEG unk => 0
 APPLESINGLE peek SITSEG no => 0
 APPLESINGLE peek SITSEG yes => 0
-APPLESINGLE peek ZIPSEG unk => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
-APPLESINGLE peek ZIPSEG no => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
-APPLESINGLE peek ZIPSEG yes => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
+APPLESINGLE peek ZIPSEG unk => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+APPLESINGLE peek ZIPSEG no => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+APPLESINGLE peek ZIPSEG yes => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 APPLESINGLE peek SPLIT unk => 0
 APPLESINGLE peek SPLIT no => 0
 APPLESINGLE peek SPLIT yes => 0
-APPLESINGLE peek CPTSEG unk => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
-APPLESINGLE peek CPTSEG no => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
-APPLESINGLE peek CPTSEG yes => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
+APPLESINGLE peek CPTSEG unk => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
+APPLESINGLE peek CPTSEG no => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
+APPLESINGLE peek CPTSEG yes => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
 APPLESINGLE peek UU unk => 0
 APPLESINGLE peek UU no => 0
 APPLESINGLE peek UU yes => 0
@@ -5472,9 +5472,9 @@ APPLESINGLE peek MAR yes => 7 | 32 38 38 1c 10 12 26 27 28
 APPLESINGLE peek LZ4 unk => 0
 APPLESINGLE peek LZ4 no => 0
 APPLESINGLE peek LZ4 yes => 0
-APPLESINGLE peek ABK unk => 7 | 34 38 38 2f 10 12 26 27 28
-APPLESINGLE peek ABK no => 7 | 34 38 38 2f 10 12 26 27 28
-APPLESINGLE peek ABK yes => 7 | 34 38 38 2f 10 12 26 27 28
+APPLESINGLE peek ABK unk => 8 | 34 38 38 2f 10 12 13 26 27 28
+APPLESINGLE peek ABK no => 8 | 34 38 38 2f 10 12 13 26 27 28
+APPLESINGLE peek ABK yes => 8 | 34 38 38 2f 10 12 13 26 27 28
 APPLESINGLE peek TOME unk => 7 | 35 38 38 30 10 12 26 27 28
 APPLESINGLE peek TOME no => 7 | 35 38 38 30 10 12 26 27 28
 APPLESINGLE peek TOME yes => 7 | 35 38 38 30 10 12 26 27 28
@@ -5545,15 +5545,15 @@ APPLEDOUBLE peek LZH yes => 11 | 11 38 38 03 10 12 21 26 27 28 29 2b 2d
 APPLEDOUBLE peek SITSEG unk => 0
 APPLEDOUBLE peek SITSEG no => 0
 APPLEDOUBLE peek SITSEG yes => 0
-APPLEDOUBLE peek ZIPSEG unk => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
-APPLEDOUBLE peek ZIPSEG no => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
-APPLEDOUBLE peek ZIPSEG yes => 13 | 13 38 38 1d 10 12 0a 22 00 36 37 26 27 28 29
+APPLEDOUBLE peek ZIPSEG unk => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+APPLEDOUBLE peek ZIPSEG no => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+APPLEDOUBLE peek ZIPSEG yes => 14 | 13 38 38 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 APPLEDOUBLE peek SPLIT unk => 0
 APPLEDOUBLE peek SPLIT no => 0
 APPLEDOUBLE peek SPLIT yes => 0
-APPLEDOUBLE peek CPTSEG unk => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
-APPLEDOUBLE peek CPTSEG no => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
-APPLEDOUBLE peek CPTSEG yes => 11 | 15 38 38 02 10 12 00 35 26 27 28 29 2b
+APPLEDOUBLE peek CPTSEG unk => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
+APPLEDOUBLE peek CPTSEG no => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
+APPLEDOUBLE peek CPTSEG yes => 12 | 15 38 38 02 10 12 00 35 13 26 27 28 29 2b
 APPLEDOUBLE peek UU unk => 0
 APPLEDOUBLE peek UU no => 0
 APPLEDOUBLE peek UU yes => 0
@@ -5599,9 +5599,9 @@ APPLEDOUBLE peek MAR yes => 7 | 32 38 38 1c 10 12 26 27 28
 APPLEDOUBLE peek LZ4 unk => 0
 APPLEDOUBLE peek LZ4 no => 0
 APPLEDOUBLE peek LZ4 yes => 0
-APPLEDOUBLE peek ABK unk => 7 | 34 38 38 2f 10 12 26 27 28
-APPLEDOUBLE peek ABK no => 7 | 34 38 38 2f 10 12 26 27 28
-APPLEDOUBLE peek ABK yes => 7 | 34 38 38 2f 10 12 26 27 28
+APPLEDOUBLE peek ABK unk => 8 | 34 38 38 2f 10 12 13 26 27 28
+APPLEDOUBLE peek ABK no => 8 | 34 38 38 2f 10 12 13 26 27 28
+APPLEDOUBLE peek ABK yes => 8 | 34 38 38 2f 10 12 13 26 27 28
 APPLEDOUBLE peek TOME unk => 7 | 35 38 38 30 10 12 26 27 28
 APPLEDOUBLE peek TOME no => 7 | 35 38 38 30 10 12 26 27 28
 APPLEDOUBLE peek TOME yes => 7 | 35 38 38 30 10 12 26 27 28
@@ -5672,15 +5672,15 @@ BINHEX peek LZH yes => 11 | 11 0c 0c 03 10 12 21 26 27 28 29 2b 2d
 BINHEX peek SITSEG unk => 0
 BINHEX peek SITSEG no => 0
 BINHEX peek SITSEG yes => 0
-BINHEX peek ZIPSEG unk => 13 | 13 0c 0c 1d 10 12 0a 22 00 36 37 26 27 28 29
-BINHEX peek ZIPSEG no => 13 | 13 0c 0c 1d 10 12 0a 22 00 36 37 26 27 28 29
-BINHEX peek ZIPSEG yes => 13 | 13 0c 0c 1d 10 12 0a 22 00 36 37 26 27 28 29
+BINHEX peek ZIPSEG unk => 14 | 13 0c 0c 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BINHEX peek ZIPSEG no => 14 | 13 0c 0c 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BINHEX peek ZIPSEG yes => 14 | 13 0c 0c 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 BINHEX peek SPLIT unk => 0
 BINHEX peek SPLIT no => 0
 BINHEX peek SPLIT yes => 0
-BINHEX peek CPTSEG unk => 11 | 15 0c 0c 02 10 12 00 35 26 27 28 29 2b
-BINHEX peek CPTSEG no => 11 | 15 0c 0c 02 10 12 00 35 26 27 28 29 2b
-BINHEX peek CPTSEG yes => 11 | 15 0c 0c 02 10 12 00 35 26 27 28 29 2b
+BINHEX peek CPTSEG unk => 12 | 15 0c 0c 02 10 12 00 35 13 26 27 28 29 2b
+BINHEX peek CPTSEG no => 12 | 15 0c 0c 02 10 12 00 35 13 26 27 28 29 2b
+BINHEX peek CPTSEG yes => 12 | 15 0c 0c 02 10 12 00 35 13 26 27 28 29 2b
 BINHEX peek UU unk => 0
 BINHEX peek UU no => 0
 BINHEX peek UU yes => 0
@@ -5726,9 +5726,9 @@ BINHEX peek MAR yes => 7 | 32 0c 0c 1c 10 12 26 27 28
 BINHEX peek LZ4 unk => 0
 BINHEX peek LZ4 no => 0
 BINHEX peek LZ4 yes => 0
-BINHEX peek ABK unk => 7 | 34 0c 0c 2f 10 12 26 27 28
-BINHEX peek ABK no => 7 | 34 0c 0c 2f 10 12 26 27 28
-BINHEX peek ABK yes => 7 | 34 0c 0c 2f 10 12 26 27 28
+BINHEX peek ABK unk => 8 | 34 0c 0c 2f 10 12 13 26 27 28
+BINHEX peek ABK no => 8 | 34 0c 0c 2f 10 12 13 26 27 28
+BINHEX peek ABK yes => 8 | 34 0c 0c 2f 10 12 13 26 27 28
 BINHEX peek TOME unk => 7 | 35 0c 0c 30 10 12 26 27 28
 BINHEX peek TOME no => 7 | 35 0c 0c 30 10 12 26 27 28
 BINHEX peek TOME yes => 7 | 35 0c 0c 30 10 12 26 27 28
@@ -5799,15 +5799,15 @@ GZIP peek LZH yes => 11 | 11 0a 0a 03 10 12 21 26 27 28 29 2b 2d
 GZIP peek SITSEG unk => 0
 GZIP peek SITSEG no => 0
 GZIP peek SITSEG yes => 0
-GZIP peek ZIPSEG unk => 13 | 13 0a 0a 1d 10 12 0a 22 00 36 37 26 27 28 29
-GZIP peek ZIPSEG no => 13 | 13 0a 0a 1d 10 12 0a 22 00 36 37 26 27 28 29
-GZIP peek ZIPSEG yes => 13 | 13 0a 0a 1d 10 12 0a 22 00 36 37 26 27 28 29
+GZIP peek ZIPSEG unk => 14 | 13 0a 0a 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+GZIP peek ZIPSEG no => 14 | 13 0a 0a 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+GZIP peek ZIPSEG yes => 14 | 13 0a 0a 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 GZIP peek SPLIT unk => 0
 GZIP peek SPLIT no => 0
 GZIP peek SPLIT yes => 0
-GZIP peek CPTSEG unk => 11 | 15 0a 0a 02 10 12 00 35 26 27 28 29 2b
-GZIP peek CPTSEG no => 11 | 15 0a 0a 02 10 12 00 35 26 27 28 29 2b
-GZIP peek CPTSEG yes => 11 | 15 0a 0a 02 10 12 00 35 26 27 28 29 2b
+GZIP peek CPTSEG unk => 12 | 15 0a 0a 02 10 12 00 35 13 26 27 28 29 2b
+GZIP peek CPTSEG no => 12 | 15 0a 0a 02 10 12 00 35 13 26 27 28 29 2b
+GZIP peek CPTSEG yes => 12 | 15 0a 0a 02 10 12 00 35 13 26 27 28 29 2b
 GZIP peek UU unk => 0
 GZIP peek UU no => 0
 GZIP peek UU yes => 0
@@ -5853,9 +5853,9 @@ GZIP peek MAR yes => 7 | 32 0a 0a 1c 10 12 26 27 28
 GZIP peek LZ4 unk => 0
 GZIP peek LZ4 no => 0
 GZIP peek LZ4 yes => 0
-GZIP peek ABK unk => 7 | 34 0a 0a 2f 10 12 26 27 28
-GZIP peek ABK no => 7 | 34 0a 0a 2f 10 12 26 27 28
-GZIP peek ABK yes => 7 | 34 0a 0a 2f 10 12 26 27 28
+GZIP peek ABK unk => 8 | 34 0a 0a 2f 10 12 13 26 27 28
+GZIP peek ABK no => 8 | 34 0a 0a 2f 10 12 13 26 27 28
+GZIP peek ABK yes => 8 | 34 0a 0a 2f 10 12 13 26 27 28
 GZIP peek TOME unk => 7 | 35 0a 0a 30 10 12 26 27 28
 GZIP peek TOME no => 7 | 35 0a 0a 30 10 12 26 27 28
 GZIP peek TOME yes => 7 | 35 0a 0a 30 10 12 26 27 28
@@ -5926,15 +5926,15 @@ COMPRESS_Z peek LZH yes => 12 | 11 16 16 03 10 12 21 26 27 28 29 2b 2c 2d
 COMPRESS_Z peek SITSEG unk => 0
 COMPRESS_Z peek SITSEG no => 0
 COMPRESS_Z peek SITSEG yes => 0
-COMPRESS_Z peek ZIPSEG unk => 14 | 13 16 16 1d 10 12 0a 22 00 36 37 26 27 28 29 2c
-COMPRESS_Z peek ZIPSEG no => 14 | 13 16 16 1d 10 12 0a 22 00 36 37 26 27 28 29 2c
-COMPRESS_Z peek ZIPSEG yes => 14 | 13 16 16 1d 10 12 0a 22 00 36 37 26 27 28 29 2c
+COMPRESS_Z peek ZIPSEG unk => 15 | 13 16 16 1d 10 12 0a 22 00 36 37 13 26 27 28 29 2c
+COMPRESS_Z peek ZIPSEG no => 15 | 13 16 16 1d 10 12 0a 22 00 36 37 13 26 27 28 29 2c
+COMPRESS_Z peek ZIPSEG yes => 15 | 13 16 16 1d 10 12 0a 22 00 36 37 13 26 27 28 29 2c
 COMPRESS_Z peek SPLIT unk => 0
 COMPRESS_Z peek SPLIT no => 0
 COMPRESS_Z peek SPLIT yes => 0
-COMPRESS_Z peek CPTSEG unk => 12 | 15 16 16 02 10 12 00 35 26 27 28 29 2b 2c
-COMPRESS_Z peek CPTSEG no => 12 | 15 16 16 02 10 12 00 35 26 27 28 29 2b 2c
-COMPRESS_Z peek CPTSEG yes => 12 | 15 16 16 02 10 12 00 35 26 27 28 29 2b 2c
+COMPRESS_Z peek CPTSEG unk => 13 | 15 16 16 02 10 12 00 35 13 26 27 28 29 2b 2c
+COMPRESS_Z peek CPTSEG no => 13 | 15 16 16 02 10 12 00 35 13 26 27 28 29 2b 2c
+COMPRESS_Z peek CPTSEG yes => 13 | 15 16 16 02 10 12 00 35 13 26 27 28 29 2b 2c
 COMPRESS_Z peek UU unk => 0
 COMPRESS_Z peek UU no => 0
 COMPRESS_Z peek UU yes => 0
@@ -5980,9 +5980,9 @@ COMPRESS_Z peek MAR yes => 8 | 32 16 16 1c 10 12 26 27 28 2c
 COMPRESS_Z peek LZ4 unk => 0
 COMPRESS_Z peek LZ4 no => 0
 COMPRESS_Z peek LZ4 yes => 0
-COMPRESS_Z peek ABK unk => 8 | 34 16 16 2f 10 12 26 27 28 2c
-COMPRESS_Z peek ABK no => 8 | 34 16 16 2f 10 12 26 27 28 2c
-COMPRESS_Z peek ABK yes => 8 | 34 16 16 2f 10 12 26 27 28 2c
+COMPRESS_Z peek ABK unk => 9 | 34 16 16 2f 10 12 13 26 27 28 2c
+COMPRESS_Z peek ABK no => 9 | 34 16 16 2f 10 12 13 26 27 28 2c
+COMPRESS_Z peek ABK yes => 9 | 34 16 16 2f 10 12 13 26 27 28 2c
 COMPRESS_Z peek TOME unk => 8 | 35 16 16 30 10 12 26 27 28 2c
 COMPRESS_Z peek TOME no => 8 | 35 16 16 30 10 12 26 27 28 2c
 COMPRESS_Z peek TOME yes => 8 | 35 16 16 30 10 12 26 27 28 2c
@@ -6053,15 +6053,15 @@ UU peek LZH yes => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
 UU peek SITSEG unk => 0
 UU peek SITSEG no => 0
 UU peek SITSEG yes => 0
-UU peek ZIPSEG unk => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
-UU peek ZIPSEG no => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
-UU peek ZIPSEG yes => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
+UU peek ZIPSEG unk => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+UU peek ZIPSEG no => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+UU peek ZIPSEG yes => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 UU peek SPLIT unk => 0
 UU peek SPLIT no => 0
 UU peek SPLIT yes => 0
-UU peek CPTSEG unk => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
-UU peek CPTSEG no => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
-UU peek CPTSEG yes => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
+UU peek CPTSEG unk => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
+UU peek CPTSEG no => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
+UU peek CPTSEG yes => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
 UU peek UU unk => 0
 UU peek UU no => 0
 UU peek UU yes => 0
@@ -6107,9 +6107,9 @@ UU peek MAR yes => 7 | 32 1f 1f 1c 10 12 26 27 28
 UU peek LZ4 unk => 0
 UU peek LZ4 no => 0
 UU peek LZ4 yes => 0
-UU peek ABK unk => 7 | 34 1f 1f 2f 10 12 26 27 28
-UU peek ABK no => 7 | 34 1f 1f 2f 10 12 26 27 28
-UU peek ABK yes => 7 | 34 1f 1f 2f 10 12 26 27 28
+UU peek ABK unk => 8 | 34 1f 1f 2f 10 12 13 26 27 28
+UU peek ABK no => 8 | 34 1f 1f 2f 10 12 13 26 27 28
+UU peek ABK yes => 8 | 34 1f 1f 2f 10 12 13 26 27 28
 UU peek TOME unk => 7 | 35 1f 1f 30 10 12 26 27 28
 UU peek TOME no => 7 | 35 1f 1f 30 10 12 26 27 28
 UU peek TOME yes => 7 | 35 1f 1f 30 10 12 26 27 28
@@ -6180,15 +6180,15 @@ BTOA peek LZH yes => 11 | 11 0d 0d 03 10 12 21 26 27 28 29 2b 2d
 BTOA peek SITSEG unk => 0
 BTOA peek SITSEG no => 0
 BTOA peek SITSEG yes => 0
-BTOA peek ZIPSEG unk => 13 | 13 0d 0d 1d 10 12 0a 22 00 36 37 26 27 28 29
-BTOA peek ZIPSEG no => 13 | 13 0d 0d 1d 10 12 0a 22 00 36 37 26 27 28 29
-BTOA peek ZIPSEG yes => 13 | 13 0d 0d 1d 10 12 0a 22 00 36 37 26 27 28 29
+BTOA peek ZIPSEG unk => 14 | 13 0d 0d 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BTOA peek ZIPSEG no => 14 | 13 0d 0d 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BTOA peek ZIPSEG yes => 14 | 13 0d 0d 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 BTOA peek SPLIT unk => 0
 BTOA peek SPLIT no => 0
 BTOA peek SPLIT yes => 0
-BTOA peek CPTSEG unk => 11 | 15 0d 0d 02 10 12 00 35 26 27 28 29 2b
-BTOA peek CPTSEG no => 11 | 15 0d 0d 02 10 12 00 35 26 27 28 29 2b
-BTOA peek CPTSEG yes => 11 | 15 0d 0d 02 10 12 00 35 26 27 28 29 2b
+BTOA peek CPTSEG unk => 12 | 15 0d 0d 02 10 12 00 35 13 26 27 28 29 2b
+BTOA peek CPTSEG no => 12 | 15 0d 0d 02 10 12 00 35 13 26 27 28 29 2b
+BTOA peek CPTSEG yes => 12 | 15 0d 0d 02 10 12 00 35 13 26 27 28 29 2b
 BTOA peek UU unk => 0
 BTOA peek UU no => 0
 BTOA peek UU yes => 0
@@ -6234,9 +6234,9 @@ BTOA peek MAR yes => 7 | 32 0d 0d 1c 10 12 26 27 28
 BTOA peek LZ4 unk => 0
 BTOA peek LZ4 no => 0
 BTOA peek LZ4 yes => 0
-BTOA peek ABK unk => 7 | 34 0d 0d 2f 10 12 26 27 28
-BTOA peek ABK no => 7 | 34 0d 0d 2f 10 12 26 27 28
-BTOA peek ABK yes => 7 | 34 0d 0d 2f 10 12 26 27 28
+BTOA peek ABK unk => 8 | 34 0d 0d 2f 10 12 13 26 27 28
+BTOA peek ABK no => 8 | 34 0d 0d 2f 10 12 13 26 27 28
+BTOA peek ABK yes => 8 | 34 0d 0d 2f 10 12 13 26 27 28
 BTOA peek TOME unk => 7 | 35 0d 0d 30 10 12 26 27 28
 BTOA peek TOME no => 7 | 35 0d 0d 30 10 12 26 27 28
 BTOA peek TOME yes => 7 | 35 0d 0d 30 10 12 26 27 28
@@ -6307,15 +6307,15 @@ BASE64 peek LZH yes => 11 | 11 1f 1f 03 10 12 21 26 27 28 29 2b 2d
 BASE64 peek SITSEG unk => 0
 BASE64 peek SITSEG no => 0
 BASE64 peek SITSEG yes => 0
-BASE64 peek ZIPSEG unk => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
-BASE64 peek ZIPSEG no => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
-BASE64 peek ZIPSEG yes => 13 | 13 1f 1f 1d 10 12 0a 22 00 36 37 26 27 28 29
+BASE64 peek ZIPSEG unk => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BASE64 peek ZIPSEG no => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BASE64 peek ZIPSEG yes => 14 | 13 1f 1f 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 BASE64 peek SPLIT unk => 0
 BASE64 peek SPLIT no => 0
 BASE64 peek SPLIT yes => 0
-BASE64 peek CPTSEG unk => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
-BASE64 peek CPTSEG no => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
-BASE64 peek CPTSEG yes => 11 | 15 1f 1f 02 10 12 00 35 26 27 28 29 2b
+BASE64 peek CPTSEG unk => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
+BASE64 peek CPTSEG no => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
+BASE64 peek CPTSEG yes => 12 | 15 1f 1f 02 10 12 00 35 13 26 27 28 29 2b
 BASE64 peek UU unk => 0
 BASE64 peek UU no => 0
 BASE64 peek UU yes => 0
@@ -6361,9 +6361,9 @@ BASE64 peek MAR yes => 7 | 32 1f 1f 1c 10 12 26 27 28
 BASE64 peek LZ4 unk => 0
 BASE64 peek LZ4 no => 0
 BASE64 peek LZ4 yes => 0
-BASE64 peek ABK unk => 7 | 34 1f 1f 2f 10 12 26 27 28
-BASE64 peek ABK no => 7 | 34 1f 1f 2f 10 12 26 27 28
-BASE64 peek ABK yes => 7 | 34 1f 1f 2f 10 12 26 27 28
+BASE64 peek ABK unk => 8 | 34 1f 1f 2f 10 12 13 26 27 28
+BASE64 peek ABK no => 8 | 34 1f 1f 2f 10 12 13 26 27 28
+BASE64 peek ABK yes => 8 | 34 1f 1f 2f 10 12 13 26 27 28
 BASE64 peek TOME unk => 7 | 35 1f 1f 30 10 12 26 27 28
 BASE64 peek TOME no => 7 | 35 1f 1f 30 10 12 26 27 28
 BASE64 peek TOME yes => 7 | 35 1f 1f 30 10 12 26 27 28
@@ -6561,15 +6561,15 @@ BINHEX_OLD peek LZH yes => 11 | 11 39 39 03 10 12 21 26 27 28 29 2b 2d
 BINHEX_OLD peek SITSEG unk => 0
 BINHEX_OLD peek SITSEG no => 0
 BINHEX_OLD peek SITSEG yes => 0
-BINHEX_OLD peek ZIPSEG unk => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
-BINHEX_OLD peek ZIPSEG no => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
-BINHEX_OLD peek ZIPSEG yes => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
+BINHEX_OLD peek ZIPSEG unk => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BINHEX_OLD peek ZIPSEG no => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+BINHEX_OLD peek ZIPSEG yes => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 BINHEX_OLD peek SPLIT unk => 0
 BINHEX_OLD peek SPLIT no => 0
 BINHEX_OLD peek SPLIT yes => 0
-BINHEX_OLD peek CPTSEG unk => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
-BINHEX_OLD peek CPTSEG no => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
-BINHEX_OLD peek CPTSEG yes => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
+BINHEX_OLD peek CPTSEG unk => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
+BINHEX_OLD peek CPTSEG no => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
+BINHEX_OLD peek CPTSEG yes => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
 BINHEX_OLD peek UU unk => 0
 BINHEX_OLD peek UU no => 0
 BINHEX_OLD peek UU yes => 0
@@ -6615,9 +6615,9 @@ BINHEX_OLD peek MAR yes => 7 | 32 39 39 1c 10 12 26 27 28
 BINHEX_OLD peek LZ4 unk => 0
 BINHEX_OLD peek LZ4 no => 0
 BINHEX_OLD peek LZ4 yes => 0
-BINHEX_OLD peek ABK unk => 7 | 34 39 39 2f 10 12 26 27 28
-BINHEX_OLD peek ABK no => 7 | 34 39 39 2f 10 12 26 27 28
-BINHEX_OLD peek ABK yes => 7 | 34 39 39 2f 10 12 26 27 28
+BINHEX_OLD peek ABK unk => 8 | 34 39 39 2f 10 12 13 26 27 28
+BINHEX_OLD peek ABK no => 8 | 34 39 39 2f 10 12 13 26 27 28
+BINHEX_OLD peek ABK yes => 8 | 34 39 39 2f 10 12 13 26 27 28
 BINHEX_OLD peek TOME unk => 7 | 35 39 39 30 10 12 26 27 28
 BINHEX_OLD peek TOME no => 7 | 35 39 39 30 10 12 26 27 28
 BINHEX_OLD peek TOME yes => 7 | 35 39 39 30 10 12 26 27 28
@@ -6688,15 +6688,15 @@ DL peek LZH yes => 11 | 11 39 39 03 10 12 21 26 27 28 29 2b 2d
 DL peek SITSEG unk => 0
 DL peek SITSEG no => 0
 DL peek SITSEG yes => 0
-DL peek ZIPSEG unk => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
-DL peek ZIPSEG no => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
-DL peek ZIPSEG yes => 13 | 13 39 39 1d 10 12 0a 22 00 36 37 26 27 28 29
+DL peek ZIPSEG unk => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+DL peek ZIPSEG no => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+DL peek ZIPSEG yes => 14 | 13 39 39 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 DL peek SPLIT unk => 0
 DL peek SPLIT no => 0
 DL peek SPLIT yes => 0
-DL peek CPTSEG unk => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
-DL peek CPTSEG no => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
-DL peek CPTSEG yes => 11 | 15 39 39 02 10 12 00 35 26 27 28 29 2b
+DL peek CPTSEG unk => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
+DL peek CPTSEG no => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
+DL peek CPTSEG yes => 12 | 15 39 39 02 10 12 00 35 13 26 27 28 29 2b
 DL peek UU unk => 0
 DL peek UU no => 0
 DL peek UU yes => 0
@@ -6742,9 +6742,9 @@ DL peek MAR yes => 7 | 32 39 39 1c 10 12 26 27 28
 DL peek LZ4 unk => 0
 DL peek LZ4 no => 0
 DL peek LZ4 yes => 0
-DL peek ABK unk => 7 | 34 39 39 2f 10 12 26 27 28
-DL peek ABK no => 7 | 34 39 39 2f 10 12 26 27 28
-DL peek ABK yes => 7 | 34 39 39 2f 10 12 26 27 28
+DL peek ABK unk => 8 | 34 39 39 2f 10 12 13 26 27 28
+DL peek ABK no => 8 | 34 39 39 2f 10 12 13 26 27 28
+DL peek ABK yes => 8 | 34 39 39 2f 10 12 13 26 27 28
 DL peek TOME unk => 7 | 35 39 39 30 10 12 26 27 28
 DL peek TOME no => 7 | 35 39 39 30 10 12 26 27 28
 DL peek TOME yes => 7 | 35 39 39 30 10 12 26 27 28
@@ -6815,15 +6815,15 @@ LZ4 peek LZH yes => 11 | 11 2e 2e 03 10 12 21 26 27 28 29 2b 2d
 LZ4 peek SITSEG unk => 0
 LZ4 peek SITSEG no => 0
 LZ4 peek SITSEG yes => 0
-LZ4 peek ZIPSEG unk => 13 | 13 2e 2e 1d 10 12 0a 22 00 36 37 26 27 28 29
-LZ4 peek ZIPSEG no => 13 | 13 2e 2e 1d 10 12 0a 22 00 36 37 26 27 28 29
-LZ4 peek ZIPSEG yes => 13 | 13 2e 2e 1d 10 12 0a 22 00 36 37 26 27 28 29
+LZ4 peek ZIPSEG unk => 14 | 13 2e 2e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+LZ4 peek ZIPSEG no => 14 | 13 2e 2e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+LZ4 peek ZIPSEG yes => 14 | 13 2e 2e 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 LZ4 peek SPLIT unk => 0
 LZ4 peek SPLIT no => 0
 LZ4 peek SPLIT yes => 0
-LZ4 peek CPTSEG unk => 11 | 15 2e 2e 02 10 12 00 35 26 27 28 29 2b
-LZ4 peek CPTSEG no => 11 | 15 2e 2e 02 10 12 00 35 26 27 28 29 2b
-LZ4 peek CPTSEG yes => 11 | 15 2e 2e 02 10 12 00 35 26 27 28 29 2b
+LZ4 peek CPTSEG unk => 12 | 15 2e 2e 02 10 12 00 35 13 26 27 28 29 2b
+LZ4 peek CPTSEG no => 12 | 15 2e 2e 02 10 12 00 35 13 26 27 28 29 2b
+LZ4 peek CPTSEG yes => 12 | 15 2e 2e 02 10 12 00 35 13 26 27 28 29 2b
 LZ4 peek UU unk => 0
 LZ4 peek UU no => 0
 LZ4 peek UU yes => 0
@@ -6869,9 +6869,9 @@ LZ4 peek MAR yes => 7 | 32 2e 2e 1c 10 12 26 27 28
 LZ4 peek LZ4 unk => 0
 LZ4 peek LZ4 no => 0
 LZ4 peek LZ4 yes => 0
-LZ4 peek ABK unk => 7 | 34 2e 2e 2f 10 12 26 27 28
-LZ4 peek ABK no => 7 | 34 2e 2e 2f 10 12 26 27 28
-LZ4 peek ABK yes => 7 | 34 2e 2e 2f 10 12 26 27 28
+LZ4 peek ABK unk => 8 | 34 2e 2e 2f 10 12 13 26 27 28
+LZ4 peek ABK no => 8 | 34 2e 2e 2f 10 12 13 26 27 28
+LZ4 peek ABK yes => 8 | 34 2e 2e 2f 10 12 13 26 27 28
 LZ4 peek TOME unk => 7 | 35 2e 2e 30 10 12 26 27 28
 LZ4 peek TOME no => 7 | 35 2e 2e 30 10 12 26 27 28
 LZ4 peek TOME yes => 7 | 35 2e 2e 30 10 12 26 27 28
@@ -6942,15 +6942,15 @@ YENC peek LZH yes => 11 | 11 14 14 03 10 12 21 26 27 28 29 2b 2d
 YENC peek SITSEG unk => 0
 YENC peek SITSEG no => 0
 YENC peek SITSEG yes => 0
-YENC peek ZIPSEG unk => 13 | 13 14 14 1d 10 12 0a 22 00 36 37 26 27 28 29
-YENC peek ZIPSEG no => 13 | 13 14 14 1d 10 12 0a 22 00 36 37 26 27 28 29
-YENC peek ZIPSEG yes => 13 | 13 14 14 1d 10 12 0a 22 00 36 37 26 27 28 29
+YENC peek ZIPSEG unk => 14 | 13 14 14 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+YENC peek ZIPSEG no => 14 | 13 14 14 1d 10 12 0a 22 00 36 37 13 26 27 28 29
+YENC peek ZIPSEG yes => 14 | 13 14 14 1d 10 12 0a 22 00 36 37 13 26 27 28 29
 YENC peek SPLIT unk => 0
 YENC peek SPLIT no => 0
 YENC peek SPLIT yes => 0
-YENC peek CPTSEG unk => 11 | 15 14 14 02 10 12 00 35 26 27 28 29 2b
-YENC peek CPTSEG no => 11 | 15 14 14 02 10 12 00 35 26 27 28 29 2b
-YENC peek CPTSEG yes => 11 | 15 14 14 02 10 12 00 35 26 27 28 29 2b
+YENC peek CPTSEG unk => 12 | 15 14 14 02 10 12 00 35 13 26 27 28 29 2b
+YENC peek CPTSEG no => 12 | 15 14 14 02 10 12 00 35 13 26 27 28 29 2b
+YENC peek CPTSEG yes => 12 | 15 14 14 02 10 12 00 35 13 26 27 28 29 2b
 YENC peek UU unk => 0
 YENC peek UU no => 0
 YENC peek UU yes => 0
@@ -6996,9 +6996,9 @@ YENC peek MAR yes => 7 | 32 14 14 1c 10 12 26 27 28
 YENC peek LZ4 unk => 0
 YENC peek LZ4 no => 0
 YENC peek LZ4 yes => 0
-YENC peek ABK unk => 7 | 34 14 14 2f 10 12 26 27 28
-YENC peek ABK no => 7 | 34 14 14 2f 10 12 26 27 28
-YENC peek ABK yes => 7 | 34 14 14 2f 10 12 26 27 28
+YENC peek ABK unk => 8 | 34 14 14 2f 10 12 13 26 27 28
+YENC peek ABK no => 8 | 34 14 14 2f 10 12 13 26 27 28
+YENC peek ABK yes => 8 | 34 14 14 2f 10 12 13 26 27 28
 YENC peek TOME unk => 7 | 35 14 14 30 10 12 26 27 28
 YENC peek TOME no => 7 | 35 14 14 30 10 12 26 27 28
 YENC peek TOME yes => 7 | 35 14 14 30 10 12 26 27 28
@@ -7449,15 +7449,15 @@ layer2 MACBINARY as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 MACBINARY as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 MACBINARY as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 MACBINARY as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 MACBINARY as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 MACBINARY as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 MACBINARY as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 MACBINARY as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 MACBINARY as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 MACBINARY as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 MACBINARY as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 MACBINARY as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 MACBINARY as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 MACBINARY as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 MACBINARY as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 MACBINARY as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 MACBINARY as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 MACBINARY as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 APPLESINGLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7477,15 +7477,15 @@ layer2 APPLESINGLE as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 APPLESINGLE as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 APPLESINGLE as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 APPLESINGLE as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 APPLESINGLE as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 APPLESINGLE as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 APPLESINGLE as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 APPLESINGLE as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 APPLESINGLE as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 APPLESINGLE as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 APPLESINGLE as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 APPLESINGLE as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 APPLESINGLE as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 APPLESINGLE as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 APPLESINGLE as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 APPLESINGLE as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 APPLESINGLE as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 APPLESINGLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 APPLEDOUBLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7505,15 +7505,15 @@ layer2 APPLEDOUBLE as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 APPLEDOUBLE as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 APPLEDOUBLE as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 APPLEDOUBLE as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 APPLEDOUBLE as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 APPLEDOUBLE as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 APPLEDOUBLE as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 APPLEDOUBLE as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 APPLEDOUBLE as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 APPLEDOUBLE as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 APPLEDOUBLE as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 APPLEDOUBLE as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 APPLEDOUBLE as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 APPLEDOUBLE as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 APPLEDOUBLE as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 APPLEDOUBLE as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 APPLEDOUBLE as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 APPLEDOUBLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BINHEX as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7533,15 +7533,15 @@ layer2 BINHEX as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 BINHEX as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 BINHEX as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 BINHEX as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 BINHEX as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 BINHEX as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 BINHEX as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 BINHEX as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 BINHEX as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 BINHEX as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 BINHEX as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 BINHEX as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 BINHEX as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 BINHEX as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 BINHEX as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 BINHEX as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BINHEX as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BINHEX as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 GZIP as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7561,15 +7561,15 @@ layer2 GZIP as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 GZIP as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 GZIP as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 GZIP as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 GZIP as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 GZIP as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 GZIP as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 GZIP as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 GZIP as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 GZIP as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 GZIP as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 GZIP as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 GZIP as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 GZIP as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 GZIP as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 GZIP as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 GZIP as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 GZIP as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 COMPRESS_Z as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7589,15 +7589,15 @@ layer2 COMPRESS_Z as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 COMPRESS_Z as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 COMPRESS_Z as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 COMPRESS_Z as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 COMPRESS_Z as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 COMPRESS_Z as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 COMPRESS_Z as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 COMPRESS_Z as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 COMPRESS_Z as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 COMPRESS_Z as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 COMPRESS_Z as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 COMPRESS_Z as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 COMPRESS_Z as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 COMPRESS_Z as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 COMPRESS_Z as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 COMPRESS_Z as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 COMPRESS_Z as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 COMPRESS_Z as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 UU as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7617,15 +7617,15 @@ layer2 UU as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 UU as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 UU as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 UU as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 UU as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 UU as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 UU as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 UU as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 UU as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 UU as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 UU as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 UU as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 UU as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 UU as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 UU as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 UU as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 UU as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 UU as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BTOA as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7645,15 +7645,15 @@ layer2 BTOA as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 BTOA as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 BTOA as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 BTOA as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 BTOA as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 BTOA as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 BTOA as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 BTOA as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 BTOA as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 BTOA as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 BTOA as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 BTOA as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 BTOA as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 BTOA as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 BTOA as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 BTOA as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BTOA as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BTOA as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 BASE64 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7673,15 +7673,15 @@ layer2 BASE64 as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 BASE64 as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 BASE64 as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 BASE64 as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 BASE64 as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 BASE64 as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 BASE64 as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 BASE64 as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 BASE64 as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 BASE64 as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 BASE64 as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 BASE64 as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 BASE64 as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 BASE64 as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 BASE64 as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 BASE64 as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BASE64 as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BASE64 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 PRIVATEFILE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1 179:1 180:1
@@ -7706,15 +7706,15 @@ layer2 BINHEX_OLD as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 BINHEX_OLD as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 BINHEX_OLD as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 BINHEX_OLD as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 BINHEX_OLD as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 BINHEX_OLD as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 BINHEX_OLD as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 BINHEX_OLD as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 BINHEX_OLD as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 BINHEX_OLD as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 BINHEX_OLD as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 BINHEX_OLD as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 BINHEX_OLD as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 BINHEX_OLD as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 BINHEX_OLD as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 BINHEX_OLD as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BINHEX_OLD as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BINHEX_OLD as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 DL as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7734,15 +7734,15 @@ layer2 DL as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 DL as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 DL as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 DL as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 DL as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 DL as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 DL as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 DL as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 DL as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 DL as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 DL as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 DL as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 DL as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 DL as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 DL as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 DL as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 DL as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 DL as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 LZ4 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7762,15 +7762,15 @@ layer2 LZ4 as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 LZ4 as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 LZ4 as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 LZ4 as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 LZ4 as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 LZ4 as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 LZ4 as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 LZ4 as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 LZ4 as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 LZ4 as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 LZ4 as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 LZ4 as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 LZ4 as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 LZ4 as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 LZ4 as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 LZ4 as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 LZ4 as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 LZ4 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
 layer2 YENC as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
@@ -7790,14 +7790,14 @@ layer2 YENC as=TAR track=ffffffffffffffff now=12 => 143:1
 layer2 YENC as=DISKDOUBLER track=ffffffffffffffff now=14 => 155:1 166:1 167:1 169:1 170:1 171:1 172:1
 layer2 YENC as=NOWCOMPRESS track=ffffffffffffffff now=16 => 133:1 169:1 171:1
 layer2 YENC as=LZH track=ffffffffffffffff now=17 => 131:1 161:1 167:1 169:1 171:1 173:1
-layer2 YENC as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 157:1 162:1 166:1 169:1 182:1 183:1
-layer2 YENC as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 166:1 169:1 171:1 181:1
+layer2 YENC as=ZIPSEG track=ffffffffffffffff now=19 => 128:1 138:1 147:1 157:1 162:1 166:1 167:1 168:1 169:1 182:1 183:1
+layer2 YENC as=CPTSEG track=ffffffffffffffff now=21 => 128:1 130:1 147:1 166:1 167:1 168:1 169:1 171:1 181:1
 layer2 YENC as=ARC track=ffffffffffffffff now=23 => 128:1 132:1 164:1 167:1 169:1 172:1 173:1
 layer2 YENC as=SUPERDISK track=ffffffffffffffff now=24 => 134:1 163:1
 layer2 YENC as=SPACESAVER track=ffffffffffffffff now=26 => 129:1 160:1 169:1
 layer2 YENC as=MIME track=ffffffffffffffff now=29 => 136:1 159:1
 layer2 YENC as=SQP track=ffffffffffffffff now=46 => 142:1 172:1
 layer2 YENC as=MAR track=ffffffffffffffff now=50 => 156:1
-layer2 YENC as=ABK track=ffffffffffffffff now=52 => 175:1
+layer2 YENC as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 YENC as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 YENC as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1

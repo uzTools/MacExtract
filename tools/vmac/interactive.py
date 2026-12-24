@@ -2485,6 +2485,85 @@ def phase_wrapped(args, appbin, workdir, shot):
     return ok
 
 
+def phase_wrapped_set(args, appbin, workdir, shot):
+    """A Compact Pro set or a spanned zip whose FIRST part is in an envelope
+    (`--wrapped-set cpt|zip`), the other parts plain files beside it.
+
+    The envelope's peek names the layer under it (src/unc_peek.c) and the
+    release keeps what that layer needs; a set's own shell code is one of
+    those (mac/release_plan.inc.c). Until 2026-12-23 it was not for these
+    two: the layer sniffed as a set, the code was not in the bundle, and the
+    file ended in "Memory is too broken up" with the decoded part left on
+    the volume. The check is the archive's contents against the Linux CLI
+    on the unwrapped set. CANNOT SEE: parts that are themselves wrapped
+    (phase_wrapped's StuffIt case, which the peek does not name), or a set
+    whose later parts are on another disk.
+    """
+    sys.path.insert(0, os.path.join(R.REPO, "tools"))
+    import synth_wrapped as W                                # noqa: E402
+    kind = args.wrapped_set
+    d = os.path.join(workdir, "wset")
+    raw = os.path.join(workdir, "raw")
+    os.makedirs(d)
+    os.makedirs(raw)
+    if kind == "zip":
+        import synth_zipsplit as Z                           # noqa: E402
+        _src, parts, _whole = Z.case_stored(raw)
+        for p in parts[1:]:
+            shutil.copy(p, os.path.join(d, os.path.basename(p)))
+        W.wrap_file(parts[0], d, "hqx")
+        cli_arg = parts[-1]
+    else:
+        import synth_cptsplit as C                           # noqa: E402
+        parts = C.write_set(args.fixture, raw, 24576, base="Set.cpt")
+        for p, n in zip(parts[1:], ("middle-bit", "third-piece", "LAST.BIT")):
+            shutil.copy(p, os.path.join(d, n))
+        W.wrap_file(parts[0], d, "hqx", dest_name="Apart.cpt.1")
+        cli_arg = parts[0]
+    onvol = sorted(os.listdir(d))
+    data = []
+    for n in onvol:
+        data += ["--data", f"{os.path.join(d, n)}:{n}"]
+    R.sh(sys.executable, os.path.join(HERE, "mkboot.py"),
+         os.path.join(R.VMAC_HOME, args.system), appbin,
+         os.path.join(workdir, "boot-wset.hfv"), *data)
+
+    scratch = os.path.join(args.outdir, ".settle.png")
+    mac = Mac(os.path.join(workdir, "boot-wset.hfv"), args.emu, workdir)
+    try:
+        if mac.settle(scratch, interval=5.0, timeout=args.boot_timeout) is None:
+            raise SystemExit("interactive: the machine never settled")
+        shot(mac, "wset-1-sfgetfile.png")
+        mac.click(*SF_FIRST_ROW)      # the enveloped part sorts first
+        mac.key("Return")
+        accept_destination(mac)
+        mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
+                   timeout=args.complete_timeout)
+        shot(mac, "wset-2-complete.png")
+    finally:
+        mac.close()
+        if os.path.exists(scratch):
+            os.remove(scratch)
+
+    got = {n for n in volume_entries(os.path.join(workdir, "boot.hfv"),
+                                     ignore={"System Folder", "MacExtract"}
+                                     | set(onvol))
+           if not n.startswith("StuffIt Expander")}
+    if not os.path.exists(CD.CLI):
+        print(f"interactive: no CLI at {CD.CLI} — run `make BUILD=build/rel`")
+        return False
+    ref = os.path.join(workdir, "_cli")
+    os.makedirs(ref)
+    cli = subprocess.run([CD.CLI, "x", "-o", ref, cli_arg],
+                         capture_output=True)
+    want = set(os.listdir(ref))
+    print(f"interactive: the volume holds {sorted(got)}")
+    print(f"interactive: the Linux CLI gives {sorted(want)}")
+    ok = got == want and bool(want) and cli.returncode == 0
+    print("interactive: " + ("MATCH" if ok else "MISMATCH"))
+    return ok
+
+
 def phase_chain(args, appbin, workdir, shot):
     """Does the application take ALL the envelope layers off?
 
@@ -3780,6 +3859,11 @@ def main():
     ap.add_argument("--wrapped", action="store_true",
                     help="drive a set whose parts are each inside an "
                          "envelope (Archive.sit.1.hqx)")
+    ap.add_argument("--wrapped-set", choices=("cpt", "zip"),
+                    help="a Compact Pro set (fixture: a single-volume .cpt) "
+                         "or a spanned zip whose first part is in a BinHex "
+                         "envelope, the rest plain: the layer the envelope's "
+                         "peek names is a set, which needs the set code")
     ap.add_argument("--chain", action="store_true",
                     help="drive a chained file (.sit.hqx) and check that "
                          "every envelope layer comes off")
@@ -4040,6 +4124,14 @@ def main():
     if args.wrapped:
         try:
             ok = phase_wrapped(args, appbin, workdir, shot)
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+        print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
+        return 0 if ok else 1
+
+    if args.wrapped_set:
+        try:
+            ok = phase_wrapped_set(args, appbin, workdir, shot)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")

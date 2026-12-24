@@ -618,8 +618,12 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         if (cs & CS_AES) *k++ = OVL_ID_CRYPTAES - OVL_ID_CRYPT;
     }
     /* And a set its own shell code, which asks for and opens each part as
-     * the join reaches it (mac/seg_run.inc.c). */
-    if (fmt < UNC_FORMAT__COUNT && gIsSet[fmt])
+     * the join reaches it (mac/seg_run.inc.c). Under an envelope it is the
+     * layer's: a peek that names a Compact Pro segment or a spanned zip's
+     * part (an Apple Backup disk's 'RLDW' is at 0x600, past the head) is a
+     * set the shell opens next, and the shell without its code gives the
+     * layer "memory" before it asks for a part. */
+    if (as < UNC_FORMAT__COUNT && gIsSet[as])
         *k++ = OVL_ID_SEGRUN - OVL_ID_CRYPT;
     /* And the shared images, because every image calls into them: the CRCs,
      * the bit reader, the Huffman and canonical coders, LZW and LZAH live

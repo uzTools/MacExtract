@@ -59,6 +59,12 @@ CASES = {
                     "interactive:--named:split"),
     "wrapped": ("a set whose parts are each inside an envelope",
                 "interactive:--wrapped"),
+    "wrapped-cpt": ("a Compact Pro set whose FIRST part is in a BinHex "
+                    "envelope: the peek names a set, whose code the release "
+                    "must keep (2026-12-23)",
+                    "interactive:--wrapped-set:cpt"),
+    "wrapped-zip": ("a spanned zip whose FIRST part is in a BinHex envelope, "
+                    "the same", "interactive:--wrapped-set:zip"),
     "chain": ("a chained .sit.hqx: every layer off, intermediate removed",
               "interactive:--chain"),
     "mimeseg": (
@@ -435,6 +441,8 @@ def run_interactive(spec, mem, workdir):
         fixture = os.path.join(FIX, "boogers-152.hqx")
     if "zip" in spec:
         fixture = os.path.join(FIX, "derived-EmpireBuilderDemo.sit")
+    if spec.endswith("wrapped-set:cpt"):
+        fixture = os.path.join(FIX, "derived-Education7.1.cpt")
     if not os.path.exists(fixture):
         print(f"segcheck: SKIP {spec} ({os.path.basename(fixture)} absent)")
         return None

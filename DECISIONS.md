@@ -741,6 +741,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-23 (the messages and the Private File that kept the whole bundle) — a MIME message keeps 13.0 KB (`ovl_text`, `ovl_uub64`) instead of 266.8 KB, a Private File 76 KB; resident 0 B; bundle +344 B, the whole-bundle margin at System 6 / 512 KB 7,860 → 7,516 B
 - 2026-12-23 (Davis's `.hex` out of BinHex's image) — `ovl_hecx` (3,080 B) out of `ovl_binhex` (5,572 → 2,618 B): a BinHex 4 file keeps 2,954 B less; 0 B resident; bundle +138 B
 - 2026-12-23 (message/partial keeping what it needs) — a set of parts keeps `ovl_text`, `ovl_uub64` and `ovl_segrun` instead of the whole bundle: +240,452 B at 1 MB; 0 B resident; bundle +1,498 B, the whole-bundle margin at System 6 / 512 KB 7,516 → 5,880 B over the two
+- 2026-12-24 (a set under an envelope keeps its set code) — a Compact Pro segment or a spanned zip's first part inside BinHex or MacBinary failed its whole set with "Memory is too broken up" since 8aa5a8b1 (2026-11-23, in v0.47.0 and v0.48.0); the plan keeps `ovl_segrun` for the layer's format: resident 0 B, bundle and margins unchanged
 
 ---
 
@@ -30931,4 +30932,19 @@ Resident CODE+A5 eager and lazy 0 B; control −32 B (the dispatch gone), which 
 
 **Not taken.** The sniffer kept in the set's row instead of a copy in `ovl_text` (no bundle growth, grant about +165,154 B, computed). A shared image for the header scan (no uses bit left).
 
-**Also found (hypothesis, not tested).** The plan's answers for a peek naming `ZIPSEG`, `CPTSEG` or `ABK` keep no `ovl_segrun`, though such a layer is a set's; if a peek can name one (a spanned zip's first part inside an envelope, say), the set code would be missing.
+**Also found (hypothesis, not tested).** The plan's answers for a peek naming `ZIPSEG`, `CPTSEG` or `ABK` keep no `ovl_segrun`, though such a layer is a set's; if a peek can name one (a spanned zip's first part inside an envelope, say), the set code would be missing. (Tested and fixed the next day: *a set under an envelope keeps its set code*.)
+
+## 2026-12-24 (a set under an envelope keeps its set code) — a Compact Pro segment or a spanned zip's first part inside BinHex or MacBinary failed its whole set with "Memory is too broken up" since 8aa5a8b1 (2026-11-23, in v0.47.0 and v0.48.0); the plan keeps `ovl_segrun` for the layer's format: resident 0 B, bundle and margins unchanged
+
+**Claim (measured, against ab533b72).** The plan listed `ovl_segrun` only `if (gIsSet[fmt])`, and on a peeked layer `fmt` is the envelope's format, never a set's. A peek reads the envelope's first 512 bytes, which can name a Compact Pro segment (first part: bytes 0 and 1 are 1, a zero longword at 4, a non-zero set identity) and a spanned zip's first part (`PK\3\4` at 4); not an Apple Backup disk, whose `RLDW` is at 0x600 (code-read). `encinfo_probe --peek` names both inside BinHex and inside MacBinary. The shell then opens the layer as a set; `SegRun()` finds no image, and `x == NULL` returns `UNC_ERR_MEM` for the whole set before its setup runs, leaving the decoded first part on the volume (`mac/macextract_mac.c`, code-read). The plan now keeps the set code for `gIsSet[as]`, the layer's own format, which is `fmt` whenever there is no peek, so no other plan moves.
+
+| (4 MB, eager build, interactive) | ab533b72 | now |
+|---|---|---|
+| `derived-Education7.1.cpt` in four segments, the first in BinHex, or in MacBinary | "Memory is too broken up" | extracted, as the CLI |
+| a five-part spanned zip, `Stored.z01` in BinHex | "Memory is too broken up" | extracted, as the CLI |
+
+The same sets with the first part not enveloped extracted at both commits. In the shipped releases since 8aa5a8b1 (2026-11-23, when the set code left the resident link): v0.47.0 and v0.48.0. Sets whose scheme has no keep row (StuffIt's, DiskDoubler's, yEnc's, `NAME.001`) and `message/partial` keep the whole bundle under a peek, so were never affected.
+
+**Costs.** None measured: resident CODE+A5 eager 33,760, lazy 32,816, control 251,280 B, unchanged; bundle 268,392 B and the whole-bundle margins unchanged (System 6 / 512 KB 5,880 B). The plan golden moves 156 lines (117 peeked rows, 39 layer rows; the earlier estimate of 509 was wrong). `run_tiers.py` already charged the set code to a peeked set, so no grant moved; its parser's pinned condition string is updated.
+
+**Evidence.** `segcheck.py --case wrapped-cpt` and `--case wrapped-zip` (new; `interactive.py --wrapped-set`); the old condition restored fails the host lane's plan golden. `run_tiers.py --check` 74/74, 72/74, 72/74; `ci.sh` green. Not run: the lazy build (hypothesis: it loads the set code on demand and was never affected), later parts on floppies, the first part in AppleSingle, ticks.
