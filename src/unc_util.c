@@ -483,8 +483,13 @@ int unc_path_push(UncPath *p, const uint8_t *name, uint32_t nlen)
     /* No room for even the separator this level needs — or an outer
      * level already had none. Leave the path alone and COUNT it, so the
      * pop this descent will be matched by undoes the omission instead of
-     * a level that was really pushed. */
-    if (p->lost || (p->len && p->len >= room)) {
+     * a level that was really pushed.
+     *
+     * Or UNC_PATH_DEPTH_MAX levels are open, which the string does not
+     * prevent: a host's 64 KB buffer has room for more, and an empty
+     * name on an empty path costs no byte at all (unc_internal.h). */
+    if (p->lost || (p->len && p->len >= room) ||
+        p->depth >= UNC_PATH_DEPTH_MAX) {
         p->lost++;
         if (!p->truncdepth) p->truncdepth = p->depth + p->lost;
         return UNC_ERR_TRUNCATED;

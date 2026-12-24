@@ -5789,6 +5789,61 @@ static void test_now_distance0(void)
     CHECK(cap.count == 1 && cap.status[0] == UNC_ERR_CORRUPT);
 }
 
+/* Now Compress keeps one counter per open folder in an array of
+ * UNC_PATH_DEPTH_MAX words, indexed by the path's depth. 300 folders
+ * each inside the last wrote past it in the two shapes the path string
+ * does not bound: empty names and no host buffer (the Macintosh shell),
+ * and one-letter names in a 64 KB `long_name` (the CLI). A heap
+ * overflow, so what fails here before the fix is the sanitizer build;
+ * the file after the folders is the check that the counters still
+ * close all 300, the 44 uncounted ones included. */
+static int gNowDeepEntries;
+static uint8_t gNowDeepLast[8];
+static int now_deep_begin(void *ctx, const UncEntryInfo *info)
+{
+    (void)ctx;
+    gNowDeepEntries++;
+    memcpy(gNowDeepLast, info->name, sizeof gNowDeepLast);
+    return 1;                                   /* skip: nothing to decode */
+}
+
+static void test_now_depth(void)
+{
+    enum { NDIR = 300 };
+    static uint8_t arc[24 + (NDIR + 1) * 110];
+    static uint8_t big[65536];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    UncOptions opt;
+    int shape, i;
+
+    test_make_alloc(&al);
+    sk.begin_entry = now_deep_begin;
+    for (shape = 0; shape < 2; shape++) {
+        memset(arc, 0, sizeof arc);
+        arc[1] = 0x02;
+        put32(arc + 8, NDIR + 1);
+        for (i = 0; i < NDIR; i++)
+            now_entry(arc + 24 + (uint32_t)i * 110, shape ? "a" : "", 1,
+                      i + 1 < NDIR ? 1u : 0u, 0, 0, 0);
+        now_entry(arc + 24 + NDIR * 110, "tail", 0, 0, 0, 0, 0);
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        if (shape) {
+            opt.long_name = big;
+            opt.long_name_cap = (uint32_t)sizeof big;
+        }
+        test_make_memio(&io, &m, arc, (uint32_t)sizeof arc);
+        gNowDeepEntries = 0;
+        CHECK(unc_extract_as(UNC_FORMAT_NOWCOMPRESS, &io, &sk, &al, NULL,
+                             &opt) == UNC_OK);
+        CHECK(gNowDeepEntries == NDIR + 1);
+        CHECK(memcmp(gNowDeepLast, "tail", 5) == 0);    /* at the root */
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* Arsenic with neither inverse-BWT table affordable                  */
 /* ------------------------------------------------------------------ */
@@ -7526,12 +7581,13 @@ static void test_resfork_find(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* The path walker, which has no depth limit                          */
+/* The path walker, which has no chosen depth limit                   */
 /*                                                                    */
 /* It had one until 2026-10-07 — UNC_PATH_MAXDEPTH, 24, sized two     */
 /* fixed arrays, and was measured against nothing. A Macintosh takes  */
 /* 250 levels (FORMATS.md, *What the DESTINATION actually allows*).   */
-/* The only limit now is the path STRING, and these assert that.      */
+/* The limit now is the path STRING, and UNC_PATH_DEPTH_MAX where the */
+/* string does not bind (8 and 9 below); these assert that.           */
 /* ------------------------------------------------------------------ */
 
 static void test_path_depth(void)
@@ -7625,6 +7681,40 @@ static void test_path_depth(void)
     unc_path_pop(&p);
     CHECK(p.depth == 7 && p.len == 223);          /* the scan still works */
     CHECK(p.truncdepth == 0);                     /* and the cut came back */
+
+    /* 8. The string is not what bounds `depth`: an EMPTY name on an
+     *    empty path writes no byte, so the string never fills. The
+     *    walker's own test stops it at UNC_PATH_DEPTH_MAX, counts the
+     *    rest, and the pops still balance. Until 2026-12-24 this went
+     *    to 300 and Now Compress indexed a 256-word array by it. */
+    unc_path_init(&p, NULL);
+    for (i = 0; i < 300; i++) (void)unc_path_push(&p, nm, 0);
+    CHECK(p.depth == UNC_PATH_DEPTH_MAX);
+    CHECK(p.len == 0);
+    CHECK(unc_path_askdepth(&p) == 300);
+    for (i = 0; i < 300; i++) unc_path_pop(&p);
+    CHECK(p.depth == 0 && p.lost == 0 && p.truncdepth == 0);
+
+    /* 9. Nor does it where the host offered a buffer longer than ours:
+     *    64 KB holds 300 one-letter levels in 599 bytes. */
+    {
+        static uint8_t big[65536];
+        UncCtx cx;
+        memset(&cx, 0, sizeof cx);
+        cx.opt.long_name = big;
+        cx.opt.long_name_cap = (uint32_t)sizeof big;
+        unc_path_init(&p, &cx);
+        CHECK(p.w == big);
+        for (i = 0; i < 300; i++) (void)unc_path_push(&p, nm, 1);
+        CHECK(p.depth == UNC_PATH_DEPTH_MAX);
+        CHECK(p.len == 2 * UNC_PATH_DEPTH_MAX - 1);
+        CHECK(p.lost == 300 - UNC_PATH_DEPTH_MAX);
+        unc_entry_clear(&e);
+        unc_path_leaf(&p, &e, (const uint8_t *)"leaf", 4);
+        CHECK(e.name_truncated == 1);             /* cut, and said so */
+        for (i = 0; i < 300; i++) unc_path_pop(&p);
+        CHECK(p.depth == 0 && p.lost == 0 && p.len == 0);
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -7813,6 +7903,7 @@ void run_format_tests(void)
     test_diskdoubler();
     test_nowcompress();
     test_now_distance0();
+    test_now_depth();
     test_arsenic_both_tables_refused();
     test_applelink();
     test_sqp();

@@ -763,10 +763,13 @@ int unc_now_extract(UncCtx *c)
     UncPath path;
     /* Entries still owed at each level, which is Now Compress's own way
      * of closing a folder and not part of the shared path. One slot per
-     * open level, and the bound is DERIVED rather than chosen: a push
-     * writes at least its separator, so a path that must fit
-     * UNC_NAME_MAX bytes cannot be more than UNC_PATH_DEPTH_MAX levels
-     * deep. It is on the heap because 1 KB is not a thing to put on a
+     * open level, and the bound is unc_path_push's own: it opens no
+     * more than UNC_PATH_DEPTH_MAX levels, whatever the host's buffer
+     * holds and whatever the names are (unc_internal.h; until
+     * 2026-12-24 the string alone was trusted to bound it, and 300
+     * nested folders wrote past this array through the CLI's 64 KB
+     * `long_name`, or with empty names through no buffer at all).
+     * It is on the heap because 1 KB is not a thing to put on a
      * 4 KB call stack, and because this file already allocates per
      * archive — the array was 24 entries on the stack until 2026-10-07,
      * sized by a depth limit that should never have existed. */

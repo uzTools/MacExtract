@@ -757,8 +757,9 @@ static inline int unc_fatal(int err)
 /* Compact Pro do the same job through unc_entry_path_append, which is */
 /* the other half of it and is what unc_path_leaf ends in.             */
 /*                                                                    */
-/* THERE IS NO DEPTH LIMIT, and there is no constant for one. There    */
-/* was: `UNC_PATH_MAXDEPTH`, 24, which three formats "chose             */
+/* NO DEPTH LIMIT IS CHOSEN HERE; the one there is follows from the     */
+/* path string (UNC_PATH_DEPTH_MAX, below). There was a chosen one:     */
+/* `UNC_PATH_MAXDEPTH`, 24, which three formats "chose                  */
 /* independently" — three transcriptions of XADMaster's number — and    */
 /* which two fixed arrays here were sized by. Nothing justified it.     */
 /* Measured 2026-10-07 (`tools/vmac/depthtest/`, FORMATS.md, *What the  */
@@ -766,10 +767,18 @@ static inline int unc_fatal(int err)
 /* dirID and reads all 250 back with noErr, and HFS itself takes 89.    */
 /* The one real limit is the PATH STRING — 255 bytes, which is          */
 /* UNC_NAME_MAX and is also what a classic Str255 full pathname holds.  */
-/* So a push fails only when the string is full, which is the           */
-/* over-long path `truncdepth` already reports and both hosts already   */
-/* shorten. Depth is now bounded only by that: a push writes at least   */
-/* a separator, so `depth` cannot exceed UNC_NAME_MAX + 1.              */
+/* So a push fails when the string is full, which is the over-long      */
+/* path `truncdepth` already reports and both hosts already shorten.    */
+/*                                                                      */
+/* The string does NOT bound `depth`, though this said so until         */
+/* 2026-12-24 ("a push writes at least a separator"): a host's          */
+/* `long_name` buffer holds 64 KB of path, and an EMPTY name pushed     */
+/* onto an empty path writes nothing at all. Now Compress keeps one     */
+/* counter per open level and both shapes wrote past its array. So      */
+/* `depth` is bounded by its own test, at UNC_PATH_DEPTH_MAX: the       */
+/* levels UNC_NAME_MAX bytes can hold, more than a Macintosh was        */
+/* measured to create. A push past it is counted in `lost` exactly as   */
+/* one the string had no room for, and its entries reported cut.        */
 /*                                                                      */
 /* Components are popped by RE-SCANNING for the separator, which is     */
 /* what removed the arrays. That is unambiguous and not a guess: a '/'  */
@@ -780,8 +789,10 @@ static inline int unc_fatal(int err)
 /* There is no recursion anywhere in it.                                */
 /* ------------------------------------------------------------------ */
 
-/* The deepest a path can be when every level costs at least its
- * separator. Derived, not chosen: it is the one limit there is. */
+/* The deepest a path in UNC_NAME_MAX bytes can be when every level
+ * costs at least its separator, and the most levels unc_path_push
+ * opens whatever the buffer: anything indexed by `depth - 1` needs this
+ * many slots and no more. */
 #define UNC_PATH_DEPTH_MAX (UNC_NAME_MAX + 1)
 
 struct UncCtx;
