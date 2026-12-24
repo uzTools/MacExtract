@@ -18,6 +18,10 @@
  *   ovlbox_golden dump            writes the table to stdout
  *   ovlbox_golden check FILE      exits 1 on the first line that differs
  *
+ * It also holds every plan it makes to the loader's buffer (OVL_PLAN_MAX,
+ * mac/ovl_load.h): release_plan writes through a pointer with no bound, and
+ * the loader's `plan[]` is on the stack of a Macintosh.
+ *
  * WHAT IT CANNOT SEE: the sniffer, the destination dialog's count and the
  * engine's listing, which are stand-ins here (ovlbox_plan.c, g_sniff,
  * g_extract); a bit the table's author never listed here is not enumerated.
@@ -104,6 +108,17 @@ static void result(char *line, int n, const unsigned char *out)
 
 static UncIO gIo;
 static unsigned char gOut[64];
+static int gLongest;            /* the longest plan made, in keeps */
+
+/* Every plan goes through here, so that the longest is known. */
+static int plan(UncFormat f, int sniff, int pas, int pen, int aen,
+                int32_t zip, int32_t dest, int spec)
+{
+    int n = ovlbox_golden_plan(f, sniff, pas, pen, aen, zip, dest, spec,
+                               &gIo, gOut);
+    if (n > gLongest) gLongest = n;
+    return n;
+}
 
 static int fmt_by_name(const char *n)
 {
@@ -131,8 +146,7 @@ static int32_t relevant(int f)
 static void one(char *line, UncFormat f, int sniff, int pas, int pen, int aen,
                 int32_t zip, int32_t dest, int spec)
 {
-    int n = ovlbox_golden_plan(f, sniff, pas, pen, aen, zip, dest, spec,
-                               &gIo, gOut);
+    int n = plan(f, sniff, pas, pen, aen, zip, dest, spec);
     result(line, n, gOut);
     emit(line);
 }
@@ -302,8 +316,7 @@ int main(int argc, char **argv)
             for (k = 0; k < ntrack; k++) {
                 unsigned char dir[4 + 12 * 64];
                 char *p;
-                n = ovlbox_golden_plan((UncFormat)f, 1, as, -1, -1, -1, -1,
-                                       -1, &gIo, gOut);
+                n = plan((UncFormat)f, 1, as, -1, -1, -1, -1, -1);
                 if (n <= 0 || gOut[0] != as) continue;
                 memset(dir, 0, sizeof dir);
                 dir[0] = (unsigned char)(NALL >> 8);
@@ -341,6 +354,16 @@ int main(int argc, char **argv)
         if (gBad) return 1;
         printf("overlay-host: the plan matches its table (%ld cases)\n", gLines);
     }
+    /* The loader's buffer: two header bytes, then the keeps. */
+    if (gLongest + 2 > OVL_PLAN_MAX) {
+        fprintf(stderr, "golden: a plan of %d keeps does not fit the loader's "
+                        "plan[%d] (mac/ovl_load.h, OVL_PLAN_MAX)\n",
+                gLongest, OVL_PLAN_MAX);
+        return 1;
+    }
+    if (!gDump)
+        printf("overlay-host: the longest plan is %d keeps of the %d the "
+               "loader holds\n", gLongest, OVL_PLAN_MAX - 2);
     return 0;
 }
 

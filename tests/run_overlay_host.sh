@@ -461,6 +461,13 @@ if [ "$1" = "--mutate" ]; then
         fi
         echo "  caught: $name"
     }
+    # The loader's plan buffer, which nothing bounds at run time: 22 bytes
+    # hold 20 keeps, one short of the table's longest plan, and must fail.
+    build_golden $B/mut_golden "-DOVL_PLAN_MAX=22"
+    if $B/mut_golden check tests/ovlbox/plan_golden.txt >/dev/null 2>&1; then
+        fail "the plan's golden test passed with the loader's plan[] too short"
+    fi
+    echo "  caught: the loader's plan buffer shorter than the longest plan"
     gmut "the zip mask cut by a bit" "METHOD(ZIPOLD, ZIPOLD, 0x7EL)" "METHOD(ZIPOLD, ZIPOLD, 0x7CL)"
     gmut "StuffIt's module bit moved" "METHOD(SITMETH, CCUBE, 0x10000L)" "METHOD(SITMETH, CCUBE, 0x20000L)"
     gmut "SuperDisk!'s mask short of 15" "METHOD(SDLZ, SDLZ, 0xFC00L)" "METHOD(SDLZ, SDLZ, 0x7C00L)"

@@ -46,6 +46,15 @@ extern short gFlushHas, gFlushCalls;
 #define OVL_DIAG(stmt) ((void)0)
 #endif
 
+/* The eager release's plan (mac/ovl_load_eager.c, ovl_release_if_unwanted):
+ * two header bytes and one byte a keep, written by release_plan
+ * (mac/release_plan.inc.c) with no bound of its own. The longest plan there
+ * is, a Private File's, is 21 keeps of the 22 this holds, and
+ * tests/ovlbox/ovlbox_golden.c fails on a plan that does not fit. */
+#ifndef OVL_PLAN_MAX
+#define OVL_PLAN_MAX 24
+#endif
+
 /* The loader, both lifetimes.
  *
  * ovl_image(id)            the image, loaded if it is not in memory yet, or

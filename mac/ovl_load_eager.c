@@ -225,7 +225,7 @@ int OVL_LAYER(UncIO *io, unsigned char *dir);
  * credit back, and no ordering to get wrong. */
 void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
 {
-    unsigned char plan[24];   /* two header bytes and up to 22 images */
+    unsigned char plan[OVL_PLAN_MAX];    /* mac/ovl_load.h says how full */
     int n;
 
     if (gBundle == NULL || gPacked) {
