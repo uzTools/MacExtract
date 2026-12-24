@@ -483,6 +483,8 @@ typedef struct {
     int         inexact;        /* entries an Optimizer left INEXACT   */
     int         unsupported;    /* entries whose METHOD this build lacks */
     UncFormat   fmt;            /* the format this layer walks          */
+    int         have_mkey;      /* the archive's 'MKey' was found       */
+    int         no_mkey;        /* entries refused for the want of it   */
     int         unsup_method;   /* the first such method, for the message */
     /* For envelope auto-unwrap: shape of what was extracted. */
     int         file_count, dir_count;
@@ -1713,6 +1715,23 @@ static int sink_end(void *ctx, int status)
                             "have\n",
                     name, module_name(UNC_MODULE_ENCRYPTOR,
                                       s->cur.module_id));
+        } else if (status == UNC_ERR_ENCRYPTED && !s->have_mkey &&
+                   s->cur.module_kind != UNC_MODULE_ENCRYPTOR &&
+                   (s->fmt == UNC_FORMAT_SIT || s->fmt == UNC_FORMAT_SITSEG)) {
+            /* StuffIt classic gives UNC_ERR_ENCRYPTED to a scheme it
+             * implements only when the archive's 'MKey' is missing
+             * (src/fmt_sit.c, sit_fork_crypt); one it does not implement
+             * is reported as an ENCRYPTOR module, above or below. The
+             * built-in cipher has no module name, so it got the generic
+             * "a scheme we cannot read", and the password was never the
+             * problem. The wording keeps that phrase (tools/run_crypt.py
+             * looks for it) and adds why. Where the fork is kept is said
+             * once, at the end. */
+            fprintf(stderr, "macextract: %s: encrypted by a scheme we cannot "
+                            "read without the archive's resource fork, "
+                            "where its key is kept; this copy does not "
+                            "have it\n", name);
+            s->no_mkey++;
         } else if (!(status == UNC_ERR_SINK && s->said)) {
             fprintf(stderr, "macextract: %s: %s\n", name, unc_strerror(status));
         }
@@ -3353,6 +3372,7 @@ static int layer_options(const CliArgs *a, LayerState *st, Layer *L)
      * carry in its stream. */
     if (load_mkey(L->file, a->hidden_forks, mkeybuf)) opt->mkey = mkeybuf;
     else opt->mkey = NULL;
+    L->sink.have_mkey = opt->mkey != NULL;
     return 0;
 }
 
@@ -4011,6 +4031,15 @@ static int layer_verdict(const CliArgs *a, LayerState *st, Layer *L)
                 "macextract: if you can share this file, please open an "
                 "issue — a specimen\n"
                 "macextract: is exactly what is needed to add support.\n");
+    }
+    if (s->no_mkey) {
+        /* load_mkey's two spellings, and the envelopes that carry a
+         * resource fork across a non-Mac disk. */
+        const char *b = strrchr(L->file, '/');
+        b = b ? b + 1 : L->file;
+        fprintf(stderr, "macextract: the MacBinary (.bin) or BinHex (.hqx) "
+                        "copy it came in keeps that fork, as does %s.rsrc "
+                        "or ._%s beside it\n", b, b);
     }
     sink_report_cuts(s);
     /* A selector that matched nothing is a typo, and a typo must not

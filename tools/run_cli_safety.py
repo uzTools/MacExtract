@@ -833,6 +833,35 @@ def case_argument_edges(tmp):
     return probs
 
 
+def case_sit_key_in_fork(tmp):
+    """Review of 2026-12-23, item 9: StuffIt's built-in cipher keeps its
+    key in the archive's resource fork, and a copy without the fork was
+    refused as "encrypted by a scheme we cannot read" with nothing about
+    the fork, so `-p hunter2` looked like the answer. It now says where
+    the key is, once more at the end with the places the fork may be kept;
+    with the fork (the .bin itself) the password is asked for as before.
+    Uses the wild fixture, skipped when absent (fixtures/SOURCES.md);
+    what it CANNOT see is any other encrypted .sit."""
+    src = os.path.join(ROOT, "fixtures", "sitcrypt-wild-F7Menus.sit.bin")
+    if not os.path.exists(src):
+        return []
+    probs = []
+    d = os.path.join(tmp, "d")
+    os.makedirs(d)
+    data = read(src)
+    dl = int.from_bytes(data[83:87], "big")
+    write(os.path.join(d, "bare.sit"), data[128:128 + dl])
+    rc, err = run("t", "bare.sit", "-p", "hunter2", cwd=d)
+    if rc == 0 or "resource fork, where its key is kept" not in err or \
+            "bare.sit.rsrc" not in err or "._bare.sit" not in err:
+        probs.append(f"no fork: exit {rc}, {err.strip()[:300]!r}")
+    rc, err = run("x", src, "-o", os.path.join(d, "o"), "-p", "hunter2")
+    if rc == 0 or "where its key is kept" in err or \
+            "wrong password" not in err:
+        probs.append(f"with the fork: exit {rc}, {err.strip()[:300]!r}")
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -855,6 +884,7 @@ CASES = {
     "list-writes-nothing": case_list_writes_nothing,
     "nul-defuse": case_nul_defuse,
     "argument-edges": case_argument_edges,
+    "sit-key-in-fork": case_sit_key_in_fork,
 }
 
 
