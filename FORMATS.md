@@ -6370,6 +6370,8 @@ System moves it (*What the application costs the engine*); the margin is
 kilobytes, which is why MANUAL_TESTS.md §3's HD20 question is about a
 **512K**.
 
+**Run 2026-12-23 at dad07345** (`mv-128K`, System 3.0 on MFS, the archives on a second MFS disk; the 64K-ROM 512K beside it as the control; frames read). The **lazy** build bombs at launch, `ID = 10` on the 128K and `ID = 03` on the 512K, with or without the `Hard Disk 20` file, so the heap sum above was never reached (cause not isolated; hypothesis: the lazy loader's `HGetState`, which *traptest* has bombing on a 64K ROM). The **shipped** build launches on the 128K and shows the Open dialog, then answers "Unknown format." for a MacBinary file, a classic StuffIt and a Compact Pro archive that the 512K sniffs (hypothesis: the bundle, and with it the sniffer, could not be loaded). The `Hard Disk 20` file mounts nothing on the 128K ("This is not a Macintosh disk"), where the same disks mount `Hard Disk` on the 512K: without HFS there is no extraction on a 64K ROM. Not acted on, by the maintainer's decision.
+
 **What would fit, measured by building it** — cutting rows from the sniff,
 format and segment scheme tables and letting `--gc-sections` run.
 `m68k-apple-macos-size`, MEASURED 2026-09-01:
