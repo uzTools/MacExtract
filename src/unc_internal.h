@@ -1350,13 +1350,19 @@ typedef struct UncAdCap {
     uint32_t roff, rlen;      /* entry 2, the resource fork             */
     uint32_t tlen;            /* the header and its table, 26 + 12 n    */
     uint8_t  state;
-    uint8_t  hd[UNC_AD_HD];   /* its head: no allocation can refuse it  */
+    /* Its head, which no allocation can refuse: the first UNC_AD_HD bytes
+     * while it is read. After unc_ad_apply, the entry's comment where that
+     * lay in a block: the block is freed there, and the comment is the
+     * host's to read until end_entry returns (macextract.h). */
+    uint8_t  hd[UNC_ENTRY_COMMENT_MAX];
 } UncAdCap;
 void unc_ad_init(UncAdCap *a, uint32_t size, UncAlloc *al);
 int  unc_ad_feed(UncAdCap *a, const uint8_t *p, uint32_t n); /* 1: done */
 void unc_ad_end(UncAdCap *a);       /* the stream ended: decide */
 void unc_ad_free(UncAdCap *a);      /* the metadata is no longer read */
-void unc_ad_apply(UncAdCap *a, UncEntryInfo *e);   /* once per capture */
+/* Once per capture, and it frees the capture's block: a comment it gave
+ * the entry stays valid until the capture's next unc_ad_init. */
+void unc_ad_apply(UncAdCap *a, UncEntryInfo *e);
 
 #define UNC_SIDE_NO   0       /* an ordinary name                       */
 #define UNC_SIDE_DIR  1       /* a folder under __MACOSX: not emitted   */

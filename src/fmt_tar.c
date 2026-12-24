@@ -349,7 +349,6 @@ int unc_tar_extract(UncCtx *c)
             e.is_dir = 1;
             e.data_size = 0;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
-            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0 && c->sink->end_entry(c->sink->ctx, UNC_OK) < 0) {
                 err = UNC_ERR_SINK;
@@ -360,7 +359,6 @@ int unc_tar_extract(UncCtx *c)
             e.data_size = datalen;
             e.comp_data_size = datalen;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
-            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0) {
                 est = UNC_OK;
@@ -411,7 +409,6 @@ int unc_tar_extract(UncCtx *c)
              * reported, not extracted. */
             e.data_size = datalen;
             sret = c->sink->begin_entry(c->sink->ctx, &e);
-            if (pend) unc_ad_free(&ts->cap);   /* its comment was offered */
             if (sret < 0) { err = UNC_ERR_SINK; break; }
             if (sret == 0 &&
                 c->sink->end_entry(c->sink->ctx, oversize
