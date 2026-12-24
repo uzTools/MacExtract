@@ -296,7 +296,7 @@ int unc_btoa_extract(UncCtx *c)
     }
     if (!started) {
         unc_free(c->al, iobuf);
-        return UNC_ERR_FORMAT;
+        return unc_fatal(in.err) ? in.err : UNC_ERR_FORMAT;
     }
 
     /* --- the entry. btoa carries no fork, no type and no dates: one
@@ -330,7 +330,10 @@ int unc_btoa_extract(UncCtx *c)
     /* --- body --- */
     for (;;) {
         n = btoa_read_line(&in, line, BTOA_LINE_MAX);
-        if (n < 0) { est = UNC_ERR_TRUNCATED; break; }
+        if (n < 0) {
+            est = unc_fatal(in.err) ? in.err : UNC_ERR_TRUNCATED;
+            break;
+        }
         if (n > 0 && line[0] == 'x') {                /* the End line */
             int32_t off[12], flen[12];
             int f = btoa_fields(line, n, off, flen, 12);
@@ -366,25 +369,22 @@ int unc_btoa_extract(UncCtx *c)
                 /* The last character is the line's own checksum. */
                 uint8_t want = line[n - 1];
                 datalen = n - 1;
-                if (btoa_line(&s, line, datalen, newver) != UNC_OK) {
-                    est = UNC_ERR_CORRUPT;
-                    break;
-                }
+                est = btoa_line(&s, line, datalen, newver);
+                if (est != UNC_OK) break;
                 if (want != (uint8_t)('!' + (s.sum % 85u))) {
                     est = UNC_ERR_CRC;
                     break;
                 }
                 continue;
             }
-            if (btoa_line(&s, line, datalen, newver) != UNC_OK) {
-                est = UNC_ERR_CORRUPT;
-                break;
-            }
+            est = btoa_line(&s, line, datalen, newver);
+            if (est != UNC_OK) break;
         }
     }
     if (est != UNC_OK) (void)unc_fork_flush(&s.out);
 
     if (c->sink->end_entry(c->sink->ctx, est) < 0) err = UNC_ERR_SINK;
+    else if (unc_fatal(est)) err = est;
     unc_free(c->al, iobuf);
     return err;
 }

@@ -603,7 +603,10 @@ static int uu_walk(UncCtx *c, UncBufIn *in, uint32_t base, UuLine *l,
     for (;;) {
         uint32_t mark = uu_abs(base, in);
         err = uu_readline(in, base, l);
-        if (err != UNC_OK) { d->end = mark; return UNC_OK; }
+        if (err != UNC_OK) {
+            d->end = mark;
+            return unc_fatal(err) ? err : UNC_OK;
+        }
         if (l->len == 0) { if (l->eof) { d->end = mark; return UNC_OK; } continue; }
         if (!uu_is_begin(l)) { d->end = mark; return UNC_OK; }
 
@@ -733,7 +736,10 @@ int unc_uu_extract(UncCtx *c)
         for (;;) {
             uint32_t before = unc_bufin_tell(&in);
             int rerr = uu_readline(&in, pos, &l);
-            if (rerr != UNC_OK) break;
+            if (rerr != UNC_OK) {
+                if (unc_fatal(rerr)) err = rerr;    /* not "no more" */
+                break;
+            }
             if (uu_is_begin(&l)) { found = 1; break; }
             if (l.eof) break;
             if (before > UU_SCAN_MAX && !any) break;   /* not a uu file */
@@ -750,7 +756,8 @@ int unc_uu_extract(UncCtx *c)
         if (c->opt.list_only) {
             err = uu_walk(c, &in, pos, &l, &d, 0, NULL);
             if (err != UNC_OK) {
-                if (any) err = UNC_OK;  /* trailing junk after a good doc */
+                if (any && !unc_fatal(err))
+                    err = UNC_OK;   /* trailing junk after a good doc */
                 break;
             }
         }
@@ -774,6 +781,7 @@ int unc_uu_extract(UncCtx *c)
                 break;
             }
         }
+        if (unc_fatal(est)) { err = est; break; }
         if (est != UNC_OK) { any = 1; break; }  /* a damaged document ends it */
         any = 1;
         pos = d.end;
