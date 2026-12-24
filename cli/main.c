@@ -986,8 +986,16 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
             size_t reserve = info->rsrc_size == 0 ? 0u
                            : (s->hidden_forks ? 2u : 5u);
             if (!sink_number_path(s, (size_t)s->fs_name_max > reserve
-                                     ? (size_t)s->fs_name_max - reserve : 1u))
-                return 1;           /* every number taken: open refuses */
+                                     ? (size_t)s->fs_name_max - reserve : 1u)) {
+                /* Said and counted: skipped without either, the entry
+                 * was missing with exit 0. */
+                fprintf(stderr, "macextract: %s: a folder has this name, "
+                        "and every numbered name to ~999 is taken; not "
+                        "extracted\n", name);
+                s->cur_path[0] = 0;
+                s->errors++;
+                return 1;
+            }
             fprintf(stderr, "macextract: %s: a folder has this name; written "
                             "as %s\n", name,
                     s->cur_path + strlen(s->outdir) + 1);

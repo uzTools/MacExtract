@@ -16,7 +16,8 @@ every entry under a folder whose name a file held ("Not a directory").
 
 Every subject is generated here: zips, and BinHex from
 `tools/synth_wrapped.py`. What this CANNOT see: the Macintosh's own
-answer (see above); a name past 99 numbers, where the entry fails.
+answer (see above); a folder past 99 numbers, where the entry fails. A
+file past 999 numbers is the numbers-taken case.
 """
 import argparse
 import io
@@ -61,10 +62,12 @@ def main():
     tmp = tempfile.mkdtemp()
     ran = [0]
 
-    def case(tag, fname, data, want, notice=None, rc_want=0):
+    def case(tag, fname, data, want, notice=None, rc_want=0, setup=None):
         ran[0] += 1
         d = os.path.join(tmp, tag)
         os.mkdir(d)
+        if setup:
+            setup(d)
         open(os.path.join(d, fname), "wb").write(data)
         r = subprocess.run([cli, "x", "-o", ".", fname], cwd=d,
                            capture_output=True)
@@ -114,6 +117,17 @@ def main():
                 zz = zipbytes(ents)
                 want["a.zip"] = zz
                 case(order + ("-below" if where else ""), "a.zip", zz, want)
+        # Every number taken: a folder X and folders X~1 .. X~999 already
+        # there. The file X was skipped with no word and exit 0 (review of
+        # 2026-12-23); it is said and counted now. Folders hold no file, so
+        # tree() sees only the archive.
+        def numbers_taken(d):
+            for n in range(1000):
+                os.mkdir(os.path.join(d, "X" if n == 0 else "X~%d" % n))
+        zz = zipbytes([("X", b"f\n")])
+        case("numbers-taken", "a.zip", zz, {"a.zip": zz}, rc_want=1,
+             notice="every numbered name to ~999 is taken",
+             setup=numbers_taken)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
