@@ -90,6 +90,21 @@
 #define CC_C6 196
 #define CC_C7 100
 
+/* What the arithmetic below can hold. A dequantised coefficient enters
+ * the transform times 8, and each of its two passes multiplies by at
+ * most 724 (CC_C4 * a sum of two) before it shifts 9 bits back: a
+ * coefficient of 16,384 reaches 8,000 * 131,072, about 1.05e9, in the
+ * second pass, inside 2^31 with half to spare. Measured (2026-12-24):
+ * the largest |coefficient| in the 69 `JPEG Lossy` specimens (every
+ * width, mode and quantiser table 2.0.1 wrote) is 1,053, and T.81
+ * gives a baseline coefficient 11 bits. A block past this is not an
+ * image 2.0.1 wrote: per-entry corrupt, where it was signed overflow
+ * (UBSan: 1073725440 * 8) and a wrong picture. The DC predictor is
+ * held to 16 bits for the same reason, so that it cannot wrap over a
+ * long row and `* q` (65535 at most) stays inside 32. */
+#define CC_COEF_MAX 16384
+#define CC_PRED_MAX 32767
+
 #define CC_MCU_H    8
 #define CC_HDR     80        /* the module's own header             */
 #define CC_MAXTIFF 16        /* offsets that fit in it after +14    */
@@ -443,6 +458,7 @@ static int cc_block(CcBits *b, CcState *s, int comp, int32_t *pred,
     if (sym < 0) return b->err != UNC_OK ? b->err : UNC_ERR_CORRUPT;
     if (sym > 15) return UNC_ERR_CORRUPT;
     *pred += cc_extend(cc_get(b, sym), sym);
+    if (*pred > CC_PRED_MAX || *pred < -CC_PRED_MAX) return UNC_ERR_CORRUPT;
     co[0] = *pred;
     k = 1;
     while (k < 64) {
@@ -461,8 +477,11 @@ static int cc_block(CcBits *b, CcState *s, int comp, int32_t *pred,
     }
     if (b->err != UNC_OK) return b->err;
     for (i = 0; i < 64; i++) blk[i] = 0;
-    for (i = 0; i < 64; i++)
-        blk[cc_zig[i]] = co[i] * (int32_t)s->q[comp][i];
+    for (i = 0; i < 64; i++) {
+        int32_t v = co[i] * (int32_t)s->q[comp][i];
+        if (v > CC_COEF_MAX || v < -CC_COEF_MAX) return UNC_ERR_CORRUPT;
+        blk[cc_zig[i]] = v;
+    }
     cc_idct(blk);
     return UNC_OK;
 }

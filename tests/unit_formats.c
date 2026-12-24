@@ -7731,6 +7731,69 @@ static int32_t loop_read(void *ctx, void *buf, int32_t len)
     return mio_read(ctx, buf, len);
 }
 
+/* A StuffIt archive of one `JPEG Lossy` entry (Optimizer id 3): a 40 x 8
+ * grey TIFF of five blocks, every quantiser `q`, every block's DC
+ * difference an `n`-bit word `dc` and nothing else (the AC table's one
+ * code is the end of block). tools-free twin of the review's mk_ccube.py. */
+static uint32_t ccube_synth(uint8_t *out, uint16_t q, uint32_t n, uint32_t dc)
+{
+    uint8_t tiff[400], pay[480], plain[40 * 8];
+    uint8_t scan[64];
+    uint32_t t = 0, o, i, k, nbits = 0, tl, ifd = 8, body, qat, dcat, acat,
+             segat, dataat, sl;
+    uint16_t crc;
+    static const uint16_t tg[8][3] = {
+        { 256, 3, 40 }, { 257, 3, 8 }, { 259, 3, 32865 }, { 277, 3, 1 },
+        { 324, 4, 0 }, { 33606, 4, 0 }, { 33607, 4, 0 }, { 33608, 4, 0 }
+    };
+
+    memset(tiff, 0, sizeof tiff);
+    memset(scan, 0, sizeof scan);
+    body = ifd + 2 + 8 * 12 + 4;
+    qat = body; dcat = qat + 128; acat = dcat + 17; segat = acat + 17;
+    dataat = segat + 4;
+    /* five blocks: the DC code '0', n bits of `dc`, the AC code '0' */
+    for (k = 0; k < 5; k++) {
+        nbits++;
+        for (i = 0; i < n; i++, nbits++)
+            if ((dc >> (n - 1 - i)) & 1u) scan[nbits >> 3] |= (uint8_t)(0x80u >> (nbits & 7));
+        nbits++;
+    }
+    sl = (nbits + 7) / 8;
+    scan[sl] = 0xFF; scan[sl + 1] = 0xD0; scan[sl + 2] = 0;
+    sl += 3;
+    tiff[t++] = 'M'; tiff[t++] = 'M'; tiff[t++] = 0; tiff[t++] = 42;
+    put32(tiff + 4, ifd);
+    tiff[8] = 0; tiff[9] = 8;
+    for (i = 0; i < 8; i++) {
+        uint8_t *e = tiff + 10 + i * 12;
+        e[0] = (uint8_t)(tg[i][0] >> 8); e[1] = (uint8_t)tg[i][0];
+        e[3] = (uint8_t)tg[i][1];
+        e[7] = 1;
+        if (tg[i][1] == 3) { e[8] = (uint8_t)(tg[i][2] >> 8); e[9] = (uint8_t)tg[i][2]; }
+    }
+    put32(tiff + 10 + 4 * 12 + 8, segat);
+    put32(tiff + 10 + 5 * 12 + 8, qat);
+    put32(tiff + 10 + 6 * 12 + 8, dcat);
+    put32(tiff + 10 + 7 * 12 + 8, acat);
+    for (i = 0; i < 64; i++) { tiff[qat + 2 * i] = (uint8_t)(q >> 8); tiff[qat + 2 * i + 1] = (uint8_t)q; }
+    tiff[dcat] = 1; tiff[dcat + 16] = (uint8_t)n;     /* one 1-bit code: size n */
+    tiff[acat] = 1; tiff[acat + 16] = 0;              /* one 1-bit code: EOB */
+    put32(tiff + segat, dataat);
+    memcpy(tiff + dataat, scan, sl);
+    tl = dataat + sl;
+    memset(pay, 0, 80);
+    pay[3] = 1; pay[5] = 40; pay[7] = 8;
+    put32(pay + 10, tl); put32(pay + 14, 80); put32(pay + 18, 0xFFFFFFFFu);
+    memcpy(pay + 80, tiff, tl);
+    memset(plain, 0, sizeof plain);
+    o = sit_synth(out, "j", 0x40, pay, 80 + tl, plain, sizeof plain);
+    out[22 + 106] = 3;
+    crc = unc_crc16_arc(0, out + 22, 110);
+    out[22 + 110] = (uint8_t)(crc >> 8); out[22 + 111] = (uint8_t)crc;
+    return o;
+}
+
 #include <time.h>
 static void test_malformed_regressions(void)
 {
@@ -7879,6 +7942,30 @@ static void test_malformed_regressions(void)
                              &opt) == UNC_OK);
         CHECK(clock() - t0 < CLOCKS_PER_SEC / 2);
         CHECK(cap.count == 2);
+    }
+
+    /* C-Cube JPEG: a DC difference of 16384 under a quantiser of 65535
+     * is a coefficient of 1,073,725,440, and the transform's first
+     * `* 8` overflowed (UBSan trap); two of 32767 under 1 sum past
+     * what a predictor means. Both blocks are refused per entry, where
+     * 5 blocks of 1,024 under 1 (the largest coefficient in any of the
+     * 69 specimens is 1,053) decode. */
+    {
+        uint8_t cc[1024];
+        uint32_t cl, i;
+        static const struct { uint16_t q; uint32_t n, dc, ok; } cs[] = {
+            { 65535, 15, 16384, 0 }, { 1, 15, 32767, 0 }, { 1, 11, 1024, 1 }
+        };
+        for (i = 0; i < 3; i++) {
+            cl = ccube_synth(cc, cs[i].q, cs[i].n, cs[i].dc);
+            test_make_memio(&io, &m, cc, cl);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(UNC_FORMAT_SIT, &io, &sk, &al, NULL, NULL)
+                  == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(cs[i].ok ? cap.status[0] == UNC_OK
+                           : cap.status[0] == UNC_ERR_CORRUPT);
+        }
     }
 
     /* StuffIt 5: a directory marker with a zero header size left `pos`
