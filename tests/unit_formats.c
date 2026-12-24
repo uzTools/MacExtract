@@ -8857,6 +8857,52 @@ static void test_uu_long_and_cut(void)
     }
 }
 
+/* .hex/.hcx: begin_entry offers the sizes the first pass counted, and
+ * until 2026-12-24 a fork the document ended inside was not counted at
+ * all: begin_entry said 0 bytes, then the writing pass handed over what
+ * it had and end_entry said truncated. A cut .hex of two full lines now
+ * states the 64 bytes those lines hold. What this CANNOT see: the .dl
+ * and Davis shapes' own counts, which run_hecx.py grades by exit status
+ * only. */
+static void test_hex_cut_sizes(void)
+{
+    static const char doc[] =
+        "#TEXTttxt$0000\n"
+        "***DATA FORK\n"
+        "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\n"
+        "202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F\n";
+    static const char whole[] =
+        "***END OF DATA\n"
+        "***CHECKSUM:E0\n";
+    static uint8_t buf[512];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    uint32_t n = (uint32_t)strlen(doc);
+
+    memcpy(buf, doc, n);
+    test_make_alloc(&al);
+    test_make_memio(&io, &m, buf, n);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_BINHEX_OLD, &io, &sk, &al, NULL, NULL)
+          == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_ERR_TRUNCATED);
+    CHECK(cap.info[0].data_size == 64);
+
+    /* The control, so that the 64 is the count and not a default: the
+     * document whole (its sum is the 64 bytes', 0xE0 by hand: the low
+     * byte of 0 + 1 + ... + 63 = 2016) states the same, and succeeds. */
+    memcpy(buf + n, whole, strlen(whole));
+    test_make_memio(&io, &m, buf, n + (uint32_t)strlen(whole));
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_BINHEX_OLD, &io, &sk, &al, NULL, NULL)
+          == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(cap.info[0].data_size == 64 && cap.dlen[0] == 64);
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -8925,5 +8971,6 @@ void run_format_tests(void)
     test_base64_mime();
     test_text_walks_fatal();
     test_uu_long_and_cut();
+    test_hex_cut_sizes();
     test_resfork_find();
 }
