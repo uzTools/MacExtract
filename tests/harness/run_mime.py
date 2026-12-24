@@ -190,7 +190,8 @@ def munpack_files(munpack, path):
         shutil.rmtree(out, ignore_errors=True)
 
 
-def partial_set(msg, ident, n, eol=b"\r\n"):
+def partial_set(msg, ident, n, eol=b"\r\n", eol_at=0, pad_first=False,
+                on_lines=False):
     """Cut `msg` into `n` message/partial parts by hand, the way
     reference/mpack/encode.c writes one: the body of part k is the kth
     slice, and the enclosing headers carry number, total and a shared
@@ -198,17 +199,39 @@ def partial_set(msg, ident, n, eol=b"\r\n"):
 
     `total` is on EVERY part here, which is what mpack does; the RFC
     requires it only on the last, and one case below strips it from all
-    but that one."""
+    but that one.
+
+    `eol_at` adds a header, X-Pad, whose line terminator starts at that
+    offset of every part (negative: that many bytes after the header's own
+    first byte, for a line as long as a read window). It goes before
+    Content-Type with `pad_first`; otherwise after it and before one more
+    header, so that headers a reader ends early land in the body.
+
+    `on_lines` cuts each slice at the end of a line, which is what munpack
+    needs to join a set (measured: cut inside a line, as the slices
+    otherwise are, it writes 270 of this file's 434 bytes)."""
     step = (len(msg) + n - 1) // n
+    cuts = [min(k * step, len(msg)) for k in range(n + 1)]
+    if on_lines:
+        cuts = [0] + [msg.rfind(eol, 0, c) + len(eol) for c in cuts[1:-1]] \
+               + [len(msg)]
     out = []
     for k in range(n):
-        body = msg[k * step:(k + 1) * step]
-        hdr = (b"From: mac@example" + eol +
-               b"Subject: split (%02d/%02d)" % (k + 1, n) + eol +
-               b"MIME-Version: 1.0" + eol +
-               b'Content-Type: message/partial; number=%d; total=%d;' % (k + 1, n)
-               + eol + b'\t id="' + ident + b'"' + eol + eol)
-        out.append(hdr + body)
+        body = msg[cuts[k]:cuts[k + 1]]
+        head = (b"From: mac@example" + eol +
+                b"Subject: split (%02d/%02d)" % (k + 1, n) + eol +
+                b"MIME-Version: 1.0" + eol)
+        ctype = (b'Content-Type: message/partial; number=%d; total=%d;' % (k + 1, n)
+                 + eol + b'\t id="' + ident + b'"' + eol)
+        if eol_at:
+            before = head if pad_first else head + ctype
+            at = eol_at if eol_at > 0 else len(before) - eol_at
+            pad = b"X-Pad: " + b"x" * (at - len(before) - 7) + eol
+            assert (before + pad)[at:at + len(eol)] == eol
+            hdr = before + pad + (ctype if pad_first else b"X-After: 1" + eol)
+        else:
+            hdr = head + ctype
+        out.append(hdr + eol + body)
     return out
 
 
@@ -740,6 +763,46 @@ def main():
         check("message/partial: only the last part says how many there are",
               got == {"other.bin": RSRC},
               "wrote %r" % {k: len(v) for k, v in got.items()})
+
+        # A line terminator at the edge of a read window. A part's
+        # headers are scanned 512 bytes at a time (mseg_scan), and until
+        # 2026-12-24 a CR that was the last byte of one window, its LF
+        # the first of the next, read as two terminators: a blank line,
+        # so the headers ended there. With Content-Type after it the part
+        # was not a part; with Content-Type before it, the headers left
+        # over went into the joined body, exit 0. The same for a bare CR
+        # there, and for a line as long as the window. munpack, a
+        # text-mode reader, joins the LF sets and grades those; a CRLF or
+        # CR set it does not join right with or without the header added
+        # (measured), so those are held to the payload alone.
+        for eol, at, first in ((b"\r\n", 510, False), (b"\r\n", 511, False),
+                               (b"\r\n", 512, False), (b"\r\n", 511, True),
+                               (b"\r\n", 1023, False), (b"\r\n", -512, False),
+                               (b"\n", 511, False), (b"\n", -512, False),
+                               (b"\r", 511, False), (b"\r", 700, False),
+                               (b"\r", 700, True)):
+            label = "message/partial: %s at %d%s" % (
+                {b"\r\n": "CRLF", b"\n": "LF", b"\r": "CR"}[eol], at,
+                ", before Content-Type" if first else "")
+            edge = os.path.join(tmp, "edge")
+            shutil.rmtree(edge, ignore_errors=True)
+            os.mkdir(edge)
+            src = other if eol == b"\r\n" else other.replace(b"\r\n", eol)
+            paths = []
+            for i, part in enumerate(partial_set(src, b"edge@example", 2,
+                                                 eol, at, first, True)):
+                paths.append(os.path.join(edge, "e%d.txt" % (i + 1)))
+                open(paths[-1], "wb").write(part)
+            got = extract(macextract, paths[1])
+            check(label, got == {"other.bin": RSRC},
+                  "wrote %r" % {k: len(v) for k, v in got.items()})
+            if eol == b"\n":
+                mp = munpack_partial(munpack, paths)
+                if mp is not None:
+                    check(label + ": munpack joins it the same way",
+                          list(mp.values()) == [RSRC],
+                          "munpack wrote %r"
+                          % {k: len(v) for k, v in mp.items()})
 
         # ---------------------------------------------------------- #
         # What must NOT be claimed                                     #

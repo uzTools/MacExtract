@@ -74,7 +74,7 @@ int mseg_scan(UncIO *io, MsegInfo *mi)
     uint8_t buf[MSEG_LINE], hb[MSEG_HDR];
     int32_t hn = 0, n, i;
     uint32_t pos = 0, size;
-    int done = 0, first = 1;
+    int done = 0, first = 1, cr = 0, skip = 0;
 
     mi->body = 0;
     mi->part = mi->nparts = 0;
@@ -91,20 +91,24 @@ int mseg_scan(UncIO *io, MsegInfo *mi)
         if (unc_read_at(io, pos, buf, want) != UNC_OK) break;
         n = want;
 
-        /* Whole lines only, and never a CR whose LF is in the next
-         * window: taking those two for two terminators would invent a
-         * blank line, which here means the headers ended. */
-        if (pos + (uint32_t)n < size) {
+        /* Whole lines only. A CR that ended the window before and an LF
+         * that starts this one are ONE terminator: taken for two, they
+         * are a blank line, which here means the headers ended. (Until
+         * 2026-12-24 such a CR was left for the next window, which then
+         * began with the blank line that was meant to avoid; a bare CR
+         * there did the same.) */
+        if (pos + (uint32_t)n < size)
             while (n > 0 && buf[n - 1] != '\n' && buf[n - 1] != '\r') n--;
-            if (n > 0 && buf[n - 1] == '\r') n--;
-            if (n == 0) {                      /* a line longer than buf */
-                pos += (uint32_t)want;
-                hn = 0;
-                continue;
-            }
+        i = cr && buf[0] == '\n';
+        cr = n > 0 && buf[n - 1] == '\r';
+        /* A line longer than buf is passed over, and so is what is left
+         * of it in the next window (`skip`): its terminator alone there
+         * is not a blank line. The header before it stays in `hb`. */
+        if (n == 0) {
+            pos += (uint32_t)want;
+            skip = 1;
+            continue;
         }
-
-        i = 0;
         while (i < n) {
             int32_t s = i, e;
             while (i < n && buf[i] != '\n' && buf[i] != '\r') i++;
@@ -127,6 +131,7 @@ int mseg_scan(UncIO *io, MsegInfo *mi)
                     unc_mime_ci_prefix(buf + s, e - s, "from ") == 0)
                     return UNC_ERR_FORMAT;
             }
+            if (skip) { skip = 0; continue; }
 
             if (hn > 0 && e > s && (buf[s] == ' ' || buf[s] == '\t')) {
                 int32_t k = s;                          /* a continuation */
