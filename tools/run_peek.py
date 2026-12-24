@@ -35,6 +35,15 @@ its end record, a probe that runs before tar's and reads past the head
 (DECISIONS.md 2026-11-05, *the head that was not the file*). A disagreement
 there is what this script exists to see, so not seeing it means it cannot.
 
+The peek also answers whether the payload is ENCRYPTED, from the same 512
+bytes, and the release gives the ciphers back on a NO with no way to read
+them again. So a NO over a payload whose own directory says YES fails, for
+every fixture above and for one archive made here that the corpus has none
+of: a zip whose first entry is a stored, empty zip, an end record inside the
+head that is not the archive's own, before three encrypted entries
+(tools/synth_crypt.py, build_zip_crypt's `lead`). Until 2026-12-24 that
+answered NO in all three envelopes and nothing here read the answer.
+
 WHAT IT CANNOT SEE: a payload the corpus does not hold; whether the peek's
 allocations FIT on a Macintosh (`run_tiers.py` charges the peak against the
 heap the bundle leaves; fragmentation is the emulator's to find); and the
@@ -55,6 +64,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import run_tiers  # noqa: E402
+import synth_crypt  # noqa: E402
 import synth_wrapped  # noqa: E402
 
 # Measured 2026-11-04: 301 of 466 envelope fixtures named, 0 wrong; a 256 B
@@ -113,7 +123,7 @@ def main():
                 continue
             if sniff(path) not in envelopes:
                 continue
-            name, _enc, pk = ask(path, peek=True)
+            name, enc, pk = ask(path, peek=True)
             if pk > peak:
                 peak, peakof = pk, os.path.basename(path)
             if name is None:
@@ -132,6 +142,10 @@ def main():
                                 % (os.path.basename(path), name, whole))
             else:
                 named += 1
+                if enc == "no" and ask(files[0]) == "yes":
+                    problems.append("%s: the peek says not encrypted, the "
+                                    "whole payload says it is"
+                                    % os.path.basename(path))
 
         # Payloads wrapped here, held to the file's own sniff.
         wnamed = wsilent = wtotal = 0
@@ -143,6 +157,16 @@ def main():
             if whole is None or whole in envelopes:
                 continue
             payloads.append((path, whole))
+        # The archive whose head holds an end record that is not its own.
+        lead = os.path.join(tmp, "lead.zip")
+        with open(lead, "wb") as f:
+            f.write(synth_crypt.build_zip_crypt(
+                b"hushnow", lead=[("A.zip", synth_crypt.EMPTY_ZIP)])[0])
+        if sniff(lead) != "Zip" or ask(lead) != "yes":
+            problems.append("the zip with an empty zip first is %s, "
+                            "encrypted %s: not the specimen this needs"
+                            % (sniff(lead), ask(lead)))
+        payloads.append((lead, "Zip"))
         # The specimens are MacBinary, as they came off the Macintosh: the
         # Private File inside is the payload.
         for i, path in enumerate(sorted(glob.glob(SPECIMENS))):
@@ -155,14 +179,21 @@ def main():
             if len(files) == 1 and sniff(files[0]) == "Private File":
                 payloads.append((files[0], "Private File"))
         wrapped = os.path.join(tmp, "w")
+        encno = 0
         for path, whole in payloads:
             with open(path, "rb") as f:
                 data = f.read()
+            wenc = ask(path)
             for env, wrap in WRAPS:
                 with open(wrapped, "wb") as f:
                     f.write(wrap(data))
                 wtotal += 1
-                name, _enc, pk = ask(wrapped, peek=True)
+                name, enc, pk = ask(wrapped, peek=True)
+                encno += enc == "no"
+                if enc == "no" and wenc == "yes":
+                    problems.append("%s in %s: the peek says not encrypted, "
+                                    "the file itself says it is"
+                                    % (os.path.basename(path), env))
                 if pk > peak:
                     peak, peakof = pk, os.path.basename(path) + " in " + env
                 if name is None:
@@ -203,6 +234,10 @@ def main():
     print("run_peek: %d envelopes named, %d not; %d of %d wrapped here "
           "named, %d not; peak %d B (%s)"
           % (named, silent, wnamed, wtotal, wsilent, peak, peakof))
+    print("run_peek: %d wrapped payloads answered not encrypted, none of "
+          "them a file that says it is" % encno
+          if not any("not encrypted" in p for p in problems) else
+          "run_peek: a peek said not encrypted of an encrypted payload")
     print("run_peek: the control disagreed in %s, as it must"
           % (", ".join(seen) or "NO envelope"))
     for p in problems:

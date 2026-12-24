@@ -2997,6 +2997,19 @@ def phase_password(args, appbin, workdir, shot):
         if kind == "zip":
             blob, _ = SC.build_zip_crypt(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
+        elif kind == "zip-gz":
+            # A zip under gzip, so the release plans it from a PEEK at its
+            # first 512 bytes (src/unc_peek.c), and those hold an end record
+            # that is not the archive's own: the first entry, stored and in
+            # the clear, is an empty zip. Until 2026-12-24 the peek answered
+            # "not encrypted", the ciphers went back with the bundle and the
+            # three encrypted entries failed with no password asked for.
+            import gzip
+            zblob, _ = SC.build_zip_crypt(password.encode("mac_roman"),
+                                          lead=[("A.zip", SC.EMPTY_ZIP)])
+            blob = gzip.compress(zblob, mtime=0)
+            cases = [("A.zip", SC.EMPTY_ZIP, b"")]
+            cases += [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
         elif kind == "zip-aes":
             blob, _ = SC.build_zip_aes(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
@@ -3021,7 +3034,7 @@ def phase_password(args, appbin, workdir, shot):
             blob, _ = SC.build_cpt(password.encode("mac_roman"))
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
         ext = {"pit-xor": "pit", "pit-des": "pit", "zip-aes": "zip",
-               "sit5": "sit"}.get(kind, kind)
+               "sit5": "sit", "zip-gz": "zip.gz"}.get(kind, kind)
         apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
         R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
@@ -3889,7 +3902,7 @@ def main():
                          "fixture, so this phase can fail on its own.")
     ap.add_argument("--password-kind",
                     choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
-                             "pit-des", "arc", "sit5"),
+                             "pit-des", "arc", "sit5", "zip-gz"),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "

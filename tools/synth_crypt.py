@@ -643,23 +643,25 @@ class ZipCipher:
         return bytes(out)
 
 
-def _zip(entries):
+def _zip(entries, clear=0):
     """entries: (name, method, crc, usize, extra, payload). Returns the
-    archive and the byte range each payload occupies in it."""
+    archive and the byte range each payload occupies in it. The first
+    `clear` entries are written without the encrypted flag."""
     out = bytearray()
     cd = bytearray()
     ranges = []
-    for name, method, crc, usize, extra, payload in entries:
+    for i, (name, method, crc, usize, extra, payload) in enumerate(entries):
         nb = name.encode("ascii")
         off = len(out)
-        out += b"PK\x03\x04" + struct.pack("<HHHHHIIIHH", 20, 1, method,
+        flags = 0 if i < clear else 1
+        out += b"PK\x03\x04" + struct.pack("<HHHHHIIIHH", 20, flags, method,
                                            DOS_TIME, DOS_DATE, crc,
                                            len(payload), usize, len(nb),
                                            len(extra))
         out += nb + extra
         ranges.append((len(out), len(out) + len(payload)))
         out += payload
-        cd += b"PK\x01\x02" + struct.pack("<HHHHHHIIIHHHHHII", 20, 20, 1,
+        cd += b"PK\x01\x02" + struct.pack("<HHHHHHIIIHHHHHII", 20, 20, flags,
                                           method, DOS_TIME, DOS_DATE, crc,
                                           len(payload), usize, len(nb),
                                           len(extra), 0, 0, 0, 0, off)
@@ -679,12 +681,22 @@ ZIP_CASES = [
 ]
 
 
-def build_zip_crypt(password):
+# An empty zip: an end record with no entries (zip_appnote.txt 4.3.16).
+EMPTY_ZIP = b"PK\x05\x06" + bytes(18)
+
+
+def build_zip_crypt(password, lead=()):
     """One encryption header of twelve bytes per entry, its last byte the
     top byte of the entry's CRC, then the compressed bytes — all under
     one keystream (zip_appnote.txt section 6.1). Stored and deflated
-    entries both, so neither of the reader's two paths is in the clear."""
-    entries = []
+    entries both, so neither of the reader's two paths is in the clear.
+
+    `lead` is (name, bytes) entries written first, stored and NOT
+    encrypted: with EMPTY_ZIP for bytes, the archive's first 512 bytes
+    hold an end record that is not the archive's own, which is what a
+    reader of the head alone finds (src/unc_peek.c)."""
+    entries = [(name, 0, zlib.crc32(plain) & 0xFFFFFFFF, len(plain), b"",
+                plain) for name, plain in lead]
     for n, (name, method, plain) in enumerate(ZIP_CASES):
         comp = plain if method == 0 else _deflate(plain)
         crc = zlib.crc32(plain) & 0xFFFFFFFF
@@ -692,7 +704,7 @@ def build_zip_crypt(password):
             bytes([(crc >> 24) & 0xFF])
         entries.append((name, method, crc, len(plain), b"",
                         ZipCipher(password).encrypt(hdr + comp)))
-    return _zip(entries)
+    return _zip(entries, clear=len(lead))
 
 
 def build_zip_aes(password, keybytes=32):

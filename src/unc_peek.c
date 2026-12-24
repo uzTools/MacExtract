@@ -159,7 +159,14 @@ UncFormat unc_envelope_peek(UncIO *io, UncAlloc *al, int *enc)
     hio.tell = ph_tell;
     hio.size = ph_size;
     inner = unc_sniff(&hio);
-    if (inner != UNC_FORMAT_UNKNOWN) {
+    /* Not a zip's: its answer is its end record's, and the head ends
+     * where the window does, not where the archive does. A stored entry
+     * that is itself an empty zip put an end record of no entries in the
+     * head, the answer was NO for an archive whose later entries were
+     * encrypted, and the Macintosh gave the ciphers back
+     * (tools/run_peek.py has the archive). Compact Pro's and StuffIt 5's
+     * answers are their headers', which the head holds. */
+    if (inner != UNC_FORMAT_UNKNOWN && inner != UNC_FORMAT_ZIP) {
         (void)hio.seek(hio.ctx, 0);
         *enc = unc_archive_encrypted(inner, &hio);
     }

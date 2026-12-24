@@ -1483,7 +1483,8 @@ int32_t unc_zip_scan(UncIO *io);
 /* What the envelope `io` holds, sniffed from the first bytes of its payload
  * (src/unc_peek.c): UNC_FORMAT_UNKNOWN when those do not say, or when `io`
  * is no envelope. *enc gets unc_archive_encrypted's answer over the same
- * bytes. Allocates through `al`; leaves `io` at 0. */
+ * bytes, UNKNOWN for a zip, whose answer is at its end. Allocates through
+ * `al`; leaves `io` at 0. */
 UncFormat unc_envelope_peek(UncIO *io, UncAlloc *al, int *enc);
 
 /* One StuffIt fork: seek to `at`, decode `complen` -> `outlen` bytes
