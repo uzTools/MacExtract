@@ -5442,7 +5442,9 @@ day, whose gaps were 2026-10-12's to the tenth.
 **At 1 MB, under the sampled index**: a2basic **0.6 s** (18.3 s with only the
 block decode ticking), the Barcoder **1.9 s** (24.1 s), inside the walk.
 
-Every row but Arsenic's reports every 1 KB of INPUT (`UNC_PROGRESS_STEP`), a
+Every row but Arsenic's reports at each refill of its input buffer, 4 KB of
+INPUT (`UNC_IOBUF`; it read "every 1 KB" until 2026-12-24: `UNC_PROGRESS_STEP`
+is the least a refill must bring, BLOCKERS.md, *Withdrawn claims*), a
 stored fork's copy every 8 KB (`UNC_COPY_BUF`, MacBinary's row); Now Compress
 reads a 32 KB block whole, so `UNC_PROGRESS_STEP` does not move it — it polls
 Cancel on its own block loop every ~1 KB of input instead (DECISIONS.md
@@ -5476,7 +5478,11 @@ no heap; at most **+0.43 % on System 6 and +0.73 % on System 7** at 1 KB,
 little more than 4 KB, because the shell pumps at most 10 times a second
 whatever the engine calls. From 4 to 1 KB the gaps of Compact Pro,
 DiskDoubler and StuffIt fall again by a third; gzip's, compress's and
-BinHex's do not (*hypothesis*: their widest gap holds File Manager writes).
+BinHex's do not: one stream refills 4 KB at a time (`UNC_IOBUF`), so a step
+under 4 KB fires no more often (measured on Linux 2026-12-23, `tick_probe`:
+`PCCTS.tar.gz` 16 callbacks in 63,807 B; it read "*hypothesis*: their widest
+gap holds File Manager writes"). The three that fall end a fork on a short
+refill, which a 4 KB step left waiting for the next (*hypothesis*).
 The finer step made the time left flicker on a large archive, and the
 shell holds it within a percent, 16 B of code and 16 B less A5
 (DECISIONS.md 2026-11-06, *the step a click waits for*). **What this cannot

@@ -28461,7 +28461,9 @@ read into memory, with `done` still 0 (maintainer, Mac Plus: 22 minutes, then
 
 **Choice:** `prog_tick` adds any gap over 300 ticks since its previous call to
 `Progress.stall`, and the estimate takes `now - startTicks - stall`. The
-engine calls back every 1 KB of input, so 5 seconds without one is a wait.
+engine calls back at every 4 KB refill of its input buffer (it read "every 1
+KB" until 2026-12-24; BLOCKERS.md, *Withdrawn claims*), so 5 seconds without
+one is a wait.
 Hooks in the set code (SegAskUser, SegFill) were built first and measured
 17 -> 8 minutes: they missed the System's own "Please insert the disk"
 alert for the destination, which no code of ours sees. The gap rule catches
@@ -28470,7 +28472,8 @@ that, a mid-extraction swap and a cache fill alike, in the shell only.
 **After (measured, same walk):** "estimating time left" until two seconds of
 extraction have passed (the emulator finishes in under two). **Cannot see:** a
 decoder that goes 5 s without a callback would have that time dropped from its
-estimate (none known; the callback is every 1 KB of input). Not tried on a
+estimate (none known; the callback is every 4 KB of input, corrected
+2026-12-24). Not tried on a
 real Plus.
 
 ## 2026-12-03 (the helper for no creator) — a helper whose creator is `????`, claiming `BINA`, is never launched for a `BINA`/`????` file on System 6.0.8, 7.0.1 or Mac OS 9.2, and gives it no icon; not shipped

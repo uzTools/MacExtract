@@ -24,7 +24,7 @@ over at 68kmla.org for their redesigned icons!
 ## Download
 
 **[Latest release](https://github.com/uzTools/MacExtract/releases/latest)**,
-currently **v0.48.0**, or from the tree:
+currently **v0.48.0**, or from the tree, which holds later work not yet released:
 
 | | |
 |---|---|
@@ -33,12 +33,12 @@ currently **v0.48.0**, or from the tree:
 | [`dist/MacExtract-1440K.img`](dist/MacExtract-1440K.img), [`.dsk`](dist/MacExtract-1440K.dsk) | the same at 1.44 MB, for a USB floppy drive and a SuperDrive Mac |
 | [`dist/MacExtract-400K.img`](dist/MacExtract-400K.img), [`.dsk`](dist/MacExtract-400K.dsk) | a 400K MFS floppy, for a Macintosh 512K with a Hard Disk 20 |
 | [`dist/MacExtract-Helpers.zip`](dist/MacExtract-Helpers.zip) | the double-click helpers in one file, for MacExtract to open; also on the 800K and 1.44 MB disks (the 400K one carries them as a `.tar.gz`) |
-| [`dist/MacExtract.sit`](dist/MacExtract.sit) | what the floppies hold, in a "MacExtract" folder with its own icon, for a Mac that already has StuffIt Expander |
+| [`dist/MacExtract.sit`](dist/MacExtract.sit) | what the floppies hold, in a "MacExtract" folder with its own icon, for a Mac that already has StuffIt Expander or MacExtract |
 
 Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read Me". All but the `.sit` open without an unarchiver.
 
 - **`.img`** is the raw disk: write it with `dd` or a raw image writer, or mount it in an emulator.
-- **`.dsk`** is for Apple's Disk Copy, which opens it once its type is `dImg` and its creator `dCpy`.
+- **`.dsk`** is for Apple's Disk Copy or MacMount; Disk Copy opens it once its type is `dImg` and its creator `dCpy`.
 - **A USB floppy drive** writes only the 1.44 MB disk, and a Mac Plus, 512Ke or original SE reads only 400K/800K ones.
   Write the image itself; `MacExtract.bin` copied onto a PC-formatted disk arrives still wrapped.
 - **No hard disk?** Open MacExtract from its floppy, choose Open, click Eject, put in the floppy with your archive and choose it; the Mac asks for each disk in turn.
