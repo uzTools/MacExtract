@@ -324,6 +324,88 @@ def now_cases(mac, tmp, problems):
     return 1
 
 
+def tty_listing(mac, archive):
+    """`l` with stdout on a pseudo-terminal, which is what a person sees:
+    name_show escapes every control byte there (cli/main.c)."""
+    import pty
+    m, s = pty.openpty()
+    try:
+        subprocess.run([mac, "l", archive], stdout=s,
+                       stderr=subprocess.DEVNULL, timeout=TIMEOUT)
+    finally:
+        os.close(s)
+    out = b""
+    while True:
+        try:
+            chunk = os.read(m, 65536)
+        except OSError:                  # EIO: the child's side is closed
+            break
+        if not chunk:
+            break
+        out += chunk
+    os.close(m)
+    return out.replace(b"\r\n", b"\n")
+
+
+def ctl_rows(stdout):
+    """The names of an `l` listing, split on newlines alone: a CR is a
+    legal Macintosh name byte (`Icon\\r`), and splitlines() cuts it."""
+    return [l.split(None, 4)[4] for l in stdout.split(b"\n")
+            if l[:2] in (b"f ", b"d ") and len(l.split(None, 4)) == 5]
+
+
+def ctl_cases(mac, tmp, problems):
+    """Names holding control bytes (review of 2026-12-23): `l` printed
+    them raw, so a zip entry named "a\\nf 9 0 TEXT/ttxt forged.txt" listed
+    a forged row and ESC reached the terminal. A newline and ESC are now
+    shown as \\xHH everywhere, every control byte on a terminal; `Icon\\r`
+    on a pipe is byte for byte what it was, because the suites read it so.
+    And the row as shown, from either, is still a selector: --only takes
+    the raw name or either shown form, which is what this asserts.
+
+    What this CANNOT see: the names on stderr (`x`'s per-entry messages),
+    which are still raw, and a C1 control (U+0080..U+009F), which is
+    escaped by the same code path and has no case here."""
+    p = os.path.join(tmp, "only-ctl.zip")
+    names = {"a\nf          9          0 TEXT/ttxt forged.txt": b"forged\n",
+             "e\x1b[31mred": b"escape\n", "Icon\r": b"icon\n",
+             "plain.txt": b"plain\n"}
+    with zipfile.ZipFile(p, "w") as z:
+        for n, d in names.items():
+            z.writestr(n, d)
+        z.comment = b"note\x1b]0;title\x07 end"
+    pipe = run(mac, ["l", p]).stdout
+    tty = tty_listing(mac, p)
+    want_pipe = [b"a\\x0af          9          0 TEXT/ttxt forged.txt",
+                 b"e\\x1b[31mred", b"Icon\r", b"plain.txt"]
+    want_tty = want_pipe[:2] + [b"Icon\\x0d", b"plain.txt"]
+    check(problems, ctl_rows(pipe) == want_pipe,
+          "ctl: the piped listing's rows are %r" % ctl_rows(pipe))
+    check(problems, ctl_rows(tty) == want_tty,
+          "ctl: the terminal listing's rows are %r" % ctl_rows(tty))
+    for label, out in (("piped", pipe), ("terminal", tty)):
+        check(problems, b"\x1b" not in out,
+              "ctl: the %s listing holds a raw ESC: %r" % (label, out))
+        check(problems, b"comment: note\\x1b]0;title" in out,
+              "ctl: the %s listing's comment is %r" % (label, out))
+    # Each row, as shown, selects that entry and only it. The forged row
+    # is a path: its '/' is a folder, as in the full extraction.
+    full, _ = full_extract(mac, p, ["--no-comment"])
+    for shown, raw in zip(want_pipe + want_tty[2:3],
+                          list(names) + ["Icon\r"]):
+        out = tempfile.mkdtemp()
+        try:
+            r = run(mac, ["x", p, "-o", out, "--no-comment", "--only",
+                          os.fsdecode(shown)])
+            got = tree(out)
+        finally:
+            shutil.rmtree(out, ignore_errors=True)
+        check(problems, r.returncode == 0 and got == {raw: full[raw]},
+              "ctl: --only %r (exit %d) wrote %r" % (shown, r.returncode,
+                                                     sorted(got)))
+    return 1
+
+
 # ------------------------------------------------------------------
 # The corpus sweep
 # ------------------------------------------------------------------
@@ -415,6 +497,7 @@ def main():
         ran += comment_cases(args.macextract, tmp, problems)
         ran += dd_cases(args.macextract, tmp, problems)
         ran += now_cases(args.macextract, tmp, problems)
+        ran += ctl_cases(args.macextract, tmp, problems)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

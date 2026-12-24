@@ -237,6 +237,9 @@ static int utf8_put(char *out, unsigned cp)
  * path of accented components could reach 765 and was cut here, after
  * the engine had carried it whole. */
 #define FS_NAME_MAX (UNC_NAME_MAX * 3 + 8)
+/* Room for a name as `l` shows it: four bytes for each byte escaped
+ * (name_show). */
+#define SHOW_MAX (FS_NAME_MAX * 4 + 8)
 
 static void name_to_fs(const uint8_t *name, uint32_t len, int mac_encoding,
                        int raw, char *out, size_t outsz)
@@ -443,6 +446,9 @@ typedef struct {
                                  * compares nothing at all (TESTING.md,
                                  * *The Finder metadata, and the one
                                  * field no oracle settles*) */
+    int         tty;            /* stdout is a terminal: name_show escapes
+                                 * every control byte, not only those that
+                                 * forge a row or command the terminal */
     int         show_meta;      /* --meta: with l, one row per entry of
                                  * what the Finder keeps beyond type,
                                  * creator and flags (print_meta) */
@@ -738,10 +744,54 @@ static int only_match(const char *const *only, unsigned char *hit, int nonly,
     return want;
 }
 
+/* How `l` shows a name. Always escaped as \xHH: a newline, which in a
+ * listing is the next ROW — a zip entry named "a\nf 9 0 TEXT/ttxt
+ * forged.txt" listed a forged one — and ESC and the C1 controls U+0080..
+ * U+009F (UTF-8 C2 80..C2 9F), which a terminal takes as commands. With
+ * `all`, which is what a terminal gets, every other C0 control and DEL
+ * as well, as ls(1) shows them there. Not with it, because the corpus's
+ * own names hold them and the suites read them raw: `Icon\r` on 347
+ * entries of 31 fixtures, \x01, \x06, \x14 and tabs (measured over
+ * fixtures/manifests on 2026-12-24; none holds \n, ESC or a C1). A name
+ * with none of these is shown byte for byte as before. `out` holds
+ * SHOW_MAX. */
+static void name_show(const char *in, int all, char *out)
+{
+    size_t o = 0;
+    for (; *in && o + 9 < SHOW_MAX; in++) {
+        unsigned char b = (unsigned char)*in, n = (unsigned char)in[1];
+        if (b == 0xC2 && n >= 0x80 && n <= 0x9F) {
+            o += (size_t)snprintf(out + o, SHOW_MAX - o, "\\xc2\\x%02x", n);
+            in++;
+        } else if (b == '\n' || b == 0x1B || (all && (b < 0x20 || b == 0x7F)))
+            o += (size_t)snprintf(out + o, SHOW_MAX - o, "\\x%02x", b);
+        else
+            out[o++] = (char)b;
+    }
+    out[o] = 0;
+}
+
+/* --only takes the name raw, or as `l` shows it on a pipe or on a
+ * terminal, so a row copied from either is a selector. A literal "\x0a"
+ * in some other name matches too: a selector can name more than one
+ * entry, never fewer. */
+static int only_match_any(const char *const *only, unsigned char *hit,
+                          int nonly, const char *name)
+{
+    char shown[SHOW_MAX];
+    int want = only_match(only, hit, nonly, name), all;
+    for (all = 0; all < 2; all++) {
+        name_show(name, all, shown);
+        if (strcmp(shown, name) != 0)
+            want |= only_match(only, hit, nonly, shown);
+    }
+    return want;
+}
+
 static int only_wanted(DiskSink *s, const char *name)
 {
     if (!s->nonly) return 1;
-    return only_match(s->only, s->only_hit, s->nonly, name);
+    return only_match_any(s->only, s->only_hit, s->nonly, name);
 }
 
 /* `l --meta`: what the Finder keeps beyond type, creator and flags, one
@@ -803,6 +853,7 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
 {
     DiskSink *s = (DiskSink *)ctx;
     char name[FS_NAME_MAX];
+    char listed[SHOW_MAX];   /* the name as `l` shows it */
 
     name_to_fs(info->name, info->name_len, NAME_IS_MACROMAN(s, info),
                s->raw_names, name, sizeof name);
@@ -811,7 +862,8 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
      * describe the SELECTION rather than the archive. */
     if (!only_wanted(s, name)) return 1;
     s->cur_aside = s->only_late &&
-                   !only_match(s->late_sel, s->late_hit, s->late_nsel, name);
+                   !only_match_any(s->late_sel, s->late_hit, s->late_nsel,
+                                   name);
     s->aside[0][0] = s->aside[1][0] = 0;
 
     s->cur = *info;
@@ -821,8 +873,9 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
     s->open_failed = 0;
     s->entries++;
 
+    if (s->list_only) name_show(name, s->tty, listed);
     if (s->list_only && s->show_meta) {
-        print_meta(info, name);
+        print_meta(info, listed);
         return 1;
     }
     if (s->list_only) {
@@ -841,9 +894,9 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
             if (s->show_finder)
                 printf("d %10s %10s %08lx/%08lx %04x %s\n", "-", "-",
                        (unsigned long)info->type, (unsigned long)info->creator,
-                       (unsigned)info->finder_flags, name);
+                       (unsigned)info->finder_flags, listed);
             else
-                printf("d %10s %10s %-9s %s\n", "-", "-", "-", name);
+                printf("d %10s %10s %-9s %s\n", "-", "-", "-", listed);
         } else {
             char dsz[16], rsz[16];
             if (info->data_size == UNC_SIZE_UNKNOWN) snprintf(dsz, sizeof dsz, "?");
@@ -853,9 +906,9 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
             if (s->show_finder)
                 printf("f %10s %10s %08lx/%08lx %04x %s\n", dsz, rsz,
                        (unsigned long)info->type, (unsigned long)info->creator,
-                       (unsigned)info->finder_flags, name);
+                       (unsigned)info->finder_flags, listed);
             else
-                printf("f %10s %10s %4s/%-4s %s\n", dsz, rsz, t, c, name);
+                printf("f %10s %10s %4s/%-4s %s\n", dsz, rsz, t, c, listed);
         }
         return 1; /* skip data */
     }
@@ -1672,8 +1725,8 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     DiskSink *s = (DiskSink *)ctx;
     /* Flushed as it fills rather than held whole: a zip states its
      * comment length in two bytes, so UNC_COMMENT_MAX is 64 KB and
-     * sizing a buffer by it would put 192 KB on the stack. Three bytes
-     * is the most one input byte can produce. */
+     * sizing a buffer by it would put 192 KB on the stack. Eight bytes
+     * is the most one step can produce (an escaped C1 pair). */
     char text[384];
     char path[PATHBUF];
     const char *base;
@@ -1688,7 +1741,7 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
         fputs("comment: ", stdout);
         for (i = 0; i < len; i++) {
             uint8_t b = buf[i];
-            if (o + 3 > sizeof text) {
+            if (o + 9 > sizeof text) {
                 fwrite(text, 1, o, stdout);
                 o = 0;
             }
@@ -1700,6 +1753,19 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
                 if (i + 1 < len && buf[i + 1] == '\n') i++;
                 text[o++] = '\n';
             }
+            /* ESC and the C1 controls (C2 80..C2 9F in UTF-8) as name_show
+             * shows them, and on a terminal every other control but a tab
+             * and a line break. A newline stays one: a comment has lines,
+             * and the corpus's are multi-line. */
+            else if (b == 0xC2 && i + 1 < len && buf[i + 1] >= 0x80 &&
+                     buf[i + 1] <= 0x9F && (s->raw_names || !s->mac_encoding)) {
+                o += (size_t)snprintf(text + o, sizeof text - o,
+                                      "\\xc2\\x%02x", buf[i + 1]);
+                i++;
+            }
+            else if (b == 0x1B || (s->tty && b != '\t' && b != '\n' &&
+                                   (b < 0x20 || b == 0x7F)))
+                o += (size_t)snprintf(text + o, sizeof text - o, "\\x%02x", b);
             else if (b < 0x80 || s->raw_names || !s->mac_encoding)
                 text[o++] = (char)b;
             else o += (size_t)utf8_put(text + o, macroman_high[b - 0x80]);
@@ -3109,6 +3175,7 @@ static void layer_sink(const CliArgs *a, LayerState *st, Layer *L)
     s->verbose = a->verbose;
     s->show_finder = a->show_finder;
     s->show_meta = a->show_meta;
+    s->tty = isatty(STDOUT_FILENO);
 
     L->sk.ctx = s;
     L->sk.begin_entry = sink_begin;
