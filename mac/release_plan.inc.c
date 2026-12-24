@@ -219,13 +219,20 @@ static int at_tick(void *c, uint32_t done, uint32_t total)
  * walk left a hole below the bundle's free space (measured: 638 B more
  * between FreeMem and MaxBlock, and derived-Library_ISBN_Barcoder.sit
  * 4.4 % slower to extract at 4 MB). The handle is kept in the block's
- * first four bytes. */
+ * first four bytes. A 64K ROM has no MoveHHi, and the block stays where
+ * NewHandle put it: called there, it bombed ID = 03 at Extract on a
+ * Macintosh 512K (DECISIONS.md 2026-12-24, *the MoveHHi the release
+ * plan called on a 64K ROM*). ROM85 through the seam the host lane points
+ * at a variable (mac/ovl_load.h, tests/run_overlay_host.sh). */
+#ifndef OVL_LOWMEM_ROM85
+#define OVL_LOWMEM_ROM85 0x028EL
+#endif
 static void *walk_alloc(void *ctx, uint32_t size)
 {
     Handle h = NewHandle((Size)size + 4);
     (void)ctx;
     if (h == NULL) return NULL;
-    MoveHHi(h);
+    if (*(const short *)OVL_LOWMEM_ROM85 > 0) MoveHHi(h);
     HLock(h);
     *(Handle *)(void *)*h = h;
     return *h + 4;

@@ -29,6 +29,10 @@
 #include <stdlib.h>
 #include "ovl_load.h"
 
+/* ROM85 for the plan's walk_alloc (mac/release_plan.inc.c): a 128K ROM.
+ * The loader lanes get theirs from tests/ovlbox/ovlbox.c, not linked here. */
+const void *ovlbox_rom85(void) { static const short r = 1; return &r; }
+
 int ovlbox_golden_specs(void);
 int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
                        int arch_enc, int32_t zip, int32_t dest, int spec,
