@@ -296,10 +296,14 @@ UNC_NOINLINE int unc_sit13_decode(UncBufIn *in, UncAlloc *al, uint32_t outlen,
             curr = second;
             bi.bitbuf = bb; bi.nbits = nb;
             if (sym < 0x13e) mlen = sym - 0x100 + 3;
-            else if (sym == 0x13e) mlen = unc_bitin_bits_le(&bi, 10) + 65;
-            else if (sym == 0x13f) mlen = unc_bitin_bits_le(&bi, 15) + 65;
+            else if (sym <= 0x13f) {
+                /* The check follows the read: `read + 65` of a failed
+                 * read (-1) was 64, and `mlen < 0` below it never held. */
+                mlen = unc_bitin_bits_le(&bi, sym == 0x13e ? 10 : 15);
+                if (mlen < 0) { err = bi.err; goto out; }
+                mlen += 65;
+            }
             else { err = UNC_ERR_TRUNCATED; goto out; }  /* 0x140: early end */
-            if (mlen < 0) { err = bi.err; goto out; }
 
             bl = unc_canon_decode(&hz->offset, &bi);
             if (bl < 0) { err = bi.err != UNC_OK ? bi.err : UNC_ERR_CORRUPT; goto out; }
