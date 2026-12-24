@@ -2045,8 +2045,10 @@ typedef struct {
     int      highest;
     /* Parts that arrived inside an envelope are decoded to here before
      * the join; see seg_wrapped_part_of. Empty until one has been. */
-    const char *outdir;
+    const char *outdir;     /* where peeldir is made: -o for x, the
+                             * system's temporary folder for l and t */
     char     peeldir[PATHBUF];
+    int      peel_said;     /* that peeldir could not be made, said */
     unsigned char peeled[UNC_SEG_MAX_PARTS + 1];  /* 1: part-NNN written
                                                    * there, 3: and its
                                                    * .rsrc sidecar     */
@@ -2221,23 +2223,39 @@ static void seg_record(SegHost *h, int part, const char *path)
 
 #define SEG_PEELDIR ".macextract-parts-XXXXXX"
 
-/* Make the directory decoded parts go in. It is inside the output
- * directory, which the caller has already created and is the one place
- * this program knows it may write — and it is a NEW one, named by
- * mkdtemp: a fixed name accepted one already there, a link to a folder
- * elsewhere included, and the cleanup then emptied it (DECISIONS.md
- * 2026-11-07, *the parts folder that was not ours*). */
+/* Make the directory decoded parts go in. For `x` it is inside the
+ * output directory, which the caller has already created and is the one
+ * place this program knows it may write; `l` and `t` write nothing there,
+ * so theirs is in the system's temporary folder (seg_temp_dir) — made in
+ * the CURRENT directory, a listing from a read-only one skipped the
+ * search without a word and `t` said "missing segments" with every part
+ * beside it. Either way it is a NEW one, named by mkdtemp: a fixed name
+ * accepted one already there, a link to a folder elsewhere included, and
+ * the cleanup then emptied it (DECISIONS.md 2026-11-07, *the parts
+ * folder that was not ours*). Said once when it cannot be made. */
 static int seg_peel_dir(SegHost *h)
 {
     if (h->peeldir[0]) return 1;
-    if (!h->outdir) return 0;
+    if (!h->outdir || h->peel_said) return 0;
+    errno = ENAMETOOLONG;           /* what a path that does not fit says */
     if ((size_t)snprintf(h->peeldir, sizeof h->peeldir, "%s/%s",
                          h->outdir, SEG_PEELDIR) >= sizeof h->peeldir ||
         !mkdtemp(h->peeldir)) {
+        fprintf(stderr, "macextract: %s: cannot make a folder there to "
+                "unwrap a part into (%s); parts inside envelopes are not "
+                "looked for\n", h->outdir, strerror(errno));
+        h->peel_said = 1;
         h->peeldir[0] = 0;
         return 0;
     }
     return 1;
+}
+
+/* The system's temporary folder: $TMPDIR, else /tmp (POSIX, XBD 8.3). */
+static const char *seg_temp_dir(void)
+{
+    const char *t = getenv("TMPDIR");
+    return t && t[0] ? t : "/tmp";
 }
 
 /* Remove the decoded parts and the directory holding them. Called
@@ -3771,7 +3789,7 @@ static int layer_join(const CliArgs *a, LayerState *st, Layer *L)
     memset(&seg, 0, sizeof seg);
     seg.ask = a->ask;
     seg.verbose = a->verbose;
-    seg.outdir = a->outdir;
+    seg.outdir = strcmp(a->cmd, "x") == 0 ? a->outdir : seg_temp_dir();
     seg.sink = &L->sink;
 
     if (L->fmt == UNC_FORMAT_SPLIT) code = seg_setup_split(a, L, &seg);

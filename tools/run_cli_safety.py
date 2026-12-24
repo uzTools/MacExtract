@@ -715,6 +715,58 @@ def case_tar_member_kinds(tmp):
     return probs
 
 
+def case_list_writes_nothing(tmp):
+    """Review of 2026-12-23, item 8: `l` and `t` on a set whose parts 2
+    and 3 are still in BinHex made ./.macextract-parts-XXXXXX in the
+    CURRENT directory to unwrap them into; from a read-only one `t` said
+    "missing segments" with every part there, and `l` skipped the search
+    without a word. They use $TMPDIR now (x keeps -o), leave nothing
+    behind, and say so when that cannot be made. Skipped as root."""
+    import synth_sitsplit as ss, synth_wrapped as sw, shutil
+    if os.geteuid() == 0:
+        return []
+    probs = []
+    d = os.path.join(tmp, "d")
+    plain, mix = os.path.join(d, "plain"), os.path.join(d, "mix")
+    for x in (plain, mix):
+        os.makedirs(x)
+    rsrc, data = ss.blob(9000, 1), ss.blob(21000, 2)
+    ss.write_set(plain, ["Test.sit.1", "Test.sit.2", "Test.sit.3"],
+                 rsrc + data, len(rsrc), len(data), [11000, 22000])
+    sw.wrap_dir(plain, os.path.join(d, "w"), "hqx")
+    shutil.copy(os.path.join(plain, "Test.sit.1"), mix)
+    for n in (2, 3):
+        shutil.copy(os.path.join(d, "w", "Test.sit.%d.hqx" % n), mix)
+    first = os.path.join(mix, "Test.sit.1")
+    ro, tdir, tro = (os.path.join(d, x) for x in ("ro", "t", "tro"))
+    for x in (ro, tdir, tro):
+        os.makedirs(x)
+    os.chmod(ro, 0o555)
+    os.chmod(tro, 0o555)
+    try:
+        for cmd in ("t", "l"):
+            r = subprocess.run([MACEXTRACT, cmd, first], cwd=ro,
+                               capture_output=True, timeout=120,
+                               env=dict(os.environ, TMPDIR=tdir))
+            err = r.stderr.decode("utf-8", "replace")
+            if r.returncode != 0 or (cmd == "l" and b"f " not in r.stdout):
+                probs.append(f"`{cmd}` from a read-only folder: exit "
+                             f"{r.returncode}, {err.strip()[:200]!r}")
+            if os.listdir(ro) or os.listdir(tdir):
+                probs.append(f"`{cmd}` left {os.listdir(ro)} in the folder "
+                             f"and {os.listdir(tdir)} in TMPDIR")
+        r = subprocess.run([MACEXTRACT, "t", first], cwd=ro,
+                           capture_output=True, timeout=120,
+                           env=dict(os.environ, TMPDIR=tro))
+        if r.returncode == 0 or b"cannot make a folder there" not in r.stderr:
+            probs.append(f"`t` with an unwritable TMPDIR: exit "
+                         f"{r.returncode}, {r.stderr.decode()[:200]!r}")
+    finally:
+        os.chmod(ro, 0o755)
+        os.chmod(tro, 0o755)
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -734,6 +786,7 @@ CASES = {
     "existing-path-per-entry": case_existing_path_per_entry,
     "empty-create-fails": case_empty_create_fails,
     "tar-member-kinds": case_tar_member_kinds,
+    "list-writes-nothing": case_list_writes_nothing,
 }
 
 
