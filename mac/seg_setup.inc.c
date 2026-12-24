@@ -211,10 +211,13 @@ static int SegWrappedPartOf(SegHost *h, short vol, long dir,
     part = es.len > 0 ? SS(unc_segment_match)(&h->desc, head, es.len) : 0;
     if (part < 1) return 0;
     /* A part numbered past the table is not decoded: nothing would
-     * remember it (SegRemember), and SegPeelClean, which removes parts 0
-     * to kSegMaxKnown, left "MacExtract part 65" on the destination
-     * (measured, 6.0.8). */
-    if (part > kSegMaxKnown) return 0;
+     * remember it, and SegPeelClean, which removes parts 0 to
+     * kSegMaxKnown, left "MacExtract part 65" on the destination
+     * (measured, 6.0.8). SegRemember marks the set. */
+    if (part > kSegMaxKnown) {
+        SX(SegRemember)(h, part, vol, dir, nm);
+        return 0;
+    }
     if (h->loc[part].name[0]) return part;      /* already have that one */
 
     if (!SX(SegTmpOpen)(h, part, tmp, &ref)) return 0;

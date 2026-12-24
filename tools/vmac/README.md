@@ -3522,7 +3522,7 @@ DES schedule.
 ### Replaying the segment work — `segcheck.py`
 
     tools/vmac/segcheck.py --list
-    tools/vmac/segcheck.py                 # all thirteen, 4 MB
+    tools/vmac/segcheck.py                 # all fourteen, 4 MB
     tools/vmac/segcheck.py --mem 1M        # the floor target
     tools/vmac/segcheck.py --case cpt-middle
     tools/vmac/segcheck.py --emu mv-512Ke  # the run.py cases on the 512Ke

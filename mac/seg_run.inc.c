@@ -14,6 +14,8 @@
 #ifndef SEG_DATA
 #define SEG_DATA     /* an image's .data, where it has no .bss (ovl_segrun.c) */
 #endif
+/* S_SEG_TOO_MANY (mac/macextract_strings.h) states the number. */
+typedef char kSegMaxKnownIs64[kSegMaxKnown == 64 ? 1 : -1];
 /* Read a candidate file's header and return its part number, or 0. */
 static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
 {
@@ -204,7 +206,8 @@ static void SegRemember(SegHost *h, int part, short vol, long dir,
                         ConstStr255Param name)
 {
     short i;
-    if (part < 1 || part > kSegMaxKnown) return;
+    if (part < 1) return;
+    if (part > kSegMaxKnown) { h->over = 1; return; }  /* seg_need says so */
     if (h->loc[part].name[0]) return;         /* first match wins */
     h->loc[part].vRefNum = vol;
     h->loc[part].dirID = dir;
@@ -1054,7 +1057,26 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
 
     h->fill = SegFill;
     h->reopen = SegReopen;
-    if (part < 1 || part > kSegMaxKnown) return UNC_ERR_SEGMENTED;
+    /* A set of more than kSegMaxKnown parts is refused here, at the first
+     * part the join asks for when a part numbered past the table was seen
+     * beside the others (SegRemember) and no count says it is a stray,
+     * and said once. The joined file's entry is begun by the engine
+     * before that first ask (unc_sitseg_emit), but no part is read: until
+     * 2026-12-24 a 65-part set was joined for 64 parts, each of them a
+     * disk on floppies, and then failed as "Parts missing." */
+    if (part < 1 || part > kSegMaxKnown || (!h->desc.nparts && h->over)) {
+#ifndef UNC_MAC_AUTOTEST
+        if (part > 0 && h->over != 2) {
+            Str255 msg;
+            msg[0] = 0;
+            SegSetName(h, msg);
+            PStrCat(msg, S_SEG_TOO_MANY);
+            ShowNote(kErrorALRT, msg);
+        }
+#endif
+        h->over = 2;
+        return UNC_ERR_SEGMENTED;
+    }
     /* A part held needs no disk. */
     if (cache_take(h, part)) {
         io->ctx = &h->fio;

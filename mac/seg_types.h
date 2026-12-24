@@ -62,6 +62,10 @@ typedef struct SegHost {
     unsigned char skipped[kSegMaxKnown + 1];   /* Cancel: go on without it */
     Str63   opened;      /* the file opened: the set's name where it has none */
     unsigned char askLast;   /* the part asked for may not exist (a split) */
+    /* A part numbered past kSegMaxKnown was seen (SegRemember), which no
+     * table here has a row for: 1, and 2 once seg_need has said so. In the
+     * byte of padding askLast left. */
+    unsigned char over;
     uint32_t plen[kSegMaxKnown + 1];  /* a part's length, kept past its disk */
     uint32_t aofs[kSegMaxKnown + 1];  /* where the read ahead holds a part */
     unsigned char held[kSegMaxKnown + 1];   /* in the read ahead's block */

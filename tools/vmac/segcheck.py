@@ -53,6 +53,12 @@ CASES = {
         "the same set with its last segment withheld: must extract NOTHING, "
         "because without that segment there is no directory anywhere",
         "run"),
+    "sit-65": (
+        "a StuffIt set of 65 parts, one more than the shell's tables hold "
+        "(kSegMaxKnown), part 30 carrying a wrong running CRC: refused as "
+        "a set short of parts BEFORE any part is read (ret -11), where a "
+        "join that began reading would meet part 30's CRC first",
+        "run"),
     "wrapped-65": (
         "a StuffIt set's part 1 beside its part 65 in a BinHex envelope: "
         "no decoded part may be left on the destination (\"MacExtract part "
@@ -347,9 +353,10 @@ def run_ddseg_real(case, mem, workdir):
                   out.strip()[-200:])
 
 
-def cut_sit65(workdir):
+def cut_sit65(workdir, bad_part=0):
     """A StuffIt set of 65 parts of 300 bytes, part N as `pNN`, and the
-    payload they join to: one part more than the shell remembers."""
+    payload they join to: one part more than the shell remembers. In part
+    `bad_part` the running CRC the header stores is wrong."""
     sys.path.insert(0, os.path.join(REPO, "tools"))
     from synth_sitsplit import header, crc16_arc, blob    # noqa: E402
     pay = blob(65 * 300 + 17, seed=7)
@@ -359,35 +366,52 @@ def cut_sit65(workdir):
         p = os.path.join(workdir, "p%02d" % (i + 1))
         with open(p, "wb") as f:
             f.write(header(i + 1, b"Sixty-five", 0, len(pay),
-                           running=crc16_arc(pay[:hi])))
+                           running=crc16_arc(pay[:hi])
+                           ^ (1 if i + 1 == bad_part else 0)))
             f.write(pay[i * 300:hi])
         parts.append(p)
     return parts
 
 
-def run_wrapped65(case, mem, workdir):
-    """What the shell does with a part numbered past its tables, found in
-    an envelope: part 1 beside part 65 as BinHex.
+def run_sit65(case, mem, workdir):
+    """What the shell does with a part numbered past its tables: part 1
+    beside part 65 as BinHex (wrapped-65), or all 65 parts as plain files
+    (sit-65).
 
     Reads the autotest's eight values (run.py --json), because the grid's
     verdict is FAIL either way: the Linux engine joins the set's parts
-    (UNC_SEG_MAX_PARTS is 256) and the shell does not. WHAT IT CANNOT SEE:
-    a part 65 on a disk not yet put in, a set of 65 parts in plain files,
-    and the other schemes.
+    (UNC_SEG_MAX_PARTS is 256) and the shell does not.
+
+    sit-65's "up front" is what -11 can tell from a join that began: the
+    engine begins the joined file's entry before it asks for part 1
+    (unc_sitseg_emit), so one entry fails either way, and nothing on the
+    Out volume or in the grid shows how many parts were read before the
+    refusal. Part 30's stored running CRC is wrong, so a join that reads
+    its parts ends at that part with a CRC error (the baseline's answer),
+    and only a refusal before the first part is read ends -11. WHAT IT
+    CANNOT SEE: the alert the application shows (`<set>: more than 64
+    parts`, not in the autotest build), a part 65 on a disk not yet put
+    in, a refusal AFTER part 1 was read and before part 29, the other
+    schemes.
     """
     import json
     d = os.path.join(workdir, case)
     os.makedirs(d)
-    parts = cut_sit65(d)
+    parts = cut_sit65(d, bad_part=30 if case == "sit-65" else 0)
     js = os.path.join(d, "run.json")
-    sys.path.insert(0, os.path.join(REPO, "tools"))
-    import synth_wrapped                                    # noqa: E402
-    hqx = os.path.join(d, "p65.hqx")
-    open(hqx, "wb").write(synth_wrapped.binhex(
-        "p65", open(parts[64], "rb").read()))
     argv = [sys.executable, os.path.join(HERE, "run.py"), parts[0],
             "--mem", mem, *EMU_ARGS, "--expect", "--keep-disks",
-            "--json", js, "--extra-file", f"{hqx}:p65.hqx"]
+            "--json", js]
+    if case == "sit-65":
+        for e in parts[1:]:
+            argv += ["--extra-file", f"{e}:{os.path.basename(e)}"]
+    else:
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import synth_wrapped                                # noqa: E402
+        hqx = os.path.join(d, "p65.hqx")
+        open(hqx, "wb").write(synth_wrapped.binhex(
+            "p65", open(parts[64], "rb").read()))
+        argv += ["--extra-file", f"{hqx}:p65.hqx"]
     r = subprocess.run(argv, capture_output=True, text=True)
     out = r.stdout + r.stderr
     kept = [l.split("disks kept in", 1)[1].strip()
@@ -462,8 +486,8 @@ def run_sit_fat(case, mem, workdir):
 def run_scheme(case, mem, workdir):
     if case == "sit-fat":
         return run_sit_fat(case, mem, workdir)
-    if case == "wrapped-65":
-        return run_wrapped65(case, mem, workdir)
+    if case in ("sit-65", "wrapped-65"):
+        return run_sit65(case, mem, workdir)
     if case == "ddseg-real":
         return run_ddseg_real(case, mem, workdir)
     if case == "mimeseg":
