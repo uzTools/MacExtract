@@ -63,4 +63,29 @@ if "$MACEXTRACT" x -nr -o "$out" "$FIXTURE" >/dev/null 2>&1; then
     fail "re-extracting without --overwrite should refuse"
 fi
 
-echo "collide: OK (refused by default, --forks hidden clean, --overwrite restores)"
+# 4. A file the user already has is ONE entry's error: the walk goes on.
+#    Refused at the first write it ended the whole archive (UNC_ERR_SINK
+#    is fatal) — nothing after "About UnZip 1.01" was written — and the
+#    resource-only "UnZip 1.01" had its sidecar written beside the user's
+#    file before the empty data fork was refused (review of 2026-12-23).
+out="$tmp/populated"
+mkdir -p "$out"
+printf 'user\n' > "$out/About UnZip 1.01"
+printf 'user\n' > "$out/UnZip 1.01"
+if "$MACEXTRACT" x -nr -o "$out" "$FIXTURE" >"$tmp/4.out" 2>"$tmp/4.err"; then
+    fail "populated: expected a nonzero exit"
+fi
+# Three: the user's two files, and the archive's own X / X.rsrc (case 1).
+[ "$(grep -c "output path already exists" "$tmp/4.err")" = 3 ] \
+    || fail "populated: wanted three refusals (stderr: $(cat "$tmp/4.err"))"
+grep -q "3 of 8 entries failed" "$tmp/4.err" \
+    || fail "populated: wanted 3 of 8 entries failed (stderr: $(cat "$tmp/4.err"))"
+for f in "About UnZip 1.01" "UnZip 1.01"; do
+    [ "$(cat "$out/$f")" = user ] || fail "populated: $f was written over"
+done
+[ ! -e "$out/UnZip 1.01.rsrc" ] \
+    || fail "populated: a sidecar was written beside the user's UnZip 1.01"
+sz=$(wc -c < "$out/Source/unzip.c")
+[ "$sz" = 42142 ] || fail "populated: Source/unzip.c is $sz bytes, want 42142"
+
+echo "collide: OK (refused by default, --forks hidden clean, --overwrite restores, a user's file fails one entry)"

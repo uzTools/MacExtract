@@ -583,10 +583,42 @@ def case_refusal_said_once(tmp):
     write(os.path.join(d, "Self.bin"),
           macbinary(b"Self.bin", tar_of([("inner.txt", b"x" * 600)])))
     rc, err = run("x", "Self.bin", "--overwrite", cwd=d)
+    # Since the review of 2026-12-23 the refusal is made at sink_begin and
+    # is the entry's alone (existing-path-per-entry), so the layer's own
+    # "output error" — which was the walk ending — is gone too.
     n = err.count("output error")
-    if rc != 1 or "is the archive being read" not in err or n != 1:
-        probs.append(f"wanted the refusal and one \"output error\", exit 1; "
-                     f"got exit {rc}, {n} of them: {err.strip()[:200]!r}")
+    r = err.count("is the archive being read")
+    if rc != 1 or r != 1 or n != 0 or "1 of 1 entries failed" not in err:
+        probs.append(f"wanted the refusal once, no \"output error\", "
+                     f"\"1 of 1 entries failed\", exit 1; got exit {rc}, "
+                     f"{r} refusal(s), {n} \"output error\": "
+                     f"{err.strip()[:200]!r}")
+    return probs
+
+
+def case_existing_path_per_entry(tmp):
+    """Review of 2026-12-23, item 1: an output path the user already has
+    was refused at the entry's first WRITE, and a sink write that fails is
+    UNC_ERR_SINK, which ends the whole walk: a, b, c into a folder
+    holding b said "output error", exit 1, and c was never written. The
+    refusal is one entry's error (DECISIONS.md 2026-08-08): b refused and
+    left alone, a and c written, exit 1."""
+    probs = []
+    d = os.path.join(tmp, "d")
+    o = os.path.join(d, "o")
+    os.makedirs(o)
+    write(os.path.join(d, "three.tar"),
+          tar_of([("a.txt", b"a\n"), ("b.txt", b"b\n"), ("c.txt", b"c\n")]))
+    write(os.path.join(o, "b.txt"), b"user\n")
+    rc, err = run("x", "three.tar", "-o", "o", cwd=d)
+    got = {n: read(os.path.join(o, n)) if os.path.exists(os.path.join(o, n))
+           else None for n in ("a.txt", "b.txt", "c.txt")}
+    if got != {"a.txt": b"a\n", "b.txt": b"user\n", "c.txt": b"c\n"}:
+        probs.append(f"wanted a and c written, b left alone; got {got}")
+    if rc != 1 or err.count("output path already exists") != 1 or \
+            "output error" in err or "1 of 3 entries failed" not in err:
+        probs.append(f"wanted one refusal, \"1 of 3 entries failed\", exit "
+                     f"1; got exit {rc}: {err.strip()[:300]!r}")
     return probs
 
 
@@ -637,6 +669,7 @@ CASES = {
     "original-every-layer": case_original_every_layer,
     "refusal-said-once": case_refusal_said_once,
     "password-every-layer": case_password_every_layer,
+    "existing-path-per-entry": case_existing_path_per_entry,
 }
 
 

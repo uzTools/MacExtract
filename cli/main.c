@@ -374,6 +374,9 @@ typedef struct {
     int         hidden_forks;   /* "._NAME" sidecars, not "NAME.rsrc" */
     int         overwrite;      /* write over existing output files    */
     int         clobber;        /* last open refused: path existed     */
+    int         open_failed;    /* this entry's output could not be
+                                 * opened: what is left of it is dropped
+                                 * and the entry fails at sink_end      */
     int         write_err;      /* this entry's write error was said   */
     int         said;           /* this entry's failure was explained,
                                  * so "NAME: output error" adds nothing */
@@ -569,6 +572,7 @@ static char *seg_dup(const char *s);
 /* Both are defined below, next to the conventions they implement. */
 static int rsrc_path(const char *path, int hidden, char *out, size_t outsz);
 static int sink_unwrap_exempt(DiskSink *s, const char *path);
+static const char *sink_path_refused(DiskSink *s, const char *path);
 
 /* Is this path (or its resource-fork sidecar) already on disk? The
  * envelope being unwrapped does not count — it is deleted moments
@@ -799,6 +803,7 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
     s->data_written = s->rsrc_written = 0;
     s->write_err = 0;
     s->said = 0;
+    s->open_failed = 0;
     s->entries++;
 
     if (s->list_only && s->show_meta) {
@@ -940,6 +945,28 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
                 fprintf(stderr, "macextract: %s: this path was already "
                                 "written; written as %s\n", name, shown);
             }
+        }
+    }
+    /* Every fork this entry will write, refused HERE if it is going to
+     * be: skipped now it is one entry's error, and the walk goes on
+     * (sink_path_refused). Refused before either fork is opened, so a
+     * sidecar is not written beside a data file that is then refused. A
+     * resource fork of unknown size is still refused at its open. */
+    if (!s->cur_aside) {
+        char rp[PATHBUF];
+        const char *at = s->cur_path, *why = sink_path_refused(s, at);
+        if (!why && info->rsrc_size != 0 && info->rsrc_size != UNC_SIZE_UNKNOWN) {
+            at = rp;
+            why = rsrc_path(s->cur_path, s->hidden_forks, rp, sizeof rp)
+                ? "the resource fork's path is too long to write"
+                : sink_path_refused(s, rp);
+            if (!rp[0]) at = s->cur_path;
+        }
+        if (why) {
+            fprintf(stderr, "macextract: %s: %s\n", at, why);
+            s->cur_path[0] = 0;
+            s->errors++;
+            return 1;
         }
     }
     return 0;
@@ -1124,6 +1151,26 @@ static FILE *sink_open_aside(DiskSink *s, UncFork fork, const char *path)
     return f;
 }
 
+#define CLOBBER_WHY "output path already exists; re-run with --forks " \
+                    "hidden to keep both forks, or --overwrite"
+#define READING_WHY "is the archive being read; not written over"
+
+/* Would sink_open_fork_raw refuse to write `path`? Its reason, or NULL.
+ * Asked at sink_begin for every fork the entry will write, so that the
+ * refusal is the entry's: refused at the first WRITE it was UNC_ERR_SINK,
+ * which ends the whole walk (unc_fatal) — `three.zip` into a folder
+ * holding b.txt stopped there, c.txt never written — and a .sit entry's
+ * sidecar, written first, was left beside the user's file. */
+static const char *sink_path_refused(DiskSink *s, const char *path)
+{
+    struct stat st;
+    int ex = sink_unwrap_exempt(s, path);
+    if (ex) return s->deferred[ex - 1] && !s->overwrite ? CLOBBER_WHY : NULL;
+    if (lstat(path, &st) != 0) return NULL;
+    if (!S_ISLNK(st.st_mode) && sink_is_reading(s, &st)) return READING_WHY;
+    return s->overwrite ? NULL : CLOBBER_WHY;
+}
+
 /* Never write over a file that is already there. Two entries can want
  * the same path — an archive holding both "X" and "X.rsrc" puts the
  * second one on the first one's sidecar — and letting the last writer
@@ -1134,7 +1181,7 @@ static FILE *sink_open_aside(DiskSink *s, UncFork fork, const char *path)
 static FILE *sink_open_fork_raw(DiskSink *s, UncFork fork)
 {
     char path[PATHBUF];
-    struct stat st;
+    const char *why;
     FILE *f;
     int ex;
     s->clobber = 0;
@@ -1147,6 +1194,15 @@ static FILE *sink_open_fork_raw(DiskSink *s, UncFork fork)
         return NULL;
     }
     if (s->cur_aside) return sink_open_aside(s, fork, path);
+    /* Refused, not deferred, even with --overwrite, when it is a file
+     * being read: on the first layer that is the user's archive, which
+     * nothing deletes, so writing beside it and renaming would replace
+     * their original with its own contents. */
+    if ((why = sink_path_refused(s, path)) != NULL) {
+        s->clobber = s->said = 1;
+        fprintf(stderr, "macextract: %s: %s\n", path, why);
+        return NULL;
+    }
     /* Keyed by the PATH that matched, not by the fork being written: an
      * inner data fork can carry the envelope's sidecar name, and keyed by
      * fork it was renamed onto the envelope's data path, which was gone —
@@ -1156,13 +1212,6 @@ static FILE *sink_open_fork_raw(DiskSink *s, UncFork fork)
     if ((ex = sink_unwrap_exempt(s, path)) != 0) {
         size_t n = strlen(path);
         if (n + sizeof DEFER_SUFFIX > sizeof path) return NULL;
-        if (s->deferred[ex - 1] && !s->overwrite) {
-            s->clobber = s->said = 1;
-            fprintf(stderr, "macextract: %s: output path already exists; "
-                    "re-run with --forks hidden to keep both forks, or "
-                    "--overwrite\n", path);
-            return NULL;
-        }
         memcpy(path + n, DEFER_SUFFIX, sizeof DEFER_SUFFIX);
         /* A NAME.unwrap~ already there is somebody's file like any
          * other; marked only once created, so the rename can only ever
@@ -1170,25 +1219,6 @@ static FILE *sink_open_fork_raw(DiskSink *s, UncFork fork)
         f = create_file(path, s->overwrite);
         if (f) s->deferred[ex - 1] = 1;
         return f;
-    }
-    /* Refused, not deferred, even with --overwrite: on the first layer
-     * the file being read is the user's archive, which nothing deletes,
-     * so writing beside it and renaming would replace their original with
-     * its own contents. */
-    if (lstat(path, &st) == 0) {
-        if (!S_ISLNK(st.st_mode) && sink_is_reading(s, &st)) {
-            s->clobber = s->said = 1;
-            fprintf(stderr, "macextract: %s: is the archive being read; not "
-                    "written over\n", path);
-            return NULL;
-        }
-        if (!s->overwrite) {
-            s->clobber = s->said = 1;
-            fprintf(stderr, "macextract: %s: output path already exists; "
-                    "re-run with --forks hidden to keep both forks, or "
-                    "--overwrite\n", path);
-            return NULL;
-        }
     }
     return create_file(path, s->overwrite);
 }
@@ -1258,14 +1288,18 @@ static int sink_write(void *ctx, UncFork fork, const void *buf, int32_t len)
         return 0;
     }
     fp = (fork == UNC_FORK_DATA) ? &s->data_f : &s->rsrc_f;
+    if (s->open_failed) return 0;
     if (!*fp) {
         *fp = sink_open_fork(s, fork);
         if (!*fp) {
             if (!s->clobber)   /* sink_open_fork already explained that one */
                 fprintf(stderr, "macextract: cannot create output for %s: %s\n",
                         s->cur_path, strerror(errno));
-            s->said = 1;
-            return -1;
+            /* The ENTRY fails, at sink_end; its bytes are dropped until
+             * then. Returned as an error here it was UNC_ERR_SINK, which
+             * ends the whole walk (unc_fatal). */
+            s->said = s->open_failed = 1;
+            return 0;
         }
     }
     if (len > 0 && fwrite(buf, 1, (size_t)len, *fp) != (size_t)len) {
@@ -1446,6 +1480,7 @@ static int sink_end(void *ctx, int status)
          * entry named "X" collides with the sidecar of an earlier "X"
          * under the hidden convention — so it becomes a per-entry
          * error the same way a write would have. */
+        if (s->open_failed && status == UNC_OK) status = UNC_ERR_SINK;
         if (!s->cur.is_dir && !s->data_f && s->cur_path[0] && status == UNC_OK) {
             FILE *f = sink_open_fork(s, UNC_FORK_DATA);
             if (f) s->data_f = f;
