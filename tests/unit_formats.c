@@ -8750,6 +8750,113 @@ static void test_text_walks_fatal(void)
     }
 }
 
+/* uuencode: a begin line longer than the walk's line buffer, with the
+ * host's `long_name` buffer to take it, and a document cut short. Three
+ * things this checked wrong until 2026-12-24: a buffer smaller than the
+ * line (2..95 bytes) was written past, the second document's long name was
+ * the first's (the buffer was not given up between them), and a cut
+ * document listed with no entry while an extraction and a test reported
+ * it as one that failed. What this CANNOT see: a name cut by the host's
+ * own cap AND a cut line at once (one case here each). */
+typedef struct LongSink {
+    const UncOptions *opt;
+    int count, status[2];
+    uint8_t seen[2][300];       /* long_name as begin_entry finds it */
+    uint8_t flag[2];            /* name_truncated */
+} LongSink;
+
+static int ls_begin(void *ctx, const UncEntryInfo *e)
+{
+    LongSink *s = (LongSink *)ctx;
+    if (s->count < 2) {
+        uint32_t i;
+        s->flag[s->count] = e->name_truncated;
+        if (s->opt->long_name && e->name_truncated == 2)
+            for (i = 0; i < s->opt->long_name_cap && i < 300; i++)
+                s->seen[s->count][i] = s->opt->long_name[i];
+    }
+    return 0;
+}
+static int ls_write(void *ctx, UncFork f, const void *b, int32_t n)
+{
+    (void)ctx; (void)f; (void)b; (void)n;
+    return 0;
+}
+static int ls_end(void *ctx, int st)
+{
+    LongSink *s = (LongSink *)ctx;
+    if (s->count < 2) s->status[s->count] = st;
+    s->count++;
+    return 0;
+}
+
+static int long_run(const uint8_t *doc, uint32_t n, uint32_t cap, int list,
+                    LongSink *ls)
+{
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    UncOptions o;
+    int r;
+
+    memset(&o, 0, sizeof o);
+    o.list_only = (uint8_t)list;
+    o.long_name = cap ? (uint8_t *)malloc(cap) : NULL;     /* exactly cap */
+    o.long_name_cap = cap;
+    memset(ls, 0, sizeof *ls);
+    ls->opt = &o;
+    sk.ctx = ls; sk.begin_entry = ls_begin; sk.write = ls_write;
+    sk.end_entry = ls_end; sk.comment = NULL;
+    test_make_alloc(&al);
+    test_make_memio(&io, &m, doc, n);
+    r = unc_extract_as(UNC_FORMAT_UU, &io, &sk, &al, NULL, &o);
+    free(o.long_name);
+    return r;
+}
+
+static void test_uu_long_and_cut(void)
+{
+    static uint8_t two[4096], cut[2048];
+    uint8_t payload[60];
+    char n1[160], n2[160], hdr[200];
+    LongSink ls;
+    uint32_t i, o = 0, o1;
+    uint32_t cap;
+
+    for (i = 0; i < sizeof payload; i++) payload[i] = (uint8_t)(i + 33);
+    memset(n1, 'A', 120); strcpy(n1 + 120, ".first");
+    memset(n2, 'B', 130); strcpy(n2 + 130, ".second");
+    snprintf(hdr, sizeof hdr, "begin 644 %s", n1);
+    o += uu_section_bytes(two + o, hdr, payload, sizeof payload);
+    o1 = o;
+    snprintf(hdr, sizeof hdr, "begin 644 %s", n2);
+    o += uu_section_bytes(two + o, hdr, payload, sizeof payload);
+
+    /* Every buffer size the host can offer, the line being 126 bytes
+     * plus "begin 644 ": none is written past (the buffer is exactly
+     * `cap` bytes under ASan). */
+    for (cap = 2; cap <= 160; cap += (cap < 100 ? 7 : 31))
+        CHECK(long_run(two, o1, cap, 0, &ls) == UNC_OK && ls.count == 1);
+
+    /* The second document's name is its own. */
+    CHECK(long_run(two, o, 300, 0, &ls) == UNC_OK && ls.count == 2);
+    CHECK(ls.flag[0] == 2 && ls.flag[1] == 2);
+    CHECK(strcmp((const char *)ls.seen[0], n1) == 0);
+    CHECK(strcmp((const char *)ls.seen[1], n2) == 0);
+    CHECK(long_run(two, o, 300, 1, &ls) == UNC_OK && ls.count == 2);
+    CHECK(strcmp((const char *)ls.seen[1], n2) == 0);
+
+    /* A document cut in its data: the same entry, with the same status,
+     * in a listing, a test and an extraction. */
+    o = uu_section_bytes(cut, "begin 644 cut.bin", payload, sizeof payload);
+    o -= 20;                        /* the last lines and "end" gone */
+    for (i = 0; i < 2; i++) {
+        CHECK(long_run(cut, o, 0, (int)i, &ls) == UNC_OK);
+        CHECK(ls.count == 1 && ls.status[0] == UNC_ERR_TRUNCATED);
+    }
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -8817,5 +8924,6 @@ void run_format_tests(void)
     test_mar_comment_listing();
     test_base64_mime();
     test_text_walks_fatal();
+    test_uu_long_and_cut();
     test_resfork_find();
 }

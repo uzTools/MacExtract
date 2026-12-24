@@ -204,9 +204,13 @@ static int uu_readline(UncBufIn *in, uint32_t base, UuLine *l)
             l->dropped++;
             if (l->over && !l->locked && l->over_cap > 1) {
                 if (l->over_len == 0) {
-                    int32_t k;
-                    for (k = 0; k < l->len; k++) l->over[k] = l->buf[k];
-                    l->over_len = (uint32_t)l->len;
+                    /* What fits: the host's buffer may be smaller than
+                     * ours. */
+                    int32_t k, n = l->len;
+                    if ((uint32_t)n > l->over_cap - 1u)
+                        n = (int32_t)(l->over_cap - 1u);
+                    for (k = 0; k < n; k++) l->over[k] = l->buf[k];
+                    l->over_len = (uint32_t)n;
                 }
                 if (l->over_len < l->over_cap - 1u)
                     l->over[l->over_len++] = (uint8_t)c;
@@ -733,6 +737,7 @@ int unc_uu_extract(UncCtx *c)
         if (c->io->seek(c->io->ctx, pos) < 0) { err = UNC_ERR_IO; break; }
         unc_bufin_init(&in, c->io, &c->ps, iobuf, iocap);
         l.eof = 0;
+        l.locked = 0;     /* the last document's name is not this one's */
         for (;;) {
             uint32_t before = unc_bufin_tell(&in);
             int rerr = uu_readline(&in, pos, &l);
@@ -754,12 +759,8 @@ int unc_uu_extract(UncCtx *c)
          * afterwards, so it measures the document first. */
         uu_doc_head(&l, &d);
         if (c->opt.list_only) {
-            err = uu_walk(c, &in, pos, &l, &d, 0, NULL);
-            if (err != UNC_OK) {
-                if (any && !unc_fatal(err))
-                    err = UNC_OK;   /* trailing junk after a good doc */
-                break;
-            }
+            est = uu_walk(c, &in, pos, &l, &d, 0, NULL);
+            if (unc_fatal(est)) { err = est; break; }
         }
         uu_doc_entry(c, &d, &e);
 
