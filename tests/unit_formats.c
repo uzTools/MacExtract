@@ -2387,6 +2387,51 @@ static void test_lzh_extract(void)
     CHECK(memcmp(cap.data[0], body, sizeof body - 1) == 0);
     CHECK(strcmp((char *)cap.info[0].name, "hello.txt") == 0);
 
+    /* A `|` in a name is a link only under -lhd- with a Unix mode of
+     * type 0120000 (lhasa's sanity check in lha_file_header_read); any
+     * other entry is a file with a bar in its name, which lhasa and
+     * unar extract. It was taken for a link wherever it stood. */
+    n = lzh_make_entry(arc, 0, "a|b.txt", 0, body, sizeof body - 1);
+    arc[n++] = 0;
+    test_make_memio(&io, &m, arc, n);
+    test_make_alloc(&al);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract(&io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1);
+    CHECK(cap.status[0] == UNC_OK);
+    CHECK(cap.dlen[0] == sizeof body - 1);
+    CHECK(strcmp((char *)cap.info[0].name, "a|b.txt") == 0);
+    {
+        /* -lhd-, level 0 with the Unix extension: 'U', minor version,
+         * mtime, mode, uid, gid. The mode decides. */
+        static const uint32_t modes[2] = { 0120777u, 0100644u };
+        uint32_t k, i, base;
+        for (k = 0; k < 2; k++) {
+            memset(arc, 0, 64);
+            base = 22 + 3 + 2 + 12;
+            arc[0] = (uint8_t)(base - 2);
+            memcpy(arc + 2, "-lhd-", 5);
+            arc[20] = 0;                              /* level 0 */
+            arc[21] = 3;
+            memcpy(arc + 22, "l|t", 3);
+            arc[27] = 'U';
+            arc[33] = (uint8_t)modes[k];
+            arc[34] = (uint8_t)(modes[k] >> 8);
+            for (i = 2, n = 0; i < base; i++) n += arc[i];
+            arc[1] = (uint8_t)n;
+            n = base;
+            arc[n++] = 0;
+            test_make_memio(&io, &m, arc, n);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract(&io, &sk, &al, NULL, NULL) == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(k == 0 ? strcmp((char *)cap.info[0].name, "l") == 0
+                         : strcmp((char *)cap.info[0].name, "l|t") == 0);
+            CHECK(k == 0 ? cap.status[0] == UNC_ERR_UNSUPPORTED
+                         : cap.status[0] == UNC_OK);
+        }
+    }
+
     /* A wrong CRC is a per-entry error and not a dead archive. */
     n = lzh_make_entry(arc, 0, "hello.txt", 0, body, sizeof body - 1);
     arc[22 + 9] ^= 0xFF;

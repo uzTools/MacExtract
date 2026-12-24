@@ -1120,11 +1120,17 @@ int unc_lzh_extract(UncCtx *c)
         if (e.is_dir && info.name_len == 0) { any = 1; pos = next; continue; }
 
         /* A symbolic link is stored as one entry named "link|target",
-         * usually with -lhd- as its method. Classic Mac OS has no
-         * symbolic links, so it is reported and not created — the same
-         * answer tar's reader gives a link (fmt_exo.c).
-         * Source: reference/lhasa/lib/lha_file_header.c parse_symlink. */
-        {
+         * with -lhd- as its method and a Unix permission word of type
+         * 0120000. Classic Mac OS has no symbolic links, so it is
+         * reported and not created — the same answer tar's reader gives
+         * a link (fmt_exo.c). A name with a `|` under any other method
+         * or mode is a file's name, which lhasa and unar extract: the
+         * bar was taken for a link wherever it stood until 2026-12-24.
+         * Source: reference/lhasa/lib/lha_file_header.c, the sanity
+         * check in lha_file_header_read (compress_method -lhd-,
+         * LHA_FILE_UNIX_PERMS, unix_perms & 0170000 == 0120000) and
+         * parse_symlink. */
+        if (e.is_dir && e.mode >= 0 && (e.mode & 0170000) == 0120000) {
             uint32_t k2;
             for (k2 = 0; k2 < info.name_len; k2++)
                 if (info.name[k2] == '|') break;
