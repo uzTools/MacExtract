@@ -9,7 +9,8 @@ planted in the output folder, a selector ignored on the last layer. Each
 builds its own input — a MacBinary II header with its CRC-16/XMODEM at
 124 and a tarfile ustar payload is enough for most — and each was made to
 fail against the code before its fix (DECISIONS.md 2026-11-07, *what the
-CLI may delete*).
+CLI may delete*). A few say instead what the CLI tells the user about an
+entry it did not write (refusal-said-once, tar-member-kinds).
 
 What it CANNOT see: anything outside the cases listed in CASES. It is a
 regression suite for named defects, not a search for new ones; a remove()
@@ -682,6 +683,38 @@ def case_empty_create_fails(tmp):
     return probs
 
 
+def case_tar_member_kinds(tmp):
+    """Review of 2026-12-23, item 7: a tar link, FIFO or device is refused
+    by design (FORMATS.md), but the CLI called each "this compression
+    method is not supported yet" and asked for a specimen of the file. It
+    is named for what it is, and the specimen request is gone; the
+    regular file beside them is still extracted, exit 1."""
+    probs = []
+    d = os.path.join(tmp, "d")
+    os.makedirs(d)
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        for name, kind in (("ln", tarfile.SYMTYPE), ("hard", tarfile.LNKTYPE),
+                           ("fifo", tarfile.FIFOTYPE), ("dev", tarfile.CHRTYPE)):
+            ti = tarfile.TarInfo(name)
+            ti.type = kind
+            ti.linkname = "ok.txt" if kind in (tarfile.SYMTYPE,
+                                               tarfile.LNKTYPE) else ""
+            t.addfile(ti)
+        ti = tarfile.TarInfo("ok.txt")
+        ti.size = 3
+        t.addfile(ti, io.BytesIO(b"ok\n"))
+    write(os.path.join(d, "kinds.tar"), buf.getvalue())
+    rc, err = run("x", "kinds.tar", "-o", "o", cwd=d)
+    if read(os.path.join(d, "o", "ok.txt")) != b"ok\n" or rc != 1:
+        probs.append(f"wanted ok.txt and exit 1; got exit {rc}")
+    if "compression method" in err or "specimen" in err or \
+            err.count("a tar member that is not a file or a folder") != 4:
+        probs.append(f"wanted four members named as not files, and no "
+                     f"method or specimen: {err.strip()[:400]!r}")
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -700,6 +733,7 @@ CASES = {
     "password-every-layer": case_password_every_layer,
     "existing-path-per-entry": case_existing_path_per_entry,
     "empty-create-fails": case_empty_create_fails,
+    "tar-member-kinds": case_tar_member_kinds,
 }
 
 

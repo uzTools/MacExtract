@@ -471,6 +471,7 @@ typedef struct {
     int         entries, errors;
     int         inexact;        /* entries an Optimizer left INEXACT   */
     int         unsupported;    /* entries whose METHOD this build lacks */
+    UncFormat   fmt;            /* the format this layer walks          */
     int         unsup_method;   /* the first such method, for the message */
     /* For envelope auto-unwrap: shape of what was extracted. */
     int         file_count, dir_count;
@@ -1605,6 +1606,19 @@ static int sink_end(void *ctx, int status)
                 fprintf(stderr, "macextract: %s: needs StuffIt %s module "
                                 "%u, which nothing has\n",
                         name, kinds[k], s->cur.module_id);
+        } else if (status == UNC_ERR_UNSUPPORTED &&
+                   s->fmt == UNC_FORMAT_TAR) {
+            /* Not a method: src/fmt_tar.c gives UNC_ERR_UNSUPPORTED to
+             * every member that is neither a regular file nor a folder,
+             * and to nothing else — a link, a device, a FIFO, a GNU
+             * type. The refusal is deliberate (FORMATS.md), so it is
+             * not counted below, which asks for a specimen. Told apart
+             * by the FORMAT because the engine states no member kind
+             * (UncEntryInfo); a tar method this cannot read does not
+             * exist, tar compressing nothing itself. */
+            fprintf(stderr, "macextract: %s: a tar member that is not a "
+                            "file or a folder (a link, a device, a FIFO); "
+                            "not extracted\n", name);
         } else if (status == UNC_ERR_UNSUPPORTED) {
             /* Name the method. A report that says "method 13" is one
              * somebody can act on; "unsupported" is not. The id is
@@ -3837,6 +3851,7 @@ static int layer_extract(const CliArgs *a, LayerState *st, Layer *L)
     default:
         L->sink.mac_encoding = 1; break;
     }
+    L->sink.fmt = L->fmt;
 
     if (strcmp(a->cmd, "sniff") == 0) {
         printf("%s\n", unc_format_name(L->fmt));
