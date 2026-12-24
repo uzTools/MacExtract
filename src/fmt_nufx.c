@@ -728,8 +728,9 @@ static void nf_strip(uint8_t *s, uint32_t n)
 }
 
 /* One record: its entry, forks and all. UNC_OK when the walk may go on,
- * else what ends it. `next` is where the record after it begins. */
-static int nf_record(NfRun *r, uint32_t at, uint32_t *next)
+ * else what ends it. `len` is the record's own length, header and
+ * threads, which the walk steps over (unc_walk_next). */
+static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
 {
     UncCtx *c = r->c;
     NfWork *w = r->w;
@@ -798,7 +799,7 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *next)
             disk = t;
         } else if (t->cls == NF_C_NAME && t->kind == 0 && !nm) nm = t;
     }
-    *next = at + off;
+    *len = off;
     if (!data) data = disk;           /* a disk image is the data fork */
     if (!data && !rsrc) return UNC_OK;             /* nothing to extract */
 
@@ -916,7 +917,13 @@ int unc_nufx_extract(UncCtx *c)
     nrec = unc_get_u32le(m + 8);
     at += NF_MASTER;
     for (i = 0; i < nrec; i++) {
-        err = nf_record(&r, at, &at);
+        uint32_t len = 0;
+        err = nf_record(&r, at, &len);
+        /* The threads' lengths are summed without wrapping, but `at`
+         * plus the sum was not checked, and a record 0xFFFFFF6A long
+         * led back to itself for all the 0xFFFFFFFF records a master
+         * header can claim (198 bytes, 2026-12-24). */
+        if (err == UNC_OK) err = unc_walk_next(c->io, &at, len, 0);
         if (err != UNC_OK) {
             if (err == UNC_ERR_TRUNCATED) err = UNC_OK;
             break;

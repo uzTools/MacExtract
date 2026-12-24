@@ -7722,6 +7722,15 @@ static void test_path_depth(void)
 /* an infinite loop before the fix beside it (verified under ASan/UBSan */
 /* by ci's sanitizer build).                                            */
 /* ------------------------------------------------------------------ */
+/* A host that stops answering: a walk that makes no sink call while it
+ * loops has nothing else to be caught by. */
+static uint32_t gLoopReads;
+static int32_t loop_read(void *ctx, void *buf, int32_t len)
+{
+    if (++gLoopReads >= 4096) return -1;
+    return mio_read(ctx, buf, len);
+}
+
 static void test_malformed_regressions(void)
 {
     MemIO m;
@@ -7863,6 +7872,108 @@ static void test_malformed_regressions(void)
         cap_make(&sk, &cap);
         CHECK(unc_extract_as(UNC_FORMAT_SIT5, &io, &sk, &al, NULL, NULL)
               == UNC_ERR_CORRUPT);
+    }
+
+    /* The step of a walk, which ARC and ShrinkIt now take through one
+     * function: past this header, inside the container, never wrapped. */
+    {
+        static const uint8_t none[1] = { 0 };
+        uint32_t pos;
+        test_make_memio(&io, &m, none, 1000);    /* only its size is asked */
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 29, 71) == UNC_OK && pos == 200);
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 29, 871) == UNC_OK && pos == 1000);
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 29, 872) == UNC_ERR_TRUNCATED
+                         && pos == 100);
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 29, 0xFFFFFFE3u)
+                         == UNC_ERR_TRUNCATED);  /* 29 + this is 0 */
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 29, 0xFFFFFF7Fu)
+                         == UNC_ERR_TRUNCATED);  /* pos + all of it is 0 */
+        pos = 100; CHECK(unc_walk_next(&io, &pos, 0, 0) == UNC_ERR_CORRUPT);
+        pos = 1001; CHECK(unc_walk_next(&io, &pos, 1, 0) == UNC_ERR_TRUNCATED);
+        /* A size the host cannot state leaves the 32 bits themselves. */
+        test_make_memio(&io, &m, none, UNC_SIZE_UNKNOWN);
+        pos = 0xFFFFFF00u;
+        CHECK(unc_walk_next(&io, &pos, 0x80, 0x7F) == UNC_OK && pos == 0xFFFFFFFFu);
+        pos = 0xFFFFFF00u;
+        CHECK(unc_walk_next(&io, &pos, 0x80, 0x80) == UNC_ERR_TRUNCATED);
+    }
+
+    /* ARC: a member whose compressed size (-29) is its own header's
+     * length the other way steps the walk back onto it. Listing printed
+     * B.TXT for ever; here the sink holds eight entries and refuses the
+     * ninth, so the loop was UNC_ERR_SINK. */
+    {
+        uint8_t a[64];
+        uint32_t o = 0;
+        UncOptions opt;
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        o += arc_hdr(a + o, 0x02, "A.TXT", 1, 1, 0);
+        a[o++] = 'x';
+        o += arc_hdr(a + o, 0x02, "B.TXT", 0xFFFFFFE3u, 1, 0);
+        a[o++] = 0x1A; a[o++] = 0x00;
+        test_make_memio(&io, &m, a, o);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, &opt)
+              == UNC_ERR_TRUNCATED);
+        CHECK(cap.count == 2);
+    }
+
+    /* ARC: the same from a DIRECTORY record, which reaches no sink at
+     * all — a silent loop, so the reads are what is counted here: the
+     * host stops answering after 4,096 and the walk used to end "ok". */
+    {
+        uint8_t a[64];
+        uint32_t o = 0;
+        UncOptions opt;
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        o += arc_hdr(a + o, 0x02, "A.TXT", 1, 1, 0);
+        a[o++] = 'x';
+        o += arc_hdr(a + o, 0x1e, "D", 0xFFFFFFE3u, 0, 0);
+        a[o++] = 0x1A; a[o++] = 0x00;
+        test_make_memio(&io, &m, a, o);
+        io.read = loop_read;
+        gLoopReads = 0;
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, &opt)
+              == UNC_ERR_TRUNCATED);
+        CHECK(gLoopReads < 4096);
+    }
+
+    /* ShrinkIt: a master header claiming 0xFFFFFFFF records, and a
+     * second record whose one thread is 0xFFFFFF6A long: `at` plus the
+     * record's length wrapped back onto the first record, listed again
+     * each time round: the sink's ninth entry again. */
+    {
+        static const uint8_t shk[] = {
+            0x4E, 0xF5, 0x46, 0xE9, 0x6C, 0xE5, 0x86, 0xCB, 0xFF, 0xFF, 0xFF, 0xFF,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x4E, 0xF5, 0x46, 0xD8, 0x68, 0x4D, 0x3A, 0x00, 0x00, 0x00, 0x01, 0x00,
+            0x00, 0x00, 0x01, 0x00, 0x2F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x42, 0x02,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+            0x00, 0x00, 0x00, 0x79, 0x4E, 0xF5, 0x46, 0xD8, 0x2D, 0x73, 0x3A, 0x00,
+            0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x2F, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x6A, 0xFF, 0xFF, 0xFF
+        };
+        UncOptions opt;
+        int rc;
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        test_make_memio(&io, &m, shk, (uint32_t)sizeof shk);
+        cap_make(&sk, &cap);
+        rc = unc_extract_as(UNC_FORMAT_NUFX, &io, &sk, &al, NULL, &opt);
+        CHECK(rc != UNC_ERR_SINK);
+        CHECK(cap.count == 1);
     }
 }
 

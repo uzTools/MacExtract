@@ -835,6 +835,7 @@ int unc_arc_extract(UncCtx *c)
         uint8_t macname[32];
         uint32_t compsize, uncompsize, dlen = 0, rlen = 0;
         uint32_t mactype = 0, maccreator = 0;
+        uint32_t hl;              /* this header's own length */
         uint16_t crc16;
         int method;
 
@@ -862,7 +863,7 @@ int unc_arc_extract(UncCtx *c)
             compsize = unc_get_u32le(mh + AM_MAGIC2 + 0x0f);
             crc16 = unc_get_u16le(mh + AM_MAGIC2 + 0x17);
             uncompsize = dlen + rlen;
-            pos += AM_HDRBYTES;
+            hl = AM_HDRBYTES;
 
             unc_entry_clear(&e);
             unc_entry_set_name(&e, macname, i);
@@ -897,7 +898,7 @@ int unc_arc_extract(UncCtx *c)
              * tools/vmac/arcmac.py, and DECISIONS.md. The CRC covers the
              * concatenation, so it grades the split as well as the
              * decode. */
-            job.at = pos;
+            job.at = pos + hl;
             job.method = method & 0x7f;
             job.compsize = compsize;
             job.outsize = uncompsize;
@@ -906,8 +907,7 @@ int unc_arc_extract(UncCtx *c)
             err = arc_entry_run(&job, &e);
             if (err != UNC_OK) break;
             any = 1;
-            pos += compsize;
-            continue;
+            goto step;
         }
 
         if (unc_read_at(c->io, pos, hdr, ARC_HDR_MIN) != UNC_OK) break;
@@ -927,17 +927,17 @@ int unc_arc_extract(UncCtx *c)
         crc16    = unc_get_u16le(hdr + 0x17);
         if (method == ARC_M_STORED_OLD) {
             uncompsize = compsize;
-            pos += 0x19u;
+            hl = 0x19u;
         } else {
             uncompsize = unc_get_u32le(hdr + 0x19);
-            pos += 0x1du;
-            if (method & 0x80) pos += 12u;            /* Archimedes fields */
+            hl = 0x1du;
+            if (method & 0x80) hl += 12u;             /* Archimedes fields */
         }
 
         /* Informational items carry no name and are not members. They
          * come before the name check because an empty name is exactly
          * what one has. */
-        if (arc_is_item(method)) { pos += compsize; continue; }
+        if (arc_is_item(method)) goto step;
 
         if (!arc_name_ok(hdr + 2)) { err = UNC_ERR_CORRUPT; break; }
 
@@ -947,8 +947,7 @@ int unc_arc_extract(UncCtx *c)
             for (i = 0; i < nl && plen < UNC_NAME_MAX; i++)
                 path[plen++] = hdr[2 + i] == '/' ? (uint8_t)':' : hdr[2 + i];
             any = 1;
-            pos += compsize;
-            continue;
+            goto step;
         }
 
         unc_entry_clear(&e);
@@ -975,7 +974,7 @@ int unc_arc_extract(UncCtx *c)
         e.mod_date = unc_dos_to_mac(unc_get_u16le(hdr + 0x13),
                                     unc_get_u16le(hdr + 0x15));
 
-        job.at = pos;
+        job.at = pos + hl;
         job.method = method | trimmed;
         job.compsize = compsize;
         job.outsize = uncompsize;
@@ -984,7 +983,13 @@ int unc_arc_extract(UncCtx *c)
         err = arc_entry_run(&job, &e);
         if (err != UNC_OK) break;
         any = 1;
-        pos += compsize;
+    step:
+        /* On to the next header, past this one and the bytes it says
+         * follow. The size is a 32-bit word off the file, and added to
+         * `pos` unchecked it wrapped back onto a header already read:
+         * 61 bytes listed one member without end (2026-12-24). */
+        err = unc_walk_next(c->io, &pos, hl, compsize);
+        if (err != UNC_OK) break;
     }
 
     unc_free(c->al, iobuf);

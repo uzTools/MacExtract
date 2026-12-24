@@ -1737,4 +1737,22 @@ UncFormat unc_superdisk_probe(const uint8_t *head, int32_t len, UncIO *io);
 UncFormat unc_spacesaver_probe(const uint8_t *head, int32_t len, UncIO *io);
 uint32_t unc_superdisk_single_body(const uint8_t *head, int32_t len);
 
+/* ------------------------------------------------------------------ */
+/* The step of a container walk                                       */
+/*                                                                    */
+/* A walk finds its next header by adding sizes the FILE states to    */
+/* where this one is, and a size nobody checked sends it anywhere: a  */
+/* sum that wraps 32 bits lands on a header already read, and the     */
+/* walk never ends (ARC and ShrinkIt, 61 to 198 crafted bytes,        */
+/* 2026-12-24). So the step is taken here: `*pos`, where this header  */
+/* begins, moves past its `hlen` bytes and the `dlen` it says follow, */
+/* when that is PAST this header and INSIDE the container. A next     */
+/* header exactly at the end is inside: that is where a walk without  */
+/* an end marker stops. UNC_ERR_TRUNCATED when the sizes reach beyond */
+/* the container, or beyond what 32 bits address where its size is    */
+/* not known (unc_io_size32); UNC_ERR_CORRUPT when they are both      */
+/* zero. `*pos` is left alone on either.                              */
+/* ------------------------------------------------------------------ */
+int unc_walk_next(UncIO *io, uint32_t *pos, uint32_t hlen, uint32_t dlen);
+
 #endif /* UNC_INTERNAL_H */
