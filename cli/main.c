@@ -85,6 +85,15 @@ static unc_off_t file_size_off(const struct stat *st, const char *path)
     return (unc_off_t)st->st_size;
 }
 
+/* The same narrowing without the notice, for a file that is only looked
+ * at — a candidate part, a sidecar, an envelope peeked into: the largest
+ * size the engine can state, never a wrapped one. */
+static unc_off_t st_off(const struct stat *st)
+{
+    return (uint64_t)st->st_size > (uint64_t)UNC_OFF_MAX
+         ? UNC_OFF_MAX : (unc_off_t)st->st_size;
+}
+
 /* UNC_SHORT_READ=<n> caps every read at n bytes. `UncIO` allows a short
  * read before EOF, and a file-backed host never returns one, so without
  * this no suite exercises the engine's half of that contract
@@ -107,10 +116,16 @@ static int fio_seek(void *ctx, unc_off_t pos)
     return fseek(io->f, (long)pos, SEEK_SET) == 0 ? 0 : -1;
 }
 
+/* ftell's long, not 32 bits of it: in a build with 64-bit offsets a
+ * position past 4 GB was wrapped. -1 (an error) is UNC_OFF_MAX at either
+ * width, as it was. */
 static unc_off_t fio_tell(void *ctx)
 {
     FileIO *io = (FileIO *)ctx;
-    return (uint32_t)ftell(io->f);
+    long p = ftell(io->f);
+    if (p < 0 || (unsigned long)p > (unsigned long long)UNC_OFF_MAX)
+        return UNC_OFF_MAX;
+    return (unc_off_t)p;
 }
 
 static unc_off_t fio_size(void *ctx)
@@ -1847,7 +1862,7 @@ static int env_run(const char *path, EnvSink *es)
     memset(&f, 0, sizeof f);
     f.f = fopen(path, "rb");
     if (!f.f) return 0;
-    f.size = stat(path, &st) == 0 ? (unc_off_t)st.st_size : UNC_OFF_UNKNOWN;
+    f.size = stat(path, &st) == 0 ? st_off(&st) : UNC_OFF_UNKNOWN;
     eio.ctx = &f;
     eio.read = fio_read;
     eio.seek = fio_seek;
@@ -1954,6 +1969,20 @@ typedef struct {
 /* How much of part `part`'s file is the part: its size, except that a
  * fat installer's part 1 stops where its resource fork says (under
  * either sidecar spelling, as load_mkey looks; unc_segment_first_end). */
+/* A part whose file is 4 GB or larger, said once, before the join: its
+ * length is a uint32_t to the joiner (UncVolumeSource.size). Returns 1 if
+ * it is one. */
+static int seg_part_too_big(int part, const char *path)
+{
+    struct stat st;
+    if (stat(path, &st) != 0 ||
+        (uint64_t)st.st_size < (uint64_t)UNC_SIZE_UNKNOWN)
+        return 0;
+    fprintf(stderr, "macextract: %s: part %d is 4 GB or larger, and a part "
+            "this engine joins is under 4 GB\n", path, part);
+    return 1;
+}
+
 static uint32_t seg_file_len(const SegHost *h, int part)
 {
     struct stat st;
@@ -1962,6 +1991,11 @@ static uint32_t seg_file_len(const SegHost *h, int part)
     int which;
 
     if (stat(h->path[part], &st) != 0) return UNC_SIZE_UNKNOWN;
+    /* 4 GB or more cannot be stated in 32 bits, and narrowing wrapped it:
+     * a 4 GB + 10 B part 1 and a 5 B part 2 joined to 15 bytes, exit 0.
+     * Unknown is what the joiner refuses (seg_part_too_big says why). */
+    if ((uint64_t)st.st_size >= (uint64_t)UNC_SIZE_UNKNOWN)
+        return UNC_SIZE_UNKNOWN;
     len = (uint32_t)st.st_size;
     if (part != 1 || h->desc.scheme != UNC_FORMAT_SITSEG) return len;
     for (which = 0; which < 2; which++) {
@@ -1972,7 +2006,7 @@ static uint32_t seg_file_len(const SegHost *h, int part)
         if (stat(rp, &st) != 0 || !S_ISREG(st.st_mode)) continue;
         rf.f = fopen(rp, "rb");
         if (!rf.f) continue;
-        rf.size = (unc_off_t)st.st_size;
+        rf.size = st_off(&st);
         rio.ctx = &rf;
         rio.read = fio_read;
         rio.seek = fio_seek;
@@ -2010,7 +2044,7 @@ static int seg_part_of(const SegHost *h, const char *path)
         int ok;
         memset(&cf, 0, sizeof cf);
         cf.f = f;
-        cf.size = (unc_off_t)st.st_size;
+        cf.size = st_off(&st);
         cio.ctx = &cf;
         cio.read = fio_read;
         cio.seek = fio_seek;
@@ -2045,7 +2079,7 @@ static int mimeseg_nparts_of(const char *path)
     if (!f) return 0;
     memset(&cf, 0, sizeof cf);
     cf.f = f;
-    cf.size = (unc_off_t)st.st_size;
+    cf.size = st_off(&st);
     cio.ctx = &cf;
     cio.read = fio_read;
     cio.seek = fio_seek;
@@ -2554,7 +2588,6 @@ static int seg_ask(SegHost *h, int part)
 static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
 {
     SegHost *h = (SegHost *)ctx;
-    struct stat st;
     FILE *f;
 
     (void)desc;
@@ -2583,11 +2616,16 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
     if (!h->path[part]) return UNC_ERR_SEGMENTED;
     if (h->sink) sink_note_reading(h->sink, h->path[part]);
 
+    /* A part located only now (--ask) was not seen by layer_join's
+     * check. */
+    if (seg_part_too_big(part, h->path[part])) return UNC_ERR_TOOLARGE;
     f = fopen(h->path[part], "rb");
     if (!f) return UNC_ERR_SEGMENTED;
     h->open_io.f = f;
-    h->open_io.size = stat(h->path[part], &st) == 0
-                    ? (unc_off_t)seg_file_len(h, part) : UNC_OFF_UNKNOWN;
+    {   /* UNC_SIZE_UNKNOWN is not UNC_OFF_UNKNOWN in a 64-bit build. */
+        uint32_t len = seg_file_len(h, part);
+        h->open_io.size = len == UNC_SIZE_UNKNOWN ? UNC_OFF_UNKNOWN
+                                                  : (unc_off_t)len; }
     io->ctx = &h->open_io;
     io->read = fio_read;
     io->seek = fio_seek;
@@ -2835,7 +2873,7 @@ static int parts_sidecar(const char *path, int hidden, char *out)
             continue;
         memset(&pf, 0, sizeof pf);
         if (!(pf.f = fopen(out, "rb"))) continue;
-        pf.size = (unc_off_t)st.st_size;
+        pf.size = st_off(&st);
         fio_bind(&pio, &pf);
         f = unc_sniff(&pio);
         fclose(pf.f);
@@ -3021,7 +3059,7 @@ static UncFormat st_next_format(const CliArgs *a, const LayerState *st,
         memset(&pio_f, 0, sizeof pio_f);
         pio_f.f = pf;
         pio_f.size = stat(s->last_ok_at, &pst) == 0
-                     ? (unc_off_t)pst.st_size : UNC_OFF_UNKNOWN;
+                     ? st_off(&pst) : UNC_OFF_UNKNOWN;
         fio_bind(&pio, &pio_f);
         next = unc_sniff(&pio);
         fclose(pf);
@@ -3405,7 +3443,7 @@ static int seg_setup_cpt(const CliArgs *a, Layer *L, SegHost *seg)
             memset(&cio_f, 0, sizeof cio_f);
             cio_f.f = cf;
             cio_f.size = stat(seg->path[i2], &cst) == 0
-                         ? (unc_off_t)cst.st_size : UNC_OFF_UNKNOWN;
+                         ? st_off(&cst) : UNC_OFF_UNKNOWN;
             fio_bind(&cio, &cio_f);
             if (unc_segment_describe(&cio, &cand) == UNC_OK &&
                 cand.nparts)
@@ -3480,7 +3518,7 @@ static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
     }
     memset(&lio_f, 0, sizeof lio_f);
     lio_f.f = lf;
-    lio_f.size = stat(lastpath, &lst) == 0 ? (unc_off_t)lst.st_size
+    lio_f.size = stat(lastpath, &lst) == 0 ? st_off(&lst)
                                            : UNC_OFF_UNKNOWN;
     fio_bind(&lio, &lio_f);
     derr = unc_segment_describe(&lio, &seg->desc);
@@ -3636,6 +3674,8 @@ static int layer_join(const CliArgs *a, LayerState *st, Layer *L)
     else if (L->fmt == UNC_FORMAT_ZIPSEG) code = seg_setup_zip(a, L, &seg);
     else code = seg_setup_content(a, st, L, &seg);
 
+    for (i = 1; code == 0 && i <= UNC_SEG_MAX_PARTS; i++)
+        if (seg.path[i] && seg_part_too_big(i, seg.path[i])) code = 1;
     if (code == 0) {
         /* Every part the joiner may open is as much the input as the
          * file named: none of them may be written over mid-join. */

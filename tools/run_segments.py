@@ -678,6 +678,40 @@ def split_alone_cases(macextract, workroot, fails):
                 "not join (exit %d)" % rc)
 
 
+def split_huge_cases(macextract, workroot, fails):
+    """A part of 4 GB or more is refused, not wrapped: its length is a
+    uint32_t to the joiner, and the CLI narrowed st_size into one, so a
+    sparse .001 of 4 GiB + 10 B and a 5 B .002 joined to 15 bytes, exit 0
+    (review of 2026-12-23). The part is a hole, so it costs no disk; a
+    filesystem without sparse files skips the case rather than write
+    4 GB. What this CANNOT see: a part just under the line, which would
+    mean reading 4 GB of zeros."""
+    d = os.path.join(workroot, "split-huge")
+    os.makedirs(d)
+    p1 = os.path.join(d, "Big.dat.001")
+    with open(p1, "wb") as f:
+        f.truncate(4 * 1024 ** 3 + 10)
+    if os.stat(p1).st_blocks * 512 > 1024 * 1024:
+        os.remove(p1)
+        print("  split, a 4 GB part: skipped (no sparse files here)")
+        return
+    open(os.path.join(d, "Big.dat.002"), "wb").write(b"12345")
+    for cmd in ("l", "x"):
+        dest = os.path.join(d, "_o" + cmd)
+        r = subprocess.run([macextract, cmd, "-nr", "-o", dest, p1],
+                           capture_output=True)
+        err = r.stderr.decode("utf-8", "replace")
+        fails.check(r.returncode != 0 and "4 GB or larger" in err,
+                    "split-huge: `%s` on a 4 GiB + 10 B part 1 exited %d: "
+                    "%r" % (cmd, r.returncode, err.strip()[-200:]))
+        fails.check(b"Big.dat" not in r.stdout and
+                    joined_file(dest, "Big.dat") is None,
+                    "split-huge: `%s` joined a 4 GiB + 10 B part: %r" %
+                    (cmd, r.stdout[-200:]))
+    os.remove(p1)
+    print("  split, a 4 GB part: l and x asked to refuse it")
+
+
 def split_ask_cases(macextract, workroot, fails):
     """--ask makes a split OPEN-ENDED, as the Mac shell does: the set is
     asked for one part at a time as the join reaches it, and whether
@@ -2029,6 +2063,7 @@ def main():
         if splitcases and not selected:
             split_ask_cases(macextract, workroot, fails)
             split_alone_cases(macextract, workroot, fails)
+            split_huge_cases(macextract, workroot, fails)
 
         # --- DiskDoubler `SPLT` sets ------------------------------------
         for c in ddsegcases:
