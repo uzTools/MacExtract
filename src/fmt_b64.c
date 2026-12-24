@@ -239,8 +239,12 @@ int unc_b64_extract(UncCtx *c)
         unc_bufin_init(&scan, c->io, &c->ps, iobuf, B64_IOBUF);
         for (;;) {
             uint32_t before = unc_bufin_tell(&scan);
-            if (unc_readline(&scan, line, B64_LINE_MAX + 1, &llen, &eof)
-                != UNC_OK) break;
+            int rerr = unc_readline(&scan, line, B64_LINE_MAX + 1, &llen,
+                                    &eof);
+            if (rerr != UNC_OK) {
+                if (unc_fatal(rerr)) err = rerr;    /* not "no more" */
+                break;
+            }
             if (b64_is_begin(line, llen)) {
                 found = 1;
                 start = pos + unc_bufin_tell(&scan);
@@ -249,6 +253,7 @@ int unc_b64_extract(UncCtx *c)
             if (eof) break;
             if (before > B64_SCAN_MAX) break;
         }
+        if (err != UNC_OK) break;
 
         if (!found) {
             if (any || pos != 0) break;      /* nothing more in the file */
@@ -285,6 +290,7 @@ int unc_b64_extract(UncCtx *c)
                 err = UNC_ERR_SINK;
                 break;
             }
+            if (unc_fatal(est)) { err = est; break; }
         }
         any = 1;
         if (!found) break;                   /* the bare shape is one file */

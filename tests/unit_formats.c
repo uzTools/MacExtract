@@ -8526,6 +8526,192 @@ static void test_malformed_regressions(void)
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* The text walks and the three statuses that end a walk              */
+/*                                                                    */
+/* A sink that fails, a reader that fails and a Cancel are not an     */
+/* entry's own trouble: the walk stops and the host is told why (as   */
+/* BinHex, .hcx, MIME and AppleSingle did). Until 2026-12-24 uuencode */
+/* and base64 went on to the next document, btoa read a failed write  */
+/* as "corrupt" and a failed read as "truncated", and yEnc returned   */
+/* with no end_entry; a walk that reports UNC_OK is a run that looks  */
+/* finished to the host. What this CANNOT see: a failure inside a     */
+/* document longer than one buffer (the harness host, W4/host.c, did  */
+/* that by hand), and any format the walks do not share.              */
+/* ------------------------------------------------------------------ */
+
+typedef struct FatalSink {
+    int writes, fail_at;        /* the write that fails: 1-based, 0 none */
+    int begins, ends, last_end;
+    int ticks, cancel_at;       /* the tick that answers Cancel: 0 none */
+} FatalSink;
+
+static int fs_begin(void *ctx, const UncEntryInfo *e)
+{
+    (void)e;
+    ((FatalSink *)ctx)->begins++;
+    return 0;
+}
+
+static int fs_write(void *ctx, UncFork fork, const void *buf, int32_t len)
+{
+    FatalSink *s = (FatalSink *)ctx;
+    (void)fork; (void)buf; (void)len;
+    return ++s->writes == s->fail_at ? -1 : 0;
+}
+
+static int fs_end(void *ctx, int status)
+{
+    FatalSink *s = (FatalSink *)ctx;
+    s->ends++;
+    s->last_end = status;
+    return 0;
+}
+
+/* The bytes in memory, every read from the `fail_from`th on failing. */
+typedef struct FailIO {
+    const uint8_t *data;
+    uint32_t size, pos;
+    int reads, fail_from;
+} FailIO;
+
+static int32_t fio_read(void *ctx, void *buf, int32_t len)
+{
+    FailIO *f = (FailIO *)ctx;
+    if (++f->reads >= f->fail_from) return -1;
+    if (len > (int32_t)(f->size - f->pos)) len = (int32_t)(f->size - f->pos);
+    memcpy(buf, f->data + f->pos, (size_t)len);
+    f->pos += (uint32_t)len;
+    return len;
+}
+static int fio_seek(void *ctx, unc_off_t pos)
+{
+    FailIO *f = (FailIO *)ctx;
+    if ((uint64_t)pos > f->size) return -1;
+    f->pos = (uint32_t)pos;
+    return 0;
+}
+static unc_off_t fio_tell(void *ctx) { return ((FailIO *)ctx)->pos; }
+static unc_off_t fio_size(void *ctx) { return ((FailIO *)ctx)->size; }
+
+static int fs_abort(void *ctx, uint32_t done, uint32_t total)
+{
+    FatalSink *s = (FatalSink *)ctx;
+    (void)done; (void)total;
+    return ++s->ticks != s->cancel_at;
+}
+
+static int fatal_run(UncFormat f, const uint8_t *doc, uint32_t n,
+                     int fail_write, int fail_read, int cancel_at,
+                     FatalSink *fs)
+{
+    FailIO fio;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    UncProgress pg;
+
+    fio.data = doc; fio.size = n; fio.pos = 0; fio.reads = 0;
+    fio.fail_from = fail_read ? fail_read : 0x7FFFFFFF;
+    io.ctx = &fio; io.read = fio_read; io.seek = fio_seek;
+    io.tell = fio_tell; io.size = fio_size;
+    memset(fs, 0, sizeof *fs);
+    fs->fail_at = fail_write;
+    sk.ctx = fs; sk.begin_entry = fs_begin; sk.write = fs_write;
+    sk.end_entry = fs_end; sk.comment = NULL;
+    fs->cancel_at = cancel_at;
+    pg.ctx = fs; pg.tick = fs_abort;
+    test_make_alloc(&al);
+    return unc_extract_as(f, &io, &sk, &al, cancel_at ? &pg : NULL, NULL);
+}
+
+static void fatal_doc(UncFormat f, const uint8_t *doc, uint32_t n,
+                      int ndocs)
+{
+    FatalSink fs;
+    int total, last;
+
+    /* The run that fails nothing: how many writes there are, so that the
+     * last of them is known to belong to the last document. */
+    CHECK(fatal_run(f, doc, n, 0, 0, 0, &fs) == UNC_OK);
+    CHECK(fs.begins == ndocs && fs.ends == ndocs && fs.last_end == UNC_OK);
+    total = fs.writes;
+    CHECK(total >= ndocs);
+
+    /* A sink that fails: the status is the walk's, the entry it failed in
+     * has its end_entry, and no later document is begun. */
+    CHECK(fatal_run(f, doc, n, 1, 0, 0, &fs) == UNC_ERR_SINK);
+    CHECK(fs.begins == 1 && fs.ends == 1 && fs.last_end == UNC_ERR_SINK);
+    last = fatal_run(f, doc, n, total, 0, 0, &fs);
+    CHECK(last == UNC_ERR_SINK);
+    CHECK(fs.begins == ndocs && fs.ends == ndocs &&
+          fs.last_end == UNC_ERR_SINK);
+
+    /* A reader that fails from its first read on: nothing to report but
+     * that; from its second on, where the walk goes back for the next
+     * document (uuencode, base64), the first has been delivered. */
+    CHECK(fatal_run(f, doc, n, 0, 1, 0, &fs) == UNC_ERR_IO);
+    if (ndocs > 1) {
+        CHECK(fatal_run(f, doc, n, 0, 2, 0, &fs) == UNC_ERR_IO);
+        CHECK(fs.begins == fs.ends && fs.last_end != UNC_ERR_SINK);
+    }
+}
+
+static void test_text_walks_fatal(void)
+{
+    static const uint8_t b64two[] =
+        "begin-base64 644 a.bin\nTWFjCg==\n====\n"
+        "begin-base64 644 b.bin\nTWFjCg==\n====\n";
+    static const uint8_t btoa5[] =
+        "xbtoa5 78 small.txt Begin\n"
+        "9jqN=q\n"
+        "xbtoa End N 4 4 E 51 S 1a4 R 97d\n";
+    /* "Mac\n" yEnc-encoded (each byte + 42), twice under two names;
+     * crc32 af2a2f91 is zlib's, by hand. */
+    static const uint8_t yenc2[] =
+        "=ybegin line=128 size=4 name=a.bin\r\nw\x8b\x8d" "4\r\n"
+        "=yend size=4 crc32=af2a2f91\r\n"
+        "=ybegin line=128 size=4 name=b.bin\r\nw\x8b\x8d" "4\r\n"
+        "=yend size=4 crc32=af2a2f91\r\n";
+    uint8_t uu2[1024], big[9000];
+    uint8_t payload[100];
+    uint32_t i, o = 0;
+    FatalSink fs;
+
+    for (i = 0; i < sizeof payload; i++) payload[i] = (uint8_t)(i * 7 + 1);
+    o += uu_section_bytes(uu2 + o, "begin 644 a.bin", payload, sizeof payload);
+    uu2[o++] = '\n';
+    o += uu_section_bytes(uu2 + o, "begin 644 b.bin", payload, sizeof payload);
+
+    fatal_doc(UNC_FORMAT_UU, uu2, o, 2);
+    fatal_doc(UNC_FORMAT_BASE64, b64two, (uint32_t)sizeof b64two - 1, 2);
+    fatal_doc(UNC_FORMAT_BTOA, btoa5, (uint32_t)sizeof btoa5 - 1, 1);
+    fatal_doc(UNC_FORMAT_YENC, yenc2, (uint32_t)sizeof yenc2 - 1, 2);
+
+    /* A Cancel, which needs a document longer than the interval the
+     * progress call comes at: a first document of 6000 bytes, then a
+     * second that the Cancel must keep from being begun. Whichever tick
+     * it answers at (the scan for the begin line, the measuring pass,
+     * the writing pass) the walk ends ABORTED, with every entry begun
+     * ended. */
+    for (i = 0; i < 6000; i++) big[i] = (uint8_t)(i * 13 + 5);
+    o = uu_section_bytes(uu2, "begin 644 a.bin", payload, sizeof payload);
+    {
+        static uint8_t huge[12000];
+        uint32_t h = uu_section_bytes(huge, "begin 644 big.bin", big, 6000);
+        int at;
+        memcpy(huge + h, uu2, o);
+        CHECK(fatal_run(UNC_FORMAT_UU, huge, h + o, 0, 0, 1000, &fs) == UNC_OK);
+        CHECK(fs.ticks >= 2);
+        for (at = 1; at <= 2; at++) {
+            CHECK(fatal_run(UNC_FORMAT_UU, huge, h + o, 0, 0, at, &fs)
+                  == UNC_ERR_ABORTED);
+            CHECK(fs.begins == fs.ends && fs.begins <= 1);
+            CHECK(fs.begins == 0 || fs.last_end == UNC_ERR_ABORTED);
+        }
+    }
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -8591,5 +8777,6 @@ void run_format_tests(void)
     test_lz4_block_bound();
     test_mar_comment_listing();
     test_base64_mime();
+    test_text_walks_fatal();
     test_resfork_find();
 }

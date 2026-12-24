@@ -386,17 +386,17 @@ int unc_yenc_extract(UncCtx *c)
                      filecrc != ~r.out.crc32)))
                 est = UNC_ERR_CRC;
         }
-        if (est == UNC_ERR_SINK) { err = est; break; }
         if (sret == 0 && c->sink->end_entry(c->sink->ctx, est) < 0) {
             err = UNC_ERR_SINK;
             break;
         }
+        if (unc_fatal(est)) { err = est; break; }
         if (k < 0) { err = k; break; }
         if (est != UNC_OK || rescan == YE_NONE) break;  /* end, or damage */
         err = ye_seek(&r, rescan);           /* the next name's header */
         k = err == UNC_OK ? ye_next_key(&r) : err;
     }
-    if (k < 0 && err == UNC_OK && !any) err = k;
+    if (k < 0 && err == UNC_OK && (!any || unc_fatal(k))) err = k;
     unc_free(c->al, early);
     if (!any && err == UNC_OK) return UNC_ERR_FORMAT;
     return err;
