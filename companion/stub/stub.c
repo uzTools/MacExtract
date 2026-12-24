@@ -37,9 +37,11 @@
  * folder is assumed (the maintainer, 2026-11-03; DECISIONS.md 2026-11-03,
  * *the helper that asks the desktop*).
  *
- * HYPOTHESIS, which the stub exists to test: that the Segment Loader keeps
- * the Finder information across a _Launch from one application to the
- * next. Nothing here has read that it does.
+ * MEASURED, and what the stub rests on: the Segment Loader keeps the
+ * Finder information across a _Launch from one application to the next
+ * (System 3.0, and 6.0.8 under the Finder and under MultiFinder;
+ * DECISIONS.md 2026-10-11, *the stub that hands it on*). No document says
+ * so that this was written from.
  *
  * The launch is the original _Launch form, a pointer to the file name and
  * a configuration word, which Multiverse.h declares as the first two fields
