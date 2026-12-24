@@ -29,7 +29,11 @@ FIXTURES="derived-ASCbeep.sit derived-apple.art.sit alpha401.cpt \
           derived-MUSFMT10.ZIP ddtf-dd377ad.dd derived-800saywhat301j.sit \
           synth-sit14.sit synth-sqp-forks.pkg \
           synth-exo-zip-implode.zip mar-wild-mar020.mar \
-          synth-mar-single.mac tome-wild-install7"
+          synth-mar-single.mac tome-wild-install7 synth-as-meta.as"
+
+# `synth-as-meta.as` was added 2026-12-24: a bundle-bit file whose resource
+# fork is an empty resource file (type count 0xFFFF, none), which the mock
+# Resource Manager read as 65,536 types and ran off the fork (ASan).
 
 # `tome-wild-install7` was added 2026-11-10 with the Installer Tome: 13
 # of Apple's files in 45 InstaCompOne blocks, the window growing from 4 KB

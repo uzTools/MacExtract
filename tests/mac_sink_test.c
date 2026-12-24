@@ -427,7 +427,10 @@ static const uint8_t *res_type(OSType type, const uint8_t **map)
     if (!gRes || gCurRes != 7) return NULL;
     m = gRes + rb32(gRes + 4);
     tl = m + rb16(m + 24);
-    n = rb16(tl) + 1;
+    /* The type count is stored less one: an empty resource file holds
+     * 0xFFFF there, no types (reference/XADMaster, XADResourceFork.m, reads
+     * it as a signed word plus one). */
+    n = (rb16(tl) + 1u) & 0xFFFFu;
     for (i = 0; i < n; i++)
         if (rb32(tl + 2 + 8 * i) == type) { *map = m; return tl + 2 + 8 * i; }
     return NULL;

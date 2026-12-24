@@ -2628,7 +2628,10 @@ drive*).
 by the CLI's join of the same parts; `--mimeseg` does the same with three
 `message/partial` files (the fixture as a base64 part, `run_mime.py`'s
 `partial_set`). Passed on `System6.hfv`, `Sys7.img` and `Sys30.img`
-(2026-10-13, `derived-ScrollbarPattern.sit`); the build before fails it. On
+(2026-10-13, `derived-ScrollbarPattern.sit`); the build before fails it. It
+looks for the set's files at the root and in a folder named after part one,
+where an archive with several root items goes since 2026-12-13 (it reported
+them MISSING until 2026-12-24; passed again on `System6.hfv`). On
 System 7 it also checks the Finder afterwards (`DESK7_THIRD_DISK`): an ejected
 but still mounted Floppy A stays as a dimmed icon, 636 px off the desktop
 pattern without the unmount and 0 with it; on System 3.0 and 6 that frame

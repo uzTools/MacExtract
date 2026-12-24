@@ -2016,7 +2016,8 @@ def phase_diskeject(args, appbin, workdir, shot):
     flopa = os.path.join(workdir, "floppy-a.dsk")
     # "A ...": System 3.0 lists the invisible DeskTop file, and this must
     # sort above it to be the first row.
-    R.make_floppy(flopa, "Floppy A", extras=[(parts[0], "A part one")])
+    part_one = "A part one"   # also the folder a several-root archive goes in
+    R.make_floppy(flopa, "Floppy A", extras=[(parts[0], part_one)])
     flopb = os.path.join(workdir, "floppy-b.dsk")
     R.make_floppy(flopb, "Floppy B",
                   extras=[(parts[1], "Part two"), (parts[2], "Part three")])
@@ -2088,7 +2089,12 @@ def phase_diskeject(args, appbin, workdir, shot):
 
     want = set_names(args, parts, workdir)
     on_boot = volume_names(boot)
-    missing = sorted(n for n in want if n not in on_boot) if want else ["?"]
+    # Since 2026-12-13 an archive with several root items is written into a
+    # folder named after it, here part one's file (DECISIONS.md 2026-12-13,
+    # *the folder around the root*): look there as well as at the root.
+    missing = sorted(n for n in want if n not in on_boot
+                     and (part_one,) + tuple(n) not in on_boot) \
+        if want else ["?"]
     print("interactive: floppy A while the alert is up: "
           + ("STILL IN THE DRIVE" if a_open else "ejected"))
     print("interactive: the application's disk: "
