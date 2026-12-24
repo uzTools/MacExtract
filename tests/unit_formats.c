@@ -7794,6 +7794,39 @@ static uint32_t ccube_synth(uint8_t *out, uint16_t q, uint32_t n, uint32_t dc)
     return o;
 }
 
+/* ShrinkIt: a master header (version 0, `n` records) and then `n`
+ * records, each one data thread of `fmt`, `eof` bytes declared, `clen`
+ * bytes stored. Version 0 records carry no thread CRC to grade. */
+static uint32_t nufx_master(uint8_t *p, uint32_t nrec)
+{
+    uint16_t crc;
+    memset(p, 0, 48);
+    p[0] = 0x4e; p[1] = 0xf5; p[2] = 0x46; p[3] = 0xe9; p[4] = 0x6c; p[5] = 0xe5;
+    put32le(p + 8, nrec);
+    crc = unc_crc16_xmodem(0, p + 8, 40);
+    put16le(p + 6, crc);
+    return 48;
+}
+
+static uint32_t nufx_record(uint8_t *p, uint32_t fmt, uint32_t eof,
+                            const uint8_t *data, uint32_t clen)
+{
+    uint16_t crc;
+    memset(p, 0, 74);
+    p[0] = 0x4e; p[1] = 0xf5; p[2] = 0x46; p[3] = 0xd8;
+    put16le(p + 6, 58);                        /* attributes: the fixed part */
+    put32le(p + 10, 1);                        /* one thread */
+    put16le(p + 58, 2);                        /* class: data */
+    put16le(p + 60, fmt);
+    put16le(p + 62, 0);                        /* kind: the data fork */
+    put32le(p + 66, eof);
+    put32le(p + 70, clen);
+    crc = unc_crc16_xmodem(0, p + 6, 74 - 6);
+    put16le(p + 4, crc);
+    memcpy(p + 74, data, clen);
+    return 74 + clen;
+}
+
 #include <time.h>
 static void test_malformed_regressions(void)
 {
@@ -7965,6 +7998,35 @@ static void test_malformed_regressions(void)
             CHECK(cap.count == 1);
             CHECK(cs[i].ok ? cap.status[0] == UNC_OK
                            : cap.status[0] == UNC_ERR_CORRUPT);
+        }
+    }
+
+    /* ShrinkIt: the master header says two records and the file ends
+     * first. It is a cut archive wherever the cut falls (NufxLib reads
+     * mhTotalRecords headers and fails on a short one): between the
+     * records, inside the second's header, inside its data. All three
+     * ended "ok" before 2026-12-24 (the first two with the one entry
+     * before the cut, the third with the second reported truncated). */
+    {
+        uint8_t a[512];
+        uint32_t o = nufx_master(a, 2), cutat[4], k, whole;
+        static const uint8_t d3[3] = { 'a', 'b', 'c' };
+        UncOptions opt;
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        o += nufx_record(a + o, 0, 3, d3, 3);
+        cutat[0] = o;                               /* between the records */
+        o += nufx_record(a + o, 0, 3, d3, 3);
+        whole = o;
+        cutat[1] = cutat[0] + 30;                   /* inside the header */
+        cutat[2] = whole - 1;                       /* inside the data */
+        cutat[3] = whole;
+        for (k = 0; k < 4; k++) {
+            test_make_memio(&io, &m, a, cutat[k]);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(UNC_FORMAT_NUFX, &io, &sk, &al, NULL,
+                                 k == 2 ? NULL : &opt)
+                  == (k == 3 ? UNC_OK : UNC_ERR_TRUNCATED));
         }
     }
 

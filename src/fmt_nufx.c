@@ -747,7 +747,7 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
     err = nf_goto(r, at);
     if (err != UNC_OK) return err;
     err = nf_raw(r, h, NF_RECFIX);
-    if (err != UNC_OK) return err == UNC_ERR_TRUNCATED ? err : err;
+    if (err != UNC_OK) return err;
     /* Source: Record.c, kNufxID: "NuFX" with its alternating high bits. */
     if (h[0] != 0x4e || h[1] != 0xf5 || h[2] != 0x46 || h[3] != 0xd8)
         return UNC_ERR_CORRUPT;
@@ -924,10 +924,16 @@ int unc_nufx_extract(UncCtx *c)
          * led back to itself for all the 0xFFFFFFFF records a master
          * header can claim (198 bytes, 2026-12-24). */
         if (err == UNC_OK) err = unc_walk_next(c->io, &at, len, 0);
-        if (err != UNC_OK) {
-            if (err == UNC_ERR_TRUNCATED) err = UNC_OK;
-            break;
-        }
+        /* A walk that runs out of file before the master header's count
+         * is a cut archive and says so: it ended "ok" until 2026-12-24,
+         * with the entries before the cut written and no word that the
+         * rest was missing (a record header that will not read came out
+         * as the end of the archive; an entry cut mid-thread was
+         * reported per entry and still ended the run clean).
+         * Source: reference/nulib2/nufxlib/Record.c, Nu_StreamExtract
+         * and Nu_RecordWalkGetNext: mhTotalRecords headers are read, and
+         * a short read of one is the walk's error. */
+        if (err != UNC_OK) break;
     }
 out:
     unc_free(c->al, w);
