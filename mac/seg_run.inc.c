@@ -268,7 +268,10 @@ static SEG_DATA long gSegNextPoll = 0;    /* TickCount: throttles SegDiskFilter 
  * the last one, whatever its number (SegAskUser). */
 static int SegWanted(SegHost *h)
 {
-    return h->loc[gSegWantPart ? gSegWantPart : (int)h->desc.nparts].name[0];
+    int p = gSegWantPart ? gSegWantPart : (int)h->desc.nparts;
+    /* A last part numbered past the table is located nowhere: loc[] ends
+     * at kSegMaxKnown, and this read past it until 2026-12-24. */
+    return p <= kSegMaxKnown && h->loc[p].name[0];
 }
 
 /* Record every part of this set that is on the volume in `drive`.
@@ -1026,6 +1029,7 @@ static long SegHoldVol(SegHost *h, short vol, int n)
 {
     int k;
     long more = 0, room;
+    if (n > kSegMaxKnown) n = kSegMaxKnown;     /* the tables' last row */
     SegHeldSync(h);
     for (k = 1; k <= n; k++)
         if (!h->held[k] && h->loc[k].name[0] && h->loc[k].vRefNum == vol)

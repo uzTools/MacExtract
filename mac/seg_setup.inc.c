@@ -210,6 +210,11 @@ static int SegWrappedPartOf(SegHost *h, short vol, long dir,
     if (!EnvRun(vol, dir, nm, &es, al)) return 0;
     part = es.len > 0 ? SS(unc_segment_match)(&h->desc, head, es.len) : 0;
     if (part < 1) return 0;
+    /* A part numbered past the table is not decoded: nothing would
+     * remember it (SegRemember), and SegPeelClean, which removes parts 0
+     * to kSegMaxKnown, left "MacExtract part 65" on the destination
+     * (measured, 6.0.8). */
+    if (part > kSegMaxKnown) return 0;
     if (h->loc[part].name[0]) return part;      /* already have that one */
 
     if (!SX(SegTmpOpen)(h, part, tmp, &ref)) return 0;
@@ -509,8 +514,9 @@ static int SegSetupSet(const SegSetupArgs *A)
                         ((char *)sh->loc)[z] = 0;
                     SX(SegScanDir)(sh, inVol, inDir);
                 }
-                /* Its disk is in: the parts on it are held. */
-                if (asked || inOff)
+                /* Its disk is in: the parts on it are held. Not of a
+                 * set past the table, whose last part has no row. */
+                if ((asked || inOff) && sh->desc.nparts <= kSegMaxKnown)
                     SX(SegHoldVol)(sh, sh->loc[sh->desc.nparts].vRefNum,
                                    (int)sh->desc.nparts);
             }

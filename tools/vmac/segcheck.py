@@ -53,6 +53,11 @@ CASES = {
         "the same set with its last segment withheld: must extract NOTHING, "
         "because without that segment there is no directory anywhere",
         "run"),
+    "wrapped-65": (
+        "a StuffIt set's part 1 beside its part 65 in a BinHex envelope: "
+        "no decoded part may be left on the destination (\"MacExtract part "
+        "65\" was, which nothing removed)",
+        "run"),
     "zip-named": ("a spanned zip opened at part 1 of 5, placed by name",
                   "interactive:--named:zip"),
     "split-named": ("a plain .NNN split opened at part 1 of 3",
@@ -342,6 +347,78 @@ def run_ddseg_real(case, mem, workdir):
                   out.strip()[-200:])
 
 
+def cut_sit65(workdir):
+    """A StuffIt set of 65 parts of 300 bytes, part N as `pNN`, and the
+    payload they join to: one part more than the shell remembers."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    from synth_sitsplit import header, crc16_arc, blob    # noqa: E402
+    pay = blob(65 * 300 + 17, seed=7)
+    parts = []
+    for i in range(65):
+        hi = len(pay) if i == 64 else (i + 1) * 300
+        p = os.path.join(workdir, "p%02d" % (i + 1))
+        with open(p, "wb") as f:
+            f.write(header(i + 1, b"Sixty-five", 0, len(pay),
+                           running=crc16_arc(pay[:hi])))
+            f.write(pay[i * 300:hi])
+        parts.append(p)
+    return parts
+
+
+def run_wrapped65(case, mem, workdir):
+    """What the shell does with a part numbered past its tables, found in
+    an envelope: part 1 beside part 65 as BinHex.
+
+    Reads the autotest's eight values (run.py --json), because the grid's
+    verdict is FAIL either way: the Linux engine joins the set's parts
+    (UNC_SEG_MAX_PARTS is 256) and the shell does not. WHAT IT CANNOT SEE:
+    a part 65 on a disk not yet put in, a set of 65 parts in plain files,
+    and the other schemes.
+    """
+    import json
+    d = os.path.join(workdir, case)
+    os.makedirs(d)
+    parts = cut_sit65(d)
+    js = os.path.join(d, "run.json")
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import synth_wrapped                                    # noqa: E402
+    hqx = os.path.join(d, "p65.hqx")
+    open(hqx, "wb").write(synth_wrapped.binhex(
+        "p65", open(parts[64], "rb").read()))
+    argv = [sys.executable, os.path.join(HERE, "run.py"), parts[0],
+            "--mem", mem, *EMU_ARGS, "--expect", "--keep-disks",
+            "--json", js, "--extra-file", f"{hqx}:p65.hqx"]
+    r = subprocess.run(argv, capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    kept = [l.split("disks kept in", 1)[1].strip()
+            for l in out.splitlines() if "disks kept in" in l]
+    vals = (json.load(open(js))[0].get("values")
+            if os.path.exists(js) else None)
+    names = None
+    if kept:
+        env = dict(os.environ, HOME=tempfile.mkdtemp(prefix="hfs-"))
+        try:
+            if subprocess.run(["hmount", os.path.join(kept[0], "out.dsk")],
+                              env=env, capture_output=True).returncode == 0:
+                names = subprocess.run(
+                    ["hls", "-a", "-1"], env=env, capture_output=True
+                ).stdout.decode("mac_roman").split("\n")
+                subprocess.run(["humount"], env=env, capture_output=True)
+        finally:
+            shutil.rmtree(env["HOME"], ignore_errors=True)
+        shutil.rmtree(kept[0], ignore_errors=True)
+    if not vals or names is None:
+        return False, "no values or no Out volume: " + out.strip()[-200:]
+    names = [n for n in names if n and n != "Desktop"]
+    ret, errors = R.signed32(vals[1]), vals[2]
+    what = "ret %d, %d entry failed, Out holds %s" % (ret, errors, names)
+    if ret != -11:                                  # UNC_ERR_SEGMENTED
+        return False, "not refused as a set short of parts: " + what
+    if names:
+        return False, "left on the destination: " + what
+    return True, what
+
+
 # The set lives with the other real StuffIt sets (tools/run_segments.py,
 # REAL_SITSEG "fat"), and the joined file it must give is the one the CRC
 # its last part stores confirms.
@@ -385,6 +462,8 @@ def run_sit_fat(case, mem, workdir):
 def run_scheme(case, mem, workdir):
     if case == "sit-fat":
         return run_sit_fat(case, mem, workdir)
+    if case == "wrapped-65":
+        return run_wrapped65(case, mem, workdir)
     if case == "ddseg-real":
         return run_ddseg_real(case, mem, workdir)
     if case == "mimeseg":
