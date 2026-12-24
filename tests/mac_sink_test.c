@@ -225,10 +225,32 @@ static void cat_touch_dir(long dir)
 
 /* Param-block File Manager calls — the real Mac shell uses these (the H-glue
  * is broken on System 6); the mock exercises the same code path. */
+/* _Open is the Device Manager's before it is the File Manager's: "All
+ * drivers, exclusive of desk accessories, must have a name that begins with
+ * a period; otherwise, the Open call is passed on to the File Manager"
+ * (Inside Macintosh IV, The Device Manager), so on a Macintosh a file named
+ * `.Sony` or `.AOut` opens that driver. The mock has no drivers and cannot
+ * know which names are one: it refuses every data-fork open of a name that
+ * begins with a period and counts it (--dotname reads the count). A leading
+ * colon makes the name a partial pathname (IV, The File Manager), the File
+ * Manager's alone: it comes off here. _OpenRF never reaches a driver. */
+static int gDriverOpens;
 OSErr PBHOpenSync(HParamBlockRec *pb)
 {
     short ref = 0;
-    OSErr e = do_open(pb->fileParam.ioDirID, pb->ioParam.ioNamePtr, 0, &ref);
+    const unsigned char *n = pb->ioParam.ioNamePtr;
+    unsigned char part[64];
+    OSErr e;
+    if (n[0] && n[1] == '.') {
+        gDriverOpens++;
+        return fnfErr;
+    }
+    if (n[0] > 1 && n[0] <= 64 && n[1] == ':') {
+        part[0] = (unsigned char)(n[0] - 1);
+        memcpy(part + 1, n + 2, part[0]);
+        n = part;
+    }
+    e = do_open(pb->fileParam.ioDirID, n, 0, &ref);
     pb->ioParam.ioRefNum = ref;
     return e;
 }
@@ -771,6 +793,61 @@ int main(int argc, char **argv)
             if (!(made && wrote && gone)) ok = 0;
         }
         return ok ? 0 : 1;
+    }
+    if (argc >= 2 && strcmp(argv[1], "--dotname") == 0) {
+        /* A file whose name begins with a period, which is a driver's name
+         * to _Open (the mock's PBHOpenSync says how it stands in for that):
+         * both forks written, both read back under the name the archive
+         * gave, and no data-fork open handed to the Device Manager. Until
+         * 2026-12-24 the shell opened `.Sony` as it opens any name, and on
+         * System 6.0.8 that was the disk driver (tools/vmac/README.md).
+         * WHAT IT CANNOT SEE: a Macintosh's own answer to the partial
+         * pathname the shell now opens, which the emulator tiers give. */
+        static const char *const names[] = { ".Sony", ".AOut", "dir/.profile" };
+        char path[900], got[8];
+        size_t c;
+        int ok = 1;
+        snprintf(gOutDir, sizeof gOutDir, "%s",
+                 argc >= 3 ? argv[2] : "/tmp/dotname_out");
+        mkdir(gOutDir, 0755);
+        snprintf(gDirs[0], sizeof gDirs[0], "%s", gOutDir);
+        RepReset();
+        for (c = 0; c < sizeof names / sizeof names[0]; c++) {
+            MacSink s; UncEntryInfo info;
+            int wrote, fd, n = 0, rn = 0;
+            memset(&s, 0, sizeof s); s.vRefNum = 1; s.rootDirID = 0;
+            memset(&info, 0, sizeof info);
+            info.name_len = (uint16_t)strlen(names[c]);
+            memcpy(info.name, names[c], info.name_len);
+            info.data_size = 4; info.rsrc_size = 3;
+            if (sink_begin(&s, &info) != 0) { ok = 0; continue; }
+            wrote = sink_write(&s, UNC_FORK_DATA, "data", 4) == 0
+                 && sink_write(&s, UNC_FORK_RSRC, "rsr", 3) == 0;
+            sink_end(&s, wrote ? UNC_OK : UNC_ERR_SINK);
+            snprintf(path, sizeof path, "%s/%s", gOutDir, names[c]);
+            if ((fd = open(path, O_RDONLY)) >= 0) {
+                n = (int)read(fd, got, sizeof got);
+                close(fd);
+            }
+            if (n != 4 || memcmp(got, "data", 4) != 0) ok = 0;
+            {   /* the resource fork, at the mock's "._" beside the leaf */
+                const char *leaf = strrchr(names[c], '/');
+                leaf = leaf ? leaf + 1 : names[c];
+                snprintf(path, sizeof path, "%s/%.*s._%s", gOutDir,
+                         (int)(leaf - names[c]), names[c], leaf);
+            }
+            if ((fd = open(path, O_RDONLY)) >= 0) {
+                rn = (int)read(fd, got, sizeof got);
+                close(fd);
+            }
+            if (rn != 3 || memcmp(got, "rsr", 3) != 0) ok = 0;
+            fprintf(stderr, "dotname [%s]: wrote=%d data=%d rsrc=%d\n",
+                    names[c], wrote, n, rn);
+            if (!wrote) ok = 0;
+        }
+        fprintf(stderr, "dotname: %d open(s) of a period-first name reached "
+                        "the Device Manager\n", gDriverOpens);
+        return ok && gDriverOpens == 0 ? 0 : 1;
     }
     if (argc >= 2 && strcmp(argv[1], "--meta") == 0) {
         /* Every field of UncEntryInfo's metadata, written by the shell and

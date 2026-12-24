@@ -2211,10 +2211,27 @@ static OSErr MyOpenFork(short vol, long dir, ConstStr255Param name,
                         SignedByte perm, int rsrc, short *refOut)
 {
     HParamBlockRec pb;
+    unsigned char q[65];
     long z;
     OSErr err;
     *refOut = 0;
     for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    /* A data fork whose name begins with a period is opened as a partial
+     * pathname, a colon first. _Open looks for a DRIVER of the name before
+     * the File Manager sees it: "All drivers, exclusive of desk
+     * accessories, must have a name that begins with a period; otherwise,
+     * the Open call is passed on to the File Manager" (Inside Macintosh
+     * IV, The Device Manager), and "if the first character of a pathname
+     * is a colon ... it must be a partial pathname" (IV, The File
+     * Manager). A tar's `.Sony` or `.AOut` opened the disk or the serial
+     * driver for writing (measured, 6.0.8). _OpenRF is the File Manager's
+     * alone. No name here is longer than a Str63. */
+    if (!rsrc && name[0] > 0 && name[0] < 64 && name[1] == '.') {
+        q[0] = (unsigned char)(name[0] + 1);
+        q[1] = ':';
+        BlockMoveData(name + 1, q + 2, name[0]);
+        name = q;
+    }
     pb.ioParam.ioNamePtr = (StringPtr)name;
     pb.ioParam.ioVRefNum = vol;
     pb.ioParam.ioPermssn = perm;
