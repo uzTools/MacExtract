@@ -653,6 +653,35 @@ def case_password_every_layer(tmp):
     return probs
 
 
+def case_empty_create_fails(tmp):
+    """Review of 2026-12-23, item 2: an entry with an empty data fork is
+    created at sink_end, and only the clobber check's refusal of that
+    open failed the entry. Into a folder the user cannot write (mode 555)
+    `x -v` printed "empty.txt (0 data, 0 rsrc)", exit 0, nothing on disk.
+    Skipped as root, whom mode 555 does not stop."""
+    if os.geteuid() == 0:
+        return []
+    probs = []
+    d = os.path.join(tmp, "d")
+    o = os.path.join(d, "ro")
+    os.makedirs(o)
+    write(os.path.join(d, "empty.tar"), tar_of([("empty.txt", b"")]))
+    os.chmod(o, 0o555)
+    try:
+        r = subprocess.run([MACEXTRACT, "x", "-v", "empty.tar", "-o", "ro"],
+                           cwd=d, capture_output=True, timeout=120)
+    finally:
+        os.chmod(o, 0o755)
+    err = r.stderr.decode("utf-8", "replace")
+    if r.returncode != 1 or b"(0 data" in r.stdout or \
+            "Permission denied" not in err or \
+            "1 of 1 entries failed" not in err:
+        probs.append(f"wanted the create refused, \"1 of 1 entries failed\", "
+                     f"exit 1; got exit {r.returncode}, stdout "
+                     f"{r.stdout.decode()[:80]!r}, stderr {err[:200]!r}")
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -670,6 +699,7 @@ CASES = {
     "refusal-said-once": case_refusal_said_once,
     "password-every-layer": case_password_every_layer,
     "existing-path-per-entry": case_existing_path_per_entry,
+    "empty-create-fails": case_empty_create_fails,
 }
 
 

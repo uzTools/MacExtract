@@ -1483,8 +1483,17 @@ static int sink_end(void *ctx, int status)
         if (s->open_failed && status == UNC_OK) status = UNC_ERR_SINK;
         if (!s->cur.is_dir && !s->data_f && s->cur_path[0] && status == UNC_OK) {
             FILE *f = sink_open_fork(s, UNC_FORK_DATA);
+            /* Every failure fails the entry, not only the clobber
+             * check's: one into a folder the user cannot write was
+             * listed as extracted, exit 0, nothing on disk. */
             if (f) s->data_f = f;
-            else if (s->clobber) status = UNC_ERR_SINK;
+            else {
+                if (!s->clobber)
+                    fprintf(stderr, "macextract: cannot create output for "
+                            "%s: %s\n", s->cur_path, strerror(errno));
+                s->said = 1;
+                status = UNC_ERR_SINK;
+            }
         }
         if (sink_close_fork(s, &s->data_f, UNC_FORK_DATA) &&
             status == UNC_OK)
