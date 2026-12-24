@@ -189,6 +189,10 @@ fi
 # written inside it — each with a control in which the mock drops that
 # write and the check must fail (DECISIONS.md 2026-10-17).
 ./build/mac_sink_asan --meta "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: meta FAILED"; exit 1; }
+# A name that begins with a period is opened as a partial pathname, never as
+# a driver's name: the mock counts a data-fork open of such a name as the
+# Device Manager's (the leading-period open, .Sony and .AOut on System 6.0.8).
+./build/mac_sink_asan --dotname "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: dotname FAILED"; exit 1; }
 # Folder dates through the one-entry cache, in the three orders the review
 # named: a subfolder between a folder's files, a folder entry after its
 # files, a failed entry's delete (DECISIONS.md 2026-10-17, *the date held
