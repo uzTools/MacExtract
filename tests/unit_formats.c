@@ -8030,6 +8030,29 @@ static void test_malformed_regressions(void)
         }
     }
 
+    /* ShrinkIt: a squeezed thread is as long as its header says. The
+     * stream here is one node, `1` for 'a' and `0` for the stop symbol:
+     * "aaa" and the stop. A header declaring 4 bytes (it decoded 0 on
+     * the review's 2-record file) or 2 was accepted: SQ has no length
+     * of its own and a version 0 record no thread CRC. */
+    {
+        uint8_t a[256];
+        static const uint8_t sq[7] = { 1, 0, 0xFF, 0xFE, 0x9E, 0xFF, 0x07 };
+        static const uint32_t declared[3] = { 3, 4, 2 };
+        uint32_t k, o;
+        for (k = 0; k < 3; k++) {
+            o = nufx_master(a, 1);
+            o += nufx_record(a + o, 1, declared[k], sq, sizeof sq);
+            test_make_memio(&io, &m, a, o);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(UNC_FORMAT_NUFX, &io, &sk, &al, NULL, NULL)
+                  == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(cap.status[0] == (k == 0 ? UNC_OK : UNC_ERR_CORRUPT));
+            if (k == 0) CHECK(cap.dlen[0] == 3 && cap.data[0][0] == 'a');
+        }
+    }
+
     /* StuffIt 5: a directory marker with a zero header size left `pos`
      * unchanged, so the walk looped forever while numentries grew. (The
      * forced extractor still runs the probe, so the banner is genuine;

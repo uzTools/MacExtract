@@ -238,11 +238,29 @@ static int nf_stored(NfRun *r, UncFork fork, uint32_t n)
 /* Source: Squeeze.c, Nu_ExpandHuffmanSQ and Nu_USQDecodeHuffSymbol.   */
 /* ------------------------------------------------------------------ */
 
-static int nf_sq(NfRun *r, UncFork fork)
+/* A flush of the stage, counted against the thread's declared size. */
+static int nf_sqput(NfRun *r, UncFork fork, uint32_t n, uint32_t *done,
+                    uint32_t total)
+{
+    int err;
+    if (n > total - *done) return UNC_ERR_CORRUPT;
+    err = nf_put(r, fork, r->w->stage, n);
+    *done += n;
+    return err;
+}
+
+/* `total` is the size the thread header declares. NufxLib's SQ reader
+ * stops at the stop symbol and compares nothing (Squeeze.c,
+ * Nu_ExpandHuffmanSQ: "knowing the uncompressed length ... is not
+ * essential"), but its deflate and bzip2 readers do (Deflate.c, Bzip2.c:
+ * total_out against actualThreadEOF), as this file's do and its LZC one;
+ * a squeezed thread before version 3 has no CRC to say it was cut. A
+ * stream that stops short, or runs on, is corrupt. */
+static int nf_sq(NfRun *r, UncFork fork, uint32_t total)
 {
     int16_t *tree = r->w->tree;
     uint8_t *st = r->w->stage;
-    uint32_t n = 0;
+    uint32_t n = 0, done = 0;
     int nodes, i, inrep = 0, bits = 0, bitpos = 99;
     uint8_t lastc = 0;
     uint8_t h[2];
@@ -286,7 +304,7 @@ static int nf_sq(NfRun *r, UncFork fork)
             while (--cnt > 0) {
                 st[n++] = lastc;
                 if (n == NF_STAGE) {
-                    err = nf_put(r, fork, st, n);
+                    err = nf_sqput(r, fork, n, &done, total);
                     if (err != UNC_OK) return err;
                     n = 0;
                 }
@@ -298,14 +316,18 @@ static int nf_sq(NfRun *r, UncFork fork)
             lastc = (uint8_t)sym;
             st[n++] = lastc;
             if (n == NF_STAGE) {
-                err = nf_put(r, fork, st, n);
+                err = nf_sqput(r, fork, n, &done, total);
                 if (err != UNC_OK) return err;
                 n = 0;
             }
         }
     }
     if (inrep) return UNC_ERR_CORRUPT;
-    return n ? nf_put(r, fork, st, n) : UNC_OK;
+    if (n) {
+        err = nf_sqput(r, fork, n, &done, total);
+        if (err != UNC_OK) return err;
+    }
+    return done == total ? UNC_OK : UNC_ERR_CORRUPT;
 }
 
 /* ------------------------------------------------------------------ */
@@ -628,7 +650,7 @@ static int nf_expand(NfRun *r, const NfThread *t, UncFork fork, int version)
         break;
     case NF_F_SQ:
         if (t->comp < 3) return UNC_ERR_CORRUPT;
-        err = nf_sq(r, fork);
+        err = nf_sq(r, fork, t->out);
         break;
     case NF_F_LZW1:
     case NF_F_LZW2:
