@@ -426,6 +426,7 @@ typedef struct MimeDec {
     int      cte;
     UncB64   b64;
     int      nout, iout;       /* base64: the decoded bytes queued in ub */
+    uint8_t  esc;              /* quoted-printable: an '=' is already read */
     /* uuencode: one decoded line at a time, in the walker's buffer
      * rather than this frame's — 45 bytes on a 4 KB stack budget. */
     uint8_t *ub;
@@ -439,6 +440,7 @@ static int mime_dec_open(MimeDec *d, MimeCtx *m, const MimePart *p,
     d->m = m;
     d->cte = p->cte;
     d->nout = d->iout = 0;
+    d->esc = 0;
     d->ub = m->uub;
     d->unout = d->uiout = 0;
     d->udone = 0;
@@ -510,7 +512,10 @@ static int mime_dec_next(MimeDec *d)
     }
 
     for (;;) {
-        int ch = unc_bufin_next(&d->in);
+        int ch;
+
+        if (d->esc) { d->esc = 0; ch = '='; }
+        else ch = unc_bufin_next(&d->in);
 
         if (ch < 0) return -1;
 
@@ -528,7 +533,17 @@ static int mime_dec_next(MimeDec *d)
             if (c2 < 0) return -1;
             h1 = mime_hex(c1);
             h2 = mime_hex(c2);
-            if (h1 < 0 || h2 < 0) return '=';          /* not an escape */
+            if (h1 < 0 || h2 < 0) {
+                /* Not an escape: left as it is, the '=' and what came
+                 * after it (RFC 2045 6.7 has a reader recognise what
+                 * it can; Python's quopri.decodestring leaves "=ZZ"
+                 * so, measured). The '=' goes out now, c1 next, and
+                 * c2 is read again: it may be the '=' of a real one. */
+                d->in.pos--;
+                if (c1 == '=') d->esc = 1;
+                else { d->ub[0] = (uint8_t)c1; d->nout = 1; d->iout = 0; }
+                return '=';
+            }
             return (h1 << 4) | h2;
         }
 
