@@ -2002,6 +2002,79 @@ static void test_sidecar_comment_held(void)
     scrib_done(&sa);
 }
 
+/* A copyfile sidecar with Finder info and, with `rsrc`, a resource fork of
+ * three bytes after it; without, no entry 2 at all (RFC 1740 lets a writer
+ * carry either). */
+static uint32_t plain_sidecar(uint8_t *b, int rsrc)
+{
+    memset(b, 0, 85);
+    put32(b, 0x00051607u);
+    put32(b + 4, 0x00020000u);
+    b[25] = rsrc ? 2 : 1;
+    put32(b + 26, 9); put32(b + 30, 50); put32(b + 34, 32);
+    if (rsrc) { put32(b + 38, 2); put32(b + 42, 82); put32(b + 46, 3); }
+    memcpy(b + 50, "TEXTttxt", 8);
+    memcpy(b + 82, "res", 3);
+    return rsrc ? 85 : 82;
+}
+
+/* A sidecar without a resource fork gives its file none: neither the one
+ * the sidecar before it had (tar and zip keep one capture for the walk),
+ * nor whatever the allocator left in the capture (a zip's first sidecar).
+ * unc_ad_init left `roff` and `rlen` alone until 2026-12-24. */
+static void test_sidecar_no_fork(void)
+{
+    static uint8_t with[85], without[85], arc[512 * 10], zip[800];
+    uint32_t wl = plain_sidecar(with, 1), ol = plain_sidecar(without, 0), len;
+    ZipMem zm[4];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    ScribAlloc sa;
+    UncSink sk;
+    HoldSink hold;
+    int first;
+
+    memset(arc, 0, sizeof arc);
+    tar_head(arc, "._a", wl, '0');
+    memcpy(arc + 512, with, wl);
+    tar_head(arc + 1024, "a", 1, '0');
+    arc[1536] = 'A';
+    tar_head(arc + 2048, "._b", ol, '0');
+    memcpy(arc + 2560, without, ol);
+    tar_head(arc + 3072, "b", 1, '0');
+    arc[3584] = 'B';
+    test_make_memio(&io, &m, arc, sizeof arc);
+    scrib_make(&al, &sa);
+    hold_make(&sk, &hold);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(hold.count == 2);
+    CHECK(hold.rsize[0] == 3 && hold.rlen[0] == 3 && hold.r0[0] == 'r');
+    CHECK(hold.rsize[1] == 0 && hold.rlen[1] == 0);
+    scrib_done(&sa);
+
+    /* zip: after a sidecar with a fork, and as the first sidecar. */
+    for (first = 0; first < 2; first++) {
+        int n = 0;
+        if (!first) {
+            zm[n].name = "a"; zm[n].data = (const uint8_t *)"A"; zm[n++].len = 1;
+            zm[n].name = "__MACOSX/._a"; zm[n].data = with; zm[n++].len = wl;
+        }
+        zm[n].name = "b"; zm[n].data = (const uint8_t *)"B"; zm[n++].len = 1;
+        zm[n].name = "__MACOSX/._b"; zm[n].data = without; zm[n++].len = ol;
+        len = zip_stored(zip, zm, n);
+        test_make_memio(&io, &m, zip, len);
+        scrib_make(&al, &sa);
+        hold_make(&sk, &hold);
+        CHECK(unc_extract_as(UNC_FORMAT_ZIP, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(hold.count == n / 2);
+        CHECK(hold.rsize[n / 2 - 1] == 0 && hold.rlen[n / 2 - 1] == 0);
+        CHECK(hold.status[n / 2 - 1] == UNC_OK);
+        scrib_done(&sa);
+    }
+}
+
 /* A zip's end-of-central-directory comment, which the engine read past
  * and dropped until 2026-08-26. It leaves by the same sink callback
  * Compact Pro's does, and it is the reason that callback's length is no
@@ -8014,6 +8087,7 @@ void run_format_tests(void)
     test_tar();
     test_zip();
     test_sidecar_comment_held();
+    test_sidecar_no_fork();
     test_zip_comment();
     test_zip_behind_a_stub();
     test_zip_shrink_ticks();

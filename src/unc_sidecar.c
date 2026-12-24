@@ -78,7 +78,7 @@ void unc_ad_init(UncAdCap *a, uint32_t size, UncAlloc *al)
 {
     a->buf = a->hd;
     a->al = al;
-    a->got = a->tlen = 0;
+    a->got = a->tlen = a->roff = a->rlen = 0;   /* no entry 2: no fork */
     a->bcap = UNC_AD_HD;
     a->need = 26;
     a->size = size;
