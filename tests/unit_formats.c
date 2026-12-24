@@ -1814,6 +1814,44 @@ static void tar_head(uint8_t *h, const char *name, uint32_t size, int type)
     tar_sum(h);
 }
 
+/* GNU tar's own format has "ustar  " and a NUL for a magic, and holds
+ * the file's atime where POSIX's ustar holds a folder: members named
+ * for the atime ("15313011640/top.txt") until 2026-12-24. The same
+ * header under POSIX's magic is the control: its field IS a folder. */
+static void test_tar_gnu_magic(void)
+{
+    static uint8_t arc[512 * 4];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    int gnu;
+
+    test_make_alloc(&al);
+    for (gnu = 0; gnu < 2; gnu++) {
+        memset(arc, 0, sizeof arc);
+        tar_head(arc, "top.txt", 4, '0');
+        memcpy(arc + 345, "15313011640", 11);
+        if (gnu) memcpy(arc + 257, "ustar  ", 8);     /* with its NUL */
+        tar_sum(arc);
+        memcpy(arc + 512, "abc\n", 4);
+        test_make_memio(&io, &m, arc, sizeof arc);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_TAR);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+        if (gnu) {
+            CHECK(cap.info[0].name_len == 7 &&
+                  memcmp(cap.info[0].name, "top.txt", 7) == 0);
+        } else {
+            CHECK(cap.info[0].name_len == 19 &&
+                  memcmp(cap.info[0].name, "15313011640/top.txt", 19) == 0);
+        }
+    }
+}
+
 /* A zip of `n` stored members (8 at most), with its central directory. */
 typedef struct { const char *name; const uint8_t *data; uint32_t len; } ZipMem;
 static uint32_t zip_stored(uint8_t *out, const ZipMem *m, int n)
@@ -8271,6 +8309,7 @@ void run_format_tests(void)
     test_sit();
     test_gzip();
     test_tar();
+    test_tar_gnu_magic();
     test_zip();
     test_sidecar_comment_held();
     test_sidecar_no_fork();
