@@ -767,6 +767,45 @@ def case_list_writes_nothing(tmp):
     return probs
 
 
+def case_nul_defuse(tmp):
+    """Review of 2026-12-23, item 10: a NUL inside a name ended the C
+    string after name_to_fs, which had already judged the component by
+    its length: zip names "..\\0/evil.txt" and ".\\0/x" listed as ".."
+    and ".", and only the folder numbering (`..~1`) kept them inside -o.
+    The NUL is '_' now, so the defuse sees ".._" and "._". zipfile cuts a
+    name at a NUL, so the bytes are patched in after it writes them."""
+    import zipfile
+    probs = []
+    d = os.path.join(tmp, "d")
+    o = os.path.join(d, "o")
+    os.makedirs(o)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("..Q/evil.txt", b"evil\n")
+        z.writestr(".Q/dot.txt", b"dot\n")
+    raw = buf.getvalue().replace(b"..Q/", b"..\0/").replace(b".Q/", b".\0/")
+    write(os.path.join(d, "nul.zip"), raw)
+    r = subprocess.run([MACEXTRACT, "l", "nul.zip"], cwd=d,
+                       capture_output=True, timeout=120)
+    rows = [l.split(None, 4)[4] for l in r.stdout.split(b"\n")
+            if l.startswith(b"f ")]
+    if rows != [b".._/evil.txt", b"._/dot.txt"]:
+        probs.append(f"listed {rows}, wanted .._/evil.txt and ._/dot.txt")
+    rc, err = run("x", "nul.zip", "-o", "o", cwd=d)
+    want = {os.path.join(".._", "evil.txt"): b"evil\n",
+            os.path.join("._", "dot.txt"): b"dot\n"}
+    got = {}
+    for root, _, files in os.walk(o):
+        for f in files:
+            p = os.path.join(root, f)
+            got[os.path.relpath(p, o)] = read(p)
+    if rc != 0 or got != want or sorted(os.listdir(d)) != ["nul.zip", "o"]:
+        probs.append(f"wanted {sorted(want)} inside o, exit 0; got exit {rc} "
+                     f"{sorted(got)}, beside o {sorted(os.listdir(d))}: "
+                     f"{err.strip()[:200]!r}")
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -787,6 +826,7 @@ CASES = {
     "empty-create-fails": case_empty_create_fails,
     "tar-member-kinds": case_tar_member_kinds,
     "list-writes-nothing": case_list_writes_nothing,
+    "nul-defuse": case_nul_defuse,
 }
 
 

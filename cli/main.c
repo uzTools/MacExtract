@@ -248,6 +248,10 @@ static void name_to_fs(const uint8_t *name, uint32_t len, int mac_encoding,
     uint32_t i;
     for (i = 0; i <= len && o + 5 < outsz; i++) {
         uint8_t b = i < len ? name[i] : (uint8_t)'/'; /* virtual final sep */
+        /* No path holds a NUL, and kept it ended the C string here: zip
+         * names "..\0/evil.txt" became "..", past the defuse below, which
+         * saw a three-byte component. It is '_', as a defused one is. */
+        if (b == 0) b = (uint8_t)'_';
         if (b == '/') {
             size_t cl = o - comp;
             /* Defuse ".", ".." and empty components. */
