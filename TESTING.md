@@ -151,6 +151,18 @@
    right image and entry point (the emulator tiers and the overlay host
    lane do); a list `tools/unc_formats.py` cannot parse fails there.
 
+0d. **Calls a 64K ROM lacks** (`tools/check_rom64.py --selftest`, in
+   `ci.sh` since 2026-12-24; no build, under a second): every call in
+   `mac/` and `tools/overlay/` of the 56 routines Inside Macintosh IV gives
+   the 128K ROM must have ROM85 (`0x028E`, `OVL_LOWMEM_ROM85`) or a
+   `64K ROM:` comment on its line, the line above, or earlier in its
+   function (DECISIONS.md 2026-12-24, *the calls a 64K ROM lacks,
+   grepped*). `--selftest` grades fifteen cases and fails every call of a
+   file once its markers are removed. **What it cannot see:** whether a
+   guard is right or covers the call, a routine IV does not list, the
+   hierarchical File Manager calls (the Hard Disk 20 file's), a call through
+   a pointer, Retro68's runtime; only `sys30.py --rom64` runs the code.
+
 ## The oracle
 
 The oracle is The Unarchiver's CLI (`unar`/`lsar` 1.10.8, Debian

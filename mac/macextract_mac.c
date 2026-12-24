@@ -908,7 +908,7 @@ static void *mal_alloc(void *ctx, uint32_t size)
         p = NULL;
         if (h != NULL) {
             if (gMoveBefore == 0 && size >= 65536L) gMoveBefore = (long)*h;
-            MoveHHi(h);
+            MoveHHi(h);              /* 64K ROM: a UNC_AT_HANDLES build only */
             if (gMoveAfter == 0 && size >= 65536L) gMoveAfter = (long)*h;
             HLock(h);
             p = *h;
@@ -3117,6 +3117,11 @@ __attribute__((noinline)) static OSType DTb32(const unsigned char *p)
 {
     return ((OSType)DTb16(p) << 16) | DTb16(p + 2);
 }
+/* 64K ROM: OpenRFPerm and the Get1/Count1 calls below are the 128K ROM's;
+ * reached only once PBDTGetPath has answered noErr. On a 64K ROM with the
+ * Hard Disk 20 file a file with the bundle bit extracted without a bomb
+ * (2026-12-24, synth-as-meta.as), but whether this ran was not seen
+ * (DECISIONS.md 2026-12-24, *the calls a 64K ROM lacks, grepped*). */
 static void DTBundle(DTPBRec *d, OSType creator, OSType self, long dir)
 {
     static const OSType kIcon[6] =
@@ -6089,7 +6094,14 @@ static void RepListDraw(DialogPtr dlg)
     if (saveClip) { SetClip(saveClip); DisposeRgn(saveClip); }
     /* The bar is not a dialog item (macextract.r), so nothing else
      * repaints it when the list under it is redrawn. */
-    if (gRepBar) Draw1Control(gRepBar);
+    if (gRepBar) {
+        /* Draw1Control is the 128K ROM's (Inside Macintosh IV-53); on a
+         * 64K ROM it bombed ID = 12 here, so there every control in the
+         * dialog is drawn (DECISIONS.md 2026-12-24, *the calls a 64K ROM
+         * lacks, grepped*). */
+        if (*(const short *)0x028EL > 0) Draw1Control(gRepBar);
+        else DrawControls((WindowPtr)dlg);
+    }
     SetPort(save);
 }
 
@@ -7030,7 +7042,7 @@ static void HeapLog(const char *tag)
             if (tagbits == 2) {
                 long rel = ((long)p[4] << 24) | ((long)p[5] << 16) | ((long)p[6] << 8) | p[7];
                 Handle h = (Handle)((unsigned char *)z + rel);
-                if (HGetState(h) & 0x80) show = 2;
+                if (HGetState(h) & 0x80) show = 2;   /* 64K ROM: UNC_AT_HEAPLOG only */
             }
             if (show && fixed < 40) {
                 HL_str(b, &n, show == 1 ? " N@" : " L@");

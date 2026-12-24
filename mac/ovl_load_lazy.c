@@ -47,7 +47,15 @@ OverlayEntry ovl_image_q(short id, int expected)
                           * lifetime and the quiet form costs nothing. */
     h = GetResource('OVLY', id);
     if (h == NULL || *h == NULL) return NULL;
-    if (!(HGetState(h) & 0x80)) {
+    /* The lock bit. HGetState is the 128K ROM's (Inside Macintosh IV-79);
+     * on a 64K ROM it bombed this build at launch (DECISIONS.md
+     * 2026-12-24, *the calls a 64K ROM lacks, grepped*). That ROM
+     * addresses in 24 bits, and the flags are the master pointer's high
+     * byte, the lock its bit 7 (Inside Macintosh II, The Memory Manager);
+     * read there, the build launched. Elsewhere the trap, which is right
+     * under 32-bit addressing too. */
+    if ((*(const short *)OVL_LOWMEM_ROM85 > 0 ? (signed char)HGetState(h)
+                                              : *(const signed char *)h) >= 0) {
         HLock(h);
         /* AFTER HLock: the fixup writes the address the image will run
          * at, so the image must not move afterwards. Relocating by its

@@ -743,6 +743,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-23 (message/partial keeping what it needs) — a set of parts keeps `ovl_text`, `ovl_uub64` and `ovl_segrun` instead of the whole bundle: +240,452 B at 1 MB; 0 B resident; bundle +1,498 B, the whole-bundle margin at System 6 / 512 KB 7,516 → 5,880 B over the two
 - 2026-12-24 (a set under an envelope keeps its set code) — a Compact Pro segment or a spanned zip's first part inside BinHex or MacBinary failed its whole set with "Memory is too broken up" since 8aa5a8b1 (2026-11-23, in v0.47.0 and v0.48.0); the plan keeps `ovl_segrun` for the layer's format: resident 0 B, bundle and margins unchanged
 - 2026-12-24 (the MoveHHi the release plan called on a 64K ROM) — since 5aeba823 (2026-12-19, in no release) the eager build bombed `ID = 03` at Extract on a Macintosh 512K: `walk_alloc` called `MoveHHi`, which a 64K ROM lacks; skipped there now, as the shell's two others: resident 0 B, `ovl_segsetup` +6 B, bundle +8 B
+- 2026-12-24 (the calls a 64K ROM lacks, grepped) — `tools/check_rom64.py` in `ci.sh`: every call of the 56 routines Inside Macintosh IV gives the 128K ROM is behind ROM85 or says why it is safe; it found the report's `Draw1Control` (bombs since v0.26.0) and the lazy loader's `HGetState`; resident eager 0 B, lazy +28 B, control +32 B
 
 ---
 
@@ -30957,3 +30958,15 @@ The same sets with the first part not enveloped extracted at both commits. In th
 **Why it went unseen.** The 64K ROM tier (`sys30.py --rom64`) was last swept 2026-12-04; the splits since were swept on the 512Ke, the Plus and System 6, all 128K ROMs.
 
 **Costs.** Resident CODE+A5 unchanged on eager, lazy and control; `ovl_segsetup` 5,112 → 5,118 B; bundle 268,392 → 268,400 B; the whole-bundle grant at System 6 / 512 KB 14,202 → 14,194 B. `run_tiers.py --check` 74/74, 72/74, 72/74. Not run: the 74-archive `--rom64` sweep, ticks (the guard is one test per listing block, on the walk only).
+
+## 2026-12-24 (the calls a 64K ROM lacks, grepped) — `tools/check_rom64.py` in `ci.sh`: every call of the 56 routines Inside Macintosh IV gives the 128K ROM is behind ROM85 or says why it is safe; it found the report's `Draw1Control` (bombs since v0.26.0) and the lazy loader's `HGetState`; resident eager 0 B, lazy +28 B, control +32 B
+
+**Claim (measured, 2026-12-24).** The check greps `mac/` and `tools/overlay/` for calls of the routines Inside Macintosh IV's chapter summaries list as the 128K ROM's; six are measured to bomb on a 64K ROM (`traptest`, FORMATS.md, *A true Macintosh 512K*), the rest are IV's word. MaxBlock and NGetTrapAddress are left out, measured returning there; the File Manager's hierarchical calls too, which a 64K ROM gets from the Hard Disk 20 file and without which it cannot extract at all. A call passes on `0x028E`, `OVL_LOWMEM_ROM85` or a `64K ROM:` comment on its line, the line above, or earlier in its function; preprocessor lines do not count. `--selftest` grades fifteen cases and, per file, fails every call once its markers are removed; with `walk_alloc`'s guard taken out (*the MoveHHi the release plan called on a 64K ROM*) it fails. What it cannot see is in its docstring: a guard that is wrong, a routine IV does not list, a call through a pointer.
+
+**What it found.** Of 16 calls, 10 had no guard:
+- `Draw1Control` in the report list (`RepListDraw`, since bdb8c084, v0.26.0): on `mv-512K` with the Hard Disk 20 file, `synth-dd-m5.dd`'s refusal report bombed `ID = 12` as it was drawn; with the call skipped the report showed and closed (one run each). On a 64K ROM it is `DrawControls` on the dialog now, which IV-53 says draws every control; that build was not run on the emulator.
+- `HGetState` in the lazy loader (since bce20350, 2026-12-19): the lazy build bombed at launch on the 64K ROM (`ID = 03` on the 512K, `ID = 10` on a 128K); read from the master pointer's high byte instead, where a 24-bit Memory Manager keeps the flags, it launched on both and extracted on the 512K (one run each). The loader reads it there on a 64K ROM only; elsewhere the trap, which is right under 32-bit addressing.
+- `walk_alloc`'s `MoveHHi`, fixed the same day.
+- Marked safe: a `MoveHHi` and an `HGetState` in `UNC_AT_HANDLES` and `UNC_AT_HEAPLOG` builds; `DTBundle`'s `OpenRFPerm` and Get1/Count1 calls, reached only once `PBDTGetPath` answers noErr. *Not measured:* `synth-as-meta.as` (bundle bit set) extracted on the 512K without a bomb, but whether `DTBundle` ran was not seen.
+
+**Costs.** Resident CODE+A5: eager 33,760 B unchanged (CODE +20, A5 −20), lazy +28 B, control +32 B: the maintainer's exception to the 0 B rule (2026-12-24, "fix 2"). Not run: the 74-archive `--rom64` sweep.

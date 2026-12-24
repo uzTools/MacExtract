@@ -4499,7 +4499,7 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **217,520 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **217,552 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
@@ -4565,7 +4565,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 217,520 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 217,552 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4599,28 +4599,28 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept, besides the shared images those call | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+213,338 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now | <!-- gain: now -->**+210,218 B** (measured) |
-| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+211,906 B, <!-- gain: superdisk sdlz -->+210,150 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh | <!-- gain: lzh -->**+205,046 B** (measured) |
-| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+207,290 B** (measured) |
-| DiskDoubler | dd | <!-- gain: dd -->**+196,858 B** (measured) |
-| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+213,674 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+205,134 B** (measured), <!-- gain: arc arcpak crypt -->+202,634 B with arcpak (arithmetic) |
-| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+205,610 B (arithmetic), and <!-- gain: cpt -->**+207,522 B** where the directory says no entry is encrypted (measured) |
-| Tar | tar | <!-- gain: tar -->**+210,658 B** (measured) |
-| MAR | mar | <!-- gain: mar -->+215,234 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | abk | <!-- gain: abk -->+214,434 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | tome | <!-- gain: tome -->+209,566 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+197,310 B** (measured), and <!-- gain: sit5 sitdec -->**+202,366 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+171,006 B (arithmetic), <!-- gain: zip exo zipold -->**+175,898 B** unencrypted (measured), <!-- gain: zip exo -->+180,798 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+162,294 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+184,874 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+168,250 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+169,710 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+151,578 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+169,582 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+169,982 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+171,442 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+166,930 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+170,054 B for btoa (arithmetic) |
-| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+202,650 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+140,734 B (arithmetic) |
-| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+190,806 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+181,554 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−51,290 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+213,370 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now | <!-- gain: now -->**+210,250 B** (measured) |
+| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+211,938 B, <!-- gain: superdisk sdlz -->+210,182 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh | <!-- gain: lzh -->**+205,078 B** (measured) |
+| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+207,322 B** (measured) |
+| DiskDoubler | dd | <!-- gain: dd -->**+196,890 B** (measured) |
+| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+213,706 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+205,166 B** (measured), <!-- gain: arc arcpak crypt -->+202,666 B with arcpak (arithmetic) |
+| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+205,642 B (arithmetic), and <!-- gain: cpt -->**+207,554 B** where the directory says no entry is encrypted (measured) |
+| Tar | tar | <!-- gain: tar -->**+210,690 B** (measured) |
+| MAR | mar | <!-- gain: mar -->+215,266 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | abk | <!-- gain: abk -->+214,466 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | tome | <!-- gain: tome -->+209,598 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+197,342 B** (measured), and <!-- gain: sit5 sitdec -->**+202,398 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+171,038 B (arithmetic), <!-- gain: zip exo zipold -->**+175,930 B** unencrypted (measured), <!-- gain: zip exo -->+180,830 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+162,326 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+184,906 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+168,282 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+169,742 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+151,610 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+169,614 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+170,014 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+171,474 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+166,962 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+170,086 B for btoa (arithmetic) |
+| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+202,682 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+140,766 B (arithmetic) |
+| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+190,838 B (arithmetic) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+181,586 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept | <!-- gain: bundle -->**−51,258 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4631,7 +4631,7 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-268,400 B held against 217,520 B saved. Until 2026-11-12 that was every
+268,400 B held against 217,552 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
@@ -6370,7 +6370,7 @@ System moves it (*What the application costs the engine*); the margin is
 kilobytes, which is why MANUAL_TESTS.md §3's HD20 question is about a
 **512K**.
 
-**Run 2026-12-23 at dad07345** (`mv-128K`, System 3.0 on MFS, the archives on a second MFS disk; the 64K-ROM 512K beside it as the control; frames read). The **lazy** build bombs at launch, `ID = 10` on the 128K and `ID = 03` on the 512K, with or without the `Hard Disk 20` file, so the heap sum above was never reached (cause not isolated; hypothesis: the lazy loader's `HGetState`, which *traptest* has bombing on a 64K ROM). The **shipped** build launches on the 128K and shows the Open dialog, then answers "Unknown format." for a MacBinary file, a classic StuffIt and a Compact Pro archive that the 512K sniffs (hypothesis: the bundle, and with it the sniffer, could not be loaded). The `Hard Disk 20` file mounts nothing on the 128K ("This is not a Macintosh disk"), where the same disks mount `Hard Disk` on the 512K: without HFS there is no extraction on a 64K ROM. Not acted on, by the maintainer's decision.
+**Run 2026-12-23 at dad07345** (`mv-128K`, System 3.0 on MFS, the archives on a second MFS disk; the 64K-ROM 512K beside it as the control; frames read). The **lazy** build bombs at launch, `ID = 10` on the 128K and `ID = 03` on the 512K, with or without the `Hard Disk 20` file, so the heap sum above was never reached (the lazy loader's `HGetState`, measured 2026-12-24: read from the master pointer instead, it launched on both, and on the 128K answered "Unknown format." as the shipped build does; since then it reads it there on a 64K ROM, DECISIONS.md 2026-12-24, *the calls a 64K ROM lacks, grepped*). The **shipped** build launches on the 128K and shows the Open dialog, then answers "Unknown format." for a MacBinary file, a classic StuffIt and a Compact Pro archive that the 512K sniffs (hypothesis: the bundle, and with it the sniffer, could not be loaded). The `Hard Disk 20` file mounts nothing on the 128K ("This is not a Macintosh disk"), where the same disks mount `Hard Disk` on the 512K: without HFS there is no extraction on a 64K ROM. Not acted on, by the maintainer's decision.
 
 **What would fit, measured by building it** — cutting rows from the sniff,
 format and segment scheme tables and letting `--gc-sections` run.

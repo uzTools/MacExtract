@@ -51,6 +51,13 @@ python3 tools/check_provenance.py --selftest || fail "provenance inventory"
 echo "=== every format sent to ovl_run has a gRun row ==="
 python3 tools/check_ovl_rows.py --selftest || fail "gRun rows"
 
+# A 64K ROM lacks the routines the 128K ROM added, and called there each
+# bombs; no host suite and no 128K-ROM tier can see it, and two went in
+# unseen on 2026-12-19 (DECISIONS.md 2026-12-24, *the calls a 64K ROM
+# lacks, grepped*). Every call is behind ROM85 or says why it is safe.
+echo "=== every call a 64K ROM lacks is guarded ==="
+python3 tools/check_rom64.py --selftest || fail "64K ROM calls"
+
 echo "=== variant 1: sanitizers (ASan+UBSan+alignment) ==="
 make clean >/dev/null
 make BUILD=build/san \
