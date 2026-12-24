@@ -7731,6 +7731,7 @@ static int32_t loop_read(void *ctx, void *buf, int32_t len)
     return mio_read(ctx, buf, len);
 }
 
+#include <time.h>
 static void test_malformed_regressions(void)
 {
     MemIO m;
@@ -7847,6 +7848,37 @@ static void test_malformed_regressions(void)
         cap_make(&sk, &cap);
         CHECK(unc_extract_as(UNC_FORMAT_DISKDOUBLER, &io, &sk, &al, NULL,
                              NULL) == UNC_ERR_CORRUPT);
+    }
+
+    /* DiskDoubler DDA2: a folder at level 0x1FFFFFFD, then one at level
+     * 0. The level is a word off the record, and the walk popped the
+     * path once per level of difference, with nothing to pop and no
+     * progress call: seconds here, 37 at 0x7FFFFFFD. Nothing in the
+     * walk reports it, so the clock is what is read (3.5 s under ASan
+     * before the fix, microseconds after). A record at level word
+     * 0x80000000 rides along: (int)word - 2 overflowed there. */
+    {
+        uint8_t d[62 + 88 + 88 + 46 + 46];
+        uint16_t crc;
+        clock_t t0;
+        UncOptions opt;
+        memset(d, 0, 62);
+        memcpy(d, "DDA2", 4);
+        crc = unc_crc16_xmodem(0, d, 60);
+        d[60] = (uint8_t)(crc >> 8); d[61] = (uint8_t)crc;
+        dda2_rec(d + 62, 88, 0x8000, "a", 0x1FFFFFFDu, 88);
+        dda2_rec(d + 150, 88, 0x8000, "b", 0, 88);
+        dda2_rec(d + 238, 46, 0x1000, "c", 0x7FFFFFFEu, 46);
+        dda2_rec(d + 284, 46, 0xBBBB, "", 0, 46);
+        memset(&opt, 0, sizeof opt);
+        opt.list_only = 1;
+        test_make_memio(&io, &m, d, (uint32_t)sizeof d);
+        cap_make(&sk, &cap);
+        t0 = clock();
+        CHECK(unc_extract_as(UNC_FORMAT_DISKDOUBLER, &io, &sk, &al, NULL,
+                             &opt) == UNC_OK);
+        CHECK(clock() - t0 < CLOCKS_PER_SEC / 2);
+        CHECK(cap.count == 2);
     }
 
     /* StuffIt 5: a directory marker with a zero header size left `pos`

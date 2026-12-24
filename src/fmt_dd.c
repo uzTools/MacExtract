@@ -1561,13 +1561,24 @@ static int dd_archive2(UncCtx *c)
         if (entrytype == 0xBBBB) { sawend = 1; break; }   /* end marker */
         nlen = hdr[6];
         if (nlen > 31) nlen = 31;
-        dirlevel  = (int)unc_get_u32be(hdr + 38) - 2;
+        /* A level past what an int holds is no level: it is skipped as a
+         * negative one is. (It was (int)word - 2, signed overflow at
+         * 0x80000000.) */
+        dirlevel  = unc_get_u32be(hdr + 38) > 0x7FFFFFFFu
+                  ? -1 : (int)unc_get_u32be(hdr + 38) - 2;
         totalsize = unc_get_u32be(hdr + 42);
         if (totalsize == 0) break;
 
         if (dirlevel < 0) { at = start + totalsize; continue; }
 
-        while (lastlevel > dirlevel) { unc_path_pop(&path); lastlevel--; }
+        /* The level is a word off the record, and one folder at level
+         * 0x7FFFFFFD made the next record pop two billion times with
+         * nothing to pop: 37 seconds, no progress call (2026-12-24).
+         * Popping an empty path does nothing, so stop at empty. */
+        while (lastlevel > dirlevel && (path.depth || path.lost)) {
+            unc_path_pop(&path);
+            lastlevel--;
+        }
         lastlevel = dirlevel;
 
         unc_entry_clear(&e);
