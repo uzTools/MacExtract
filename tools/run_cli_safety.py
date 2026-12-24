@@ -806,6 +806,33 @@ def case_nul_defuse(tmp):
     return probs
 
 
+def case_argument_edges(tmp):
+    """Review of 2026-12-23, item 11: `-p -` took a 70-byte line, cut to
+    65 bytes, where `-p` on the command line refuses one over 64; and of
+    two file arguments the last was used and the first never read, said
+    nowhere. A 64-byte line is a password, 65 is refused, and two
+    archives are a usage error."""
+    probs = []
+    d = os.path.join(tmp, "d")
+    os.makedirs(d)
+    write(os.path.join(d, "one.tar"), tar_of([("one.txt", b"1\n")]))
+    write(os.path.join(d, "two.tar"), tar_of([("two.txt", b"2\n")]))
+    for n, ok in ((64, True), (65, False), (70, False)):
+        o = "o%d" % n
+        r = subprocess.run([MACEXTRACT, "x", "one.tar", "-o", o, "-p", "-"],
+                           cwd=d, input=b"p" * n + b"\n",
+                           capture_output=True, timeout=120)
+        said = b"password is longer than 64 bytes" in r.stderr
+        if ok != (r.returncode == 0 and not said) or ok == said:
+            probs.append(f"`-p -` with {n} bytes: exit {r.returncode}, "
+                         f"{r.stderr.decode()[:160]!r}")
+    rc, err = run("x", "one.tar", "two.tar", "-o", "o2", cwd=d)
+    if rc != 2 or "one archive at a time" not in err or \
+            os.path.exists(os.path.join(d, "o2")):
+        probs.append(f"two archives: exit {rc}, {err.strip()[:160]!r}")
+    return probs
+
+
 CASES = {
     "overwrite-self": case_overwrite_self,
     "sidecar-not-ours": case_sidecar_not_ours,
@@ -827,6 +854,7 @@ CASES = {
     "tar-member-kinds": case_tar_member_kinds,
     "list-writes-nothing": case_list_writes_nothing,
     "nul-defuse": case_nul_defuse,
+    "argument-edges": case_argument_edges,
 }
 
 

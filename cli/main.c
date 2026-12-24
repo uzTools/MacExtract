@@ -310,6 +310,8 @@ static char *name_to_text(const uint8_t *name, size_t len, int mac_encoding,
 /* How many entries one --only run may name. A ceiling of ours, like
  * --part's: nothing in any format says anything about it. */
 #define ONLY_MAX 256
+/* How many near misses one layer names (DiskSink.near). */
+#define ONLY_NEAR 4
 
 /* ---- fitting a name to what the filesystem takes --------------------
  *
@@ -428,6 +430,11 @@ typedef struct {
      * kept apart until then: an envelope's entry is not the user's.
      * DECISIONS.md 2026-11-08, *the file an excluded entry replaced*. */
     int         only_late;
+    /* --only: entries whose LAST component is a selector's, in any ASCII
+     * case — what `--only "Read Me"` meant when the entry is "Folder/Read
+     * me" — named when that selector matches nothing. A few, as shown. */
+    struct { int sel; char name[SHOW_MAX]; } near[ONLY_NEAR];
+    int         nnear;
     const char *const *late_sel;
     int         late_nsel;
     unsigned char late_hit[ONLY_MAX];
@@ -793,8 +800,38 @@ static int only_match_any(const char *const *only, unsigned char *hit,
     return want;
 }
 
+/* ASCII case only: the hint is a hint, and a name's other bytes are
+ * MacRoman decoded or whatever a zip held. */
+static int ascii_casecmp(const char *a, const char *b)
+{
+    for (;; a++, b++) {
+        int x = (unsigned char)*a, y = (unsigned char)*b;
+        if (x >= 'A' && x <= 'Z') x += 'a' - 'A';
+        if (y >= 'A' && y <= 'Z') y += 'a' - 'A';
+        if (x != y || !x) return x - y;
+    }
+}
+
+static void only_note_near(DiskSink *s, const char *name)
+{
+    const char *const *sel = s->nonly ? s->only : s->late_sel;
+    int n = s->nonly ? s->nonly : (s->only_late ? s->late_nsel : 0), i;
+    const char *leaf = strrchr(name, '/');
+    leaf = leaf ? leaf + 1 : name;
+    for (i = 0; i < n && s->nnear < ONLY_NEAR; i++) {
+        const char *sl = strrchr(sel[i], '/');
+        if (strcmp(name, sel[i]) == 0 ||
+            ascii_casecmp(leaf, sl ? sl + 1 : sel[i]) != 0)
+            continue;
+        s->near[s->nnear].sel = i;
+        name_show(name, 0, s->near[s->nnear].name);
+        s->nnear++;
+    }
+}
+
 static int only_wanted(DiskSink *s, const char *name)
 {
+    if (s->nonly || s->only_late) only_note_near(s, name);
     if (!s->nonly) return 1;
     return only_match_any(s->only, s->only_hit, s->nonly, name);
 }
@@ -1520,15 +1557,21 @@ static int sink_aside_settle(DiskSink *s)
     return bad;
 }
 
-/* Name each selector that matched nothing; returns how many. */
+/* Name each selector that matched nothing, and the entries it may have
+ * meant (only_note_near); returns how many. */
 static int only_report_misses(const char *const *only, const unsigned char *hit,
-                              int nonly)
+                              int nonly, const DiskSink *s)
 {
-    int i, miss = 0;
+    int i, k, miss = 0;
     for (i = 0; i < nonly; i++)
         if (!hit[i]) {
             fprintf(stderr, "macextract: --only \"%s\": no entry of this "
                     "archive has that name\n", only[i]);
+            for (k = 0; s && k < s->nnear; k++)
+                if (s->near[k].sel == i)
+                    fprintf(stderr, "macextract:   an entry with that last "
+                            "part, in other capitals or another folder: "
+                            "\"%s\"\n", s->near[k].name);
             miss++;
         }
     return miss;
@@ -1545,7 +1588,7 @@ static int sink_late_final(DiskSink *s, const char *const *only,
     for (i = 0; i < nonly; i++)
         if (s->late_hit[i]) only_hit[i] = 1;
     sink_late_done(s, 1);
-    return only_report_misses(only, only_hit, nonly);
+    return only_report_misses(only, only_hit, nonly, s);
 }
 
 static int sink_end(void *ctx, int status)
@@ -2922,7 +2965,8 @@ typedef struct {
     unsigned char only_hit[ONLY_MAX];   /* --only: judged once, at the end */
     uint8_t *longname;          /* one buffer for every layer; freed at
                                  * exit by the OS                        */
-    char     pwbuf[UNC_PASSWORD_MAX + 2];   /* `-p -`, read once per run */
+    char     pwbuf[UNC_PASSWORD_MAX + 3];   /* `-p -`, read once per run:
+                                             * the line, CR LF and NUL */
     int      pw_read;
     int      side_ret;          /* a Tome's resource fork, read beside it:
                                  * its exit code, 0 if none or clean     */
@@ -3057,6 +3101,13 @@ static int parse_args(int argc, char **argv, CliArgs *a)
         else if (strcmp(argv[i], "--meta") == 0) a->show_meta = 1;
         else if (strcmp(argv[i], "-v") == 0) a->verbose = 1;
         else if (argv[i][0] == '-') { usage(); return 2; }
+        else if (a->file) {
+            /* The last one won, and the others were never read. */
+            fprintf(stderr, "macextract: one archive at a time: %s, and "
+                            "then %s\n", a->file, argv[i]);
+            usage();
+            return 2;
+        }
         else a->file = argv[i];
     }
     if (!a->file) { usage(); return 2; }
@@ -3258,13 +3309,23 @@ static int layer_options(const CliArgs *a, LayerState *st, Layer *L)
              * password the second layer never got*). */
             size_t n;
             if (!st->pw_read) {
+                int cut;
                 if (!fgets(st->pwbuf, (int)sizeof st->pwbuf, stdin))
                     st->pwbuf[0] = 0;
                 n = strlen(st->pwbuf);
+                /* A line the buffer did not hold whole: refused as argv's
+                 * is below, where it was cut to 65 bytes and used. */
+                cut = n > 0 && st->pwbuf[n - 1] != '\n' && !feof(stdin);
                 while (n > 0 && (st->pwbuf[n - 1] == '\n' ||
                                  st->pwbuf[n - 1] == '\r'))
                     st->pwbuf[--n] = 0;
                 st->pw_read = 1;
+                if (cut || n > UNC_PASSWORD_MAX) {
+                    fprintf(stderr, "macextract: password is longer than %d "
+                                    "bytes, which no format here uses\n",
+                            UNC_PASSWORD_MAX);
+                    return 1;
+                }
             }
             n = strlen(st->pwbuf);
             opt->password = (const uint8_t *)st->pwbuf;
@@ -3954,7 +4015,8 @@ static int layer_verdict(const CliArgs *a, LayerState *st, Layer *L)
     sink_report_cuts(s);
     /* A selector that matched nothing is a typo, and a typo must not
      * extract nothing and exit 0. */
-    if (s->nonly) onlymiss = only_report_misses(a->only, st->only_hit, a->nonly);
+    if (s->nonly) onlymiss = only_report_misses(a->only, st->only_hit, a->nonly,
+                                                s);
     /* Said once at the end as well as once per entry: a long run's
      * per-entry lines scroll away, and this is the one thing about the
      * output that a user has to know afterwards. Not an error — the

@@ -190,6 +190,22 @@ def zip_cases(mac, tmp, problems):
     check(problems, not tree(out),
           "zip: a selector that matched nothing still wrote files")
 
+    # A miss names the entries with that LAST part in any ASCII case, so
+    # `--only "Read Me"` points at "a/read me" (review of 2026-12-23);
+    # what it selects is unchanged.
+    q = os.path.join(tmp, "only-near.zip")
+    with zipfile.ZipFile(q, "w") as z:
+        z.writestr("a/read me", b"in a folder, other capitals\n")
+        z.writestr("Read Me.txt", b"not the same last part\n")
+    out = os.path.join(tmp, "near")
+    os.mkdir(out)
+    r = run(mac, ["x", q, "-o", out, "--only", "Read Me"])
+    err = r.stderr.decode("utf-8", "replace")
+    check(problems, r.returncode != 0 and not tree(out) and
+          '"a/read me"' in err and "Read Me.txt" not in err,
+          "zip: --only \"Read Me\" (exit %d, wrote %s) hinted %r"
+          % (r.returncode, sorted(tree(out)), err))
+
     # One hit and one miss is still a miss — the run exits nonzero, and
     # the entry that DID match is extracted.
     out = os.path.join(tmp, "half")
