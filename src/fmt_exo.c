@@ -1591,7 +1591,6 @@ int unc_zip_extract(UncCtx *c)
         }
 
         sret = c->sink->begin_entry(c->sink->ctx, &e);
-        if (srel != UNC_SIZE_UNKNOWN) unc_ad_free(&sd->cap);  /* offered */
         if (sret < 0) { err = UNC_ERR_SINK; break; }
 
         if (sret == 0 && e.is_dir) {

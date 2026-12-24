@@ -65,8 +65,8 @@
  * says where the entries the engine reads end (entry 9, the Finder info
  * and the extended attributes, whole; entry 4 up to 255 bytes and the
  * 32-byte entries 8, 10 and 12 as far as they are read); where that is
- * past `hd`, one block of that size is allocated, and freed
- * (unc_ad_free) once the entry that took it has been offered. Entry 2,
+ * past `hd`, one block of that size is allocated, and freed once the
+ * entry that takes it has been filled in (unc_ad_apply). Entry 2,
  * the resource fork, is a span and is never held. Where the region is
  * more than UNC_AD_CAP, or the block is refused, the first UNC_AD_CAP
  * bytes, then the first UNC_AD_WIN, then `hd` alone are held instead,
@@ -400,7 +400,11 @@ static void side_spot(UncAdCap *a, UncEntryInfo *e, uint32_t foff,
 }
 
 /* What the sidecar states, onto the file's entry. Once per capture: the
- * Spotlight comment is decoded over the buffer (side_spot). */
+ * Spotlight comment is decoded over the buffer (side_spot), and the block
+ * is freed here. The entry's comment, which lay in it, is kept in `hd`
+ * until the capture is used again: the host may read it until end_entry
+ * returns (macextract.h), and the Macintosh shell does. The block was
+ * freed right after begin_entry, comment and all, until 2026-12-24. */
 void unc_ad_apply(UncAdCap *a, UncEntryInfo *e)
 {
     uint32_t i, n, k, foff = 0, flen = 0;
@@ -439,6 +443,16 @@ void unc_ad_apply(UncAdCap *a, UncEntryInfo *e)
      * comment, the zip's own per-file comment, a 0x334d Finder comment
      * and a pax `comment` record all win over it. */
     if (!e->comment_len && flen) side_spot(a, e, foff, flen);
+    /* The block goes back before the entry's forks are decoded beside it,
+     * and the comment out of it first, whichever it is: `hd` is read by
+     * nothing once a block took over. */
+    if (a->buf != a->hd && e->comment_len) {
+        const uint8_t *s = e->comment;
+        uint8_t *d = a->hd;
+        e->comment = d;
+        for (k = e->comment_len; k; k--) *d++ = *s++;
+    }
+    unc_ad_free(a);
 }
 
 /* ------------------------------------------------------------------ */

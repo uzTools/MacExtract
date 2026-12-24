@@ -1785,6 +1785,223 @@ static void test_zip(void)
     arc[cd + 10] = 0;
 }
 
+/* ------------------------------------------------------------------ */
+/* Mac OS X sidecars through the two walks that pair them              */
+/* ------------------------------------------------------------------ */
+
+/* The checksum of a tar header, over the header with the field blank. */
+static void tar_sum(uint8_t *h)
+{
+    uint32_t sum = 0;
+    int i;
+    memset(h + 148, ' ', 8);
+    for (i = 0; i < 512; i++) sum += h[i];
+    snprintf((char *)h + 148, 8, "%06o", (unsigned)sum);
+    h[155] = ' ';
+}
+
+/* A ustar header for `name`: `size` bytes, typeflag `type`. */
+static void tar_head(uint8_t *h, const char *name, uint32_t size, int type)
+{
+    memset(h, 0, 512);
+    memcpy(h, name, strlen(name));
+    memcpy(h + 100, "0000644", 7);
+    snprintf((char *)h + 124, 12, "%011o", (unsigned)size);
+    memcpy(h + 136, "00000000000", 11);
+    h[156] = (uint8_t)type;
+    memcpy(h + 257, "ustar", 5);
+    h[263] = '0'; h[264] = '0';
+    tar_sum(h);
+}
+
+/* A zip of `n` stored members (8 at most), with its central directory. */
+typedef struct { const char *name; const uint8_t *data; uint32_t len; } ZipMem;
+static uint32_t zip_stored(uint8_t *out, const ZipMem *m, int n)
+{
+    uint32_t at = 0, cd, lfh[8], crc[8];
+    int i;
+    for (i = 0; i < n; i++) {
+        uint32_t nl = (uint32_t)strlen(m[i].name);
+        lfh[i] = at;
+        crc[i] = unc_crc32(0xFFFFFFFFu, m[i].data, (int32_t)m[i].len)
+                 ^ 0xFFFFFFFFu;
+        memset(out + at, 0, 30);
+        memcpy(out + at, "PK\x03\x04", 4);
+        out[at + 4] = 20;
+        put32le(out + at + 14, crc[i]);
+        put32le(out + at + 18, m[i].len);
+        put32le(out + at + 22, m[i].len);
+        put16le(out + at + 26, nl);
+        memcpy(out + at + 30, m[i].name, nl);
+        memcpy(out + at + 30 + nl, m[i].data, m[i].len);
+        at += 30 + nl + m[i].len;
+    }
+    cd = at;
+    for (i = 0; i < n; i++) {
+        uint32_t nl = (uint32_t)strlen(m[i].name);
+        memset(out + at, 0, 46);
+        memcpy(out + at, "PK\x01\x02", 4);
+        put32le(out + at + 16, crc[i]);
+        put32le(out + at + 20, m[i].len);
+        put32le(out + at + 24, m[i].len);
+        put16le(out + at + 28, nl);
+        put32le(out + at + 42, lfh[i]);
+        memcpy(out + at + 46, m[i].name, nl);
+        at += 46 + nl;
+    }
+    memset(out + at, 0, 22);
+    memcpy(out + at, "PK\x05\x06", 4);
+    put16le(out + at + 8, (uint32_t)n);
+    put16le(out + at + 10, (uint32_t)n);
+    put32le(out + at + 12, at - cd);
+    put32le(out + at + 16, cd);
+    return at + 22;
+}
+
+/* An allocator that hands out blocks filled with 0xA5, fills one with 0xDD
+ * when the engine frees it, and keeps it until the test lets go. So a field
+ * the engine never set reads 0xA5A5..., and bytes it handed to the sink and
+ * then freed read 0xDD — with or without a sanitizer, and without the test
+ * itself reading freed memory. */
+typedef struct { uint32_t *blk[32]; int n; } ScribAlloc;
+static void *scrib_alloc(void *ctx, uint32_t size)
+{
+    uint32_t *p = (uint32_t *)malloc((size_t)size + 8u);
+    (void)ctx;
+    if (!p) return NULL;
+    p[0] = size;
+    memset(p + 2, 0xA5, size);
+    return p + 2;
+}
+static void scrib_free(void *ctx, void *ptr)
+{
+    ScribAlloc *a = (ScribAlloc *)ctx;
+    uint32_t *p;
+    if (!ptr) return;
+    p = (uint32_t *)ptr - 2;
+    memset(ptr, 0xDD, p[0]);
+    if (a->n < 32) a->blk[a->n++] = p;
+    else free(p);
+}
+static void scrib_make(UncAlloc *al, ScribAlloc *a)
+{
+    a->n = 0;
+    al->ctx = a; al->alloc = scrib_alloc; al->free = scrib_free;
+}
+static void scrib_done(ScribAlloc *a)
+{
+    while (a->n) free(a->blk[--a->n]);
+}
+
+/* A sink that does what include/macextract.h allows: it keeps the comment
+ * POINTER begin_entry was given and reads the bytes in end_entry ("stay
+ * valid until end_entry returns for this entry"), as the Macintosh shell
+ * does for a file. And what each entry was offered and sent as a resource
+ * fork. */
+typedef struct {
+    const uint8_t *cmt[4];
+    uint16_t clen[4];
+    uint8_t got[4][256];
+    uint32_t rsize[4], rlen[4];
+    uint8_t r0[4];
+    int status[4];
+    int count;
+} HoldSink;
+static int hold_begin(void *ctx, const UncEntryInfo *info)
+{
+    HoldSink *s = (HoldSink *)ctx;
+    if (s->count >= 4) return -1;
+    s->cmt[s->count] = info->comment;
+    s->clen[s->count] = info->comment_len;
+    s->rsize[s->count] = info->rsrc_size;
+    s->rlen[s->count] = 0;
+    return 0;
+}
+static int hold_write(void *ctx, UncFork fork, const void *buf, int32_t len)
+{
+    HoldSink *s = (HoldSink *)ctx;
+    if (fork == UNC_FORK_RSRC && len > 0) {
+        if (!s->rlen[s->count]) s->r0[s->count] = *(const uint8_t *)buf;
+        s->rlen[s->count] += (uint32_t)len;
+    }
+    return 0;
+}
+static int hold_end(void *ctx, int status)
+{
+    HoldSink *s = (HoldSink *)ctx;
+    if (s->clen[s->count] > 255) return -1;
+    if (s->clen[s->count])
+        memcpy(s->got[s->count], s->cmt[s->count], s->clen[s->count]);
+    s->status[s->count] = status;
+    s->count++;
+    return 0;
+}
+static void hold_make(UncSink *sk, HoldSink *s)
+{
+    memset(s, 0, sizeof *s);
+    memset(sk, 0, sizeof *sk);
+    sk->ctx = s;
+    sk->begin_entry = hold_begin;
+    sk->write = hold_write;
+    sk->end_entry = hold_end;
+}
+static int hold_all_x(const HoldSink *s, int i, uint32_t n)
+{
+    uint32_t k;
+    if (s->clen[i] != n) return 0;
+    for (k = 0; k < n; k++) if (s->got[i][k] != 'x') return 0;
+    return 1;
+}
+
+/* A sidecar's Spotlight comment is still there in end_entry: for a tar's
+ * file and folder and for a zip's file, each from a sidecar whose metadata
+ * needed a block of its own (417 bytes, over UNC_AD_HD). The block was
+ * freed right after begin_entry until 2026-12-24.
+ *
+ * What this cannot see: a comment read after end_entry has returned, which
+ * the header does not promise. */
+static void test_sidecar_comment_held(void)
+{
+    static uint8_t side[600], arc[512 * 10], zip[1400];
+    uint32_t sz = spot_sidecar(side, 200), len;
+    ZipMem zm[2];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    ScribAlloc sa;
+    UncSink sk;
+    HoldSink hold;
+
+    CHECK(sz > UNC_AD_HD && sz <= 512);
+    memset(arc, 0, sizeof arc);
+    tar_head(arc, "._f", sz, '0');
+    memcpy(arc + 512, side, sz);
+    tar_head(arc + 1024, "f", 4, '0');
+    memcpy(arc + 1536, "data", 4);
+    tar_head(arc + 2048, "._d", sz, '0');
+    memcpy(arc + 2560, side, sz);
+    tar_head(arc + 3072, "d/", 0, '5');
+    test_make_memio(&io, &m, arc, sizeof arc);
+    scrib_make(&al, &sa);
+    hold_make(&sk, &hold);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(hold.count == 2);
+    CHECK(hold_all_x(&hold, 0, 200));
+    CHECK(hold_all_x(&hold, 1, 200));
+    scrib_done(&sa);
+
+    zm[0].name = "f"; zm[0].data = (const uint8_t *)"data"; zm[0].len = 4;
+    zm[1].name = "__MACOSX/._f"; zm[1].data = side; zm[1].len = sz;
+    len = zip_stored(zip, zm, 2);
+    test_make_memio(&io, &m, zip, len);
+    scrib_make(&al, &sa);
+    hold_make(&sk, &hold);
+    CHECK(unc_extract_as(UNC_FORMAT_ZIP, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(hold.count == 1);
+    CHECK(hold_all_x(&hold, 0, 200));
+    scrib_done(&sa);
+}
+
 /* A zip's end-of-central-directory comment, which the engine read past
  * and dropped until 2026-08-26. It leaves by the same sink callback
  * Compact Pro's does, and it is the reason that callback's length is no
@@ -7796,6 +8013,7 @@ void run_format_tests(void)
     test_gzip();
     test_tar();
     test_zip();
+    test_sidecar_comment_held();
     test_zip_comment();
     test_zip_behind_a_stub();
     test_zip_shrink_ticks();
