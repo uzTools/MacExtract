@@ -45,7 +45,7 @@ uint32_t unc_mime_param(const uint8_t *h, int32_t hlen, const char *key,
 void unc_mime_ctype_of(const uint8_t *h, int32_t hlen, uint8_t *out,
                        uint32_t cap)
 {
-    if (cap < MIME_CTYPE_MAX) { out[0] = 0; return; }
+    if (cap <= MIME_CTYPE_MAX) { out[0] = 0; return; }   /* + the NUL */
     mime_ctype_of(h, hlen, out);
 }
 

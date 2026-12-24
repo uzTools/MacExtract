@@ -8903,6 +8903,54 @@ static void test_hex_cut_sizes(void)
     CHECK(cap.info[0].data_size == 64 && cap.dlen[0] == 64);
 }
 
+/* quoted-printable: an "=" that no two hex digits follow is data and
+ * stays as it is, with the two characters after it, which may start an
+ * escape of their own. They were dropped (and the "=" stood alone):
+ * "abc=ZZdef" came out "abc=def" until 2026-12-24. And
+ * unc_mime_ctype_of writes up to MIME_CTYPE_MAX characters and a NUL, so
+ * a buffer of 63 was written one past its end. */
+static void test_mime_qp_invalid(void)
+{
+    static const char msg[] =
+        "From: someone\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: application/octet-stream; name=\"q.bin\"\r\n"
+        "Content-Transfer-Encoding: quoted-printable\r\n"
+        "\r\n"
+        "abc=ZZdef a=Z=41b ==41 =4Q =3D=\r\n=41";
+    static const char want[] = "abc=ZZdef a=ZAb =A =4Q =A";
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    uint8_t *out;
+    static const char hdr[] =
+        "Content-Type: text/plain-with-a-name-that-goes-on-and-on-past-"
+        "what-a-buffer-of-sixty-three-holds\r\n";
+
+    test_make_alloc(&al);
+    test_make_memio(&io, &m, (const uint8_t *)msg, (uint32_t)sizeof msg - 1);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_MIME, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(cap.dlen[0] == sizeof want - 1 &&
+          memcmp(cap.data[0], want, sizeof want - 1) == 0);
+
+    /* A buffer too small for the longest type and its NUL is refused
+     * whole, not written into; 64 holds it. */
+    out = (uint8_t *)malloc(63);
+    unc_mime_ctype_of((const uint8_t *)hdr + 14, (int32_t)sizeof hdr - 15,
+                      out, 63);
+    CHECK(out[0] == 0);
+    free(out);
+    out = (uint8_t *)malloc(64);
+    unc_mime_ctype_of((const uint8_t *)hdr + 14, (int32_t)sizeof hdr - 15,
+                      out, 64);
+    CHECK(out[0] == 't' && strlen((const char *)out) == 63);
+    free(out);
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -8972,5 +9020,6 @@ void run_format_tests(void)
     test_text_walks_fatal();
     test_uu_long_and_cut();
     test_hex_cut_sizes();
+    test_mime_qp_invalid();
     test_resfork_find();
 }
