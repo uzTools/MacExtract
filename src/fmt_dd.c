@@ -201,6 +201,22 @@ static int dd_store(DdFork *o, UncBufIn *in, uint32_t complen)
  */
 #define DD_AD_BLOCK 0x2000u
 
+/* Fold the block's compressed bytes the window holds, from absolute
+ * position *fa up to `end`, into x. A block is read through a window
+ * that is refilled behind the decoder, so this runs before anything
+ * that can refill. A refill that took bytes unfolded (a short read at a
+ * part boundary, twice inside one token) leaves *fa behind the window:
+ * the block is then left unverified, never wrongly refused. */
+static uint8_t dd_fold(const UncBufIn *in, uint32_t *fa, uint32_t end,
+                       uint8_t x)
+{
+    uint32_t base = in->lenfed - in->len;
+    uint32_t top = in->lenfed < end ? in->lenfed : end;
+    if (*fa < base) *fa = ~0u;
+    while (*fa < top) { x ^= in->buf[*fa - base]; (*fa)++; }
+    return x;
+}
+
 static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
 {
     UncBitIn bi;
@@ -208,7 +224,8 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
 
     while (o->left > 0) {
         uint32_t compsize, uncompsize, i, pos = 0, blockstart, blockend;
-        uint8_t hx = 0;
+        uint8_t hx = 0, dx = 0, cx = 0;
+        uint32_t fa;
         int flags, b;
 
         blockstart = unc_bufin_tell(in);
@@ -229,7 +246,7 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
             hx ^= (uint8_t)b;
         }
         b = unc_bufin_next(in); if (b < 0) return in->err;   /* data xor */
-        hx ^= (uint8_t)b;
+        hx ^= (uint8_t)b; dx = (uint8_t)b;
         flags = unc_bufin_next(in); if (flags < 0) return in->err;
         hx ^= (uint8_t)flags;
         b = unc_bufin_next(in); if (b < 0) return in->err;
@@ -237,6 +254,7 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
         b = unc_bufin_next(in); if (b < 0) return in->err;   /* head xor */
         if (hx != (uint8_t)b) return UNC_ERR_CORRUPT;
         blockend = blockstart + 12 + compsize;
+        fa = blockstart + 12;
 
         if (flags & 1) {
             /* Stored block: a span of what the reader holds at a time
@@ -246,14 +264,15 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
                 uint32_t k = unc_bufin_span(in, &p);
                 if (k == 0) {
                     b = unc_bufin_next(in); if (b < 0) return in->err;
-                    win[i++] = (uint8_t)b;
+                    win[i++] = (uint8_t)b; cx ^= (uint8_t)b;
                     continue;
                 }
                 if (k > uncompsize - i) k = uncompsize - i;
                 unc_bufin_drop(in, k);
-                while (k-- > 0) win[i++] = *p++;
+                while (k-- > 0) { cx ^= *p; win[i++] = *p++; }
             }
             pos = uncompsize;
+            fa += uncompsize;
         } else {
             uint32_t bb = 0;
             int32_t nb = 0;
@@ -311,6 +330,7 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
                     pos += length;
                     continue;
                 }
+                cx = dd_fold(in, &fa, blockend, cx);
                 bi.bitbuf = bb; bi.nbits = nb;
                 bit = unc_bitin_bit(&bi);
                 if (bit < 0) return bi.err;
@@ -355,8 +375,20 @@ static int dd_adn(DdFork *o, UncBufIn *in, uint8_t *win)
         /* The block's own size decides where the next one starts, from
          * the end of its 12-byte header; the bit stream is allowed to
          * stop short of it. */
-        if ((err = unc_bufin_skip_to(in, blockstart + 12 + compsize)) != UNC_OK)
-            return err;
+        while (cx = dd_fold(in, &fa, blockend, cx), fa < blockend) {
+            if ((err = unc_bufin_skip_to(in, in->lenfed)) != UNC_OK)
+                return err;
+            if (unc_bufin_next(in) < 0) return in->err;
+        }
+        if ((err = unc_bufin_skip_to(in, blockend)) != UNC_OK) return err;
+        /* Byte 8 of the header is the XOR of the block's compressed
+         * bytes, the `compsize` after the header, a stored block's
+         * padding too, and NOT of the decoded bytes.
+         * Source: measured, 185 of 185 blocks of the 52 distinct genuine
+         * method 6 and 9 forks here (6 of them stored, one with 3 bytes
+         * of padding, which the decoded bytes miss); 0 of 179 coded
+         * blocks match the decoded bytes. */
+        if (fa != ~0u && cx != dx) return UNC_ERR_CRC;
     }
     return UNC_OK;
 }

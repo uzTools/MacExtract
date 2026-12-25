@@ -4446,7 +4446,7 @@ static void test_dd_methods345(void)
  * only length-1 entry of a zero-coded table (the code head is
  * docs/formats/diskdoubler-dd.md's; the block header's last byte is
  * the XOR of the 21 before it). */
-static int dd_ddn_status(const uint8_t *stream, uint32_t slen)
+static int dd_blk_status(int method, const uint8_t *stream, uint32_t slen)
 {
     uint8_t one[160];
     uint32_t n;
@@ -4462,7 +4462,7 @@ static int dd_ddn_status(const uint8_t *stream, uint32_t slen)
     one[0] = 0xAB; one[1] = 0xCD; one[2] = 0x00; one[3] = 0x54;
     put32(one + 4, 1);                         /* one byte out */
     put32(one + 8, slen);
-    one[20] = 10;
+    one[20] = (uint8_t)method;
     memcpy(one + 32, "TEXT", 4);
     memcpy(one + 36, "ttxt", 4);
     memcpy(one + 84, stream, slen);
@@ -4478,6 +4478,11 @@ static int dd_ddn_status(const uint8_t *stream, uint32_t slen)
                          &opt) == UNC_OK);
     CHECK(cap.count == 1);
     return cap.status[0];
+}
+
+static int dd_ddn_status(const uint8_t *stream, uint32_t slen)
+{
+    return dd_blk_status(10, stream, slen);
 }
 
 static void ddn_block_header(uint8_t *h, uint32_t nlit, uint32_t noff,
@@ -4560,6 +4565,38 @@ static void test_dd_ddn_shifts(void)
     s[19] = 'B';
     for (s[21] = 0, i = 0; i < 21; i++) s[21] ^= s[i];
     CHECK(dd_ddn_status(s, 34) == UNC_ERR_CRC);
+}
+
+/* Methods 6 and 9 (ADn): byte 8 of the 12-byte block header is the XOR
+ * of the block's compressed bytes (fmt_dd.c, dd_adn). One byte out, as a
+ * stored block (the byte itself) and as a coded one (a 0 bit and the
+ * eight bits of 'A', 0x20 0x80: XOR 0xA0, not the 'A' it decodes to);
+ * the right XOR decodes, any other is UNC_ERR_CRC. The binary before the
+ * check decoded both. */
+static void test_dd_adn_xor(void)
+{
+    uint8_t s[14];
+    uint32_t j, k, wrong;
+    int method;
+
+    for (method = 6; method <= 9; method += 3) {
+        for (k = 0; k < 2; k++) {                 /* coded, stored */
+            uint32_t n = k ? 1 : 2;
+            for (wrong = 0; wrong < 2; wrong++) {
+                uint8_t good = k ? 'A' : 0xA0, hx = 0;
+                memset(s, 0, sizeof s);
+                s[1] = (uint8_t)n;                /* compressed size */
+                s[3] = 1;                         /* decoded size */
+                s[9] = (uint8_t)k;                /* flags: bit 0 stored */
+                s[8] = wrong ? (uint8_t)(good ^ 0x10) : good;
+                if (k) s[12] = 'A'; else { s[12] = 0x20; s[13] = 0x80; }
+                for (j = 0; j < 11; j++) hx ^= s[j];
+                s[11] = hx;
+                CHECK(dd_blk_status(method, s, 12 + n) ==
+                      (wrong ? UNC_ERR_CRC : UNC_OK));
+            }
+        }
+    }
 }
 
 
@@ -4958,6 +4995,7 @@ static void test_diskdoubler(void)
     test_dd_method2();
     test_dd_methods345();
     test_dd_ddn_shifts();
+    test_dd_adn_xor();
     test_dd_archive2();
     test_ddseg();
 }
