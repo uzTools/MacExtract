@@ -161,8 +161,9 @@ def extract(macextract, path, extra=()):
     """Extract with the CLI; returns {name: bytes} including forks."""
     out = tempfile.mkdtemp()
     try:
-        subprocess.run([macextract, "x", "-nr", "-o", out] + list(extra) + [path],
-                       capture_output=True)
+        cliexit.guard(subprocess.run([macextract, "x", "-nr", "-o", out]
+                                     + list(extra) + [path],
+                                     capture_output=True), "run_mime")
         got = {}
         for root, _dirs, files in os.walk(out):
             for f in files:
