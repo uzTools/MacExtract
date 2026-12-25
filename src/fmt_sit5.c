@@ -47,6 +47,7 @@
  * header offset (diroffs), not by nesting order.
  *
  * Harness: tests/harness/run_sit5dirs.py
+ * Harness: tests/harness/run_sit5short.py
  *
  * SPDX-License-Identifier: 0BSD
  */
