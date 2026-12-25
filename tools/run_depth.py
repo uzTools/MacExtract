@@ -41,10 +41,9 @@ What this CANNOT see:
     255 reports the same string for every entry below the cut, so
     nothing here can attribute a notice to an entry. `test_path_depth`
     in tests/unit_formats.c asserts that on the fields instead.
-  * the one format that carries a path WITHOUT this walker — Compact Pro
-    goes through `unc_entry_path_append`. (StuffIt joined the walker on
-    2026-12-25; `test_sit_depth` in tests/unit_formats.c is what lists
-    its 31, 32, 40, 100 and 300 levels.)
+  * StuffIt and Compact Pro, which joined the walker on 2026-12-25 and
+    are not generated here: `test_sit_depth` and `test_cpt_depth` in
+    tests/unit_formats.c list their 31, 32, 40, 100 and 300 levels.
   * the destination's own limits. 30 levels of short names is nothing to
     ext4 or HFS; `tools/vmac/depthtest/` is what asked them.
 """

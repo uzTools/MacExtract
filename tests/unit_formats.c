@@ -6422,9 +6422,19 @@ static void test_cpt_depth(void)
         gDeepEntries = gDeepBad = 0;
         CHECK(unc_extract_as(UNC_FORMAT_COMPACTPRO, &io, &sk, &al, NULL, &opt)
               == UNC_OK);
-        CHECK(gDeepEntries == d + 2);
+        if (d <= 100) {
+            CHECK(gDeepEntries == d + 2);
+            CHECK(gDeepBad == 0);
+        } else {
+            /* The 256th folder is listed and not opened; what is under it
+             * is the deeper folders, which hold nothing but the one file,
+             * and that file is the entry reported as failed
+             * (UNC_ERR_NESTED). The root's file after the tree is listed
+             * all the same. */
+            CHECK(gDeepEntries == 256 + 1 + 1);
+            CHECK(gDeepBad == 1);
+        }
         CHECK(gDeepLast[0] == 's' && gDeepLast[1] == 0);
-        if (d <= 100) CHECK(gDeepBad == 0);
     }
 }
 

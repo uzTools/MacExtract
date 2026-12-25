@@ -707,22 +707,23 @@ static int cpt_encrypted_entry(UncCtx *c, uint32_t vol,
 /* Container walk                                                     */
 /* ------------------------------------------------------------------ */
 
-#define CPT_MAX_DEPTH 32
-
 int unc_cpt_extract(UncCtx *c)
 {
     uint8_t head[8], meta[45], name[128];
     uint32_t offset, fsize, ipos;
     uint32_t nentries, commentlen, done;
-    uint32_t remaining[CPT_MAX_DEPTH]; /* entries left per folder level */
-    uint16_t pathlen[CPT_MAX_DEPTH];   /* path length before each level */
-    int depth = 0;
+    /* Entries left in each open folder, by the depth the ARCHIVE asked
+     * for (unc_path_askdepth), which the walker keeps counting past the
+     * levels it will not open. A folder that would be the 256th is not
+     * opened: the `over` entries it holds are read to be refused one by
+     * one (UNC_ERR_NESTED) and the walk goes on after them. */
+    uint16_t remaining[UNC_PATH_DEPTH_MAX];
+    UncPath up;
+    uint32_t over = 0;
     UncEntryInfo e;
     uint8_t *iobuf, *obuf, *window;
     CptLzh *hz;
     uint32_t iocap = UNC_IOBUF, ocap = UNC_IOBUF;
-    uint8_t path[UNC_NAME_MAX + 1];
-    uint16_t plen = 0;
     uint32_t idxvol;
     CptIndex ix;
     UncCrypt *cr;
@@ -809,18 +810,18 @@ int unc_cpt_extract(UncCtx *c)
         }
     }
 
-    remaining[0] = nentries;
-    pathlen[0] = 0;
+    unc_path_init(&up, c);
+    remaining[0] = (uint16_t)nentries;
 
     for (done = 0; done < nentries; done++) {
         uint32_t namelen, isdir;
-        int sret;
+        int sret, fail = over > 0, ad = unc_path_askdepth(&up);
 
-        while (depth > 0 && remaining[depth] == 0) {
-            plen = pathlen[depth];
-            depth--;
+        while (ad > 0 && remaining[ad] == 0) {
+            unc_path_pop(&up);
+            ad--;
         }
-        if (remaining[depth] == 0) break;   /* top level exhausted */
+        if (remaining[ad] == 0) break;      /* top level exhausted */
 
         if (cpt_index_read(c, &ix, ipos, name, 1) != UNC_OK) {
             err = UNC_ERR_TRUNCATED;
@@ -838,12 +839,12 @@ int unc_cpt_extract(UncCtx *c)
 
         {
             uint32_t lvl;
-            for (lvl = 0; lvl <= (uint32_t)depth; lvl++) remaining[lvl]--;
+            for (lvl = 0; lvl <= (uint32_t)ad; lvl++) remaining[lvl]--;
         }
+        if (fail) over--;
 
         unc_entry_clear(&e);
-        unc_entry_set_path(&e, path, plen);   /* already-swapped prefix */
-        unc_entry_path_append(&e, name, namelen);
+        unc_path_leaf(&up, &e, name, namelen);
 
         if (isdir) {
             uint32_t count;
@@ -853,10 +854,11 @@ int unc_cpt_extract(UncCtx *c)
             }
             ipos += 2;
             count = unc_get_u16be(meta);
-            if (count > remaining[depth]) {   /* subtree bigger than parent */
+            if (count > remaining[ad]) {      /* subtree bigger than parent */
                 err = UNC_ERR_CORRUPT;
                 goto out;
             }
+            if (fail) continue;
             e.is_dir = 1;
             e.data_size = e.rsrc_size = 0;
             e.comp_data_size = e.comp_rsrc_size = 0;
@@ -866,15 +868,14 @@ int unc_cpt_extract(UncCtx *c)
                 err = UNC_ERR_SINK;
                 goto out;
             }
-            if (depth + 1 >= CPT_MAX_DEPTH) { err = UNC_ERR_CORRUPT; goto out; }
-            depth++;
-            remaining[depth] = count;
-            pathlen[depth] = plen;
-            plen = e.name_len;
-            {
-                uint32_t i;
-                for (i = 0; i < e.name_len; i++) path[i] = e.name[i];
+            if (ad + 1 >= UNC_PATH_DEPTH_MAX) {
+                over = count;
+                continue;
             }
+            /* A level the walker will not open is counted and its entries
+             * reported cut, which is its answer; the pop above undoes it. */
+            (void)unc_path_push(&up, name, namelen);
+            remaining[ad + 1] = (uint16_t)count;
         } else {
             uint32_t fileoffs, filecrc, flags, filevol;
             uint32_t rsrclen, datalen, rcomp, dcomp;
@@ -913,7 +914,9 @@ int unc_cpt_extract(UncCtx *c)
             if (sret > 0) continue;               /* skipped: no decode */
 
             est = UNC_OK;
-            if (c->opt.list_only) {
+            if (fail) {
+                est = UNC_ERR_NESTED;
+            } else if (c->opt.list_only) {
                 est = UNC_OK;                     /* metadata only */
             } else if (fileoffs + rcomp < fileoffs ||
                        fileoffs + rcomp + dcomp < fileoffs ||
