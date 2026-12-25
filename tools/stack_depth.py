@@ -408,6 +408,11 @@ CALL_SHIMS["ovl_crypt.c"] = [
     ("cryptaes", "unc_hmac_final")]
 SHARED_READER = {"unc_gzip_extract": "exo", "unc_zip_extract": "zip",
                  "unc_cpt_extract": "cpt", "unc_dd_extract": "dd"}
+# A reader no image defines any more, whose run row (src/unc_formats.h) still
+# names one: the shim is an entry to that image, which answers it -1. Only
+# DiskDoubler's SPLT part read alone, since the sniffer image dropped
+# unc_ddseg_extract (the shell joins every SPLT part, as a set).
+ROW_ONLY = {"unc_ddseg_extract": "sniff"}
 # ovl_call (mac/ovl_shim.c): an image entered by id. Its targets are its
 # callers' (indirect(), clone_decoder_shims()), never a class's.
 CLASSES["ovl_call"] = ["ovl_shim.c:ovl_call"]
@@ -1008,6 +1013,8 @@ class Graph:
         # names (src/unc_formats.h).
         if len(imgs) > 1 and name in SHARED_READER:
             imgs = [SHARED_READER[name]]
+        if not imgs and name in ROW_ONLY:
+            imgs = [ROW_ONLY[name]]
         if len(imgs) != 1:
             die("shim %s: defined in images %s" % (name, imgs))
         return imgs[0]
