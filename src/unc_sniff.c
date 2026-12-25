@@ -19,8 +19,6 @@
 /* src/unc_formats.h's UNC_PROBES lists and argues them.              */
 /* ------------------------------------------------------------------ */
 
-#define UNC_SNIFF_HEAD 512
-
 #define UNC_PROBE_ALL(fn, answers) fn,
 static const UncProbe unc_sniff_order[] = {
     UNC_PROBES(UNC_PROBE_ALL)

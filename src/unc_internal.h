@@ -865,6 +865,12 @@ void unc_path_leaf(const UncPath *p, UncEntryInfo *e,
 /* answer for several: AppleSingle and AppleDouble share a magic.     */
 /* ------------------------------------------------------------------ */
 
+/* How much of a file the sniffer reads before it asks any probe (the
+ * `head`), and how far into one the text probes — uuencode, btoa, BinHex
+ * — look for their marker: the 8 KB uuencode's reader scans. */
+#define UNC_SNIFF_HEAD 512
+#define UNC_SNIFF_TEXT 8192
+
 struct UncCtx;
 typedef UncFormat (*UncProbe)(const uint8_t *head, int32_t len, UncIO *io);
 typedef int (*UncExtract)(struct UncCtx *c);

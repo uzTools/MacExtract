@@ -7942,6 +7942,92 @@ static void test_lz4_block_bound(void)
     CHECK(c.bytes <= 65536u);
 }
 
+/* How far into a file the uuencode and btoa probes look. The sniffer hands
+ * every probe 512 bytes; a posting saved with its news headers (703 bytes in
+ * fixtures' news.uu's shape) has its "begin" line past them, and both
+ * readers scan 8 KB (UNC_SNIFF_TEXT). Before 2026-12-25 the probes read the
+ * 512 only, and such a file sniffed as unknown.
+ *
+ * What this cannot see: the cost on a file that is not an archive, which
+ * is a time (the commit message has the instruction counts), and the
+ * Macintosh's own reads, which are the shell's. */
+static void test_text_probe_depth(void)
+{
+    static uint8_t buf[9000];
+    static const char uu[] = "begin 644 x\n#0V%T\n`\nend\n";
+    static const char bt[] = "xbtoa5 4 small.txt Begin\n9jqN=q\n"
+                             "xbtoa End N 4 4 E 51 S 1a4 R 97d\n";
+    static const char pr[] = "begin your day with a good breakfast, "
+                             "and the rest will follow\nnext line of prose\n";
+    static const struct { const char *doc; uint32_t dl; UncFormat f; } k[3] = {
+        { uu, sizeof uu - 1, UNC_FORMAT_UU },
+        { bt, sizeof bt - 1, UNC_FORMAT_BTOA },
+        { pr, sizeof pr - 1, UNC_FORMAT_UNKNOWN }
+    };
+    /* header lengths: past the head, on its edge, deep, and past 8 KB */
+    static const uint32_t hl[] = { 0, 300, 500, 511, 512, 703, 4000, 8000,
+                                   8100, 8300 };
+    uint32_t h, i, j;
+    MemIO m;
+    UncIO io;
+
+    for (i = 0; i < 3; i++) {
+        for (h = 0; h < sizeof hl / sizeof hl[0]; h++) {
+            uint32_t n = hl[h];
+            UncFormat want = k[i].f;
+            /* news headers: 60-character lines, "X-Header: ..." */
+            for (j = 0; j < n; j++)
+                buf[j] = (j % 60 == 59 || j == n - 1) ? '\n' : 'h';
+            memcpy(buf + n, k[i].doc, k[i].dl);
+            /* The marker line must start within UNC_SNIFF_TEXT bytes, and
+             * the data line after it must end within them: 8100 does,
+             * 8300 does not. */
+            if (n + k[i].dl > 8192 && want != UNC_FORMAT_UNKNOWN &&
+                n + (i ? 0u : 13u) + 8u > 8192u)
+                want = UNC_FORMAT_UNKNOWN;
+            test_make_memio(&io, &m, buf, n + k[i].dl);
+            CHECK(unc_sniff(&io) == want);
+        }
+    }
+    /* A NUL in the head is a binary file's: it is read as it always was
+     * (a marker before the NUL still counts) but not read past. */
+    memset(buf, 'h', 700);
+    for (j = 59; j < 700; j += 60) buf[j] = '\n';
+    buf[699] = '\n';
+    buf[100] = 0;
+    memcpy(buf + 700, uu, sizeof uu - 1);
+    test_make_memio(&io, &m, buf, 700 + (uint32_t)sizeof uu - 1);
+    CHECK(unc_sniff(&io) != UNC_FORMAT_UU);
+    memcpy(buf, uu, sizeof uu - 1);
+    buf[sizeof uu - 1] = 0;
+    test_make_memio(&io, &m, buf, 700 + (uint32_t)sizeof uu - 1);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UU);
+    /* A NUL after the head ends the scan, before a marker behind it. */
+    memset(buf, 'h', 700);
+    for (j = 59; j < 700; j += 60) buf[j] = '\n';
+    buf[699] = '\n';
+    buf[600] = 0;
+    memcpy(buf + 700, uu, sizeof uu - 1);
+    test_make_memio(&io, &m, buf, 700 + (uint32_t)sizeof uu - 1);
+    CHECK(unc_sniff(&io) != UNC_FORMAT_UU);
+    memcpy(buf + 700, bt, sizeof bt - 1);
+    test_make_memio(&io, &m, buf, 700 + (uint32_t)sizeof bt - 1);
+    CHECK(unc_sniff(&io) != UNC_FORMAT_BTOA);
+    /* A marker line with no terminator at the very end of the file. */
+    memset(buf, 'h', 700);
+    for (j = 59; j < 700; j += 60) buf[j] = '\n';
+    buf[699] = '\n';
+    memcpy(buf + 700, "xbtoa Begin", 11);
+    test_make_memio(&io, &m, buf, 711);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_BTOA);
+    /* ... and CR line ends, in a header past the head. */
+    for (j = 0; j < 700; j++) if (buf[j] == '\n') buf[j] = '\r';
+    memcpy(buf + 700, uu, sizeof uu - 1);
+    for (j = 700; j < 700 + sizeof uu - 1; j++) if (buf[j] == '\n') buf[j] = '\r';
+    test_make_memio(&io, &m, buf, 700 + (uint32_t)sizeof uu - 1);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UU);
+}
+
 static void test_btoa(void)
 {
     static const char v5[] =
@@ -8936,6 +9022,7 @@ void run_format_tests(void)
     test_cpt_cipher();
     test_winzip_aes_pieces();
     test_btoa();
+    test_text_probe_depth();
     test_mar();
     test_tome();
     test_tome_parts();

@@ -86,31 +86,91 @@ int unc_uu_line_is_data(const uint8_t *p, int32_t len)
     return mask;
 }
 
+/* The text the probe reads: the sniff head, then `io` from where the head
+ * ends, 256 bytes at a time, to UNC_SNIFF_TEXT bytes in all — what the
+ * decoder scans (UU_SCAN_MAX) — so that a "begin" line behind a news
+ * header over 512 bytes long is found. Only past the head does a NUL end
+ * it, as it ends BinHex's scan (DECISIONS.md 2026-11-21, *the banner a
+ * binary file was searched for*): the head is read as it always was, and a
+ * head with a NUL in it, which is a binary file's, or one that is not full,
+ * is not read past.
+ *
+ * Lines end at any run of CR and LF, and an empty one is not a line. */
+typedef struct {
+    const uint8_t *p, *end;
+    UncIO *io;                      /* NULL: nothing more to read    */
+    int32_t left;                   /* bytes of UNC_SNIFF_TEXT unread */
+    uint8_t chunk[256];
+} UuText;
+
+static void uu_text_init(UuText *t, const uint8_t *head, int32_t len,
+                         UncIO *io)
+{
+    int32_t i;
+    t->p = head;
+    t->end = head + len;
+    t->io = NULL;
+    t->left = (int32_t)UNC_SNIFF_TEXT - len;
+    if (len < UNC_SNIFF_HEAD) return;
+    for (i = 0; i < len && head[i]; i++) {}
+    if (i == len && io->seek(io->ctx, (unc_off_t)len) >= 0) t->io = io;
+}
+
+/* The next line's first `cap` bytes in `dst`; its whole length, or 0 at the
+ * end of the text. */
+static int32_t uu_text_line(UuText *t, uint8_t *dst, int32_t cap)
+{
+    int32_t n = 0;
+    for (;;) {
+        if (t->p >= t->end) {
+            int32_t r, i;
+            if (!t->io || t->left <= 0) return n;
+            r = t->io->read(t->io->ctx, t->chunk,
+                            t->left < 256 ? t->left : 256);
+            if (r <= 0) { t->io = NULL; return n; }
+            for (i = 0; i < r && t->chunk[i]; i++) {}
+            if (i < r) { t->io = NULL; r = i; }         /* binary: stop */
+            t->left -= r;
+            t->p = t->chunk;
+            t->end = t->chunk + r;
+            continue;
+        }
+        if (*t->p == '\n' || *t->p == '\r') {
+            t->p++;
+            if (n) return n;
+        } else if (n < cap) {
+            dst[n++] = *t->p++;
+        } else {
+            /* Past what is kept only the line's end and length matter;
+             * anything above CR is not its end, and one that is not LF
+             * or CR is passed one byte at a time, as the loop above. */
+            const uint8_t *s = t->p++;
+            while (t->p < t->end && *t->p > '\r') t->p++;
+            n += (int32_t)(t->p - s);
+        }
+    }
+}
+
 UncFormat unc_uu_probe(const uint8_t *head, int32_t len, UncIO *io)
 {
-    (void)io;
-    int32_t i = 0;
+    /* A line unc_uu_line_is_data takes is at most 65 bytes; one kept to 66
+     * and counted whole is refused as it always was. */
+    uint8_t ln[66];
+    UuText t;
+    int32_t n;
 
-    while (i < len) {
-        int32_t ls = i, le;
-        while (i < len && head[i] != '\n' && head[i] != '\r') i++;
-        le = i;
-        while (i < len && (head[i] == '\n' || head[i] == '\r')) i++;
-
-        if (le - ls >= 6 && head[ls] == 'b' && head[ls + 1] == 'e' &&
-            head[ls + 2] == 'g' && head[ls + 3] == 'i' &&
-            head[ls + 4] == 'n' && head[ls + 5] == ' ') {
+    uu_text_init(&t, head, len, io);
+    /* Only a line's first six bytes tell a "begin" line; the one after it
+     * is read whole. */
+    while ((n = uu_text_line(&t, ln, 6)) > 0) {
+        if (n >= 6 && ln[0] == 'b' && ln[1] == 'e' && ln[2] == 'g' &&
+            ln[3] == 'i' && ln[4] == 'n' && ln[5] == ' ') {
             /* Next non-empty line must be a uu data line. */
-            while (i < len) {
-                int32_t ns = i, ne;
-                while (i < len && head[i] != '\n' && head[i] != '\r') i++;
-                ne = i;
-                while (i < len && (head[i] == '\n' || head[i] == '\r')) i++;
-                if (ne == ns) continue;                 /* blank */
-                return (unc_uu_line_is_data(head + ns, ne - ns))
-           ? UNC_FORMAT_UU : UNC_FORMAT_UNKNOWN;
-            }
-            return UNC_FORMAT_UNKNOWN;   /* begin line, but the file ends there */
+            n = uu_text_line(&t, ln, (int32_t)sizeof ln);
+            if (n <= 0) return UNC_FORMAT_UNKNOWN;   /* the text ends there */
+            return unc_uu_line_is_data(ln, n < (int32_t)sizeof ln
+                                           ? n : (int32_t)sizeof ln)
+                   ? UNC_FORMAT_UU : UNC_FORMAT_UNKNOWN;
         }
     }
     return UNC_FORMAT_UNKNOWN;
