@@ -14,6 +14,15 @@
 set -e
 cd "$(dirname "$0")/.."
 
+# Every directory this script makes is under one, in the repository's .tmp/
+# (tools/guard.py's rule), and goes with it however the script ends. Nine
+# `mktemp -d` per run under /tmp, never removed on a failed exit, were
+# 44,258 tmp.* directories there on 2026-12-24.
+mkdir -p .tmp
+SINK_TMP="$(mktemp -d "$PWD/.tmp/mac-sink.XXXXXX")"
+trap 'rm -rf "$SINK_TMP"' EXIT
+trap 'exit 1' HUP INT TERM
+
 # A spread of fixtures: different StuffIt methods, a CPT with nested
 # folders, an Arsenic SIT5 (big block), a resource-only entry, and a THINK C
 # project holding both "X" and a real "X.rsrc" — two files that only collide
@@ -97,7 +106,7 @@ verify() {  # <runner...> [mode] [fixture-list] ; defaults to $FIXTURES
     for fx in $list; do
         [ -f "fixtures/$fx" ] || continue
         [ -f "fixtures/manifests/$fx.json" ] || continue
-        out="$(mktemp -d)"
+        out="$(mktemp -d "$SINK_TMP/d.XXXXXX")"
         $runner "fixtures/$fx" "$out" $mode >/dev/null 2>&1 || {
             echo "mac-sink: FAILED extracting $fx"; rm -rf "$out"; return 1; }
         python3 tools/check_mac_sink.py "fixtures/manifests/$fx.json" "$out" \
@@ -158,7 +167,7 @@ verify ./build/mac_sink_asan
 verify ./build/mac_sink_asan ram   # the RAM-slurp/xio_* path (UNC_MAC_SLURP_ARCHIVE)
 # Cmd-. / per-entry-error cleanup: sink_end must delete the file an aborted
 # entry created in sink_begin (no partial output left behind).
-./build/mac_sink_asan --cancel "$(mktemp -d)" || { echo "mac-sink: cancel-cleanup FAILED"; exit 1; }
+./build/mac_sink_asan --cancel "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: cancel-cleanup FAILED"; exit 1; }
 # The figure the low-memory alert quotes. UI cannot be tested here; the
 # arithmetic behind it can, and it is the half that can go wrong quietly.
 ./build/mac_sink_asan --shortfall || { echo "mac-sink: shortfall FAILED"; exit 1; }
@@ -172,23 +181,23 @@ verify ./build/mac_sink_asan ram   # the RAM-slurp/xio_* path (UNC_MAC_SLURP_ARC
 # (DECISIONS.md 2026-11-07, *the read error that read as end of file*).
 # Cannot see a failure inside the sniff: unc_sniff has no error to return.
 if [ -f fixtures/derived-ASCbeep.sit ]; then
-    ./build/mac_sink_asan --ioerr fixtures/derived-ASCbeep.sit "$(mktemp -d)" \
+    ./build/mac_sink_asan --ioerr fixtures/derived-ASCbeep.sit "$(mktemp -d "$SINK_TMP/d.XXXXXX")" \
         || { echo "mac-sink: ioerr FAILED"; exit 1; }
 fi
 # Every metadata field the shell writes — Finder info, extended Finder info,
 # backup date, comment, lock, and a folder's date kept across what is
 # written inside it — each with a control in which the mock drops that
 # write and the check must fail (DECISIONS.md 2026-10-17).
-./build/mac_sink_asan --meta "$(mktemp -d)" || { echo "mac-sink: meta FAILED"; exit 1; }
+./build/mac_sink_asan --meta "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: meta FAILED"; exit 1; }
 # Folder dates through the one-entry cache, in the three orders the review
 # named: a subfolder between a folder's files, a folder entry after its
 # files, a failed entry's delete (DECISIONS.md 2026-10-17, *the date held
 # once per folder*).
-./build/mac_sink_asan --dirdates "$(mktemp -d)" || { echo "mac-sink: dirdates FAILED"; exit 1; }
+./build/mac_sink_asan --dirdates "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: dirdates FAILED"; exit 1; }
 # The dates the engine marks as instants, moved into the machine's zone,
 # and no other date, at three offsets, with two controls that must fail
 # (DECISIONS.md 2026-10-17, *dates in the Macintosh's own zone*).
-./build/mac_sink_asan --zone "$(mktemp -d)" || { echo "mac-sink: zone FAILED"; exit 1; }
+./build/mac_sink_asan --zone "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || { echo "mac-sink: zone FAILED"; exit 1; }
 # The time left in the progress dialog: it must not go back up while the
 # rate holds (DECISIONS.md 2026-10-16, *the estimate that went back up*).
 ./build/mac_sink_asan --eta || { echo "mac-sink: eta FAILED"; exit 1; }
@@ -205,7 +214,7 @@ b = bytearray(open(sys.argv[1], "rb").read()); h = 22   # the first entry
 b[h + 88:h + 92] = struct.pack(">I", 900000000)         # its data length
 b[h + 110:h + 112] = struct.pack(">H", crc16_arc(bytes(b[h:h + 110])))
 open(sys.argv[2], "wb").write(b)' fixtures/derived-Unzip101.sit build/presize-900M.sit
-    out="$(mktemp -d)"
+    out="$(mktemp -d "$SINK_TMP/d.XXXXXX")"
     UNC_MOCK_FORK_MAX=200000000 ./build/mac_sink_asan build/presize-900M.sit \
         "$out" 2> build/presize.log || true
     n=$(find "$out" -type f ! -name '._*' | wc -l)
@@ -242,7 +251,7 @@ python3 tools/run_macnames.py --sink ./build/mac_sink_asan || {
 # `Comments~1`, for a note written as `Comments~2` until 2026-10-15. Sees
 # that one line and that the file exists; not what is in it (verify does).
 if [ -f fixtures/derived-Compact_Pro_Package ]; then
-    out="$(mktemp -d)"
+    out="$(mktemp -d "$SINK_TMP/d.XXXXXX")"
     echo x > "$out/Comments"; echo x > "$out/Comments~1"
     rep=$(./build/mac_sink_asan fixtures/derived-Compact_Pro_Package "$out" 2>&1 \
           | grep '^report: Archive comment' || true)
@@ -263,7 +272,7 @@ echo "mac-sink: native x86-64, staging write path (+ shared block)"
 wait $pid_stage || { echo "mac-sink: staging build FAILED"; exit 1; }
 verify ./build/mac_sink_stage
 verify ./build/mac_sink_stage "" "$BOTHFORK_FIXTURES"
-./build/mac_sink_stage --cancel "$(mktemp -d)" || {
+./build/mac_sink_stage --cancel "$(mktemp -d "$SINK_TMP/d.XXXXXX")" || {
     echo "mac-sink: staging cancel-cleanup FAILED"; exit 1; }
 wait $pid_sharebuf || { echo "mac-sink: shared-block build FAILED"; exit 1; }
 verify ./build/mac_sink_sharebuf "" "$BOTHFORK_FIXTURES"
