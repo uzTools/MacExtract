@@ -71,8 +71,14 @@ CASES = {
     "wrapped-65": (
         "a StuffIt set's part 1 beside its part 65 in a BinHex envelope: "
         "refused as short of parts (2 to 64 are not there), and no decoded "
-        "part may be left on the destination (\"MacExtract part 65\" was, "
-        "which nothing removed)",
+        "part may be left on the destination (it read as left until the "
+        "autotest ejected Out before the grid: the delete may be the run's "
+        "last write, which a stopped emulator does not keep)",
+        "run"),
+    "wrapped-3": (
+        "a StuffIt set's part 1 beside its part 3 in a BinHex envelope, "
+        "part 2 absent: refused as short of parts, and no decoded part may "
+        "be left on the destination (the smallest case of wrapped-65's)",
         "run"),
     "zip-named": ("a spanned zip opened at part 1 of 5, placed by name",
                   "interactive:--named:zip"),
@@ -386,11 +392,14 @@ def run_sitn(case, mem, workdir):
     """Sets of more parts than the shell's first 16 rows hold: n plain
     parts (sit-65, sit-100) joined, or part 1 beside part 65 as BinHex
     (wrapped-65), which is short of parts, or with all 65 and part 65 in
-    BinHex (wrapped-65-all). wrapped-65 FAILS on every build that decodes
-    the part, the tip before this change and this one: a set short of parts
-    leaves its decoded part on the destination (measured, 6.0.8: "MacExtract
-    part 5" too, a part inside the old table), a set that joins does not;
-    it passed on the tip only because the tip refused part 65 undecoded.
+    BinHex (wrapped-65-all). wrapped-65 (and wrapped-3, its smallest
+    form) read "MacExtract part N" as left on the destination until the
+    autotest ejected Out before the grid (mac/macextract_mac.c, the end of
+    main): SegPeelClean's delete is the run's last write, and Mini vMac writes
+    an image's last changes out on eject (the reading; the measured fact is
+    that the eject changes the verdict).
+    With the eject both pass on the same SegPeelClean; with its delete
+    loop disabled both (and wrapped-65-all) fail, so they can fail.
 
     A join is graded off the Out volume: the file "Sixty-five" must be
     the payload the parts were cut from, byte for byte. The grid's verdict
@@ -411,25 +420,25 @@ def run_sitn(case, mem, workdir):
     d = os.path.join(workdir, case)
     os.makedirs(d)
     n = {"sit-65": 65, "sit-100": 100, "wrapped-65": 65,
-         "wrapped-65-all": 65}[case]
-    short = case == "wrapped-65"
+         "wrapped-65-all": 65, "wrapped-3": 3}[case]
+    short = case in ("wrapped-65", "wrapped-3")
     parts, pay = cut_sitn(d, n)
     js = os.path.join(d, "run.json")
     argv = [sys.executable, os.path.join(HERE, "run.py"), parts[0],
             "--mem", mem, *EMU_ARGS, "--keep-disks", "--json", js]
     if case == "wrapped-65-all":
-        for e in parts[1:64]:
+        for e in parts[1:n - 1]:
             argv += ["--extra-file", f"{e}:{os.path.basename(e)}"]
-    if case not in ("wrapped-65", "wrapped-65-all"):
+    if case not in ("wrapped-65", "wrapped-65-all", "wrapped-3"):
         for e in parts[1:]:
             argv += ["--extra-file", f"{e}:{os.path.basename(e)}"]
-    if case in ("wrapped-65", "wrapped-65-all"):
+    if case in ("wrapped-65", "wrapped-65-all", "wrapped-3"):
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import synth_wrapped                                # noqa: E402
-        hqx = os.path.join(d, "p65.hqx")
+        hqx = os.path.join(d, "p%d.hqx" % n)
         open(hqx, "wb").write(synth_wrapped.binhex(
-            "p65", open(parts[64], "rb").read()))
-        argv += ["--extra-file", f"{hqx}:p65.hqx"]
+            "p%d" % n, open(parts[n - 1], "rb").read()))
+        argv += ["--extra-file", f"{hqx}:p{n}.hqx"]
     r = subprocess.run(argv, capture_output=True, text=True)
     out = r.stdout + r.stderr
     kept = [l.split("disks kept in", 1)[1].strip()
@@ -515,7 +524,8 @@ def run_sit_fat(case, mem, workdir):
 def run_scheme(case, mem, workdir):
     if case == "sit-fat":
         return run_sit_fat(case, mem, workdir)
-    if case in ("sit-65", "sit-100", "wrapped-65", "wrapped-65-all"):
+    if case in ("sit-65", "sit-100", "wrapped-65", "wrapped-65-all",
+                "wrapped-3"):
         return run_sitn(case, mem, workdir)
     if case == "ddseg-real":
         return run_ddseg_real(case, mem, workdir)

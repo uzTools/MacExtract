@@ -5836,6 +5836,15 @@ int main(void)
         (void)Eject(NULL, gATreportVol);
         at_report(vals, 8);
 #else
+#ifndef UNC_AT_SAMEVOL
+        /* Out ejected before the grid is up. The host stops the machine at
+         * the grid, and Mini vMac writes an image's last changes out on
+         * eject (tools/vmac/README.md); a set's leftover "MacExtract part N"
+         * was read back as left behind where this eject makes it gone
+         * (measured, segcheck wrapped-3; that the delete is the write the
+         * stop loses is the reading, not measured). */
+        (void)Eject(NULL, outVol);
+#endif
         at_report(vals, 8);
         at_report_file(vals, 8);
 #endif
