@@ -1662,13 +1662,32 @@ def ddseg_behaviours(macextract, case, d, whole, rsrc, parts, original,
                     % (case, n))
     else:
         # A set of ONE is a whole file with a 94-byte hat: it extracts
-        # with no volume source at all, which is a different code path
-        # (unc_ddseg_extract, not the joiner).
+        # with no volume source at all, through unc_ddseg_extract, which
+        # hands the part to the joiner as a set of one (the Macintosh's
+        # image has no joiner and its shell joins every part: its copy
+        # of the function is not run there).
         fails.check(rc == 0, "ddseg/%s: --no-parts on a set of one failed: %s"
                     % (case, out.strip()))
         gotd, gotr = ddseg_joined(dest, parts[0])
         fails.check(gotd == original and gotr == rsrc,
                     "ddseg/%s: the lone-part path gave different bytes" % case)
+        # And its stored CRC is held to: one flipped payload byte is a
+        # checksum error alone as it is in a set (until 2026-12-25 the
+        # lone part exited 0 with the wrong byte).
+        body = open(parts[0], "rb").read()
+        if len(body) > dsynth.HEAD + 4:
+            with open(parts[0], "wb") as f:
+                f.write(body[:dsynth.HEAD + 3] +
+                        bytes([body[dsynth.HEAD + 3] ^ 0x01]) +
+                        body[dsynth.HEAD + 4:])
+            rc, out = ours_join(macextract, parts[0],
+                                os.path.join(d, "_alone-flip"),
+                                extra=("--no-parts",))
+            fails.check(rc != 0 and "checksum" in out.lower(),
+                        "ddseg/%s: --no-parts on a set of one with a wrong "
+                        "payload byte: exit %d, %r" % (case, rc, out.strip()))
+            with open(parts[0], "wb") as f:
+                f.write(body)
 
     if n < 2:
         return

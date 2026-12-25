@@ -5032,6 +5032,15 @@ static uint32_t ddseg_head(uint8_t *p, uint32_t datalen, uint32_t rsrclen,
     return UNC_DDSEG_HEAD;
 }
 
+/* The part's CRC-16/XMODEM over its payload, at 48. */
+static void ddseg_set_crc(uint8_t *part, uint32_t len)
+{
+    uint16_t pc = unc_crc16_xmodem(0, part + UNC_DDSEG_HEAD,
+                                   (int32_t)(len - UNC_DDSEG_HEAD));
+    part[48] = (uint8_t)(pc >> 8);
+    part[49] = (uint8_t)pc;
+}
+
 static void test_ddseg(void)
 {
     uint8_t part[512];
@@ -5047,6 +5056,7 @@ static void test_ddseg(void)
     len = ddseg_head(part, 13, 5, 0, 1, 18);
     memcpy(part + len, dat, 13); len += 13;
     memcpy(part + len, rsc, 5);  len += 5;
+    ddseg_set_crc(part, len);
 
     test_make_memio(&io, &m, part, len);
     CHECK(unc_sniff(&io) == UNC_FORMAT_DDSEG);
@@ -5068,6 +5078,39 @@ static void test_ddseg(void)
      * host there is nothing to call it but something. */
     CHECK(cap.info[0].name_len == 5 &&
           memcmp(cap.info[0].name, "split", 5) == 0);
+
+    /* The stored CRC is held to when the part is read alone, as it is
+     * when the part is joined: one flipped payload byte, the first or the
+     * last, is a checksum error on the entry. Until 2026-12-25 a part read
+     * alone extracted with status ok. */
+    part[UNC_DDSEG_HEAD + 3] ^= 0x01;
+    test_make_memio(&io, &m, part, len);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DDSEG, &io, &sk, &al, NULL, NULL)
+          == UNC_ERR_CRC);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_ERR_CRC);
+    part[UNC_DDSEG_HEAD + 3] ^= 0x01;
+    part[UNC_DDSEG_HEAD + 17] ^= 0x01;
+    test_make_memio(&io, &m, part, len);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DDSEG, &io, &sk, &al, NULL, NULL)
+          == UNC_ERR_CRC);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_ERR_CRC);
+    part[UNC_DDSEG_HEAD + 17] ^= 0x01;
+
+    /* A payload length that is not the two forks' together: the part
+     * says it holds 17 bytes of a file of 18, which a set of one cannot: the
+     * joiner asks for a second part, so the entry is truncated, as for any
+     * set that is short. */
+    ddseg_head(part, 13, 5, 0, 1, 17);
+    ddseg_set_crc(part, len - 1);
+    test_make_memio(&io, &m, part, len);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DDSEG, &io, &sk, &al, NULL, NULL)
+          == UNC_ERR_SEGMENTED);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_ERR_TRUNCATED);
+    ddseg_head(part, 13, 5, 0, 1, 18);
+    ddseg_set_crc(part, len);
 
     /* Part 1 of TWO is not a file: the count is in the header, so this
      * is the one case in the engine that answers UNC_ERR_SEGMENTED. */
