@@ -1197,6 +1197,33 @@ def verify_output(xfer, fixture, workdir, partial=False, password=None):
         mac_of[m] = e
     expected = set(mac_of)
 
+    # The surrounding folder (DECISIONS.md 2026-12-13, *the folder around the
+    # root*): the interactive application leaves an archive with more than
+    # one item at its top in a folder named after the archive, less its
+    # suffixes (`archive.sit` gives `archive`), and an archive with one
+    # where it always was. The reference CLI writes flat. Not modelled until
+    # 2026-12-25, when the first whole sweep since that change failed every
+    # multi-item fixture as "MISSING x, UNEXPECTED archive/x" with every
+    # fork there. It can still fail both ways: a shell that makes no folder
+    # is MISSING archive/x, one that keeps the folder around a single item
+    # is UNEXPECTED archive/x. What it cannot see: an archive whose second
+    # top item is an EMPTY folder (the top items are counted from the files
+    # the reference wrote), which then fails loudly, and a cancelled run,
+    # whose folder is not modelled at all.
+    tops = {m.split("/", 1)[0] for m in mac_of}
+    if len(tops) > 1 and not partial:
+        sur = ARCHIVE_ON_VOLUME
+        while True:
+            i = sur.rfind(".")
+            ext = sur[i + 1:]
+            if i < 1 or not 1 <= len(ext) <= 3 or ext[0].isdigit():
+                break
+            sur = sur[:i]
+        mac_of = {sur + "/" + m: e for m, e in mac_of.items()}
+        expected = set(mac_of)
+        lines.append(f"{len(tops)} items at the archive's top: expected in "
+                     f"the surrounding folder `{sur}`")
+
     # SpaceSaver compresses a file IN PLACE, so its one output is named after
     # the archive — there is no other name in the container to use. The two
     # sides then spell it differently for a reason that is not a defect: the
