@@ -73,6 +73,7 @@ CODE = set()
 # compare against it. Nothing here is borrowed.
 HISTORICAL = {
     "fmt_exo.c", "fmt_tar_probe.c", "fmt_now_probe.c",
+    "fmt_tar.c",  # the "ustar\0" prefix rule: deark's, XADMaster's agrees (2026-12-24)
     "fmt_superdisk.c",
     "fmt_uu.c", "fmt_binhex.c",
     "sit_arsenic.c", "unc_encinfo.c", "unc_huff.inc", "crypt_tables.h",

@@ -1235,10 +1235,10 @@ retry:
     /* A stream whose end-of-blocks marker was never reached has read no
      * CRC, so nothing vouches for it: a declared length shorter than the
      * stream stops the loop above before the last block opens, and the
-     * fork would come out short with exit 0. Checksum failure, as in
-     * XADMaster, where compcrc stays 0 until the marker is read.
-     * Source: reference/XADMaster/XADStuffItArsenicHandle.m,
-     * isChecksumCorrect. */
+     * fork would come out short with exit 0. A checksum failure.
+     * Source: reference/notes/arsenic_russotto.md (CRC: the 32 bits
+     * following the last block). XADMaster's isChecksumCorrect, with its
+     * compcrc held at 0 until the marker is read, fails the same fork. */
     if (err == UNC_OK && (!a->has_compcrc || a->compcrc != ~f->crc32))
         err = UNC_ERR_CRC;
 

@@ -44,8 +44,8 @@ static uint32_t tar_path(const uint8_t *h, uint8_t *path, int *isdirp)
      * field is the prefix only under POSIX's magic, "ustar" and a NUL;
      * GNU's own "ustar  " NUL (two spaces) keeps the files' atime and
      * ctime at 345, which are not a folder. Source: reference/deark/
-     * modules/tar.c (prefix read for "ustar\0" only), reference/
-     * XADMaster/XADTarParser.m (getTarType, "ustar\000" / "ustar  \0"). */
+     * modules/tar.c (prefix read for "ustar\0" only); XADMaster's
+     * XADTarParser.m (getTarType, "ustar\000" / "ustar  \0") agrees. */
     if (h[345] && h[257] == 'u' && h[262] == 0) {   /* prefix in use */
         for (i = 0; i < 155 && h[345 + i]; i++) path[plen++] = h[345 + i];
         path[plen++] = '/';
