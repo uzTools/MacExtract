@@ -540,7 +540,8 @@ static uint32_t side_hash(const uint8_t *p, uint32_t n, uint32_t skip)
  * even for a moment, which would move its peak (tools/run_segments.py's
  * un-buffered walk is aimed at that peak, and caught it). */
 UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
-                              uint32_t cdsize, uint32_t n)
+                              uint32_t cdsize, uint32_t n,
+                              UncProgressState *ps)
 {
     UncSideZip *z = NULL;
     uint32_t r, k, pass, found = 0;
@@ -570,6 +571,8 @@ UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
             z->n = n;
             z->cap.buf = NULL;
             z->caprel = z->lastfile = SIDE_NONE;
+            z->ps = ps;
+            z->abort = 0;
             for (k = 0; k < 128; k++) z->files[k] = z->sides[k] = 0;
         }
     }
@@ -581,15 +584,20 @@ UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
  * (want == 1). Starting from the record itself rather than from wherever
  * the walk is makes the answer the record's own, whoever asks: a file and
  * its sidecar each ask the other's question, and must agree, or a
- * sidecar would be skipped that no file took. */
-static uint32_t side_scan(const UncSideZip *z, uint32_t from,
+ * sidecar would be skipped that no file took.
+ *
+ * The walk can be long on a hostile directory (sidecars all after their
+ * files cost one per pair), so it ticks once per UNC_PROGRESS_STEP bytes
+ * of directory stepped over; a Cancel sets `abort`, which the caller of
+ * unc_side_zip_pair asks. */
+static uint32_t side_scan(UncSideZip *z, uint32_t from,
                           const uint8_t *key, uint32_t kn, int want)
 {
     const uint8_t *p;
-    uint32_t n, k;
+    uint32_t n, k, acc = 0;
     int dir;
     uint32_t r = side_rec(z, from, &p, &n, &dir);
-    for (k = 0; k <= z->n && r != SIDE_NONE; k++) {
+    for (k = 0; k <= z->n && r != SIDE_NONE && !z->abort; k++) {
         uint32_t nx = side_rec(z, r, &p, &n, &dir);
         if (nx == SIDE_NONE) {          /* the end: round to the start */
             if (r == 0) break;
@@ -601,6 +609,12 @@ static uint32_t side_scan(const UncSideZip *z, uint32_t from,
                    unc_side_of(key, kn, p, n)
                  : !dir && unc_side_of(p, n, key, kn))
             return r;
+        acc += nx - r;
+        if (acc >= UNC_PROGRESS_STEP) {
+            acc = 0;
+            if (z->ps && unc_progress_at(z->ps, z->ps->done) != UNC_OK)
+                z->abort = 1;
+        }
         r = nx;
     }
     return SIDE_NONE;
