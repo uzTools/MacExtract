@@ -167,7 +167,7 @@ static int zip_walk(UncIO *io, int32_t *meth, int32_t *ciph)
              * same read. */
             if (ciph) *ciph |= unc_get_u16le(rec + 10) == 99 ? 2 : 1;
         }
-        bits |= 1L << (unc_get_u16le(rec + 10) & 15);
+        bits |= (int32_t)1 << (unc_get_u16le(rec + 10) & 15);
         namelen    = unc_get_u16le(rec + 28);
         extralen   = unc_get_u16le(rec + 30);
         commentlen = unc_get_u16le(rec + 32);
@@ -189,7 +189,7 @@ int32_t unc_zip_scan(UncIO *io)
     if (io == NULL) return UNC_ZIP_SCAN_NONE;
     enc = zip_walk(io, &m, &c);
     return ((int32_t)c << UNC_ZIP_SCAN_CIPHER) |
-           ((m < 0 ? UNC_ZIP_SCAN_NOMETH : m) << 2) | (enc + 1);
+           ((m < 0 ? (int32_t)UNC_ZIP_SCAN_NOMETH : m) << 2) | (enc + 1);
 }
 
 /* StuffIt 5. Not a walk: the archive's password hash is read only when
