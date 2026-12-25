@@ -2175,7 +2175,7 @@ static uint32_t long_path(char *out, uint32_t n)
  * synthetic headers do (tests/harness/run_tar.py grades real ones). */
 static void test_tar_long_names(void)
 {
-    static uint8_t arc[512 * 24], rec[8192];
+    static uint8_t arc[512 * 24], rec[8192], side[85];
     static uint8_t lbuf[1024];
     char name[600], big[5000];
     MemIO m;
@@ -2373,6 +2373,35 @@ static void test_tar_long_names(void)
     cap_make(&sk, &cap);
     (void)unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL);
     CHECK(cap.count == 0);
+
+    /* bsdtar's sidecar still finds its file across pax headers that give
+     * both a path: `._f` and `f` in a folder whose name fills ustar's
+     * fields, so both members' own names are the same first 100 bytes. */
+    n = long_path(name, 140);
+    {
+        char sname[160], fname[160], cut[100];
+        uint32_t sl = plain_sidecar(side, 1), dl = n - 9;
+        memcpy(cut, name, 99);
+        cut[99] = 0;
+        memcpy(sname, name, dl);
+        memcpy(sname + dl, "/._f", 5);
+        memcpy(fname, name, dl);
+        memcpy(fname + dl, "/f", 3);
+        memset(arc, 0, sizeof arc);
+        rl = pax_rec(rec, "path", sname, dl + 4);
+        at = tar_put(arc, 0, "PaxHeader/s", 'x', rec, rl);
+        at = tar_put(arc, at, cut, '0', side, sl);       /* cut at 99 */
+        rl = pax_rec(rec, "path", fname, dl + 2);
+        at = tar_put(arc, at, "PaxHeader/f", 'x', rec, rl);
+        at = tar_put(arc, at, cut, '0', "F", 1);
+        test_make_memio(&io, &m, arc, sizeof arc);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(cap.count == 1 && cap.info[0].name_len == dl + 2 &&
+              memcmp(cap.info[0].name, fname, dl + 2) == 0);
+        CHECK(cap.rlen[0] == 3 && memcmp(cap.rsrc[0], "res", 3) == 0);
+    }
 }
 
 /* A zip's end-of-central-directory comment, which the engine read past

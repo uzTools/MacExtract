@@ -159,6 +159,23 @@ static uint8_t *tar_slots(UncCtx *c, uint8_t **pl, uint32_t *pcap)
     return *pl;
 }
 
+/* The `path` of a pax header in b[0..n): where its value starts and,
+ * in *vl, how long it is (to a NUL); 0 where there is none. */
+static uint32_t tar_pax_path(const uint8_t *b, uint32_t n, uint32_t *vl)
+{
+    uint32_t r = 0, key, val, end, i;
+    *vl = 0;
+    while (r < n && tar_pax_rec(b, n, r, &key, &val, &end)) {
+        if (tar_key(b + key, val - 1 - key, "path")) {
+            for (i = 0; val + i < end - 1 && b[val + i]; i++) {}
+            *vl = i;
+            return val;
+        }
+        r = end;
+    }
+    return 0;
+}
+
 /* bsdtar's sidecar, `._name` just before `name` (unc_sidecar.c): what is
  * kept between the two members. Allocated at the first member named as a
  * sidecar, so a tar without one pays nothing. */
@@ -179,7 +196,8 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
                     uint8_t *buf, uint32_t cap)
 {
     TarSide *ts = *pts;
-    uint32_t n2, left = len;
+    uint32_t n2, left = len, xo = 0, xl = 0;
+    uint8_t *np;
     unc_off_t at = pos + 512;
     int dir2, t2, k2;
     int64_t sz;
@@ -192,7 +210,9 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
     }
     /* Over a pax header or two, which bsdtar writes for a member whose
      * name or times ustar cannot hold: the member they describe is the
-     * one the sidecar must name. */
+     * one the sidecar must name, by the `path` they give it where they
+     * give one (read into `buf`, which the sidecar's own bytes use only
+     * after this). */
     for (k2 = 0; ; k2++) {
         if (next < 0 || (uint64_t)next > (uint64_t)UNC_OFF_MAX - 512 ||
             unc_read_at(c->io, (unc_off_t)next, ts->h, 512) != UNC_OK ||
@@ -202,13 +222,26 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
         if ((t2 != 'x' && t2 != 'g') || k2 == 2) break;
         sz = tar_octal(ts->h + 124, 12);
         if (sz < 0) return 0;
+        if (t2 == 'x') {
+            xl = 0;
+            if (sz <= (int64_t)cap &&
+                unc_read_at(c->io, (unc_off_t)next + 512, buf, (int32_t)sz)
+                    == UNC_OK)
+                xo = tar_pax_path(buf, (uint32_t)sz, &xl);
+        }
         next += 512 + ((sz + 511) & ~(int64_t)511);
     }
-    n2 = tar_path(ts->h, ts->path, &dir2);
+    if (xl) {
+        np = buf + xo;
+        n2 = tar_norm(np, xl, ts->h[156] == '5', &dir2);
+    } else {
+        np = ts->path;
+        n2 = tar_path(ts->h, np, &dir2);
+    }
     if (!dir2 && ((t2 != '0' && t2 != 0) ||
                   tar_octal(ts->h + 124, 12) > (int64_t)UNC_MAC_MAX))
         return 0;
-    if (!unc_side_of(path, plen, ts->path, n2)) return 0;
+    if (!unc_side_of(path, plen, np, n2)) return 0;
     unc_ad_init(&ts->cap, len, c->al);
     while (left > 0) {
         uint32_t k = left < cap ? left : cap;
