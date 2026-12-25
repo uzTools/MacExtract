@@ -11,7 +11,68 @@
 set -e
 cd "$(dirname "$0")"
 
+# A skip prints one line mid-log and the run still ended green, which is how
+# the ShrinkIt harness went unrun in every run from 16c72267 to 2026-12-24
+# and the real-arc cases for weeks before it (DECISIONS.md 2026-11-10, *the
+# encoder make clean deleted*). So the run is made twice over: this outer
+# shell runs the steps below as an inner one, keeps everything it prints,
+# and only then gives the verdict. Every line saying a step skipped
+# something ("skip", "skipped", "skipping", "SKIP", or "N fixtures absent")
+# is listed at the end, and one that matches no entry of CI_SKIP_OK FAILS
+# the run. The list is what skips on the maintainer's machine with every
+# reference fetched, each entry with its reason; a skip that is not on it
+# is a lane that did not run.
+#
+#   - sdmodule: one corpus block of the five is stored, so there is no
+#     module to run it through (tools/sdmodule/run_sdmodule.py). Pinned at
+#     ONE: a second block skipped is a module that went missing.
+CI_SKIP_OK='^sdmodule: corpus blocks: [0-9]+ byte-exact against the module, 0 wrong, 1 skipped \(stored, or no module for the method\)$'
+if [ -z "${CI_INNER:-}" ]; then
+    mkdir -p .tmp
+    CI_LOG=.tmp/ci-run.$$.log
+    { CI_INNER=1 sh "./$(basename "$0")" "$@"; echo $? > "$CI_LOG.rc"; } 2>&1 \
+        | tee "$CI_LOG"
+    rc=$(cat "$CI_LOG.rc" 2>/dev/null || echo 1)
+    rm -f "$CI_LOG.rc"
+    if [ "$rc" -ne 0 ]; then rm -f "$CI_LOG"; exit "$rc"; fi
+    printf '%s\n' "$CI_SKIP_OK" | grep -v '^$' > "$CI_LOG.ok"
+    { grep -i -w -E 'skip(s|ped|ping)?' "$CI_LOG"
+      grep -E '\([1-9][0-9]* fixtures? absent\)' "$CI_LOG"; } \
+        > "$CI_LOG.skips" || true
+    grep -v -E -f "$CI_LOG.ok" "$CI_LOG.skips" > "$CI_LOG.bad" || true
+    n=$(wc -l < "$CI_LOG.skips"); nbad=$(wc -l < "$CI_LOG.bad")
+    echo "CI: $n skip line(s), $((n - nbad)) on the allow-list (CI_SKIP_OK):"
+    sed 's/^/    /' "$CI_LOG.skips"
+    if [ "$nbad" -ne 0 ]; then
+        echo "CI: FAILED: $nbad skip(s) not on ci.sh's allow-list:"
+        sed 's/^/    /' "$CI_LOG.bad"
+        rm -f "$CI_LOG" "$CI_LOG.ok" "$CI_LOG.skips" "$CI_LOG.bad"
+        exit 1
+    fi
+    rm -f "$CI_LOG" "$CI_LOG.ok" "$CI_LOG.skips" "$CI_LOG.bad"
+    echo "CI: all green"
+    exit 0
+fi
+
 fail() { echo "CI: FAILED: $*" >&2; exit 1; }
+
+# Each step's elapsed seconds, printed as it ends and sorted at the end of
+# the run: a run is forty minutes, and nothing said where they went.
+CI_TIMES=""
+CI_STEP=""
+CI_TAB=$(printf '\t')
+step() {
+    now=$(date +%s)
+    if [ -n "$CI_STEP" ]; then
+        echo "--- $((now - CI_STEP_T)) s: $CI_STEP"
+        CI_TIMES="$CI_TIMES$((now - CI_STEP_T))$CI_TAB$CI_STEP
+"
+    fi
+    CI_STEP="$1"
+    CI_STEP_T=$now
+    if [ -n "$1" ]; then echo "=== $1 ==="; fi
+}
+CI_T0=$(date +%s)
 
 # Every `make` below compiled one object at a time: the eight native builds
 # were 169 s of a 24-minute run on a two-core machine. The Makefile is safe
@@ -22,43 +83,43 @@ fail() { echo "CI: FAILED: $*" >&2; exit 1; }
 MAKEFLAGS="-j$(nproc)"
 export MAKEFLAGS
 
-echo "=== documentation invariants ==="
+step "documentation invariants"
 python3 tools/check_docs.py || fail "documentation checks"
 
 # A function that always returns a tuple, tested for truthiness: the test
 # cannot fail, and Python says nothing. Cheap, so it runs beside the docs
 # check (DECISIONS.md 2026-09-25, *the skip that could not fire, again*).
-echo "=== tuple-truth lint ==="
+step "tuple-truth lint"
 python3 tools/check_tuple_truth.py || fail "tuple-truth lint"
 
 # The three CRC tables said "generated mechanically from the polynomials"
 # for months with nothing checking it. This rebuilds all three from the
 # PUBLISHED polynomial and compares 768 entries; --selftest bends one
 # entry of each first, so a pass means something.
-echo "=== CRC tables are their polynomials ==="
+step "CRC tables are their polynomials"
 python3 tools/check_crc_tables.py --selftest || fail "CRC table check"
 
 # NOTICE is the only inventory of borrowed code since 2026-09-27. A prose
 # list goes stale the moment a file sheds its last citation, and three
 # files were recorded as shed while still carrying one. This fails both
 # ways: on a file that gains a citation, and on one that loses its last.
-echo "=== provenance inventory matches the source ==="
+step "provenance inventory matches the source"
 python3 tools/check_provenance.py --selftest || fail "provenance inventory"
 
 # A format with no row in mac/ovl_shim.c's gRun fails on the Macintosh
 # only, as an error of no name; nothing on Linux reaches ovl_run. This reads
 # the two tables that set UncCtx.fmt; --selftest removes each row in turn.
-echo "=== every format sent to ovl_run has a gRun row ==="
+step "every format sent to ovl_run has a gRun row"
 python3 tools/check_ovl_rows.py --selftest || fail "gRun rows"
 
 # A 64K ROM lacks the routines the 128K ROM added, and called there each
 # bombs; no host suite and no 128K-ROM tier can see it, and two went in
 # unseen on 2026-12-19 (DECISIONS.md 2026-12-24, *the calls a 64K ROM
 # lacks, grepped*). Every call is behind ROM85 or says why it is safe.
-echo "=== every call a 64K ROM lacks is guarded ==="
+step "every call a 64K ROM lacks is guarded"
 python3 tools/check_rom64.py --selftest || fail "64K ROM calls"
 
-echo "=== variant 1: sanitizers (ASan+UBSan+alignment) ==="
+step "variant 1: sanitizers (ASan+UBSan+alignment)"
 make clean >/dev/null
 make BUILD=build/san \
      CFLAGS="-O1 -g -fsanitize=address,undefined,alignment -fno-sanitize-recover=all" \
@@ -155,8 +216,11 @@ python3 tools/run_walk.py --probe build/san/walk_probe \
 # columns, no emulator and no ROM — seconds. Its four EXPECT_* sets fail
 # in both directions, so a walk that regresses and a walk that is fixed
 # both say so. Skips cleanly without hfsutils.
-python3 tools/vmac/walkprobe.py --check > /dev/null \
-    || fail "volume-walk probe (tools/vmac/walkprobe.py --check)"
+# Its report goes to a file, not the log; its SKIP line (no hfsutils) is
+# repeated so that the skip gate sees it.
+python3 tools/vmac/walkprobe.py --check > build/san/walkprobe.txt \
+    || { cat build/san/walkprobe.txt; fail "volume-walk probe (tools/vmac/walkprobe.py --check)"; }
+grep -i -w 'skip' build/san/walkprobe.txt || true
 # Now Compress's offset-delta search (tests/harness/run_now.py), its READER half, graded by the container's own
 # arithmetic rather than by this engine: rebase a generated archive's
 # block table and require tools/derive_now.py to get the same blocks back
@@ -221,8 +285,11 @@ python3 tools/sandbox.py --selftest >/dev/null || fail "sandbox self-test"
 # adding the file; removing a format removes its harnesses with it.
 python3 tools/check_harnesses.py --selftest || fail "the harness list"
 for h in tests/harness/run_*.py; do
+    t=$(date +%s)
     python3 "$h" --macextract build/san/macextract \
         || fail "$h ($(python3 tools/check_harnesses.py --of "$h"))"
+    CI_TIMES="$CI_TIMES$(($(date +%s) - t))$CI_TAB  (in variant 1) $h
+"
 done
 # The Finder metadata beyond type, creator and flags (`l --meta`): FInfo
 # and FXInfo whole, the backup date, the lock and the Get Info comment,
@@ -247,7 +314,7 @@ python3 tools/run_meta.py --cli build/san/macextract --corpus --expander \
 python3 tools/run_depth.py --macextract build/san/macextract \
     || fail "folder-depth limit tests"
 
-echo "=== variant 1b: sampled inverse BWT (forced, + budget) ==="
+step "variant 1b: sampled inverse BWT (forced, + budget)"
 # The Arsenic decoder falls back to a sampled occurrence index when the
 # 4-bytes-per-byte transform vector does not fit. It is chosen by an
 # allocation failing, so an unconstrained run never reaches it: force it,
@@ -301,7 +368,7 @@ make BUILD=build/ars1 \
 python3 tools/run_diff.py --macextract build/ars1/macextract \
     --format "StuffIt 5" --max-size 100000 || fail "StuffIt 5 diff at target=1"
 
-echo "=== variant 1c: the LZW length escape (forced) ==="
+step "variant 1c: the LZW length escape (forced)"
 # unc_lzw.c keeps each string's length in one byte and walks up the
 # parents when it saturates. The longest string in the corpus is 223
 # bytes, so no fixture reaches that walk: move the saturation point to 4
@@ -316,7 +383,7 @@ make BUILD=build/lzwlen CFLAGS="-O1 -g -fsanitize=address,undefined,alignment \
 MACEXTRACT=build/lzwlen/macextract sh tests/run_diff.sh \
     || fail "diff tests (LZW length escape)"
 
-echo "=== variant 1d: the method-14 sort stack (forced) ==="
+step "variant 1d: the method-14 sort stack (forced)"
 # sit14_sort defers the larger half of each partition, so the pending
 # ranges cannot pass log2 of the alphabet — 7 at the format's largest,
 # against 16 available — and no archive reaches the guard. A build at 4
@@ -335,9 +402,11 @@ if [ -f fixtures/synth-sit14.sit ]; then
     fi
     ./build/san/macextract t fixtures/synth-sit14.sit >/dev/null 2>&1 \
         || fail "the default method-14 sort stack must pass the fixture"
+else
+    echo "method-14 sort stack: no fixtures/synth-sit14.sit, skipped"
 fi
 
-echo "=== variant 3b: Mac sink (native ASan + big-endian m68k) ==="
+step "variant 3b: Mac sink (native ASan + big-endian m68k)"
 sh tests/run_mac_sink.sh || fail "mac sink tests"
 
 # Arsenic divides with an inline divu.w on a 68000 and in C elsewhere, so
@@ -345,7 +414,7 @@ sh tests/run_mac_sink.sh || fail "mac sink tests"
 # build on all three inverse-BWT rungs (tests/run_arsenic_m68k.sh). Without
 # the one-step correction after the shifted estimate it fails 16 of 32
 # fixtures (TESTING.md, *Arsenic's divu, under qemu-m68k*).
-echo "=== variant 3e: Arsenic's divu, big-endian m68k ==="
+step "variant 3e: Arsenic's divu, big-endian m68k"
 sh tests/run_arsenic_m68k.sh || fail "Arsenic m68k lane"
 
 # The OVERLAY LOADER, which no suite here reached until 2026-09-26. The
@@ -358,10 +427,10 @@ sh tests/run_arsenic_m68k.sh || fail "Arsenic m68k lane"
 # be caught, because a suite this new has not yet earned the benefit of the
 # doubt (tests/ovlbox/README.md, TESTING.md *The overlay loader, off the
 # Macintosh*). Skips cleanly without the cross-compiler or qemu-m68k.
-echo "=== variant 3c: the overlay loader, off the Macintosh ==="
+step "variant 3c: the overlay loader, off the Macintosh"
 sh tests/run_overlay_host.sh --mutate || fail "overlay loader (host lane)"
 
-echo "=== variant 2: 32-bit (-m32) ==="
+step "variant 2: 32-bit (-m32)"
 if echo 'int main(void){return 0;}' | gcc -m32 -x c - -o build/m32probe 2>/dev/null; then
     rm -f build/m32probe
     make BUILD=build/m32 CFLAGS="-O2 -m32" all >/dev/null || fail "-m32 build"
@@ -371,7 +440,7 @@ else
     echo "CI: -m32 unavailable, skipping 32-bit variant"
 fi
 
-echo "=== variant 3: release build (warnings are errors) ==="
+step "variant 3: release build (warnings are errors)"
 make BUILD=build/rel CFLAGS="-O2 -Werror" all >/dev/null || fail "release build"
 ./build/rel/unit_tests || fail "unit tests (release)"
 
@@ -381,7 +450,7 @@ make BUILD=build/rel CFLAGS="-O2 -Werror" all >/dev/null || fail "release build"
 # same fixtures and the same oracle. The width that ships to a Mac is
 # not allowed to be the width nothing runs. (DECISIONS.md 2026-08-28,
 # *what a width costs*.)
-echo "=== variant 5: 32-bit container offsets (the Macintosh width) ==="
+step "variant 5: 32-bit container offsets (the Macintosh width)"
 make BUILD=build/off32 OFFDEFS= \
      CFLAGS="-O1 -g -fsanitize=address,undefined,alignment -fno-sanitize-recover=all" \
      all >/dev/null || fail "32-bit offset build"
@@ -394,7 +463,7 @@ MACEXTRACT=build/off32/macextract sh tests/run_robustness.sh \
 python3 tools/run_sizelimits.py --macextract build/off32/macextract \
     || fail "size-limit tests (32-bit offsets)"
 
-echo "=== variant 4: Retro68 Mac shell (compile-only, optional) ==="
+step "variant 4: Retro68 Mac shell (compile-only, optional)"
 sh tools/build_mac.sh || fail "mac build"
 
 # dist/ is a committed binary and the only download this project offers, and
@@ -413,6 +482,8 @@ if [ -f build/mac/MacExtract.bin ]; then
        as the change to mac/ or src/ (CLAUDE.md, Rules). Re-read dist/README.txt
        while you are there."
     echo "dist: MacExtract.bin matches the build ($built)"
+else
+    echo "dist: no build/mac/MacExtract.bin (no Retro68), comparison skipped"
 fi
 
 # The double-click helpers (companion/) were built by nothing here until
@@ -420,7 +491,7 @@ fi
 # being one segment, or grew, passed every run. This builds one and reads
 # what the Finder needs off the file; whether it hands an archive on is the
 # emulator's (DECISIONS.md 2026-11-03, *the gate a helper commit has*).
-echo "=== companion: the double-click helper ==="
+step "companion: the double-click helper"
 python3 tools/check_helpers.py || fail "the double-click helper"
 
 # Nothing watched the application's SIZE until 2026-09-23, and it moved
@@ -440,7 +511,7 @@ python3 tools/check_app_size.py build/mac/MacExtract.code.bin \
 # carries 15 in one image, so 3c alone does not cover them. They cannot be
 # CALLED here (measured: SIGSEGV); executing them is the emulator tiers'
 # (DECISIONS.md 2026-09-26, *the loader that could be run after all*).
-echo "=== variant 3d: the SHIPPED overlay images, through the real loader ==="
+step "variant 3d: the SHIPPED overlay images, through the real loader"
 sh tests/run_overlay_host.sh --shipped-only || fail "shipped overlay images"
 
 # variant 4b, added 2026-09-09: the OVERLAY configuration, EAGER — the
@@ -448,7 +519,7 @@ sh tests/run_overlay_host.sh --shipped-only || fail "shipped overlay images"
 # above and left this unlinkable, a resident decoder calling unc_lzah_decode
 # which lives in the codecs image, because ci.sh built only the configuration
 # without overlays. A feature that IS a build configuration has to be built.
-echo "=== variant 4b: the overlay configuration, eager ==="
+step "variant 4b: the overlay configuration, eager"
 UNC_AT_OVERLAY=1 sh tools/build_mac.sh || fail "overlay build (eager)"
 
 # The shipped lane's budgets are made OF the image sizes, one per format
@@ -463,11 +534,13 @@ python3 tools/run_tiers.py --check-images \
 # *the chain nobody had re-derived*). It builds the shipped configuration
 # itself, so it needs Retro68 and nothing above.
 if [ -x "${RETRO68:-/opt/Retro68-build/toolchain}/bin/m68k-apple-macos-gcc" ]; then
-    echo "=== the 68000 call depth: the engine's deepest chain <= 4,096 B ==="
+    step "the 68000 call depth: the engine's deepest chain <= 4,096 B"
     python3 tools/stack_depth.py --selftest || fail "stack_depth selftest"
     python3 tools/stack_depth.py --limit 4096 > build/stack_depth.txt 2>&1 \
         || { cat build/stack_depth.txt; fail "the engine's call depth (tools/stack_depth.py)"; }
     sed -n 3p build/stack_depth.txt
+else
+    echo "the 68000 call depth: no Retro68 m68k-apple-macos-gcc, skipped"
 fi
 
 # variant 4c: the LAZY lifetime — the same fifteen images, one resource
@@ -476,7 +549,7 @@ fi
 # 2026-09-25, and because neither tree compiled the other, the same
 # build-staleness fix had to be found and written twice, days apart. An
 # unbuilt variant is a variant that rots.
-echo "=== variant 4c: the overlay configuration, lazy ==="
+step "variant 4c: the overlay configuration, lazy"
 UNC_AT_OVERLAY=1 UNC_OVL_LAZY=1 UNC_MAC_BUILD_DIR=build/mac-lazy \
     sh tools/build_mac.sh || fail "overlay build (lazy)"
 
@@ -487,7 +560,7 @@ UNC_AT_OVERLAY=1 UNC_OVL_LAZY=1 UNC_MAC_BUILD_DIR=build/mac-lazy \
 # 4 B over its own ratchet, green everywhere else because that file is in an
 # overlay in both shipped lifetimes (DECISIONS.md 2026-09-26). A control that
 # is not built is not a control.
-echo "=== variant 4d: the overlay configuration, resident control ==="
+step "variant 4d: the overlay configuration, resident control"
 UNC_AT_OVERLAY=1 UNC_OVL_RESIDENT=1 UNC_MAC_BUILD_DIR=build/mac-resident \
     sh tools/build_mac.sh || fail "overlay build (resident control)"
 
@@ -509,18 +582,23 @@ python3 tools/run_tiers.py --check-saved \
 # shipped build's ceilings, which are not this build's.
 AT_CMAKE="${RETRO68:-/opt/Retro68-build/toolchain}/m68k-apple-macos/cmake/retro68.toolchain.cmake"
 if [ -f "$AT_CMAKE" ]; then
-    echo "=== variant 4e: the autotest application, as the emulator tiers build it ==="
+    step "variant 4e: the autotest application, as the emulator tiers build it"
     UNC_MAC_AUTOTEST=1 cmake -B build/mac-autotest-ci -S mac \
         -DCMAKE_TOOLCHAIN_FILE="$AT_CMAKE" -DCMAKE_BUILD_TYPE=Release >/dev/null \
         && UNC_MAC_AUTOTEST=1 cmake --build build/mac-autotest-ci -- -j"$(nproc)" >/dev/null \
         || fail "autotest application build"
+else
+    echo "variant 4e: no Retro68 toolchain file, the autotest build skipped"
 fi
 
-# A skip prints one line mid-log and the run still ends green, which is how
-# the real-arc cases went unrun for weeks (DECISIONS.md 2026-11-10, *the
-# encoder make clean deleted*). Said again where it is read.
-if [ -n "$(python3 tools/arc_bin.py)" ]; then
-    echo "CI: all green"
-else
-    echo "CI: all green, WITHOUT the real-arc cases (run tools/get_arc.sh once)"
+# The real-arc cases' skip, said where the skip gate at the top reads it.
+if [ -z "$(python3 tools/arc_bin.py)" ]; then
+    echo "real-arc cases: no arc encoder, skipped (run tools/get_arc.sh once)"
 fi
+step ""
+echo "CI: step times, slowest first ($(($(date +%s) - CI_T0)) s in all):"
+printf '%s' "$CI_TIMES" | sort -t "$CI_TAB" -k1,1nr \
+    | while IFS="$CI_TAB" read -r secs what; do
+          printf '  %6d s  %s\n' "$secs" "$what"
+      done
+echo "CI: every step passed"
