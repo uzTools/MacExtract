@@ -22,6 +22,7 @@ import sys, os, zlib, json, struct, subprocess, tempfile, shutil
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from decode_grid import decode
+import cliexit  # noqa: E402
 
 # The reference is the SAME engine's Linux CLI, single-level (`-nr`): the
 # AUTOTEST build calls RunExtract once and has no auto-unwrap loop, so `-nr`
@@ -235,9 +236,21 @@ def expected_from_fixture(fixture):
                  "takes that binary away)" % os.path.normpath(CLI))
     tmp = tempfile.mkdtemp()
     try:
-        subprocess.run([CLI, "x", "-nr", "--forks", "hidden", fixture,
-                        "-o", tmp],
-                       capture_output=True, timeout=180)
+        r = subprocess.run([CLI, "x", "-nr", "--forks", "hidden", fixture,
+                            "-o", tmp],
+                           capture_output=True, timeout=180)
+        # Its exit matters: a reference that refuses the file is the
+        # "unsupported by engine" expectation below, and one that did not
+        # RUN — a crash, or a binary that exits 1 saying nothing, like a
+        # stale or wrong CLI — is a harness error. Until 2026-12-24 it was
+        # never read, and CLI=/bin/false graded a Mac that extracted
+        # nothing as a PASS.
+        if r.returncode != 0:
+            why = cliexit.refusal(r, "macextract: ")
+            if why:
+                sys.exit("vmac_check: the reference CLI %s did not run on "
+                         "%s: %s" % (os.path.normpath(CLI),
+                                     os.path.basename(fixture), why))
         return aggregate_dir(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
