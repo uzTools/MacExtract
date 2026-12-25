@@ -24,6 +24,18 @@ Six generators, seeded and reproducible:
      2 draw a seed out of ~950 fixtures, so a format whose only specimen
      is a small synthetic one is fuzzed by nothing in practice.
 
+  7. damage (OFF unless --damage-share N or --damage-only): a structured
+     edit of a fixture's own fields. The fixture is unwrapped to the
+     archive inside it, the 16- and 32-bit big- and little-endian values
+     in its first 512 bytes and around each entry name the listing
+     reports that look like a size, offset or count are the candidates,
+     and ONE is set to 0, 1, 0x7FFFFFFF, 0xFFFFFFFF, the file's size or
+     its own offset. It draws from its own generator (seed ^ 0xDA), so
+     leaving it off changes none of the other six's cases. What it
+     CANNOT see: a field no value of those six reaches (a CRC fails
+     first, a length that must agree with another one), a field outside
+     the windows, and a header the listing does not name.
+
 Every case runs `macextract t --budget 4194304 -p <password>` (the
 sanitizer build) with a timeout. The budget is in BYTES — `4M` means
 4 MiB since 2026-11-07, and was four bytes before, when anything after
@@ -490,6 +502,104 @@ def mutate(data, rng):
     return bytes(buf)
 
 
+# ---------------------------------------------------------------------
+# Generator 7, structured damage.
+DAMAGE_ENVELOPES = ("MacBinary", "BinHex", "AppleSingle", "AppleDouble",
+                    "yEnc", "uuencode", "MIME", "btoa")
+DAMAGE_NAMEWIN = (96, 32)       # bytes before and after an entry's name
+DAMAGE_FIRST = 512
+
+
+def _run(cmd, timeout=120):
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+
+
+def damage_prepare(cli, path, tmp, n):
+    """(archive bytes, windows) for one fixture, or None.
+
+    The archive is the fixture, or the largest file `x` unwraps from it
+    when it is an envelope (a BinHex file's fields are encoded, a
+    MacBinary's are one header and a fork). The windows are (lo, hi)
+    byte ranges: the first 512 bytes, and around each place an entry
+    name from `l --raw-names` is found in the bytes.
+    """
+    r = _run([cli, "sniff", path])
+    if r is None or r.returncode != 0:
+        return None
+    fmt = r.stdout.decode("latin-1").strip().split("\n")[0]
+    src = path
+    if fmt.startswith(DAMAGE_ENVELOPES):
+        out = os.path.join(tmp, "dmg-unwrap-%d" % n)
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        if _run([cli, "x", "-o", out, path]) is None:
+            return None
+        best = None
+        for dp, _d, fs in os.walk(out):
+            for f in fs:
+                q = os.path.join(dp, f)
+                if best is None or os.path.getsize(q) > os.path.getsize(best):
+                    best = q
+        if best is None or os.path.getsize(best) == 0:
+            return None
+        src = best
+    data = open(src, "rb").read()
+    if len(data) < 16:
+        return None
+    wins = [(0, min(len(data), DAMAGE_FIRST))]
+    r = _run([cli, "l", "--raw-names", src])
+    if r is not None and r.returncode == 0:
+        for line in r.stdout.split(b"\n")[1:]:
+            parts = line.split(None, 4)
+            if len(parts) < 5:
+                continue
+            name = parts[4].rstrip(b"\r").split(b"/")[-1]
+            if not name:
+                continue
+            at = data.find(name)
+            if at >= 0:
+                wins.append((max(0, at - DAMAGE_NAMEWIN[0]),
+                             min(len(data), at + len(name)
+                                 + DAMAGE_NAMEWIN[1])))
+    return data, wins
+
+
+def damage_fields(data, wins):
+    """Every (offset, width, byteorder) in the windows whose value could be
+    a size, an offset or a count: nonzero, and no more than twice the file."""
+    seen = set()
+    out = []
+    lim = 2 * len(data)
+    for lo, hi in wins:
+        for off in range(lo, hi):
+            for width in (2, 4):
+                if off + width > len(data):
+                    continue
+                for order in ("big", "little"):
+                    if (off, width, order) in seen:
+                        continue
+                    seen.add((off, width, order))
+                    v = int.from_bytes(data[off:off + width], order)
+                    if 0 < v <= lim:
+                        out.append((off, width, order))
+    return out
+
+
+def damage_case(data, wins, rng):
+    fields = damage_fields(data, wins)
+    if not fields:
+        return None
+    off, width, order = fields[rng.randrange(len(fields))]
+    values = [0, 1, 0x7FFFFFFF, 0xFFFFFFFF, len(data), off]
+    v = values[rng.randrange(len(values))] & ((1 << (8 * width)) - 1)
+    buf = bytearray(data)
+    buf[off:off + width] = v.to_bytes(width, order)
+    return bytes(buf), "%+d %db%s=0x%x" % (off, width * 8, order[0], v)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--macextract",
@@ -536,6 +646,17 @@ def main():
     ap.add_argument("--no-stream", action="store_true",
                     help="leave the stream seeds out altogether, which is "
                          "what this did before 2026-10-05")
+    ap.add_argument("--damage-share", type=int, default=0, metavar="N",
+                    help="generator 7, structured damage, on one case in N "
+                         "(default 0: off, so the other six's cases are "
+                         "what they were)")
+    ap.add_argument("--damage-only", action="store_true",
+                    help="every case structured damage")
+    ap.add_argument("--damage-match", action="append", default=[],
+                    metavar="SUBSTR", help="damage only fixtures whose file "
+                    "name contains one of these (repeatable): aims the "
+                    "generator at one format, as the other generators' "
+                    "--crypt-kind and --stream-shape do")
     ap.add_argument("--keep-dir", default=ROOT,
                     help="where a failing case is kept (default: the repo "
                          "root, where somebody will notice it)")
@@ -587,11 +708,36 @@ def main():
                  else "inside their declared streams"))
         ncrypt = 0
         nstream = 0
+        ndamage = 0
+        drng = random.Random(args.seed ^ 0xDA)
+        dprep = {}
+        dseeds = [x for x in seeds if not args.damage_match or
+                  any(m in os.path.basename(x) for m in args.damage_match)]
+        if not dseeds:
+            print("fuzz: --damage-match names no fixture", file=sys.stderr)
+            return 1
         for i in range(args.iterations):
+            dmg = None
+            if args.damage_only or (args.damage_share > 0
+                                    and drng.randrange(args.damage_share)
+                                    == 0):
+                # Draw fixtures until one unwraps to something with fields.
+                for _try in range(20):
+                    src = dseeds[drng.randrange(len(dseeds))]
+                    if src not in dprep:
+                        dprep[src] = damage_prepare(args.macextract, src,
+                                                    tmp, len(dprep))
+                    if dprep[src] is not None:
+                        dmg = damage_case(dprep[src][0], dprep[src][1], drng)
+                        if dmg is not None:
+                            dmg = (src,) + dmg
+                            break
             # A quarter of the run is the ciphers, because they are a
             # quarter of nothing otherwise: ten encrypted seeds among
             # ~950 fixtures would be drawn about once in 150.
-            if args.stream_only:
+            if dmg:
+                kind = 6
+            elif args.stream_only:
                 kind = 5
             else:
                 kind = 3 if args.crypt_only or rng.randrange(4) == 3 \
@@ -614,13 +760,17 @@ def main():
             # The stream generator takes a twentieth as well, and from
             # the SAME draw, so adding it did not change how often the
             # Now Compress one fires.
-            if kind not in (3, 5):
+            if kind not in (3, 5, 6):
                 share = rng.randrange(20)
                 if share == 0 and nowfiles:
                     kind = 4
                 elif share == 1 and streams:
                     kind = 5
-            if kind == 3:
+            if kind == 6:
+                ndamage += 1
+                blob = dmg[1]
+                note = "%s %s" % (os.path.basename(dmg[0]), dmg[2])
+            elif kind == 3:
                 # Round robin, not a random choice: a quarter of 150 is
                 # 37 cases and there are ten shapes to get through, so
                 # drawing them would leave one of the ten unfuzzed
@@ -687,7 +837,8 @@ def main():
                 bad += 1
                 keep = keep_case(path, args.keep_dir,
                                  f"fuzz-hang-{args.seed}-{i}.bin")
-                print(f"FUZZ HANG at iteration {i}, kept {keep}")
+                print(f"FUZZ HANG at iteration {i}, kept {keep}"
+                      + (f" ({note})" if kind == 6 else ""))
                 continue
             if r.returncode < 0 or r.returncode > 1 or \
                b"Sanitizer" in r.stderr or b"runtime error" in r.stderr:
@@ -695,11 +846,13 @@ def main():
                 keep = keep_case(path, args.keep_dir,
                                  f"fuzz-crash-{args.seed}-{i}.bin")
                 print(f"FUZZ FAIL at iteration {i} "
-                      f"(exit {r.returncode}), kept {keep}")
+                      f"(exit {r.returncode}), kept {keep}"
+                      + (f" ({note})" if kind == 6 else ""))
                 print(r.stderr.decode("utf-8", "replace")[:400])
 
     print(f"fuzz: {args.iterations} cases, {ncrypt} of them encrypted, "
           f"{nstream} of them a named stream seed, "
+          f"{ndamage} of them structured damage, "
           f"{bad} failures (seed {args.seed})")
     return 1 if bad else 0
 
