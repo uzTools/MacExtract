@@ -173,6 +173,7 @@ def lane_real(macextract, bad, with_gzip):
             bad.append("%s: sniff says %r, not %r" % (fn, got, OURNAME))
         version, sqpn, recs = _ds.directory(blob)
         want, collide = {}, set()
+        owner, refused = {}, set()
         for rec, member_path in zip(recs, _ds.paths(recs)):
             if rec["folder"]:
                 continue
@@ -191,14 +192,19 @@ def lane_real(macextract, bad, with_gzip):
                                   len(fork), declared))
                 if member_path + suffix in want:
                     collide.add(member_path + suffix)
+                    refused.add(member_path)
                 want[member_path + suffix] = fork
+                owner[member_path + suffix] = member_path
         with tempfile.TemporaryDirectory() as tmp:
             rc, files, err = extract(macextract, path, tmp)
             # `-nr` writes a resource fork as NAME.rsrc, and `Iconf
             # Display` holds a member called `bullseye π` and another
             # called `bullseye π.rsrc`: two members of one real package
             # that want one output file. The engine must REFUSE the
-            # second rather than overwrite the first, per entry.
+            # second rather than overwrite the first, per entry: the
+            # whole entry, since 2026-12-25 (the path is asked at the
+            # entry's start, so a member refused for its data fork leaves
+            # no resource fork beside the file the user already has).
             if collide:
                 if rc == 0:
                     bad.append("%s: %s is claimed by two members and the "
@@ -212,6 +218,12 @@ def lane_real(macextract, bad, with_gzip):
                 bad.append("%s: exit %d: %s" % (fn, rc, err[:200]))
             for name, fork in sorted(want.items()):
                 if name in collide:
+                    continue
+                if owner[name] in refused:
+                    if name in files:
+                        bad.append("%s: %r came out beside a fork of the "
+                                   "same member the engine refused"
+                                   % (fn, name))
                     continue
                 n += 1
                 if name not in files:
