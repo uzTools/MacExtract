@@ -722,7 +722,18 @@ anything about the suite.**
    `tools/synth_crypt.py` wrote and runs `macextract x -p` on it, a fifth
    that repairs the checksum it breaks in a Now Compress block, and a
    sixth that mutates a NAMED seed inside the ranges its generator calls
-   compressed. Nonzero exits are fine, signals/sanitizer aborts/hangs
+   compressed. A seventh, OFF unless asked for (`--damage-share N`,
+   `--damage-only`), damages a FIELD and not bytes: one 16- or 32-bit
+   value, of either byte order, in a fixture's first 512 bytes or beside
+   a name its listing reports, set to 0, 1, 0x7FFFFFFF, 0xFFFFFFFF, the
+   file's size or its own offset. It finds nothing in 600 cases
+   (2026-12-25) and **did not find, on the tree of 2026-12-23, any of the
+   three walk defects it was written after** (6,000 cases on their own
+   formats, 12,000 on one ARC): ARC's needed a size of exactly −29, which
+   is none of the six values. What shows it can report is a planted abort
+   on 0x7FFFFFFF in the ARC walk, found in 5 of 4,000 cases. So it stays
+   out of the smoke run; *Fuzzing the walks* below is what does see
+   them. Nonzero exits are fine, signals/sanitizer aborts/hangs
    fail. Every CI run does a 150-case smoke (`-n 150 --seed 7`), a
    quarter of it the ciphers, in ~3 s. A failing case is moved to
    `--keep-dir` with `shutil.move` (an `os.replace` across filesystems
@@ -4605,6 +4616,40 @@ each floppy's Read Me against `docs/floppy-read-me.txt`, each `.dsk`
 against its `.img`: nothing compared them after `make_dist.sh`'s own
 check. About 3 seconds; needs hfsutils, and exits 1 without it. Run after
 `make_dist.sh`; what it cannot see is its header's.
+
+## Fuzzing the walks (`tools/fuzz/fz_walk.c`, not in `ci.sh`)
+
+Every memory or hang defect the review of 2026-12-23 found was in a
+container WALK, which the decoder targets below never run. `fz_walk_list`
+and `fz_walk_test` hand libFuzzer's bytes to `unc_extract` as a whole file,
+with `list_only` or `test_only`; the input's param byte picks `long_name`
+NULL (the Macintosh shell's) or a 64 KB buffer (the CLI's), and its budget
+byte caps the allocator.
+
+    FZ_ONLY=walk sh tools/fuzz/build.sh          # OFFDEFS= for 32-bit offsets
+    python3 tools/fuzz/make_walk_seeds.py        # 104 seeds: two small fixtures a format
+    python3 tools/fuzz/run.py --seconds 600 --jobs 1 walk_list walk_test
+
+**A hang is counted, not waited for**: the walk is stopped and the input
+reported when it makes more than n/8 + 64 progress callbacks, n/16 + 64
+entries, or reads more than 64n + 256 KB, for n input bytes. The seeds peak
+at one callback per 65 bytes, one entry per 81 and 7.5 bytes read per byte
+(`FZ_WALK_STATS=1`), so the bounds leave five to eight times that.
+libFuzzer's `-timeout` still catches a loop that calls nothing.
+
+**Can fail**: built against 9afd671c and given the review's inputs, it
+reports Now Compress's overflow (`d300.now`, `e300.now`: ASan,
+heap-buffer-overflow), ShrinkIt's walk ("77 entries, 11,799 bytes read for
+198 input bytes") and ARC's two ("68 entries for 62 bytes"; "266,055 bytes
+read for 61"); all clean on the tree that fixed them.
+
+**Run 2026-12-25, 600 s a target**: `walk_list` 502,476 runs (about 840 a
+second), `walk_test` 256,292 (about 430); nothing found.
+
+**What it cannot see**: wrong output (the sink keeps nothing); the pairing
+of a file with a sidecar or a set with its parts, which need several files;
+a format with no fixture under 256 KB to seed it (Apple Backup); and a hang
+that stays under bounds tuned to these seeds.
 
 ## Fuzzing each decoder on its own (`tools/fuzz/`, not in `ci.sh`)
 
