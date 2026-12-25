@@ -47,6 +47,9 @@ What this CANNOT see:
     what grades that, in the diff suite.
   * the Macintosh shell, which has no selection UI and does not use
     this option.
+  * a Tome layer pair other than the one fixture `tome_cases` names
+    (a Tome's resource fork read after its data fork is the only place
+    a selector is judged across two layers).
   * encrypted entries and segmented sets, neither of which the sweep
     reaches: the corpus has no encrypted archive, and a part of a set
     is exempt from filtering (it unwraps into the archive first).
@@ -426,6 +429,60 @@ def ctl_cases(mac, tmp, problems):
 # The corpus sweep
 # ------------------------------------------------------------------
 
+TOME = "tomeparts-wild-install3.bin"
+
+
+def tome_cases(mac, fixdir, problems):
+    """An Installer Tome whose RESOURCE fork holds parts too: `l` prints
+    that fork's entries after the data fork's, as a layer of its own, and
+    --only takes the name `l` prints. Until 2026-12-25 the second layer
+    was not read under --only, so `--only Courier` (a font suitcase out of
+    Installation Tome 3's resource fork) answered "no entry of this
+    archive has that name" and left the Tome itself on the disk. The
+    fixture is the Tome in MacBinary, so the selection also crosses an
+    envelope written whole."""
+    path = os.path.join(fixdir, TOME)
+    if not os.path.isfile(path):
+        print("only: no %s, the Tome case skipped" % path)
+        return 0
+    full, _ = full_extract(mac, path)
+    check(problems, "Courier.rsrc" in full and "Apple Color SW Pro" in full,
+          "tome: the full extraction no longer holds the two entries this "
+          "case selects: %s..." % sorted(full)[:4])
+    # One name from each layer, alone and together.
+    selective(mac, problems, "tome/rsrc-layer", path, full, "Courier")
+    selective(mac, problems, "tome/data-layer", path, full,
+              "Apple Color SW Pro")
+    out = tempfile.mkdtemp()
+    try:
+        r = run(mac, ["x", path, "-o", out, "--only", "Courier",
+                      "--only", "Apple Color SW Pro"])
+        got = tree(out)
+        check(problems, r.returncode == 0 and
+              {p.split(".rsrc")[0] for p in got} ==
+              {"Courier", "Apple Color SW Pro"},
+              "tome: one name from each layer (exit %d) wrote %s"
+              % (r.returncode, sorted(got)))
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    # A name neither layer holds is still a miss, said once, with a name
+    # the second layer does hold beside it.
+    out = tempfile.mkdtemp()
+    try:
+        r = run(mac, ["x", path, "-o", out, "--only", "Courier",
+                      "--only", "No Such Entry"])
+        err = r.stderr if isinstance(r.stderr, str) else \
+            r.stderr.decode("utf-8", "replace")
+        check(problems, r.returncode == 1 and
+              err.count("no entry of this archive has that name") == 1 and
+              '"No Such Entry"' in err and '"Courier"' not in err,
+              "tome: a selector neither layer holds (exit %d) said %r"
+              % (r.returncode, err.strip()))
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    return 4
+
+
 def sweep(mac, fixdir, stride, problems):
     """Real archives, sampled. Every format the corpus holds reaches
     this, including the ones that must DECODE an entry to skip past it."""
@@ -519,6 +576,7 @@ def main():
 
     swept = skipped = 0
     if os.path.isdir(args.fixtures):
+        ran += tome_cases(args.macextract, args.fixtures, problems)
         swept, skipped = sweep(args.macextract, args.fixtures, args.stride,
                                problems)
     else:

@@ -2992,6 +2992,11 @@ typedef struct {
     int      is_side;
     char     sidename[PATHBUF]; /* that side layer's name hint: the Tome's
                                  * own file, the package's name           */
+    int      only_wait;         /* --only on a Tome whose resource fork is
+                                 * read after it: a name this layer did
+                                 * not hold may be that one's, so the
+                                 * misses are judged there                */
+    int      only_said;         /* the misses have been judged            */
 } LayerState;
 
 /* One layer's own plumbing: the engine's callbacks and what they hold. */
@@ -4044,8 +4049,10 @@ static int layer_verdict(const CliArgs *a, LayerState *st, Layer *L)
     sink_report_cuts(s);
     /* A selector that matched nothing is a typo, and a typo must not
      * extract nothing and exit 0. */
-    if (s->nonly) onlymiss = only_report_misses(a->only, st->only_hit, a->nonly,
-                                                s);
+    if (s->nonly && !st->only_wait) {
+        onlymiss = only_report_misses(a->only, st->only_hit, a->nonly, s);
+        st->only_said = 1;
+    }
     /* Said once at the end as well as once per entry: a long run's
      * per-entry lines scroll away, and this is the one thing about the
      * output that a user has to know afterwards. Not an error — the
@@ -4084,10 +4091,11 @@ static int layer_verdict(const CliArgs *a, LayerState *st, Layer *L)
  * (st holds the next layer's input), or the run's exit code. */
 static int run_layer(const CliArgs *a, LayerState *st)
 {
+    static LayerState side;    /* a Tome's resource fork, read beside it */
     Layer L;
     UncFormat next;
     struct stat st_in;
-    int code;
+    int code, side_due;
 
     memset(&L, 0, sizeof L);
     L.file = st->curfile;
@@ -4119,17 +4127,29 @@ static int run_layer(const CliArgs *a, LayerState *st)
     if (a->stats)
         fprintf(stderr, "alloc: high-water %u bytes, %u refused\n",
                 L.ba.high_water, L.ba.failed);
-    if (layer_verdict(a, st, &L)) return 1;
-
     /* A Tome's own resource fork may hold parts — System 7.5.5's fonts
      * are in Installation Tome 3's — and they come out beside the files,
      * read as a layer of their own before this one's input is deleted.
-     * Not under --only, whose names are the data fork's entries. */
-    if (L.fmt == UNC_FORMAT_TOME && !L.hint && !st->is_side && !a->nonly) {
-        static LayerState side;
+     * Under --only too, since 2026-12-25: `l` prints that layer's names
+     * and --only takes the name `l` prints, so a selector this layer did
+     * not hold is judged once that one has been walked. */
+    side_due = L.fmt == UNC_FORMAT_TOME && !L.hint && !st->is_side &&
+               parts_sidecar(L.file, a->hidden_forks, side.curfile);
+    st->only_wait = side_due && a->nonly;
+    if (layer_verdict(a, st, &L)) {
+        if (st->only_wait)
+            only_report_misses(a->only, st->only_hit, a->nonly, &L.sink);
+        return 1;
+    }
+
+    if (side_due) {
         int sret;
-        memset(&side, 0, sizeof side);
-        if (parts_sidecar(L.file, a->hidden_forks, side.curfile)) {
+        {
+            char keep[PATHBUF];
+            memcpy(keep, side.curfile, sizeof keep);
+            memset(&side, 0, sizeof side);
+            memcpy(side.curfile, keep, sizeof keep);
+            memcpy(side.only_hit, st->only_hit, sizeof side.only_hit);
             side.depth = st->depth + 1;
             side.kept = st->kept;
             side.longname = st->longname;
@@ -4150,6 +4170,12 @@ static int run_layer(const CliArgs *a, LayerState *st)
                 fprintf(stderr, "and its resource fork: %s\n", side.curfile);
             sret = run_layer(a, &side);
             if (sret != 0 && sret != LAYER_NEXT) st->side_ret = sret;
+            /* A side layer that ended before its verdict has not judged
+             * the selectors; they are still owed an answer. */
+            if (st->only_wait && !side.only_said &&
+                only_report_misses(a->only, side.only_hit, a->nonly, NULL) &&
+                !st->side_ret)
+                st->side_ret = 1;
         }
     }
 
