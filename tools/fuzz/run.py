@@ -30,6 +30,8 @@ TARGETS = {
     "lzh_static": ["lzh_static"], "lzh_dyn": ["lzh_dyn"],
     "now": ["now"], "spacesaver": ["spacesaver"], "superdisk": ["superdisk"],
     "implode": ["implode"], "shrink": ["shrink"], "reduce": ["reduce"],
+    # the container walks (fz_walk.c): whole files, tools/fuzz/make_walk_seeds.py
+    "walk_list": ["walk"], "walk_test": ["walk"],
 }
 
 

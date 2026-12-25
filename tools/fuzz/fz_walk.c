@@ -1,0 +1,153 @@
+/* fz_walk.c — libFuzzer harness for the container WALKS (tools/fuzz/).
+ *
+ * The decoder harnesses (fz_decoders.c) feed one decoder its raw stream;
+ * every memory or hang bug the 2026-12-23 review found was in a walk
+ * instead (Now Compress folders, ARC and NuFX offsets, a DiskDoubler
+ * level field, sidecar pairing). This feeds a WHOLE FILE to unc_extract,
+ * which sniffs it and walks whatever it names, with:
+ *
+ *   -DFZ_WALK_LIST   opt.list_only = 1  (no decode: fast; the headers)
+ *   -DFZ_WALK_TEST   opt.test_only = 1  (decode and verify, output dropped)
+ *
+ * An input is fz_common.h's six bytes, then the file:
+ *   [outlen: ignored] [param: bit 0 = long_name is a 64 KB buffer (the
+ *   CLI's), clear = NULL (the Mac shell's)] [budget: the allocator's cap
+ *   in 4 KB steps, 0 = 16 MB] [file bytes]
+ *
+ * A hang is counted, not waited for: the walk is stopped (tick / begin /
+ * read returning failure) and the input reported when it makes more than
+ *   n / FZ_TICK_DIV + FZ_SLACK    progress callbacks,
+ *   n / FZ_ENTRY_DIV + FZ_SLACK   entries,  or
+ *   FZ_READ_FACTOR * n + FZ_SLACK_READ bytes read through UncIO
+ * for the n bytes it was given. The bounds are in the macros below, set
+ * from what the seeds do (TESTING.md, *Fuzzing the walks*). libFuzzer's
+ * own -timeout still catches a loop that calls nothing.
+ *
+ * FZ_WALK_STATS=1 in the environment prints, per input, the counters:
+ * how the bounds were chosen.
+ *
+ * SPDX-License-Identifier: 0BSD
+ */
+#include "fz_common.h"
+#include <stdio.h>
+
+/* Measured on the 104 seeds (FZ_WALK_STATS, 2026-12-25): at most 1 callback
+ * per 65 input bytes, 1 entry per 81, 7.5 bytes read per input byte. The
+ * bounds leave 8x, 5x and 8x over that; a real entry is never under ~24
+ * bytes (ARC's header), so entries above n/16 are not a file's. */
+#ifndef FZ_TICK_DIV
+#define FZ_TICK_DIV    8u       /* callbacks: n / 8 + slack */
+#endif
+#ifndef FZ_ENTRY_DIV
+#define FZ_ENTRY_DIV   16u      /* entries:   n / 16 + slack */
+#endif
+#ifndef FZ_READ_FACTOR
+#define FZ_READ_FACTOR 64u      /* bytes read: 64 n + slack */
+#endif
+#define FZ_SLACK       64u
+#define FZ_SLACK_READ  (256u << 10)
+
+typedef struct Walk {
+    Fz       z;
+    UncIO    real;           /* the counted reader wraps this */
+    UncIO    io;
+    UncProgress prog;
+    UncOptions opt;
+    uint32_t ticks, entries, nread;
+    const char *hang;
+} Walk;
+
+static int32_t w_read(void *ctx, void *buf, int32_t len)
+{
+    Walk *w = (Walk *)ctx;
+    int32_t r;
+    if (w->hang) return -1;
+    r = w->real.read(w->real.ctx, buf, len);
+    if (r > 0) {
+        w->nread += (uint32_t)r;
+        if (w->nread > FZ_READ_FACTOR * w->z.n + FZ_SLACK_READ) {
+            w->hang = "bytes read";
+            return -1;
+        }
+    }
+    return r;
+}
+static int w_seek(void *ctx, unc_off_t p)
+{
+    Walk *w = (Walk *)ctx;
+    return w->hang ? -1 : w->real.seek(w->real.ctx, p);
+}
+static unc_off_t w_tell(void *ctx)
+{
+    Walk *w = (Walk *)ctx;
+    return w->real.tell(w->real.ctx);
+}
+static unc_off_t w_size(void *ctx)
+{
+    Walk *w = (Walk *)ctx;
+    return w->real.size(w->real.ctx);
+}
+
+static int w_tick(void *ctx, uint32_t done, uint32_t total)
+{
+    Walk *w = (Walk *)ctx;
+    (void)done; (void)total;
+    if (++w->ticks > w->z.n / FZ_TICK_DIV + FZ_SLACK) {
+        w->hang = "progress callbacks";
+        return 0;
+    }
+    return 1;
+}
+
+static int w_begin(void *ctx, const UncEntryInfo *i)
+{
+    Walk *w = (Walk *)ctx;
+    (void)i;
+    if (++w->entries > w->z.n / FZ_ENTRY_DIV + FZ_SLACK) {
+        w->hang = "entries";
+        return -1;
+    }
+    return 0;
+}
+
+static uint8_t g_long[65536];
+
+int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
+{
+    static Walk w;      /* the 64 KB-free parts are small; static keeps the stack flat */
+    int rc;
+    memset(&w, 0, sizeof w);
+    if (!fz_init(&w.z, data, size)) return 0;
+    w.real = w.z.io;
+    w.io.ctx = &w;
+    w.io.read = w_read;
+    w.io.seek = w_seek;
+    w.io.tell = w_tell;
+    w.io.size = w_size;
+    w.prog.ctx = &w;
+    w.prog.tick = w_tick;
+    w.z.sink.ctx = &w;
+    w.z.sink.begin_entry = w_begin;
+#ifdef FZ_WALK_TEST
+    w.opt.test_only = 1;
+#else
+    w.opt.list_only = 1;
+#endif
+    if (w.z.param & 1u) {
+        memset(g_long, 0, sizeof g_long);
+        w.opt.long_name = g_long;
+        w.opt.long_name_cap = sizeof g_long;
+    }
+    rc = unc_extract(&w.io, &w.z.sink, &w.z.al, &w.prog, &w.opt);
+    if (getenv("FZ_WALK_STATS"))
+        fprintf(stderr, "walk: n=%u ticks=%u entries=%u read=%u rc=%d\n",
+                w.z.n, w.ticks, w.entries, w.nread, rc);
+    if (w.hang) {
+        fprintf(stderr, "hang: %u callbacks, %u entries, %u bytes read for "
+                "%u input bytes (%s)\n", w.ticks, w.entries, w.nread,
+                w.z.n, w.hang);
+        abort();
+    }
+    fz_done(&w.z);
+    return 0;
+}
