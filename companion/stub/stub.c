@@ -334,36 +334,60 @@ static void Icons(short vol, OSType creator, Boolean force)
  * volume, empty, while that Finder keeps the Desktop file: PBDTGetAPPL
  * then answers -5012 and only the Desktop file lists MacExtract (measured;
  * DECISIONS.md 2026-11-13, *the database that lists nothing*). */
+static Boolean TryVolume(OSType creator, short vol, long *dir, Str255 name,
+                         short selfVol, long selfDir)
+{
+    DTPBRec dt;
+    short k;
+
+    dt.ioCompletion = NULL;
+    dt.ioNamePtr = NULL;
+    dt.ioVRefNum = vol;
+    if (!PBDTGetPath(&dt))
+        for (k = 1; k < 32; k++) {
+            dt.ioNamePtr = name;
+            dt.ioIndex = k;
+            dt.ioFileCreator = creator;
+            if (PBDTGetAPPLSync(&dt)) break;
+            *dir = dt.ioAPPLParID;
+            if (IsApp(creator, vol, *dir, name, selfVol, selfDir))
+                return true;
+        }
+    return DesktopFile(creator, vol, dir, name, selfVol, selfDir);
+}
+
+/* Two passes over the volumes: those in a drive, then the rest. A volume
+ * ejected and still mounted has no drive, and any call that opens a file
+ * on it, the Desktop file's among them, puts up "Please insert the disk"
+ * (Source: Inside Macintosh IV, Data Structures in Memory, the volume
+ * control block: "When a volume is ejected, vcbDrvNum is cleared"; the
+ * File Manager, PBHGetVInfo's ioVDrvInfo, is that drive number). On a
+ * one-drive Mac that is a disk swap for each such volume mounted before
+ * the one MacExtract is on. They come last, so that MacExtract's own disk
+ * is read first; a volume of drive 0 that does hold MacExtract, a file
+ * server's, is still found, in the second pass. ioVDrvInfo is set to 1
+ * before each call: a 64K ROM's MFS call does not set it
+ * (tools/overlay/ovl_destdlg.c, ArchiveOnline). */
 static Boolean FindApp(OSType creator, short selfVol, long selfDir,
                        short *vol, long *dir, Str255 name)
 {
     HParamBlockRec v;
-    DTPBRec dt;
-    short vi, k;
+    short vi, pass;
 
-    for (vi = 1; ; vi++) {
-        v.volumeParam.ioCompletion = NULL;
-        v.volumeParam.ioNamePtr = NULL;
-        v.volumeParam.ioVRefNum = 0;
-        v.volumeParam.ioVolIndex = vi;
-        if (PBHGetVInfoSync(&v)) return false;
-        *vol = v.volumeParam.ioVRefNum;
-        dt.ioCompletion = NULL;
-        dt.ioNamePtr = NULL;
-        dt.ioVRefNum = *vol;
-        if (!PBDTGetPath(&dt))
-            for (k = 1; k < 32; k++) {
-                dt.ioNamePtr = name;
-                dt.ioIndex = k;
-                dt.ioFileCreator = creator;
-                if (PBDTGetAPPLSync(&dt)) break;
-                *dir = dt.ioAPPLParID;
-                if (IsApp(creator, *vol, *dir, name, selfVol, selfDir))
-                    return true;
-            }
-        if (DesktopFile(creator, *vol, dir, name, selfVol, selfDir))
-            return true;
-    }
+    for (pass = 0; pass < 2; pass++)
+        for (vi = 1; ; vi++) {
+            v.volumeParam.ioCompletion = NULL;
+            v.volumeParam.ioNamePtr = NULL;
+            v.volumeParam.ioVRefNum = 0;
+            v.volumeParam.ioVolIndex = vi;
+            v.volumeParam.ioVDrvInfo = 1;
+            if (PBHGetVInfoSync(&v)) break;
+            *vol = v.volumeParam.ioVRefNum;
+            if ((v.volumeParam.ioVDrvInfo == 0) == pass
+                && TryVolume(creator, *vol, dir, name, selfVol, selfDir))
+                return true;
+        }
+    return false;
 }
 
 /* _Launch `name` in `dir`, which becomes the default directory. Returns
