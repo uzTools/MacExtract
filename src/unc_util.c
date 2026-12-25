@@ -566,17 +566,3 @@ void unc_path_leaf(const UncPath *p, UncEntryInfo *e,
         e->name_truncated = 2;
     }
 }
-
-/* ------------------------------------------------------------------ */
-/* The step of a container walk                                       */
-/* ------------------------------------------------------------------ */
-
-int unc_walk_next(UncIO *io, uint32_t *pos, uint32_t hlen, uint32_t dlen)
-{
-    uint32_t end = unc_io_size32(io), at = *pos, step = hlen + dlen;
-
-    if (step < hlen || at > end || step > end - at) return UNC_ERR_TRUNCATED;
-    if (step == 0) return UNC_ERR_CORRUPT;
-    *pos = at + step;
-    return UNC_OK;
-}

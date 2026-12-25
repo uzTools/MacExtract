@@ -1763,6 +1763,18 @@ uint32_t unc_superdisk_single_body(const uint8_t *head, int32_t len);
 /* not known (unc_io_size32); UNC_ERR_CORRUPT when they are both      */
 /* zero. `*pos` is left alone on either.                              */
 /* ------------------------------------------------------------------ */
-int unc_walk_next(UncIO *io, uint32_t *pos, uint32_t hlen, uint32_t dlen);
+/* A static inline, not a function of unc_util.c: that file is resident on
+ * the Macintosh and only the images that walk (ARC, ShrinkIt) need these
+ * lines, which are compiled into each of them. */
+static inline int unc_walk_next(UncIO *io, uint32_t *pos, uint32_t hlen,
+                                uint32_t dlen)
+{
+    uint32_t end = unc_io_size32(io), at = *pos, step = hlen + dlen;
+
+    if (step < hlen || at > end || step > end - at) return UNC_ERR_TRUNCATED;
+    if (step == 0) return UNC_ERR_CORRUPT;
+    *pos = at + step;
+    return UNC_OK;
+}
 
 #endif /* UNC_INTERNAL_H */
