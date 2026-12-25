@@ -2113,6 +2113,275 @@ static void test_sidecar_no_fork(void)
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* tar: names past ustar's 100 + 155 bytes (pax `path`, GNU 'L')       */
+/* ------------------------------------------------------------------ */
+
+/* One member at `at`: a ustar header named `hname`, typeflag `type`, and
+ * `dlen` bytes of `data` padded to a block. Returns where the next goes. */
+static uint32_t tar_put(uint8_t *arc, uint32_t at, const char *hname,
+                        int type, const void *data, uint32_t dlen)
+{
+    tar_head(arc + at, hname, dlen, type);
+    if (dlen) memcpy(arc + at + 512, data, dlen);
+    return at + 512 + ((dlen + 511u) & ~511u);
+}
+
+/* A pax record "%d %s=%s\n" for keyword `kw` and a value of `vl` bytes. */
+static uint32_t pax_rec(uint8_t *out, const char *kw, const void *val,
+                        uint32_t vl)
+{
+    uint32_t base = (uint32_t)strlen(kw) + vl + 3, len = 0, d, k;
+    char num[16];
+    for (d = 1; d < 6 && !len; d++) {      /* the digits count in the length */
+        snprintf(num, sizeof num, "%u", (unsigned)(base + d));
+        if (strlen(num) == d) len = base + d;
+    }
+    CHECK(len != 0);
+    snprintf(num, sizeof num, "%u", (unsigned)len);
+    k = (uint32_t)strlen(num);
+    memcpy(out, num, k);
+    out[k] = ' ';
+    memcpy(out + k + 1, kw, strlen(kw));
+    out[k + 1 + strlen(kw)] = '=';
+    memcpy(out + k + 2 + strlen(kw), val, vl);
+    out[len - 1] = '\n';
+    return len;
+}
+
+/* `n` bytes of a path: "dir…/" components of 40 'd's, ending "/leaf.txt". */
+static uint32_t long_path(char *out, uint32_t n)
+{
+    uint32_t o = 0;
+    while (o + 9 + 41 < n) {
+        memset(out + o, 'd', 40);
+        out[o + 40] = '/';
+        o += 41;
+    }
+    memset(out + o, 'e', n - 9 - o);
+    memcpy(out + n - 9, "/leaf.txt", 9);
+    out[n] = 0;
+    return n;
+}
+
+/* The three ways a member's name reaches the engine past ustar's fields:
+ * a pax 'x' `path`, a 'g' one for every member after it, and GNU tar's
+ * 'L' member; what each does at the engine's 255 bytes with and without a
+ * `long_name` buffer; UTF-8 and `hdrcharset`; and what a hostile length
+ * does. Before 2026-12-25 every one of these members came out under its
+ * ustar fields' first 100 bytes.
+ *
+ * What this cannot see: that GNU tar and Python's tarfile write what these
+ * synthetic headers do (tests/harness/run_tar.py grades real ones). */
+static void test_tar_long_names(void)
+{
+    static uint8_t arc[512 * 24], rec[8192];
+    static uint8_t lbuf[1024];
+    char name[600], big[5000];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncOptions opt;
+    uint32_t at, rl, n;
+
+    test_make_alloc(&al);
+
+    /* 'x' path, 130 bytes; the member's own name is a stub. */
+    n = long_path(name, 130);
+    memset(arc, 0, sizeof arc);
+    rl = pax_rec(rec, "path", name, n);
+    at = tar_put(arc, 0, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "stub", '0', "hi", 2);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(cap.info[0].name_len == n && memcmp(cap.info[0].name, name, n) == 0);
+    CHECK(cap.info[0].name_truncated == 0 && cap.info[0].name_utf8 == 1);
+    CHECK(cap.dlen[0] == 2 && memcmp(cap.data[0], "hi", 2) == 0);
+
+    /* The override is for ONE member: the next has its own name. A
+     * folder's trailing '/' and a "./" prefix go as a ustar name's do. */
+    memset(arc, 0, sizeof arc);
+    rl = pax_rec(rec, "path", "./top/dir/", 10);
+    at = tar_put(arc, 0, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "stub", '5', NULL, 0);
+    at = tar_put(arc, at, "second", '0', "2", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 2 && cap.info[0].is_dir == 1);
+    CHECK(cap.info[0].name_len == 7 &&
+          memcmp(cap.info[0].name, "top/dir", 7) == 0);
+    CHECK(cap.info[1].name_len == 6 &&
+          memcmp(cap.info[1].name, "second", 6) == 0);
+
+    /* A UTF-8 path passes as bytes, marked as UTF-8; `hdrcharset=BINARY`
+     * says the bytes are the host's own, and it is not marked. */
+    memset(arc, 0, sizeof arc);
+    rl = pax_rec(rec, "path", "caf\xC3\xA9.txt", 9);
+    at = tar_put(arc, 0, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "caf?.txt", '0', "u", 1);
+    rl = pax_rec(rec, "hdrcharset", "BINARY", 6);
+    rl += pax_rec(rec + rl, "path", "caf\xE9.txt", 8);
+    at = tar_put(arc, at, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "caf?.txt", '0', "b", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 2);
+    CHECK(cap.info[0].name_len == 9 &&
+          memcmp(cap.info[0].name, "caf\xC3\xA9.txt", 9) == 0 &&
+          cap.info[0].name_utf8 == 1);
+    CHECK(cap.info[1].name_len == 8 &&
+          memcmp(cap.info[1].name, "caf\xE9.txt", 8) == 0 &&
+          cap.info[1].name_utf8 == 0);
+
+    /* A 'g' path names every member after it, and an 'x' one wins. */
+    memset(arc, 0, sizeof arc);
+    rl = pax_rec(rec, "path", "global.txt", 10);
+    at = tar_put(arc, 0, "PaxHeader/g", 'g', rec, rl);
+    at = tar_put(arc, at, "a", '0', "A", 1);
+    rl = pax_rec(rec, "path", "local.txt", 9);
+    at = tar_put(arc, at, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "b", '0', "B", 1);
+    at = tar_put(arc, at, "c", '0', "C", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 3);
+    CHECK(cap.info[0].name_len == 10 &&
+          memcmp(cap.info[0].name, "global.txt", 10) == 0);
+    CHECK(cap.info[1].name_len == 9 &&
+          memcmp(cap.info[1].name, "local.txt", 9) == 0);
+    CHECK(cap.info[2].name_len == 10 &&
+          memcmp(cap.info[2].name, "global.txt", 10) == 0);
+
+    /* GNU 'L': the next member's name, NUL-terminated, in the size. */
+    n = long_path(name, 200);
+    memset(arc, 0, sizeof arc);
+    at = tar_put(arc, 0, "././@LongLink", 'L', name, n + 1);
+    at = tar_put(arc, at, "dddddddddd", '0', "gnu", 3);
+    at = tar_put(arc, at, "next", '0', "n", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 2 && cap.status[0] == UNC_OK);
+    CHECK(cap.info[0].name_len == n && memcmp(cap.info[0].name, name, n) == 0);
+    CHECK(cap.info[0].name_utf8 == 0 && cap.info[0].name_truncated == 0);
+    CHECK(cap.dlen[0] == 3 && memcmp(cap.data[0], "gnu", 3) == 0);
+    CHECK(cap.info[1].name_len == 4 &&
+          memcmp(cap.info[1].name, "next", 4) == 0);
+
+    /* Past the engine's 255 bytes: cut and said so, with the length
+     * where it is known; with a `long_name` buffer, whole in it. */
+    n = long_path(name, 300);
+    memset(arc, 0, sizeof arc);
+    at = tar_put(arc, 0, "././@LongLink", 'L', name, n + 1);
+    at = tar_put(arc, at, "cut", '0', "x", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_len == UNC_NAME_MAX);
+    CHECK(cap.info[0].name_truncated == 1 && cap.info[0].name_full_len == 300);
+    CHECK(memcmp(cap.info[0].name, name, UNC_NAME_MAX) == 0);
+    memset(&opt, 0, sizeof opt);
+    opt.long_name = lbuf;
+    opt.long_name_cap = sizeof lbuf;
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_truncated == 2);
+    CHECK(memcmp(lbuf, name, 301) == 0);       /* with its NUL */
+
+    /* The same through a pax record; a name longer than the host's buffer
+     * less one is cut AND said to be, with its length: name_truncated
+     * stays 1. With no buffer (the Macintosh shell) it is cut at 255 the
+     * same way; with room, it is whole. */
+    memset(big, 'p', sizeof big);
+    memset(arc, 0, sizeof arc);
+    rl = pax_rec(rec, "path", big, sizeof big);
+    at = tar_put(arc, 0, "PaxHeader/x", 'x', rec, rl);
+    at = tar_put(arc, at, "cut", '0', "x", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_truncated == 1 &&
+          cap.info[0].name_full_len == sizeof big &&
+          cap.info[0].name_len == UNC_NAME_MAX);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_truncated == 1 &&
+          cap.info[0].name_full_len == sizeof big &&
+          cap.info[0].name_len == UNC_NAME_MAX);
+    opt.long_name_cap = 6000;                   /* more than the name */
+    {
+        static uint8_t lb2[6000];
+        opt.long_name = lb2;
+        test_make_memio(&io, &m, arc, sizeof arc);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, &opt)
+              == UNC_OK);
+        CHECK(cap.count == 1 && cap.info[0].name_truncated == 2 &&
+              memcmp(lb2, big, sizeof big) == 0 && lb2[sizeof big] == 0);
+    }
+
+    /* Hostile: a record of length 0, one past the header, a keyword with
+     * no '=', and a 'L' of 4 GB and of 8 GB (past what a 32-bit offset
+     * reaches) end a walk or are skipped; the member keeps the name its
+     * own header gave it, and nothing loops or reads past the data. */
+    {
+        static const char *bad[] = {
+            "0 path=evil\n", "99999 path=evil\n", "7 path\n\n",
+            "3 path=evil\n", "12 pat\0=evil\n"
+        };
+        int k;
+        for (k = 0; k < 5; k++) {
+            memset(arc, 0, sizeof arc);
+            at = tar_put(arc, 0, "PaxHeader/x", 'x', bad[k],
+                         k == 4 ? 13 : (uint32_t)strlen(bad[k]));
+            at = tar_put(arc, at, "real", '0', "r", 1);
+            test_make_memio(&io, &m, arc, sizeof arc);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL)
+                  == UNC_OK);
+            CHECK(cap.count == 1 && cap.info[0].name_len == 4 &&
+                  memcmp(cap.info[0].name, "real", 4) == 0);
+        }
+    }
+    for (n = 0; n < 2; n++) {
+        memset(arc, 0, sizeof arc);
+        tar_head(arc, "././@LongLink", 0, 'L');
+        if (n) snprintf((char *)arc + 124, 12, "%011llo",
+                        (unsigned long long)077777777777ull);
+        else   snprintf((char *)arc + 124, 12, "%011o", 037777777777u);
+        tar_sum(arc);
+        memcpy(arc + 512, "xyz", 3);
+        test_make_memio(&io, &m, arc, sizeof arc);
+        cap_make(&sk, &cap);
+        (void)unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL);
+        CHECK(cap.count == 0);
+    }
+    /* 'L' with only its NUL, and one cut off by the end of the file. */
+    memset(arc, 0, sizeof arc);
+    at = tar_put(arc, 0, "././@LongLink", 'L', "", 1);
+    at = tar_put(arc, at, "own", '0', "o", 1);
+    test_make_memio(&io, &m, arc, sizeof arc);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.info[0].name_len == 3 &&
+          memcmp(cap.info[0].name, "own", 3) == 0);
+    memset(arc, 0, sizeof arc);
+    tar_put(arc, 0, "././@LongLink", 'L', name, 300);
+    test_make_memio(&io, &m, arc, 512 + 100);
+    cap_make(&sk, &cap);
+    (void)unc_extract_as(UNC_FORMAT_TAR, &io, &sk, &al, NULL, NULL);
+    CHECK(cap.count == 0);
+}
+
 /* A zip's end-of-central-directory comment, which the engine read past
  * and dropped until 2026-08-26. It leaves by the same sink callback
  * Compact Pro's does, and it is the reason that callback's length is no
@@ -9286,6 +9555,7 @@ void run_format_tests(void)
     test_gzip();
     test_tar();
     test_tar_gnu_magic();
+    test_tar_long_names();
     test_zip();
     test_sidecar_comment_held();
     test_sidecar_no_fork();

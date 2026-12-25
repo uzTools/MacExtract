@@ -19,6 +19,11 @@
  * before `name`, is held and put on it (src/unc_sidecar.c; DECISIONS.md
  * 2026-10-17, *the sidecars Mac OS X left beside the file*).
  *
+ * Names past ustar's 100 + 155 bytes: a pax `path` record and GNU tar's
+ * typeflag 'L' member name the member after them in full.
+ *
+ * Harness: tests/harness/run_tar.py
+ *
  * SPDX-License-Identifier: 0BSD
  */
 #include "unc_internal.h"
@@ -34,10 +39,12 @@
 /* ------------------------------------------------------------------ */
 
 /* A member's path: ustar prefix + '/' + name, raw bytes, '/' native,
- * "." components dropped and the trailing '/' gone. Sets *isdir. */
-static uint32_t tar_path(const uint8_t *h, uint8_t *path, int *isdirp)
+ * "." components dropped and the trailing '/' gone. Sets *isdir. A name
+ * already in `path`, `plen` bytes (a pax `path` or a GNU 'L' name), is
+ * normalised in place and replaces the header's. */
+static uint32_t tar_path(const uint8_t *h, uint8_t *path, uint32_t plen,
+                         int *isdirp)
 {
-    uint32_t plen = 0;
     int32_t i;
     int isdir;
     /* Name: ustar prefix + '/' + name (raw bytes, '/' native). The
@@ -46,11 +53,13 @@ static uint32_t tar_path(const uint8_t *h, uint8_t *path, int *isdirp)
      * ctime at 345, which are not a folder. Source: reference/deark/
      * modules/tar.c (prefix read for "ustar\0" only); XADMaster's
      * XADTarParser.m (getTarType, "ustar\000" / "ustar  \0") agrees. */
-    if (h[345] && h[257] == 'u' && h[262] == 0) {   /* prefix in use */
-        for (i = 0; i < 155 && h[345 + i]; i++) path[plen++] = h[345 + i];
-        path[plen++] = '/';
+    if (!plen) {
+        if (h[345] && h[257] == 'u' && h[262] == 0) {   /* prefix in use */
+            for (i = 0; i < 155 && h[345 + i]; i++) path[plen++] = h[345 + i];
+            path[plen++] = '/';
+        }
+        for (i = 0; i < 100 && h[i]; i++) path[plen++] = h[i];
     }
-    for (i = 0; i < 100 && h[i]; i++) path[plen++] = h[i];
     /* Directory: typeflag '5' (ustar) or a trailing '/' in the
      * name (the only marking pre-POSIX v7 tar has). */
     isdir = h[156] == '5' ||
@@ -75,6 +84,22 @@ static uint32_t tar_path(const uint8_t *h, uint8_t *path, int *isdirp)
     }
     *isdirp = isdir;
     return plen;
+}
+
+/* Which of the keywords read here is the one at b, `n` bytes (a record's,
+ * before its '=')? 1 mtime, 2 comment, 3 path, 4 hdrcharset; 0 none. */
+static int tar_key(const uint8_t *b, uint32_t n)
+{
+    static const char kw[] = "mtime\0comment\0path\0hdrcharset";
+    const char *k = kw;
+    uint32_t i;
+    int w;
+    for (w = 1; w <= 4; w++) {
+        for (i = 0; i < n && k[i] && b[i] == (uint8_t)k[i]; i++) {}
+        if (i == n && !k[i]) return w;
+        while (*k++) {}
+    }
+    return 0;
 }
 
 /* bsdtar's sidecar, `._name` just before `name` (unc_sidecar.c): what is
@@ -122,7 +147,7 @@ static int tar_side(UncCtx *c, TarSide **pts, const uint8_t *path,
         if (sz < 0) return 0;
         next += 512 + ((sz + 511) & ~(int64_t)511);
     }
-    n2 = tar_path(ts->h, ts->path, &dir2);
+    n2 = tar_path(ts->h, ts->path, 0, &dir2);
     if (!dir2 && ((t2 != '0' && t2 != 0) ||
                   tar_octal(ts->h + 124, 12) > (int64_t)UNC_MAC_MAX))
         return 0;
@@ -158,8 +183,22 @@ int unc_tar_extract(UncCtx *c)
      * first time either turns up. */
     uint32_t xmtime = 0, xclen = 0, gmtime = 0, gclen = 0;
     uint8_t *xcmt = NULL;
+    /* A name for the member after, not held but remembered: where its
+     * bytes lie in the file (`at`), how long it is (`n`, 0 for none) and
+     * whether it is UTF-8 (`u`). [0] is an 'x' or an 'L' one, [1] a 'g'
+     * one; they are read back into `nb` when the member comes. `nb`
+     * is where every name is built: the host's `long_name` where it gave
+     * one, else `path`; it holds `ncap` bytes of one. */
+    struct PN { unc_off_t at; uint32_t n; uint8_t u; } pn[2], *pq;
+    uint8_t path[256], *nb = path;
+    uint32_t ncap = sizeof path;
     TarSide *ts = NULL;
 
+    pn[0].n = pn[1].n = 0;
+    if (c->opt.long_name && c->opt.long_name_cap > sizeof path) {
+        nb = c->opt.long_name;
+        ncap = c->opt.long_name_cap - 1u;
+    }
     fsize = c->io->size(c->io->ctx);
     iobuf = (uint8_t *)unc_alloc(c->al, iocap);
     if (!iobuf) return UNC_ERR_MEM;
@@ -171,9 +210,8 @@ int unc_tar_extract(UncCtx *c)
         int64_t next;
         int32_t i;
         UncEntryInfo e;
-        uint8_t path[256];
-        uint32_t plen = 0;
-        int pend;
+        uint32_t plen = 0, wn = 0;
+        int pend, lost = 0, utf8 = 0;
 
         if (unc_read_at(c->io, pos, h, 512) != UNC_OK) {
             /* EOF at a block boundary: tolerated (missing end blocks) */
@@ -210,8 +248,10 @@ int unc_tar_extract(UncCtx *c)
          * Source: reference/notes/posix_ustar.txt, *pax Extended Header*
          * ("This record shall override the mtime field in the following
          * header block(s)"; `comment`; *pax Extended Header File Times*:
-         * decimal seconds, an optional fraction). Read: mtime and
-         * comment. A 'g' value holds for "all subsequent files that do
+         * decimal seconds, an optional fraction). Read: mtime, comment,
+         * path (remembered for the member, in `pn`) and hdrcharset (only
+         * whether it says BINARY); every other keyword is stepped over by
+         * its length. A 'g' value holds for "all subsequent files that do
          * not override that value in their own extended header record and
          * until another global extended header record is reached that
          * provides another value for the same field" (*pax Header Block*,
@@ -219,13 +259,31 @@ int unc_tar_extract(UncCtx *c)
          * 'x' header wins over it. GNU tar 1.35 and CPython's tarfile
          * read a 'g' mtime so; `lsar` keeps the header's own. Not
          * done: a zero-length 'x' value deleting the 'g' one. */
-        if ((typeflag == 'x' || typeflag == 'g') && !oversize) {
-            if (datalen <= iocap &&
+        if (typeflag == 'L' || typeflag == 'K' ||
+            ((typeflag == 'x' || typeflag == 'g') && !oversize)) {
+            /* GNU tar's own long names: a member of typeflag 'L' whose
+             * data is the NEXT member's name, NUL-terminated and counted
+             * in the size ('K' is the link target's, ignored here and not
+             * a member). Source: reference/deark/modules/tar.c,
+             * read_gnu_longpath (typeflag 'L' and 'K', the name is
+             * ext_name_len-1 bytes of the member's data);
+             * reference/XADMaster/XADTarParser.m, parseGnuTarHeader. A
+             * later 'L' or an 'x' `path` replaces an earlier one; GNU
+             * tar's own order for two at once is not known here. */
+            if (typeflag == 'L' && size > 0) {
+                pn[0].at = pos + 512;
+                pn[0].n = datalen - 1u;     /* the NUL is not the name */
+                pn[0].u = 0;
+            }
+            if ((typeflag == 'x' || typeflag == 'g') &&
+                datalen <= iocap &&
                 unc_read_at(c->io, pos + 512, iobuf, (int32_t)datalen)
                     == UNC_OK) {
                 uint32_t r = 0;
                 uint32_t *pm = &gmtime;
                 uint32_t *pl = &gclen, co = UNC_ENTRY_COMMENT_MAX;
+                int bin = 0;
+                pq = pn + (typeflag == 'g');
                 if (typeflag == 'x') {
                     pm = &xmtime;
                     pl = &xclen;
@@ -234,7 +292,8 @@ int unc_tar_extract(UncCtx *c)
                     xclen = 0;
                 }
                 while (r < datalen) {
-                    uint32_t len = 0, k = r, key, val;
+                    uint32_t len = 0, k = r, key, val, kl;
+                    int kw;
                     while (k < datalen && iobuf[k] >= '0' && iobuf[k] <= '9'
                            && len < 100000u)
                         len = len * 10u + (uint32_t)(iobuf[k++] - '0');
@@ -244,10 +303,10 @@ int unc_tar_extract(UncCtx *c)
                     key = k + 1;
                     for (val = key; val < r + len && iobuf[val] != '='; val++) {}
                     if (val + 1 >= r + len) break;
+                    kl = val - key;
                     val++;                     /* past '=' */
-                    if (val - key == 6 && iobuf[key] == 'm' &&
-                        iobuf[key + 1] == 't' && iobuf[key + 2] == 'i' &&
-                        iobuf[key + 3] == 'm' && iobuf[key + 4] == 'e') {
+                    kw = tar_key(iobuf + key, kl);
+                    if (kw == 1) {
                         uint32_t t = 0, q = val;
                         while (q < r + len && iobuf[q] >= '0' &&
                                iobuf[q] <= '9' && t <= 429496728u)
@@ -255,10 +314,7 @@ int unc_tar_extract(UncCtx *c)
                         if (q > val && q < r + len &&
                             (iobuf[q] == '.' || iobuf[q] == '\n'))
                             *pm = unc_unix_to_mac(t);
-                    } else if (val - key == 8 && iobuf[key] == 'c' &&
-                               iobuf[key + 1] == 'o' && iobuf[key + 2] == 'm' &&
-                               iobuf[key + 3] == 'm' && iobuf[key + 4] == 'e' &&
-                               iobuf[key + 5] == 'n' && iobuf[key + 6] == 't') {
+                    } else if (kw == 2) {
                         uint32_t n = r + len - 1 - val;   /* less '\n' */
                         if (!xcmt)
                             xcmt = (uint8_t *)unc_alloc(c->al,
@@ -280,6 +336,21 @@ int unc_tar_extract(UncCtx *c)
                                 xcmt[co + q] = iobuf[val + q];
                             *pl = n | cut;   /* bit 8: UNC_META_CMT_CUT */
                         }
+                    } else if (kw == 3) {
+                        /* Overrides the name and prefix fields of the
+                         * header after it (*pax Extended Header*, `path`);
+                         * UTF-8 unless `hdrcharset` says otherwise. */
+                        pq->at = pos + 512 + val;
+                        pq->n = r + len - 1 - val;     /* less '\n' */
+                        pq->u = !bin;
+                    } else if (kw == 4) {
+                        /* BINARY: the value of gname, linkpath, path and
+                         * uname is the host's own bytes (*pax Extended
+                         * Header*, `hdrcharset`), so no claim of UTF-8. */
+                        if (iobuf[val] == 'B') {
+                            bin = 1;
+                            pq->u = 0;
+                        }
                     }
                     r += len;
                 }
@@ -291,7 +362,22 @@ int unc_tar_extract(UncCtx *c)
             continue;
         }
 
-        plen = tar_path(h, path, &isdir);
+        /* A name remembered for this member (an 'x' or 'L' one, else a
+         * 'g' one) is read back into `nb` and replaces the header's. One
+         * that `nb` cannot hold whole is cut, and says so below; one
+         * that cannot be read back leaves the header's, marked cut. */
+        pq = pn[0].n ? pn : pn + 1;
+        wn = pq->n;
+        pn[0].n = 0;
+        if (wn) {
+            uint32_t m = wn < ncap ? wn : ncap;
+            if (unc_read_at(c->io, pq->at, nb, (int32_t)m) != UNC_OK)
+                m = 0;
+            while (plen < m && nb[plen]) plen++;
+            lost = plen == m && wn > m;
+            utf8 = plen && pq->u;
+        }
+        plen = tar_path(h, nb, plen, &isdir);
         if (plen == 0 && isdir) {
             /* The "./" root entry itself: nothing to create. */
             if (next < 0 || (uint64_t)next > (uint64_t)UNC_OFF_MAX) {
@@ -305,22 +391,32 @@ int unc_tar_extract(UncCtx *c)
          * emitted, and one held for this member is put on it. A sidecar
          * held for the next member takes its own pax header's values with
          * it, so they do not land on that member. */
-        if (isdir && unc_side_kind(path, plen, 1) == UNC_SIDE_DIR)
+        if (isdir && unc_side_kind(nb, plen, 1) == UNC_SIDE_DIR)
             goto tar_next;
         pend = ts && ts->pend;
         if (ts) ts->pend = 0;
         if (!isdir && !oversize && (typeflag == '0' || typeflag == 0) &&
-            unc_side_kind(path, plen, 0) == UNC_SIDE_FILE &&
-            tar_side(c, &ts, path, plen, pos, datalen, next, iobuf, iocap)) {
+            unc_side_kind(nb, plen, 0) == UNC_SIDE_FILE &&
+            tar_side(c, &ts, nb, plen, pos, datalen, next, iobuf, iocap)) {
             xmtime = xclen = 0;
             goto tar_next;
         }
 
         unc_entry_clear(&e);
-        unc_entry_set_path(&e, path, plen);
+        unc_entry_set_path(&e, nb, plen);
         /* ustar can state 256 bytes (155 + '/' + 100) and the engine
-         * carries 255, so `path` still holds what the entry lost. */
-        if (e.name_truncated) unc_entry_long_name(c, &e, path, plen);
+         * carries 255, so `nb` still holds what the entry lost. */
+        if (e.name_truncated) unc_entry_long_name(c, &e, nb, plen);
+        /* A name `nb` held only the start of, or could not be read back:
+         * cut, and how long it was (macextract.h, name_truncated,
+         * name_full_len). */
+        if (lost) {
+            e.name_truncated = 1;
+            e.name_full_len = (uint16_t)(wn > 65535u ? 65535u : wn);
+        }
+        /* A pax path is UTF-8 (macextract.h, name_utf8); the Linux CLI
+         * passes it on, the Macintosh shell folds it into MacRoman. */
+        e.name_utf8 = (uint8_t)utf8;
         /* The mode's owner-write bit, 00200 (S_IWUSR), is the lock, and
          * mtime the modification date, a Unix time; a pax mtime before
          * this header overrides it. Source: reference/notes/posix_ustar.txt,
