@@ -266,10 +266,11 @@ int unc_tar_extract(UncCtx *c)
              * in the size ('K' is the link target's, ignored here and not
              * a member). Source: reference/deark/modules/tar.c,
              * read_gnu_longpath (typeflag 'L' and 'K', the name is
-             * ext_name_len-1 bytes of the member's data);
-             * reference/XADMaster/XADTarParser.m, parseGnuTarHeader. A
-             * later 'L' or an 'x' `path` replaces an earlier one; GNU
-             * tar's own order for two at once is not known here. */
+             * ext_name_len-1 bytes of the member's data). XADMaster's
+             * parseGnuTarHeader reads it the same way: compared, and
+             * nothing is taken from it. A later 'L' or an 'x' `path`
+             * replaces an earlier one; GNU tar's own order for two at
+             * once is not known here. */
             if (typeflag == 'L' && size > 0) {
                 pn[0].at = pos + 512;
                 pn[0].n = datalen - 1u;     /* the NUL is not the name */
