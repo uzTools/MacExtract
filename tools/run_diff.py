@@ -658,6 +658,21 @@ def main():
             continue
         work.append((man, fmt, "diff"))
 
+    # An empty selection is an error, not "0/0 fixtures ok": a --format
+    # nothing has (a typo, a renamed format) or a --max-size under every
+    # fixture would otherwise pass a ci.sh lane that graded nothing. Only
+    # a corpus with no fixture present at all (a fresh clone) is a skip,
+    # and says so.
+    if not work:
+        if manifests and skipped_missing == len(manifests):
+            print(f"diff: SKIP — none of the {skipped_missing} fixtures the "
+                  f"manifests name is present (tools/harvest.py --restore)")
+            return 0
+        print(f"diff: FAILED — the selection (--format {args.format!r}, "
+              f"--max-size {args.max_size}) matched no fixture of the "
+              f"{len(manifests)} manifests, {skipped_missing} absent")
+        return 1
+
     def run_one(item):
         man, fmt, kind = item
         if kind == "notours":
