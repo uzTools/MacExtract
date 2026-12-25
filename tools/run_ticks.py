@@ -20,14 +20,28 @@ Two rules, applied to every archive the corpus holds, at every layer:
 
   1. an archive the engine EXTRACTS (ret == UNC_OK) that is larger than
      MIN_SIZE must tick at least once. Below that a tick may never come
-     due, because the pump fires per 8 KB consumed;
-  2. no gap between consecutive ticks may exceed MAX_GAP.
+     due: the step is UNC_PROGRESS_STEP (1,024 B), but the pump runs where
+     a decoder refills its buffer (UNC_IOBUF, 4,096 B) or copies a stored
+     fork (UNC_COPY_BUF, 8,192 B);
+  2. no gap between consecutive ticks may exceed the bound of the layer's
+     FORMAT (the name `macextract sniff` gives it): GAP_BOUND, else
+     DEFAULT_GAP.
 
-MAX_GAP is 32 KB rather than the shared reader's 8 KB because a
-block-structured format reads a whole compressed block before it can
-decode anything, and Now Compress's is NOW_INBLOCK = 32 KB. That is the
-largest interval any format here has, and it is a measurement rather
-than a margin: everything else in the corpus comes in at 8,192 B.
+DEFAULT_GAP is 2 * UNC_IOBUF + UNC_PROGRESS_STEP = 9,216 B. Measured
+2026-12-23 over 1,039 fixtures: the widest gap was 4,096 B for 509 of
+them, 8,192..9,203 B for 326 (a stored fork's copy, and two refills at a
+fork boundary), and larger only for the two Now Compress fixtures, 19,370
+and 30,634 B. A block-structured format reads a whole compressed block
+before it can decode anything, and Now Compress's is NOW_INBLOCK = 32 KB
+(src/fmt_now.c), SuperDisk!'s SD_BLOCKMAX = 32 KB (15,728 B on one of
+the 1,470 layers the corpus holds today, which the 1,039 above did not
+include); those two keep that, and only they. One bound of 32 KB for
+every format, as this file had until 2026-12-24, let any other format
+regress from 9 KB to 32 KB and pass.
+
+It cannot see a format whose sniff name is not the one in GAP_BOUND (the
+bound then is the default: it fails, loudly, rather than passes), nor a
+gap in a layer that is never extracted here.
 
     tools/run_ticks.py --probe build/san/tick_probe
 """
@@ -42,11 +56,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 sys.path.insert(0, HERE)
-from envelopes import layers                            # noqa: E402
+from envelopes import layers, sniff                     # noqa: E402
 from concurrent import futures                           # noqa: E402
 
 MIN_SIZE = 64 * 1024
-MAX_GAP = 32 * 1024
+# Source: src/unc_internal.h UNC_IOBUF 4096u and UNC_PROGRESS_STEP 1024u;
+# measured 2026-12-23, widest 9,203 B outside Now Compress.
+DEFAULT_GAP = 2 * 4096 + 1024
+# Source: src/fmt_now.c NOW_INBLOCK 0x8000u: the block is read whole.
+# Source: src/fmt_superdisk_priv.h SD_BLOCKMAX 0x8000u, and
+# src/fmt_superdisk.c, which reads a block whole and ticks once per block
+# (first measured 2026-12-24 at 15,728 B on "Disk Expander .X").
+GAP_BOUND = {"Now Compress": 32 * 1024, "SuperDisk!": 32 * 1024}
 
 # Progress that runs past the archive's size: (name, size) -> how far past,
 # in bytes. A RATCHET, not a tolerance: a layer not listed fails at any
@@ -61,8 +82,8 @@ KNOWN_OVERRUN = {}
 
 
 def measure(probe, paths):
-    """Run the probe over `paths`; yield
-    (path, ret, ticks, max_gap, size, overrun).
+    """Run the probe over `paths`; return
+    (path, ret, ticks, max_gap, size, overrun) for each.
 
     In batches, because the probe takes many files per run and a fixture
     corpus is a thousand of them."""
@@ -86,6 +107,11 @@ def measure(probe, paths):
             out.append((path, vals["ret"], vals["ticks"],
                         vals["max_gap"], vals["size"], vals["overrun"]))
     return out
+
+
+def bound(row):
+    """The widest gap allowed in `row` (a measure() row plus its format)."""
+    return GAP_BOUND.get(row[6], DEFAULT_GAP)
 
 
 def main():
@@ -133,7 +159,9 @@ def main():
         os.mkdir(work)
         try:
             chain = layers(args.macextract, p, work)
-            return len(chain) - 1, measure(args.probe, chain)
+            fmts = [sniff(args.macextract, c) or "?" for c in chain]
+            return len(chain) - 1, [r + (f,) for r, f in
+                                    zip(measure(args.probe, chain), fmts)]
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
@@ -150,7 +178,7 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
 
     silent = [r for r in rows if r[1] == 0 and r[4] > MIN_SIZE and r[2] == 0]
-    wide = [r for r in rows if r[3] > MAX_GAP]
+    wide = [r for r in rows if r[3] > bound(r)]
     # Progress past the total: input a dry pass read counted again by the
     # decode proper. The bar reads 100 % with work left.
     over = [r for r in rows
@@ -165,20 +193,22 @@ def main():
                   f"lower KNOWN_OVERRUN")
     worst = max((r[3] for r in rows), default=0)
 
-    for path, ret, ticks, gap, size, _o in silent:
+    for path, ret, ticks, gap, size, _o, _f in silent:
         print(f"run_ticks: FAIL {os.path.basename(path)}: {size} B extracted "
               f"with NO progress callback at all — a Mac would sit on a frozen "
               f"dialog for the whole of it, with Cancel out of reach")
-    for path, ret, ticks, gap, size, _o in wide:
-        print(f"run_ticks: FAIL {os.path.basename(path)}: {gap} B between "
-              f"progress callbacks, over the {MAX_GAP} B bound")
-    for path, ret, ticks, gap, size, o in over:
+    for r in wide:
+        path, ret, ticks, gap, size, _o, fmt = r
+        print(f"run_ticks: FAIL {os.path.basename(path)} ({fmt}): {gap} B "
+              f"between progress callbacks, over the {bound(r)} B bound")
+    for path, ret, ticks, gap, size, o, _f in over:
         print(f"run_ticks: FAIL {os.path.basename(path)}: progress ran "
               f"{o} B past the archive's {size} B — the bar reads 100 % "
               f"with work left")
     print(f"run_ticks: {len(rows)} archives ({peeled} of them peeled out of "
           f"an envelope), {sum(1 for r in rows if r[2])} of them ticking, "
-          f"widest gap {worst} B (bound {MAX_GAP} B)")
+          f"widest gap {worst} B (bound {DEFAULT_GAP} B, "
+          f"{', '.join('%s %d B' % kv for kv in sorted(GAP_BOUND.items()))})")
     return 1 if silent or wide or over else 0
 
 
