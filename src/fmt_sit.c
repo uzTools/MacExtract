@@ -316,8 +316,6 @@ static int sit_fork_crypt(UncCtx *c, UncCrypt *cr, uint32_t at,
 /* Container walk                                                     */
 /* ------------------------------------------------------------------ */
 
-#define SIT_MAX_DEPTH 32
-
 /* The Finder info, the lock and a folder's window, stated exactly as
  * StuffIt Expander 4.0.2 puts them back: no more and no less, garbage
  * values included, which it writes as they stand.
@@ -394,10 +392,8 @@ int unc_sit_extract(UncCtx *c)
 {
     uint8_t hdr[SIT_FILEHDRSIZE];
     uint32_t totalsize, pos, fsize;
-    uint8_t path[UNC_NAME_MAX + 1];
-    uint16_t plen = 0;
-    uint16_t pathlens[SIT_MAX_DEPTH];
-    int depth = 0, v2;
+    UncPath up;
+    int v2;
     uint8_t *iobuf, *obuf;
     UncCrypt *cr;
     uint32_t iocap = UNC_IOBUF, ocap = UNC_IOBUF;
@@ -426,6 +422,7 @@ int unc_sit_extract(UncCtx *c)
     obuf = iobuf + iocap;
     cr = (UncCrypt *)(void *)(obuf + ocap);
     unc_crypt_init(cr);
+    unc_path_init(&up, c);
 
     while (pos + SIT_FILEHDRSIZE <= totalsize) {
         uint32_t namelen, rmeth, dmeth, rlen, dlen, rcomp, dcomp, start;
@@ -457,8 +454,7 @@ int unc_sit_extract(UncCtx *c)
         if ((rmeth & SIT_FOLDER_MASK) == SIT_STARTFOLDER ||
             (dmeth & SIT_FOLDER_MASK) == SIT_STARTFOLDER) {
             unc_entry_clear(&e);
-            unc_entry_set_path(&e, path, plen);
-            unc_entry_path_append(&e, hdr + 3, namelen);
+            unc_path_leaf(&up, &e, hdr + 3, namelen);
             e.is_dir = 1;
             e.data_size = e.rsrc_size = 0;
             e.comp_data_size = e.comp_rsrc_size = 0;
@@ -471,26 +467,23 @@ int unc_sit_extract(UncCtx *c)
                 err = UNC_ERR_SINK;
                 goto out;
             }
-            if (depth + 1 >= SIT_MAX_DEPTH) { err = UNC_ERR_CORRUPT; goto out; }
-            pathlens[depth++] = plen;
-            plen = e.name_len;
-            {
-                uint32_t i;
-                for (i = 0; i < e.name_len; i++) path[i] = e.name[i];
-            }
+            /* A level the walker will not open (UNC_PATH_DEPTH_MAX of them,
+             * or the string full) is counted, and the pop below undoes
+             * it: the entries under it are reported cut, and the walk
+             * goes on. */
+            (void)unc_path_push(&up, hdr + 3, namelen);
             pos = start;
             continue;
         }
         if ((rmeth & SIT_FOLDER_MASK) == SIT_ENDFOLDER ||
             (dmeth & SIT_FOLDER_MASK) == SIT_ENDFOLDER) {
-            if (depth > 0) plen = pathlens[--depth];
+            unc_path_pop(&up);
             pos = start;
             continue;
         }
 
         unc_entry_clear(&e);
-        unc_entry_set_path(&e, path, plen);
-        unc_entry_path_append(&e, hdr + 3, namelen);
+        unc_path_leaf(&up, &e, hdr + 3, namelen);
         e.type         = unc_get_u32be(hdr + 66);
         e.creator      = unc_get_u32be(hdr + 70);
         sit_finder(&e, hdr, v2);

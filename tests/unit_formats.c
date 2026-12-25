@@ -6275,6 +6275,160 @@ static void test_now_depth(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* StuffIt and Compact Pro, folders nested past what a fixed array held */
+/*                                                                    */
+/* Both stopped at 32 levels and ended the WHOLE archive there          */
+/* (UNC_ERR_CORRUPT from the 32nd folder; tools/run_depth.py could not  */
+/* see them). The walk lists every entry now: the file at the bottom   */
+/* and the one at the root after the tree are what show it ran on. The  */
+/* generators are tools-side scripts of the review (mk_deep_sit.py,     */
+/* mk_deep_cpt.py), written here for the list-only walk.                */
+/* ------------------------------------------------------------------ */
+
+static int gDeepEntries, gDeepBad;
+static uint8_t gDeepLast[8];
+static int deep_begin(void *ctx, const UncEntryInfo *info)
+{
+    (void)ctx;
+    gDeepEntries++;
+    memset(gDeepLast, 0, sizeof gDeepLast);
+    memcpy(gDeepLast, info->name + (info->name_len > 7 ? info->name_len - 7 : 0),
+           info->name_len > 7 ? 7u : info->name_len);
+    return 0;
+}
+static int deep_end(void *ctx, int status)
+{
+    (void)ctx;
+    if (status != UNC_OK) gDeepBad++;
+    return 0;
+}
+static int deep_write(void *ctx, UncFork fork, const void *buf, int32_t len)
+{
+    (void)ctx; (void)fork; (void)buf; (void)len;
+    return 0;
+}
+
+/* One StuffIt classic record: method bytes `m` for both forks, name, and
+ * (for a file) the data fork's length and its CRC-16/ARC. */
+static uint32_t sit_deep_rec(uint8_t *h, uint8_t m, const char *name,
+                             uint32_t dlen, uint16_t dcrc)
+{
+    uint32_t n = (uint32_t)strlen(name);
+    uint16_t c;
+
+    memset(h, 0, 112);
+    h[0] = h[1] = m;
+    h[2] = (uint8_t)n;
+    memcpy(h + 3, name, n);
+    c = unc_crc16_arc(0, h + 2, 32);
+    h[34] = (uint8_t)(c >> 8); h[35] = (uint8_t)c;
+    put32(h + 88, dlen);
+    put32(h + 96, dlen);
+    h[102] = (uint8_t)(dcrc >> 8); h[103] = (uint8_t)dcrc;
+    c = unc_crc16_arc(0, h, 110);
+    h[110] = (uint8_t)(c >> 8); h[111] = (uint8_t)c;
+    return 112;
+}
+
+static void test_sit_depth(void)
+{
+    static const int depths[] = { 31, 32, 40, 100, 300 };
+    static uint8_t arc[22 + (2 * 300 + 2) * 112 + 16];
+    static const uint8_t bottom[] = "bottom\n";
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    unsigned k;
+
+    test_make_alloc(&al);
+    sk.begin_entry = deep_begin;
+    sk.end_entry = deep_end;
+    sk.write = deep_write;
+    for (k = 0; k < sizeof depths / sizeof depths[0]; k++) {
+        int d = depths[k], i;
+        uint32_t o = 22;
+
+        memset(arc, 0, sizeof arc);
+        for (i = 0; i < d; i++) {
+            char nm[8];
+            snprintf(nm, sizeof nm, "d%d", i % 10);
+            o += sit_deep_rec(arc + o, 0x20, nm, 0, 0);
+        }
+        o += sit_deep_rec(arc + o, 0, "leaf", 7,
+                          unc_crc16_arc(0, bottom, 7));
+        memcpy(arc + o, bottom, 7); o += 7;
+        for (i = 0; i < d; i++) o += sit_deep_rec(arc + o, 0x21, "", 0, 0);
+        o += sit_deep_rec(arc + o, 0, "sentinel", 0, 0);
+        memcpy(arc, "SIT!", 4);
+        arc[5] = 2;
+        put32(arc + 6, o);
+        memcpy(arc + 10, "rLau", 4);
+        arc[14] = 2;
+        put32(arc + 16, 22);
+
+        test_make_memio(&io, &m, arc, o);
+        gDeepEntries = gDeepBad = 0;
+        CHECK(unc_extract_as(UNC_FORMAT_SIT, &io, &sk, &al, NULL, NULL)
+              == UNC_OK);
+        CHECK(gDeepEntries == d + 2);       /* folders, the leaf, the root file */
+        CHECK(memcmp(gDeepLast, "entinel", 7) == 0);   /* the name's last 7 */
+        /* Up to the 256 levels the path walker opens every entry is
+         * whole; past them the entries are reported (cut), not lost. */
+        if (d <= 100) CHECK(gDeepBad == 0);
+    }
+}
+
+/* Compact Pro: the index is one flat list of records, a folder carrying
+ * the count of entries under it. */
+static void test_cpt_depth(void)
+{
+    static const int depths[] = { 31, 32, 40, 100, 300 };
+    static uint8_t arc[8 + 4 + 3 + 300 * 4 + 2 * 47 + 16];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    UncOptions opt;
+    unsigned k;
+
+    test_make_alloc(&al);
+    sk.begin_entry = deep_begin;
+    sk.end_entry = deep_end;
+    sk.write = deep_write;
+    memset(&opt, 0, sizeof opt);
+    opt.list_only = 1;
+    for (k = 0; k < sizeof depths / sizeof depths[0]; k++) {
+        int d = depths[k], i;
+        uint8_t *ix = arc + 8;
+        uint32_t o = 4;
+
+        memset(arc, 0, sizeof arc);
+        arc[0] = 1; arc[1] = 1;
+        put32(arc + 4, 8);
+        ix[o++] = (uint8_t)((d + 2) >> 8);
+        ix[o++] = (uint8_t)(d + 2);
+        ix[o++] = 0;                               /* no comment */
+        for (i = 0; i < d; i++) {
+            ix[o++] = 0x81; ix[o++] = 'd';
+            ix[o++] = (uint8_t)((d - i) >> 8);
+            ix[o++] = (uint8_t)(d - i);
+        }
+        ix[o++] = 1; ix[o++] = 'f'; o += 45;
+        ix[o++] = 1; ix[o++] = 's'; o += 45;
+        put32(ix, unc_crc32(0xFFFFFFFFu, ix + 4, (int32_t)(o - 4)));
+
+        test_make_memio(&io, &m, arc, 8 + o);
+        gDeepEntries = gDeepBad = 0;
+        CHECK(unc_extract_as(UNC_FORMAT_COMPACTPRO, &io, &sk, &al, NULL, &opt)
+              == UNC_OK);
+        CHECK(gDeepEntries == d + 2);
+        CHECK(gDeepLast[0] == 's' && gDeepLast[1] == 0);
+        if (d <= 100) CHECK(gDeepBad == 0);
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* Arsenic with neither inverse-BWT table affordable                  */
 /* ------------------------------------------------------------------ */
 
@@ -9143,6 +9297,8 @@ void run_format_tests(void)
     test_nowcompress();
     test_now_distance0();
     test_now_depth();
+    test_sit_depth();
+    test_cpt_depth();
     test_arsenic_both_tables_refused();
     test_applelink();
     test_sqp();
