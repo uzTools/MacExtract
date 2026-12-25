@@ -9017,6 +9017,34 @@ static void test_side_zip_trailing(void)
     }
 }
 
+/* A block cipher's refill at the end of a substream whose length is not
+ * a whole number of blocks (a DES fork of 13 bytes, block 8): it read a
+ * full block, which is past `limit`, and then `limit - lenfed` wrapped, so
+ * the reader went on through whatever followed the fork. The cipher is
+ * the null one: only the refill is under test. What this CANNOT see: a
+ * DES archive reaching it (tools/synth_crypt.py's forks are whole blocks). */
+static void test_bufin_block_limit(void)
+{
+    static uint8_t src[256], iobuf[64];
+    MemIO m;
+    UncIO io;
+    UncBufIn b;
+    UncCrypt cr;
+    uint32_t n = 0, i;
+
+    for (i = 0; i < sizeof src; i++) src[i] = (uint8_t)(i + 1);
+    memset(&cr, 0, sizeof cr);
+    unc_crypt_clear(&cr, UNC_CRYPT_NONE, 8);
+    test_make_memio(&io, &m, src, sizeof src);
+    unc_bufin_init(&b, &io, NULL, iobuf, sizeof iobuf);
+    b.limit = 13;
+    b.crypt = &cr;
+    while (unc_bufin_next(&b) >= 0 && n < sizeof src) n++;
+    CHECK(n == 16);                 /* 13 bytes and the pad of the block */
+    CHECK(m.pos <= 13);             /* nothing read beyond the substream */
+    CHECK(b.err == UNC_ERR_TRUNCATED);
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -9088,5 +9116,6 @@ void run_format_tests(void)
     test_hex_cut_sizes();
     test_mime_qp_invalid();
     test_side_zip_trailing();
+    test_bufin_block_limit();
     test_resfork_find();
 }

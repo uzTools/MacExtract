@@ -211,7 +211,10 @@ int unc_bufin_next_slow(UncBufIn *b)
     int32_t r;
     uint32_t want = b->cap, at = b->lenfed;
     if (b->err != UNC_OK) return -1;   /* sticky */
-    if (b->limit - b->lenfed < want) want = b->limit - b->lenfed;
+    /* `lenfed` passes `limit` by up to a block's padding (below): the
+     * difference is then not a length. */
+    if (b->lenfed >= b->limit) want = 0;
+    else if (b->limit - b->lenfed < want) want = b->limit - b->lenfed;
     if (want == 0) { b->err = UNC_ERR_TRUNCATED; return -1; }
     if (b->crypt && b->crypt->blocksize > 1) {
         /* A block cipher cannot decrypt half a block, and io->read is
@@ -224,10 +227,11 @@ int unc_bufin_next_slow(UncBufIn *b)
          * what the reference handles use (XADPackItDESHandle memsets the
          * block), but nothing depends on it, so the citation is a note
          * and not a source. */
-        uint32_t got = 0;
+        uint32_t got = 0, room = want;
         want -= want % b->crypt->blocksize;
         if (want == 0) want = b->crypt->blocksize;
         if (want > b->cap) want = b->cap;
+        if (want > room) want = room;   /* the rest of the block is pad */
         while (got < want) {
             int32_t n = b->io->read(b->io->ctx, b->buf + got,
                                     (int32_t)(want - got));
