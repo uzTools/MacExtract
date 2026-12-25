@@ -6529,6 +6529,16 @@ static void test_arc(void)
         CHECK(cap.status[0] == UNC_OK);
         CHECK(cap.dlen[0] == blen && memcmp(cap.data[0], body, blen) == 0);
         CHECK(cap.rlen[0] == rlen && memcmp(cap.rsrc[0], rsrc, rlen) == 0);
+
+        /* The fork lengths are two 32-bit words and were summed
+         * unchecked: 0xFFFFFFF0 + 19 wrapped to 3. The archive is
+         * corrupt, and nothing is reported for the entry. */
+        mac[50] = 0xF0; mac[51] = mac[52] = mac[53] = 0xFF;
+        test_make_memio(&io, &m, mac, at);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_ARC, &io, &sk, &al, NULL, NULL)
+              == UNC_ERR_CORRUPT);
+        CHECK(cap.count == 0);
     }
 }
 

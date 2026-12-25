@@ -863,6 +863,9 @@ int unc_arc_extract(UncCtx *c)
             compsize = unc_get_u32le(mh + AM_MAGIC2 + 0x0f);
             crc16 = unc_get_u16le(mh + AM_MAGIC2 + 0x17);
             uncompsize = dlen + rlen;
+            /* Two 32-bit words off the header: a sum that wraps is
+             * a short stream said to hold two long forks. */
+            if (uncompsize < dlen) { err = UNC_ERR_CORRUPT; break; }
             hl = AM_HDRBYTES;
 
             unc_entry_clear(&e);
