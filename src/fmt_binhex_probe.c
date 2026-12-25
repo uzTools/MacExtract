@@ -34,6 +34,19 @@ int unc_hecx_is_header(const uint8_t *l, int32_t n)
 }
 
 #define HX_PROBE_LINE 32
+/* A line's bytes kept: the longest line unc_uu_line_is_data takes is 65, and
+ * a longer one is refused on its length before any byte past the first is
+ * read. */
+#define HX_KEEP 66
+
+/* Does the line at `l` open with `s`? Its length is the caller's to know:
+ * the bytes tested must have been kept. */
+static int hx_has(const uint8_t *l, const char *s)
+{
+    while (*s)
+        if (*l++ != (uint8_t)*s++) return 0;
+    return 1;
+}
 
 UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
 {
@@ -56,14 +69,29 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
      * the resource fork's 16-byte header as SUMacC's tohex writes it
      * (fmt_hecx.c's file comment). Only the FIRST such line is looked
      * at, since decoding starts there: one that does not open "@@" ends
-     * the question rather than passing it to a later line. */
+     * the question rather than passing it to a later line.
+     *
+     * And what the two probes before this one (fmt_btoa_probe.c,
+     * fmt_uu_probe.c) cannot see, since they read the sniff head only: a
+     * news or mail header can run past it, and the same lines this scan
+     * walks are asked their question as they end. Before any banner of
+     * ours, a line that opens "xbtoa Begin" or "xbtoa5 " and is 11 bytes
+     * or more is btoa's, as that probe takes one; and the first line that
+     * opens "begin " is uuencode's if the next non-empty line is a data
+     * line (unc_uu_line_is_data), and the only one asked, as that probe
+     * asks it. The first of these three in the text wins, which for a
+     * file whose marker is in the head is what the order already says,
+     * since those probes answered before this one was asked. A line cut by
+     * the end of the file or by BH_SNIFF_LIMIT is not asked (what the
+     * scan has not finished is not read), and a NUL ends the scan for
+     * them as for the banner. */
     uint8_t window[40];
     uint8_t chunk[256];
-    uint8_t ln[HX_PROBE_LINE];
+    uint8_t ln[HX_KEEP];
     int32_t have = 0, w = 0, scanned = 0, pos = 0, clen = 0, cpos = 0;
     int32_t ll = 0;
     int banner = 0, in_banner = 0, hdr = 0, dl = 1, dlseen = 0;
-    int dav = 0, hexl = 1, cr = 0, d3 = 0;
+    int dav = 0, hexl = 1, cr = 0, d3 = 0, uu = 0;
 
     /* Earlier probes may have moved the position; continue after head. */
     if (io->seek(io->ctx, (uint32_t)len) < 0) return UNC_FORMAT_UNKNOWN;
@@ -98,6 +126,18 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
         if (ch == '\n' && cr && ll == 0) {
             /* the LF of a CR LF: one line end, not an empty line */
         } else if (ch == '\r' || ch == '\n') {
+            if (ll > 0 && !banner) {
+                if (ll >= 11 && (hx_has(ln, "xbtoa Begin") ||
+                                 hx_has(ln, "xbtoa5 ")))
+                    return UNC_FORMAT_BTOA;
+                if (uu == 1) {
+                    uu = 2;
+                    if (unc_uu_line_is_data(ln, ll))
+                        return UNC_FORMAT_UU;
+                } else if (uu == 0 && ll >= 6 && hx_has(ln, "begin ")) {
+                    uu = 1;
+                }
+            }
             if (!banner && !dlseen && dl && ll >= 32) {
                 if (ln[0] == '@' && ln[1] == '@') return UNC_FORMAT_DL;
                 dlseen = 1;
@@ -155,7 +195,7 @@ UncFormat unc_binhex_probe(const uint8_t *head, int32_t len, UncIO *io)
             if (ch < '@' || ch > 'O') dl = 0;
             if (!((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'F')))
                 hexl = 0;
-            if (ll < HX_PROBE_LINE) ln[ll] = (uint8_t)ch;
+            if (ll < HX_KEEP) ln[ll] = (uint8_t)ch;
             if (ll < 0x7FFF) ll++;
         }
         cr = ch == '\r';
