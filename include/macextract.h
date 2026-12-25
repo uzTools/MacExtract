@@ -547,10 +547,11 @@ typedef struct UncSink {
 
 typedef struct UncProgress {
     void *ctx;
-    /* Invoked at bounded intervals: every <=16 KB of input consumed
-     * through the shared reader, and for a format that pulls a whole
-     * compressed BLOCK at a time, once per block — Now Compress's is at
-     * most 32 KB, the largest interval any format here has. Return
+    /* Invoked at bounded intervals: at each refill of a format's input
+     * buffer (4 KB; a stored fork's copy 8 KB), and for a format that
+     * pulls a whole compressed BLOCK at a time, once per block — Now
+     * Compress's and SuperDisk!'s are at most 32 KB, the largest
+     * interval any format here has (tools/run_ticks.py holds both). Return
      * nonzero to continue, 0 to abort cleanly (UNC_ERR_ABORTED).
      * On classic Mac OS this is where the event loop breathes, so a
      * decoder that never calls it freezes the progress dialog and puts
@@ -562,11 +563,12 @@ typedef struct UncProgress {
 /* ------------------------------------------------------------------ */
 /* Passwords                                                          */
 /*                                                                    */
-/* Five of the formats here can encrypt an entry, and each of them    */
+/* Seven of the formats here can encrypt an entry, and each of them   */
 /* derives its key from a password the archive does not contain:      */
 /* StuffIt classic (DES), StuffIt 5 (RC4), PackIt (an XOR whose key   */
 /* is the DES key permutation, or DES), zip (PKWARE's stream cipher   */
-/* or WinZip's AES), and ARC (a plain repeating XOR).                 */
+/* or WinZip's AES), ARC (a plain repeating XOR), Compact Pro and     */
+/* Private File (FORMATS.md, *Encryption*).                           */
 /*                                                                    */
 /* A host supplies one of two ways: `password`, set before the call,  */
 /* or `ask`, called the first time an entry actually needs one — the  */
@@ -653,9 +655,10 @@ typedef struct UncOptions {
      * left it unset from the day it was added until 2026-09-04, and
      * three formats bombed on Mac OS 9 through whatever its stack held
      * (DECISIONS.md 2026-09-04, *the field nobody assigned*).
-     * A format that has already dropped the bytes by then — uuencode's
-     * 96-byte line buffer, MIME's 512-byte header — cannot fill this,
-     * and says so by leaving `name_truncated` at 1. */
+     * A format that has already dropped the bytes by then — MIME's
+     * 512-byte header — cannot fill this, and says so by leaving
+     * `name_truncated` at 1. (uuencode fills it, as far as
+     * `long_name_cap` goes.) */
     uint8_t *long_name;
     uint32_t long_name_cap;
     /* StuffIt classic keeps the block that VERIFIES a password, and
@@ -714,8 +717,9 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /* Multi-segment archives                                             */
 /*                                                                    */
 /* A segmented archive is one logical stream cut across several        */
-/* files, one per floppy. Five schemes are supported, and they differ  */
-/* in one respect — how much a part can prove about itself:            */
+/* files, one per floppy. Seven schemes are described here, and they   */
+/* differ in one respect — how much a part can prove about itself     */
+/* (an Apple Backup disk, UNC_FORMAT_ABK, is read as a set as well):    */
 /*                                                                    */
 /*  UNC_FORMAT_SITSEG  Every part carries a header that names the set, */
 /*      numbers the part within it, and fingerprints the original      */
@@ -762,7 +766,7 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /*      purpose; see DECISIONS.md 2026-08-09.                          */
 /*                                                                    */
 /*  UNC_FORMAT_DDSEG   DiskDoubler's own Split command, `SPLT`. The    */
-/*      strongest of the five and the only one no reference reads: a   */
+/*      strongest of them and the only one no reference reads: a       */
 /*      94-byte header per part carries the set's identity, the part's */
 /*      INDEX, the part COUNT, both fork lengths of the original and   */
 /*      this part's own payload length. So a part is identified by     */
@@ -820,7 +824,8 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 
 /* Identity of a SET, plus which part of it we happened to look at. */
 typedef struct UncSegmentDesc {
-    UncFormat scheme;        /* SITSEG, CPTSEG, ZIPSEG or SPLIT         */
+    UncFormat scheme;        /* a part scheme: SITSEG, CPTSEG, ZIPSEG,
+                              * SPLIT, DDSEG, MIMESEG, YENCSEG, ABK    */
     uint16_t  part;          /* part number of the inspected file, >= 1 */
     uint32_t  head_len;      /* header bytes to drop from each part      */
 

@@ -5,7 +5,11 @@
 **No open blocker on `main`;** the latest release is v0.48.0 (2026-12-15).
 v0.48.0 fails the entries of an archive held in a yEnc set on the Mac (the
 archive decoded right); fixed on `main` (DECISIONS.md 2026-12-19, *the
-offset a held part left behind*).
+offset a held part left behind*). v0.48.0 and earlier also write past a
+heap block on a crafted Now Compress archive, never end the walk of a
+crafted ARC or ShrinkIt one, and on the Mac stop an extraction at a file
+named for a driver (`.Sony`); fixed on `main` (DECISIONS.md 2026-12-25,
+*the review of 2026-12-23*).
 The engine and CLI were never affected by anything in this file. The last
 bomb found, v0.45.0's address error on every 68000 Macintosh, was fixed in
 v0.46.0 and passed on the maintainer's Plus (DECISIONS.md 2026-11-14, *the

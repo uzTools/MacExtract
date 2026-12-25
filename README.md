@@ -194,9 +194,9 @@ in [FORMATS.md](FORMATS.md).
 make
 build/macextract l archive.sit           # list
 build/macextract x archive.sit -o out    # extract
-build/macextract x archive.sit -o out --only "Read Me"   # just that one
+build/macextract x archive.sit -o out --only "Folder/Read Me"   # just that one, named as l prints it
 build/macextract sniff mystery.bin       # what is this?
-build/macextract x secret.sit -p hunter2 # password-protected
+build/macextract x secret.sit.hqx -p hunter2 # password-protected
 ```
 
 ## Support
