@@ -54,15 +54,25 @@ CASES = {
         "because without that segment there is no directory anywhere",
         "run"),
     "sit-65": (
-        "a StuffIt set of 65 parts, one more than the shell's tables hold "
-        "(kSegMaxKnown), part 30 carrying a wrong running CRC: refused as "
-        "a set short of parts BEFORE any part is read (ret -11), where a "
-        "join that began reading would meet part 30's CRC first",
+        "a StuffIt set of 65 parts, one more than the shell's part table "
+        "held until 2026-12-25 (64 rows, refused at the first part): joined "
+        "byte-exact, the table having grown past its first 16 rows",
+        "run"),
+    "sit-100": (
+        "a StuffIt set of 100 parts, which no fixed table of 64 holds: "
+        "joined byte-exact (the part table grown in steps to 112 rows)",
+        "run"),
+    "wrapped-65-all": (
+        "a StuffIt set of 65 parts whose part 65 is in a BinHex envelope: "
+        "joined byte-exact, and \"MacExtract part 65\" (decoded beside the "
+        "output) removed after (SegPeelClean reaches the part tables' rows "
+        "past 64)",
         "run"),
     "wrapped-65": (
         "a StuffIt set's part 1 beside its part 65 in a BinHex envelope: "
-        "no decoded part may be left on the destination (\"MacExtract part "
-        "65\" was, which nothing removed)",
+        "refused as short of parts (2 to 64 are not there), and no decoded "
+        "part may be left on the destination (\"MacExtract part 65\" was, "
+        "which nothing removed)",
         "run"),
     "zip-named": ("a spanned zip opened at part 1 of 5, placed by name",
                   "interactive:--named:zip"),
@@ -353,59 +363,67 @@ def run_ddseg_real(case, mem, workdir):
                   out.strip()[-200:])
 
 
-def cut_sit65(workdir, bad_part=0):
-    """A StuffIt set of 65 parts of 300 bytes, part N as `pNN`, and the
-    payload they join to: one part more than the shell remembers. In part
-    `bad_part` the running CRC the header stores is wrong."""
+def cut_sitn(workdir, n):
+    """A StuffIt set of n parts of 300 bytes, part N as `pNN`, and the
+    payload they join to (the joined file is called "Sixty-five", whatever
+    n is: the name is the header's)."""
     sys.path.insert(0, os.path.join(REPO, "tools"))
     from synth_sitsplit import header, crc16_arc, blob    # noqa: E402
-    pay = blob(65 * 300 + 17, seed=7)
+    pay = blob(n * 300 + 17, seed=7)
     parts = []
-    for i in range(65):
-        hi = len(pay) if i == 64 else (i + 1) * 300
+    for i in range(n):
+        hi = len(pay) if i == n - 1 else (i + 1) * 300
         p = os.path.join(workdir, "p%02d" % (i + 1))
         with open(p, "wb") as f:
             f.write(header(i + 1, b"Sixty-five", 0, len(pay),
-                           running=crc16_arc(pay[:hi])
-                           ^ (1 if i + 1 == bad_part else 0)))
+                           running=crc16_arc(pay[:hi])))
             f.write(pay[i * 300:hi])
         parts.append(p)
-    return parts
+    return parts, pay
 
 
-def run_sit65(case, mem, workdir):
-    """What the shell does with a part numbered past its tables: part 1
-    beside part 65 as BinHex (wrapped-65), or all 65 parts as plain files
-    (sit-65).
+def run_sitn(case, mem, workdir):
+    """Sets of more parts than the shell's first 16 rows hold: n plain
+    parts (sit-65, sit-100) joined, or part 1 beside part 65 as BinHex
+    (wrapped-65), which is short of parts, or with all 65 and part 65 in
+    BinHex (wrapped-65-all). wrapped-65 FAILS on every build that decodes
+    the part, the tip before this change and this one: a set short of parts
+    leaves its decoded part on the destination (measured, 6.0.8: "MacExtract
+    part 5" too, a part inside the old table), a set that joins does not;
+    it passed on the tip only because the tip refused part 65 undecoded.
 
-    Reads the autotest's eight values (run.py --json), because the grid's
-    verdict is FAIL either way: the Linux engine joins the set's parts
-    (UNC_SEG_MAX_PARTS is 256) and the shell does not.
+    A join is graded off the Out volume: the file "Sixty-five" must be
+    the payload the parts were cut from, byte for byte. The grid's verdict
+    is FAIL either way (the payload is not a StuffIt archive its manifest
+    describes), so run.py is not asked to --expect; the autotest's eight
+    values are read (run.py --json) for `ret` and the failure count.
 
-    sit-65's "up front" is what -11 can tell from a join that began: the
-    engine begins the joined file's entry before it asks for part 1
-    (unc_sitseg_emit), so one entry fails either way, and nothing on the
-    Out volume or in the grid shows how many parts were read before the
-    refusal. Part 30's stored running CRC is wrong, so a join that reads
-    its parts ends at that part with a CRC error (the baseline's answer),
-    and only a refusal before the first part is read ends -11. WHAT IT
-    CANNOT SEE: the alert the application shows (`<set>: more than 64
-    parts`, not in the autotest build), a part 65 on a disk not yet put
-    in, a refusal AFTER part 1 was read and before part 29, the other
-    schemes.
+    WHAT IT CANNOT SEE: that the part table GREW. Any build that holds the
+    set passes, a fixed table of 128 rows as well; what makes it fail is
+    a build that does not hold it (the tip before 2026-12-25 refused 65
+    parts at the first part, ret -11: measured). Nor the heap the table
+    takes, nor a growth that fails for want of a block (a table is 22 KB
+    at most), nor the part dialog and parts on other disks (every part is
+    on the In floppy), nor the alert (not in the autotest build), nor any
+    scheme but StuffIt.
     """
     import json
     d = os.path.join(workdir, case)
     os.makedirs(d)
-    parts = cut_sit65(d, bad_part=30 if case == "sit-65" else 0)
+    n = {"sit-65": 65, "sit-100": 100, "wrapped-65": 65,
+         "wrapped-65-all": 65}[case]
+    short = case == "wrapped-65"
+    parts, pay = cut_sitn(d, n)
     js = os.path.join(d, "run.json")
     argv = [sys.executable, os.path.join(HERE, "run.py"), parts[0],
-            "--mem", mem, *EMU_ARGS, "--expect", "--keep-disks",
-            "--json", js]
-    if case == "sit-65":
+            "--mem", mem, *EMU_ARGS, "--keep-disks", "--json", js]
+    if case == "wrapped-65-all":
+        for e in parts[1:64]:
+            argv += ["--extra-file", f"{e}:{os.path.basename(e)}"]
+    if case not in ("wrapped-65", "wrapped-65-all"):
         for e in parts[1:]:
             argv += ["--extra-file", f"{e}:{os.path.basename(e)}"]
-    else:
+    if case in ("wrapped-65", "wrapped-65-all"):
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import synth_wrapped                                # noqa: E402
         hqx = os.path.join(d, "p65.hqx")
@@ -418,7 +436,7 @@ def run_sit65(case, mem, workdir):
             for l in out.splitlines() if "disks kept in" in l]
     vals = (json.load(open(js))[0].get("values")
             if os.path.exists(js) else None)
-    names = None
+    names = got = None
     if kept:
         env = dict(os.environ, HOME=tempfile.mkdtemp(prefix="hfs-"))
         try:
@@ -430,12 +448,23 @@ def run_sit65(case, mem, workdir):
                 subprocess.run(["humount"], env=env, capture_output=True)
         finally:
             shutil.rmtree(env["HOME"], ignore_errors=True)
+        if not short:
+            got = read_out_volume(kept[0], "Sixty-five")
         shutil.rmtree(kept[0], ignore_errors=True)
     if not vals or names is None:
         return False, "no values or no Out volume: " + out.strip()[-200:]
     names = [n for n in names if n and n != "Desktop"]
     ret, errors = R.signed32(vals[1]), vals[2]
     what = "ret %d, %d entry failed, Out holds %s" % (ret, errors, names)
+    if not short:
+        if got is None:
+            return False, "the joined file is not on the Out volume: " + what
+        if got != pay:
+            return False, "joined %d B, not the payload's %d: %s" % (
+                len(got), len(pay), what)
+        if names != ["Sixty-five"]:
+            return False, "joined, but the destination holds more: " + what
+        return True, "joined byte-exact, %d B (%s)" % (len(pay), what)
     if ret != -11:                                  # UNC_ERR_SEGMENTED
         return False, "not refused as a set short of parts: " + what
     if names:
@@ -486,8 +515,8 @@ def run_sit_fat(case, mem, workdir):
 def run_scheme(case, mem, workdir):
     if case == "sit-fat":
         return run_sit_fat(case, mem, workdir)
-    if case in ("sit-65", "wrapped-65"):
-        return run_sit65(case, mem, workdir)
+    if case in ("sit-65", "sit-100", "wrapped-65", "wrapped-65-all"):
+        return run_sitn(case, mem, workdir)
     if case == "ddseg-real":
         return run_ddseg_real(case, mem, workdir)
     if case == "mimeseg":

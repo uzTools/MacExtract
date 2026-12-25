@@ -105,9 +105,10 @@
 #define S_SEG_OTHER_SAME    ". Please choose Part "
 #define S_SEG_OTHER_NEEDED  "."
 #define S_SEG_NOT_PART      "Incorrect file."
-/* A set of more parts than the shell joins, after the set's name: 64 is
- * kSegMaxKnown (mac/seg_types.h; mac/seg_run.inc.c holds the two together). */
-#define S_SEG_TOO_MANY      ": more than 64 parts"
+/* A set the shell cannot join for its number of parts, after the set's
+ * name: more than the engine's 256 (kSegMaxKnown, mac/seg_types.h), or
+ * more than the heap has a table for (SegGrow, mac/seg_run.inc.c). */
+#define S_SEG_TOO_MANY      ": too many parts to join"
 
 /* ---- C: Standard File ----------------------------------------------- */
 

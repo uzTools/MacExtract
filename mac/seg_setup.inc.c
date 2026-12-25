@@ -182,7 +182,7 @@ static int SegHaveAll(SegHost *h)
     int p;
 
     if (h->desc.total == UNC_SIZE_UNKNOWN) return 0;
-    for (p = 1; p <= kSegMaxKnown && h->loc[p].name[0]; p++) {
+    for (p = 1; p < h->cap && h->tab[p].loc.name[0]; p++) {
         uint32_t len = SX(SegPartLength)(h, p);
         if (len == UNC_SIZE_UNKNOWN || len <= h->desc.head_len) return 0;
         sum += len - h->desc.head_len;
@@ -210,15 +210,12 @@ static int SegWrappedPartOf(SegHost *h, short vol, long dir,
     if (!EnvRun(vol, dir, nm, &es, al)) return 0;
     part = es.len > 0 ? SS(unc_segment_match)(&h->desc, head, es.len) : 0;
     if (part < 1) return 0;
-    /* A part numbered past the table is not decoded: nothing would
-     * remember it, and SegPeelClean, which removes parts 0 to
-     * kSegMaxKnown, left "MacExtract part 65" on the destination
-     * (measured, 6.0.8). SegRemember marks the set. */
-    if (part > kSegMaxKnown) {
-        SX(SegRemember)(h, part, vol, dir, nm);
-        return 0;
-    }
-    if (h->loc[part].name[0]) return part;      /* already have that one */
+    /* A part with no row to be had (SegGrow marks the set) is not
+     * decoded: nothing would remember it, and SegPeelClean left "MacExtract
+     * part 65" on the destination for a part past the table (measured,
+     * 6.0.8, 2026-12-24). */
+    if (!SX(SegGrow)(h, part)) return 0;
+    if (SegRow(h, part)->loc.name[0]) return part;      /* already have that one */
 
     if (!SX(SegTmpOpen)(h, part, tmp, &ref)) return 0;
     for (z = 0; z < (long)sizeof es; z++) ((char *)&es)[z] = 0;
@@ -281,15 +278,16 @@ static void SegScanWrapped(SegHost *h, short vol, long dir, UncAlloc *al)
  * drive each is a disk to put back in (measured, 6.0.8). */
 static void SegFindLast(SegHost *h, int p)
 {
-    for (; p <= kSegMaxKnown; p++) {
+    for (; p < h->cap; p++) {
         UncSegmentDesc cand;
         FileIO probe;
         UncIO pio;
+        SegLoc *l = &h->tab[p].loc;
         short ref;
         long eof = 0;
 
-        if (!h->loc[p].name[0]) continue;
-        if (SS(MyOpenFork)(h->loc[p].vRefNum, h->loc[p].dirID, h->loc[p].name,
+        if (!l->name[0]) continue;
+        if (SS(MyOpenFork)(l->vRefNum, l->dirID, l->name,
                        fsRdPerm, 0, &ref) != noErr) continue;
         GetEOF(ref, &eof);
         probe.refNum = ref;
@@ -319,7 +317,7 @@ static int SegSetup(const SegSetupArgs *A)
 {
     int r;
     SX(SegHoldDest)(A->sh, A->outVol, A->outDir);
-    r = SegSetupSet(A);
+    r = SX(SegGrow)(A->sh, 0) ? SegSetupSet(A) : UNC_ERR_MEM;
     if (r != UNC_OK) SX(SegPeelClean)(A->sh);
     return r;
 }
@@ -346,8 +344,8 @@ static int SegSetupSet(const SegSetupArgs *A)
                 lastName[0] = 0;
                 if (famSplit || !inOff || famZip == UNC_SEG_NAME_LAST)
                     SX(SegScanFamily)(sh, inVol, inDir, famSplit, lastName);
-                else if (famZip <= kSegMaxKnown)
-                    sh->plen[famZip] = (uint32_t)A->size;
+                else if (SX(SegGrow)(sh, famZip))
+                    SegRow(sh, famZip)->plen = (uint32_t)A->size;
                 if (famZip) {
                     /* Only the ".zip" member carries the part count, so
                      * it has to be read before anything else can be.
@@ -366,17 +364,17 @@ static int SegSetupSet(const SegSetupArgs *A)
                            !SegDescribeLast(sh, v, d, lastName)) {
                         sh->desc.scheme = UNC_FORMAT_ZIPSEG;  /* by name */
                         sh->desc.nparts = kSegMaxKnown;
-                        sh->loc[kSegMaxKnown].name[0] = 0;
+                        SegRow(sh, kSegMaxKnown)->loc.name[0] = 0;
                         if (!SX(SegAskUser) || !SX(SegAskUser)(sh, 0))
                             return UNC_ERR_SEGMENTED;
-                        v = sh->loc[kSegMaxKnown].vRefNum;
-                        d = sh->loc[kSegMaxKnown].dirID;
+                        v = SegRow(sh, kSegMaxKnown)->loc.vRefNum;
+                        d = SegRow(sh, kSegMaxKnown)->loc.dirID;
                         SX(SegScanFamily)(sh, v, d, 0, lastName);
                         asked = 1;
                     }
                     /* Filed as the part it is not: forgotten. */
                     if (sh->desc.nparts != kSegMaxKnown)
-                        sh->loc[kSegMaxKnown].name[0] = 0;
+                        SegRow(sh, kSegMaxKnown)->loc.name[0] = 0;
                     /* Its disk is in: the parts on it are held. */
                     if (asked || inOff)
                         SX(SegHoldVol)(sh, v, (int)sh->desc.nparts);
@@ -399,7 +397,7 @@ static int SegSetupSet(const SegSetupArgs *A)
                         sh->desc.name[i] = famStem[i];
                     sh->desc.name[i] = 0;
                     sh->desc.name_len = (uint16_t)i;
-                    while (run < kSegMaxKnown && sh->loc[run + 1].name[0])
+                    while (run < kSegMaxKnown && SegRow(sh, run + 1)->loc.name[0])
                         run++;
                     /* OPEN-ENDED (macextract.h, UNC_SEG_ENDS). The
                      * joiner asks for each next part as it gets there,
@@ -456,8 +454,8 @@ static int SegSetupSet(const SegSetupArgs *A)
              * *the set read ahead whole*). */
             if (inOff && sh->desc.scheme == UNC_FORMAT_CPTSEG &&
                 !sh->desc.nparts) {
-                if (sh->desc.part <= kSegMaxKnown)
-                    sh->plen[sh->desc.part] = (uint32_t)A->size;
+                if (SX(SegGrow)(sh, sh->desc.part))
+                    SegRow(sh, sh->desc.part)->plen = (uint32_t)A->size;
             } else {
                 SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
                 SX(SegScanDir)(sh, inVol, inDir);
@@ -512,17 +510,20 @@ static int SegSetupSet(const SegSetupArgs *A)
                      * after a part was asked for: the opened part's disk
                      * may be out by then, and the parts found on the
                      * others would be forgotten. */
-                    long z;
-                    for (z = 0; z < (long)sizeof sh->loc; z++)
-                        ((char *)sh->loc)[z] = 0;
+                    int q;
+                    for (q = 0; q < sh->cap; q++)
+                        SegRow(sh, q)->loc.name[0] = 0;
                     SX(SegScanDir)(sh, inVol, inDir);
                 }
-                /* Its disk is in: the parts on it are held. Not of a
-                 * set past the table, whose last part has no row. */
-                if ((asked || inOff) && sh->desc.nparts <= kSegMaxKnown)
-                    SX(SegHoldVol)(sh, sh->loc[sh->desc.nparts].vRefNum,
+                /* Its disk is in: the parts on it are held. */
+                if (asked || inOff)
+                    SX(SegHoldVol)(sh, SegRow(sh, sh->desc.nparts)->loc.vRefNum,
                                    (int)sh->desc.nparts);
             }
             }
+    /* The rows for every part the count says, now, before the engine
+     * takes its budget: a set that cannot have them is refused before a
+     * disk is asked for. Part 256 is row 0 and costs none (SegGrow). */
+    if (!SX(SegGrow)(sh, (int)sh->desc.nparts)) return UNC_ERR_MEM;
     return UNC_OK;
 }

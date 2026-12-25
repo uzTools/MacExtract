@@ -25,7 +25,8 @@ typedef struct {
 } MacAlloc;
 
 #define kErrorALRT  130      /* the error alert; the set code uses it too */
-#define kSegMaxKnown 64      /* parts we can remember where to find */
+#define kSegMaxKnown UNC_SEG_MAX_PARTS  /* parts we can remember where to find */
+#define kSegRows0    16      /* a set's table starts with this many rows */
 #define kSegVols 24          /* volumes the part dialog keeps track of */
 
 typedef struct {
@@ -35,13 +36,29 @@ typedef struct {
     short drive;        /* its disk's drive when remembered; 0 for none */
 } SegLoc;
 
+/* What the shell knows of one part; a set's rows are SegHost.tab, a block
+ * of its own that grows with the set (SegGrow, mac/seg_run.inc.c). */
+typedef struct {
+    SegLoc   loc;       /* loc.name[0] == 0 => unknown */
+    /* Payload bytes of the part actually opened, so that "how much is
+     * left" is a sum over what has been SEEN rather than a running
+     * total. One row a part, so a part opened twice counts once. */
+    uint32_t psize;
+    uint32_t plen;      /* a part's length, kept past its disk */
+    uint32_t aofs;      /* where the read ahead holds a part */
+    unsigned char skipped;  /* Cancel: go on without it */
+    unsigned char held;     /* in the read ahead's block */
+} SegPart;
+
 typedef struct SegHost {
     UncSegmentDesc desc;
-    SegLoc  loc[kSegMaxKnown + 1];   /* loc[p].name[0] == 0 => unknown */
-    /* Payload bytes of each part actually opened, so that "how much is
-     * left" is a sum over what has been SEEN rather than a running
-     * total. Indexed by part, so a part opened twice counts once. */
-    uint32_t psize[kSegMaxKnown + 1];
+    /* The rows of parts 0 to cap - 1, then one more that nothing writes
+     * and every part past the table reads as (SegRow). Part 256, the
+     * last the engine joins, is row 0: the one a spanned zip's ".zip" is
+     * filed under while its count is asked for (seg_setup.inc.c). NULL
+     * until SegSetup's first SegGrow. */
+    SegPart *tab;
+    short   cap;
     FileIO  fio;                     /* the one open part */
     short   refNum;                  /* 0 = nothing open */
     DialogPtr hide;                  /* progress dialog to hide while asking */
@@ -59,16 +76,12 @@ typedef struct SegHost {
     long    tmpDir;
     short   holdRef;     /* a file held open on the destination (SegSetup) */
     int     peeled;
-    unsigned char skipped[kSegMaxKnown + 1];   /* Cancel: go on without it */
     Str63   opened;      /* the file opened: the set's name where it has none */
     unsigned char askLast;   /* the part asked for may not exist (a split) */
-    /* A part numbered past kSegMaxKnown was seen (SegRemember), which no
-     * table here has a row for: 1, and 2 once seg_need has said so. In the
-     * byte of padding askLast left. */
+    /* A part was seen that no row can be had for (SegGrow: numbered past
+     * kSegMaxKnown, or the heap had no block): 1, and 2 once seg_need has
+     * said so. In the byte of padding askLast left. */
     unsigned char over;
-    uint32_t plen[kSegMaxKnown + 1];  /* a part's length, kept past its disk */
-    uint32_t aofs[kSegMaxKnown + 1];  /* where the read ahead holds a part */
-    unsigned char held[kSegMaxKnown + 1];   /* in the read ahead's block */
     /* The set code's, for the shell: the read ahead across the set at the
      * first entry (SegFill), and a part opened again after the block was
      * given up to the decoder (SegReopen). */
@@ -82,6 +95,18 @@ typedef struct SegHost {
     long    shownDir;
     short   volRef[kSegVols], volDrv[kSegVols], volN;
 } SegHost;
+
+/* Part p's row, or the one that is never written where there is none
+ * (p >= cap: not remembered, so unknown, length 0, not held). Part 256
+ * is row 0 (p & 255), as the table says. The byte offset fits 16 bits:
+ * 257 rows of sizeof(SegPart), 86 on the 68000. */
+static SegPart *SegRow(SegHost *h, int p) __attribute__((unused));
+static SegPart *SegRow(SegHost *h, int p)
+{
+    unsigned short i = (unsigned short)p & 255;
+    if (i >= (unsigned short)h->cap) i = (unsigned short)h->cap;
+    return (SegPart *)((char *)h->tab + (unsigned short)(i * (unsigned short)sizeof(SegPart)));
+}
 
 /* The read ahead's block (mac/macextract_mac.c, *The archive cache*):
  * the application's, and reached by the set code, which holds a set's
@@ -204,6 +229,7 @@ typedef struct SegRunExports {
                                  void *, UncSink *, UncAlloc *, UncProgress *,
                                  const UncOptions *);
     void (*SegShowSetName)(SegHost *, DialogPtr);   /* NULL in the autotest */
+    int  (*SegGrow)(SegHost *, int);
 } SegRunExports;
 #endif
 
