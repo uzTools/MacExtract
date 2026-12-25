@@ -8,6 +8,8 @@ Per-entry failures under budget pressure are expected and acceptable
 or hangs are not.
 """
 import argparse, json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cliexit  # noqa: E402
 from collections import defaultdict
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -45,6 +47,9 @@ def main():
         hw = re.search(r"high-water (\d+)", errtext)
         if hw:
             stats[fmt][2] = max(stats[fmt][2], int(hw.group(1)))
+        why = cliexit.crash(r)      # a crash is no refusal (tools/cliexit.py)
+        if why:
+            raise SystemExit("run_budget: %s: %s" % (man["fixture"], why))
         if r.returncode == 0:
             stats[fmt][0] += 1
         else:

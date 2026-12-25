@@ -91,6 +91,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.dirname(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
@@ -160,7 +162,10 @@ def walk(blob):
 
 
 def run(cli, *args):
-    return subprocess.run([cli] + list(args), capture_output=True)
+    # A crash is no refusal (tools/cliexit.py), and the callers read a
+    # nonzero exit as one: the suite ends here instead.
+    return cliexit.guard(subprocess.run([cli] + list(args),
+                                        capture_output=True), "run_mar")
 
 
 def meta(cli, path):

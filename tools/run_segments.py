@@ -69,6 +69,7 @@ import synth_wrapped as wsynth
 import synth_cptsplit as csynth
 import synth_ddsplit as dsynth
 from make_manifests import parse_appledouble
+import cliexit
 
 
 def read_tree(d, appledouble=False):
@@ -109,9 +110,25 @@ def peel_left(outdir):
     return [f for f in os.listdir(outdir) if f.startswith(".macextract-parts")]
 
 
+# The CLI under test, set by main(). Every check here that wants a part
+# refused reads "nonzero" as that refusal, so a run of the CLI that is a
+# crash instead ends the suite where it happens (tools/cliexit.py).
+CLI = []
+
+
+def crashguard(r):
+    why = cliexit.crash((r.returncode, r.stdout))
+    if why:
+        raise SystemExit("run_segments: %s: %s\n%s" % (
+            " ".join(map(str, r.args)), why,
+            r.stdout.decode("utf-8", "replace")[-400:]))
+    return r
+
+
 def run(cmd, **kw):
-    return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          **kw)
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       **kw)
+    return crashguard(r) if cmd[:1] == CLI else r
 
 
 def py_parts(d, name, fp):
@@ -682,9 +699,10 @@ def split_ask_cases(macextract, workroot, fails):
             paths.append(p)
         return paths
     def ask(first, answers, dest):
-        r = subprocess.run([macextract, "x", "-nr", "--ask", "-o", dest, first],
-                           input=answers.encode(), stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT)
+        r = crashguard(subprocess.run(
+            [macextract, "x", "-nr", "--ask", "-o", dest, first],
+            input=answers.encode(), stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT))
         return r.returncode, r.stdout.decode("utf-8", "replace")
 
     # 1. Equal parts, one folder: asked about part 4 (after part 3, which
@@ -1754,6 +1772,7 @@ def main():
     a = ap.parse_args()
 
     macextract = os.path.abspath(a.macextract)
+    CLI.append(macextract)
     if not os.path.exists(macextract):
         print("run_segments: no such binary: %s" % macextract)
         return 2
@@ -1837,11 +1856,11 @@ def main():
             # not accepted because it is next in line.
             solo = os.path.join(workroot, "single", "Solo.sit.1")
             if os.path.exists(solo):
-                r = subprocess.run([macextract, "x", "-nr", "--ask", "-o",
-                                    os.path.join(d, "_askbad"), first],
-                                   input=(solo + "\n\n").encode(),
-                                   stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT)
+                r = crashguard(subprocess.run(
+                    [macextract, "x", "-nr", "--ask", "-o",
+                     os.path.join(d, "_askbad"), first],
+                    input=(solo + "\n\n").encode(), stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT))
                 out = r.stdout.decode("utf-8", "replace")
                 fails.check(r.returncode != 0,
                             "basic3: --ask accepted a foreign file")

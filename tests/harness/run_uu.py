@@ -35,6 +35,8 @@ import os
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -326,8 +328,9 @@ def main():
         open(cut, "w").write("\n".join(lines[:6]) + "\n")
         out = tempfile.mkdtemp()
         r = subprocess.run([macextract, "x", "-o", out, cut], capture_output=True)
-        if r.returncode == 0:
-            problems.append("cut.uu: a truncated document was accepted")
+        why = cliexit.refusal(r)      # a crash is no refusal (cliexit.py)
+        if why:
+            problems.append("cut.uu: a truncated document: %s" % why)
         shutil.rmtree(out, ignore_errors=True)
         ran += 1
     finally:

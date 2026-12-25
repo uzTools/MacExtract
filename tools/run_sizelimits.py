@@ -35,6 +35,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cliexit  # noqa: E402
+
 GIB = 1024 * 1024 * 1024
 
 
@@ -90,6 +93,11 @@ def tar_names(path):
 def ours_list(macextract, path):
     """(name, size-column) per entry, and the exit code."""
     r = subprocess.run([macextract, "l", path], capture_output=True)
+    # A nonzero exit is read as the walk refusing; a crash is not that
+    # (tools/cliexit.py), so it ends the suite here.
+    why = cliexit.crash(r)
+    if why:
+        raise SystemExit("sizelimits: listing %s: %s" % (path, why))
     out = []
     for line in r.stdout.decode("utf-8", "replace").splitlines():
         parts = line.split(None, 4)
@@ -162,8 +170,9 @@ def main():
         os.mkdir(out)
         r = subprocess.run([args.macextract, "x", "-o", out, p],
                            capture_output=True)
-        if r.returncode == 0:
-            problems.append("member.tar: extraction reported success")
+        why = cliexit.refusal(r)
+        if why:
+            problems.append("member.tar: extraction not refused: %s" % why)
         for name, size in (("small1.bin", 4096), ("small2.bin", 11)):
             f = os.path.join(out, name)
             if not os.path.exists(f):

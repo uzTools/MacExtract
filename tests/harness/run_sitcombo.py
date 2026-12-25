@@ -56,6 +56,8 @@ import os
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools")
@@ -80,6 +82,7 @@ def extract(cli, arc, pw=True):
     try:
         r = subprocess.run([cli, "x", "-o", out] + (["-p", PW] if pw else [])
                            + [arc], capture_output=True, text=True)
+        cliexit.guard(r, "run_sitcombo")   # a crash is no refusal (cliexit.py)
         files = {}
         for root, _d, fs in os.walk(out):
             for f in fs:

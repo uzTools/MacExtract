@@ -101,6 +101,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 import zlib
 
@@ -501,7 +503,9 @@ def grade_extract(exe, name, path, ents, refused):
                         "-e", "macintosh", "-o", a, path],
                        capture_output=True, timeout=1800)
         cmd = [exe, "x", "--forks", "hidden", "-o", b, path]
-        r = subprocess.run(cmd, capture_output=True, timeout=1800)
+        # A crash is no refusal (tools/cliexit.py): `refused` excuses one.
+        r = cliexit.guard(subprocess.run(cmd, capture_output=True,
+                                         timeout=1800), "run_zipit")
         if r.returncode != 0 and not refused:
             print("zipit: %s: `x` FAILED (%s)"
                   % (name, r.stderr.decode("utf-8", "replace").strip()))
@@ -571,8 +575,9 @@ def grade_wrapped(exe, name, raw_path, fork_path, refused):
                 return 1
             whole = os.path.join(app, left[0])
         for out, subj in ((a, whole), (b, fork_path)):
-            r = subprocess.run([exe, "x", "--forks", "hidden", "-o", out,
-                                subj], capture_output=True, timeout=1800)
+            r = cliexit.guard(subprocess.run(
+                [exe, "x", "--forks", "hidden", "-o", out, subj],
+                capture_output=True, timeout=1800), "run_zipit")
             if r.returncode != 0 and not refused:
                 print("zipit: %s: `x` FAILED on %s (%s)"
                       % (name, os.path.basename(subj),

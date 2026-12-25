@@ -43,6 +43,8 @@ import random
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 REPO = os.path.dirname(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
@@ -225,9 +227,12 @@ def robustness(exe, path, timeout):
                 print("spacesaver: %s: TIMEOUT" % tag)
                 bad += 1
                 continue
-            if r.returncode < 0:
-                print("spacesaver: %s: died with signal %d"
-                      % (tag, -r.returncode))
+            # Failing cleanly is exit 0, 1 or 2 and no sanitizer report;
+            # a signal was all this caught until 2026-12-24, and exit 99
+            # passed (tools/cliexit.py).
+            why = cliexit.crash(r)
+            if why:
+                print("spacesaver: %s: %s" % (tag, why))
                 bad += 1
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -64,6 +64,8 @@ import os
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -232,9 +234,11 @@ def build_lha():
 
 
 def us_extract(macextract, archive, out):
-    return subprocess.run([macextract, "x", "-nr", "--forks", "hidden",
-                           "-o", out, archive], capture_output=True,
-                          timeout=600)
+    # A crash is no refusal (tools/cliexit.py), and the callers read a
+    # nonzero exit as one: the suite ends here instead.
+    return cliexit.guard(subprocess.run(
+        [macextract, "x", "-nr", "--forks", "hidden", "-o", out, archive],
+        capture_output=True, timeout=600), "run_lzh")
 
 
 def sweep(macextract, problems):

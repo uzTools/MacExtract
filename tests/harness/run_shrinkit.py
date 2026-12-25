@@ -50,6 +50,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -158,10 +160,14 @@ def oracle_extract(box, path):
 def ours_extract(cli, path):
     outd = tempfile.mkdtemp(dir=WORK)
     try:
-        r = subprocess.run([cli, "x", "-nr", "--forks", "visible", "-o", outd,
-                            path], capture_output=True)
-        lst = subprocess.run([cli, "l", "-nr", path], capture_output=True,
-                             text=True, errors="replace").stdout
+        # A crash is no refusal (tools/cliexit.py), and every caller reads
+        # a nonzero exit as one: the suite ends here instead.
+        r = cliexit.guard(subprocess.run(
+            [cli, "x", "-nr", "--forks", "visible", "-o", outd, path],
+            capture_output=True), "run_shrinkit")
+        lst = cliexit.guard(subprocess.run(
+            [cli, "l", "-nr", path], capture_output=True, text=True,
+            errors="replace"), "run_shrinkit").stdout
         got = {}
         for d, _, fs in os.walk(outd):
             for f in fs:

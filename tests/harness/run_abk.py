@@ -54,6 +54,7 @@ import argparse, filecmp, json, os, re, shutil, struct, subprocess, sys, tempfil
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import sandbox                                               # noqa: E402
+import cliexit                                               # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), ".."))
 FIX = os.path.join(ROOT, "fixtures")
@@ -473,7 +474,7 @@ def main():
                 f.write(struct.pack(">H", b2))
         r = subprocess.run([mx, "t", os.path.join(sw, "Apple Backup Data 1")],
                            capture_output=True)
-        if r.returncode == 0:
+        if cliexit.refusal(r):        # a crash is no refusal (cliexit.py)
             print("  control: two disks swapped in their numbers tested clean")
             ctl += 1
         # A complete set less one disk must not grade as complete.
@@ -490,7 +491,7 @@ def main():
             r = subprocess.run([mx, "x", "-o", os.path.join(less, "x"),
                                 os.path.join(less, "Data File 1")],
                                capture_output=True, text=True)
-            if r.returncode == 0 or not failed_entries(r.stderr):
+            if cliexit.refusal(r) or not failed_entries(r.stderr):
                 print("  control: a complete set less disk 19 graded clean")
                 ctl += 1
         print(f"run_abk: controls: {nctl}, {nctl - ctl} caught")

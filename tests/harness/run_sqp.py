@@ -70,6 +70,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.dirname(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
@@ -133,7 +135,9 @@ def extract(macextract, path, tmp):
     """(exit status, {name: bytes}, stderr) for one package."""
     out = os.path.join(tmp, "out")
     os.makedirs(out)
-    r = run([macextract, "x", "-nr", "-o", out, path])
+    # A crash is no refusal (tools/cliexit.py): the suite ends here.
+    r = cliexit.guard(run([macextract, "x", "-nr", "-o", out, path]),
+                      "run_sqp")
     got = {}
     for root, dirs, files in os.walk(out):
         rel = os.path.relpath(root, out)
@@ -477,7 +481,7 @@ def lane_negative(macextract, bad):
         r = run([macextract, "x", "-nr", "-f", OURNAME,
                  "-o", os.path.join(tmp, "o"), p])
         msg = (r.stdout + r.stderr).decode("utf-8", "replace")
-        if r.returncode == 0 or "truncat" not in msg.lower():
+        if cliexit.refusal(r, "truncat"):
             bad.append("a package cut 200 bytes into its last member "
                        "extracted with exit %d and no truncation reported: %s"
                        % (r.returncode, msg[:200]))

@@ -39,6 +39,8 @@ disagreement check rather than a "truncation must be an error" rule:
     by three.
 """
 import argparse, collections, glob, json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cliexit  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FIX = os.path.join(ROOT, "fixtures")
@@ -90,7 +92,7 @@ def main():
     byfmt = fixtures_by_format(args.per_format)
     cut = os.path.join(ROOT, "build", ".truncation-variant")
     checked = 0
-    silent = []
+    silent, crashed = [], []
     for fmt, names in sorted(byfmt.items()):
         for n in names:
             blob = open(os.path.join(FIX, n), "rb").read()
@@ -106,7 +108,12 @@ def main():
                 except subprocess.TimeoutExpired:
                     continue                       # the oracle says nothing
                 checked += 1
-                if ours.returncode == 0 and theirs.returncode != 0:
+                # Refusing a cut archive is right; crashing on one is not
+                # a refusal (tools/cliexit.py).
+                why = cliexit.crash(ours)
+                if why:
+                    crashed.append((fmt, n, frac, why))
+                elif ours.returncode == 0 and theirs.returncode != 0:
                     silent.append((fmt, n, frac))
     if os.path.exists(cut):
         os.remove(cut)
@@ -114,9 +121,13 @@ def main():
     for fmt, n, frac in silent:
         print("TRUNCATION FAIL %s: %s cut to %d%% is called complete, and "
               "unar calls it broken" % (fmt, n, int(frac * 100)))
+    for fmt, n, frac, why in crashed:
+        print("TRUNCATION FAIL %s: %s cut to %d%%: %s" % (
+            fmt, n, int(frac * 100), why))
     print("truncation: %d cut archive(s) checked across %d format(s), "
-          "%d silent" % (checked, len(byfmt), len(silent)))
-    return 1 if silent else 0
+          "%d silent, %d crashed" % (checked, len(byfmt), len(silent),
+                                     len(crashed)))
+    return 1 if silent or crashed else 0
 
 
 if __name__ == "__main__":

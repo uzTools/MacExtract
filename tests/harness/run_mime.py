@@ -38,6 +38,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -696,7 +698,7 @@ def main():
                                 os.path.join(gapdir, os.path.basename(parts[0]))],
                                capture_output=True)
             check("message/partial: a missing part is refused",
-                  r.returncode != 0 and not os.listdir(tmp + "/gapout"),
+                  not cliexit.refusal(r) and not os.listdir(tmp + "/gapout"),
                   "rc=%d %r" % (r.returncode, r.stderr[:120]))
 
         # Two sets in one directory. Parts are placed by the `id` every
@@ -786,7 +788,7 @@ def main():
         r = subprocess.run([macextract, "x", "-o", tmp + "/altout", alt],
                            capture_output=True)
         check("a note with no attachment refuses cleanly",
-              r.returncode != 0 and not os.listdir(tmp + "/altout"),
+              not cliexit.refusal(r) and not os.listdir(tmp + "/altout"),
               "rc=%d %r" % (r.returncode, r.stderr[:120]))
 
         # An ordinary text file that begins with something colon-shaped.
@@ -842,8 +844,8 @@ def main():
                       "exit %d, %s" % (r.returncode, out))
             else:
                 check("nest of 5: one entry fails, and says why",
-                      r.returncode != 0 and out == [] and
-                      "nested too deep to open" in r.stderr,
+                      not cliexit.refusal(r, "nested too deep to open")
+                      and out == [],
                       "exit %d, %s, %r" % (r.returncode, out,
                                            r.stderr.strip()[-120:]))
 

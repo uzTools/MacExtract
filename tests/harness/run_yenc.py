@@ -72,6 +72,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 import zlib
 
@@ -266,8 +268,9 @@ def ours_set(cli, files, opener):
         os.mkdir(out)
         for k, v in files.items():
             open(os.path.join(ind, k), "wb").write(v)
-        r = subprocess.run([cli, "x", "-nr", "--forks", "hidden", "-o", out,
-                            os.path.join(ind, opener)], capture_output=True)
+        r = cliexit.guard(subprocess.run(
+            [cli, "x", "-nr", "--forks", "hidden", "-o", out,
+             os.path.join(ind, opener)], capture_output=True), "run_yenc")
         got = {f: open(os.path.join(out, f), "rb").read()
                for f in os.listdir(out) if not f.startswith("._")}
         return r.returncode, got, r.stderr.decode("latin-1")
@@ -292,8 +295,11 @@ def ours(cli, blob):
         open(src, "wb").write(blob)
         out = os.path.join(w, "o")
         os.mkdir(out)
-        r = subprocess.run([cli, "x", "-nr", "--forks", "hidden", "-o", out,
-                            src], capture_output=True)
+        # A crash is no refusal (tools/cliexit.py): the callers read a
+        # nonzero exit as one, so the suite ends here instead.
+        r = cliexit.guard(subprocess.run(
+            [cli, "x", "-nr", "--forks", "hidden", "-o", out, src],
+            capture_output=True), "run_yenc")
         got = {f: open(os.path.join(out, f), "rb").read()
                for f in os.listdir(out) if not f.startswith("._")}
         return r.returncode, got

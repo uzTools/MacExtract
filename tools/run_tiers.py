@@ -120,6 +120,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import budgets  # noqa: E402
+import cliexit  # noqa: E402
 import unc_formats  # noqa: E402
 import unc_images  # noqa: E402
 
@@ -785,11 +786,17 @@ def sweep(binary, fixtures, budget, fixdir):
             return None
         r = subprocess.run([binary, "t", "--budget", str(budget), p],
                            capture_output=True, text=True)
-        m = SHORT.search(r.stderr)
-        if m:
-            fails.append((n, int(m.group(1))))
-        elif r.returncode != 0:
-            fails.append((n, -1))
+        if r.returncode == 0 and not cliexit.crash(r):
+            continue
+        # Short of memory is exit 1 or 2 AND the line that says how short;
+        # a crash, or a refusal of any other kind, is no tally of a tier
+        # but a failure of the suite (tools/cliexit.py).
+        why = cliexit.refusal(r, SHORT.pattern)
+        if why:
+            print("run_tiers: %s at %d B: %s" % (n, budget, why),
+                  file=sys.stderr)
+            return None
+        fails.append((n, int(SHORT.search(r.stderr).group(1))))
     return fails
 
 
@@ -876,13 +883,17 @@ def sweep_shipped(binary, fixtures, base, fixdir, keep, fmts, tmp,
             budget = base + gain(k)
             r = subprocess.run([binary, "t", "-nr", "--budget", str(budget),
                                 path], capture_output=True, text=True)
-            m = SHORT.search(r.stderr)
-            if m:
-                fails.append((n, int(m.group(1)), shown, budget))
-                break
-            if r.returncode != 0:
-                fails.append((n, -1, shown, budget))
-                break
+            if r.returncode == 0 and not cliexit.crash(r):
+                continue
+            why = cliexit.refusal(r, SHORT.pattern)
+            if why:                  # as in sweep(): a failure of the suite
+                print("run_tiers: %s (%s) at %d B: %s" % (n, shown, budget,
+                                                           why),
+                      file=sys.stderr)
+                return None
+            fails.append((n, int(SHORT.search(r.stderr).group(1)), shown,
+                          budget))
+            break
     return fails
 
 

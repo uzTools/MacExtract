@@ -50,6 +50,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import synth_lz4 as Z  # noqa: E402
+import cliexit  # noqa: E402
 
 FAILS = []
 
@@ -75,14 +76,17 @@ def payloads():
             "big": bytes(big)}
 
 
-def decode(cli, work, blob, name="t.lz4"):
-    """The engine's unwrapped bytes and its exit status."""
+def decode(cli, work, blob, name="t.lz4", run=None):
+    """The engine's unwrapped bytes and its exit status (and, given a
+    list as `run`, the CompletedProcess appended to it)."""
     p = os.path.join(work, name)
     with open(p, "wb") as f:
         f.write(blob)
     out = os.path.join(work, "out")
     shutil.rmtree(out, ignore_errors=True)
     r = subprocess.run([cli, "x", "-nr", "-o", out, p], capture_output=True)
+    if run is not None:
+        run.append(r)
     got = None
     if os.path.isdir(out):
         fs = [os.path.join(dp, f) for dp, _, fn in os.walk(out) for f in fn]
@@ -157,26 +161,33 @@ def lanes(cli, work):
     bsum = first_block + 4 + bsize
     cases = 0
 
-    def must_fail(label, blob):
+    # Refused, and refused for the reason the damage gives: exit 1 or 2
+    # with that message. A crash is not a refusal (tools/cliexit.py), and
+    # neither is a refusal for some other reason.
+    def must_fail(label, blob, want):
         nonlocal cases
-        rc, _ = decode(cli, work, blob)
-        if rc == 0:
-            fail(f"{label}: exit 0")
+        run = []
+        decode(cli, work, blob, run=run)
+        why = cliexit.refusal(run[0], want)
+        if why:
+            fail(f"{label}: {why}")
         cases += 1
 
     def flip(blob, at, bit=1):
         b = bytearray(blob)
         b[at] ^= bit
         return bytes(b)
-    must_fail("header checksum", flip(base, hc))
-    must_fail("block checksum", flip(base, bsum))
-    must_fail("content checksum", flip(base, len(base) - 1))
+    must_fail("header checksum", flip(base, hc), "checksum mismatch")
+    must_fail("block checksum", flip(base, bsum), "checksum mismatch")
+    must_fail("content checksum", flip(base, len(base) - 1),
+              "checksum mismatch")
     must_fail("a compressed byte", flip(base, first_block + 4 + bsize // 2,
-                                        0x20))
+                                        0x20), "checksum mismatch|corrupt")
     for cut in list(range(5, len(base), 997)) + list(range(len(base) - 16,
                                                            len(base))):
-        must_fail(f"cut at {cut}", base[:cut])
-    must_fail("trailing garbage", base + b"not a frame")
+        # Five bytes are no frame at all: not recognised, not truncated.
+        must_fail(f"cut at {cut}", base[:cut], "truncated|not recognized")
+    must_fail("trailing garbage", base + b"not a frame", "corrupt")
     rd = flip(base, 4, 0x02)                         # FLG reserved bit
     p = os.path.join(work, "r.lz4")
     open(p, "wb").write(rd)
@@ -194,7 +205,7 @@ def lanes(cli, work):
     L.XXH32.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint]
     h = (L.XXH32(desc, len(desc), 0) >> 8) & 0xFF
     dict_frame = nod[:4] + desc + bytes([h]) + nod[7:]
-    must_fail("a dictionary id", dict_frame)
+    must_fail("a dictionary id", dict_frame, "not supported")
     print(f"run_lz4: {cases} damaged, cut and foreign frames refused")
 
     # 4. Through to the MAR's files.

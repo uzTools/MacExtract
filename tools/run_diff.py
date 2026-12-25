@@ -14,6 +14,8 @@ IS implemented must pass completely.
 import argparse, hashlib, json, os, re, subprocess, sys, tempfile
 from concurrent import futures
 import unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cliexit  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 FIXDIR = os.path.join(ROOT, "fixtures")
@@ -103,9 +105,12 @@ def check_not_ours(macextract, fx):
         r = subprocess.run([macextract, "x", "-o", tmp, fx],
                            capture_output=True, timeout=300)
         files, dirs = collect_outputs(tmp)
-        if r.returncode == 0:
-            bad.append("extraction exited 0 for a format this engine "
-                       "does not have")
+        # Refused as a format it does not know, which is exit 1 saying so;
+        # a crash on the way to that is not a refusal (tools/cliexit.py).
+        why = cliexit.refusal(r, "format not recognized")
+        if why:
+            bad.append(f"extraction of a format this engine does not "
+                       f"have: {why}")
         if files or dirs:
             bad.append(f"extraction wrote {len(files)} file(s) and "
                        f"{len(dirs)} folder(s); it must write nothing")
@@ -409,7 +414,13 @@ def check_fixture(macextract, man, verbose, budget=0, graded_flags=None):
                     f"{n!r}: the container's arithmetic grades this entry "
                     f"as cut and our engine did not report it truncated "
                     f"({un_errs.get(n, 'no per-entry error at all')!r})")
-        if r.returncode != 0:
+        # A crash is never excused, whatever per-entry lines came before
+        # it: the excuses below are for a refusal (tools/cliexit.py).
+        crashed = cliexit.crash(r)
+        if crashed:
+            problems.append(f"CRASH: {crashed}: "
+                            f"{r.stderr.decode('utf-8', 'replace')[-300:]}")
+        elif r.returncode != 0:
             unexplained = {n: er for n, er in un_errs.items()
                            if n not in excused
                            and not (said_unsupported(er) and n in outofscope)
@@ -421,6 +432,9 @@ def check_fixture(macextract, man, verbose, budget=0, graded_flags=None):
 
         lr = subprocess.run([macextract, "l", "--finder", fx] + cap,
                             capture_output=True, timeout=60)
+        crashed = cliexit.crash(lr)
+        if crashed:
+            problems.append(f"CRASH: the listing: {crashed}")
         listing, unparsed = parse_listing(lr.stdout.decode("utf-8", "replace"))
         if unparsed:
             problems.append(f"{unparsed} listing row(s) could not be parsed")
@@ -682,7 +696,8 @@ def main():
         if pinned:
             # Must fail, and must fail for MEMORY — a wrong byte here would
             # otherwise hide behind an expected failure.
-            mem = any("memory" in str(p) or "budget" in str(p) for p in problems)
+            mem = any("memory" in str(p) or "budget" in str(p) for p in problems) \
+                and not any(str(p).startswith("CRASH") for p in problems)
             if not problems:
                 fails.append((man["fixture"], ["pinned as over budget, but it "
                                                "PASSED — the list is stale"]))

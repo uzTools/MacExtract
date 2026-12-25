@@ -49,6 +49,7 @@ import tempfile
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import synth_crypt as SC                              # noqa: E402
+import cliexit                                        # noqa: E402
 
 from arc_bin import arc_bin                           # noqa: E402
 ARC_BIN = arc_bin()
@@ -140,8 +141,9 @@ def check_refusal(label, archive, macextract, problems, args=(),
     never produce output. `t` decodes and discards, so a success here
     would mean the CRC passed on rubbish."""
     r = run([macextract, "t", archive] + list(args))
-    if r.returncode == 0:
-        problems.append("%s: %s was accepted" % (label, expect))
+    why = cliexit.refusal(r)       # a crash is no refusal (tools/cliexit.py)
+    if why:
+        problems.append("%s: %s was not refused: %s" % (label, expect, why))
     msg = r.stderr.decode("utf-8", "replace")
     if expect not in msg:
         problems.append("%s: expected %r, got %r"
@@ -478,8 +480,9 @@ def check_wild_sit(macextract, problems, tmp):
         os.makedirs(out, exist_ok=True)
         r = run([macextract, "x", "-o", out, path] + list(args))
         msg = r.stderr.decode("utf-8", "replace")
-        if r.returncode == 0:
-            problems.append("wild sit (%s): accepted" % label)
+        why = cliexit.refusal(r)
+        if why:
+            problems.append("wild sit (%s): not refused: %s" % (label, why))
         if "wrong password, or none given" not in msg:
             problems.append("wild sit (%s): expected 'wrong password, or "
                             "none given', got %r" % (label, msg.strip()[:160]))
@@ -500,8 +503,9 @@ def check_wild_sit(macextract, problems, tmp):
     open(raw, "wb").write(arc)
     r = run([macextract, "t", raw])
     msg = r.stderr.decode("utf-8", "replace")
-    if r.returncode == 0:
-        problems.append("wild sit (no resource fork): accepted")
+    why = cliexit.refusal(r)
+    if why:
+        problems.append("wild sit (no resource fork): not refused: %s" % why)
     if "encrypted by a scheme we cannot read" not in msg:
         problems.append("wild sit (no resource fork): expected 'encrypted "
                         "by a scheme we cannot read', got %r"
@@ -636,7 +640,7 @@ def check_sit351(macextract, problems):
                 try:
                     r = run([macextract, "x", "-o", out, "-p", "nope", arch])
                     msg = r.stderr.decode("utf-8", "replace")
-                    if r.returncode == 0 or "wrong password" not in msg \
+                    if cliexit.refusal(r, "wrong password") \
                             or extracted(out, sub["name"]) is not None:
                         problems.append("%s: a wrong password was not "
                                         "refused (%r)" % (label,
@@ -867,8 +871,10 @@ def main():
             # entries either side of the encrypted ones still come out.
             out = tempfile.mkdtemp()
             r = run([macextract, "x", "-o", out, "-p", "wrong", p])
-            if r.returncode == 0:
-                problems.append("%s: a wrong password was accepted" % kind)
+            why = cliexit.refusal(r)
+            if why:
+                problems.append("%s: a wrong password was not refused: %s"
+                                % (kind, why))
             for n in ("Read Me", "Trailer"):
                 if extracted(out, n) != want[n]:
                     problems.append("%s: %s was lost when the password was "
@@ -960,8 +966,10 @@ def main():
         # No password at all must not silently hand over the garbled
         # bytes: every entry fails, and the archive says so.
         r = run([macextract, "t", g])
-        if r.returncode == 0:
-            problems.append("synthetic arc-garble: accepted with no password")
+        why = cliexit.refusal(r)
+        if why:
+            problems.append("synthetic arc-garble: with no password, not "
+                            "refused: %s" % why)
         ran += 2
 
         # ---- StuffIt classic, against archives ALADDIN wrote ----------
@@ -1114,8 +1122,10 @@ def main():
                 bad = os.path.join(tmp, label + "-bad.zip")
                 open(bad, "wb").write(bytes(blob))
                 r = run([macextract, "t", "-p", LONG_PW, bad])
-                if r.returncode == 0:
-                    problems.append("%s: a flipped byte was accepted" % label)
+                why = cliexit.refusal(r)
+                if why:
+                    problems.append("%s: a flipped byte was not refused: %s"
+                                    % (label, why))
                 ran += 3
             shutil.rmtree(src, ignore_errors=True)
         else:
@@ -1147,8 +1157,10 @@ def main():
             # Garbled input reaches the decoder as nonsense, so which of
             # the two failures comes out depends on the method.
             r = run([macextract, "t", garbled])
-            if r.returncode == 0:
-                problems.append("arc garble: opened without a password")
+            why = cliexit.refusal(r)
+            if why:
+                problems.append("arc garble: without a password, not "
+                                "refused: %s" % why)
             ran += 1
             shutil.rmtree(src, ignore_errors=True)
         else:

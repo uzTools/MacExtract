@@ -31,6 +31,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cliexit  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 FIXDIR = os.path.join(ROOT, "fixtures")
 
@@ -75,6 +78,11 @@ def extract(macextract, path, args=()):
         r = subprocess.run([macextract, "x", "-nr", "--forks", "hidden",
                             "-o", tmp, path, *args],
                            capture_output=True, timeout=300)
+        # Every caller reads a nonzero exit as a refusal, so a crash ends
+        # the suite here instead (tools/cliexit.py).
+        why = cliexit.crash(r)
+        if why:
+            raise SystemExit(f"multihqx: {os.path.basename(path)}: {why}")
         return r.returncode, forks_of(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

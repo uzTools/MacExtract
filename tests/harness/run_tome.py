@@ -88,6 +88,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 import unicodedata
 
@@ -147,11 +149,14 @@ def records(data):
 
 def ours(mx, path, out):
     """The engine's forks by record index: [(data, rsrc)], or None."""
-    lst = run([mx, "l", "--finder", "--raw-names", path])
+    # A crash is no refusal (tools/cliexit.py): the suite ends there.
+    lst = cliexit.guard(run([mx, "l", "--finder", "--raw-names", path]),
+                        "run_tome")
     if lst.returncode != 0:
         return None
     rows = [m for m in map(LISTRE.match, lst.stdout.split(b"\n")) if m]
-    x = run([mx, "x", "--raw-names", "-o", out, path])
+    x = cliexit.guard(run([mx, "x", "--raw-names", "-o", out, path]),
+                      "run_tome")
     if x.returncode != 0:
         # Each entry refused is named; the rest are still graded.
         for line in x.stderr.decode("mac_roman").splitlines():
@@ -545,15 +550,17 @@ def controls(mx, t, work):
     d[at:at + 4] = struct.pack(">I", rec[fork][2] + 1)
     p = os.path.join(work, "long")
     open(p, "wb").write(d)
-    if run([mx, "t", p]).returncode == 0:
-        fail("CONTROL: a stream one byte longer than its tokens is accepted")
+    why = cliexit.refusal(run([mx, "t", p]))
+    if why:
+        fail("CONTROL: a stream one byte longer than its tokens: %s" % why)
     # Apple's checksum: one bit of a record's stored value, the stream
     # untouched, must be refused. With the comparison off it decodes clean.
     d = bytearray(data)
     d[rec["at"] + (0x48 if fork == "data" else 0x58) + 3] ^= 1
     open(p, "wb").write(d)
-    if run([mx, "t", p]).returncode == 0:
-        fail("CONTROL: a changed stored checksum is accepted")
+    why = cliexit.refusal(run([mx, "t", p]), "checksum")
+    if why:
+        fail("CONTROL: a changed stored checksum: %s" % why)
     # The two comparisons see one changed byte: deark's fork against the
     # engine's, and the resource-by-resource one, inside a resource.
     a, b = os.path.join(work, "c-ours"), os.path.join(work, "c-deark")

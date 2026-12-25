@@ -35,6 +35,8 @@ import os
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -210,8 +212,9 @@ def main():
         open(bad, "wb").write(bytes(blob))
         out = tempfile.mkdtemp()
         r = run([macextract, "x", "-o", out, bad])
-        if r.returncode == 0:
-            problems.append("damaged.arc: a flipped payload byte was accepted")
+        why = cliexit.refusal(r)      # a crash is no refusal (cliexit.py)
+        if why:
+            problems.append("damaged.arc: a flipped payload byte: %s" % why)
         if extracted(out, "tiny.txt") != data["tiny.txt"]:
             problems.append("damaged.arc: a later entry was lost with the "
                             "damaged one")

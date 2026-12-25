@@ -51,6 +51,8 @@ import shutil
 import struct
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 import zipfile
 import zlib
@@ -175,6 +177,7 @@ def build(path, n):
 def ours_list(macextract, path):
     """Entry names as our CLI lists them, or None if it failed."""
     r = subprocess.run([macextract, "l", path], capture_output=True)
+    cliexit.guard(r, "run_ziplarge")   # a crash is no refusal (cliexit.py)
     if r.returncode != 0:
         return None
     names = []
@@ -262,8 +265,9 @@ def main():
             raw[loc + 12:loc + 16] = struct.pack("<I", 1)   # offset high word
             open(p, "wb").write(bytes(raw))
             r = subprocess.run([args.macextract, "l", p], capture_output=True)
-            if r.returncode == 0:
-                problems.append("far64.zip: a record past 4 GB was accepted")
+            why = cliexit.refusal(r)
+            if why:
+                problems.append("far64.zip: a record past 4 GB: %s" % why)
         ran += 1
 
         # A locator pointing at something that is not a Zip64 record:

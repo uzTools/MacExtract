@@ -105,6 +105,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -149,14 +151,18 @@ def ours(cli, blob, name="t.hex"):
         open(src, "wb").write(blob)
         out = os.path.join(w, "o")
         os.mkdir(out)
-        r = subprocess.run([cli, "x", "-nr", "--forks", "hidden", "-o", out,
-                            src], capture_output=True)
+        # A crash is no refusal (tools/cliexit.py), and the callers read a
+        # nonzero exit as one: the suite ends here instead.
+        r = cliexit.guard(subprocess.run(
+            [cli, "x", "-nr", "--forks", "hidden", "-o", out, src],
+            capture_output=True), "run_hecx")
         files = sorted(f for f in os.listdir(out) if not f.startswith("._"))
         data = read(os.path.join(out, files[0])) if files else None
         rsrc = (read(os.path.join(out, "._" + files[0])) or b"") if files \
             else b""
         tc = (b"", b"")
-        l = subprocess.run([cli, "l", "--finder", src], capture_output=True)
+        l = cliexit.guard(subprocess.run([cli, "l", "--finder", src],
+                                         capture_output=True), "run_hecx")
         m = re.search(rb"\s([0-9a-f]{8})/([0-9a-f]{8})\s", l.stdout)
         if m:
             tc = (bytes.fromhex(m.group(1).decode()),

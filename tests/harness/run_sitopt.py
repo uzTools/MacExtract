@@ -114,6 +114,8 @@ import json
 import os
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 import shutil
 
@@ -188,6 +190,7 @@ def extract(cli, arc, out, extra=()):
     os.makedirs(out, exist_ok=True)
     r = subprocess.run([cli, "x", "-o", out, arc] + list(extra),
                        capture_output=True, text=True)
+    cliexit.guard(r, "run_sitopt")     # a crash is no refusal (cliexit.py)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -389,7 +392,7 @@ def wild_reversible(cli, work):
             open(fpath, "wb").write(bytes(f))
             r = subprocess.run([cli, "t", fpath], capture_output=True,
                                text=True, timeout=600)
-            if r.returncode == 0 or "checksum" not in (r.stdout + r.stderr):
+            if cliexit.refusal(r, "checksum"):
                 bad.append("Phantom: with the `Sound 1` filter switched "
                            "off the archive still passes `t`, so `t` "
                            "passing says nothing about the filter")

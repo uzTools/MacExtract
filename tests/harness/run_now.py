@@ -43,6 +43,8 @@ import os
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.join(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"), "..")
@@ -326,8 +328,9 @@ def check_refusals(tmp, macextract, problems):
     out = tempfile.mkdtemp()
     try:
         r = run([macextract, "x", "-o", out, bad])
-        if r.returncode == 0:
-            problems.append("broken.now: a damaged block table was accepted")
+        why = cliexit.refusal(r)      # a crash is no refusal (cliexit.py)
+        if why:
+            problems.append("broken.now: a damaged block table: %s" % why)
         u = run(["unar", "-q", "-f", "-nr", "-D", "-o", out, bad])
         if u.returncode == 0:
             problems.append("broken.now: the oracle accepted a damaged "
@@ -360,9 +363,10 @@ def check_refusals(tmp, macextract, problems):
         out = tempfile.mkdtemp()
         try:
             r = run([macextract, "x", "-o", out, bad])
-            if r.returncode == 0:
+            why = cliexit.refusal(r)
+            if why:
                 problems.append("toobig-%s.now: a block larger than its "
-                                "fork was accepted" % tag)
+                                "fork: %s" % (tag, why))
         finally:
             shutil.rmtree(out, ignore_errors=True)
 

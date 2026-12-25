@@ -91,6 +91,8 @@ import random
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import cliexit  # noqa: E402
 import tempfile
 
 ROOT = os.path.dirname(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
@@ -119,8 +121,9 @@ def write_seed(tmp, only=None):
 
 def ours(exe, path, out):
     os.makedirs(out, exist_ok=True)
-    r = subprocess.run([exe, "x", "-o", out, path],
-                       capture_output=True, timeout=900)
+    r = cliexit.guard(subprocess.run([exe, "x", "-o", out, path],
+                                     capture_output=True, timeout=900),
+                      "run_implode")
     if r.returncode != 0:
         return None, r.stderr.decode("utf-8", "replace").strip()
     return {n: open(os.path.join(out, n), "rb").read()
@@ -455,8 +458,9 @@ def grade_mixed(exe):
         want = {n: open("%s.%s" % (pp, n), "rb").read() for n in MIXED}
         out = os.path.join(tmp, "mine")
         os.makedirs(out, exist_ok=True)
-        r = subprocess.run([exe, "x", "-o", out, zp],
-                           capture_output=True, timeout=900)
+        r = cliexit.guard(subprocess.run([exe, "x", "-o", out, zp],
+                                         capture_output=True, timeout=900),
+                          "run_implode")      # a crash is no refusal
         err = r.stderr.decode("utf-8", "replace")
         got = {}
         for n in MIXED:
