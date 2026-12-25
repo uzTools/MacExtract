@@ -2012,7 +2012,32 @@ def main():
                             % (what, out.strip()))
             with open(second, "wb") as f:
                 f.write(body)
+            # Part 1 ends past the resource fork (9,000 of its 11,000
+            # payload bytes), so its stored resource sum at 96 is the
+            # one the fork's last byte is judged by, mid-part: one bit
+            # flipped in the fork's bytes, at file offset 200, must fail
+            # as that byte goes past, with part 1 the only one opened.
+            # The binary before this check reset the sum there without
+            # looking: exit 0, a wrong .rsrc. The sums are the rule four
+            # real sets with a resource fork follow, on all seven of
+            # their parts (the comment in seg_read).
             head1 = open(first, "rb").read()
+            with open(first, "wb") as f:
+                f.write(head1[:200] + bytes([head1[200] ^ 0x01]) +
+                        head1[201:])
+            rc, out = ours_extract(macextract, first,
+                                   os.path.join(d, "_rsrcmid"),
+                                   extra=["--stats"])
+            fails.check(rc != 0, "basic3: a flipped resource byte in the "
+                        "part the fork ends in was joined")
+            fails.check("checksum" in out.lower(),
+                        "basic3: a flipped resource byte in part 1 "
+                        "reported as %r" % out.strip())
+            fails.check("1 part opens" in out,
+                        "basic3: a flipped resource byte in part 1 was not "
+                        "caught within part 1: %r" % out.strip())
+            with open(first, "wb") as f:
+                f.write(head1)
             with open(first, "wb") as f:
                 f.write(head1[:95] + bytes([head1[95] ^ 0x01]) + head1[96:])
             r = run([macextract, "sniff", first])

@@ -584,7 +584,12 @@ static int32_t seg_read(void *ctx, void *buf, int32_t len)
      * keeps one per FORK (fmt_sitseg.c): while the sum is still inside
      * the resource fork a part is held to its resource sum, after that
      * to its data sum, and the data sum starts from 0 where the
-     * resource fork ends. No read straddles that boundary: the only
+     * resource fork ends. Where the fork ends inside a part, the
+     * resource sum at 96 is judged there, as the fork's last byte goes
+     * past (measured on all seven parts of the four real sets cut from
+     * a file with a resource fork: 96-97 is the running CRC of the
+     * resource bytes of parts 1..n, the fork's whole CRC in every part
+     * from the one it ends in). No read straddles that boundary: the only
      * reader of a joined StuffIt stream is unc_sitseg_emit, which reads
      * it fork by fork (unc_copy_fork, never more than the fork has
      * left). A reader that did straddle would be refused as a checksum
@@ -596,7 +601,7 @@ static int32_t seg_read(void *ctx, void *buf, int32_t len)
             if (end > j->total) end = j->total;
             j->crc = j->hk->crc_fold(j->crc, buf, r);
             j->crc_pos += (uint32_t)r;
-            if (j->crc_pos == end) {
+            if (j->crc_pos == end || j->crc_pos == rsrc) {
                 uint8_t h[SEG_HEAD_MAX];
                 if (unc_read_at(&j->cur, 0, h,
                                 (int32_t)j->hk->head_len) != UNC_OK ||
