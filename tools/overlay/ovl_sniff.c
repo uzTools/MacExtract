@@ -103,8 +103,10 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return h_pf(a);
     case OVL_SITSEG_EXTRACT:
         return (int32_t)unc_sitseg_extract((UncCtx *)a);
-    case OVL_DDSEG_EXTRACT:
-        return (int32_t)unc_ddseg_extract((UncCtx *)a);
+    /* No OVL_DDSEG_EXTRACT: the shell joins every `SPLT` part, so the
+     * lone-part reader (src/fmt_ddseg.c) is the host's. Its run row stays
+     * (tools/check_ovl_rows.py: a format sent to ovl_run needs one) and
+     * answers -1 here, as any entry this image does not have. */
     case OVL_SITSEG_EMIT:
         return h_emit((const OvlArgs *)a);
     case OVL_DDSEG_PAYLOAD:

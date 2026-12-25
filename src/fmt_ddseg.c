@@ -111,6 +111,13 @@ int unc_ddseg_payload(const UncSegmentDesc *desc, const uint8_t *head,
     return UNC_OK;
 }
 
+/* The reader below is the host's: not in the Macintosh's image
+ * (OVL_IMAGE). The shell joins every `SPLT` part it opens, a set of one
+ * included (mac/macextract_mac.c, RunExtract: the sniff and the set check
+ * read the same 94 bytes with the same parse, so a part the sniff names is
+ * a set to the check, and segOK takes the unc_extract_segments branch),
+ * and the destination dialog counts no set (kind 0), so nothing there
+ * sends fmt DDSEG to a reader. */
 #ifndef OVL_IMAGE
 /* The part's own stream as part 1 of the set of one it is. */
 static int ddseg_lone_need(void *ctx, const UncSegmentDesc *desc, int part,
@@ -121,7 +128,6 @@ static int ddseg_lone_need(void *ctx, const UncSegmentDesc *desc, int part,
     *io = *(const UncIO *)ctx;
     return UNC_OK;
 }
-#endif
 
 /* A part read on its own, with no volume source behind it: that is a
  * whole file exactly when the set has one part. Otherwise the caller
@@ -159,13 +165,9 @@ int unc_ddseg_extract(UncCtx *c)
         desc.name[n] = 0;
         desc.name_len = n;
     }
-#ifndef OVL_IMAGE
     /* A set of one goes through the joiner as any other set does, so the
      * part's stored CRC and the payload length it states are held to as
-     * they are for a set of many (unc_segment.c). Not in the Macintosh's
-     * image: the shell joins every `SPLT` part it opens, a set of one
-     * included (mac/macextract_mac.c, RunExtract), and the joiner is not
-     * linked there. */
+     * they are for a set of many (unc_segment.c). */
     {
         UncVolumeSource vs;
         void *scratch = unc_alloc(c->al, unc_segment_scratch_size());
@@ -181,9 +183,7 @@ int unc_ddseg_extract(UncCtx *c)
         unc_free(c->al, scratch);
         return ret;
     }
-#else
-    return unc_sitseg_emit(c, &desc, UNC_DDSEG_HEAD, 1, NULL);
-#endif
 }
+#endif
 
 #endif
