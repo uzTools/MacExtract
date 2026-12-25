@@ -4541,6 +4541,25 @@ static void test_dd_ddn_shifts(void)
      * 2026-11-04). The header's XOR of nothing is 0, so it parses. */
     memset(s, 0, 22);
     CHECK(dd_ddn_status(s, 22) == UNC_ERR_TRUNCATED);   /* 1 byte declared */
+
+    /* Byte 19 of the block header is the XOR of the block's decoded
+     * bytes (fmt_dd.c, dd_ddn_run). One literal 'A' under a one-symbol
+     * length code: byte 19 'A' decodes, 'B' is a checksum mismatch. The
+     * binary before the check decoded both. */
+    for (i = 0; i < sizeof s; i++) s[i] = 0;
+    ddn_block_header(s, 1, 0, 4 + 1 + 1, 1, 4 + 1);
+    put32(s + 22, 0x00002108u);   /* 1 code, 1 B, max 1, 1 bit */
+    s[26] = 0x80;                 /* its length, 1 */
+    s[27] = 'A';                  /* the literal */
+    put32(s + 28, 0x00002108u);   /* the length code: the same */
+    s[32] = 0x80;
+    s[33] = 0x00;                 /* symbol 0, a literal, 1 bit */
+    s[19] = 'A';
+    for (s[21] = 0, i = 0; i < 21; i++) s[21] ^= s[i];
+    CHECK(dd_ddn_status(s, 34) == UNC_OK);
+    s[19] = 'B';
+    for (s[21] = 0, i = 0; i < 21; i++) s[21] ^= s[i];
+    CHECK(dd_ddn_status(s, 34) == UNC_ERR_CRC);
 }
 
 
