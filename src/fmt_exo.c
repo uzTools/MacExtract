@@ -1242,7 +1242,7 @@ int unc_zip_extract(UncCtx *c)
 
     /* Pairing a sidecar with its file wants the whole directory: without
      * it, a sidecar comes out as the file it is stored as. */
-    if (cdbuf) sd = unc_side_zip_open(c->al, cdbuf, cdsize, nentries);
+    if (cdbuf) sd = unc_side_zip_open(c->al, cdbuf, cdsize, nentries, &c->ps);
 
     cdrel = 0;                    /* bytes into the directory, either way */
     for (i = 0; i < nentries; i++) {
@@ -1577,6 +1577,7 @@ int unc_zip_extract(UncCtx *c)
         if (sd && !mbok) {
             int side;
             uint32_t t = unc_side_zip_pair(sd, cdrel, &side);
+            if (sd->abort) { err = UNC_ERR_ABORTED; break; }
             if (t != UNC_SIZE_UNKNOWN) {
                 sret = zip_side(c, sd, side ? cdrel : t, 0,
                                 iobuf, iocap, obuf, ocap);

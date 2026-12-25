@@ -8951,6 +8951,72 @@ static void test_mime_qp_invalid(void)
     free(out);
 }
 
+/* zip sidecar pairing, every sidecar after every file: each file finds
+ * its sidecar and each sidecar its file, and a Cancel in the middle of the
+ * long walk it takes is answered (there was no progress call in it until
+ * 2026-12-24: 11 s for 4000 pairs on a sanitizer build, deaf to Cancel).
+ * What this CANNOT see: the time itself, which is quadratic still
+ * (BLOCKERS / DECISIONS 2026-10-17: "a walk per pair"); only that it
+ * ticks. */
+static int sz_ticks, sz_cancel_at;
+static int sz_tick(void *ctx, uint32_t d, uint32_t t)
+{
+    (void)ctx; (void)d; (void)t;
+    return ++sz_ticks != sz_cancel_at;
+}
+
+static void test_side_zip_trailing(void)
+{
+    enum { N = 300 };
+    static uint8_t cd[2 * N * 80 + 80];
+    uint32_t at = 0, recs[2 * N + 1], i, bad = 0, nrec = 0;
+    char nm[48];
+    UncAlloc al;
+    UncProgressState ps;
+    UncProgress pg;
+    UncSideZip *z;
+    int cancel;
+
+    for (i = 0; i < 2 * N + 1; i++) {
+        uint32_t nl;
+        if (i < N) snprintf(nm, sizeof nm, "Folder/file%05u.txt", i);
+        else if (i == N) snprintf(nm, sizeof nm, "__MACOSX/");
+        else snprintf(nm, sizeof nm, "__MACOSX/Folder/._file%05u.txt", i - N - 1);
+        nl = (uint32_t)strlen(nm);
+        memset(cd + at, 0, 46);
+        memcpy(cd + at, "PK\x01\x02", 4);
+        put16le(cd + at + 28, nl);
+        memcpy(cd + at + 46, nm, nl);
+        recs[nrec++] = at;
+        at += 46 + nl;
+    }
+    test_make_alloc(&al);
+    for (cancel = 0; cancel < 2; cancel++) {
+        int side;
+        memset(&ps, 0, sizeof ps);
+        pg.ctx = NULL; pg.tick = sz_tick;
+        ps.prog = &pg;
+        sz_ticks = 0;
+        sz_cancel_at = cancel ? 3 : 0;
+        z = unc_side_zip_open(&al, cd, at, nrec, &ps);
+        CHECK(z != NULL);
+        if (!z) return;
+        for (i = 0; i < nrec && !z->abort; i++) {
+            uint32_t t = unc_side_zip_pair(z, recs[i], &side);
+            if (cancel) continue;
+            if (i < N) bad += !(t == recs[N + 1 + i] && !side);
+            else if (i > N) bad += !(t == recs[i - N - 1] && side);
+            else bad += t != UNC_SIZE_UNKNOWN;
+        }
+        if (cancel) {
+            CHECK(z->abort && sz_ticks == 3);
+        } else {
+            CHECK(bad == 0 && !z->abort && sz_ticks > 3);
+        }
+        free(z);
+    }
+}
+
 void run_format_tests(void)
 {
     test_malformed_regressions();
@@ -9021,5 +9087,6 @@ void run_format_tests(void)
     test_uu_long_and_cut();
     test_hex_cut_sizes();
     test_mime_qp_invalid();
+    test_side_zip_trailing();
     test_resfork_find();
 }

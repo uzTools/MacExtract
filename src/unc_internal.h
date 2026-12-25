@@ -1380,10 +1380,13 @@ typedef struct UncSideZip {
     uint32_t caprel;
     uint32_t lastfile;        /* the last ordinary record walked        */
     uint8_t  files[128], sides[128];  /* leaf filters                  */
+    UncProgressState *ps;     /* the scans tick it; `abort` says it stopped */
+    uint8_t  abort;
 } UncSideZip;
 /* NULL when no record is named as a sidecar, or there is no memory. */
 UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
-                              uint32_t cdsize, uint32_t n);
+                              uint32_t cdsize, uint32_t n,
+                              UncProgressState *ps);
 /* For the record at `rel`: its partner's offset, or UNC_SIZE_UNKNOWN. A
  * file's partner is its sidecar; a sidecar's (*isside set) its file.
  * Called for every record in order: it keeps the walk's last file. */
