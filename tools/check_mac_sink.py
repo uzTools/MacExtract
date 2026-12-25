@@ -2,7 +2,16 @@
 """check_mac_sink.py <manifest.json> <outdir> [fixture]
 
 Compare the Mac-sink test's output tree against an oracle manifest,
-byte-for-byte (data fork + "._" sidecar). Used by tests/run_mac_sink.sh.
+byte-for-byte (data fork + "._" sidecar), the WHOLE tree: every fork the
+manifest states, an empty one included (an empty data fork is an empty
+file, an empty resource fork no sidecar or an empty one), and no file the
+manifest does not name. Until 2026-12-24 the empty forks and the extra
+files were not looked at: bytes written into an empty data fork, an
+invented `._` sidecar and two files nobody asked for all passed. Used by
+tests/run_mac_sink.sh.
+
+It cannot see an extra EMPTY folder (only files are walked), nor the
+Finder metadata (mac_sink_test --meta has that).
 
 The mock File Manager writes resource forks as "._<name>" beside the data
 file, because on HFS a fork belongs to the file and an archive holding both
@@ -121,6 +130,7 @@ def main():
             if got != want.encode("mac_roman"):
                 print(f"  MISMATCH archive comment {got!r}")
                 bad += 1
+    named = set()
     for e in man["entries"]:
         if e.get("is_dir"):
             continue
@@ -132,15 +142,26 @@ def main():
         if not p:
             print(f"  MISSING {name!r}")
             bad += 1
-        elif e["data_size"] and sha(p) != e["data_sha256"]:
-            print(f"  MISMATCH data {name!r}")
-            bad += 1
+        else:
+            named.add(name)
+            if sha(p) != e["data_sha256"]:
+                print(f"  MISMATCH data {name!r}")
+                bad += 1
+        head, _, tail = name.rpartition("/")
+        side = f"{head}/._{tail}" if head else f"._{tail}"
+        p = produced.get(side)
+        named.add(side)
         if e["rsrc_size"]:
-            head, _, tail = name.rpartition("/")
-            p = produced.get(f"{head}/._{tail}" if head else f"._{tail}")
             if not p or sha(p) != e["rsrc_sha256"]:
                 print(f"  MISMATCH rsrc {name!r}")
                 bad += 1
+        elif p and os.path.getsize(p):
+            print(f"  MISMATCH rsrc {name!r}: {os.path.getsize(p)} B where "
+                  f"the manifest has no resource fork")
+            bad += 1
+    for extra in sorted(set(produced) - named):
+        print(f"  EXTRA {extra!r}: a file the manifest does not name")
+        bad += 1
     return 1 if bad else 0
 
 
