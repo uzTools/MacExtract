@@ -8,6 +8,7 @@ deploy-key push may add workflow files — do not re-derive either).
 ```sh
 # bump UNC_VERSION in include/macextract.h FIRST
 sh tools/make_dist.sh                    # rebuild dist/ from current source
+python3 tools/check_dist.py              # the floppies, the .dsk and the Read Me against it (3 s)
 # commit dist/ + docs, ./ci.sh green, push main FIRST
 git tag -a v0.12 -m "..."                # annotated; the message is the tag's
 git push origin v0.12
@@ -17,6 +18,10 @@ git push origin v0.12
   `check_helpers.py` fail on anything that missed the bump.
 - **Push `main` before tagging** (Actions reads the workflow from the pushed
   ref), with `dist/` current: the workflow publishes what is committed.
+- **Every tier is swept whole on the tree being tagged**, or BLOCKERS.md's
+  *Status* says at which commit each last was: `run_tiers.py --check` in
+  `ci.sh` is arithmetic on recorded figures, not a run (the sweeps are
+  `tools/vmac/README.md`'s; `--rom64` among them after a change to `mac/`).
 - **The release notes are `dist/README.txt`, verbatim**, this version's
   changes only; the previous notes move to the top of `CHANGES.md`. The
   floppies' "Read Me" is `docs/floppy-read-me.txt`.

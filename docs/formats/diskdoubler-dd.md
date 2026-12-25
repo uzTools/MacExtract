@@ -58,7 +58,12 @@ is right; it is literal VALUES that are wrong"*).
 
 The 22-byte block header and every field in it, including the XOR
 checksums (byte 21 over the twenty before it, which is what lets a
-reader find blocks at all without a container). The Huffman header:
+reader find blocks at all without a container). Measured 2026-12-25 on
+the 75 blocks of the 53 distinct genuine method-10 forks in `fixtures/`:
+byte 19 is the XOR of the block's decoded bytes as the coder produced
+them, before the second form's integration below (75 of 75; the reader
+fails a block that disagrees), and bytes 16 to 18, the three streams'
+XORs, hold on 35 to 36 of 73 and are not compared. The Huffman header:
 a big-endian `u32` packing the entry count, the byte count of the
 length data, the maximum length, the bits per length and the
 zero-coding flag, then the lengths, then the data at four plus that
@@ -117,6 +122,12 @@ whether the block is compressed or not" and does not say which way
 round. It is set for an **un**compressed block: the first block of
 `derived-DandStoQIF2.sea` puts 2,752 bytes in and 4,096 out with that
 bit clear.
+
+**One addition, measured 2026-12-25.** Header byte 8 is the XOR of the
+block's COMPRESSED bytes, the ones after the 12-byte header, a stored
+block's padding with them: 185 of 185 blocks of the 52 distinct genuine
+method 6 and 9 forks in `fixtures/`, against 0 of 179 coded blocks for
+the decoded bytes. The reader fails a block that disagrees.
 
 All five AD forks in the corpus read.
 

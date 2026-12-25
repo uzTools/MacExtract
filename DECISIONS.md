@@ -745,6 +745,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-24 (the MoveHHi the release plan called on a 64K ROM) — since 5aeba823 (2026-12-19, in no release) the eager build bombed `ID = 03` at Extract on a Macintosh 512K: `walk_alloc` called `MoveHHi`, which a 64K ROM lacks; skipped there now, as the shell's two others: resident 0 B, `ovl_segsetup` +6 B, bundle +8 B
 - 2026-12-24 (the calls a 64K ROM lacks, grepped) — `tools/check_rom64.py` in `ci.sh`: every call of the 56 routines Inside Macintosh IV gives the 128K ROM is behind ROM85 or says why it is safe; it found the report's `Draw1Control` (bombs since v0.26.0) and the lazy loader's `HGetState`; resident eager 0 B, lazy +28 B, control +32 B
 - 2026-12-25 (the review of 2026-12-23) — a read of the whole tree at 9afd671c found a heap overflow, three walks a crafted file never ends, a comment read after its block was freed and some thirty smaller defects, none of which a suite could see; fixed in 51 commits for resident CODE +84 B, A5 +12 B and bundle +1,252 B, no `run_tiers.py --check` outcome moved
+- 2026-12-25 (the review's improvements, each priced first) — a set's part table grows with the set (256 parts, where the shell refused a 65th), StuffIt classic and Compact Pro walk on the shared path walker (256 levels, where the 32nd ended the archive), three sums the files carry are compared, tar's pax and GNU long names are read, a uuencode or btoa posting behind a long header is recognised, and the helper looks in the drives first; resident CODE and A5 0 B, bundle +1,036 B
 
 ---
 
@@ -24990,7 +24991,9 @@ UNC_ERR_FORMAT where there are no parts) and as a side layer in the CLI,
 which then deletes the envelope's output and renames a deferred write onto
 it, so `Compressed Network Items.bin` leaves the drivers under the
 package's own name. On the Mac that name is the package's too, so beside
-the package it takes the shell's `~1`. Not under the CLI's `--only`.
+the package it takes the shell's `~1`. Not under the CLI's `--only`
+(read under it since 2026-12-25, *the review's improvements, each priced
+first*: `l` printed names `--only` could not take).
 
 **On a Macintosh (Mini vMac, System 6.0.8, 2026-11-11).** The autotest
 application, given a file with an empty data fork and Apple Chancery's
@@ -31001,7 +31004,9 @@ checks named in the commits; `tests/unit_formats.c` unless said):
   on 6.0.8 at 4 MB and 512Ke, 7.0.1, 3.0 and an MFS destination. A zip in
   an envelope whose first member is an empty stored zip peeked as "not
   encrypted" and lost its ciphers. A set of more than 64 parts is refused
-  before any part is read, with no decoded part left behind.
+  before any part is read, with no decoded part left behind. (Corrected
+  the same day: such a set joins, next entry; that a part was ever left
+  behind is withdrawn, BLOCKERS.md, *Withdrawn claims*.)
 - **Wrong output with exit 0**: a message/partial part whose header line
   ends with CR at a 512-byte window edge; uuencode, base64, btoa and yEnc
   going on after a failed write, read or Cancel; a GNU tar's members filed
@@ -31038,3 +31043,113 @@ by symbol), A5 3,496 → 3,508 B (the 12 B placed to no symbol); bundle
 268,400 → 269,652 B; the whole-bundle grant at System 6 / 512 KB 14,194 →
 12,846 B. `run_tiers.py --check` keeps 74/74, 72/74, 72/74 with the same
 two refusals. **Not run:** any emulator tier sweep; only the probes above.
+
+## 2026-12-25 (the review's improvements, each priced first) — a set's part table grows with the set (256 parts, where the shell refused a 65th), StuffIt classic and Compact Pro walk on the shared path walker (256 levels, where the 32nd ended the archive), three sums the files carry are compared, tar's pax and GNU long names are read, a uuencode or btoa posting behind a long header is recognised, and the helper looks in the drives first; resident CODE and A5 0 B, bundle +1,036 B
+
+**Claim (measured).** What the review of 2026-12-23 called an improvement
+and not a defect was priced on the 68000 before it was merged, and the
+maintainer chose among the prices. Each has a check that failed before
+(named in its commit).
+
+- **A set's part table is sized to the set.** The shell held six arrays of
+  65 rows, 86 B a part, 5.6 KB in one block whether a set had 2 parts or
+  64, and refused a 65th, while the engine numbers parts in one byte
+  (`UNC_SEG_MAX_PARTS`, 256). The rows are one block of their own now, 16
+  to begin with, grown by 16 as parts are remembered or asked for; a
+  growth that fails, or a part past 256, refuses the set as the 65th part
+  did. A 3-part set's engine budget is 3,950 B larger at 1 MB (527,726 →
+  531,676), and sets of 65 and of 100 parts join byte-exact on System
+  6.0.8 (`segcheck.py`).
+- **StuffIt classic and Compact Pro walk on the shared path walker.** Each
+  kept its own 32 slots and ended the ARCHIVE at the 32nd nested folder,
+  while `src/unc_internal.h` said no depth was chosen. They open
+  `UNC_PATH_DEPTH_MAX` (256) levels as the other walks do; a folder past
+  that fails its own entries and the walk goes on.
+- **Three sums the files carry are compared.** A StuffIt segment's bytes
+  96-97, the resource fork's running CRC, were compared only where a part
+  ended, so the part the fork ENDS in was not held to them: a flipped
+  resource byte there joined with exit 0. DiskDoubler's method 10 stores
+  at byte 19 of each 22-byte block header the XOR of the block's decoded
+  bytes before the second form's integration (75 of 75 blocks of the 53
+  genuine forks here; the three per-stream XORs at 16-18 hold on half and
+  are not used). Its methods 6 and 9 store at byte 8 the XOR of the
+  block's COMPRESSED bytes (185 of 185 blocks of 52 forks; 0 of 179 for
+  the decoded bytes). Of the single bit flips that had extracted
+  differently with exit 0, 874 of 1,304 and 1,300 of 6,158 on one fork
+  each, 182 and 0 remain; the 182 flip a literal a match copies once, so
+  two output bytes change by the same bit and no XOR can see it.
+- **tar's long names are read.** A pax `path` record and GNU tar's 'L'
+  member name the member after them. The name is not held: its place and
+  length are, and it is read back into the host's `long_name` (the CLI's
+  64 KB) or the 256-byte path the walk has (the Macintosh), cut and
+  reported past that.
+- **A uuencode or btoa posting behind more than 512 bytes of header** is
+  recognised by the 8 KB scan BinHex's probe already makes, which asks
+  each line it ends the two probes' own questions. One file of the 17,434
+  cached specimens changes verdict, a 1984 posting whose `begin` is on
+  line 14, unknown before.
+- **The helper stub reads the volumes in a drive first.** It opened every
+  mounted volume's Desktop file in mount order, so a floppy ejected and
+  still mounted was asked for before MacExtract's own disk was looked at
+  ("Please insert the disk: C" on a one-drive System 6.0.8; the
+  destination dialog with the fix). The review's hypothesis, confirmed.
+- **A DiskDoubler `SPLT` part read alone** goes through the joiner as a
+  set of one in the CLI, so its stored CRC and length are held as a
+  set's are (`t --no-parts` on a flipped byte exited 0). The Macintosh
+  already joined every part it opens, which made the sniffer image's copy
+  of `unc_ddseg_extract` dead: removed, proven by a trap in its place.
+- **`--only` names an entry of an Installer Tome's resource fork.** `l`
+  prints that fork's parts as a layer after the data fork's entries, and
+  `--only` takes the name `l` prints, but the layer was not read under it:
+  `--only Courier` on `tomeparts-wild-install3.bin` answered "no entry of
+  this archive has that name" and left the Tome on the disk. A selector is
+  judged once, after both layers. CLI only.
+
+**Choices, each with the price of what was not taken.**
+
+- *The part table.* Raising the fixed table to the engine's 256 rows was
+  16.4 KB more heap on every set, 2 parts or 200, more than the whole
+  bundle has to spare at System 6 / 512 KB; a table that grows costs
+  270 B of set code and gives the common set room back.
+- *Compact Pro's per-level counts on the stack*, 514 B, the frame +344 B.
+  The heap variant was measured (+60 B of object against +24, the frame
+  −166 B) and not taken: the stack is reserved whole whatever runs, the
+  chain stays under the 4,096 B rule (*Costs*), and heap is what the
+  smallest Macintosh refuses an entry for.
+- *tar*, three prices: saying only that a name was cut, +135 B; the first
+  cut of the reader, which kept names in a buffer of its own, +1,022 B;
+  the one taken, +410 B. On a Macintosh every folder and file name is cut
+  to 31 bytes anyway, so what the reader buys there is the right LEAF
+  name under the right folders, where the member's own header holds only
+  the start of the path; the flag alone would say so and not do it.
+- *The text probes*, two prices: a reader of their own for the same 8 KB,
+  +464 B of the sniffer's image and half a second more before the first
+  callback on a Mac Plus (163 → 190 ticks before "unknown" on a 300 KB
+  text file, 5.0 → 6.0 s on `macburger-helper.hqx`); the shared scan,
+  +204 B and 163 → 164 ticks, 5.0 s unchanged. Not seen by the shared
+  scan: a marker line that the 8 KB or the file's end cuts short.
+- *The stub* pays its bytes 25 times, once a helper: +42 B of object, the
+  helper's MacBinary still 6,912 B, its ceiling. Ten of them set
+  `ioVDrvInfo` before the call, which a 64K ROM's MFS leaves untouched.
+- *The DiskDoubler method 6 and 9 sum* is on a commit of its own (+238 B),
+  to be dropped if the tick probe shows it: one XOR per compressed byte,
+  outside the decode loop. **Not timed on a Mac Plus.**
+
+**Costs (measured, `retake_budgets.py`).** Shipped resident CODE 30,348 B and A5
+3,508 B, unmoved (270 resident symbols, none of another size). Bundle
+269,652 → 270,688 B, by image: tar +410, DiskDoubler +388, the set's run
+and setup code +156 and +118, Compact Pro +44, the sniffer +6 (the shared
+scan +204, the dead `SPLT` copy −198), StuffIt −82. `MacExtract.bin`
+312,960 → 313,984 B; the whole-bundle grant at System 6 / 512 KB 12,846 →
+11,810 B. The engine's deepest 68000 chain is 3,516 B before and after
+(`stack_depth.py`; StuffIt 5's Arsenic, FORMATS.md, *Stack*); Compact
+Pro's went 2,020 → 2,364 B. `run_tiers.py --check` keeps 74/74, 72/74,
+72/74 with the same two refusals, and the release plan's golden did not
+move. `ci.sh` 3,185 s. **Not run:** any emulator tier sweep; the probes
+named above only.
+
+**Not done.** A pax header over 8 KB is not read; `linkpath` and GNU's 'K'
+are not applied; the sidecar look-ahead does not read a `path`. A stored
+method-10 block is not checked (no genuine specimen). MacExtract living
+only on the ejected disk was not followed to its launch on the one-drive
+emulator: the stub asks for that disk last, by its code.

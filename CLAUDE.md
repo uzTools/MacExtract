@@ -25,9 +25,9 @@ completed milestones.**
 | `MANUAL_TESTS.md` | what needs hardware, software or an account this machine lacks | when something needs one |
 | `RELEASING.md` | the release procedure | only when asked to release |
 
-The session-start reading is **~6.3k tokens** (PROGRESS 0.1k,
-OPEN_ITEMS 4.8k, BLOCKERS' *Status* 1.4k); BLOCKERS'
-withdrawn-claims archive is another **~43k**, reference only. ESTIMATES at 4 characters per token,
+The session-start reading is **~6.6k tokens** (PROGRESS 0.1k,
+OPEN_ITEMS 4.9k, BLOCKERS' *Status* 1.6k); BLOCKERS'
+withdrawn-claims archive is another **~44k**, reference only. ESTIMATES at 4 characters per token,
 held by `check_docs.py` at 25 % drift: re-measure when you touch these files.
 
 **Scope is OPEN_ITEMS.md's**; read both parts before working on a format.

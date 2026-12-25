@@ -79,7 +79,7 @@ below it. Per-format detail is under *Table notes*.
 | Zip | extract | store, **Shrink** (1), **Reduce** (2–5), **Implode** (6, PKZIP 1.x), deflate (*Shrink*, *Reduce*, *Implode*, below); **PKWARE's cipher and WinZip's AES** (128/192/256); other methods and PKWARE strong encryption are per-entry errors; the archive **comment** saved (*The archive comment*, below); the **Macintosh extra fields** — type, creator, Finder flags, dates off Info-ZIP's `0x334d` and ZipIt's `0x2705`/`0x2805`, both forks and the leaf name out of a ZipIt `0x2605` entry (*Zip's Macintosh extra fields*, below); **Mac OS X's `__MACOSX/…/._name` sidecars** put back on their files, no `__MACOSX` folder (DECISIONS.md 2026-10-17, *the sidecars Mac OS X left beside the file*), Spotlight comment included, as UTF-8 (DECISIONS.md 2026-10-18, *the comment Spotlight kept*); **a zip behind a self-extractor** recognised from the end-of-central-directory scan (*What the zip pair claims, and what it costs*, below) | 17 fixtures: 4 wild Reduce (5 entries, deark's — *Reduce*); 3 wild Shrink (42 entries, `unar` 29, deark 13 — *Shrink*); 3 PKZIP 1.x, 19 Implode entries (`unar` 11, deark 8), one of them **`pkz101.exe`**, PKZIP 1.01's own distribution (*Implode*); 3 synthetic; and 3 carrying the Macintosh extra fields — `rexnebular_1_0_0.zip` (MacZip, 29.7 MB, type/creator and Finder flags graded on all 22 entries, dates on none), `MrTs_Paint_Folder.zip` and `NPWritersKit.zip` (ZipIt), with seven more as specimens (*Zip's Macintosh extra fields*, *ZipIt's own archives*) | 12–54 KB¶ | full |
 | Gzip | extract | deflate | 3 fixtures, + 11 MacGzip 1.1.3 specimens, both forks through MacBinary (TESTING.md, *MacGzip's own output*) | 51 KB | full |
 | Unix compress (.Z) | extract | LZW ≤16 bit | 4 fixtures | 219 KB§ | full |
-| Tar (ustar/v7) | extract | — (links reported unsupported); bsdtar's `._name` sidecar put on the member after it, Spotlight comment included; a pax `comment` marked UTF-8; a pax `g` header's mtime and comment on every member after it | 3 fixtures (2 real 1990 v7 tars) + unit tests | 8 KB | full |
+| Tar (ustar/v7) | extract | — (links reported unsupported); a pax `path` record or GNU tar's 'L' member names the member after it in full (*Name limits*); bsdtar's `._name` sidecar put on the member after it, Spotlight comment included; a pax `comment` marked UTF-8; a pax `g` header's mtime and comment on every member after it | 3 fixtures (2 real 1990 v7 tars) + unit tests | 8 KB | full |
 | MAR (.mar, .mac) | extract | — (stored blocks, a CRC-32 on each and on every header); a whole archive LZW-compressed by mar 0.2.0 comes out through the `.Z` envelope | 2 real archives by its author, each with a StuffIt twin, + 2 synthetic (*MAR*, below) | 9 KB | full |
 | LZ4 frame (.lz4) | extract | — (an envelope: stored and compressed blocks, header, block and content checksums, concatenated and skippable frames; no dictionary, no legacy frame) | 2 synthetic, liblz4's own frames, + 165 in `tests/harness/run_lz4.py` (*LZ4 frames*, below) | 68 KB | full |
 | Apple Backup (a set of floppies) | extract | — (stored forks; a file cut at a disk's end continues on the next under a repeat of its header; a set read with disks missing, what they held reported) | 2 complete real backups (105 disks, a restore CD) and 6 disks of 2 partial ones + 1 synthetic 3-disk set, graded by two other readers run in a sandbox (*Apple Backup*, below) | 8 KB | full |
@@ -3115,9 +3115,10 @@ identifier StuffIt draws from QuickDraw's `_Random` (XADMaster requires
 StuffIt never wrote*, *the two bytes the writer drew*), part number, the
 original file's name, 26 fingerprint bytes at offset 68 (type, creator,
 Finder flags, both dates, both fork lengths), the header's own CRC at 94
-and a running CRC-16/ARC at 98, held part by part in the joiner
-(DECISIONS.md 2026-10-24, *the check the header carries*, *the sum each
-part carries*). The parts' payloads in order are the original file —
+and two running CRC-16/ARC, the resource fork's at 96 and the data fork's
+at 98, held part by part in the joiner (DECISIONS.md 2026-10-24, *the
+check the header carries*, *the sum each part carries*; the one at 96 in
+the part the resource fork ends in too since 2026-12-25). The parts' payloads in order are the original file —
 resource fork, then data fork. `src/fmt_sitseg.c` has the layout and its
 sources. The 11 sets StuffIt itself cut extract since 2026-10-24 (the
 matrix row).
@@ -3449,6 +3450,7 @@ the first cut names silently (a 457-byte zip path became 255 bytes, exit
 |---|---|---|
 | `UNC_NAME_MAX` | 255 | every format; the engine's own |
 | ustar `prefix` + `/` + `name` | 256 | tar states one byte more than the engine carries |
+| a pax `path` record, GNU tar's 'L' member | the host's `long_name` (64 KB in the CLI); 255 without one, the Macintosh | read since 2026-12-25; a longer name is cut and reported with its length; a pax header over 8 KB is not read (DECISIONS.md 2026-12-25, *the review's improvements, each priced first*) |
 | uuencode line buffer | 96 | a `begin` line's name is cut here first, before the cap above |
 | btoa line buffer | 256 | `xbtoa5 N name Begin` — the name is inside the line |
 | one MIME header | 512 | a `Content-Type` `name=` or `Content-Disposition` `filename=` |
@@ -3460,10 +3462,13 @@ the first cut names silently (a 457-byte zip path became 255 bytes, exit
 
 **Measured 2026-10-07** with `tools/measure_depth.py`, over every archive
 in `fixtures/` and every cached specimen, envelopes peeled (depth =
-enclosing folders). There is no depth limit: `UNC_PATH_MAXDEPTH` (24) is
+enclosing folders). No depth limit is chosen: `UNC_PATH_MAXDEPTH` (24) is
 **deleted**; nesting is bounded by the path STRING at `UNC_NAME_MAX`,
 which eight 31-character folders fill (TESTING.md, *Folder nesting, and
-the limit that was deleted*).
+the limit that was deleted*), and since 2026-12-24 by the 256 levels that
+string can hold at its fullest (`UNC_PATH_DEPTH_MAX`: a host's 64 KB
+`long_name`, or empty names, are not bounded by the string; DECISIONS.md
+2026-12-25, *the review of 2026-12-23*).
 
 | format | walks with `unc_path_push` | archives | entries | deepest | where |
 |---|---|---|---|---|---|
@@ -3472,7 +3477,11 @@ the limit that was deleted*).
 | Alysis SuperDisk! | yes | 23 | 35 | **2** | `derived-SD__Utilities.x` |
 | Now Compress | yes | 73 | 391 | **1** | `SyntheticReferences2.0.sea.bin` |
 | StuffIt 5 | no — `unc_entry_path_append` | 63 | 1,055 | 6 | `800saywhat-301-jp.hqx` |
-| StuffIt classic | no — the same | 528 | 3,572 | 4 | `derived-OTCFM68KGlue.sit` |
+| StuffIt classic | yes since 2026-12-25; its own 32 slots when this was measured | 528 | 3,572 | 4 | `derived-OTCFM68KGlue.sit` |
+
+Compact Pro, not measured here, walks with it since the same day; both it
+and StuffIt classic ended the ARCHIVE at a 32nd nested folder until then
+(DECISIONS.md 2026-12-25, *the review's improvements, each priced first*).
 
 Every subject reaching 24 is generated (`tools/synth_deep.py`), and three
 walks were misfiling entries there (DECISIONS.md 2026-10-07, *the pop
@@ -5095,7 +5104,7 @@ call resolved to what can be behind it. A chain's bytes are each frame plus
 
 | | before 2026-08-24 | now (`tools/stack_depth.py`, 2026-11-09) |
 |---|---|---|
-| deepest chain in the engine | 6,664 B (`unc_dd_extract` → `dd_fork` → `dd_ddn`) | **3,456 B, 640 B under the 4,096 rule** (2026-11-27, corrected: the joiner, now `ovl_segrun`'s, through the three hook shims, which the tool unions over `ovl_seg_hook`'s hooks, so no real path is that long; DiskDoubler's method 2 is 3,434 B on that date), DiskDoubler's method 2: `unc_extract` 32 → `unc_extract_as` 168 → the `unc_dd_extract` shim 12 → `ovl_run` 28 → `ovl_main` 8 → `unc_dd_extract` 1,124 → `dd_emit` 62 → `dd_fork` 848 → `dd_m2` 1,088 → `dd_out_byte` 16 → `unc_fork_flush` 4 (through the vector) → `unc_fork_flush` 32 → `fork_span` 24; 3,382 B in `-fstack-usage` figures alone, 3,394 B with FORMATS' one command (`--config host`). `ovl_cptdd`'s `ovl_main` was 4 B until Compact Pro's match joined it (DECISIONS.md 2026-11-09, *the set's identity that left*). It was **4,070 B**, method 10 through `dd_fork`'s 1,840 B frame, until methods 2, 5 and 7 were rewritten and `dd_m2` took the trees out of it (DECISIONS.md 2026-11-09, *the slowdown that was accepted*); that chain is 3,078 B now, and the deepest that is not DiskDoubler's is a spanned zip's end-of-central-directory scan, 3,284 B (`--extra-frame`, measured). **Corrected 2026-11-09:** the 3,350 B derived 2026-10-17 was older than its frames (`unc_dd_extract` 992 → 1,116 B) and started at `unc_dd_extract` |
+| deepest chain in the engine | 6,664 B (`unc_dd_extract` → `dd_fork` → `dd_ddn`) | **3,516 B, 580 B under the 4,096 rule** (2026-12-25, re-measured; the chain is StuffIt 5's Arsenic since its container and decoders became images of their own on 2026-12-22: `unc_extract` 32 → `unc_extract_as` 168 → two shims (tail calls, no frame kept) → `ovl_run` 20 → `ovl_call` 40 → `ovl_main` 4 → `unc_sit5_extract` 970 → `unc_sit_decode_fork` 76 → `ovl_call` 40 → `ovl_main` 58 → `unc_sit_decode_fork` 488 → `unc_ccube_decode` 56 → `sit_meth` 20 → `ovl_call` 40 → `ovl_main` 8 → `unc_arsenic_decode` 144 → `ars_index_build` 1,332 → `unc_progress_at` 4 + 16; DiskDoubler's deepest is 3,224 B and Compact Pro's 2,364 B with its per-level counts on the stack, DECISIONS.md 2026-12-25, *the review's improvements, each priced first*). What follows is the row as it stood, DiskDoubler's chain: 3,456 B, 640 B under (2026-11-27, corrected: the joiner, now `ovl_segrun`'s, through the three hook shims, which the tool unions over `ovl_seg_hook`'s hooks, so no real path is that long; DiskDoubler's method 2 is 3,434 B on that date), DiskDoubler's method 2: `unc_extract` 32 → `unc_extract_as` 168 → the `unc_dd_extract` shim 12 → `ovl_run` 28 → `ovl_main` 8 → `unc_dd_extract` 1,124 → `dd_emit` 62 → `dd_fork` 848 → `dd_m2` 1,088 → `dd_out_byte` 16 → `unc_fork_flush` 4 (through the vector) → `unc_fork_flush` 32 → `fork_span` 24; 3,382 B in `-fstack-usage` figures alone, 3,394 B with FORMATS' one command (`--config host`). `ovl_cptdd`'s `ovl_main` was 4 B until Compact Pro's match joined it (DECISIONS.md 2026-11-09, *the set's identity that left*). It was **4,070 B**, method 10 through `dd_fork`'s 1,840 B frame, until methods 2, 5 and 7 were rewritten and `dd_m2` took the trees out of it (DECISIONS.md 2026-11-09, *the slowdown that was accepted*); that chain is 3,078 B now, and the deepest that is not DiskDoubler's is a spanned zip's end-of-central-directory scan, 3,284 B (`--extra-frame`, measured). **Corrected 2026-11-09:** the 3,350 B derived 2026-10-17 was older than its frames (`unc_dd_extract` 992 → 1,116 B) and started at `unc_dd_extract` |
 | Now Compress chain | 5,632 B | **1,656 B** from `unc_now_extract` (940) → `now_fork` → `now_huffman` (404) → `unc_canon_build_ext`; "~1,400 B" until 2026-11-09 (corrected); −616 B since 2026-09-21 (a shape-3 block's table staging moved to the per-archive allocation; DECISIONS.md 2026-09-27, *the inventory that was kept twice*) |
 | largest single frame | 3,740 B (`dd_fork`) | **1,572 B** (`unc_lzh_extract`); `dd_fork` 1,840 B until 2026-11-09, 848 B since (*the slowdown that was accepted*); `ars_index_build` 1,332, the 2,352 B on file until 2026-11-09 (corrected) |
 | largest frame in the SHELL | — | **1,464 B** (`ExtractOne`, whose `MacSink` holds an entry; 1,544 B on 2026-10-17, corrected 2026-11-09); `StampCat` **328 B** (320 by `-fstack-usage`, 272 → 320 on 2026-10-21; DECISIONS.md 2026-10-21, *the Desktop Manager System 6 can have*) |

@@ -3522,13 +3522,19 @@ DES schedule.
 ### Replaying the segment work — `segcheck.py`
 
     tools/vmac/segcheck.py --list
-    tools/vmac/segcheck.py                 # all sixteen, 4 MB
+    tools/vmac/segcheck.py                 # all seventeen, 4 MB
     tools/vmac/segcheck.py --mem 1M        # the floor target
     tools/vmac/segcheck.py --case cpt-middle
     tools/vmac/segcheck.py --emu mv-512Ke  # the run.py cases on the 512Ke
 
 The segmented-archive checks written down as commands; its first full run
 caught two stale expectations and one real defect (DECISIONS.md).
+
+**The autotest ejects the Out volume before it draws its grid** (not under
+`UNC_AT_SAMEVOL`, where Out is In): Mini vMac writes a volume when it is
+ejected and the host stops the machine at the grid, so a run's last write, a
+delete above all, was not on the image, and three cases read a part as left
+behind that had been removed (BLOCKERS.md, *Withdrawn claims*, 2026-12-25).
 
 **A StuffIt set is checked off the DISK**, not against the grid: it yields the
 joined archive, while the manifest describes what is inside. **A Compact Pro

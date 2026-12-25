@@ -2269,6 +2269,16 @@ uncounted refusal misfiles everything after it), and a sentinel at the
 root. **An assertion built on the sentinel alone passes on all five broken
 walks** (`unc_path_pop` clamps at 0).
 
+**StuffIt classic and Compact Pro are not among the five**: they joined the
+walker on 2026-12-25, and what holds them is `tests/unit_formats.c`'s
+`test_sit_depth` and `test_cpt_depth`, generated trees of 31, 32, 40, 100
+and 300 nested folders with a file at the bottom and one at the root after
+the tree (both failed at 32 and over before: the 32nd folder ended the
+archive). At 300 a Compact Pro folder past the walker's 256 levels is
+listed, the file under it fails and the root's file after it is listed.
+**What they cannot see**: a real archive that deep (none exists here,
+FORMATS.md, *How deep anything actually nests*), and the Macintosh.
+
 Six assertions per format: every declared entry offered; every
 representable path reported as its own; no path past 24 levels reported;
 the root sentinel at the root; extraction failing exactly the entries it
@@ -2547,7 +2557,10 @@ all (SuperDisk!, Now Compress, SpaceSaver, AppleLink packages); for
 AppleLink, `tests/harness/run_sqp.py`'s lane 4 asserts the engine's own answer.
 And WHERE the cut falls — three fractions per fixture. A wider sweep, not
 in `ci.sh`: all 932 fixtures at the same three fractions, 2,796 cut
-archives, none silent (2026-08-29).
+archives, none silent (2026-08-29). **Both blind spots held a defect,
+found by reading 2026-12-23**: `lsar` does not know ShrinkIt, and a
+ShrinkIt archive cut at 90 or 99 % ended ok; the walk now counts the
+records its master header states (`tests/unit_formats.c`).
 
 ## The progress callback (`tools/run_ticks.py`, in `ci.sh`)
 
@@ -2561,9 +2574,12 @@ nothing, printing `ret`, the call count, the widest gap in `bytes_done`,
 and how far it ran past the total (`overrun=`). `run_ticks.py` sweeps the
 corpus (envelopes peeled by `tools/envelopes.py`, shared with the walk
 suite: **1,363 archives**) and applies three rules: an archive over 64 KB
-that extracts must tick at least once; no gap may exceed 32 KB
-(`NOW_INBLOCK`, the largest block any format reads whole; widest gap
-30,634 B); and `bytes_done` must not pass the total — any overrun not in
+that extracts must tick at least once; no gap may exceed its FORMAT's
+bound, 9,216 B (two `UNC_IOBUF` refills and a step; the widest measured is
+9,203 B), or 32 KB for Now Compress and SuperDisk!, which read a block of
+that size whole (30,634 and 15,728 B measured; one bound of 32 KB for
+every format until 2026-12-24, which a format regressing from 9 KB to
+32 KB passed); and `bytes_done` must not pass the total — any overrun not in
 `KNOWN_OVERRUN` fails, and `KNOWN_OVERRUN` is empty (DECISIONS.md
 2026-10-09, *the bar that counted the peek* and *DiskDoubler read every
 block six times*).
@@ -2886,6 +2902,17 @@ The message prints what the build said and ends "fix the build, or delete
 that built two times in three*). Both failure paths were made to fire
 (`reference/btoa/atob.c` moved aside; `build_mpack.sh`'s old `cp -r`
 restored).
+
+**A skip is listed, and an unlisted one fails the run (since 2026-12-25).**
+`ci.sh` collects every `SKIP` or "skipped" line a step prints, prints them
+after the verdict, and fails on one that matches no line of its
+`CI_SKIP_OK` allow-list (one entry today, a stored SuperDisk! block no
+module reads). Before that only one skip reached the last line, and
+`tests/harness/run_shrinkit.py` skipped for want of `reference/nulib2` in
+every run from the day it was added, each ending "all green" (DECISIONS.md
+2026-12-25, *the review of 2026-12-23*). Shown to fail on a scratch copy of
+its head and tail around a stub body: a `SKIP` line exits 1. **What it
+cannot see**: a suite that skips without saying either word.
 
 **What this does NOT cover.** A suite can pass with the oracle built and
 doing nothing — an assertion that never runs, a sweep over zero files.
@@ -4362,7 +4389,10 @@ eighth wrong; a set with a `.rsrc` beside a part, run without it, must fail;
 the fat set inside a MacBinary-then-BinHex envelope opened through part 2
 (DECISIONS.md, *the fork the peel dropped*); `basic3`'s part 2 with a payload
 byte or a stored-CRC byte flipped must fail as a *checksum mismatch* after
-two part opens (DECISIONS.md, *the sum each part carries*); and with a bit of
+two part opens (DECISIONS.md, *the sum each part carries*); its part 1, the
+part the resource fork ends in, with one bit of that fork flipped must fail
+the same way after one part open (since 2026-12-25; the binary before
+joined it, exit 0 and a wrong `.rsrc`); and with a bit of
 the header's own CRC at 94 flipped, or a byte it alone covers, part 2 must
 be refused as missing and part 1 must sniff as *unknown* (DECISIONS.md, *the
 check the header carries*). The application's reading of `'endD'` is
@@ -4464,7 +4494,9 @@ cut inside the data fork, three with a cut inside the RESOURCE fork, a set
 of ONE, twelve parts, 64 bytes appended after each payload, parts named
 nothing alike, parts named `.001` … `.003`, and a zip payload. Behaviours:
 `--no-parts` fails on a set of more than one and SUCCEEDS on a set of one
-(`unc_ddseg_extract`, no volume source); a foreign set's part is ignored; a
+(`unc_ddseg_extract`, which hands the part to the joiner as a set of one
+since 2026-12-25, so a flipped payload byte there is a checksum error too,
+where it exited 0); a foreign set's part is ignored; a
 missing part fails and says so; a part declaring more payload than it holds
 is refused; a flipped PAYLOAD byte and a flipped STORED CRC byte each fail
 with a checksum error, and the set still joins afterwards. Mutations confirm
@@ -4534,6 +4566,46 @@ callback, which is the most it can claim.
 **Demonstrated failing**: a matcher that ignores the fingerprint (4
 failures — the name-alike intruder gets used) and a joiner that drops one
 byte per part boundary (27 failures).
+## A refusal is not a crash (`tools/cliexit.py`, used by the suites in `ci.sh`)
+
+Some thirty suites expected a damaged input to be refused and tested
+`returncode != 0`, which a sanitizer abort, a signal and a killed hang
+satisfy as well. `cliexit.refusal()` wants what `cli/main.c` returns for
+one, exit 1 or 2, no sanitizer report on stderr, and the message the caller
+names; anything else fails the suite (DECISIONS.md 2026-12-25, *the review
+of 2026-12-23*). Measured before it: under a wrapper exiting 99 with an
+ASan line, `run_tiers.py`'s lane still exited 0, `run_diff.py` still read
+"fixtures ok" and `run_lz4.py` passed; `run_lz4.py` reports 23 problems
+under it now. What it cannot see is in its header.
+
+## tar's long names (`tests/harness/run_tar.py`, in `ci.sh`)
+
+Archives written by python's `tarfile` (pax and GNU) and, where `tar` is
+GNU tar, by it (`posix`, `gnu`, `oldgnu`), with member paths of 90 to 600
+bytes; the files and folders `macextract x --raw-names` writes must be the
+writer's own listing, byte for byte. Hostile shapes (a pax record of
+length 0, an 'L' member of 4 GB, 4,000 in a row) must END within 30
+seconds. Failed before the reader (DECISIONS.md 2026-12-25, *the review's
+improvements, each priced first*). **What it cannot see** is its header's:
+above all the Macintosh shell, which has no `long_name` and is graded by
+`tests/unit_formats.c`'s `test_tar_long_names` alone.
+
+## An Arsenic fork declared shorter than its stream (`tests/harness/run_sit5short.py`, in `ci.sh`)
+
+Two StuffIt 5 fixtures with an Arsenic data fork over 600 KB, the declared
+length rewritten in a copy to 1,000, half, and 100 short: `t` and `x` must
+each refuse it as a checksum failure, where 1,000 and half extracted short
+with exit 0 on the one whose fork has several blocks. What it cannot see
+is its header's.
+
+## dist/ against itself (`tools/check_dist.py`, not in `ci.sh`)
+
+The application on each of the three floppies against `MacExtract.bin`,
+each floppy's Read Me against `docs/floppy-read-me.txt`, each `.dsk`
+against its `.img`: nothing compared them after `make_dist.sh`'s own
+check. About 3 seconds; needs hfsutils, and exits 1 without it. Run after
+`make_dist.sh`; what it cannot see is its header's.
+
 ## Fuzzing each decoder on its own (`tools/fuzz/`, not in `ci.sh`)
 
 Coverage-guided libFuzzer over each decoder's RAW stream, under ASan and
