@@ -161,7 +161,10 @@ left beside the file*). Left, none with a specimen:
 - **A pax header between a tar file and its sidecar** is stepped over; no
   specimen (hypothesis: bsdtar writes one for a non-ASCII name). A pax
   `path` there is not read by the look-ahead either, so a sidecar named
-  only by one is not paired (read in the code, 2026-12-25).
+  only by one is not paired (measured on generated tars, 2026-12-25: two
+  entries; a reader is on tag `archive/review-text-alternatives`, +400 B
+  of the tar image on the reader not taken, not re-priced on the one
+  that was).
 - **A zip whose sidecars lie after their files is paired in quadratic
   time**: 4,000 pairs take 11 s on a sanitizer build (measured), with
   progress and Cancel since 2026-12-25. Linear needs an index of names in

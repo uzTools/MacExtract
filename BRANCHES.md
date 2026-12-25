@@ -31,4 +31,12 @@ that found another home*). The SHA is recorded so the work can be recovered.
 (`b52dd83`): rebased and landed on `main` the same day (DECISIONS.md
 2026-11-09, *the slowdown that was accepted*).
 
+**The review of 2026-12-23 worked on branches of a working copy**, all landed on `main`
+by 2026-12-25 and deleted. Kept as tag `archive/review-text-alternatives`
+(`709c6623`): the three commits measured and not taken that `main`'s history
+cites by hash, tar's long names with a buffer of their own (`04be2c47`), its
+sidecar look-ahead reading a pax `path` (`603cefa2`) and the text probes
+reading 8 KB themselves (DECISIONS.md 2026-12-25, *the review's
+improvements, each priced first*).
+
 Branches that exist only in a working copy are not listed.
