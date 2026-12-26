@@ -30,8 +30,18 @@ for f in src/*.c third_party/zlib/*.c; do
 done
 
 # FZ_ONLY=walk builds only the two walk targets. OFFDEFS= in the environment builds the Macintosh's 32-bit offsets.
+# DDX and DDNX: fmt_dd.c with the per-block XORs of methods 6, 9 and 10 left
+# uncompared (two header sums, two data sums), so a mutated block does not
+# end the fork before the next one is read. A gate that moved is an error.
+sed -e 's/if (hx != (uint8_t)b) return/if (0) return/' \
+    -e 's/if (fa != ~0u \&\& cx != dx) return/if (0) return/' \
+    -e 's/if (uncompsize <= left0 \&\& (uint8_t)(o->xsum ^ x0) != bx)/if (0)/' \
+    src/fmt_dd.c > "$OUT/fmt_dd_open.c"
+[ "$(grep -c 'if (0)' "$OUT/fmt_dd_open.c")" = 4 ] \
+    || { echo "fuzz: fmt_dd.c's four XOR gates are not where build.sh looks" >&2; exit 1; }
+
 # target : the engine file its harness includes (none: links them all)
-[ "${FZ_ONLY:-}" = walk ] || for spec in SIT: SIT13: SIT14: ARSENIC: DD:fmt_dd DDN:fmt_dd \
+[ "${FZ_ONLY:-}" = walk ] || for spec in SIT: SIT13: SIT14: ARSENIC: DD:fmt_dd DDN:fmt_dd DDX:fmt_dd DDNX:fmt_dd \
             LZH_STATIC:fmt_lzh LZH_DYN:fmt_lzh NOW:fmt_now \
             SPACESAVER:fmt_spacesaver SUPERDISK:fmt_superdisk \
             IMPLODE: SHRINK: REDUCE:; do
@@ -43,7 +53,7 @@ done
         objs="$objs $o"
     done
     lower=$(echo "$t" | tr 'A-Z' 'a-z')
-    "$CC" $CFL -fsanitize=fuzzer -Wno-unused-function -DFZ_$t \
+    "$CC" $CFL -fsanitize=fuzzer -Wno-unused-function -I"$OUT" -DFZ_$t \
         tools/fuzz/fz_decoders.c $objs -o "$OUT/fz_$lower"
     echo "fuzz: built $OUT/fz_$lower"
 done

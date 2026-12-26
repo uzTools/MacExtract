@@ -14,6 +14,8 @@
  *   DD        DiskDoubler dd_fork: method = param % 11 (0-10; 8 is the
  *             Compact Pro path), xorval = param >> 7 ? 0x5A : 0
  *   DDN       dd_fork, method 10 (dd_ddn_run)
+ *   DDX / DDNX  the same two over build.sh's fmt_dd_open.c, the per-block
+ *             XORs of methods 6, 9 and 10 not compared
  *   LZH_STATIC  -lh4- to -lh7- (param & 3), lzh_decode
  *   LZH_DYN   -lh1-, -lh2-, -lh3-, -lz5-, -lzs- (param % 5), lzh_decode
  *   NOW       Now Compress block shapes: param % 4 = Huffman only,
@@ -28,7 +30,13 @@
  */
 #include "fz_common.h"
 
-#if defined(FZ_DD) || defined(FZ_DDN)
+#if defined(FZ_DDX)
+#define FZ_DD
+#include "fmt_dd_open.c"
+#elif defined(FZ_DDNX)
+#define FZ_DDN
+#include "fmt_dd_open.c"
+#elif defined(FZ_DD) || defined(FZ_DDN)
 #include "../../src/fmt_dd.c"
 #endif
 #if defined(FZ_LZH_STATIC) || defined(FZ_LZH_DYN)
@@ -147,26 +155,26 @@ static int fz_run(Fz *z)
         if (len > incap) break;
         memcpy(inblock, z->stream, len);
         out = now_huffman(inblock, len, outstart, blkcap, 0x100, &cd->one,
-                          &err);
+                          &z->c.ps, &err);
         break;
     case 1:                                      /* LZSS only */
         if (len > incap) break;
         memcpy(inblock, z->stream, len);
-        out = now_lzss(inblock, len, outstart, blkcap, &err);
+        out = now_lzss(inblock, len, outstart, blkcap, &z->c.ps, &err);
         break;
     case 2:                                      /* new LZSS */
         if (len > incap) break;
         memcpy(inblock, z->stream, len);
         out = now_newlzss(inblock, len, outstart - hist, outstart, blkcap,
-                          cd, &err);
+                          cd, &z->c.ps, &err);
         break;
     default:                                     /* Huffman, then LZSS */
         if (len > blkcap) break;
         memcpy(outstart, z->stream, len);
         mid = now_huffman(outstart, len, inblock, incap, 0x100, &cd->one,
-                          &err);
+                          &z->c.ps, &err);
         if (mid < 0) break;
-        out = now_lzss(inblock, (uint32_t)mid, outstart, blkcap, &err);
+        out = now_lzss(inblock, (uint32_t)mid, outstart, blkcap, &z->c.ps, &err);
         break;
     }
     (void)out;

@@ -4628,6 +4628,8 @@ byte caps the allocator.
 
     FZ_ONLY=walk sh tools/fuzz/build.sh          # OFFDEFS= for 32-bit offsets
     python3 tools/fuzz/make_walk_seeds.py        # 104 seeds: two small fixtures a format
+    python3 tools/fuzz/make_walk_seeds.py --merge build/fuzz/fz_walk_test \
+        --max-size 65536 --out .tmp/fuzz/seeds/walk_wide   # every fixture, merged by coverage
     python3 tools/fuzz/run.py --seconds 600 --jobs 1 walk_list walk_test
 
 **A hang is counted, not waited for**: the walk is stopped and the input
@@ -4635,7 +4637,10 @@ reported when it makes more than n/8 + 64 progress callbacks, n/16 + 64
 entries, or reads more than 64n + 256 KB, for n input bytes. The seeds peak
 at one callback per 65 bytes, one entry per 81 and 7.5 bytes read per byte
 (`FZ_WALK_STATS=1`), so the bounds leave five to eight times that.
-libFuzzer's `-timeout` still catches a loop that calls nothing.
+libFuzzer's `-timeout` still catches a loop that calls nothing. Past the
+callback bound the walk answers Cancel, and reports a hang only if the sizes
+the entries declare do not account for the calls (one per KB), or if 64 more
+come after the Cancel.
 
 **Can fail**: built against 9afd671c and given the review's inputs, it
 reports Now Compress's overflow (`d300.now`, `e300.now`: ASan,
@@ -4645,6 +4650,20 @@ read for 61"); all clean on the tree that fixed them.
 
 **Run 2026-12-25, 600 s a target**: `walk_list` 502,476 runs (about 840 a
 second), `walk_test` 256,292 (about 430); nothing found.
+
+**Run 2026-12-26**: `walk_test` stopped at 30,437 runs on a Tome whose
+damaged length made 1.6 GB of zero fill that never ticked (DECISIONS.md
+2026-12-26, *the fill that never asked*). After the fix, clean:
+
+| walk | offsets | seeds | seconds | cov | runs |
+|---|---|---|---|---|---|
+| `walk_test` | 64-bit | 537 (104 and 433 of the merge) | 900 | **8,249** | 345,775 |
+| `walk_test` | 32-bit | 104 | 600 | 6,186 | 121,415 |
+| `walk_list` | 32-bit | 104 | 600 | 4,627 | 425,525 |
+
+Same 64-bit target from the 104 alone, stopped at 5,069 runs: 5,678. That
+stop was a false timeout: 21 s in a niced run on a busy machine, 0.5 s
+replayed alone. `run.py --timeout 120` for such a run.
 
 **What it cannot see**: wrong output (the sink keeps nothing); the pairing
 of a file with a sidecar or a set with its parts, which need several files;
@@ -4658,7 +4677,7 @@ UBSan, with no container in front: no magic, header CRC or directory to
 get past. Needs clang with `-fsanitize=fuzzer`; `build.sh` exits 2 without
 it rather than building something weaker.
 
-    sh tools/fuzz/build.sh                       # build/fuzz/fz_<target>, 14 of them
+    sh tools/fuzz/build.sh                       # build/fuzz/fz_<target>, 16 of them
     python3 tools/fuzz/make_seeds.py             # .tmp/fuzz/seeds/<target>
     python3 tools/fuzz/run.py --seconds 600      # all targets, two at a time
 
@@ -4696,6 +4715,18 @@ the whole instrumented engine, not comparable across targets):
 The second figure in a row is the re-run after the fix, 600 s more from
 the corpus the first left (DECISIONS.md 2026-11-04, *the offsets from
 nothing*).
+
+**Run 2026-12-26, 600 s a target, one at a time**: all 14 and the two below
+clean, 13.6 million runs in all. The harness had not built since Now
+Compress's decoders took the progress state, and `make_seeds.py` looked for
+StuffIt's in the file it had left: neither is in `ci.sh`, so **build these
+after changing a decoder's signature**.
+
+**`ddx` and `ddnx`** are `dd` and `ddn` with the per-block XORs of methods 6,
+9 and 10 not compared: with them, a mutated block ends the fork before the
+next is read. `build.sh` opens the four gates in a copy of `fmt_dd.c` and
+fails if they are not where it looks. A find there may be one no file can
+reach: replay it on `dd` first.
 
 **What it CANNOT see.**
 - **Wrong bytes.** The only signal is a sanitizer abort, a timeout (20 s)

@@ -27,15 +27,16 @@ TARGETS = {
     "sit": ["sit", "sit13", "sit14", "arsenic"],
     "sit13": ["sit13"], "sit14": ["sit14"], "arsenic": ["arsenic"],
     "dd": ["dd", "ddn"], "ddn": ["ddn"],
+    "ddx": ["dd", "ddn"], "ddnx": ["ddn"],
     "lzh_static": ["lzh_static"], "lzh_dyn": ["lzh_dyn"],
     "now": ["now"], "spacesaver": ["spacesaver"], "superdisk": ["superdisk"],
     "implode": ["implode"], "shrink": ["shrink"], "reduce": ["reduce"],
     # the container walks (fz_walk.c): whole files, tools/fuzz/make_walk_seeds.py
-    "walk_list": ["walk"], "walk_test": ["walk"],
+    "walk_list": ["walk", "walk_wide"], "walk_test": ["walk", "walk_wide"],
 }
 
 
-def one(target, seconds, build):
+def one(target, seconds, build, timeout):
     binary = os.path.join(build, "fz_" + target)
     corpus = os.path.join(TMP, "corpus", target)
     crashes = os.path.join(TMP, "crashes")
@@ -45,7 +46,7 @@ def one(target, seconds, build):
     seeds = [s for s in seeds if os.path.isdir(s)]
     log = os.path.join(TMP, "log-%s.txt" % target)
     cmd = [binary, corpus] + seeds + [
-        "-max_total_time=%d" % seconds, "-timeout=20", "-rss_limit_mb=2560",
+        "-max_total_time=%d" % seconds, "-timeout=%d" % timeout, "-rss_limit_mb=2560",
         "-max_len=262144", "-print_final_stats=1",
         "-artifact_prefix=%s/%s-" % (crashes, target)]
     with open(log, "w") as f:
@@ -53,7 +54,9 @@ def one(target, seconds, build):
     text = open(log, errors="replace").read()
     cov = re.findall(r"cov: (\d+) ft: (\d+) corp: (\d+)/", text)
     execs = re.search(r"stat::number_of_executed_units: (\d+)", text)
-    crash = re.findall(r"Test unit written to (\S+)", text)
+    # a slow-unit is a note, not a stop: the run went on
+    crash = [c for c in re.findall(r"Test unit written to (\S+)", text)
+             if "-slow-unit-" not in c]
     return {
         "target": target, "rc": r.returncode,
         "cov": cov[-1][0] if cov else "?", "ft": cov[-1][1] if cov else "?",
@@ -68,6 +71,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=int, default=600)
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--timeout", type=int, default=20,
+                    help="seconds an input may take; libFuzzer counts wall "
+                         "time, so raise it for a niced run on a busy machine "
+                         "and replay any timeout alone before believing it")
     ap.add_argument("--build", default=os.path.join(REPO, "build", "fuzz"))
     ap.add_argument("targets", nargs="*")
     a = ap.parse_args()
@@ -78,7 +85,7 @@ def main():
     print("%-11s %6s %6s %6s %6s %10s  %s" % ("target", "seeds", "cov", "ft",
                                              "corpus", "execs", "crash"))
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
-        for r in ex.map(lambda t: one(t, a.seconds, a.build), targets):
+        for r in ex.map(lambda t: one(t, a.seconds, a.build, a.timeout), targets):
             print("%-11s %6s %6s %6s %6s %10s  %s" % (
                 r["target"], r["seeds"], r["cov"], r["ft"], r["corpus"],
                 r["execs"], r["crash"] or ("-" if r["rc"] == 0

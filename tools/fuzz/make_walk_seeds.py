@@ -12,6 +12,13 @@ buffer. Envelopes (MacBinary, BinHex, AppleSingle...) hold the archives
 most fixtures are, so the smallest envelopes are also unwrapped with
 `macextract x` and the archives inside seeded under their own format.
 
+With --merge build/fuzz/fz_walk_test it takes EVERY fixture up to --max-size
+(and every archive inside an envelope) instead of --per a format, and has
+libFuzzer's -merge=1 keep those that reach something the smaller ones did
+not. Give it an --out of its own (.tmp/fuzz/seeds/walk_wide, which run.py
+starts from as well when it exists) and --max-size 65536: large seeds make
+every mutation of them slow.
+
 WHAT IT CANNOT SEE: a format no fixture carries (no seed, the target starts
 from the six header bytes and the sniffer's magic), and a format whose only
 fixtures are larger than --max-size (libFuzzer is run with -max_len 262144).
@@ -47,7 +54,11 @@ def main():
                                                   "macextract"))
     ap.add_argument("--per", type=int, default=2)
     ap.add_argument("--max-size", type=int, default=262144)
+    ap.add_argument("--merge", metavar="FZ_WALK_TEST")
     a = ap.parse_args()
+    per_env = 12
+    if a.merge:
+        a.per = per_env = 1 << 30
 
     os.makedirs(os.path.join(REPO, ".tmp"), exist_ok=True)
     files = []
@@ -68,7 +79,7 @@ def main():
         if not fmt:
             continue
         have = len(by.get(fmt, {}))
-        if fmt.startswith(ENVELOPES) and env_seen.get(fmt, 0) < 12:
+        if fmt.startswith(ENVELOPES) and env_seen.get(fmt, 0) < per_env:
             # unwrap: the archives inside are the better seeds
             env_seen[fmt] = env_seen.get(fmt, 0) + 1
             d = tempfile.mkdtemp(prefix="walkseed", dir=os.path.join(
@@ -91,6 +102,11 @@ def main():
 
     shutil.rmtree(a.out, ignore_errors=True)
     os.makedirs(a.out)
+    out = a.out
+    if a.merge:
+        out = a.out.rstrip("/") + ".all"
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
     total = 0
     for fmt, seeds in sorted(by.items()):
         keep = sorted(seeds.values(), key=len)[:a.per]
@@ -98,9 +114,22 @@ def main():
             for param in (0, 1):
                 s = bytes([0, 0, 0, 0, param, 0]) + b
                 h = hashlib.sha1(s).hexdigest()
-                open(os.path.join(a.out, h), "wb").write(s)
+                open(os.path.join(out, h), "wb").write(s)
                 total += 1
         print("make_walk_seeds: %-22s %d kept" % (fmt, len(keep)))
+    if a.merge:
+        r = subprocess.run([a.merge, "-merge=1", "-timeout=120",
+                            "-rss_limit_mb=2560", "-max_len=262144",
+                            a.out, out],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                           text=True, errors="replace")
+        if r.returncode != 0:
+            raise SystemExit("make_walk_seeds: the merge failed:\n"
+                             + r.stderr[-2000:])
+        shutil.rmtree(out)
+        print("make_walk_seeds: %d merged to %d" % (total,
+                                                    len(os.listdir(a.out))))
+        total = len(os.listdir(a.out))
     print("make_walk_seeds: %d seeds in %s" % (total, a.out))
 
 

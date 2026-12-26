@@ -118,7 +118,7 @@ CHAINS = ["alysis-disk-expander-12.hqx", "super-disk-utility.hqx"]
 # (file, function, hook). Each hook is C inserted as the function body's
 # first statement; it names the parameters as the function declares them.
 HOOKS = [
-    ("fmt_sit.c", "unc_sit_decode_fork", r'''
+    ("fmt_sitdec.c", "unc_sit_decode_fork", r'''
     if (!cr) {
         static const int fzm[10] = { 0, 1, 2, 3, 5, 6, 8, 13, 14, 15 };
         int fzi, fzk = method & 0x0f;

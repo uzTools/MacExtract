@@ -19,7 +19,10 @@
  *   n / FZ_TICK_DIV + FZ_SLACK    progress callbacks,
  *   n / FZ_ENTRY_DIV + FZ_SLACK   entries,  or
  *   FZ_READ_FACTOR * n + FZ_SLACK_READ bytes read through UncIO
- * for the n bytes it was given. The bounds are in the macros below, set
+ * for the n bytes it was given. A callback past the bound answers Cancel;
+ * it is a hang only if the sizes the entries declare do not account for it
+ * (one per FZ_OUT_STEP bytes: a fill to a damaged length ticks as it
+ * writes), or if FZ_SLACK more come after the Cancel. The bounds are in the macros below, set
  * from what the seeds do (TESTING.md, *Fuzzing the walks*). libFuzzer's
  * own -timeout still catches a loop that calls nothing.
  *
@@ -45,6 +48,7 @@
 #define FZ_READ_FACTOR 64u      /* bytes read: 64 n + slack */
 #endif
 #define FZ_SLACK       64u
+#define FZ_OUT_STEP    1024u    /* declared output a callback may stand for */
 #define FZ_SLACK_READ  (256u << 10)
 
 typedef struct Walk {
@@ -53,7 +57,7 @@ typedef struct Walk {
     UncIO    io;
     UncProgress prog;
     UncOptions opt;
-    uint32_t ticks, entries, nread;
+    uint32_t ticks, entries, nread, outsteps, cancelled;
     const char *hang;
 } Walk;
 
@@ -93,7 +97,10 @@ static int w_tick(void *ctx, uint32_t done, uint32_t total)
     Walk *w = (Walk *)ctx;
     (void)done; (void)total;
     if (++w->ticks > w->z.n / FZ_TICK_DIV + FZ_SLACK) {
-        w->hang = "progress callbacks";
+        if (w->ticks - w->z.n / FZ_TICK_DIV - FZ_SLACK > w->outsteps)
+            w->hang = "progress callbacks";
+        else if (++w->cancelled > FZ_SLACK)
+            w->hang = "callbacks after Cancel";
         return 0;
     }
     return 1;
@@ -102,7 +109,7 @@ static int w_tick(void *ctx, uint32_t done, uint32_t total)
 static int w_begin(void *ctx, const UncEntryInfo *i)
 {
     Walk *w = (Walk *)ctx;
-    (void)i;
+    w->outsteps += i->data_size / FZ_OUT_STEP + i->rsrc_size / FZ_OUT_STEP;
     if (++w->entries > w->z.n / FZ_ENTRY_DIV + FZ_SLACK) {
         w->hang = "entries";
         return -1;
