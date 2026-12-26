@@ -31131,9 +31131,15 @@ maintainer chose among the prices. Each has a check that failed before
 - *The stub* pays its bytes 25 times, once a helper: +42 B of object, the
   helper's MacBinary still 6,912 B, its ceiling. Ten of them set
   `ioVDrvInfo` before the call, which a 64K ROM's MFS leaves untouched.
-- *The DiskDoubler method 6 and 9 sum* is on a commit of its own (+238 B),
-  to be dropped if the tick probe shows it: one XOR per compressed byte,
-  outside the decode loop. **Not timed on a Mac Plus.**
+- *The DiskDoubler method 6 and 9 sum*, timed after it was merged (engine
+  ticks, `UNC_AT_TIMING` on `mv-4M-1x`; no check / as merged / now):
+  `im2-DD3.7.7AuxFiles.dd` 371 / 417 / 382, `derived-DandStoQIF2.sea`
+  146 / 169 / 150. As merged it was an indexed loop inlined into the
+  decoder, +12.4 % and +15.8 %; out of line and counted down in 16 bits,
+  a `dbra` loop, it is +3.0 % and +2.7 % and the image 10 B smaller.
+  Kept: dropping it saves that 3 % and 310 B of image, and lets 1,300 of
+  6,158 single bit flips on one fork extract wrong with exit 0 again. The
+  second fixture's 4 ticks are near the probe's ±2.
 
 **Costs (measured, `retake_budgets.py`).** Shipped resident CODE 30,348 B and A5
 3,508 B, unmoved (270 resident symbols, none of another size). Bundle
@@ -31145,8 +31151,11 @@ scan +204, the dead `SPLT` copy −198), StuffIt −82. `MacExtract.bin`
 (`stack_depth.py`; StuffIt 5's Arsenic, FORMATS.md, *Stack*); Compact
 Pro's went 2,020 → 2,364 B. `run_tiers.py --check` keeps 74/74, 72/74,
 72/74 with the same two refusals, and the release plan's golden did not
-move. `ci.sh` 3,185 s. **Not run:** any emulator tier sweep; the probes
-named above only.
+move. `ci.sh` 3,185 s. The tiers were swept afterwards (BLOCKERS.md,
+*Status*). The method 6 and 9 loop above came after that sweep: `ovl_dd`
+13,632 → 13,622 B, bundle 270,680 B, shipped CODE and A5 unmoved, the
+all-resident control's CODE +64 B; five DiskDoubler archives graded 5/5
+on the 1 MB System 6 tier, the sweep not repeated.
 
 **Not done.** A pax header over 8 KB is not read; `linkpath` and GNU's 'K'
 are not applied; the sidecar look-ahead does not read a `path`. A stored

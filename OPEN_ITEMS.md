@@ -185,8 +185,7 @@ review of 2026-12-23*); none has a repro, so none is a defect yet.
 | `tools/stack_depth.py --shell` stops before it measures, on "a cycle: SegScanDir -> SegPartOf" (measured 2026-12-25; it gave FORMATS.md's *Stack* its shell figure on 2026-12-01). By reading, no recursion: `SegPartOf` describes a candidate through a reader callback, and the tool's class for that call holds the set's own reader, which can ask for a part | the tool's classes, not the application | a class for the probe's `fio_read` alone; `ci.sh` runs the tool without `--shell`, so the engine's bound is held |
 
 Measured and left. **DiskDoubler**: a stored method-10 block's XOR is not compared (no genuine
-specimen), and the method 6 and 9 XOR is not timed on a Mac Plus
-(DECISIONS.md 2026-12-25, *the review's improvements, each priced first*).
+specimen; DECISIONS.md 2026-12-25, *the review's improvements, each priced first*).
 **The helper** on a one-drive Macintosh whose MacExtract is only on the
 ejected disk: asked for last by the stub's code, not followed to the
 launch.
