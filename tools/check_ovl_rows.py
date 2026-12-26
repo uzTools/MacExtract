@@ -48,6 +48,7 @@ Costs no shipped byte: nothing here is compiled.
 """
 
 import pathlib
+import functools
 import re
 import sys
 
@@ -63,8 +64,31 @@ import unc_images  # noqa: E402
 IMAGES = ROOT / "src" / "unc_images.h"
 
 
+@functools.lru_cache(maxsize=None)
 def strip_comments(s):
     return re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
+
+
+# The engine's sources are the same for every row --selftest changes, so
+# each is searched once a run (192 s of a ci.sh run went on searching them
+# again: DECISIONS.md 2026-12-26, *the checks that were run twice*).
+@functools.lru_cache(maxsize=None)
+def sources():
+    return [(p, strip_comments(p.read_text()))
+            for p in sorted((ROOT / "src").glob("*.c"))]
+
+
+@functools.lru_cache(maxsize=None)
+def called_by_name(fn):
+    """The files that call `fn` other than by defining it, one per call."""
+    out = []
+    for p, body in sources():
+        for m in re.finditer(r"\b%s\s*\(" % fn, body):
+            line = body[body.rfind("\n", 0, m.start()) + 1:
+                        body.find("\n", m.start())]
+            if not re.match(r"\s*int\s+%s\s*\(" % fn, line):
+                out.append(p)
+    return out
 
 
 def block(text, opener, where, closer="};"):
@@ -222,9 +246,9 @@ def problems(shim_text, hdr_text, img_text=None):
 
     # Where each match is defined, and which images compile that file.
     defined = {}
-    for p in sorted((ROOT / "src").glob("*.c")):
+    for p, body in sources():
         for m in re.finditer(r"^int\s+(unc_\w+_match)\s*\(",
-                             strip_comments(p.read_text()), flags=re.M):
+                             body, flags=re.M):
             defined[m.group(1)] = "src/" + p.name
     img_srcs = dict(images.images())
     for scheme, _describe, match in ids:
@@ -249,16 +273,10 @@ def problems(shim_text, hdr_text, img_text=None):
 
     # The two tables are the only places fmt is set before a decoder runs;
     # a decoder called by name elsewhere in the engine would bypass them.
-    for p in sorted((ROOT / "src").glob("*.c")):
-        body = strip_comments(p.read_text())
-        for fn in aliases:
-            for m in re.finditer(r"\b%s\s*\(" % fn, body):
-                line = body[body.rfind("\n", 0, m.start()) + 1:
-                            body.find("\n", m.start())]
-                if re.match(r"\s*int\s+%s\s*\(" % fn, line):
-                    continue
-                out.append("%s calls %s by name: its fmt is not one "
-                           "this check reads" % (p.relative_to(ROOT), fn))
+    for fn in sorted(aliases):
+        for p in called_by_name(fn):
+            out.append("%s calls %s by name: its fmt is not one "
+                       "this check reads" % (p.relative_to(ROOT), fn))
     return out
 
 

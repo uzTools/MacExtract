@@ -747,6 +747,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-25 (the review of 2026-12-23) — a read of the whole tree at 9afd671c found a heap overflow, three walks a crafted file never ends, a comment read after its block was freed and some thirty smaller defects, none of which a suite could see; fixed in 51 commits for resident CODE +84 B, A5 +12 B and bundle +1,252 B, no `run_tiers.py --check` outcome moved
 - 2026-12-25 (the review's improvements, each priced first) — a set's part table grows with the set (256 parts, where the shell refused a 65th), StuffIt classic and Compact Pro walk on the shared path walker (256 levels, where the 32nd ended the archive), three sums the files carry are compared, tar's pax and GNU long names are read, a uuencode or btoa posting behind a long header is recognised, and the helper looks in the drives first; resident CODE and A5 0 B, bundle +1,036 B
 - 2026-12-26 (the fill that never asked) — output that reads no input makes no progress call, and is left so: on the Macintosh every write checks Cancel
+- 2026-12-26 (the checks that were run twice) — `ci.sh` stops repeating work whose result it already has: variant 1b takes only the inputs that enter Arsenic, the row check's self-test scans the sources once, and `run_tome.py` runs beside the other harnesses
 
 ---
 
@@ -31189,3 +31190,30 @@ fixtures uses a byte of fill; one leaf may be a file of one byte repeated.
 **Apple's checksum does not catch the Tome.** It rotates by 8 a byte, so
 zeros added in multiples of four leave it as it was: such an entry comes out
 too long and passes. That is the format's.
+
+## 2026-12-26 (the checks that were run twice) — `ci.sh` stops repeating work whose result it already has: variant 1b takes only the inputs that enter Arsenic, the row check's self-test scans the sources once, and `run_tome.py` runs beside the other harnesses
+
+**Variant 1b.** `UNC_ARS_FORCE_SAMPLED` is read by `sit_arsenic.c` alone
+(`ci.sh` checks it still is), whose one entry is `unc_arsenic_decode`, so an
+input that never enters runs variant 1's code again. Variant 1 now notes who
+enters (`tools/ars_mark.c`, a linker wrap round the same objects) and 1b
+repeats those. Measured on the whole corpus, the plain and the forced build
+enter on the same 32 fixtures and 272 of 10,170 damaged variants: 270 s ->
+25 s. A planted wrong rank fails 32 of 32 fixtures, a block 64 B short fails
+all 32 and 245 variants; one 3 B short passes, and passes the full corpus
+too. An empty list is a failure.
+
+**The row check.** `check_ovl_rows.py --selftest` searched every engine source
+again for each of its 255 changes. Cached: 197 -> 43 s, the problems reported
+for all 256 calls identical.
+
+**The harnesses.** Only `run_tome.py` (122 s of 317) moved: its deark is
+`reference/`'s and its directory its own, where others build the same oracles
+into `build/`. A failure in either lane was forced and fails the run.
+The harnesses together: 311-317 s -> 248 s, two cores shared.
+
+**The whole run** (steps summed): 2,657 and 2,972 s before, 2,460 s after with
+the fuzz build's 57 s in it. One run each, on a shared machine.
+
+**A change to `tools/fuzz/` alone skips `ci.sh`** (CLAUDE.md): nothing else in
+it reads those files, and the step that does is run by hand.

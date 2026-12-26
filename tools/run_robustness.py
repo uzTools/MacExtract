@@ -13,6 +13,7 @@ from concurrent import futures
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 FIXDIR = os.path.join(ROOT, "fixtures")
 
+import arsmark
 from run_diff import IMPLEMENTED  # single source of truth
 
 
@@ -30,7 +31,7 @@ def variants(blob, seed):
     return out
 
 
-def check_fixture(macextract, fixture, timeout):
+def check_fixture(macextract, fixture, timeout, only, paths):
     """Every variant of ONE fixture, as (tested, [failure messages]).
 
     A worker owns a fixture rather than a variant: the ten variants are
@@ -43,10 +44,14 @@ def check_fixture(macextract, fixture, timeout):
         return 0, []
     tested, msgs = 0, []
     for tag, var in variants(blob, fixture):
+        name = "%s\t%s" % (fixture, tag)
+        if only is not None and name not in only:
+            continue
         tested += 1
         with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
             tf.write(var)
             vpath = tf.name
+        paths.append((vpath, name))      # list.append is atomic
         try:
             r = subprocess.run([macextract, "t", vpath],
                                capture_output=True, timeout=timeout)
@@ -69,7 +74,14 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1,
                     help="fixtures checked at once (default: one per CPU). "
                          "Output does not depend on it.")
+    ap.add_argument("--entered", metavar="FILE",
+                    help="write the variants that entered Arsenic; needs "
+                         "macextract-mark (tools/ars_mark.c)")
+    ap.add_argument("--only-in", metavar="FILE",
+                    help="only the variants an --entered run wrote")
     args = ap.parse_args()
+    only = arsmark.read(args.only_in) if args.only_in else None
+    paths = []
 
     if not os.path.exists(args.macextract):
         print("robustness: no CLI at %s" % args.macextract)
@@ -94,14 +106,22 @@ def main():
     # order, so a failing variant prints where it always did
     # (DECISIONS.md 2026-10-06, *the twenty-four minutes*).
     tested = bad = 0
-    with futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+    with arsmark.Marks() as marks, \
+            futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         for n, msgs in ex.map(
                 lambda fixture: check_fixture(args.macextract, fixture,
-                                              args.timeout), work):
+                                              args.timeout, only, paths),
+                work):
             tested += n
             bad += len(msgs)
             for m in msgs:
                 print(m)
+        if args.entered:
+            seen = marks.args()
+            arsmark.write(args.entered, {n for p, n in paths if p in seen})
+    if only is not None and tested != len(only):
+        print(f"robustness: {len(only)} variants asked for, {tested} found")
+        return 1
     print(f"robustness: {tested - bad}/{tested} variants clean")
     return 1 if bad else 0
 

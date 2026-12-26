@@ -80,6 +80,11 @@ $(TICK_BIN): tools/tick_probe.c $(ENGINE_OBJ) $(THIRD_OBJ) | $(BUILD)
 $(WALK_BIN): tools/walk_probe.c $(ENGINE_OBJ) $(THIRD_OBJ) | $(BUILD)
 	$(CC) $(WARN) $(CFLAGS) $(OFFDEFS) $(INC) tools/walk_probe.c $(ENGINE_OBJ) $(THIRD_OBJ) -o $@
 
+# The CLI again, saying which inputs enter Arsenic (tools/ars_mark.c); not in
+# `all`, for ci.sh's variants 1 and 1b.
+$(BUILD)/macextract-mark: cli/main.c tools/ars_mark.c $(ENGINE_OBJ) $(THIRD_OBJ) | $(BUILD)
+	$(CC) $(WARN) $(CFLAGS) $(OFFDEFS) $(INC) -Wl,--wrap=unc_arsenic_decode cli/main.c tools/ars_mark.c $(ENGINE_OBJ) $(THIRD_OBJ) -o $@
+
 test: all
 	$(TEST_BIN)
 

@@ -15,6 +15,7 @@ import argparse, hashlib, json, os, re, subprocess, sys, tempfile
 from concurrent import futures
 import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import arsmark  # noqa: E402
 import cliexit  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -616,7 +617,13 @@ def main():
                     help="only fixtures at most this many bytes. For build "
                          "variants that are correct but slow, where the point "
                          "is to cover a code path rather than the corpus.")
+    ap.add_argument("--entered", metavar="FILE",
+                    help="write the fixtures that entered Arsenic; needs "
+                         "macextract-mark (tools/ars_mark.c)")
+    ap.add_argument("--only-in", metavar="FILE",
+                    help="only the fixtures an --entered run wrote")
     args = ap.parse_args()
+    only = arsmark.read(args.only_in) if args.only_in else None
 
     if not os.path.exists(args.macextract):
         print("diff: no CLI at %s" % args.macextract)
@@ -649,6 +656,8 @@ def main():
             skipped_missing += 1
             continue
         fmt = man.get("format")
+        if only is not None and man["fixture"] not in only:
+            continue
         if args.format and fmt != args.format:
             continue
         if args.max_size and os.path.getsize(fxpath) > args.max_size:
@@ -682,8 +691,14 @@ def main():
         return check_fixture(args.macextract, man, args.verbose,
                              args.budget, flags) + (flags[0],)
 
-    with futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        results = list(ex.map(run_one, work))
+    with arsmark.Marks() as marks:
+        with futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+            results = list(ex.map(run_one, work))
+        if args.entered:
+            seen = marks.args()
+            arsmark.write(args.entered,
+                          [man["fixture"] for man, _, _ in work
+                           if os.path.join(FIXDIR, man["fixture"]) in seen])
 
     for (man, fmt, kind), result in zip(work, results):
         if kind == "notours":

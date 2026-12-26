@@ -123,7 +123,7 @@ step "variant 1: sanitizers (ASan+UBSan+alignment)"
 make clean >/dev/null
 make BUILD=build/san \
      CFLAGS="-O1 -g -fsanitize=address,undefined,alignment -fno-sanitize-recover=all" \
-     all >/dev/null || fail "sanitizer build"
+     all build/san/macextract-mark >/dev/null || fail "sanitizer build"
 # ASan and UBSan exit 1 when they trip, which is also how the CLI refuses
 # a damaged archive, and every suite below that reads "a sanitizer abort"
 # as an exit outside 0..2 could not see one (DECISIONS.md 2026-12-13, *the
@@ -142,8 +142,12 @@ for t in trip trip2; do
     [ "$rc" -eq 99 ] || fail "a sanitizer trip exits $rc, not 99"
 done
 ./build/san/unit_tests || fail "unit tests (sanitizers)"
-MACEXTRACT=build/san/macextract sh tests/run_diff.sh || fail "diff tests (sanitizers)"
-MACEXTRACT=build/san/macextract sh tests/run_robustness.sh || fail "robustness tests (sanitizers)"
+# macextract-mark is macextract with the way into Arsenic noted down: these
+# two runs name the inputs variant 1b has to repeat (tools/ars_mark.c).
+MACEXTRACT=build/san/macextract-mark sh tests/run_diff.sh \
+    --entered build/san/ars-diff || fail "diff tests (sanitizers)"
+MACEXTRACT=build/san/macextract-mark sh tests/run_robustness.sh \
+    --entered build/san/ars-robust || fail "robustness tests (sanitizers)"
 # The property run_robustness.sh cannot have: it accepts exit 0 on a
 # truncated archive, so a walk that hands over the entries before the cut
 # and reports success passes it 9,320 variants clean. This asks the
@@ -284,13 +288,28 @@ python3 tools/sandbox.py --selftest >/dev/null || fail "sandbox self-test"
 # and against what, is its own docstring. Adding a format's harness is
 # adding the file; removing a format removes its harnesses with it.
 python3 tools/check_harnesses.py --selftest || fail "the harness list"
+# run_tome.py takes as long as six others and shares nothing with them (its
+# deark is reference/'s, its directory its own), so it runs beside them.
+# The rest stay in line: several build the same oracles into build/.
+t_tome=$(date +%s)
+{ python3 tests/harness/run_tome.py --macextract build/san/macextract; r=$?
+  echo "$(($(date +%s) - t_tome))" > build/san/tome.s; exit $r; } \
+    > build/san/tome.log 2>&1 &
+TOME=$!
 for h in tests/harness/run_*.py; do
+    [ "$h" = tests/harness/run_tome.py ] && continue
     t=$(date +%s)
     python3 "$h" --macextract build/san/macextract \
-        || fail "$h ($(python3 tools/check_harnesses.py --of "$h"))"
+        || { kill "$TOME" 2>/dev/null || true
+             fail "$h ($(python3 tools/check_harnesses.py --of "$h"))"; }
     CI_TIMES="$CI_TIMES$(($(date +%s) - t))$CI_TAB  (in variant 1) $h
 "
 done
+wait "$TOME" || { cat build/san/tome.log
+    fail "tests/harness/run_tome.py ($(python3 tools/check_harnesses.py --of tests/harness/run_tome.py))"; }
+cat build/san/tome.log
+CI_TIMES="$CI_TIMES$(cat build/san/tome.s)$CI_TAB  (in variant 1, beside the rest) tests/harness/run_tome.py
+"
 # The Finder metadata beyond type, creator and flags (`l --meta`): FInfo
 # and FXInfo whole, the backup date, the lock and the Get Info comment,
 # held to lsar where it reads them and to the synthesizers' own input where
@@ -324,9 +343,14 @@ make BUILD=build/ars CFLAGS="-O1 -g -fsanitize=address,undefined,alignment \
      -fno-sanitize-recover=all -DUNC_ARS_FORCE_SAMPLED" all >/dev/null \
      || fail "forced-sampled build"
 ./build/ars/unit_tests || fail "unit tests (forced sampled)"
-MACEXTRACT=build/ars/macextract sh tests/run_diff.sh || fail "diff tests (forced sampled)"
+# Only the inputs that entered Arsenic in variant 1: the define is read by
+# sit_arsenic.c alone, so any other input would run variant 1's code again.
+[ "$(grep -l UNC_ARS_FORCE_SAMPLED src/*)" = src/sit_arsenic.c ] \
+    || fail "UNC_ARS_FORCE_SAMPLED is read outside sit_arsenic.c"
+MACEXTRACT=build/ars/macextract sh tests/run_diff.sh \
+    --only-in build/san/ars-diff || fail "diff tests (forced sampled)"
 MACEXTRACT=build/ars/macextract sh tests/run_robustness.sh \
-    || fail "robustness tests (forced sampled)"
+    --only-in build/san/ars-robust || fail "robustness tests (forced sampled)"
 python3 tools/run_diff.py --macextract build/san/macextract \
     --format "StuffIt 5" --budget 615348 || fail "StuffIt 5 diff under 1 MB budget"
 

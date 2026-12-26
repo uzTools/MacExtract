@@ -17,4 +17,4 @@ if [ ! -d fixtures/manifests ] || [ -z "$(ls fixtures/manifests 2>/dev/null)" ];
     exit 0
 fi
 
-python3 tools/run_diff.py --macextract "$MACEXTRACT"
+python3 tools/run_diff.py --macextract "$MACEXTRACT" "$@"
