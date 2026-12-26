@@ -206,14 +206,31 @@ static int dd_store(DdFork *o, UncBufIn *in, uint32_t complen)
  * that is refilled behind the decoder, so this runs before anything
  * that can refill. A refill that took bytes unfolded (a short read at a
  * part boundary, twice inside one token) leaves *fa behind the window:
- * the block is then left unverified, never wrongly refused. */
-static uint8_t dd_fold(const UncBufIn *in, uint32_t *fa, uint32_t end,
-                       uint8_t x)
+ * the block is then left unverified, never wrongly refused.
+ * Out of line, and counted down 16 signed bits at a time whatever
+ * window the caller hands over: the shape Retro68's gcc makes a `dbra`
+ * loop of. Inline and indexed it cost a Mac Plus 12 % of the decode,
+ * like this 3 % (measured, DECISIONS.md 2026-12-25, *the review's
+ * improvements, each priced first*). */
+static UNC_NOINLINE uint8_t dd_fold(const UncBufIn *in, uint32_t *fa,
+                                    uint32_t end, uint8_t x)
 {
     uint32_t base = in->lenfed - in->len;
     uint32_t top = in->lenfed < end ? in->lenfed : end;
-    if (*fa < base) *fa = ~0u;
-    while (*fa < top) { x ^= in->buf[*fa - base]; (*fa)++; }
+    uint32_t a = *fa;
+    if (a < base) a = ~0u;
+    if (a < top) {
+        const uint8_t *p = in->buf + (a - base);
+        uint32_t n = top - a;
+        while (n) {
+            uint32_t c = n > 0x4000u ? 0x4000u : n;
+            int16_t k = (int16_t)c;
+            n -= c;
+            for (k--; k >= 0; k--) x ^= *p++;
+        }
+        a = top;
+    }
+    *fa = a;
     return x;
 }
 
