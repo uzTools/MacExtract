@@ -410,8 +410,14 @@ static int tome_fork(Tome *t, UncFork fork, uint32_t at, uint32_t clen,
         t->nbits &= ~7;
     }
     consumed = ended ? clen : tome_bitpos(t) / 8u;
-    while (t->pos < len)
+    /* The fill reads nothing, so no refill ticks for it, and a damaged
+     * length makes it up to 2 GB: once a flush, or Cancel is never asked. */
+    while (t->pos < len) {
+        if ((t->pos & (TOME_FLUSH - 1u)) == 0 &&
+            (err = unc_progress_at(&t->c->ps, t->c->ps.done)) != UNC_OK)
+            return err;
         if ((err = tome_put(t, 0)) != UNC_OK) return err;
+    }
     if ((err = tome_flush(t)) != UNC_OK) return err;
     if (consumed != clen) return UNC_ERR_CORRUPT;
     /* A fork of a part's Tome has no record: sum is NULL. */

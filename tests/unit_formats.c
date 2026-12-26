@@ -8066,6 +8066,57 @@ static void test_tome_parts(void)
           UNC_ERR_FORMAT);
 }
 
+/* A stream that ends short of its fork's length leaves the rest as zeros
+ * (reference/notes/installer_tome.md, *End of stream*), and a damaged length
+ * leaves up to 2 GB of them: the fill reads nothing, so it must tick for
+ * itself or Cancel is never asked. Found by tools/fuzz/ (fz_walk_test); the
+ * counts below are 0 without the tick. */
+static void test_tome_fill_ticks(void)
+{
+    static uint8_t a[TOME_HDR + TOME_REC + 8], want[100000];
+    TomeBW w;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncProgress pg;
+    UncOptions opt;
+
+    memset(a, 0, sizeof a);
+    memset(want, 0, sizeof want);
+    memcpy(want, "abcccc", 6);
+    tome_hdr(a, 1);
+    a[TOME_HDR + TOME_REC + 1] = 1;             /* InstaCompOne */
+    w.p = a + TOME_HDR + TOME_REC + 4;
+    w.bits = 0;
+    tbw(&w, 0, 2); tbw(&w, 5, 3);               /* three literals */
+    tbw(&w, 'a', 8); tbw(&w, 'b', 8); tbw(&w, 'c', 8);
+    tbw(&w, 0, 2); tbw(&w, 0, 1);               /* three more from 1 back */
+    tome_rec(a, 0, "Short", sizeof want, TOME_HDR + TOME_REC, 8);
+    tome_sum(a, 0, want, sizeof want);
+
+    test_make_alloc(&al);
+    memset(&pg, 0, sizeof pg);
+    pg.tick = shr_tick;
+    memset(&opt, 0, sizeof opt);
+    opt.test_only = 1;                  /* the sink here holds 4 KB */
+    test_make_memio(&io, &m, a, sizeof a);
+    cap_make(&sk, &cap);
+    shr_ticks = 0;
+    shr_cancel_at = -1;
+    CHECK(unc_extract_as(UNC_FORMAT_TOME, &io, &sk, &al, &pg, &opt) == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(shr_ticks >= 20);
+    test_make_memio(&io, &m, a, sizeof a);
+    cap_make(&sk, &cap);
+    shr_ticks = 0;
+    shr_cancel_at = 1;
+    CHECK(unc_extract_as(UNC_FORMAT_TOME, &io, &sk, &al, &pg, &opt)
+          == UNC_ERR_ABORTED);
+    CHECK(shr_ticks == 1);
+}
+
 static void test_tome(void)
 {
     static uint8_t a[0x24 + 5 * 0x80 + 64];
@@ -9800,6 +9851,7 @@ void run_format_tests(void)
     test_text_probe_depth();
     test_mar();
     test_tome();
+    test_tome_fill_ticks();
     test_tome_parts();
     test_lz4_block_bound();
     test_mar_comment_listing();
