@@ -4622,7 +4622,7 @@ check. About 3 seconds; needs hfsutils, and exits 1 without it. Run after
 Every memory or hang defect the review of 2026-12-23 found was in a
 container WALK, which the decoder targets below never run. `fz_walk_list`
 and `fz_walk_test` hand libFuzzer's bytes to `unc_extract` as a whole file,
-with `list_only` or `test_only`; the input's param byte picks `long_name`
+listed or extracted to a sink that keeps nothing; the input's param byte picks `long_name`
 NULL (the Macintosh shell's) or a 64 KB buffer (the CLI's), and its budget
 byte caps the allocator.
 
@@ -4640,7 +4640,8 @@ at one callback per 65 bytes, one entry per 81 and 7.5 bytes read per byte
 libFuzzer's `-timeout` still catches a loop that calls nothing. Past the
 callback bound the walk answers Cancel, and reports a hang only if the sizes
 the entries declare do not account for the calls (one per KB), or if 64 more
-come after the Cancel.
+come after the Cancel. A write past 64n + 4 MB is refused, as the Macintosh
+shell refuses one after a Cancel.
 
 **Can fail**: built against 9afd671c and given the review's inputs, it
 reports Now Compress's overflow (`d300.now`, `e300.now`: ASan,
@@ -4653,13 +4654,21 @@ second), `walk_test` 256,292 (about 430); nothing found.
 
 **Run 2026-12-26**: `walk_test` stopped at 30,437 runs on a Tome whose
 damaged length made 1.6 GB of zero fill that never ticked (DECISIONS.md
-2026-12-26, *the fill that never asked*). After the fix, clean:
+2026-12-26, *the fill that never asked*). Clean since, every run but the last
+with a tick in that fill, since taken out; the last ends such output at a
+write instead:
 
 | walk | offsets | seeds | seconds | cov | runs |
 |---|---|---|---|---|---|
 | `walk_test` | 64-bit | 537 (104 and 433 of the merge) | 900 | **8,249** | 345,775 |
 | `walk_test` | 32-bit | 104 | 600 | 6,186 | 121,415 |
 | `walk_list` | 32-bit | 104 | 600 | 4,627 | 425,525 |
+| `walk_test` | 64-bit | 537 | 6,600 | 8,683 | 1,005,187 |
+| `walk_test`, writing | 32-bit | 537 | 6,600 | **9,066** | 2,197,208 |
+
+The first 6,600 s run and a 32-bit one before the writes were counted (it
+stopped at 2,961 runs) met DiskDoubler method 4's one-leaf tree, 1.2 GB out
+of 342 bytes with one tick: left alone, same DECISIONS entry.
 
 Same 64-bit target from the 104 alone, stopped at 5,069 runs: 5,678. That
 stop was a false timeout: 21 s in a niced run on a busy machine, 0.5 s
@@ -4667,8 +4676,9 @@ replayed alone. `run.py --timeout 120` for such a run.
 
 **What it cannot see**: wrong output (the sink keeps nothing); the pairing
 of a file with a sidecar or a set with its parts, which need several files;
-a format with no fixture under 256 KB to seed it (Apple Backup); and a hang
-that stays under bounds tuned to these seeds.
+a format with no fixture under 256 KB to seed it (Apple Backup); output that
+reads nothing, which now ends at a write (a caller with `test_only` set has
+no such end); and a hang that stays under bounds tuned to these seeds.
 
 ## Fuzzing each decoder on its own (`tools/fuzz/`, not in `ci.sh`)
 
@@ -4720,7 +4730,8 @@ nothing*).
 clean, 13.6 million runs in all. The harness had not built since Now
 Compress's decoders took the progress state, and `make_seeds.py` looked for
 StuffIt's in the file it had left: neither is in `ci.sh`, so **build these
-after changing a decoder's signature**.
+after changing a decoder's signature**. 2,200 s more, clean: `sit` 1,206 ->
+1,240 edges, `ddx` 947 -> 961, `arsenic` 341 -> 347.
 
 **`ddx` and `ddnx`** are `dd` and `ddn` with the per-block XORs of methods 6,
 9 and 10 not compared: with them, a mutated block ends the fork before the

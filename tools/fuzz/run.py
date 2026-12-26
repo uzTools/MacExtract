@@ -57,12 +57,15 @@ def one(target, seconds, build, timeout):
     # a slow-unit is a note, not a stop: the run went on
     crash = [c for c in re.findall(r"Test unit written to (\S+)", text)
              if "-slow-unit-" not in c]
+    slow = [c for c in re.findall(r"Test unit written to (\S+)", text)
+            if "-slow-unit-" in c]
     return {
         "target": target, "rc": r.returncode,
         "cov": cov[-1][0] if cov else "?", "ft": cov[-1][1] if cov else "?",
         "corpus": cov[-1][2] if cov else "?",
         "execs": execs.group(1) if execs else "?",
         "crash": crash[-1] if crash else "",
+        "slow": slow[-1] if slow else "",
         "seeds": sum(len(os.listdir(s)) for s in seeds),
     }
 
@@ -91,6 +94,9 @@ def main():
                 r["execs"], r["crash"] or ("-" if r["rc"] == 0
                                            else "rc %d" % r["rc"])),
                 flush=True)
+            if r["slow"]:
+                print("%-11s slow, replay it alone: %s" % ("", r["slow"]),
+                      flush=True)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,11 @@
  * which sniffs it and walks whatever it names, with:
  *
  *   -DFZ_WALK_LIST   opt.list_only = 1  (no decode: fast; the headers)
- *   -DFZ_WALK_TEST   opt.test_only = 1  (decode and verify, output dropped)
+ *   -DFZ_WALK_TEST   an extraction (decode and verify, output dropped); a
+ *                    write past FZ_WRITE_FACTOR * n + FZ_SLACK_WRITE bytes
+ *                    is refused, as the Mac shell refuses one after Cancel.
+ *                    So output that reads nothing is not a find here: it
+ *                    ends at a write (DECISIONS.md 2026-12-26)
  *
  * An input is fz_common.h's six bytes, then the file:
  *   [outlen: ignored] [param: bit 0 = long_name is a 64 KB buffer (the
@@ -21,9 +25,9 @@
  *   FZ_READ_FACTOR * n + FZ_SLACK_READ bytes read through UncIO
  * for the n bytes it was given. A callback past the bound answers Cancel;
  * it is a hang only if the sizes the entries declare do not account for it
- * (one per FZ_OUT_STEP bytes: a fill to a damaged length ticks as it
- * writes), or if FZ_SLACK more come after the Cancel. The bounds are in the macros below, set
- * from what the seeds do (TESTING.md, *Fuzzing the walks*). libFuzzer's
+ * (one per FZ_OUT_STEP bytes: some decoders tick as they write), or if
+ * FZ_SLACK more come after the Cancel. The bounds are in the macros below,
+ * set from what the seeds do (TESTING.md, *Fuzzing the walks*). libFuzzer's
  * own -timeout still catches a loop that calls nothing.
  *
  * FZ_WALK_STATS=1 in the environment prints, per input, the counters:
@@ -50,6 +54,8 @@
 #define FZ_SLACK       64u
 #define FZ_OUT_STEP    1024u    /* declared output a callback may stand for */
 #define FZ_SLACK_READ  (256u << 10)
+#define FZ_WRITE_FACTOR 64u     /* bytes written before the sink refuses */
+#define FZ_SLACK_WRITE (4u << 20)
 
 typedef struct Walk {
     Fz       z;
@@ -57,7 +63,7 @@ typedef struct Walk {
     UncIO    io;
     UncProgress prog;
     UncOptions opt;
-    uint32_t ticks, entries, nread, outsteps, cancelled;
+    uint32_t ticks, entries, nread, outsteps, cancelled, nwritten;
     const char *hang;
 } Walk;
 
@@ -117,6 +123,17 @@ static int w_begin(void *ctx, const UncEntryInfo *i)
     return 0;
 }
 
+#ifdef FZ_WALK_TEST
+static int w_write(void *ctx, UncFork f, const void *b, int32_t n)
+{
+    Walk *w = (Walk *)ctx;
+    (void)f; (void)b;
+    if (n > 0) w->nwritten += (uint32_t)n;
+    return w->nwritten / FZ_WRITE_FACTOR > w->z.n + FZ_SLACK_WRITE / FZ_WRITE_FACTOR
+         ? -1 : 0;
+}
+#endif
+
 static uint8_t g_long[65536];
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
@@ -136,7 +153,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     w.z.sink.ctx = &w;
     w.z.sink.begin_entry = w_begin;
 #ifdef FZ_WALK_TEST
-    w.opt.test_only = 1;
+    w.z.sink.write = w_write;
 #else
     w.opt.list_only = 1;
 #endif
