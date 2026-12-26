@@ -34,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -222,7 +223,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(REPO, ".tmp", "fuzz", "seeds"))
     ap.add_argument("--max", type=int, default=64)
     ap.add_argument("--fixtures", default=os.path.join(REPO, "fixtures"))
+    ap.add_argument("--check", action="store_true",
+                    help="only see that every hook finds its function")
     a = ap.parse_args()
+    if a.check:
+        with tempfile.TemporaryDirectory(dir=os.path.join(REPO, "build")) as t:
+            shutil.copytree(os.path.join(REPO, "src"), os.path.join(t, "src"))
+            patch(t)
+        print("make_seeds: %d hooks fit" % len(HOOKS))
+        return
 
     tree = os.path.join(REPO, ".tmp", "fuzz", "seedsrc")
     shutil.rmtree(tree, ignore_errors=True)

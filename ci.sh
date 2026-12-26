@@ -368,6 +368,18 @@ make BUILD=build/ars1 \
 python3 tools/run_diff.py --macextract build/ars1/macextract \
     --format "StuffIt 5" --max-size 100000 || fail "StuffIt 5 diff at target=1"
 
+# Built, not run: a decoder whose signature changed left tools/fuzz/ unable
+# to compile for weeks, and its seed maker looking in the wrong file, and
+# nothing said so (TESTING.md, *Fuzzing each decoder on its own*).
+step "the fuzz targets build, and their seed hooks still fit"
+if command -v clang >/dev/null 2>&1; then
+    sh tools/fuzz/build.sh build/fuzz-ci >/dev/null || fail "fuzz targets"
+    rm -rf build/fuzz-ci
+else
+    echo "fuzz targets: no clang, skipped"
+fi
+python3 tools/fuzz/make_seeds.py --check || fail "fuzz seed hooks"
+
 step "variant 1c: the LZW length escape (forced)"
 # unc_lzw.c keeps each string's length in one byte and walks up the
 # parents when it saturates. The longest string in the corpus is 223

@@ -4617,7 +4617,7 @@ against its `.img`: nothing compared them after `make_dist.sh`'s own
 check. About 3 seconds; needs hfsutils, and exits 1 without it. Run after
 `make_dist.sh`; what it cannot see is its header's.
 
-## Fuzzing the walks (`tools/fuzz/fz_walk.c`, not in `ci.sh`)
+## Fuzzing the walks (`tools/fuzz/fz_walk.c`, built but not run in `ci.sh`)
 
 Every memory or hang defect the review of 2026-12-23 found was in a
 container WALK, which the decoder targets below never run. `fz_walk_list`
@@ -4680,7 +4680,7 @@ a format with no fixture under 256 KB to seed it (Apple Backup); output that
 reads nothing, which now ends at a write (a caller with `test_only` set has
 no such end); and a hang that stays under bounds tuned to these seeds.
 
-## Fuzzing each decoder on its own (`tools/fuzz/`, not in `ci.sh`)
+## Fuzzing each decoder on its own (`tools/fuzz/`, built but not run in `ci.sh`)
 
 Coverage-guided libFuzzer over each decoder's RAW stream, under ASan and
 UBSan, with no container in front: no magic, header CRC or directory to
@@ -4729,8 +4729,8 @@ nothing*).
 **Run 2026-12-26, 600 s a target, one at a time**: all 14 and the two below
 clean, 13.6 million runs in all. The harness had not built since Now
 Compress's decoders took the progress state, and `make_seeds.py` looked for
-StuffIt's in the file it had left: neither is in `ci.sh`, so **build these
-after changing a decoder's signature**. 2,200 s more, clean: `sit` 1,206 ->
+StuffIt's in the file it had left. Since that day `ci.sh` builds the targets
+and checks the hooks (`make_seeds.py --check`); it runs none of them. 2,200 s more, clean: `sit` 1,206 ->
 1,240 edges, `ddx` 947 -> 961, `arsenic` 341 -> 347.
 
 **`ddx` and `ddnx`** are `dd` and `ddn` with the per-block XORs of methods 6,
