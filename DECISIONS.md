@@ -746,7 +746,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-24 (the calls a 64K ROM lacks, grepped) — `tools/check_rom64.py` in `ci.sh`: every call of the 56 routines Inside Macintosh IV gives the 128K ROM is behind ROM85 or says why it is safe; it found the report's `Draw1Control` (bombs since v0.26.0) and the lazy loader's `HGetState`; resident eager 0 B, lazy +28 B, control +32 B
 - 2026-12-25 (the review of 2026-12-23) — a read of the whole tree at 9afd671c found a heap overflow, three walks a crafted file never ends, a comment read after its block was freed and some thirty smaller defects, none of which a suite could see; fixed in 51 commits for resident CODE +84 B, A5 +12 B and bundle +1,252 B, no `run_tiers.py --check` outcome moved
 - 2026-12-25 (the review's improvements, each priced first) — a set's part table grows with the set (256 parts, where the shell refused a 65th), StuffIt classic and Compact Pro walk on the shared path walker (256 levels, where the 32nd ended the archive), three sums the files carry are compared, tar's pax and GNU long names are read, a uuencode or btoa posting behind a long header is recognised, and the helper looks in the drives first; resident CODE and A5 0 B, bundle +1,036 B
-- 2026-12-26 (the fill that never asked) — a Tome fork whose stream ends short of its length is still filled with zeros, and the fill now ticks once per 4 KB, so Cancel answers
+- 2026-12-26 (the fill that never asked) — a Tome fork whose stream ends short of its length is still filled with zeros, and the fill now ticks once per 4 KB, which only a caller that writes nothing needed
 
 ---
 
@@ -31164,11 +31164,22 @@ method-10 block is not checked (no genuine specimen). MacExtract living
 only on the ejected disk was not followed to its launch on the one-drive
 emulator: the stub asks for that disk last, by its code.
 
-## 2026-12-26 (the fill that never asked) — a Tome fork whose stream ends short of its length is still filled with zeros, and the fill now ticks once per 4 KB, so Cancel answers
+## 2026-12-26 (the fill that never asked) — a Tome fork whose stream ends short of its length is still filled with zeros, and the fill now ticks once per 4 KB, which only a caller that writes nothing needed
 
 **Claim.** One damaged length in a 230 KB Tome (0x60000DCD) made 1.6 GB of
 zeros with no progress call: `tome_fork`'s fill reads nothing, and only
 reads ticked. Found by `fz_walk_test` (TESTING.md, *Fuzzing the walks*).
+
+**Who it reached.** Not the Macintosh application, as first written here
+the same day: its `sink_write` pumps events and refuses the write after a
+Cancel, and the fill writes every 4 KB (read in `mac/macextract_mac.c`, not
+run). Only a caller with `test_only` set, the CLI's `t`, had no callback.
+
+**DiskDoubler method 4 has the same shape and is left alone.** A Huffman
+tree of one leaf takes no bits a byte, so 342 bytes that declare 1.2 GB
+decode for 8 s with one tick. Extracting, each 4 KB is a write and Cancel is
+seen; one leaf may be a real file of one byte repeated, so it is not
+refused. StuffIt method 3 and PackIt share the tree reader (not replayed).
 
 **The fill stays.** The format has it (reference/notes/installer_tome.md:
 a length can be an allocation size), though none of the 298 Tome forks in
