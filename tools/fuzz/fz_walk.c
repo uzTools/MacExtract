@@ -24,6 +24,22 @@
  * SpaceSaver's preset is 9,679 zeros (the real one is Aladdin's and not in
  * this repository), so its window code runs and its output is wrong.
  *
+ *   -DFZ_WALK_SET    a SET of files to unc_extract_segments. After the
+ *                    password (bit 1) come a count byte (its low four bits
+ *                    are the files less one), a byte naming the file opened
+ *                    first, three bytes of size a file, then the files on
+ *                    end, the last taking what is left. The host is the
+ *                    CLI's: it describes the file opened, or the first after
+ *                    it that states the set, and finds each part by what the
+ *                    file says it is. The other bits: 0 lists; 2 a NAME.NNN
+ *                    split of that many parts, 3 an open-ended one; 4 no
+ *                    size callback, a one-drive Macintosh's; 5 part i is
+ *                    file i whatever it says, what a wrong disk is; 6 the
+ *                    last file is part 1's resource fork.
+ *                    A part opened again is a floppy swap, so opens are
+ *                    bounded as the callbacks are: FZ_OPEN_PART a file and
+ *                    FZ_OPEN_ENTRY an entry, + FZ_SLACK_OPEN.
+ *
  * A hang is counted, not waited for: the walk is stopped (tick / begin /
  * read returning failure) and the input reported when it makes more than
  *   n / FZ_TICK_DIV + FZ_SLACK    progress callbacks,
@@ -64,6 +80,10 @@
  * offset, up to 64 KB of the file a member (now_find_delta) and the table read
  * twice more: allowed for that format alone (DECISIONS.md 2026-12-27). */
 #define FZ_NOW_ENTRY   (192u << 10)
+/* the 285 set seeds: at most 1.6 opens a file or entry, 12 in all (2026-12-27) */
+#define FZ_OPEN_PART   4u
+#define FZ_OPEN_ENTRY  4u
+#define FZ_SLACK_OPEN  16u
 #define FZ_WRITE_FACTOR 64u     /* bytes written before the sink refuses */
 #define FZ_SLACK_WRITE (4u << 20)
 
@@ -134,7 +154,7 @@ static int w_begin(void *ctx, const UncEntryInfo *i)
     return 0;
 }
 
-#ifdef FZ_WALK_TEST
+#if defined(FZ_WALK_TEST) || defined(FZ_WALK_SET)
 static int w_write(void *ctx, UncFork f, const void *b, int32_t n)
 {
     Walk *w = (Walk *)ctx;
@@ -160,6 +180,181 @@ static const uint8_t *w_take(Walk *w, uint32_t n)
     return p;
 }
 
+#ifdef FZ_WALK_SET
+#define SET_MAX 16
+typedef struct SetFile { Walk *w; FzMem m; uint32_t len; } SetFile;
+typedef struct Set {
+    SetFile  f[SET_MAX];
+    int      k, order;      /* files; 1: part i is file i */
+    uint32_t opens;
+    UncSegmentDesc desc;
+} Set;
+
+static int32_t s_read(void *ctx, void *buf, int32_t len)
+{
+    SetFile *f = (SetFile *)ctx;
+    int32_t r;
+    if (f->w->hang) return -1;
+    r = fz_read(&f->m, buf, len);
+    if (r > 0) {
+        f->w->nread += (uint32_t)r;
+        if (f->w->nread > FZ_READ_FACTOR * f->w->z.n + FZ_SLACK_READ) {
+            f->w->hang = "bytes read";
+            return -1;
+        }
+    }
+    return r;
+}
+static int s_seek(void *ctx, unc_off_t p) { return fz_seek(&((SetFile *)ctx)->m, p); }
+static unc_off_t s_tell(void *ctx) { return ((SetFile *)ctx)->m.pos; }
+static unc_off_t s_size(void *ctx) { return ((SetFile *)ctx)->m.n; }
+
+static void s_io(UncIO *io, SetFile *f)
+{
+    f->m.pos = 0;
+    io->ctx = f;
+    io->read = s_read;
+    io->seek = s_seek;
+    io->tell = s_tell;
+    io->size = s_size;
+}
+
+/* The CLI's seg_part_of: which part of the set a file says it is, or 0.
+ * Its own reads are the host's and are not counted. */
+static int s_part_of(Set *t, SetFile *f)
+{
+    uint32_t was = f->w->nread;
+    int part = 0;
+    if (t->desc.scheme == UNC_FORMAT_MIMESEG ||
+        t->desc.scheme == UNC_FORMAT_YENCSEG) {
+        UncSegmentDesc cand;
+        UncIO io;
+        s_io(&io, f);
+        if (unc_segment_describe_as(&io, t->desc.scheme, &cand) == UNC_OK &&
+            memcmp(cand.fp, t->desc.fp, UNC_SEG_FP_LEN) == 0)
+            part = cand.part;
+    } else {
+        uint32_t n = f->len < UNC_SEG_HEAD ? f->len : UNC_SEG_HEAD;
+        uint8_t *head = (uint8_t *)malloc(n ? n : 1);   /* exact, for ASan */
+        memcpy(head, f->m.d, n);
+        part = unc_segment_match(&t->desc, head, (int32_t)n);
+        free(head);
+    }
+    f->w->nread = was;
+    return part;
+}
+
+static SetFile *s_find(Set *t, int part)
+{
+    int i;
+    if (t->order)                       /* no name to go by past the files */
+        return part >= 1 && part <= t->k ? &t->f[part - 1] : NULL;
+    for (i = 0; i < t->k; i++)
+        if (s_part_of(t, &t->f[i]) == part) return &t->f[i];
+    return NULL;
+}
+
+static int s_need(void *ctx, const UncSegmentDesc *d, int part, UncIO *io)
+{
+    Set *t = (Set *)ctx;
+    Walk *w = t->f[0].w;
+    SetFile *f;
+    if (w->hang) return UNC_ERR_SEGMENTED;
+    if (++t->opens > FZ_OPEN_PART * (uint32_t)t->k
+                     + FZ_OPEN_ENTRY * w->entries + FZ_SLACK_OPEN) {
+        w->hang = "parts opened";
+        return UNC_ERR_SEGMENTED;
+    }
+    f = s_find(t, part);
+    if (!f)
+        return d->scheme == UNC_FORMAT_SPLIT && d->nparts == 0
+             ? UNC_SEG_ENDS : UNC_ERR_SEGMENTED;
+    s_io(io, f);
+    return UNC_OK;
+}
+
+static uint32_t s_sizeof(void *ctx, const UncSegmentDesc *d, int part)
+{
+    SetFile *f = s_find((Set *)ctx, part);
+    (void)d;
+    return f ? f->m.n : UNC_SIZE_UNKNOWN;
+}
+
+/* w's file cut into a set and handed over; what unc_extract_segments said. */
+static int w_set(Walk *w)
+{
+    static Set t;
+    const uint8_t *h, *sz;
+    UncVolumeSource vs;
+    uint8_t param = w->z.param;
+    void *scratch;
+    int i, rc, pick;
+
+    memset(&t, 0, sizeof t);
+    if (!(h = w_take(w, 2))) return UNC_ERR_FORMAT;
+    t.k = (h[0] & 15) + 1;
+    if (!(sz = w_take(w, 3u * (uint32_t)t.k))) return UNC_ERR_FORMAT;
+    for (i = 0; i < t.k; i++) {
+        uint32_t n = (uint32_t)sz[3 * i] << 16 | (uint32_t)sz[3 * i + 1] << 8
+                   | sz[3 * i + 2];
+        if (n > w->z.mem.n || i == t.k - 1) n = w->z.mem.n;
+        t.f[i].w = w;
+        t.f[i].m.d = w->z.mem.d;
+        t.f[i].m.n = t.f[i].len = n;
+        w->z.mem.d += n;
+        w->z.mem.n -= n;
+    }
+    t.order = param >> 5 & 1;
+    pick = h[1] % t.k;
+    if (param & 12u) {
+        t.desc.scheme = UNC_FORMAT_SPLIT;
+        t.desc.part = 1;
+        t.desc.nparts = (param & 8u) ? 0 : (uint16_t)t.k;
+        t.desc.total = UNC_SIZE_UNKNOWN;
+        memcpy(t.desc.name, "split", 6);
+        t.desc.name_len = 5;
+        t.order = 1;
+    } else {
+        for (i = 0; i < t.k; i++) {
+            UncIO io;
+            s_io(&io, &t.f[(pick + i) % t.k]);
+            if (unc_segment_describe(&io, &t.desc) == UNC_OK &&
+                (t.desc.nparts || t.desc.total != UNC_SIZE_UNKNOWN))
+                break;
+        }
+        if (i == t.k) return UNC_ERR_FORMAT;
+        if (t.desc.scheme == UNC_FORMAT_ZIPSEG) t.order = 1;    /* by name */
+    }
+    if ((param & 64u) && t.k > 1 && t.desc.scheme == UNC_FORMAT_SITSEG) {
+        SetFile *one = s_find(&t, 1), *rf = &t.f[t.k - 1];
+        if (one && one != rf) {
+            UncIO io;
+            uint32_t end;
+            s_io(&io, rf);
+            end = unc_segment_first_end(&t.desc, &io, one->len);
+            if (end > one->len) abort();
+            one->m.n = end;
+        }
+        t.k--;
+    }
+    w->nread = 0;                       /* the host's part ends here */
+
+    memset(&vs, 0, sizeof vs);
+    vs.ctx = &t;
+    vs.need = s_need;
+    if (!(param & 16u)) vs.size = s_sizeof;
+    scratch = malloc(unc_segment_scratch_size());
+    memset(scratch, 0xA5, unc_segment_scratch_size());  /* as a heap's is */
+    rc = unc_extract_segments(&t.desc, &vs, scratch, &w->z.sink, &w->z.al,
+                              &w->prog, &w->opt);
+    if (getenv("FZ_WALK_STATS"))
+        fprintf(stderr, "set: scheme=%d files=%d nparts=%u opens=%u\n",
+                (int)t.desc.scheme, t.k, t.desc.nparts, t.opens);
+    free(scratch);
+    return rc;
+}
+#endif
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
     static Walk w;      /* the 64 KB-free parts are small; static keeps the stack flat */
@@ -176,12 +371,17 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     w.prog.tick = w_tick;
     w.z.sink.ctx = &w;
     w.z.sink.begin_entry = w_begin;
-#ifdef FZ_WALK_TEST
+#if defined(FZ_WALK_TEST) || defined(FZ_WALK_SET)
     w.z.sink.write = w_write;
 #else
     w.opt.list_only = 1;
 #endif
-    if (w.z.param & 1u) {
+#ifdef FZ_WALK_SET
+    w.opt.list_only = w.z.param & 1u;
+#else
+    if (w.z.param & 1u)
+#endif
+    {
         memset(g_long, 0, sizeof g_long);
         w.opt.long_name = g_long;
         w.opt.long_name_cap = sizeof g_long;
@@ -193,6 +393,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
         w.opt.password = w_take(&w, k[0]);
         if (!w.opt.password) return 0;
     }
+#ifdef FZ_WALK_SET
+    rc = w_set(&w);
+#else
     if (w.z.param & 4u) {
         w.opt.mkey = w_take(&w, 8);
         if (!w.opt.mkey) return 0;
@@ -204,6 +407,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     w.now = unc_sniff(&w.z.io) == UNC_FORMAT_NOWCOMPRESS;
     (void)w.z.io.seek(w.z.io.ctx, 0);
     rc = unc_extract(&w.io, &w.z.sink, &w.z.al, &w.prog, &w.opt);
+#endif
     if (getenv("FZ_WALK_STATS"))
         fprintf(stderr, "walk: n=%u ticks=%u entries=%u read=%u rc=%d\n",
                 w.z.n, w.ticks, w.entries, w.nread, rc);

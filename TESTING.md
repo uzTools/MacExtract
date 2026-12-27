@@ -4631,7 +4631,7 @@ byte caps the allocator.
     python3 tools/fuzz/make_walk_seeds.py --merge build/fuzz/fz_walk_test \
         --max-size 65536 --out .tmp/fuzz/seeds/walk_wide   # every fixture, merged by coverage
     python3 tools/fuzz/capture_seeds.py --cli build/rel/macextract \
-        --merge build/fuzz/fz_walk_test                    # what the harnesses build, with passwords
+        --merge build/fuzz/fz_walk_test                    # what the harnesses build, with passwords, and the sets
     python3 tools/fuzz/run.py --seconds 600 --jobs 1 walk_list walk_test
 
 **A hang is counted, not waited for**: the walk is stopped and the input
@@ -4684,8 +4684,21 @@ Same 64-bit target from the 104 alone, stopped at 5,069 runs: 5,678. That
 stop was a false timeout: 21 s in a niced run on a busy machine, 0.5 s
 replayed alone. `run.py --timeout 120` for such a run.
 
+**`fz_walk_set`** hands `unc_extract_segments` a set of up to sixteen files and
+plays the CLI's host: it describes one file and finds each part by what the
+file says it is; param bits make it a NAME.NNN split, open-ended, without
+sizes, with the parts in the wrong places, or with an 'endD' fork
+(`fz_walk.c`'s header). `capture_seeds.py` merges 6,795 sets the harnesses
+build to 285: StuffIt, Compact Pro, spanned zip, `SPLT`, message/partial,
+yEnc and plain splits. A part opened again is a floppy swap on a Macintosh, so
+opens are bounded (4 a file and an entry, + 16; the seeds need 1.6).
+**Can fail** (2026-12-27): a part map of 3 entries is reported from the seeds,
+and a reader that goes back a part at every read as "parts opened". A read
+past a part's end is not: that is wrong bytes.
+
 **What it cannot see**: wrong output (the sink keeps nothing); the pairing
-of a file with a sidecar or a set with its parts, which need several files;
+of a file with a sidecar, and the hosts' own search for parts; an Apple Backup
+set (its disks are 1.4 MB);
 a format with no fixture under 256 KB to seed it (Apple Backup); output that
 reads nothing, which now ends at a write (a caller with `test_only` set has
 no such end); and a hang that stays under bounds tuned to these seeds.

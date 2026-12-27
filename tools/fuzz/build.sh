@@ -29,7 +29,7 @@ for f in src/*.c third_party/zlib/*.c; do
     "$CC" $CFL -fsanitize=fuzzer-no-link -c "$f" -o "$o"
 done
 
-# FZ_ONLY=walk builds only the two walk targets. OFFDEFS= in the environment builds the Macintosh's 32-bit offsets.
+# FZ_ONLY=walk builds only the three walk targets. OFFDEFS= in the environment builds the Macintosh's 32-bit offsets.
 # DDX and DDNX: fmt_dd.c with the per-block XORs of methods 6, 9 and 10 left
 # uncompared (two header sums, two data sums), so a mutated block does not
 # end the fork before the next one is read. A gate that moved is an error.
@@ -59,7 +59,7 @@ sed -e 's/if (hx != (uint8_t)b) return/if (0) return/' \
 done
 
 # the container walks: the whole engine, one binary per mode
-for t in LIST TEST; do
+for t in LIST TEST SET; do
     objs=$(ls "$OUT"/obj/*.o)
     lower=$(echo "$t" | tr 'A-Z' 'a-z')
     "$CC" $CFL -fsanitize=fuzzer -Wno-unused-function -DFZ_WALK_$t \
