@@ -30173,13 +30173,17 @@ left in its drive; the dialog is the one without the eject. Closing the
 Finder's files was not chosen: they are not ours.
 
 **Behaviour.** One drive, nothing open: as before, the disk is ejected and the
-next put in. One drive, the set's disk is the destination (hypothesis, not run on one
-drive): it is not ejected and only Cancel (go on without the part) leaves;
-the destination cannot be given up while it is being written to
-(`SegHoldDest`), so a part on another disk cannot be reached on that Mac. Two
+next put in. One drive, the set's disk is the destination:
+it is not ejected, and the dialog's own Eject is the way on (measured
+2026-12-27, `mv-1M-1d`, System 6.0.8, a three-part StuffIt set, parts 2 and 3
+on a second floppy: Eject clicked for each part, the System asking for each
+disk by name, eight disks put in, all 7 data forks the CLI's; until then this
+said that only Cancel left, as a hypothesis). Taking `SegHoldDest`'s own file
+out of the check does not eject it either (measured): another file is open
+there, the joined one by the code. Two
 drives, destination on the set's disk or Finder files open: the disk stays, the
 part's disk goes in the other drive and is found; a click on Standard File's
-own Eject for such a disk is still the user's, and was not tried. Hard-disk
+own Eject for such a disk is still the user's, and was not tried on two drives. Hard-disk
 destination, set disk with nothing open: ejected as before.
 
 **Verified (2026-12-15, `mv-4M`, `mv-4M-1d`, System 6.0.8).** On the walk that
