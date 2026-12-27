@@ -149,6 +149,22 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
     UNC_FORMATS(KEEP_JOIN_ROW)
 };
 
+/* What the join of a set into a file calls, on a machine short of memory
+ * (release_plan): the set code, the sniffer (the join's hooks, and the next
+ * layer's sniff), the text image (the part search), the setup image (the
+ * layer's release), and last, for yEnc's sets alone, its reader. */
+static const unsigned char gJoined[] = {
+    OVL_ID_SEGRUN - OVL_ID_CRYPT, OVL_ID_SNIFF - OVL_ID_CRYPT,
+    OVL_ID_TEXT - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
+    OVL_ID_YENC - OVL_ID_CRYPT
+};
+
+/* Whether the whole bundle leaves too little: 32 KB free on a 512 KB
+ * Macintosh with it held, over 500 KB at 1 MB. */
+#ifndef PLAN_SHORT
+#define PLAN_SHORT() (FreeMem() < 128L * 1024)
+#endif
+
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
     OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
@@ -484,7 +500,25 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
      * was peeked into keeps it for the layer under it, which is sniffed
      * after this. */
     row = keep_row(fmt);
-    if (!row) return 0;
+    if (!row) {
+        /* A set that joins to a file: what the file is, is known once it is
+         * joined, so every decoder is kept and none is read again. Where
+         * that leaves too little for the dialog that asks for a part — a
+         * 512 KB Macintosh, where it bombed, "Standard File not present" —
+         * what the join calls is kept, and the layer under it reads the
+         * bundle again as under a peek that was wrong: gLayerAs is no
+         * format, so no layer is the one it was planned as (DECISIONS.md
+         * 2026-12-27, *the part a 512 KB Macintosh could not ask for*). */
+        if (fmt >= UNC_FORMAT__COUNT || !gIsSet[fmt] || !PLAN_SHORT())
+            return 0;
+        gLayerDrop = OVL_ID_SEGRUN - OVL_ID_CRYPT;
+        gLayerAs = OVL_PEEK_JOINED;
+        out[0] = OVL_PEEK_JOINED;
+        out[1] = OVL_ID_SEGRUN - OVL_ID_CRYPT;
+        want = sizeof gJoined - (fmt != UNC_FORMAT_YENCSEG);
+        for (grp = 0; grp < want; grp++) k[grp] = gJoined[grp];
+        return (int)(shared_images(k, k + want) - k);
+    }
     want = (row & KEEP_IMAGE_MASK) - 1;
     if (row & KEEP_PEEK) {
         UncAlloc pal;

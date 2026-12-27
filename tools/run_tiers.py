@@ -750,7 +750,9 @@ def gain(keep):
 # and Private File left them 2026-12-23 and keep what they need; the peak
 # below is still MIME's 8,322 B, the larger, which they were held to. A grant
 # below the largest refuses them on that tier, and no tally shows it: the Mac
-# sample holds none of them.
+# sample holds none of them. Since 2026-12-27 a joined set with under 128 KB
+# free keeps the join's images alone (mac/release_plan.inc.c, gJoined), which
+# this does not model: on a 512 KB tier it is charged more than it holds.
 WHOLE_BUNDLE_PEAK = 8322
 
 

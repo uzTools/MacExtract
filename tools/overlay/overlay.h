@@ -189,6 +189,7 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 /* The release plan's out[0] for an envelope whose payload's first bytes name
  * nothing (mac/release_plan.inc.c): no format's number. */
 #define OVL_PEEK_UNNAMED       0xFF
+#define OVL_PEEK_JOINED        0xFE  /* a set joined to a file: read again */
 
 /* OVL_DEST_ASK's argument. Plain integers, so this header needs no Mac
  * one: `v`/`h` are the dialog's top left, `vol` is the reply's vRefNum.

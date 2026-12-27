@@ -160,7 +160,7 @@ static unsigned long RoundUp(unsigned long u, unsigned long k)
  * to that block: on the application's stack, between slices. */
 static void TakeVolume(void)
 {
-    ParamBlockRec pb;
+    HParamBlockRec pb;
     unsigned long i;
     S.lastDisk = LMGetSFSaveDisk();
     pb.volumeParam.ioCompletion = NULL;
@@ -169,8 +169,12 @@ static void TakeVolume(void)
     pb.volumeParam.ioVolIndex = 0;
     S.k = 1;
     S.freeu = 0;
-    if (PBGetVInfoSync(&pb) == noErr) {
-        S.k = (unsigned long)(unsigned short)pb.volumeParam.ioVAlBlkSiz >> 9;
+    /* PBHGetVInfo: PBGetVInfo answers no more than 31,744 free blocks,
+     * half of a 32 MB disk's. The block is a long, 83,456 bytes on a 5 GB
+     * volume (both measured on Mac OS 9.2.2, DECISIONS.md 2026-12-27, *the
+     * free space that stopped at 31,744 blocks*). */
+    if (PBHGetVInfoSync(&pb) == noErr) {
+        S.k = (unsigned long)pb.volumeParam.ioVAlBlkSiz >> 9;
         /* free blocks (16 bits) x block size in 512s (16 bits): one MULU */
         S.freeu = (unsigned long)(unsigned short)pb.volumeParam.ioVFrBlk *
                   (unsigned long)(unsigned short)S.k;

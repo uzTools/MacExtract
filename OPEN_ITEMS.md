@@ -177,12 +177,9 @@ review of 2026-12-23*); none has a repro, so none is a defect yet.
 
 | what | read in | what would close it |
 |---|---|---|
-| The 20 KB Toolbox reserve may not be held while a set's read-ahead block exists: a decoder allocating after the block is taken can use all 36 KB, and a part dialog asked mid-entry (a spanned zip or Compact Pro set too large to hold, Shrink's 24 KB table live) would find less | `mal_alloc`, `kCacheKeep` | `interactive.py --named zip --named-floppy` on `mv-512Ke` with a third disk put in mid-run and `-D UNC_AT_CONTIG` sampled at the dialog |
+| The 20 KB Toolbox reserve may not be held while a set's read-ahead block exists: a decoder allocating after the block is taken can use all 36 KB (with Shrink's 24 KB table live, 12 KB is left, by the code), and a part dialog asked mid-entry would find less. A dialog short of room bombs (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*, another cause) | `mal_alloc`, `kCacheKeep` | a spanned zip with a Shrink entry, too large to hold, on `mv-512Ke`, its third disk put in mid-run |
 | `SegVolBusy` looks at FCB indexes 1 to 63 only; a System with more files open could miss one | `mac/seg_run.inc.c` | a System 7 run with 64 files open before the set's |
-| A volume whose allocation block is 64 KB or a multiple of it reads as "Too big: only 0 K free" | `TakeVolume`, `ioVAlBlkSiz` cut to 16 bits | a volume of that geometry, a 4 GB HFS one |
 | A Cancel click or Cmd-. made just before a dialog comes up is lost | `WaitForFront` discards `DialogSelect`'s item | timing one on an emulator |
-| A failed image reload inside a set under an envelope is called through unchecked | the second `SegRun()` in `RunExtract` | `tests/ovlbox` with the reload made to fail |
-| `tools/stack_depth.py --shell` stops before it measures, on "a cycle: SegScanDir -> SegPartOf" (measured 2026-12-25; it gave FORMATS.md's *Stack* its shell figure on 2026-12-01). By reading, no recursion: `SegPartOf` describes a candidate through a reader callback, and the tool's class for that call holds the set's own reader, which can ask for a part | the tool's classes, not the application | a class for the probe's `fio_read` alone; `ci.sh` runs the tool without `--shell`, so the engine's bound is held |
 
 Measured and left. **DiskDoubler**: a stored method-10 block's XOR is not compared (no genuine
 specimen; DECISIONS.md 2026-12-25, *the review's improvements, each priced first*).

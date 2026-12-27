@@ -333,6 +333,8 @@ long GetResourceSizeOnDisk(Handle h)
     return b ? ovlbox_resource_len(b->resid) : -1;
 }
 
+int ovlbox_no_room;
+
 Handle GetResource(ResType type, short id)
 {
     int i;
@@ -347,6 +349,7 @@ Handle GetResource(ResType type, short id)
             gUnloadedId = id;
             return (Handle)&gUnloadedCell;
         }
+        if (ovlbox_no_room) return NULL;
         b = blk_new((Size)r->len, id);
         if (b == NULL) return NULL;
         memcpy(b->cell, r->bytes, r->len);

@@ -4638,14 +4638,26 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         /* The release packs what it keeps to the bottom of the bundle's
          * block, which moves the set code's image: asked for again. */
         x = SegRun();
+        /* NULL where the release had to read the bundle again and could
+         * not, which its own alert has said. The clean-up is in the image
+         * that did not come back: only the file held open on the
+         * destination is closed here, and a part's temporary file stays
+         * (DECISIONS.md 2026-12-27, *the reload nobody checked*). */
+        if (!x) {
+            if (sh->holdRef) FSClose(sh->holdRef);
+            ret = UNC_ERR_MEM;
+        } else
 #endif
-        vs.need = SX(seg_need);
-        vs.release = SX(seg_release);
-        vs.size = SX(seg_part_size);
-        ret = SX(unc_extract_segments)(&sh->desc, &vs, segScratch, &sk, &al,
-                                   prog, &opt);
-        SX(seg_release)(sh, NULL);
-        SX(SegPeelClean)(sh);
+        {
+            vs.need = SX(seg_need);
+            vs.release = SX(seg_release);
+            vs.size = SX(seg_part_size);
+            ret = SX(unc_extract_segments)(&sh->desc, &vs, segScratch, &sk,
+                                           &al, prog, &opt);
+            SX(seg_release)(sh, NULL);
+            SX(SegPeelClean)(sh);
+        }
+        extractedAs = sh->desc.scheme;      /* read below, once sh is gone */
         gCacheHost = NULL;   /* before sh goes; its block goes below */
         DisposePtr((Ptr)sh);
         DisposePtr(segScratch);
@@ -4701,7 +4713,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         shape->fileCount = sink.fileCount;
         shape->dirID = sink.lastDir;
         shape->type = sink.lastType;
-        shape->fmt = sh ? sh->desc.scheme : extractedAs;
+        shape->fmt = extractedAs;
         BlockMoveData(sink.lastName, shape->name, sink.lastName[0] + 1);
     }
     return ret;

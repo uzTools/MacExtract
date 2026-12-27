@@ -749,6 +749,9 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-26 (the fill that never asked) — output that reads no input makes no progress call, and is left so: on the Macintosh every write checks Cancel
 - 2026-12-26 (the checks that were run twice) — `ci.sh` stops repeating work whose result it already has: variant 1b takes only the inputs that enter Arsenic, the row check's self-test scans the sources once, and `run_tome.py` runs beside the other harnesses
 - 2026-12-27 (the search a damaged table sets off) — Now Compress reads up to 64 KB a damaged member with no progress call, and is left so; the walk fuzzer has passwords and the harnesses' own archives
+- 2026-12-27 (the part a 512 KB Macintosh could not ask for) — a set that joins to a file (StuffIt's, `SPLT`, yEnc's, `.001`) bombed there, "Standard File not present", when it asked for a part on another disk; with under 128 KB free it now keeps what the join calls and reads the decoders again: resident 0 B, `ovl_segsetup` +94 B
+- 2026-12-27 (the reload nobody checked) — a set whose release could not read the bundle again was called through NULL; it ends in "memory" now, and a set's format is no longer read from its freed block: resident +32 B
+- 2026-12-27 (the free space that stopped at 31,744 blocks) — the destination dialog asked `PBGetVInfo`, which answers no more than 31,744 free blocks, and cut the block size to 16 bits: a disk with room read "Too big"
 
 ---
 
@@ -31238,3 +31241,65 @@ password, an 'MKey' and a preset, and `tools/fuzz/capture_seeds.py` keeps the
 small archives the harnesses build: 8,197, merged to 1,515, and **86.5 %**
 before a run. Not reached: `sit_ccube.c`'s JPEG, Apple Backup, Tome 'part'
 resources, and most of the segment readers, which want several files.
+
+## 2026-12-27 (the part a 512 KB Macintosh could not ask for) — a set that joins to a file (StuffIt's, `SPLT`, yEnc's, `.001`) bombed there, "Standard File not present", when it asked for a part on another disk; with under 128 KB free it now keeps what the join calls and reads the decoders again: resident 0 B, `ovl_segsetup` +94 B
+
+**Claim (measured, System 6.0.8 on `mv-512Ke`).** A set whose scheme joins to
+a file kept the whole bundle, since nothing says what the file is before it is
+joined. What that leaves (11,818 B of budget over the reserve) does not hold
+the part dialog: the System's *"Standard File not present"* (`PACK` 3, 7,902 B
+and purgeable, could not be loaded). A set with every part in reach asks for
+nothing and extracted, which is all `segcheck.py --emu mv-512Ke` runs.
+
+| set in three, parts 2 and 3 on another floppy | before | now |
+|---|---|---|
+| `derived-SplitsVille_1.0.1__.sit`, 512Ke | no dialog in 24 s | extracted |
+| `derived-XferIt_1.5b4.sea`, 512Ke | the bomb | extracted |
+| 40 KB of random bytes, 512Ke | no dialog in 24 s | the dialog |
+| `derived-XferIt_1.5b4.sea`, 1 MB | the dialog | not run |
+| `derived-SplitsVille_1.0.1__.sit`, 1 MB | not run | extracted |
+
+"Extracted" is every name on the volume (`interactive.py --diskswap`), not the
+bytes. "Before" is `dist/` at c1a667d3; v0.48.0 itself was not run.
+
+**The fix.** With under 128 KB free (32 KB on a 512Ke with the bundle held,
+over 500 KB at 1 MB), the plan keeps `ovl_segrun`, the sniffer, `ovl_text`,
+`ovl_segsetup` and, for yEnc, its reader. The layer under it is planned as no
+format (`OVL_PEEK_JOINED`), so the loader reads the bundle again as under a
+peek that was wrong. A machine with more memory keeps the whole bundle: the
+reload is a read of the application's disk, and on one drive a swap.
+
+**Not it.** Letting the held parts go before the dialog was tried first and
+bombed the same way; it is not in the tree. `ovl_load_test.c` holds the plan
+with room and without, and the one read under it. `run_tiers.py` still charges
+these sets the whole bundle on a 512 KB machine, which is now too much.
+
+## 2026-12-27 (the reload nobody checked) — a set whose release could not read the bundle again was called through NULL; it ends in "memory" now, and a set's format is no longer read from its freed block: resident +32 B
+
+**Claim (measured, System 6.0.8, 4 MB).** `ovl_release_if_unwanted` reads the
+bundle again under a peek that was wrong; where it cannot, its alert says so
+and no image is there. `RunExtract` then went through `x->seg_need` with `x`
+NULL. With the bundle thrown away at that point (a scratch build), the
+two-part `ddtf-dd377ad.dd.1` never painted its grid; with the check it answers
+-3, `UNC_ERR_MEM`. What stays behind is a part's temporary file: the code that
+deletes it is in the image that is gone. `ovl_load_test.c` holds the loader's
+side (one alert, no image, the bundle spent, the next reload works).
+
+**Beside it (code-read).** `shape->fmt` read `sh->desc.scheme` after `sh` was
+disposed of, with `FlushVol` between; it is saved first.
+
+**`stack_depth.py --shell` measures again.** Its cycle, `SegScanDir` ->
+`SegPartOf`, was the tool's: it gave the part search's one `ovl_call` the
+joiner's hooks. A real cycle, planted, is still reported.
+
+## 2026-12-27 (the free space that stopped at 31,744 blocks) — the destination dialog asked `PBGetVInfo`, which answers no more than 31,744 free blocks, and cut the block size to 16 bits: a disk with room read "Too big"
+
+**Claim (measured, a probe of both calls on Mac OS 9.2.2).** For a volume with
+64,328 free blocks of 512 B `PBGetVInfo` answered 31,744 and `PBHGetVInfo`
+64,328; for one with 40,498 of 32 KB, 31,744 and 40,498. On a 5 GB HFS volume
+both answered 25,731 of 83,456 B (the System's 2 GB ceiling), a block size the
+dialog cut to 17,920.
+
+**Consequence.** On System 6.0.8 a disk with 45,048 blocks free (22.0 MB, off
+its MDB) read "15.5 MB free."; it reads "21.9 MB free." now. In v0.48.0, by
+the code. Only the line was wrong: Extract was never refused.

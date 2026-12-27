@@ -940,6 +940,13 @@ class Graph:
             return [(k, "vector")]
         if fil == "ovl_shim.c" and f.name == "ovl_call":
             return []              # per caller: call_clone()
+        if fil == "ovl_segrun.c" and last == "ovl_call" and \
+                f.name in ("describe_part", "SegPartOf"):
+            # SegPartOf's probe (describe_part, inlined into it) of a
+            # message/partial or yEnc part enters the text image's describe
+            # and no other hook: the joiner's sitseg_emit is not under it
+            return [(self.call_clone("segrun.describe", [
+                ("text", "unc_mimeseg_describe")]), "image")]
         if fil == "ovl_segrun.c" and last == "ovl_call":
             # the sniffer's three hooks, which the joiner (ovl_segrun) calls
             return [(self.call_clone("segrun", [

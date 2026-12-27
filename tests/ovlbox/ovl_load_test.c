@@ -49,6 +49,7 @@ void ovlbox_layer_set(short drop, int as);
 Ptr NewPtr(Size n) { return (Ptr)malloc((size_t)n); }
 void DisposePtr(Ptr p) { free(p); }
 int ovl_reload(void);
+int ovl_spent(void);
 unsigned long ovl_be32(const unsigned char *p);
 unsigned short ovl_be16(const unsigned char *p);
 void ovl_fixup(unsigned char *base, unsigned long size, long delta);
@@ -512,6 +513,58 @@ int main(int argc, char **argv)
               "named nothing took %ld read(s), not 1", ovlbox_reads - reads0);
         CHECK(ovl_image_q(OVL_ID_LZH, 1) != NULL,
               "the LZH decoder is not there after a head that named nothing");
+        /* The same, and no room to read it into: one alert, and every
+         * image answers NULL (LZH's here, which the release before this
+         * one kept; the set code's on the Macintosh, whose image this
+         * lane does not build), which is what RunExtract looks at before
+         * it calls through it
+         * (DECISIONS.md 2026-12-27, *the reload nobody checked*). The
+         * bundle reads as spent, so the next archive asks for it again. */
+        gPeeked = UNC_FORMAT_TAR;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_TAR);
+        ovlbox_no_room = 1;
+        ovl_release_if_unwanted(UNC_FORMAT_ZIPSEG, &io);
+        CHECK(ovlbox_alerts == 1, "a reload that failed put up %ld alerts",
+              ovlbox_alerts);
+        CHECK(ovl_image_q(OVL_ID_LZH, 1) == NULL,
+              "an image answers after a reload that failed");
+        CHECK(ovl_spent() != 0,
+              "the bundle reads as there after a reload that failed");
+        ovlbox_no_room = 0;
+        ovlbox_alerts = 0;
+        CHECK(ovl_reload() != 0 && ovl_image_q(OVL_ID_LZH, 1) != NULL,
+              "the reload after one that failed did not bring the bundle");
+        /* and what the cases below start from */
+        gPeeked = OVL_PEEK_UNNAMED;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_UNKNOWN);
+        ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
+    }
+
+    /* A set that joins to a file (DECISIONS.md 2026-12-27, *the part a
+     * 512 KB Macintosh could not ask for*): the whole bundle where there is
+     * room for it, and where there is not what the join calls, the decoders
+     * read again, once, for the layer under it. */
+    printf("a set that joins to a file, with room for the bundle and without\n");
+    {
+        extern int ovlbox_short;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        ovl_release_if_unwanted(UNC_FORMAT_SITSEG, &io);
+        CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) != NULL && !ovl_spent(),
+              "a set gave decoders back with room for them all");
+        ovlbox_short = 1;
+        ovl_release_if_unwanted(UNC_FORMAT_SITSEG, &io);
+        CHECK(ovl_image_q(OVL_ID_SNIFF, 1) != NULL &&
+              ovl_image_q(OVL_ID_TEXT, 1) != NULL,
+              "the join's images went with the release");
+        CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) == NULL,
+              "a set short of room kept a decoder");
+        reads0 = ovlbox_reads;
+        ovl_release_if_unwanted(UNC_FORMAT_SIT, &io);
+        CHECK(ovlbox_reads == reads0 + 1, "the layer under it took %ld "
+              "read(s), not 1", ovlbox_reads - reads0);
+        CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) != NULL,
+              "the joined archive's decoder is not there");
+        ovlbox_short = 0;
     }
 
     /* The layer under an envelope gives back the envelope's reader, and

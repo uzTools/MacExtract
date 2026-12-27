@@ -26,6 +26,8 @@ static void peek_free(void *ctx, void *ptr)
     if (ptr) DisposePtr((Ptr)ptr);
 }
 
+int ovlbox_short;                 /* a 512 KB heap: PLAN_SHORT */
+#define PLAN_SHORT() ovlbox_short
 #include "release_plan.inc.c"
 
 /* The host the plan calls images with. Where no image can be called — the
