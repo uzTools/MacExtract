@@ -4695,6 +4695,8 @@ opens are bounded (4 a file and an entry, + 16; the seeds need 1.6).
 **Can fail** (2026-12-27): a part map of 3 entries is reported from the seeds,
 and a reader that goes back a part at every read as "parts opened". A read
 past a part's end is not: that is wrong bytes.
+**Run 2026-12-27, 3,300 s each, clean**: 64-bit offsets 1,982,643 runs, 1,845
+-> 2,066 edges; 32-bit 1,746,494 runs, 2,094, the last half of it +15.
 
 **What it cannot see**: wrong output (the sink keeps nothing); the pairing
 of a file with a sidecar, and the hosts' own search for parts; an Apple Backup
