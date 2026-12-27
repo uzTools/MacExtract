@@ -752,6 +752,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the part a 512 KB Macintosh could not ask for) — a set that joins to a file (StuffIt's, `SPLT`, yEnc's, `.001`) bombed there, "Standard File not present", when it asked for a part on another disk; with under 128 KB free it now keeps what the join calls and reads the decoders again: resident 0 B, `ovl_segsetup` +94 B
 - 2026-12-27 (the reload nobody checked) — a set whose release could not read the bundle again was called through NULL; it ends in "memory" now, and a set's format is no longer read from its freed block: resident +32 B
 - 2026-12-27 (the free space that stopped at 31,744 blocks) — the destination dialog asked `PBGetVInfo`, which answers no more than 31,744 free blocks, and cut the block size to 16 bits: a disk with room read "Too big"
+- 2026-12-27 (the open files past the 63rd) — `SegVolBusy` reads the list of open files to its end: it stopped at the 63rd, and a disk with a later one open would have been ejected; 0 B
 
 ---
 
@@ -31303,3 +31304,15 @@ dialog cut to 17,920.
 **Consequence.** On System 6.0.8 a disk with 45,048 blocks free (22.0 MB, off
 its MDB) read "15.5 MB free."; it reads "21.9 MB free." now. In v0.48.0, by
 the code. Only the line was wrong: Extract was never refused.
+
+## 2026-12-27 (the open files past the 63rd) — `SegVolBusy` reads the list of open files to its end: it stopped at the 63rd, and a disk with a later one open would have been ejected; 0 B
+
+**Hypothesis (code-read), no repro.** `PBGetFCBInfo` was asked for indexes 1
+to 63, and every open fork on the machine is one. A file open on the set's
+disk past those would be missed, the disk ejected, and the System's "Please
+insert the disk" could come up over the dialog (2026-12-15, *the disk that
+would not go*).
+
+**Changed without the repro, by the maintainer's choice.** The loop ends at
+the first error, so its bound was only a stop; it is 32,766 now. No test here
+opens 64 files: what the suites say is that nothing else moved.

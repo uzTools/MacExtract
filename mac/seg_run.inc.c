@@ -528,7 +528,7 @@ static int SegVolBusy(short vol)
 {
     FCBPBRec f;
     short ix;
-    for (ix = 1; ix < 64; ix++) {
+    for (ix = 1; ix < 0x7FFF; ix++) {      /* to the error past the last */
         f.ioNamePtr = NULL;
         f.ioVRefNum = 0;
         f.ioRefNum = 0;
