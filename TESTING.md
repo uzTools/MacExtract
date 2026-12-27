@@ -4667,10 +4667,18 @@ write instead:
 | `walk_list` | 32-bit | 104 | 600 | 4,627 | 425,525 |
 | `walk_test` | 64-bit | 537 | 6,600 | 8,683 | 1,005,187 |
 | `walk_test`, writing | 32-bit | 537 | 6,600 | **9,066** | 2,197,208 |
+| the same, later that night | 64-bit | 537 | 6,600 | 9,161 | 1,905,054 |
+| | 32-bit | 537 | 6,600 | 9,313 | 2,656,147 |
+| with passwords and `capture_seeds.py` | 64-bit | 2,052 | 6,600 | 10,711 | 2,742,114 |
+| | 32-bit | 2,052 | 6,600 | **10,766** | 2,320,513 |
 
 The first 6,600 s run and a 32-bit one before the writes were counted (it
 stopped at 2,961 runs) met DiskDoubler method 4's one-leaf tree, 1.2 GB out
 of 342 bytes with one tick: left alone, same DECISIONS entry.
+The first run with passwords stopped at 520,300 on Now Compress's search of a
+damaged member (DECISIONS.md 2026-12-27). The last four are clean, and the last
+two added 1 % and 0.5 % of edges: **more hours on these inputs buy little; new
+inputs, or a harness that hands over several files, would.**
 
 Same 64-bit target from the 104 alone, stopped at 5,069 runs: 5,678. That
 stop was a false timeout: 21 s in a niced run on a busy machine, 0.5 s
