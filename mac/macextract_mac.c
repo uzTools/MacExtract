@@ -3735,7 +3735,7 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
 /* ------------------------------------------------------------------ */
 
 static void ShowNote(short alrtID, const unsigned char *msg);
-static void WaitForFront(void);
+static Boolean WaitForFront(void);
 #ifdef UNC_AT_HEAPLOG
 static void HeapLog(const char *tag);
 static void HeapLogFlush(void);
@@ -3937,7 +3937,7 @@ static int MacAskPassword(void *ctx, uint8_t *buf, uint16_t cap,
     PStrCat(msg, S_PASS_ENTER_END);
     ParamText(msg, attempt > 0 ? "\p" S_PASS_REFUSED : "\p", "\p", "\p");
 
-    WaitForFront();
+    if (WaitForFront()) return 0;
     if (ph->hide) HideWindow(ph->hide);
     ContigSample();
     dlg = GetNewDialog(kPassDLOG, NULL, (WindowPtr)-1);
@@ -5884,8 +5884,14 @@ int main(void)
  * user brings it forward. Apple's rule for a background application
  * (Inside Macintosh: Processes, Notification Manager). qType 8 is nmType,
  * the one value NMInstall accepts. If it cannot be posted, the dialog
- * comes up anyway, as it always did. */
-static void WaitForFront(void)
+ * comes up anyway, as it always did.
+ *
+ * Returns whether the user has cancelled: a click on the progress window's
+ * Cancel, or Cmd-., waiting since the last progress pump is read here and
+ * was dropped until 2026-12-27, so a Cancel during a long read of a set's
+ * parts was answered by the dialog asking for the next one (DECISIONS.md,
+ * *the Cancel a dialog threw away*). */
+static Boolean WaitForFront(void)
 {
     NMRec nm;
     EventRecord ev;
@@ -5904,10 +5910,15 @@ static void WaitForFront(void)
             if (ev.what == osEvt &&
                 (ev.message & 0xFF000000) == SUSPENDRESUMEBITS)
                 gBackground = (ev.message & RESUME) == 0;
-            else if (IsDialogEvent(&ev)) {  /* the progress window's updates */
+            else if (ev.what == keyDown && (ev.modifiers & cmdKey) &&
+                     (char)(ev.message & charCodeMask) == '.') {
+                if (gPr) gPr->cancelled = true;
+            }
+            else if (IsDialogEvent(&ev)) {  /* the progress window's */
                 DialogPtr d;
                 short i;
-                (void)DialogSelect(&ev, &d, &i);
+                if (DialogSelect(&ev, &d, &i) && i == kCancelItem && gPr)
+                    gPr->cancelled = true;
             }
             continue;
         }
@@ -5918,11 +5929,12 @@ static void WaitForFront(void)
             nm.nmMark = 1;
             nm.nmSound = (Handle)-1;
             nm.nmStr = (StringPtr)"\p" S_NM_ATTENTION;
-            if (NMInstall(&nm) != noErr) return;
+            if (NMInstall(&nm) != noErr) break;
             posted = true;
         }
     }
     if (posted) NMRemove(&nm);
+    return gPr && gPr->cancelled;
 }
 
 static void ShowNote(short alrtID, const unsigned char *msg)

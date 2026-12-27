@@ -186,7 +186,7 @@ typedef struct {
     void (*PStrCat)(Str255, const char *);
     void (*PStrCatNum)(Str255, long);
     void (*ShowNote)(short, const unsigned char *);
-    void (*WaitForFront)(void);
+    Boolean (*WaitForFront)(void);
     pascal Boolean (*HideInvisible)(CInfoPBPtr);
     int  (*unc_segment_describe_as)(UncIO *, UncFormat, UncSegmentDesc *);
     uint32_t (*unc_segment_first_end)(const UncSegmentDesc *, UncIO *, uint32_t);

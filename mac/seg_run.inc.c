@@ -867,7 +867,11 @@ static int SegAskUser(SegHost *h, int part)
         dlg = kPartEjectDLOG;
     }
 
-    WaitForFront();
+    if (WaitForFront()) {       /* cancelled while the set was read */
+        gSegEjectNow = 0;
+        h->cancelled = 1;
+        return 0;
+    }
 
     for (;;) {
         msg[0] = 0;

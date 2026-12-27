@@ -754,6 +754,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the free space that stopped at 31,744 blocks) — the destination dialog asked `PBGetVInfo`, which answers no more than 31,744 free blocks, and cut the block size to 16 bits: a disk with room read "Too big"
 - 2026-12-27 (the open files past the 63rd) — `SegVolBusy` reads the list of open files to its end: it stopped at the 63rd, and a disk with a later one open would have been ejected; 0 B
 - 2026-12-27 (the 12 KB left for a dialog) — a set's held parts are given up before the part dialog instead of just after it: beside them Shrink's table left it 12 KB, and it needs more than 9; resident 0 B, `ovl_segrun` +28 B
+- 2026-12-27 (the Cancel a dialog threw away) — a Cancel click or Cmd-. made between the last progress pump and a dialog is kept: `WaitForFront`, which reads the waiting events, dropped it; resident +96 B, `ovl_segrun` +28 B
 
 ---
 
@@ -31345,3 +31346,28 @@ after the block by then (code-read).
 **What tests it.** Nothing in the suites can fail without it, since the margin
 holds. The set, its maker and the walk are in
 `~/.cache/macextract/specimens/shrink-span/`.
+
+## 2026-12-27 (the Cancel a dialog threw away) — a Cancel click or Cmd-. made between the last progress pump and a dialog is kept: `WaitForFront`, which reads the waiting events, dropped it; resident +96 B, `ovl_segrun` +28 B
+
+**Claim (measured, System 6.0.8, `mv-4M-1x`).** A three-part StuffIt set, part
+2 on no disk, both builds with a ten-second wait before the part dialog in
+place of a slow floppy read (the emulator's disks answer at once), Cancel in
+the wait:
+
+| Cancel by | before | now |
+|---|---|---|
+| a click on the button | the dialog asks for part 2 | "Extraction cancelled." |
+| Cmd-. | the dialog asks for part 2 | "Extraction cancelled." |
+| neither | not run | the dialog asks for part 2 |
+
+The two Cancels differ: the dialog's own goes on without the part, so
+stopping took another Cancel after it (code-read).
+
+**The fix.** `WaitForFront` sets `gPr->cancelled` for either and says so. The
+part dialog and the password dialog are not shown then; `SegHost.cancelled`,
+which the set code read and nothing set, ends the join. An alert already due
+is still shown.
+
+**Price.** Resident CODE 96 B (64 without Cmd-., not taken: the button would
+answer and its key would not). Nothing runs during an extraction. The
+password dialog was not run with a Cancel waiting.

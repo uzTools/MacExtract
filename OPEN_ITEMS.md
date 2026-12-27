@@ -170,16 +170,9 @@ left beside the file*). Left, none with a specimen:
   progress and Cancel since 2026-12-25. Linear needs an index of names in
   RAM; no such zip from a real writer is here.
 
-## Read in the review of 2026-12-23 and not run
+## Left by the review of 2026-12-23
 
-Hypotheses from reading `mac/` and `cli/` (DECISIONS.md 2026-12-25, *the
-review of 2026-12-23*); none has a repro, so none is a defect yet.
-
-| what | read in | what would close it |
-|---|---|---|
-| A Cancel click or Cmd-. made just before a dialog comes up is lost | `WaitForFront` discards `DialogSelect`'s item | timing one on an emulator |
-
-Measured and left. **DiskDoubler**: a stored method-10 block's XOR is not compared (no genuine
+**DiskDoubler**: a stored method-10 block's XOR is not compared (no genuine
 specimen; DECISIONS.md 2026-12-25, *the review's improvements, each priced first*).
 **The helper** on a one-drive Macintosh whose MacExtract is only on the
 ejected disk: asked for last by the stub's code, not followed to the
