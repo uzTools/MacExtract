@@ -748,6 +748,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-25 (the review's improvements, each priced first) — a set's part table grows with the set (256 parts, where the shell refused a 65th), StuffIt classic and Compact Pro walk on the shared path walker (256 levels, where the 32nd ended the archive), three sums the files carry are compared, tar's pax and GNU long names are read, a uuencode or btoa posting behind a long header is recognised, and the helper looks in the drives first; resident CODE and A5 0 B, bundle +1,036 B
 - 2026-12-26 (the fill that never asked) — output that reads no input makes no progress call, and is left so: on the Macintosh every write checks Cancel
 - 2026-12-26 (the checks that were run twice) — `ci.sh` stops repeating work whose result it already has: variant 1b takes only the inputs that enter Arsenic, the row check's self-test scans the sources once, and `run_tome.py` runs beside the other harnesses
+- 2026-12-27 (the search a damaged table sets off) — Now Compress reads up to 64 KB a damaged member with no progress call, and is left so; the walk fuzzer has passwords and the harnesses' own archives
 
 ---
 
@@ -31217,3 +31218,23 @@ the fuzz build's 57 s in it. One run each, on a shared machine.
 
 **A change to `tools/fuzz/` alone skips `ci.sh`** (CLAUDE.md): nothing else in
 it reads those files, and the step that does is run by hand.
+
+## 2026-12-27 (the search a damaged table sets off) — Now Compress reads up to 64 KB a damaged member with no progress call, and is left so; the walk fuzzer has passwords and the harnesses' own archives
+
+**Claim.** `now_find_delta` walks 8,192 records of a member whose block table
+does not check, four bytes at a time, and nothing ticks: 91 damaged members in
+23,098 bytes read 1.7 MB with no callback (`fz_walk_test`). Nothing is
+written, so `sink_write`'s Cancel is not reached either.
+
+**Left alone.** The Macintosh reads through its buffer, so a damaged member
+is a pause of one to a few seconds on a Mac Plus (an estimate from the code,
+not run), and 150 single-bit damages of each of three Now Compress files set
+off no long read. The fuzzer allows for it in that format only.
+
+**The fuzzer had stopped for want of inputs, not of time.** After 9 million
+runs it reached 74.6 % of `src/`'s lines (llvm-cov): it never gave a password,
+and had no SpaceSaver, Optimizer or cipher archive. `param` now carries a
+password, an 'MKey' and a preset, and `tools/fuzz/capture_seeds.py` keeps the
+small archives the harnesses build: 8,197, merged to 1,515, and **86.5 %**
+before a run. Not reached: `sit_ccube.c`'s JPEG, Apple Backup, Tome 'part'
+resources, and most of the segment readers, which want several files.

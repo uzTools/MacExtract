@@ -18,6 +18,12 @@
  *   CLI's), clear = NULL (the Mac shell's)] [budget: the allocator's cap
  *   in 4 KB steps, 0 = 16 MB] [file bytes]
  *
+ * More of `param`, each taking its bytes off the front of the file, in
+ * this order: bit 1, a password (a length byte, at most UNC_PASSWORD_MAX,
+ * then the bytes); bit 2, StuffIt's eight 'MKey' bytes. Bit 3 takes none:
+ * SpaceSaver's preset is 9,679 zeros (the real one is Aladdin's and not in
+ * this repository), so its window code runs and its output is wrong.
+ *
  * A hang is counted, not waited for: the walk is stopped (tick / begin /
  * read returning failure) and the input reported when it makes more than
  *   n / FZ_TICK_DIV + FZ_SLACK    progress callbacks,
@@ -54,6 +60,10 @@
 #define FZ_SLACK       64u
 #define FZ_OUT_STEP    1024u    /* declared output a callback may stand for */
 #define FZ_SLACK_READ  (256u << 10)
+/* A Now Compress member whose table does not check is searched for a constant
+ * offset, up to 64 KB of the file a member (now_find_delta) and the table read
+ * twice more: allowed for that format alone (DECISIONS.md 2026-12-27). */
+#define FZ_NOW_ENTRY   (192u << 10)
 #define FZ_WRITE_FACTOR 64u     /* bytes written before the sink refuses */
 #define FZ_SLACK_WRITE (4u << 20)
 
@@ -63,7 +73,7 @@ typedef struct Walk {
     UncIO    io;
     UncProgress prog;
     UncOptions opt;
-    uint32_t ticks, entries, nread, outsteps, cancelled, nwritten;
+    uint32_t ticks, entries, nread, outsteps, cancelled, nwritten, now;
     const char *hang;
 } Walk;
 
@@ -75,7 +85,8 @@ static int32_t w_read(void *ctx, void *buf, int32_t len)
     r = w->real.read(w->real.ctx, buf, len);
     if (r > 0) {
         w->nread += (uint32_t)r;
-        if (w->nread > FZ_READ_FACTOR * w->z.n + FZ_SLACK_READ) {
+        if (w->nread > FZ_READ_FACTOR * w->z.n + FZ_SLACK_READ
+                       + (w->now ? w->entries * FZ_NOW_ENTRY : 0u)) {
             w->hang = "bytes read";
             return -1;
         }
@@ -135,6 +146,19 @@ static int w_write(void *ctx, UncFork f, const void *b, int32_t n)
 #endif
 
 static uint8_t g_long[65536];
+static const uint8_t g_preset[9679];
+
+/* `n` bytes off the front of the file; NULL if it has not that many. */
+static const uint8_t *w_take(Walk *w, uint32_t n)
+{
+    const uint8_t *p = w->z.stream;
+    if (n > w->z.n) return NULL;
+    w->z.stream += n;
+    w->z.n -= n;
+    w->z.mem.d += n;
+    w->z.mem.n -= n;
+    return p;
+}
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
@@ -162,6 +186,23 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
         w.opt.long_name = g_long;
         w.opt.long_name_cap = sizeof g_long;
     }
+    if (w.z.param & 2u) {
+        const uint8_t *k = w_take(&w, 1);
+        if (!k || k[0] > UNC_PASSWORD_MAX) return 0;
+        w.opt.password_len = k[0];
+        w.opt.password = w_take(&w, k[0]);
+        if (!w.opt.password) return 0;
+    }
+    if (w.z.param & 4u) {
+        w.opt.mkey = w_take(&w, 8);
+        if (!w.opt.mkey) return 0;
+    }
+    if (w.z.param & 8u) {
+        w.opt.preset = g_preset;
+        w.opt.preset_len = sizeof g_preset;
+    }
+    w.now = unc_sniff(&w.z.io) == UNC_FORMAT_NOWCOMPRESS;
+    (void)w.z.io.seek(w.z.io.ctx, 0);
     rc = unc_extract(&w.io, &w.z.sink, &w.z.al, &w.prog, &w.opt);
     if (getenv("FZ_WALK_STATS"))
         fprintf(stderr, "walk: n=%u ticks=%u entries=%u read=%u rc=%d\n",

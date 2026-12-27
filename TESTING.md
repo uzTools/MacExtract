@@ -4630,6 +4630,8 @@ byte caps the allocator.
     python3 tools/fuzz/make_walk_seeds.py        # 104 seeds: two small fixtures a format
     python3 tools/fuzz/make_walk_seeds.py --merge build/fuzz/fz_walk_test \
         --max-size 65536 --out .tmp/fuzz/seeds/walk_wide   # every fixture, merged by coverage
+    python3 tools/fuzz/capture_seeds.py --cli build/rel/macextract \
+        --merge build/fuzz/fz_walk_test                    # what the harnesses build, with passwords
     python3 tools/fuzz/run.py --seconds 600 --jobs 1 walk_list walk_test
 
 **A hang is counted, not waited for**: the walk is stopped and the input

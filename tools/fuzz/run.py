@@ -32,7 +32,8 @@ TARGETS = {
     "now": ["now"], "spacesaver": ["spacesaver"], "superdisk": ["superdisk"],
     "implode": ["implode"], "shrink": ["shrink"], "reduce": ["reduce"],
     # the container walks (fz_walk.c): whole files, tools/fuzz/make_walk_seeds.py
-    "walk_list": ["walk", "walk_wide"], "walk_test": ["walk", "walk_wide"],
+    "walk_list": ["walk", "walk_wide", "walk_made"],
+    "walk_test": ["walk", "walk_wide", "walk_made"],
 }
 
 
