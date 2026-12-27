@@ -1164,6 +1164,13 @@ static int seg_need(void *ctx, const UncSegmentDesc *desc, int part, UncIO *io)
                 return UNC_SEG_ENDS;
             if (!r->skipped) {
                 h->askLast = open;
+                /* The parts held go before the dialog and not after it:
+                 * opening this part drops them all the same (cache_part,
+                 * below), and beside them a decoder can leave it 12 KB,
+                 * where 9 are too few (DECISIONS.md 2026-12-27, *the 12 KB
+                 * left for a dialog*). */
+                gCacheUsed = 0;
+                cache_part(NULL, NULL, 0);
                 SegAskUser(h, part);
                 h->askLast = 0;
                 r = SegRow(h, part);            /* the table may have grown */

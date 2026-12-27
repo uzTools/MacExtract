@@ -4508,12 +4508,12 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **219,776 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **219,808 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **270,776 B** — the 57 images sum to 270,026 B, so its
+The bundle is **270,804 B** — the 57 images sum to 270,054 B, so its
 index costs **750 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
@@ -4574,7 +4574,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 219,776 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 219,808 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4608,28 +4608,28 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept, besides the shared images those call | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+215,594 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now | <!-- gain: now -->**+212,474 B** (measured) |
-| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+214,162 B, <!-- gain: superdisk sdlz -->+212,406 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh | <!-- gain: lzh -->**+207,290 B** (measured) |
-| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+209,546 B** (measured) |
-| DiskDoubler | dd | <!-- gain: dd -->**+198,710 B** (measured) |
-| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+215,930 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+207,334 B** (measured), <!-- gain: arc arcpak crypt -->+204,834 B with arcpak (arithmetic) |
-| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+207,822 B (arithmetic), and <!-- gain: cpt -->**+209,734 B** where the directory says no entry is encrypted (measured) |
-| Tar | tar | <!-- gain: tar -->**+212,470 B** (measured) |
-| MAR | mar | <!-- gain: mar -->+217,490 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | abk | <!-- gain: abk -->+216,690 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | tome | <!-- gain: tome -->+211,822 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+199,646 B** (measured), and <!-- gain: sit5 sitdec -->**+204,622 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+173,114 B (arithmetic), <!-- gain: zip exo zipold -->**+178,006 B** unencrypted (measured), <!-- gain: zip exo -->+182,906 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+164,042 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+187,066 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+170,522 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+171,982 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+153,726 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+171,730 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+172,130 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+173,590 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+168,914 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+172,022 B for btoa (arithmetic) |
-| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+204,622 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+142,722 B (arithmetic) |
-| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+192,478 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+183,494 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- gain: bundle -->**−51,410 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+215,626 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now | <!-- gain: now -->**+212,506 B** (measured) |
+| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+214,194 B, <!-- gain: superdisk sdlz -->+212,438 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh | <!-- gain: lzh -->**+207,322 B** (measured) |
+| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+209,578 B** (measured) |
+| DiskDoubler | dd | <!-- gain: dd -->**+198,742 B** (measured) |
+| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+215,962 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+207,366 B** (measured), <!-- gain: arc arcpak crypt -->+204,866 B with arcpak (arithmetic) |
+| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+207,854 B (arithmetic), and <!-- gain: cpt -->**+209,766 B** where the directory says no entry is encrypted (measured) |
+| Tar | tar | <!-- gain: tar -->**+212,502 B** (measured) |
+| MAR | mar | <!-- gain: mar -->+217,522 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | abk | <!-- gain: abk -->+216,722 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | tome | <!-- gain: tome -->+211,854 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+199,678 B** (measured), and <!-- gain: sit5 sitdec -->**+204,654 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+173,146 B (arithmetic), <!-- gain: zip exo zipold -->**+178,038 B** unencrypted (measured), <!-- gain: zip exo -->+182,938 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+164,074 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+187,098 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+170,554 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+172,014 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+153,758 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+171,762 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+172,162 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+173,622 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+168,946 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+172,054 B for btoa (arithmetic) |
+| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+204,654 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+142,754 B (arithmetic) |
+| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+192,482 B (arithmetic) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+183,526 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- gain: bundle -->**−51,406 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4640,12 +4640,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-270,776 B held against 219,776 B saved. Until 2026-11-12 that was every
+270,804 B held against 219,808 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->227,142 B there instead of <!-- grant: sys6-512K bundle -->11,690 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->227,142 B there instead of <!-- grant: sys6-512K bundle -->11,662 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -5108,7 +5108,7 @@ call resolved to what can be behind it. A chain's bytes are each frame plus
 | Now Compress chain | 5,632 B | **1,656 B** from `unc_now_extract` (940) → `now_fork` → `now_huffman` (404) → `unc_canon_build_ext`; "~1,400 B" until 2026-11-09 (corrected); −616 B since 2026-09-21 (a shape-3 block's table staging moved to the per-archive allocation; DECISIONS.md 2026-09-27, *the inventory that was kept twice*) |
 | largest single frame | 3,740 B (`dd_fork`) | **1,572 B** (`unc_lzh_extract`); `dd_fork` 1,840 B until 2026-11-09, 848 B since (*the slowdown that was accepted*); `ars_index_build` 1,332, the 2,352 B on file until 2026-11-09 (corrected) |
 | largest frame in the SHELL | — | **1,464 B** (`ExtractOne`, whose `MacSink` holds an entry; 1,544 B on 2026-10-17, corrected 2026-11-09); `StampCat` **328 B** (320 by `-fstack-usage`, 272 → 320 on 2026-10-21; DECISIONS.md 2026-10-21, *the Desktop Manager System 6 can have*) |
-| shell plus engine | — | **8,784 B** of the 12,220 B stack, static (`--shell`, 2026-12-27; the frames below are 2026-12-01's, when it was 8,572 B, DECISIONS.md *the set code out of the resident link*; 8,584 B before it, *the set read ahead whole*, and 8,416 B on the tree before that, to which the 8,228 B of 2026-11-27 had gone stale — corrected): `main` 126 → `ExtractOne` 1,616 → `unc_extract_segments` 204 → the hook shims, which the tool unions (`mseg_scan` 1,244, twice) → `seg_read` → `seg_open` → `fio_read` 116, opening a held part again → `SegReopen` 48 → `seg_need` 148 (160 before `cache_take` joined it in the image) → `SegAskUser` 740 → `SegScanDir` → `SegPartOf` 484 → `unc_segment_describe_as` → `mseg_scan` 1,244; the ROM's frames under Standard File are not in it (*What the stack actually uses*). 7,842 B at 14113bfc, where `SegAskUser` was inlined into `seg_need` (740 B); its address in `gSegSetupFns` keeps it out of line since (DECISIONS.md 2026-11-15, *the last part on another disk*); 7,720 B was older than its frames (corrected). The set's setup asking for a part is **5,304 B** (5,240 B before *the set code out of the resident link*, whose `SegSetup` holds the destination and then calls `SegSetupSet`; 5,224 B before 2026-12-01): `main` 126 → `ExtractOne` 1,488 → `ovl_segsetup`'s `ovl_main` 68, `SegSetup` inlined in it → `SegSetupSet` 594 → `SegAskUser`'s 3,028, the image's frames by `-fstack-usage` with `mkoverlay.sh`'s flags |
+| shell plus engine | — | **8,786 B** of the 12,220 B stack, static (`--shell`, 2026-12-27; the frames below are 2026-12-01's, when it was 8,572 B, DECISIONS.md *the set code out of the resident link*; 8,584 B before it, *the set read ahead whole*, and 8,416 B on the tree before that, to which the 8,228 B of 2026-11-27 had gone stale — corrected): `main` 126 → `ExtractOne` 1,616 → `unc_extract_segments` 204 → the hook shims, which the tool unions (`mseg_scan` 1,244, twice) → `seg_read` → `seg_open` → `fio_read` 116, opening a held part again → `SegReopen` 48 → `seg_need` 148 (160 before `cache_take` joined it in the image) → `SegAskUser` 740 → `SegScanDir` → `SegPartOf` 484 → `unc_segment_describe_as` → `mseg_scan` 1,244; the ROM's frames under Standard File are not in it (*What the stack actually uses*). 7,842 B at 14113bfc, where `SegAskUser` was inlined into `seg_need` (740 B); its address in `gSegSetupFns` keeps it out of line since (DECISIONS.md 2026-11-15, *the last part on another disk*); 7,720 B was older than its frames (corrected). The set's setup asking for a part is **5,304 B** (5,240 B before *the set code out of the resident link*, whose `SegSetup` holds the destination and then calls `SegSetupSet`; 5,224 B before 2026-12-01): `main` 126 → `ExtractOne` 1,488 → `ovl_segsetup`'s `ovl_main` 68, `SegSetup` inlined in it → `SegSetupSet` 594 → `SegAskUser`'s 3,028, the image's frames by `-fstack-usage` with `mkoverlay.sh`'s flags |
 
 Zip's chains, `tools/stack_depth.py`, 2026-11-09: `unc_zip_extract` is
 **1,560 B** (1,552 by `-fstack-usage`; 1,464 B on 2026-10-08, 1,540 B on

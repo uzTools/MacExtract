@@ -177,7 +177,6 @@ review of 2026-12-23*); none has a repro, so none is a defect yet.
 
 | what | read in | what would close it |
 |---|---|---|
-| The 20 KB Toolbox reserve may not be held while a set's read-ahead block exists: a decoder allocating after the block is taken can use all 36 KB (with Shrink's 24 KB table live, 12 KB is left, by the code), and a part dialog asked mid-entry would find less. A dialog short of room bombs (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*, another cause) | `mal_alloc`, `kCacheKeep` | a spanned zip with a Shrink entry, too large to hold, on `mv-512Ke`, its third disk put in mid-run |
 | A Cancel click or Cmd-. made just before a dialog comes up is lost | `WaitForFront` discards `DialogSelect`'s item | timing one on an emulator |
 
 Measured and left. **DiskDoubler**: a stored method-10 block's XOR is not compared (no genuine

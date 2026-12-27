@@ -753,6 +753,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the reload nobody checked) — a set whose release could not read the bundle again was called through NULL; it ends in "memory" now, and a set's format is no longer read from its freed block: resident +32 B
 - 2026-12-27 (the free space that stopped at 31,744 blocks) — the destination dialog asked `PBGetVInfo`, which answers no more than 31,744 free blocks, and cut the block size to 16 bits: a disk with room read "Too big"
 - 2026-12-27 (the open files past the 63rd) — `SegVolBusy` reads the list of open files to its end: it stopped at the 63rd, and a disk with a later one open would have been ejected; 0 B
+- 2026-12-27 (the 12 KB left for a dialog) — a set's held parts are given up before the part dialog instead of just after it: beside them Shrink's table left it 12 KB, and it needs more than 9; resident 0 B, `ovl_segrun` +28 B
 
 ---
 
@@ -31316,3 +31317,31 @@ would not go*).
 **Changed without the repro, by the maintainer's choice.** The loop ends at
 the first error, so its bound was only a stop; it is 32,766 now. No test here
 opens 64 files: what the suites say is that nothing else moved.
+
+## 2026-12-27 (the 12 KB left for a dialog) — a set's held parts are given up before the part dialog instead of just after it: beside them Shrink's table left it 12 KB, and it needs more than 9; resident 0 B, `ovl_segrun` +28 B
+
+**Claim (measured, System 6.0.8 on `mv-512Ke`).** The read-ahead leaves
+36,864 B free, a decoder may take of it without the block being given up, and
+Shrink's 24,576 B fit. A zip in four 64 KB parts, one Shrink entry across them,
+part 3 on another disk: the dialog came up with 12,356 B free and 137,249 held.
+
+| free at the dialog | System's dialog code in memory | purged first (12,806 B) |
+|---|---|---|
+| 12 KB, what the set leaves | extracted | extracted |
+| 9 KB | extracted | no dialog, nothing extracted |
+| 6 KB | extracted | "Standard File not present" |
+| 3 KB | extracted | not run |
+
+So no set here bombs: about 3 KB is the margin, on this System alone. By the
+code no other zip decoder leaves less (Reduce and Implode take under 10 KB,
+deflate's window does not fit and the block goes).
+
+**The fix.** `seg_need` gives the held parts up before it asks. Opening the
+part asked for dropped them anyway (`cache_part`), so no disk is read twice for
+it (code-read). The same set then has 178,752 B free at the dialog. The asks
+`SegFill` and the setup make keep what they hold: no decoder's table is taken
+after the block by then (code-read).
+
+**What tests it.** Nothing in the suites can fail without it, since the margin
+holds. The set, its maker and the walk are in
+`~/.cache/macextract/specimens/shrink-span/`.
