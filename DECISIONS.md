@@ -759,6 +759,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the two splitters) — Split & Join's and SplitIt!'s pieces join, read from the programs' own code; the pieces they really cut showed a byte the code never writes; both in the sniffer's image, 0 B resident; helpers for both and for Diamond
 - 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
 - 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
+- 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
 
 ---
 
@@ -31557,3 +31558,46 @@ has not.
 **Not taken.** A dummy `adler32`, 700 B more (11,226 B, built): only a zlib
 wrapper calls it, and nothing here opens one, but it would be a function of
 ours standing in for zlib's own.
+
+## 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
+
+**Claim (measured, `mv-512Ke`, System 6.0.8, against 8171c60c).** The figures
+of *the 1,224 bytes a 512Ke had left* are a stripped System's. With a larger
+System heap (`interactive.py --sysheap-extra`, what INITs and drivers do), and
+a StuffIt archive chosen in the Open dialog:
+
+| free at launch, the bundle in memory | before | now |
+|---|---|---|
+| 31.8 KB (stripped), 22 KB | opens | opens |
+| 20.6 to 12.5 KB | "out of memory", "Standard File not present", a frozen screen; at some levels it opens | opens, down to 19.6 KB; below, the message |
+| a folder of 200 files, 25.7 KB | an empty list, no way on | opens |
+| the bundle does not fit | nothing says so | the message |
+
+Each level gave the same screen twice. What Standard File takes grows with the
+folder it lists, so no figure checked at launch rules the bomb out.
+
+**Taken: a grow zone procedure** (`mac/ovl_load_eager.c`, `ovl_grow`),
+installed only while a dialog is up before the release. The images after the
+setup's go, in place; the sniffer, the destination dialog, which may be
+running, and the setup stay. `ovl_back` reads the bundle again: a disk read,
+and on one floppy drive perhaps a swap, only where there was a bomb. If it does
+not fit, ALRT 137, for which the bundle's own room is free.
+
+**The dialog's count** took its 8 KB stack and the reader's buffers whatever
+was left. It takes only what is free now, ends if the reader is lent, and gives
+its stack back when it ends. On a stripped 512Ke the "Size" line, which
+8171c60c had just room for, is not shown; 1 MB and System 7.0.1 show it.
+
+**Evidence.** Twelve levels to 49 KB more System heap: New Folder and an
+extraction, or the message, no bomb. Cancel and the archive chosen again, six
+levels, 1 MB, System 7.0.1. The DiskDoubler and SplitIt! sets floppy by floppy
+on `mv-512Ke-1d`, six levels each, byte-exact. The host lane lends and takes
+back a bundle under four mutants, each caught.
+
+**Costs.** Resident +224 B, `ovl_destdlg` +212 B. No tier's tally moves.
+
+**Not taken.** A least figure at launch (+44 B): below 22 KB it refuses
+Macintoshes that work, and a long folder still bombs above it.
+
+**What it cannot do.** A count cut short leaves the reader's buffers allocated.
+A bomb before the application's own code runs is the System's.

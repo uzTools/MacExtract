@@ -54,6 +54,7 @@
 #include "toolbox/Dialogs.h"
 
 long ovlbox_reads, ovlbox_flushes, ovlbox_moves, ovlbox_handles;
+GrowZoneUPP ovlbox_growzone;
 long ovlbox_reserves, ovlbox_reserved;
 
 static int gShuffle = 1;

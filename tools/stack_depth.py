@@ -464,6 +464,8 @@ TAKEN_OK = [
      "gSegSetupFns: the set-up dialog image's host table"),
     ("macextract_mac.c", r"^[A-Z0-9]+$", "a Toolbox filter or user-item "
      "proc (pascal, upper case): called by the ROM, not modelled"),
+    ("ovl_load_eager.c", r"^OVL_GROW$", "the grow zone procedure: called by "
+     "the Memory Manager while a dialog is up, before the engine runs"),
     ("mac_start.c", r".", "the startup's own entry"),
     ("ovl_segrun.c", r"^(Seg|seg_|unc_extract_segments)", "gX: the set code's exports to the "
      "application and the setup image"),

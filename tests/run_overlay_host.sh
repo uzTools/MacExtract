@@ -122,12 +122,12 @@ INC="-Iinclude -Isrc -Imac -Itools/overlay -Itests/ovlbox -Itests/ovlbox/toolbox
 # UNC_AT_BUDGET is what defines gWantedAfterRelease/gKeepFail/gFlushHas/
 # gFlushCalls — the probe fields a Macintosh only shows on its completion
 # alert. Here they are assertions.
-DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer"
+DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_LEND_AFTER=OVL_ID_SNIFF"
 # The sink lane does NOT define UNC_AT_BUDGET: in mac/macextract_mac.c that
 # switch turns on a heap probe built out of ApplicationZone, LMGetApplLimit and
 # MaxBlock, which the mock Toolbox does not carry and which has nothing to do
 # with overlays. The loader test is where those fields are read.
-SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer"
+SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_LEND_AFTER=OVL_ID_SNIFF"
 
 build_loadtest() {   # <out> <loader.c> <extra-defs> <cc...>
     out=$1; loader=$2; extra=$3; shift 3
@@ -384,7 +384,7 @@ echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? six breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
+    echo "overlay-host: can it fail? nine breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -432,9 +432,19 @@ if [ "$1" = "--mutate" ]; then
         "    ovl_flush_code();
 }
 
-/* Called from main()" "}
+/* While a dialog" "}
 
-/* Called from main()"
+/* While a dialog"
+    # The bundle lent to a dialog (DECISIONS.md 2026-12-28).
+    mutate "the loan cuts into the sniffer" mac/ovl_load_eager.c \
+        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
+        "SetHandleSize(gBundle, (Size)end);" "SetHandleSize(gBundle, (Size)end - 4);"
+    mutate "the bundle is not read again after a loan" mac/ovl_load_eager.c \
+        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
+        "        return ovl_reload();" "        return 1;"
+    mutate "the grow zone procedure outlives the dialog" mac/ovl_load_eager.c \
+        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
+        "    SetGrowZone(NULL);" ""
     # An image left unlocked, which the mock's compacting heap then moves.
     mutate "the lazy loader does not lock" mac/ovl_load_lazy.c "" \
         $B/manifest_lazy.txt ovl_load_lazy.c \

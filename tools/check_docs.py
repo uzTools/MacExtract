@@ -38,7 +38,7 @@ Twelve of them, all cheap enough to run first in ci.sh:
    the release notes verbatim and it is generated, so prose edited in the
    script reaches the download page only when somebody re-runs it. The
    BINARY beside it is ci.sh's job, which a docs-only change does not run.
-8. The five figures CLAUDE.md advertises for the session-start reading
+8. The five figures CLAUDE.md advertises for the three status files
    are what those documents currently weigh. The total was "7.5k
    tokens" from 2026-08-26 to 2026-09-26 while the files under it
    doubled, and the pass that re-measured it left the next figure in
@@ -397,7 +397,7 @@ SIZE_CLAIMS = (
     # regex over CLAUDE.md, what it measures, how to say it
     # `K` allows the bolding and the tilde these figures are written with,
     # so that emphasising one does not silently stop it being checked.
-    (r"session-start reading is " + K, "total", "the three files together"),
+    (r"those three are " + K, "total", "the three files together"),
     (r"\bPROGRESS " + K, "PROGRESS.md", "PROGRESS.md's opening paragraph"),
     (r"\bOPEN_ITEMS " + K, "OPEN_ITEMS.md", "OPEN_ITEMS.md"),
     (r"BLOCKERS' \*Status\* " + K, "blockers-head",
@@ -410,8 +410,8 @@ SIZE_CLAIMS = (
 def _measured_sizes():
     """Characters, per the five figures CLAUDE.md quotes."""
     blockers = (ROOT / "BLOCKERS.md").read_text()
-    # Since 2026-12-19 a session reads PROGRESS.md's opening paragraph and
-    # BLOCKERS.md's *Status* only (CLAUDE.md, *Where things stand*).
+    # What is read of PROGRESS.md is its opening paragraph, and of
+    # BLOCKERS.md its *Status* (CLAUDE.md, *Where things stand*).
     cut = blockers.index(WITHDRAWN_HEAD)
     head = blockers[:blockers.index(STATUS_END)]
     archive = blockers[cut:]

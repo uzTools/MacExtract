@@ -50,6 +50,9 @@ Ptr NewPtr(Size n) { return (Ptr)malloc((size_t)n); }
 void DisposePtr(Ptr p) { free(p); }
 int ovl_reload(void);
 int ovl_spent(void);
+void ovl_lend(void);
+int ovl_back(void);
+extern short gOvlCut;
 unsigned long ovl_be32(const unsigned char *p);
 unsigned short ovl_be16(const unsigned char *p);
 void ovl_fixup(unsigned char *base, unsigned long size, long delta);
@@ -454,6 +457,53 @@ int main(int argc, char **argv)
         free(raw);
         CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) == NULL,
               "the second release kept the first archive's decoder");
+    }
+
+    /* The bundle lent to a dialog (ovl_lend): taken, the sniffer's image is
+     * whole where it was and the block ends with it; ovl_back reads the
+     * bundle again, or says there is none where it cannot. */
+    {
+        OverlayEntry e;
+        long full = ovlbox_resource_len(OVL_ID_BUNDLE), got;
+        long rawlen = 0, handles0, reads0;
+        unsigned char *raw;
+        int k;
+        CHECK(ovl_reload() != 0, "no bundle to lend");
+        handles0 = ovlbox_handles;
+        ovl_lend();
+        reads0 = ovlbox_reads;
+        CHECK(ovl_back() != 0 && ovlbox_reads == reads0,
+              "a loan nobody took read the bundle again");
+        CHECK(ovlbox_growzone == NULL, "the procedure outlived the dialog");
+        for (k = 0; k < 2; k++) {
+            ovl_lend();
+            e = ovl_image(OVL_ID_SNIFF);
+            got = ovlbox_growzone(1000);
+            CHECK(got > 0 && gOvlCut, "nothing was given to the dialog");
+            CHECK(ovlbox_growzone(1000) == 0, "the tail was given twice");
+            raw = raw_image(rawdir, OVL_ID_SNIFF, &rawlen);
+            CHECK(ovl_image(OVL_ID_SNIFF) == e, "the sniffer moved");
+            if (e && raw) check_relocs("lent", OVL_ID_SNIFF,
+                                       (const unsigned char *)e, raw, rawlen);
+            CHECK(e && raw && !memcmp((const unsigned char *)e + rawlen - 4,
+                                      raw + rawlen - 4, 4),
+                  "the cut took the sniffer's last bytes");
+            free(raw);
+            reads0 = ovlbox_reads;
+            ovlbox_no_room = k;
+            if (k == 0) {
+                CHECK(ovl_back() != 0 && ovlbox_reads == reads0 + 1,
+                      "the bundle was not read again after the loan");
+                CHECK(got < full && ovl_image(OVL_ID_LZH) != NULL && !gOvlCut,
+                      "an image that was lent is not back");
+                CHECK(ovlbox_handles == handles0, "the loan left a handle");
+            } else
+                CHECK(ovl_back() == 0 && ovl_spent(),
+                      "no room for the bundle was not said");
+        }
+        ovlbox_no_room = 0;
+        CHECK(ovl_reload() != 0, "the bundle did not come back");
+        ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
     }
 
     /* The layer under an envelope whose peek named the wrong format

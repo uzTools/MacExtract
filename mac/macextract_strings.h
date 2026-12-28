@@ -43,6 +43,10 @@
 #define S_NO_RELOAD         "MacExtract could not get ready for the next " \
                             "archive. Open it again."
 
+/* The Macintosh has too little memory left for MacExtract to run. */
+#define S_NO_MEMORY         "Not enough memory for MacExtract. Quit other " \
+                            "programs, or turn off extensions and restart."
+
 /* A part of a segmented archive was not found. ^0 is
  * `Part <N> of "<name>"`, ^1 is S_SEG_LEFT_* or empty. */
 #define S_SEG_FIND          "Find\0xC9"

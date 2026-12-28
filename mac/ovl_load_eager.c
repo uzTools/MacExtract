@@ -75,6 +75,55 @@ static void ovl_bundle_fixup(void)
     ovl_flush_code();
 }
 
+/* While a dialog is up the bundle's tail is lent to the Memory Manager. The
+ * whole bundle is in memory then, and Standard File and the Dialog Manager
+ * answer a refused allocation with a bomb: on a 512Ke under System 6.0.8 with
+ * some 10 KB of INITs, or a folder of a few hundred files, "out of memory",
+ * "Standard File not present" or a frozen screen (DECISIONS.md 2026-12-28,
+ * *the bundle lent to the dialogs*). The Memory Manager calls this before it
+ * refuses: what is after the setup image goes, in place, and the sniffer,
+ * the destination dialog (which may be running) and the setup stay where they
+ * are. ovl_back reads it all again.
+ *
+ * Installed only around the dialogs (ovl_lend), before anything is released: a
+ * decoder that is running must not lose its own code, and none is asked for
+ * until ovl_back, so the directory may name what has gone (the dialog's count
+ * looks at gOvlCut first). Any answer but 0 has the Memory Manager try again
+ * (Inside Macintosh II, *Grow Zone Operations*). */
+#ifndef OVL_LEND_AFTER
+#define OVL_LEND_AFTER OVL_ID_SEGSETUP  /* tests/ovlbox has no shell image */
+#endif
+short gOvlCut;
+static pascal long ovl_grow(Size need)
+{
+    long a5 = SetCurrentA5(), end = 0;
+    const unsigned char *e;
+    (void)need;
+    if (!gOvlCut && (e = ovl_entry(OVL_LEND_AFTER)) != NULL) {
+        end = (long)(ovl_be32(e + 4) + ovl_be32(e + 8));
+        SetHandleSize(gBundle, (Size)end);
+        gOvlCut = 1;
+    }
+    SetA5(a5);
+    return end;
+}
+
+void ovl_lend(void)
+{
+    SetGrowZone(NewGrowZoneUPP(ovl_grow));
+}
+
+int ovl_back(void)
+{
+    SetGrowZone(NULL);
+    if (gOvlCut) {
+        gOvlCut = 0;
+        DetachResource(gBundle);     /* ovl_reload disposes of it */
+        return ovl_reload();
+    }
+    return gBundle != NULL;
+}
+
 /* Called from main() while the boot disk is certainly in. */
 void ovl_preload(void)
 {

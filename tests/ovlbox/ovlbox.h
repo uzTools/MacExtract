@@ -39,6 +39,7 @@ extern long ovlbox_reads;        /* GetResource calls that hit the "disk"   */
 extern long ovlbox_flushes;      /* HWPriv/FlushCodeCache calls             */
 extern long ovlbox_moves;        /* relocatable blocks moved by the mock    */
 extern long ovlbox_handles;      /* handles currently allocated             */
+extern GrowZoneUPP ovlbox_growzone;  /* what SetGrowZone was given     */
 extern long ovlbox_reserves;     /* ReserveMem calls                        */
 extern long ovlbox_reserved;     /* ...and the size the last one asked for  */
 extern long ovlbox_alerts;       /* StopAlert calls                         */

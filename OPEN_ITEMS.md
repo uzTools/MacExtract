@@ -199,17 +199,41 @@ for*). Left:
 
 ## The bundle on a 512Ke
 
-**10,060 B of growth are left** before the destination dialog has too little
+**9,624 B of growth are left** before the destination dialog has too little
 memory on a 512Ke under System 6.0.8 (`tools/check_app_size.py`, which fails
 then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left* and *the
-switches zlib lost in the bundle*). A format costs 2 to 9 KB. What would close
-it: the decoders' images kept packed in the bundle, and those the plan keeps
-unpacked after the release. Not started. Upper bounds, for the 221,516 B of
-images that are neither the sniffer nor the shell's: 155,844 B deflated one by
-one, 147,325 with an optimal LZ parse that has the sniffer as its dictionary
-(ESTIMATE, a cost model and no packer). Cheaper and smaller: the code two
-images carry each, Compact Pro's forks in `ovl_dd` and the sidecars in
-`ovl_zip`, as shared images, about 5.5 KB (ESTIMATE).
+switches zlib lost in the bundle*). A format costs 2 to 9 KB. INITs
+and drivers come off the same figure, which is a stripped System's. Past it
+nothing bombs: the dialog borrows the decoders' memory, and they are read again
+(DECISIONS.md 2026-12-28, *the bundle lent to the dialogs*).
+
+**What would close it: the decoders' images packed in the bundle.** Not
+started. Sizes are ESTIMATES, a cost model and no packer, for the 221,516 B of
+images that are neither the sniffer nor the shell's:
+
+| packed one by one | B |
+|---|---|
+| deflate | 155,844 |
+| an optimal LZ parse, bit-aligned (ZX0's kind) | 160,468 |
+| **the same, with the sniffer's image as its dictionary** | **147,325** |
+
+- **The dictionary** is in memory, unpacked, whenever a decoder is wanted. Its
+  relocated longs and its `.data` are not what the file holds, and the packer
+  may not refer to them: the last row is a little low for that.
+- **The unpacker** goes in the sniffer's image: nothing is unpacked once the
+  sniffer is released. Resident: only "is this image packed" and the call.
+- **At the release** everything kept is unpacked before `ovl_pack` moves
+  anything, or the move overwrites the unpacker while it runs.
+- **Before the release** the dialog's count and the envelope peek run readers,
+  so an image is unpacked on demand there, without leaving a hole under the
+  engine's heap, and once: an image keeps its `.data`.
+- **First step**: a packer and an unpacker, timed on `mv-4M-1x`. Unmeasured
+  so far: the time (a guess, under 1 s for what one archive keeps) and what a
+  floppy launch gains by reading some 74 KB less.
+
+Cheaper and smaller: the code two images carry each, Compact Pro's forks in
+`ovl_dd` and the sidecars in `ovl_zip`, as shared images, about 5.5 KB
+(ESTIMATE). The image header's byte of shared-image bits is full.
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 

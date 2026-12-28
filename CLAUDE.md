@@ -15,9 +15,9 @@ completed milestones.**
 
 | file | holds | read it |
 |---|---|---|
-| `PROGRESS.md` | status, then one line per milestone | its opening paragraph at session start; grep the table for a milestone |
-| `OPEN_ITEMS.md` | Part 1 out of scope, Part 2 still missing and what closes each | at session start |
-| `BLOCKERS.md` | *Status* (tier results); *What is true* (load-bearing facts, upstream reports); then every **withdrawn claim** and its cost | *Status* at session start; the rest when re-testing a claim or touching the shell's glue |
+| `PROGRESS.md` | status, then one line per milestone | its opening paragraph for the status; grep the table for a milestone |
+| `OPEN_ITEMS.md` | Part 1 out of scope, Part 2 still missing and what closes each | for "what's next", its headings (`grep '^##'`); then the item in hand |
+| `BLOCKERS.md` | *Status* (tier results); *What is true* (load-bearing facts, upstream reports); then every **withdrawn claim** and its cost | *Status* before a sweep or a release; the rest when re-testing a claim or touching the shell's glue |
 | `FORMATS.md` | format × status × peak RAM, every per-fixture table | for a number |
 | `DECISIONS.md` | why anything is the way it is, with a Contents index | via the index, one entry |
 | `TESTING.md` | how each suite works and what it cannot see | before changing a suite |
@@ -25,7 +25,13 @@ completed milestones.**
 | `MANUAL_TESTS.md` | what needs hardware, software or an account this machine lacks | when something needs one |
 | `RELEASING.md` | the release procedure | only when asked to release |
 
-The session-start reading is **~6.6k tokens** (PROGRESS 0.1k,
+**Read what the task needs, and narrowly.** A session holds some 50k tokens
+before it opens a file, and nothing here is read just for starting one.
+`grep -n` for the place, then that range; one DECISIONS entry, not its
+neighbours; no output over ~150 lines, long lines through `cut -c1-200`; a
+suite's log by its verdict and its failures.
+
+Read whole, those three are **~6.6k tokens** (PROGRESS 0.1k,
 OPEN_ITEMS 4.9k, BLOCKERS' *Status* 1.6k); BLOCKERS'
 withdrawn-claims archive is another **~44k**, reference only. ESTIMATES at 4 characters per token,
 held by `check_docs.py` at 25 % drift: re-measure when you touch these files.

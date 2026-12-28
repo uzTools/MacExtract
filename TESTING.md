@@ -66,7 +66,7 @@
    DECISIONS.md's Contents index lists every `## ` entry in file order;
    no document cites another by line number; the version agrees in the
    three places it is written; every `synthetic:` fixture in SOURCES.md
-   regenerates the bytes recorded there; the five session-start sizes
+   regenerates the bytes recorded there; the five status-file sizes
    CLAUDE.md advertises (four characters per token, tolerance 25 % or
    half a thousand); the number of smells BLOCKERS.md claims, counted
    from the list; and:

@@ -79,6 +79,21 @@ resource 'DITL' (135, purgeable, preload) {
     }
 };
 
+/* Too little memory to run, said at launch (main, kLaunchFree). */
+resource 'ALRT' (137, purgeable, preload) {
+    { 90, 100, 190, 412 }, 137, {
+        OK, visible, sound1, OK, visible, sound1,
+        OK, visible, sound1, OK, visible, sound1
+    }, noAutoCenter
+};
+
+resource 'DITL' (137, purgeable, preload) {
+    {
+        { 68, 232, 88, 292 }, Button { enabled, S_BTN_OK };
+        { 12, 64, 60, 300 }, StaticText { disabled, S_NO_MEMORY };
+    }
+};
+
 /* "Locate part N" alert, for a segmented archive whose next part was not
  * found beside the one that was opened. Three buttons, in the order the
  * code tests them (kSegFindItem..kSegCancelItem in macextract_mac.c):

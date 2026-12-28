@@ -68,10 +68,12 @@ SYS_FOLDER = "System Folder"
 KEEP = {"System", "Finder"}     # everything else in the System Folder goes
 
 # Boot block layout (Inside Macintosh II-83, "The Boot Blocks"): a chain of
-# Str15 fields naming the files the ROM loads. Only the shell is touched.
+# Str15 fields naming the files the ROM loads, then the sizes it starts with.
+# Only the shell is touched, and the System heap's size when asked.
 BB_SHELL_LEN = 0x1A             # Pascal length byte of bbShellName
 BB_SHELL_STR = 0x1B             # its 15 bytes of text
 BB_FIELD_MAX = 15
+BB_SYSHEAP = 0x86               # bbSysHeapSize, a long: 128 KB on 6.0.8 and 7.0.1
 
 
 class HFS:
@@ -259,6 +261,11 @@ def patch_boot_blocks(image, shell_name):
             raise SystemExit("mkboot: not a bootable Mac image (no 'LK' signature)")
         bb[BB_SHELL_LEN] = len(name)
         bb[BB_SHELL_STR:BB_SHELL_STR + BB_FIELD_MAX] = name.ljust(BB_FIELD_MAX, b"\0")
+        # A larger System heap leaves an application less, as INITs and
+        # drivers do (interactive.py --sysheap-extra).
+        extra = int(os.environ.get("UNC_SYSHEAP_EXTRA", "0"))
+        size = int.from_bytes(bb[BB_SYSHEAP:BB_SYSHEAP + 4], "big") + extra
+        bb[BB_SYSHEAP:BB_SYSHEAP + 4] = size.to_bytes(4, "big")
         f.seek(0)
         f.write(bb)
 

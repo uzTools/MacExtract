@@ -214,6 +214,7 @@ typedef struct {
     void *(*alloc)(void *ctx, uint32_t n);
     void  (*free)(void *ctx, void *p);
     long *shortBy;
+    const short *cut;  /* the readers went to the dialog (ovl_lend): no count */
 } OvlDestArgs;
 
 /* One struct for every entry, because the entry signature is fixed. Fields

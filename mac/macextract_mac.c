@@ -71,6 +71,7 @@
 #define kAppleMENU      129     /* About MacExtract..., its only item */
 #define kAboutALRT      134
 #define kNoReloadALRT   135     /* the next archive's decoders: no room */
+#define kNoMemoryALRT   137     /* no room to run at all */
 
 /* Extra stack over the 8 KB default, giving a 12 KB stack.
  *
@@ -4100,6 +4101,7 @@ static int AskDest(short *vol, int kind, UncFormat f, short refNum,
             a.alloc = mal_alloc;
             a.free = mal_free;
             a.shortBy = &gShortBy;
+            a.cut = &gOvlCut;
             if (!e(NULL, OVL_DEST_ASK, &a, NULL)) return 0;
             *vol = a.vol;
             gRead = a.read;
@@ -4338,8 +4340,19 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             /* What the dialog counts: nothing for a set or a zip's
              * family (OvlDestArgs). */
             int kind = !(famSplit || famZip || segOK);
-            if (!AskDest(&outVol, kind, extractedAs, refNum, fileSize,
-                         inVol)) {
+            int go;
+#ifdef UNC_AT_OVERLAY
+            ovl_lend();
+#endif
+            go = AskDest(&outVol, kind, extractedAs, refNum, fileSize, inVol);
+#ifdef UNC_AT_OVERLAY
+            /* Cancelled, what was lent stays so for the Open dialog. */
+            if (go) go = ovl_back();
+#ifdef UNC_SHELL_IMAGES
+            if (go && x) x = SegRun();      /* read again, it may have moved */
+#endif
+#endif
+            if (!go) {
                 if (refNum) FSClose(refNum);
                 gDestCancel = true;
                 return UNC_ERR_ABORTED;
@@ -7224,6 +7237,7 @@ int main(void)
      * costs the engine*) — on this target, "which main()?" is a question
      * worth asking of every launch-time call. */
     { extern void ovl_preload(void); ovl_preload(); }
+    ovl_lend();                 /* to the Toolbox's start too */
 #endif
 
     InitGraf(&qd.thePort);
@@ -7275,6 +7289,9 @@ int main(void)
          * its decoders between archives of one list and quits after an
          * archive chosen in Standard File, below. */
         Boolean fromSF = !DropNext(&reply.vRefNum, reply.fName);
+#ifdef UNC_AT_OVERLAY
+        ovl_lend();
+#endif
         if (fromSF) {
 #ifdef UNC_AT_STACK
             SFPGetFile(where, "\p", NULL, -1, NULL, NewDlgHookProc(SFHook),
@@ -7285,7 +7302,15 @@ int main(void)
 #endif
             if (!reply.good) break;
         }
-
+#ifdef UNC_AT_OVERLAY
+        /* No decoders, and no room for them: said, where the next dialog
+         * would have bombed. What they took is free for the alert. */
+        if (!ovl_back()) {
+    noMemory:
+            StopAlert(kNoMemoryALRT, NULL);
+            break;
+        }
+#endif
 
         /* Both refNums are working directories on System 7 and later
          * and plain volume refNums on System 6; dirID 0 is correct for
@@ -7300,6 +7325,10 @@ int main(void)
          * comes back; handed over by the Finder, back to the Finder. */
         if (gDestCancel) {
             gDestCancel = false;
+#ifdef UNC_AT_OVERLAY
+            { extern int ovl_spent(void);
+              if (ovl_spent()) goto noMemory; }  /* ExtractOne's ovl_back */
+#endif
             if (fromSF) continue;
             break;
         }

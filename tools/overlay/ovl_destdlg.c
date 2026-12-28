@@ -92,6 +92,10 @@ static struct {
 #define LM_STKLOWPT  (*(volatile long *)0x110L)
 #define LM_TICKS     (*(volatile unsigned long *)0x16AL)
 #define COUNT_STACK  8192L      /* the count's stack */
+/* The count takes only what is free, and leaves this: an allocation refused
+ * would have the bundle's tail given to it (mac/ovl_load_eager.c, ovl_grow),
+ * and with it the reader that is counting. */
+#define COUNT_FITS(n) (MaxBlock() >= (long)(n) + 512)
 #define COUNT_SLICE  3UL        /* ticks of counting per null event */
 #define COUNT_SHOW   20UL       /* ticks between redraws of the total */
 
@@ -296,9 +300,12 @@ static void CountFork(uint32_t bytes)
     if (bytes == 0 || S.kind == 0) return;
     S.bytes += bytes;
     if (S.n >= S.cap) {
-        if (!S.units) S.units = NewHandle(0);
-        if (S.units) SetHandleSize(S.units, (long)(S.cap + 128) * 4);
-        if (!S.units || MemError() != noErr) {
+        if (COUNT_FITS((S.cap + 128) * 4)) {
+            if (!S.units) S.units = NewHandle(0);
+            if (S.units) SetHandleSize(S.units, (long)(S.cap + 128) * 4);
+        } else
+            S.kind = 0;
+        if (S.kind == 0 || !S.units || MemError() != noErr) {
             S.kind = 0;
             return;
         }
@@ -392,6 +399,11 @@ static int32_t cs_read(void *ctx, void *buf, int32_t len)
     return (int32_t)cnt;
 }
 
+static void *cs_alloc(void *ctx, uint32_t size)
+{
+    return COUNT_FITS(size) ? S.a->alloc(ctx, size) : NULL;
+}
+
 /* The listing: the archive read from its start through a FileIO of the
  * count's own, the engine allocating through the application's allocator
  * with a budget of its own, as an extraction's is taken. */
@@ -417,7 +429,7 @@ static int32_t CountList(UncSink *sk, UncProgress *pg)
     ma.budget = ma.initial = ma.lowmark = 0;
     ma.taken = 0;
     al.ctx = &ma;
-    al.alloc = S.a->alloc;
+    al.alloc = cs_alloc;
     al.free = S.a->free;
     for (i = 0; i < sizeof opt; i++) ((char *)&opt)[i] = 0;
     opt.list_only = 1;
@@ -459,7 +471,7 @@ static void CountStart(void)
     long a5;
     short i;
     S.co = 2;                   /* unless the stack is had */
-    S.stack = NewPtr(COUNT_STACK);
+    S.stack = COUNT_FITS(COUNT_STACK) ? NewPtr(COUNT_STACK) : NULL;
     if (!S.stack) {
         S.kind = 0;
         return;
@@ -505,11 +517,20 @@ static Boolean ArchiveOnline(void)
     pb.volumeParam.ioVDrvInfo = 1;  /* a 64K ROM's MFS call does not set it */
     return PBHGetVInfoSync(&pb) == noErr && pb.volumeParam.ioVDrvInfo != 0;
 }
+/* The dialog took the bundle's tail, and with it the reader: a count that
+ * was running cannot go on, nor unwind. What it had allocated but its stack
+ * stays allocated. */
+static void CountLost(void)
+{
+    if (S.co != 2) S.kind = 0;
+    S.co = 2;
+}
 /* On each null event: start, or give the count a slice while its archive
  * is online; the total is written every COUNT_SHOW ticks while it runs,
  * and once when it ends. */
 static void CountIdle(DialogPtr d)
 {
+    if (*S.a->cut) CountLost();
     if (S.co == 0) {
         if (S.kind) CountStart();
         else S.co = 2;          /* nothing to count: written once */
@@ -517,6 +538,10 @@ static void CountIdle(DialogPtr d)
     if (S.co == 1) {
         S.paused = !ArchiveOnline();
         if (!S.paused) CountSlice();
+    }
+    if (S.co == 2 && S.stack) {     /* the dialog may want it */
+        DisposePtr(S.stack);
+        S.stack = NULL;
     }
     if (S.co == 2 ? !S.shown : LM_TICKS - S.shownAt >= COUNT_SHOW) {
         if (S.co == 2) S.shown = 1;
@@ -527,6 +552,7 @@ static void CountIdle(DialogPtr d)
  * engine unwinding as from any abort, and gives its memory back. */
 static void CountEnd(void)
 {
+    if (*S.a->cut) CountLost();
     S.stop = 1;
     while (S.co == 1) CountSlice();
     if (S.stack) { DisposePtr(S.stack); S.stack = NULL; }

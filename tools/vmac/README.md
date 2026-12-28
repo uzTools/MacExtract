@@ -2653,6 +2653,12 @@ see:** a real set (none here is complete), a real one-drive Mac (Mini vMac
 puts each inserted disk in a drive of its own, MANUAL_TESTS.md, *A real 68000 Mac*), and
 Finder info beyond type and creator.
 
+**`--sysheap-extra BYTES`** boots any `interactive.py` phase with a larger
+System heap (the boot blocks' `bbSysHeapSize`), which leaves the application
+less, as INITs and drivers do. System 6.0.8 grows its own by some 11 KB on a
+512Ke, so only what is asked past that counts. What it cannot show: an INIT's
+patches, or a heap an INIT has broken up.
+
 **`--named zip` needs a fixture larger than 64 KB.** `zip -s 64k` marks an
 archive split whatever its size, so a smaller payload makes one `Aset.zip` and
 no `Aset.z01`, and the application correctly answers *"This archive has more

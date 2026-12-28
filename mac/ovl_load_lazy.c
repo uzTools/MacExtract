@@ -30,6 +30,11 @@
  * when it grew by 28 B for seven more images and was cut instead. A missing
  * image is asked for again each time, which costs the Resource Manager's
  * lookup and nothing else. */
+/* Nothing is held while a dialog is up, so nothing is lent. */
+short gOvlCut;
+void ovl_lend(void) { }
+int ovl_back(void) { return 1; }
+
 void ovl_preload(void)
 {
 }

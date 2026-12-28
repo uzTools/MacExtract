@@ -93,6 +93,17 @@ int ovl_spent(void);
  * was given back, so always nonzero. */
 int ovl_reload(void);
 
+/* Around a dialog, before the release: ovl_lend lets the Memory Manager take
+ * most of the bundle rather than refuse the dialog an allocation, and ovl_back
+ * ends that and reads the bundle again if it was taken (gOvlCut). ovl_back is
+ * 0 if there is no bundle, not read at launch or no room for it now: then
+ * nothing can be opened. No image but the three the cut leaves (the sniffer,
+ * the destination dialog, a set's setup) may run between the two. Lazy: nothing
+ * is held, nothing is lent. */
+extern short gOvlCut;
+void ovl_lend(void);
+int ovl_back(void);
+
 /* The host the images are called with (mac/ovl_shim.c), and its `call`:
  * image `id` entered at `which`, or UNC_ERR_MEM where it cannot be had. */
 extern const OverlayHost gOvlHost;

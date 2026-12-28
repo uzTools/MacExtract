@@ -4109,6 +4109,9 @@ def main():
                     help="--cancel-tap: launch from the Finder, as --e2e "
                          "does; System 3.0 needs it (it ignores the shell "
                          "name)")
+    ap.add_argument("--sysheap-extra", type=int, default=0, metavar="BYTES",
+                    help="boot with a System heap this much larger, which "
+                         "leaves the application less memory, as INITs do")
     ap.add_argument("--app", metavar="MACBINARY",
                     help="drive this application instead of building one "
                          "from the tree: the control build, for instance")
@@ -4126,6 +4129,8 @@ def main():
         ap.error("--utf8-second discriminates between two readings of what "
                  "--utf8-to-boot measures, and needs it")
 
+    if args.sysheap_extra:       # read by mkboot.py, in every phase
+        os.environ["UNC_SYSHEAP_EXTRA"] = str(args.sysheap_extra)
     calibrate(args.system)
     os.makedirs(args.outdir, exist_ok=True)
     appbin = args.app or build_interactive_app(tuple(args.defines))

@@ -26,6 +26,16 @@ signed char HGetState(Handle h);          /* bit 7: locked */
 void   HNoPurge(Handle h);
 void   MoveHHi(Handle h);
 OSErr  MemError(void);
+/* Kept, for the test to call as the Memory Manager would. */
+#ifndef pascal
+#define pascal
+#endif
+typedef long (*GrowZoneUPP)(Size need);
+#define NewGrowZoneUPP(proc) (proc)
+extern GrowZoneUPP ovlbox_growzone;
+#define SetGrowZone(proc) (ovlbox_growzone = (proc))
+#define SetCurrentA5() 0L
+#define SetA5(a5) ((void)(a5))
 void   ReserveMem(Size n);                /* the classic ResrvMem, A040 */
 
 #endif /* OVLBOX_MEMORY_H */
