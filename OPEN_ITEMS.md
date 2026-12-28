@@ -197,6 +197,47 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
+## Load only the decoders an archive needs
+
+**Approved by the maintainer 2026-12-28, not started.** Where memory is short,
+MacExtract holds the sniffer and the windows alone, and reads the decoders once
+the archive is sniffed. Today it reads the whole bundle again after a dialog has
+borrowed from it, and says "Not enough memory for MacExtract" where that does
+not fit (DECISIONS.md 2026-12-28, *the bundle lent to the dialogs*). A Macintosh
+with room for everything behaves as it does now.
+
+**What it is worth (sums of `tools/budgets.txt`, not a build).** The sniffer,
+the destination dialog, a set's setup and the three CRC images the sniffer
+calls are 40,878 B of the bundle's 271,272. An archive then wants, without its
+ciphers: Compact Pro 9.6 KB, DiskDoubler 20.6, StuffIt 21.1, StuffIt 5 21.5, a
+BinHex of a StuffIt 24.5, a deflated zip 27.3.
+
+**The design:**
+- **At launch** the whole bundle; if it does not load, those 41 KB alone.
+- **A dialog refused an allocation** takes all but those 41 KB, where
+  `ovl_grow` gives the images after the setup's. The CRC images are after them
+  in id order, so the bundle's order or the cut has to change.
+- **After the sniff** the plan (`mac/release_plan.inc.c`) says what is kept, and
+  only that is read. The plan itself runs readers: the envelope peek, and a
+  listing where the dialog's count did not finish. A layer under an envelope is
+  a second read.
+- **Below that**, the message that is there now.
+
+**What is not settled:**
+- **Reading one image out of the bundle.** `ReadPartialResource` is System 7's.
+  Either the 41 KB are a resource of their own and the rest is read from the
+  application's resource fork at an offset, or each image is a resource, as
+  `mac/ovl_load_lazy.c` has them, which makes the launch some fifty reads.
+- **Resident bytes**: the reading code can be in the setup's image, which the
+  41 KB hold. The rule is 0 B; the loan cost 224.
+- **One floppy drive**: the application's disk is asked for after the archive
+  is chosen. Count the swaps with `onedrive.py`.
+
+**How to test it:** `interactive.py --sysheap-extra` on `mv-512Ke` and, for the
+sets, `--cutset dd|splitit` on `mv-512Ke-1d`. Sweep the levels: a dialog short of
+memory opens at one level and bombs 1 KB above it, so one passing level says
+nothing. Look at every screen. A folder of 200 files is a case of its own.
+
 ## The bundle on a 512Ke
 
 **9,624 B of growth are left** before the destination dialog has too little
