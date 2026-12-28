@@ -58,11 +58,17 @@ OVL_ID=$(python3 tools/overlay/ovlid.py "${OVL_ID:-OVL_ID_CRYPT}") || exit 1
 # and every one of them zeroes a window once per fork.
 # OVL_DEFS: a shell image's build switches, as the application's
 # (mac/CMakeLists.txt, OVL_SHELL_DEFS); empty for every other image.
+# zlib's sources get the two switches mac/CMakeLists.txt and the Makefile
+# give them: raw inflate alone, no gzip wrapper and no CRC-32 of its own.
 ovl_cc() {
+    case "$1" in
+    *third_party/zlib/*) zdefs="-DZ_TESTW=0 -DNO_GZIP" ;;
+    *) zdefs="" ;;
+    esac
     "${OVL_TOOL}gcc" -c -Os -mcpu=68000 -mpcrel -DOVL_IMAGE=1 \
         -ffunction-sections -fdata-sections -fno-builtin \
         -fno-tree-loop-distribute-patterns \
-        -Itools/overlay -Iinclude -Isrc ${OVL_INC:+-I$OVL_INC} ${OVL_DEFS} \
+        -Itools/overlay -Iinclude -Isrc ${OVL_INC:+-I$OVL_INC} ${OVL_DEFS} $zdefs \
         "$1" -o "$2"
 }
 
@@ -143,6 +149,15 @@ n=$(wc -c < "$TMP/ovl.bin")
   od -An -tx1 -v "$TMP/ovl.bin" | tr -d ' \n' | fold -w 64 | sed 's/^/    $"/; s/$/"/'
   echo "};"
 } > "$OUT"
+# zlib's CRC-32 in an image means the two switches ovl_cc gives zlib's
+# sources did not reach them, or no longer do what they did: only the gzip
+# wrapper inflate.c is built without calls it. 9,098 B of ovl_exo until
+# 2026-12-28 (DECISIONS.md, *the switches zlib lost in the bundle*).
+if "${OVL_TOOL}nm" --defined-only "$TMP/ovl.elf" \
+        | awk '$3=="crc32_z"||$3~/^crc_braid/{f=1} END{exit !f}'; then
+    echo "mkoverlay: $OUT carries zlib's own CRC-32 — Z_TESTW=0 and NO_GZIP" >&2
+    echo "mkoverlay: did not take effect on third_party/zlib" >&2; exit 1
+fi
 # Which runtime routines survived --gc-sections, i.e. which ones this image
 # actually calls. Printed because the net is silent by design and the one
 # thing it can cost is speed: these are byte-wise, and the resident build

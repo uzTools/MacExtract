@@ -758,6 +758,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the archiver that hid its codec) — Diamond (SOFT Technologies, 1990) is read, from its own code, whose packer the program keeps complemented; graded on archives it packed, one of which it cannot unpack itself; its own image, 0 B resident; one more fixture leaves the control
 - 2026-12-28 (the two splitters) — Split & Join's and SplitIt!'s pieces join, read from the programs' own code; the pieces they really cut showed a byte the code never writes; both in the sniffer's image, 0 B resident; helpers for both and for Diamond
 - 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
+- 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
 
 ---
 
@@ -31526,3 +31527,33 @@ have to read them again, on one floppy drive a swap). It would also move the
 wall only to the Open dialog, about 2 KB further on.
 
 **What is left** is OPEN_ITEMS.md's (*The bundle on a 512Ke*): 964 B.
+
+## 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
+
+**Claim (measured, against 17411645).** `mac/CMakeLists.txt` sets the two
+switches with `set_source_files_properties`, which reaches the application's
+own compile and not `mkoverlay.sh`'s. zlib has been in `ovl_exo` since
+5d9eca58 (2026-09-02), and the resident control, which does get them, never
+showed it. In the image: `crc_braid_big_table` 4,096 B, `crc_big_table` and
+`crc_table` 1,024 B each, `crc32_z` 838 B, and `inflate`'s gzip states.
+Raw inflate reaches none of it: `src/unc_inflate.c` opens with negative
+window bits, and the framing and the CRC are the engine's.
+
+| | before | after |
+|---|---|---|
+| `ovl_exo` | 21,024 | **11,926** |
+| the bundle | 280,156 | **271,060** |
+| growth left for the destination dialog, 512Ke, System 6.0.8 | 964 | **10,060** |
+| granted to a gzip, a zip that keeps zlib, and the whole bundle | | +9,096 |
+
+Resident CODE and A5 are unchanged, and no tier's tally moves
+(`run_tiers.py --check`).
+
+**The guard.** `mkoverlay.sh` fails an image that holds `crc32_z` or a
+`crc_braid` table. Made to fire first, on the tree before the switches. What
+it cannot see: any other switch the application's build has and the images'
+has not.
+
+**Not taken.** A dummy `adler32`, 700 B more (11,226 B, built): only a zlib
+wrapper calls it, and nothing here opens one, but it would be a function of
+ours standing in for zlib's own.

@@ -123,6 +123,8 @@ OVERLAY_FLAGS = ["-Os", "-mcpu=68000", "-mpcrel", "-DOVL_IMAGE=1",
                  "-ffunction-sections",
                  "-fdata-sections", "-fno-builtin",
                  "-fno-tree-loop-distribute-patterns"]
+# ... and what ovl_cc() adds for third_party/zlib alone.
+OVERLAY_ZLIB_FLAGS = ["-DZ_TESTW=0", "-DNO_GZIP"]
 # FORMATS.md *Stack*'s command. -ffunction-sections changes no frame (checked
 # 2026-11-09 on every src/*.c) and puts every call behind a relocation.
 HOST_FLAGS = ["-mcpu=68000", "-Os", "-std=c99", "-ffunction-sections"]
@@ -509,7 +511,7 @@ def check_rules():
 
 
 def check_flags():
-    """The two flag lists above must still be what the build passes."""
+    """The flag lists above must still be what the build passes."""
     t = open(os.path.join(ROOT, "mac", "CMakeLists.txt")).read()
     m = re.search(r"target_compile_options\(MacExtract PRIVATE(.*?)\)\n", t,
                   re.S)
@@ -523,7 +525,14 @@ def check_flags():
             % (got, want))
     s = open(os.path.join(ROOT, "tools", "overlay", "mkoverlay.sh")).read()
     m = re.search(r'ovl_cc\(\) \{\n(.*?)\n\}', s, re.S)
-    got = [w for w in m.group(1).replace("\\\n", " ").split()
+    body = m.group(1)
+    z = re.search(r'\*third_party/zlib/\*\) zdefs="([^"]*)"', body)
+    got = z.group(1).split() if z else []
+    if got != OVERLAY_ZLIB_FLAGS or "$zdefs" not in body:
+        die("mkoverlay.sh's ovl_cc gives zlib %s, this tool builds it with %s"
+            % (got, OVERLAY_ZLIB_FLAGS))
+    body = re.sub(r'zdefs="[^"]*"', "", body)
+    got = [w for w in body.replace("\\\n", " ").split()
            if w.startswith("-") and not w.startswith("-I")
            and w not in ("-c", "-o")]
     if got != OVERLAY_FLAGS:
@@ -612,7 +621,8 @@ def build(config, out, with_shell):
         for img, srcs in sorted(list(images.items()) +
                                 list(shell_images.items())):
             for s in srcs + ["tools/overlay/ovl_rt.c"]:
-                units.append(Unit(img, s, OVERLAY_FLAGS,
+                zl = OVERLAY_ZLIB_FLAGS if "third_party/zlib/" in s else []
+                units.append(Unit(img, s, OVERLAY_FLAGS + zl,
                                   ["tools/overlay", "include", "src"], out))
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
         list(ex.map(lambda u: compile_unit(u, gen), units))

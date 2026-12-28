@@ -199,12 +199,17 @@ for*). Left:
 
 ## The bundle on a 512Ke
 
-**964 B of growth are left** before the destination dialog has too little
+**10,060 B of growth are left** before the destination dialog has too little
 memory on a 512Ke under System 6.0.8 (`tools/check_app_size.py`, which fails
-then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left*). A format
-costs 2 to 9 KB. What would close it: the decoders' images kept packed in the
-bundle, and those the plan keeps unpacked after the release. Not started. An
-upper bound: deflated one by one the 227,392 B of them come to 161,839.
+then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left* and *the
+switches zlib lost in the bundle*). A format costs 2 to 9 KB. What would close
+it: the decoders' images kept packed in the bundle, and those the plan keeps
+unpacked after the release. Not started. Upper bounds, for the 221,516 B of
+images that are neither the sniffer nor the shell's: 155,844 B deflated one by
+one, 147,325 with an optimal LZ parse that has the sniffer as its dictionary
+(ESTIMATE, a cost model and no packer). Cheaper and smaller: the code two
+images carry each, Compact Pro's forks in `ovl_dd` and the sidecars in
+`ovl_zip`, as shared images, about 5.5 KB (ESTIMATE).
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
