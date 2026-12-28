@@ -226,7 +226,8 @@ static int s_part_of(Set *t, SetFile *f)
     uint32_t was = f->w->nread;
     int part = 0;
     if (t->desc.scheme == UNC_FORMAT_MIMESEG ||
-        t->desc.scheme == UNC_FORMAT_YENCSEG) {
+        t->desc.scheme == UNC_FORMAT_YENCSEG ||
+        t->desc.scheme == UNC_FORMAT_ASDGSEG) {
         UncSegmentDesc cand;
         UncIO io;
         s_io(&io, f);
@@ -237,6 +238,7 @@ static int s_part_of(Set *t, SetFile *f)
         uint32_t n = f->len < UNC_SEG_HEAD ? f->len : UNC_SEG_HEAD;
         uint8_t *head = (uint8_t *)malloc(n ? n : 1);   /* exact, for ASan */
         memcpy(head, f->m.d, n);
+        if (t->desc.scheme == UNC_FORMAT_FRAGSEG && n >= 18) n = f->len;
         part = unc_segment_match(&t->desc, head, (int32_t)n);
         free(head);
     }
@@ -261,7 +263,10 @@ static int s_need(void *ctx, const UncSegmentDesc *d, int part, UncIO *io)
     SetFile *f;
     if (w->hang) return UNC_ERR_SEGMENTED;
     if (++t->opens > FZ_OPEN_PART * (uint32_t)t->k
-                     + FZ_OPEN_ENTRY * w->entries + FZ_SLACK_OPEN) {
+                     + FZ_OPEN_ENTRY * w->entries + FZ_SLACK_OPEN
+                     /* Apple Backup goes on past missing disks, and so asks
+                      * once for each its header counts. */
+                     + (d->scheme == UNC_FORMAT_ABK ? d->nparts : 0u)) {
         w->hang = "parts opened";
         return UNC_ERR_SEGMENTED;
     }

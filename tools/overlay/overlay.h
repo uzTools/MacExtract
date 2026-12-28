@@ -182,6 +182,8 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
                                     * entered with none, asks of ovl_call */
 #define OVL_SITDEC_FORK       106  /* unc_sit_decode_fork, StuffIt's fork decoders: a = SitDecArgs* (ovl_sitdec.c) */
 #define OVL_DIAMOND_EXTRACT   107
+#define OVL_SPLIT_HEAD        108  /* unc_asdgseg_head, unc_fragseg_head: a = OvlArgs* as
+                                    * OVL_MIMESEG_HEAD's; the desc's scheme says which */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

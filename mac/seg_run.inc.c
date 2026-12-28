@@ -63,9 +63,11 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
      * by content: what is compared is the `id` every part repeats. The
      * Linux CLI does the same (macextract.h, UNC_FORMAT_MIMESEG). A yEnc
      * part is described for the same reason: its name is a line longer
-     * than 100 bytes can promise. */
+     * than 100 bytes can promise; and a Split & Join piece, whose cutting
+     * time is at 106. */
     if (h->desc.scheme == UNC_FORMAT_MIMESEG ||
-        h->desc.scheme == UNC_FORMAT_YENCSEG) {
+        h->desc.scheme == UNC_FORMAT_YENCSEG ||
+        h->desc.scheme == UNC_FORMAT_ASDGSEG) {
         UncSegmentDesc cand;
         FileIO probe;
         UncIO pio;
@@ -90,10 +92,15 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
     }
     count = (long)sizeof head;
     err = FSRead(ref, &count, head);
+    /* A SplitIt! piece shows its number and its length, and the match is
+     * given the second (macextract.h). */
+    if (h->desc.scheme == UNC_FORMAT_FRAGSEG && count >= 18)
+        GetEOF(ref, &count);
     FSClose(ref);
     if (err != noErr && err != eofErr) return 0;
-    if (count < (long)sizeof head && h->desc.scheme != UNC_FORMAT_DIASEG)
-        return 0;           /* a Diamond set's last disk may hold less */
+    if (count < (long)sizeof head && h->desc.scheme != UNC_FORMAT_DIASEG &&
+        h->desc.scheme != UNC_FORMAT_FRAGSEG)
+        return 0;           /* the last of either set may hold less */
     part = unc_segment_match(&h->desc, head, (int32_t)count);
     /* A Compact Pro segment with an index offset is the last one, and
      * says so how many there are: what SegFindLast's describe would.
@@ -263,6 +270,14 @@ static int SegByName(SegHost *h)
            h->desc.scheme == UNC_FORMAT_SPLIT;
 }
 
+/* How much of a part's name is the set's: all of it but ".2". */
+static int SegStem(ConstStr255Param nm)
+{
+    int d = nm[0];
+    while (d >= 1 && nm[d] >= '0' && nm[d] <= '9') d--;
+    return d < nm[0] && d >= 2 && nm[d] == '.' ? d - 1 : nm[0];
+}
+
 /* Walk one folder, recording every part of this set that it holds. */
 static void SegScanDir(SegHost *h, short vol, long dir)
 {
@@ -288,6 +303,24 @@ static void SegScanDir(SegHost *h, short vol, long dir)
         if (h->desc.scheme == UNC_FORMAT_DIASEG &&
             pb.hFileInfo.ioFlFndrInfo.fdType != 0x5061636BL)   /* Pack */
             continue;
+        /* Two files SplitIt! cut alike have pieces that pass for each
+         * other's, so one is taken unasked only with the opened piece's
+         * name but for the number (src/fmt_fragseg_probe.c). */
+        if (h->desc.scheme == UNC_FORMAT_FRAGSEG) {
+            /* A name too long for its number is cut, more for ".10" than
+             * for ".9", and has an ellipsis there: held to what comes
+             * before it. */
+            int n = SegStem(nm), m = (int)h->desc.name_len, cut = 0;
+            if (n > 1 && nm[n] == 0xC9) { n--; cut = 1; }
+            if (m > 1 && (uint8_t)h->desc.name[m - 1] == 0xC9) {
+                m--;
+                cut = 1;
+            }
+            if (cut && n > m) n = m;
+            if (n != m && !cut) continue;
+            while (n > 0 && nm[n] == (uint8_t)h->desc.name[n - 1]) n--;
+            if (n) continue;
+        }
         {
             int part = SegPartOf(h, vol, dir, nm);
             if (part) SegRemember(h, part, vol, dir, nm);

@@ -434,7 +434,8 @@ static int SegSetupSet(const SegSetupArgs *A)
              * numbers it — for the output file, never for matching:
              * the parts are found by content like a StuffIt set's. */
             if (A->desc->scheme == UNC_FORMAT_DDSEG ||
-                A->desc->scheme == UNC_FORMAT_MIMESEG) {
+                A->desc->scheme == UNC_FORMAT_MIMESEG ||
+                A->desc->scheme == UNC_FORMAT_FRAGSEG) {
                 short n = name[0], d, i;
                 if (n > UNC_NAME_MAX) n = UNC_NAME_MAX;
                 d = n;

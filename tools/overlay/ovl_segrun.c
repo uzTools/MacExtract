@@ -81,6 +81,18 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
     g.off_out = out;
     return (int)gR->ovl_call(OVL_ID_TEXT, OVL_MIMESEG_HEAD, &g, NULL);
 }
+/* Split & Join's and SplitIt!'s, in the sniffer's image: one function for the
+ * joiner's two rows, since the descriptor says which. */
+static int split_head(const UncSegmentDesc *d, UncIO *io, int part,
+                      uint32_t size, uint32_t *out)
+{
+    OvlArgs g;
+    g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
+    g.off_out = out;
+    return (int)gR->ovl_call(OVL_ID_SNIFF, OVL_SPLIT_HEAD, &g, NULL);
+}
+#define unc_asdgseg_head split_head
+#define unc_fragseg_head split_head
 static int describe_part(UncIO *io, UncFormat scheme, UncSegmentDesc *desc)
 {
     OvlArgs g;

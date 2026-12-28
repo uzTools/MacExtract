@@ -75,8 +75,9 @@ and `.Z`.
   (including AES) and ARC. An encrypted StuffIt keeps half its key in the
   resource fork, so a copy that lost the fork cannot be opened by anything.
 - **Split archives:** StuffIt, Compact Pro, DiskDoubler, Diamond, spanned zip,
-  `.001` splits and multi-part mail. Open the first part; you are asked for any
-  that are elsewhere. Extract to a different disk from the parts.
+  `.001` splits, multi-part mail, and files cut by Split & Join or SplitIt!.
+  Open the first part; you are asked for any that are elsewhere. Extract to
+  a different disk from the parts.
 - **From a modern Mac, compress first** (the Finder's Compress, or StuffIt).
   Copied straight onto a USB stick or card, each file splits into `NAME`
   and `._NAME`, and the two are not put back together. A Finder zip comes

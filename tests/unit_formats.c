@@ -9254,6 +9254,186 @@ static void test_malformed_regressions(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* The two splitters: Split & Join (src/fmt_asdgseg_probe.c) and        */
+/* SplitIt! (src/fmt_fragseg_probe.c). Pieces laid out here from the     */
+/* two file comments; what the programs themselves wrote is             */
+/* tests/harness/run_splitters.py's.                                    */
+/* ------------------------------------------------------------------ */
+
+/* One piece: `d` and `r` bytes of the two forks, from `doff` and `roff`. */
+static uint32_t asdg_piece(uint8_t *p, int part, int last, const uint8_t *data,
+                           uint32_t dlen, uint32_t doff, uint32_t d,
+                           uint32_t rlen, uint32_t roff, uint32_t r)
+{
+    uint32_t n = 118 + 6, i, sum = 0;
+    memset(p, 0, n);
+    memcpy(p, "FORM", 4);      memcpy(p + 8, "SPLTINFO", 8);
+    p[19] = 28;                put32(p + 20, dlen);
+    put32(p + 28, doff);       p[35] = (uint8_t)(part - 1);
+    put32(p + 36, 0x100u);     memcpy(p + 48, "EOF ", 4);
+    p[55] = 4;                 p[59] = (uint8_t)last;
+    memcpy(p + 60, "CHKS", 4); p[67] = 4;
+    memcpy(p + 72, "TYPE", 4); p[79] = 30;
+    memcpy(p + 80, "TESTmine", 8);
+    p[88] = 0x21;              put32(p + 94, rlen);
+    put32(p + 98, roff);       put32(p + 106, 0x99u);
+    memcpy(p + 110, "NAME", 4); p[117] = 5;
+    memcpy(p + 118, "Piece", 5);
+    memcpy(p + n, "BODY", 4);  put32(p + n + 4, d);
+    n += 8;
+    for (i = 0; i < d; i++) sum += p[n + i] = data[doff + i];
+    put32(p + 68, sum);
+    n += d;
+    if (d & 1) p[n++] = 0xEE;  /* a pad byte, in neither fork nor sum */
+    memcpy(p + n, "RSRC", 4);  put32(p + n + 4, r);
+    n += 8;
+    for (i = 0, sum = 0; i < r; i++) sum += p[n + i] = data[dlen + roff + i];
+    put32(p + 102, sum);
+    put32(p + 4, n + r - 12);
+    return n + r;
+}
+
+static int join_parts(SegParts *sp, const UncSegmentDesc *d, UncSink *sk,
+                      UncAlloc *al)
+{
+    UncVolumeSource vs;
+    void *scratch = malloc(unc_segment_scratch_size());
+    int r;
+    memset(&vs, 0, sizeof vs);
+    vs.ctx = sp;
+    vs.need = segsrc_need;
+    sp->opens = 0;
+    r = unc_extract_segments(d, &vs, scratch, sk, al, NULL, NULL);
+    free(scratch);
+    return r;
+}
+
+static void test_splitters(void)
+{
+    uint8_t all[600], p[4][400];
+    uint32_t n[4], i;
+    UncSegmentDesc d, e;
+    SegParts sp;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+
+    CHECK(UNC_FORMAT_ASDGSEG == 60 && UNC_FORMAT_FRAGSEG == 61);
+    test_make_alloc(&al);
+    for (i = 0; i < sizeof all; i++) all[i] = (uint8_t)(i * 31 + (i >> 3));
+    memset(&sp, 0, sizeof sp);
+    for (i = 0; i < 4; i++) sp.part[i] = p[i];
+
+    /* 201 bytes of data and 150 of resource fork in three pieces; the data
+     * fork ends in the second, at an odd length. */
+    n[0] = asdg_piece(p[0], 1, 0, all, 201, 0, 120, 150, 0, 0);
+    n[1] = asdg_piece(p[1], 2, 0, all, 201, 120, 81, 150, 0, 30);
+    n[2] = asdg_piece(p[2], 3, 1, all, 201, 201, 0, 150, 30, 120);
+    for (i = 0; i < 3; i++) sp.len[i] = n[i];
+    sp.nparts = 3;
+    test_make_memio(&io, &m, p[1], n[1]);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_ASDGSEG);
+    CHECK(unc_segment_describe(&io, &d) == UNC_OK);
+    CHECK(d.scheme == UNC_FORMAT_ASDGSEG && d.part == 2 && d.nparts == 0 &&
+          d.total == 351 && d.data_size == 201 && d.name_len == 5 &&
+          memcmp(d.name, "Piece", 6) == 0);
+    /* No Macintosh date where the program stored none, and its own 1970. */
+    CHECK(d.create_date == 0 && d.mod_date == 0x7C255C20u + 0x100u);
+    CHECK(unc_extract_as(UNC_FORMAT_ASDGSEG, &io, &sk, &al, NULL, NULL) ==
+          UNC_ERR_UNSUPPORTED);
+    test_make_memio(&io, &m, p[2], n[2]);
+    CHECK(unc_segment_describe(&io, &e) == UNC_OK && e.nparts == 3 &&
+          memcmp(e.fp, d.fp, UNC_SEG_FP_LEN) == 0);
+    cap_make(&sk, &cap);
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_OK && sp.opens == 3);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(cap.dlen[0] == 201 && memcmp(cap.data[0], all, 201) == 0);
+    CHECK(cap.rlen[0] == 150 && memcmp(cap.rsrc[0], all + 201, 150) == 0);
+    CHECK(cap.info[0].finder_flags == 0x2100);
+    /* The same without IFF's byte after the odd BODY, as the program itself
+     * writes it: the byte left over is at the end. */
+    {
+        uint32_t at = 118 + 6 + 8 + 81;
+        uint8_t was[400];
+        memcpy(was, p[1], sizeof was);
+        CHECK(memcmp(p[1] + at + 1, "RSRC", 4) == 0);
+        memmove(p[1] + at, p[1] + at + 1, n[1] - at - 1);
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_OK);
+        CHECK(cap.dlen[0] == 201 && memcmp(cap.data[0], all, 201) == 0);
+        CHECK(cap.rlen[0] == 150 && memcmp(cap.rsrc[0], all + 201, 150) == 0);
+        memcpy(p[1], was, sizeof was);
+    }
+    /* Each fork's sum, in the piece that holds both. */
+    for (i = 0; i < 2; i++) {
+        uint32_t at = i ? n[1] - 1 : 118 + 6 + 8;
+        p[1][at] ^= 1;
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_CRC);
+        CHECK(cap.status[0] == UNC_ERR_CRC);
+        p[1][at] ^= 1;
+    }
+    /* The wrong piece, a piece of another cut, a missing one. */
+    sp.part[1] = p[2]; sp.len[1] = n[2];
+    cap_make(&sk, &cap);
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_CORRUPT);
+    sp.part[1] = p[1]; sp.len[1] = n[1];
+    p[1][109] ^= 1;
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_CORRUPT);
+    p[1][109] ^= 1;
+    sp.missing = 3;
+    cap_make(&sk, &cap);
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_SEGMENTED);
+    CHECK(cap.status[0] == UNC_ERR_TRUNCATED);
+    sp.missing = 0;
+
+    /* SplitIt!: 51 of data and 40 of resource fork, in pieces of 50: 32, 48
+     * and 11 bytes of them. */
+    memset(p, 0, sizeof p);
+    p[0][1] = 1; p[1][1] = 2; p[2][1] = 3;
+    p[0][5] = 51; p[0][9] = 40;
+    memcpy(p[0] + 10, "mineTEST", 8);
+    memcpy(p[0] + 18, all, 32);
+    memcpy(p[1] + 2, all + 32, 48);
+    memcpy(p[2] + 2, all + 80, 11);
+    sp.len[0] = sp.len[1] = 50; sp.len[2] = 13;
+    test_make_memio(&io, &m, p[0], 50);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_FRAGSEG);
+    CHECK(unc_segment_describe(&io, &d) == UNC_OK);
+    CHECK(d.part == 1 && d.nparts == 3 && d.total == 91 && d.name_len == 0 &&
+          d.type == 0x54455354u);
+    cap_make(&sk, &cap);
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_OK);
+    CHECK(cap.dlen[0] == 51 && memcmp(cap.data[0], all, 51) == 0);
+    CHECK(cap.rlen[0] == 40 && memcmp(cap.rsrc[0], all + 51, 40) == 0);
+    /* A piece is its number and its length. */
+    CHECK(unc_segment_match(&d, p[0], 50) == 1);
+    CHECK(unc_segment_match(&d, p[1], 50) == 2);
+    CHECK(unc_segment_match(&d, p[2], 13) == 3);
+    CHECK(unc_segment_match(&d, p[1], 49) == 0);
+    CHECK(unc_segment_match(&d, p[2], 50) == 0);
+    CHECK(unc_segment_match(&d, (const uint8_t *)"\0\4", 50) == 0);
+    CHECK(unc_segment_match(&d, (const uint8_t *)"\0", 1) == 0);
+    p[0][12] ^= 1;
+    CHECK(unc_segment_match(&d, p[0], 50) == 0);
+    p[0][12] ^= 1;
+    sp.len[2] = 14;
+    CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_CORRUPT);
+    sp.len[2] = 13;
+    p[0][5] = 88;                                /* three full pieces */
+    test_make_memio(&io, &m, p[0], 50);
+    CHECK(unc_segment_describe(&io, &d) == UNC_OK && d.nparts == 3);
+    /* A later piece alone, and a first one that is not that long. */
+    test_make_memio(&io, &m, p[1], 50);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
+    p[0][5] = 1; p[0][9] = 1;
+    test_make_memio(&io, &m, p[0], 50);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
+}
+
+/* ------------------------------------------------------------------ */
 /* Diamond (src/fmt_diamond.c)                                        */
 /*                                                                    */
 /* A folder "In" holding `a`, one packed block of three matches and a  */
@@ -9949,6 +10129,7 @@ void run_format_tests(void)
     test_mar();
     test_tome();
     test_diamond();
+    test_splitters();
     test_tome_parts();
     test_lz4_block_bound();
     test_mar_comment_listing();

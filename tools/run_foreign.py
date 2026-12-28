@@ -61,7 +61,12 @@ NOT_RECOGNIZED = "format not recognized"
 NOT_ARCHIVES = ("synth-os9-rar.rar",
                 # A Diamond set's second disk: it opens inside a fork, and
                 # only the first says what it is (src/fmt_diamond_probe.c).
-                "made-diamond-disk2.dia")
+                "made-diamond-disk2.dia",
+                # SplitIt!'s pieces after the first: a number and bytes
+                # (src/fmt_fragseg_probe.c).
+                *(f"made-splitit-{s}.{i}" for s, n in
+                  (("both", 5), ("data", 3), ("long", 11))
+                  for i in range(2, n + 1)))
 
 
 def build(script, binary):

@@ -12,16 +12,16 @@
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=232832   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=27504
-UNC_MAC_CODE_EAGER=30472      # the shipped build
-UNC_MAC_A5_EAGER=3512
-UNC_MAC_CODE_LAZY=29580       # the lazy lifetime (UNC_OVL_LAZY)
+UNC_MAC_CODE_DEFAULT=234928   # the resident control (UNC_OVL_RESIDENT)
+UNC_MAC_A5_DEFAULT=27712
+UNC_MAC_CODE_EAGER=30476      # the shipped build
+UNC_MAC_A5_EAGER=3508
+UNC_MAC_CODE_LAZY=29588       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-TIERS_CONTROL=260336          # the control's CODE + A5
-OVL_SAVED=226352              # the control's CODE + A5 less the shipped build's
-BUNDLE=277812                 # ovl_bundle.bin
+TIERS_CONTROL=262640          # the control's CODE + A5
+OVL_SAVED=228656              # the control's CODE + A5 less the shipped build's
+BUNDLE=280156                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=5410
 IMAGE_BINHEX=2618
@@ -37,10 +37,10 @@ IMAGE_SQP=1740
 IMAGE_SUPERDISK=5186
 IMAGE_TEXT=8880
 IMAGE_ZIPOLD=4170
-IMAGE_SNIFF=25418
+IMAGE_SNIFF=27250
 IMAGE_DESTDLG=5092
-IMAGE_SEGSETUP=5388
-IMAGE_SEGRUN=10538
+IMAGE_SEGSETUP=5402
+IMAGE_SEGRUN=11034
 IMAGE_YENC=3222
 IMAGE_NUFX=6896
 IMAGE_COMPRESSZ=682
@@ -84,13 +84,19 @@ IMAGE_DIAMOND=5928
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=35072           # MacExtract.code.bin
-APP_BUNDLE_FILE=277812        # ovl_bundle.bin
+APP_BUNDLE_FILE=280156        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build
 TIERS_MACHINE_SYS3_512K=414212   # System 3.0, Macintosh 512Ke
 TIERS_MACHINE_SYS6_512K=318808   # System 6.0.8, Macintosh 512Ke
 TIERS_MACHINE_FLOOR_1M=843096    # System 6.0.8, 1 MB Mac Plus
 OVL_RESIDUE=-402                 # the shipped probes' budgets less the model's
+# What CODE, A5 and the whole bundle may take together on a 512Ke under System
+# 6.0.8 before the destination dialog has no byte free, and the least it was
+# seen to work with (tools/check_app_size.py; DECISIONS.md 2026-12-28, *the
+# 1,224 bytes a 512Ke had left*).
+DIALOG_HEAP_SYS6_512K=317740
+DIALOG_NEEDS=2636
 
 # ---- CEILINGS: decisions, with headroom
 UNC_MAC_A5_LAZY=19200

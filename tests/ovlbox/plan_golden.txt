@@ -2152,6 +2152,14 @@ DIASEG plain nosniff => 5 | 00 3a 3a 00 13 27 28
 DIASEG plain unk => 5 | 00 3a 3a 00 13 27 28
 DIASEG plain no => 5 | 00 3a 3a 00 13 27 28
 DIASEG plain yes => 5 | 00 3a 3a 00 13 27 28
+ASDGSEG plain nosniff => 0
+ASDGSEG plain unk => 0
+ASDGSEG plain no => 0
+ASDGSEG plain yes => 0
+FRAGSEG plain nosniff => 0
+FRAGSEG plain unk => 0
+FRAGSEG plain no => 0
+FRAGSEG plain yes => 0
 ZIP zipscan unk zc=0 zm=7e => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7e+noise => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7c => 8 | 00 1d 1d 0a 22 00 36 37 26 29
@@ -5374,6 +5382,12 @@ MACBINARY peek DIAMOND yes => 8 | 3a 1e 1e 3a 10 12 00 26 27 28
 MACBINARY peek DIASEG unk => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
 MACBINARY peek DIASEG no => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
 MACBINARY peek DIASEG yes => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
+MACBINARY peek ASDGSEG unk => 0
+MACBINARY peek ASDGSEG no => 0
+MACBINARY peek ASDGSEG yes => 0
+MACBINARY peek FRAGSEG unk => 0
+MACBINARY peek FRAGSEG no => 0
+MACBINARY peek FRAGSEG yes => 0
 MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
@@ -5507,6 +5521,12 @@ APPLESINGLE peek DIAMOND yes => 8 | 3a 38 38 3a 10 12 00 26 27 28
 APPLESINGLE peek DIASEG unk => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLESINGLE peek DIASEG no => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLESINGLE peek DIASEG yes => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLESINGLE peek ASDGSEG unk => 0
+APPLESINGLE peek ASDGSEG no => 0
+APPLESINGLE peek ASDGSEG yes => 0
+APPLESINGLE peek FRAGSEG unk => 0
+APPLESINGLE peek FRAGSEG no => 0
+APPLESINGLE peek FRAGSEG yes => 0
 APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
@@ -5640,6 +5660,12 @@ APPLEDOUBLE peek DIAMOND yes => 8 | 3a 38 38 3a 10 12 00 26 27 28
 APPLEDOUBLE peek DIASEG unk => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLEDOUBLE peek DIASEG no => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLEDOUBLE peek DIASEG yes => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLEDOUBLE peek ASDGSEG unk => 0
+APPLEDOUBLE peek ASDGSEG no => 0
+APPLEDOUBLE peek ASDGSEG yes => 0
+APPLEDOUBLE peek FRAGSEG unk => 0
+APPLEDOUBLE peek FRAGSEG no => 0
+APPLEDOUBLE peek FRAGSEG yes => 0
 APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
@@ -5773,6 +5799,12 @@ BINHEX peek DIAMOND yes => 8 | 3a 0c 0c 3a 10 12 00 26 27 28
 BINHEX peek DIASEG unk => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
 BINHEX peek DIASEG no => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
 BINHEX peek DIASEG yes => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
+BINHEX peek ASDGSEG unk => 0
+BINHEX peek ASDGSEG no => 0
+BINHEX peek ASDGSEG yes => 0
+BINHEX peek FRAGSEG unk => 0
+BINHEX peek FRAGSEG no => 0
+BINHEX peek FRAGSEG yes => 0
 BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
@@ -5906,6 +5938,12 @@ GZIP peek DIAMOND yes => 8 | 3a 0a 0a 3a 10 12 00 26 27 28
 GZIP peek DIASEG unk => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
 GZIP peek DIASEG no => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
 GZIP peek DIASEG yes => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
+GZIP peek ASDGSEG unk => 0
+GZIP peek ASDGSEG no => 0
+GZIP peek ASDGSEG yes => 0
+GZIP peek FRAGSEG unk => 0
+GZIP peek FRAGSEG no => 0
+GZIP peek FRAGSEG yes => 0
 GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
@@ -6039,6 +6077,12 @@ COMPRESS_Z peek DIAMOND yes => 9 | 3a 16 16 3a 10 12 00 26 27 28 2c
 COMPRESS_Z peek DIASEG unk => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
 COMPRESS_Z peek DIASEG no => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
 COMPRESS_Z peek DIASEG yes => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
+COMPRESS_Z peek ASDGSEG unk => 0
+COMPRESS_Z peek ASDGSEG no => 0
+COMPRESS_Z peek ASDGSEG yes => 0
+COMPRESS_Z peek FRAGSEG unk => 0
+COMPRESS_Z peek FRAGSEG no => 0
+COMPRESS_Z peek FRAGSEG yes => 0
 COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
@@ -6172,6 +6216,12 @@ UU peek DIAMOND yes => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
 UU peek DIASEG unk => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 UU peek DIASEG no => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 UU peek DIASEG yes => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+UU peek ASDGSEG unk => 0
+UU peek ASDGSEG no => 0
+UU peek ASDGSEG yes => 0
+UU peek FRAGSEG unk => 0
+UU peek FRAGSEG no => 0
+UU peek FRAGSEG yes => 0
 UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
@@ -6305,6 +6355,12 @@ BTOA peek DIAMOND yes => 8 | 3a 0d 0d 3a 10 12 00 26 27 28
 BTOA peek DIASEG unk => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
 BTOA peek DIASEG no => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
 BTOA peek DIASEG yes => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
+BTOA peek ASDGSEG unk => 0
+BTOA peek ASDGSEG no => 0
+BTOA peek ASDGSEG yes => 0
+BTOA peek FRAGSEG unk => 0
+BTOA peek FRAGSEG no => 0
+BTOA peek FRAGSEG yes => 0
 BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
@@ -6438,6 +6494,12 @@ BASE64 peek DIAMOND yes => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
 BASE64 peek DIASEG unk => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 BASE64 peek DIASEG no => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 BASE64 peek DIASEG yes => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+BASE64 peek ASDGSEG unk => 0
+BASE64 peek ASDGSEG no => 0
+BASE64 peek ASDGSEG yes => 0
+BASE64 peek FRAGSEG unk => 0
+BASE64 peek FRAGSEG no => 0
+BASE64 peek FRAGSEG yes => 0
 BASE64 peek NOROW unk => 0
 BASE64 peek NOROW no => 0
 BASE64 peek NOROW yes => 0
@@ -6571,6 +6633,12 @@ PRIVATEFILE peek DIAMOND yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 3
 PRIVATEFILE peek DIASEG unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek DIASEG no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek DIASEG yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek ASDGSEG unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek ASDGSEG no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek ASDGSEG yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek FRAGSEG unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek FRAGSEG no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek FRAGSEG yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
@@ -6704,6 +6772,12 @@ BINHEX_OLD peek DIAMOND yes => 8 | 3a 39 39 3a 10 12 00 26 27 28
 BINHEX_OLD peek DIASEG unk => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 BINHEX_OLD peek DIASEG no => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 BINHEX_OLD peek DIASEG yes => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+BINHEX_OLD peek ASDGSEG unk => 0
+BINHEX_OLD peek ASDGSEG no => 0
+BINHEX_OLD peek ASDGSEG yes => 0
+BINHEX_OLD peek FRAGSEG unk => 0
+BINHEX_OLD peek FRAGSEG no => 0
+BINHEX_OLD peek FRAGSEG yes => 0
 BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
@@ -6837,6 +6911,12 @@ DL peek DIAMOND yes => 8 | 3a 39 39 3a 10 12 00 26 27 28
 DL peek DIASEG unk => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 DL peek DIASEG no => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 DL peek DIASEG yes => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+DL peek ASDGSEG unk => 0
+DL peek ASDGSEG no => 0
+DL peek ASDGSEG yes => 0
+DL peek FRAGSEG unk => 0
+DL peek FRAGSEG no => 0
+DL peek FRAGSEG yes => 0
 DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
@@ -6970,6 +7050,12 @@ LZ4 peek DIAMOND yes => 8 | 3a 2e 2e 3a 10 12 00 26 27 28
 LZ4 peek DIASEG unk => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
 LZ4 peek DIASEG no => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
 LZ4 peek DIASEG yes => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
+LZ4 peek ASDGSEG unk => 0
+LZ4 peek ASDGSEG no => 0
+LZ4 peek ASDGSEG yes => 0
+LZ4 peek FRAGSEG unk => 0
+LZ4 peek FRAGSEG no => 0
+LZ4 peek FRAGSEG yes => 0
 LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
@@ -7103,6 +7189,12 @@ YENC peek DIAMOND yes => 8 | 3a 14 14 3a 10 12 00 26 27 28
 YENC peek DIASEG unk => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
 YENC peek DIASEG no => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
 YENC peek DIASEG yes => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
+YENC peek ASDGSEG unk => 0
+YENC peek ASDGSEG no => 0
+YENC peek ASDGSEG yes => 0
+YENC peek FRAGSEG unk => 0
+YENC peek FRAGSEG no => 0
+YENC peek FRAGSEG yes => 0
 YENC peek NOROW unk => 0
 YENC peek NOROW no => 0
 YENC peek NOROW yes => 0
@@ -7530,12 +7622,24 @@ layer DIASEG track=2000 as=59 => 140:1 144:1 146:1
 layer DIASEG track=20000 as=59 => 140:1 144:1 146:1
 layer DIASEG track=10000 as=59 => 140:1 144:1 146:1
 layer DIASEG track=1e000 as=59 => 140:1 144:1 146:1
-layer NOROW track=ffffffffffffffff as=60 => 140:1 144:1 146:1
-layer NOROW track=0 as=60 => 140:1 144:1 146:1
-layer NOROW track=2000 as=60 => 140:1 144:1 146:1
-layer NOROW track=20000 as=60 => 140:1 144:1 146:1
-layer NOROW track=10000 as=60 => 140:1 144:1 146:1
-layer NOROW track=1e000 as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=ffffffffffffffff as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=0 as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=2000 as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=20000 as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=10000 as=60 => 140:1 144:1 146:1
+layer ASDGSEG track=1e000 as=60 => 140:1 144:1 146:1
+layer FRAGSEG track=ffffffffffffffff as=61 => 140:1 144:1 146:1
+layer FRAGSEG track=0 as=61 => 140:1 144:1 146:1
+layer FRAGSEG track=2000 as=61 => 140:1 144:1 146:1
+layer FRAGSEG track=20000 as=61 => 140:1 144:1 146:1
+layer FRAGSEG track=10000 as=61 => 140:1 144:1 146:1
+layer FRAGSEG track=1e000 as=61 => 140:1 144:1 146:1
+layer NOROW track=ffffffffffffffff as=62 => 140:1 144:1 146:1
+layer NOROW track=0 as=62 => 140:1 144:1 146:1
+layer NOROW track=2000 as=62 => 140:1 144:1 146:1
+layer NOROW track=20000 as=62 => 140:1 144:1 146:1
+layer NOROW track=10000 as=62 => 140:1 144:1 146:1
+layer NOROW track=1e000 as=62 => 140:1 144:1 146:1
 layer2 MACBINARY as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 MACBINARY as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 MACBINARY as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1

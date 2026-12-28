@@ -4163,6 +4163,7 @@ static int IsLayer(UncFormat f)
     switch (f) {
     case UNC_FORMAT_SITSEG: case UNC_FORMAT_DDSEG:
     case UNC_FORMAT_YENCSEG: case UNC_FORMAT_SPLIT:
+    case UNC_FORMAT_ASDGSEG: case UNC_FORMAT_FRAGSEG:
         return 1;
     default:
         return unc_format_is_envelope(f);
@@ -4284,8 +4285,9 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
          * named Archive.dd.001 is joined as the scheme it declares:
          * the name rule above is for parts that declare nothing, and
          * folding 94-byte headers into a file would be silent and
-         * wrong. The Linux CLI makes the same choice. */
-        if (segOK && desc.scheme == UNC_FORMAT_DDSEG) {
+         * wrong. Split & Join's pieces are NAME.001 too. The Linux CLI makes the same choice. */
+        if (segOK && (desc.scheme == UNC_FORMAT_DDSEG ||
+                      desc.scheme == UNC_FORMAT_ASDGSEG)) {
             famSplit = 0;
             famZip = 0;
         }
@@ -7192,14 +7194,17 @@ int main(void)
      * documented equivalent (ApplLimit at 0x0130). */
     SetApplLimit((Ptr)((long)LMGetApplLimit() - kStackBump));
     GrowApplZone();
-    /* Pre-allocate plenty of master pointers up front. If the File
-     * Manager / Dialog Manager exhaust them mid-write, the Memory
-     * Manager allocates a new master-pointer block on demand, which
-     * fragments a heap already holding the engine's big non-relocatable
-     * NewPtr blocks and can corrupt it. 12 blocks = 768 handles. */
+    /* Master pointers up front, so that no block of them is made between the
+     * engine's own, which cannot move. 3 blocks are 192 handles; the heap
+     * holds 46 relocatable blocks when the Open dialog comes up, and the
+     * Memory Manager makes a fourth by itself if it has to. It was 12, and on
+     * a 512Ke, where the whole bundle is held until the destination dialog
+     * has been answered, the other 9 were more than that dialog had left
+     * (DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left*). The autotest's main
+     * keeps 12: its budgets were measured so. */
     {
         int i;
-        for (i = 0; i < 12; i++) MoreMasters();
+        for (i = 0; i < 3; i++) MoreMasters();
     }
     StackPaint();
 

@@ -756,6 +756,9 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the 12 KB left for a dialog) — a set's held parts are given up before the part dialog instead of just after it: beside them Shrink's table left it 12 KB, and it needs more than 9; resident 0 B, `ovl_segrun` +28 B
 - 2026-12-27 (the Cancel a dialog threw away) — a Cancel click or Cmd-. made between the last progress pump and a dialog is kept: `WaitForFront`, which reads the waiting events, dropped it; resident +96 B, `ovl_segrun` +28 B
 - 2026-12-27 (the archiver that hid its codec) — Diamond (SOFT Technologies, 1990) is read, from its own code, whose packer the program keeps complemented; graded on archives it packed, one of which it cannot unpack itself; its own image, 0 B resident; one more fixture leaves the control
+- 2026-12-28 (the two splitters) — Split & Join's and SplitIt!'s pieces join, read from the programs' own code; the pieces they really cut showed a byte the code never writes; both in the sniffer's image, 0 B resident; helpers for both and for Diamond
+- 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
+
 ---
 
 ## M0
@@ -31443,3 +31446,83 @@ host lane's bounds check did not (`tests/run_overlay_host.sh`).
 which it has not kept since this morning (*the part a 512 KB Macintosh could
 not ask for*); the bundle's growth made that a failure. It reads the plan's
 own list and threshold now.
+
+## 2026-12-28 (the two splitters) — Split & Join's and SplitIt!'s pieces join, read from the programs' own code; the pieces they really cut showed a byte the code never writes; both in the sniffer's image, 0 B resident; helpers for both and for Diamond
+
+**Asked by the maintainer**, both by name, off Macintosh Garden's list, and
+then a helper each and one for Diamond.
+
+**Two schemes of the joiner's, not two readers.** Each is a probe, a describe
+and the one question the joiner asks of a piece (`src/fmt_asdgseg_probe.c`,
+`src/fmt_fragseg_probe.c`), all in the sniffer's image. The joiner learned one
+thing: the two forks' bytes need not touch in a piece.
+
+**The byte that is not there.** Split & Join's format is IFF, and IFF pads an
+odd chunk. The program pads its count and not its file, and its own reader
+expects the byte: of a set with an odd data fork it takes every piece and
+leaves no file, without a word, where an even one joins in the same session
+(measured, 1.2.1 on System 6.0.8). The reader here was written from the same code
+with the byte in, its synthetic pieces too, and 290 sets agreed with each
+other; the first real set with an odd data fork did not open. Both places are
+looked in, a version that writes the byte being likelier than one that does
+not. *Consequence*: a generator written by whoever wrote the reader grades
+the arithmetic, not the format.
+
+**SplitIt! proves almost nothing**, so what follows from it is enforced: the
+number of pieces and each one's length come from the first piece. The rest is
+the name. A set looked for unasked has to have the opened piece's, which is
+not a prefix comparison: a name too long for its number is cut, more for
+`.10` than for `.9`, and ends in an ellipsis there. The part dialog takes any
+piece that fits, whatever its name.
+
+**Not asked for: the piece of nothing** that follows a file ending where a
+piece does. It is a floppy to find for no bytes.
+
+**`NAME.001` is Split & Join's here, not a plain split's.** Joined as a plain
+split its headers would end up in the file, as with DiskDoubler's `SPLT`.
+
+**Helpers**: `Pack` (Diamond), `SPLt` and `SPLT`, 28 in all; the 400K floppy
+carries them. MacStamp knew none of the three.
+
+**Price.** Resident CODE and A5 0; `ovl_sniff` +1,832 B, `ovl_segrun` +496,
+`ovl_segsetup` +14, the bundle +2,344. The shipped tallies do not move
+(74/74, 72/74, 72/74). The all-resident control gains 2,304 B and loses
+`derived-MUSFMT10.ZIP` at System 6.0.8 / 512 KB, 764 B short: 54/74. The
+maintainer, 2026-12-28: archives may leave that control without asking.
+
+## 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
+
+**Claim (measured, `mv-512Ke-1d`, System 6.0.8).** A set opened there with the
+splitters in the bundle: "out of memory", Restart. Not theirs: a DiskDoubler
+`SPLT` set, which the same harness extracts with the application of 2eaf10c8
+and of d2cdd909, bombs the same way.
+
+| in the heap, 341,720 B, at the Open dialog | B |
+|---|---|
+| the bundle, whole | 280,164 |
+| CODE and its data | 33,528 |
+| four blocks, Standard File's among them (`PACK` 3 is 7,910) | 17,376 |
+| 12 blocks of master pointers | 3,168 |
+| free | 1,372 |
+
+**What it needs.** `NewPtr` ballast beside four blocks of master pointers: with
+700 B taken the set comes out byte for byte, with 1,400 it does not. So 2,636 B
+work and 1,936 do not, in the figure `tools/check_app_size.py` now computes
+from CODE, A5 and the bundle; it fails the gate below that. The splitters
+leave 3,600; 2eaf10c8 had 3,568 and passed.
+
+**Why no tier said so.** The autotest opens no dialog, and `run_tiers.py`
+counts what the release leaves, after it. The bundle was "not resident" in
+every budget here; until that dialog is answered, it is.
+
+**Taken: three blocks of master pointers for twelve**, in the shipped `main`
+only: 192 handles against 46 relocatable blocks in the heap at that point, and
+the Memory Manager makes another block by itself. The autotest keeps twelve,
+its budgets being measured so.
+
+**Not taken: giving the decoders back at the sniff** (the maintainer's idea,
+the same day, and set aside: Cancel goes back to the Open dialog, which would
+have to read them again, on one floppy drive a swap). It would also move the
+wall only to the Open dialog, about 2 KB further on.
+
+**What is left** is OPEN_ITEMS.md's (*The bundle on a 512Ke*): 964 B.

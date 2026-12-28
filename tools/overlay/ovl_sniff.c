@@ -42,6 +42,14 @@ static __attribute__((noinline)) int32_t h_head(const OvlArgs *g)
                                      g->off_out);
 }
 
+static __attribute__((noinline)) int32_t h_split_head(const OvlArgs *g)
+{
+    const UncSegmentDesc *d = (const UncSegmentDesc *)g->obj;
+    int (*hdr)(const UncSegmentDesc *, UncIO *, int, uint32_t, uint32_t *) =
+        d->scheme == UNC_FORMAT_ASDGSEG ? unc_asdgseg_head : unc_fragseg_head;
+    return (int32_t)hdr(d, (UncIO *)g->in, (int)g->pos, g->extra, g->off_out);
+}
+
 int32_t ovl_sittrack(int32_t which, void *a, int32_t status);
 
 /* Private File's reader (src/fmt_pf.c), which runs from this image as the
@@ -113,6 +121,8 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         return h_payload((const OvlArgs *)a);
     case OVL_MIMESEG_HEAD:
         return h_head((const OvlArgs *)a);
+    case OVL_SPLIT_HEAD:
+        return h_split_head((const OvlArgs *)a);
     default:
         return -1;
     }

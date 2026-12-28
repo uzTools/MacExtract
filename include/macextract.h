@@ -145,6 +145,8 @@ typedef enum UncFormat {
     /* Brought in scope 2026-12-27; appended for the same ABI reason. */
     UNC_FORMAT_DIAMOND,       /* Diamond, SOFT Technologies' archiver  */
     UNC_FORMAT_DIASEG,        /* the first disk of a Diamond set       */
+    UNC_FORMAT_ASDGSEG,       /* one piece ASDG's Split & Join cut     */
+    UNC_FORMAT_FRAGSEG,       /* the first piece SplitIt! cut          */
 
     UNC_FORMAT__COUNT
 } UncFormat;
@@ -816,6 +818,16 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /*      is not a part of a set (src/fmt_yencseg_probe.c), and each     */
 /*      part file has to end its last line.                            */
 /*                                                                    */
+/*  UNC_FORMAT_ASDGSEG ASDG's Split & Join. Every part names its set and */
+/*      its number, both fork lengths and the original's name, and sums  */
+/*      its own bytes. Its identity lies past the 100 bytes              */
+/*      unc_segment_match is given, so a host identifies a candidate     */
+/*      with unc_segment_describe (src/fmt_asdgseg_probe.c).             */
+/*                                                                    */
+/*  UNC_FORMAT_FRAGSEG Kirk Hedden's SplitIt!. Part 1 alone describes   */
+/*      the set, without a name, which is the host's                    */
+/*      (src/fmt_fragseg_probe.c).                                      */
+/*                                                                    */
 /* The engine sequences the parts; the host opens them. That keeps     */
 /* every file operation on the caller's side (engine discipline) and   */
 /* puts the "where is part 2?" question — a directory scan, a dialog,  */
@@ -831,7 +843,7 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 typedef struct UncSegmentDesc {
     UncFormat scheme;        /* a part scheme: SITSEG, CPTSEG, ZIPSEG,
                               * SPLIT, DDSEG, MIMESEG, YENCSEG, ABK,
-                              * DIASEG                                 */
+                              * DIASEG, ASDGSEG, FRAGSEG               */
     uint16_t  part;          /* part number of the inspected file, >= 1 */
     uint32_t  head_len;      /* header bytes to drop from each part      */
 
@@ -896,6 +908,12 @@ int unc_segment_describe_as(UncIO *io, UncFormat scheme,
  * DIASEG's later parts prove next to nothing (two bytes): a match says that
  * the file could be the part, and a host that found it by looking, rather
  * than being given it, has to ask more of it (src/fmt_diamond_set.c).
+ *
+ * FRAGSEG's prove their number and their length: `len` is the candidate's
+ * whole length for this scheme, however few of its bytes `head` holds (at
+ * least 18, or all of them). Two sets cut alike have pieces that pass for
+ * each other's, so a host that looks for them should also ask that the name
+ * is the first piece's but for the number (src/fmt_fragseg_probe.c).
  *
  * Answers 0 for every candidate of a scheme whose parts carry no
  * identity (ZIPSEG, SPLIT). That is not "this file does not belong" —

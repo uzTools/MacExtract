@@ -232,9 +232,14 @@ CLASSES = {
     "describe": [d for _i, d, _m in unc_formats.segids()],
     "match": [m for _i, _d, m in unc_formats.segids() if m],
     "payload": ["unc_ddseg_payload"],
-    "stored_crc": ["unc_sitseg_stored_crc", "unc_ddseg_stored_crc"],
-    "crc_fold": ["unc_crc16_arc", "unc_crc16_xmodem"],
-    "hdr": ["unc_mimeseg_head"],
+    "stored_crc": ["unc_sitseg_stored_crc", "unc_ddseg_stored_crc",
+                   "unc_segment.c:asdg_stored_sum"],
+    "crc_fold": ["unc_crc16_arc", "unc_crc16_xmodem",
+                 "unc_segment.c:asdg_sum"],
+    # in the set code's image both of the splitters' are its split_head, and
+    # in the sniffer's, where they are, one entry picks between them
+    "hdr": ["unc_mimeseg_head", "unc_asdgseg_head", "unc_fragseg_head",
+            SH + "ovl_segrun.c:split_head"],
     # the per-format extract table (unc_engine.c) and the schemes' own
     # (unc_segment.c): every unc_*_extract whose address each file takes,
     # filled in by resolve()
@@ -948,9 +953,10 @@ class Graph:
             return [(self.call_clone("segrun.describe", [
                 ("text", "unc_mimeseg_describe")]), "image")]
         if fil == "ovl_segrun.c" and last == "ovl_call":
-            # the sniffer's three hooks, which the joiner (ovl_segrun) calls
+            # the sniffer's hooks, which the joiner (ovl_segrun) calls
             return [(self.call_clone("segrun", [
-                ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload")
+                ("sniff", n) for n in ("unc_sitseg_emit", "unc_ddseg_payload",
+                                       "unc_asdgseg_head", "unc_fragseg_head")
             ] + [("text", n) for n in ("unc_mimeseg_head",
                                        "unc_mimeseg_describe")]), "image")]
         if "ovl_sittrack.h" in loc and last == "fn":

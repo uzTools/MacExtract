@@ -11,9 +11,10 @@ joined set is graded against. They have no manifest and are not meant to
 have one — `make_manifests.py`'s NOT_ARCHIVES says so where a rebuild
 would otherwise make two, and DECISIONS.md 2026-09-22 (*the sidecar is
 not an archive*) says why. They are the only two that need saying:
-nineteen other fixtures have no manifest — the six `.1`/`.2` parts,
+forty-eight other fixtures have no manifest — the six `.1`/`.2` parts,
 `derived-SD__Utilities.x`, the three `synth-os9-*`, the six `abk-*`
-Apple Backup disks, Diamond's encrypted archive and its set's two disks — and none of them needs a declaration, because `unar`
+Apple Backup disks, Diamond's encrypted archive and its set's two disks, the
+twenty-nine pieces two splitters cut — and none of them needs a declaration, because `unar`
 cannot produce a manifest for any of them anyway. Each is graded by the
 suite that owns it (TESTING.md).
 
@@ -61,6 +62,14 @@ resource fork. The archives hold the time they were made in a folder's Finder
 info, and the program is Macintosh Garden's `diamond-5x.sit`; a
 `derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
 2026-12-27, *the archiver that hid its codec*).
+
+**Twenty-nine pieces were cut here from three files made for it** by
+Split & Join 1.2.1 on System 6.0.8 (`made-asdg-*`, two of the sets in one size
+and one in two) and SplitIt! 2.0 on System 7.0.1 (`made-splitit-*`), Mini vMac,
+2026-12-28: seeded random bytes, and this repository's `LICENSE` over and over.
+The programs are Macintosh Garden's `asdg-split-join.sit` and `splitit.sit`; a
+`derived:cache:` URL takes the pieces from `~/.cache/macextract/` (DECISIONS.md
+2026-12-28, *the two splitters*).
 
 | name | sha256 | size | url |
 |---|---|---|---|
@@ -823,6 +832,16 @@ info, and the program is Macintosh Garden's `diamond-5x.sit`; a
 | macweek-reviews-93.hqx | 6cd9591e415e7ce2aaf6391da7828a32dc8bdbc4f46e486aa8f7c8fa0aed9be9 | 9037 | http://www.nic.funet.fi/index/info-mac/info/macweek-reviews-93.hqx |
 | macwoof12.cpt | 0d18c27620680be6ce947b899f82c294da692a6b7a51d6c22f4fd7144c34cf34 | 175232 | http://www.nic.funet.fi/pub/mac/comm/macwoof12.cpt |
 | maczoo-21.hqx | 1777a4c9bbd8d4cddaf9294899fbfc7e8eb6fab7f1eb954f7bde6d9cb43c0079 | 85553 | http://www.nic.funet.fi/index/info-mac/cmp/maczoo-21.hqx |
+| made-asdg-both.001 | ea3f8d208eecc4ba90f4ec13da2fd22b3daacd2f286c4cf6d7a11d6dccde61f4 | 12288 | derived:cache:specimens/splitters/fixtures/made-asdg-both.001 |
+| made-asdg-both.002 | 2302641c3f431e8266167757aa4a6a3a8124d547b119ac1df71725d0987356bc | 12288 | derived:cache:specimens/splitters/fixtures/made-asdg-both.002 |
+| made-asdg-both.003 | bc565de3fc735ad53809a08342851d75bd78f34bf53c55d124c2611d6334f570 | 12288 | derived:cache:specimens/splitters/fixtures/made-asdg-both.003 |
+| made-asdg-both.004 | 51460a179b04b0f1bdbd55285c3a12cfb28e7c2647139a0304e25438b01bfa6d | 12288 | derived:cache:specimens/splitters/fixtures/made-asdg-both.004 |
+| made-asdg-both.005 | 04ec4c053bdc58efc22c3b5e260e818a70f7b4d00b7dc469d1755a7fd38d00cf | 6574 | derived:cache:specimens/splitters/fixtures/made-asdg-both.005 |
+| made-asdg-data.001 | 3b3e9b69b2cceae18dcf9a6d4f24f880d0d8de73a500ef95a54118873a906c16 | 20480 | derived:cache:specimens/splitters/fixtures/made-asdg-data.001 |
+| made-asdg-data.002 | 4c694b1c2a565a2a291722cea56eef91ba928c527ffec7e8aeec460c4d01c1c0 | 19088 | derived:cache:specimens/splitters/fixtures/made-asdg-data.002 |
+| made-asdg-long.001 | e00f842b8518a2bd5f4ac6b4090626843c22b766b63365cdbf8eee66ec209996 | 8192 | derived:cache:specimens/splitters/fixtures/made-asdg-long.001 |
+| made-asdg-long.002 | 7fdb0bf93ea858aaf97ece4bd8ace0ae60e6b1f3afdb8d41bc04e4287ccf8c9c | 9216 | derived:cache:specimens/splitters/fixtures/made-asdg-long.002 |
+| made-asdg-long.003 | 65f336477e52cb7415546c7963e42f6ea3a8e6748a31bee0bc436760caf67d70 | 5086 | derived:cache:specimens/splitters/fixtures/made-asdg-long.003 |
 | made-diamond-compact.dia | b10a415847e8fc031d82f66f438a6b655a9ee4514eb398e33f62e761f024416e | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-compact.dia |
 | made-diamond-disk1.dia | 9ebabb101d627d67628fea4c30290475324488f748b59afc93a66c97443cc0d4 | 786505 | derived:cache:specimens/diamond/fixtures/made-diamond-disk1.dia |
 | made-diamond-disk2.dia | ab160c665558876d47508c50ac532cf6182aaf42428eee53d5063f4143517e3f | 117118 | derived:cache:specimens/diamond/fixtures/made-diamond-disk2.dia |
@@ -832,6 +851,25 @@ info, and the program is Macintosh Garden's `diamond-5x.sit`; a
 | made-diamond-nested.dia | a584ca51a0bad27dc06bd2a5d1f0305549e570d9202ba242d2c658c536aca673 | 47045 | derived:cache:specimens/diamond/fixtures/made-diamond-nested.dia |
 | made-diamond-password.dia | 01dbbe7d0b422ef752cb124e174a48776e5dd88d2d9d30edd763a092bd684d80 | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-password.dia |
 | made-diamond-stored.dia | 9ffdf19124185e103d33d27955320a5de1b0ed8eaadc725bcf33dd81c724d0e3 | 138875 | derived:cache:specimens/diamond/fixtures/made-diamond-stored.dia |
+| made-splitit-both.1 | e307e9770e20afb27449d39f6d1f65cbe76a77375ddf0b523abf2deee9c6ffd4 | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.1 |
+| made-splitit-both.2 | 3d6ced496680742613baedbcd098e1d83824416a91c9854d0830df05d9fa04fb | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.2 |
+| made-splitit-both.3 | 144b03a0aeb8dbbcb16ce5472896c7beb380c3399323bccac10578fb22f4f40b | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.3 |
+| made-splitit-both.4 | 76670a2e125441cbab2d00abb614ac9c493af84a35859995cfc4265d03524323 | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.4 |
+| made-splitit-both.5 | acb0159be7a4950ee21841b483095e106f0166549ca7c307c4b2af523aee6cb0 | 7030 | derived:cache:specimens/splitters/fixtures/made-splitit-both.5 |
+| made-splitit-data.1 | 8f9436e5278b6663174f2872fb58e1ff9928f1a3e792c16d3d2001dd1e3ec5a1 | 19650 | derived:cache:specimens/splitters/fixtures/made-splitit-data.1 |
+| made-splitit-data.2 | 79211d9726b9f6d5f0fd5cb6944f29400e4c1322be6c98e6e4dfe406424c146a | 19650 | derived:cache:specimens/splitters/fixtures/made-splitit-data.2 |
+| made-splitit-data.3 | 583c7dfb7b3055d99465544032a571e10a134b1b6f769422bbb71fd7fa167a5d | 2 | derived:cache:specimens/splitters/fixtures/made-splitit-data.3 |
+| made-splitit-long.1 | 0fdcfbbb4714cf703cd887ae49a9e4869b8ec3a201db3b6e14dd65b611031b6b | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.1 |
+| made-splitit-long.10 | a53a354f592af5f6cffc5a4f9a396cc3fcd4d4e64ec4709c748f2310b10b2741 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.10 |
+| made-splitit-long.11 | 8d07bb107598c72c63cc71d5ffc81986a04345dfd6abb72cb53f8f6595a53a24 | 1039 | derived:cache:specimens/splitters/fixtures/made-splitit-long.11 |
+| made-splitit-long.2 | 990d0a8c0ed5285cfb3eddb5f5268e5cd8d3c3313ee50c9867e5fca442a8d979 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.2 |
+| made-splitit-long.3 | b31c5b1c224384d04b46dddf09005b9367b4c8c0cb4accbb4022702ef09559f7 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.3 |
+| made-splitit-long.4 | ccce4d1b51aeb6e16cdab788b3c18c4696d8df7dd616814e4a58f166dbe9e925 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.4 |
+| made-splitit-long.5 | 713eaa980f4abe83adb9e5662dbf18a15c6d3013d441fc6d90befaf294a2fc43 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.5 |
+| made-splitit-long.6 | b92cbb095d5fbcca0a399099633892f3cf876f1a47527ebd4835c0b88a94ef81 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.6 |
+| made-splitit-long.7 | 91a7cb12c9be83c922ead1f08ea949e4795cc0dab9f63db85571910f014bdddb | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.7 |
+| made-splitit-long.8 | f581be8b358f32731b9a4479d5a897e183da65ae86c4315104b193a7cde76297 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.8 |
+| made-splitit-long.9 | 985250e22190922ca28b28d39c4d0d40d6adfcba3638c9e0b35dd7879f9dc1eb | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.9 |
 | made-nulib2-bzip2.shk | 559c2ebaf3db5e1cd95d018da01559c8aa72931a5ffe56402da423c6cf922f36 | 30465 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-bzip2.shk |
 | made-nulib2-deflate.shk | 11c244344373dc08b59078fe6a7c57ca19d34c5783446e291d5cc2d8bd5a4707 | 26795 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-deflate.shk |
 | made-nulib2-lzc12.shk | fe3a92d1965c642ce0b773758683016fd21462c923905efd97bfb94918bd155f | 46623 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzc12.shk |

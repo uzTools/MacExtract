@@ -197,6 +197,15 @@ for*). Left:
   load costs a 68000 more than the two compares.
 - Parity beyond that is the assembly pass below.
 
+## The bundle on a 512Ke
+
+**964 B of growth are left** before the destination dialog has too little
+memory on a 512Ke under System 6.0.8 (`tools/check_app_size.py`, which fails
+then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left*). A format
+costs 2 to 9 KB. What would close it: the decoders' images kept packed in the
+bundle, and those the plan keeps unpacked after the release. Not started. An
+upper bound: deflated one by one the 227,392 B of them come to 161,839.
+
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
 **Not started, by decision**: the candidates are built, tested and timed
@@ -222,7 +231,7 @@ program's name and description; none has been held against a file.**
 |---|---|---|
 | shell archives (`shar`) | unshar | named nowhere |
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit | named nowhere |
-| splitters that may add a header | MacHacha, SplitIt!, SplitsVille, Split & Join, Split&Concat | plain `.001` and DiskDoubler `SPLT` only |
+| splitters that may add a header | MacHacha, SplitsVille, Split&Concat | plain `.001`, DiskDoubler's, Split & Join's and SplitIt!'s |
 | unidentified | GIF Blast, MacSQZ!, The Parer, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
 
 Closing a row: a specimen written by the program, then a second reader to

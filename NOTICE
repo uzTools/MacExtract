@@ -481,6 +481,12 @@ transcribed any more:
     then graded on archives that program wrote under emulation. No code was
     copied. The application is fetched, never committed.
 
+  * Split & Join 1.2.1 (ASDG, 1992; file format by Joe Porkka) and
+    SplitIt! 2.0 (Kirk Hedden, 1998). `src/fmt_asdgseg_probe.c` and
+    `src/fmt_fragseg_probe.c` were written from the programs' own 68k code
+    (offsets cited there), then graded on pieces they cut under emulation.
+    No code was copied. The applications are fetched, never committed.
+
   * StuffIt Engine 3.5.2 (Aladdin Systems, Inc., 1990-94), the extension
     StuffIt Deluxe 3.5.1 installs. StuffIt classic's password code in
     `src/unc_crypt.c` — the key schedule, the fold of the password into

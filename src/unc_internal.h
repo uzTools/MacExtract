@@ -1735,6 +1735,17 @@ int unc_mimeseg_describe(UncIO *io, UncSegmentDesc *desc);
  * asked for. */
 int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
                      uint32_t size, uint32_t *out);
+/* One piece of a file Split & Join (fmt_asdgseg_probe.c) or SplitIt!
+ * (fmt_fragseg_probe.c) cut. The heads answer the joiner (unc_segment.c,
+ * SegHooks.hdr). */
+int unc_asdgseg_describe(UncIO *io, UncSegmentDesc *desc);
+int unc_asdgseg_head(const UncSegmentDesc *d, UncIO *io, int part,
+                     uint32_t size, uint32_t *out);
+int unc_fragseg_describe(UncIO *io, UncSegmentDesc *desc);
+int unc_fragseg_match(const UncSegmentDesc *desc, const uint8_t *head,
+                      int32_t len);
+int unc_fragseg_head(const UncSegmentDesc *d, UncIO *io, int part,
+                     uint32_t size, uint32_t *out);
 
 
 /* LZH / LHA (fmt_lzh.c). */

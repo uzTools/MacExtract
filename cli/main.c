@@ -2196,7 +2196,8 @@ static int seg_part_of(const SegHost *h, const char *path)
      * needs. Still identity by content: what is compared is the set's
      * `id`, and the filename decides nothing (macextract.h). */
     if (h->desc.scheme == UNC_FORMAT_MIMESEG ||
-        h->desc.scheme == UNC_FORMAT_YENCSEG) {
+        h->desc.scheme == UNC_FORMAT_YENCSEG ||
+        h->desc.scheme == UNC_FORMAT_ASDGSEG) {
         UncSegmentDesc cand;
         FileIO cf;
         UncIO cio;
@@ -2217,6 +2218,10 @@ static int seg_part_of(const SegHost *h, const char *path)
     }
     got = fread(head, 1, sizeof head, f);
     fclose(f);
+    /* A SplitIt! piece shows its number and its length, and the match is
+     * given the second (macextract.h). */
+    if (h->desc.scheme == UNC_FORMAT_FRAGSEG && got >= 18)
+        got = st.st_size > 0x7FFFFFFF ? 0 : (size_t)st.st_size;
     return unc_segment_match(&h->desc, head, (int32_t)got);
 }
 
@@ -2566,6 +2571,40 @@ static int dia_part_found(SegHost *h, int part, const char *path)
     return !h->path[part];
 }
 
+/* The length of a part's name without what numbers it: ".2", or the last
+ * digits and the one mark before them. The whole name where it ends in no
+ * number. */
+static size_t numbered_stem(const char *base)
+{
+    size_t n = strlen(base), d = n;
+    while (d > 0 && base[d - 1] >= '0' && base[d - 1] <= '9') d--;
+    return d < n && d >= 2 && base[d - 1] == '.' ? d - 1 : n;
+}
+
+/* Whether two such stems are of one set. SplitIt! shortens a name that the
+ * number would take past 31 characters and puts an ellipsis where it cut,
+ * more of it for ".10" than for ".9", so a stem that ends in one is held to
+ * what comes before it. The ellipsis is MacRoman's, or UTF-8. */
+static int same_stem(const char *a, size_t na, const char *b, size_t nb)
+{
+    const char *s[2];
+    size_t n[2];
+    int i, cut = 0;
+    s[0] = a; n[0] = na; s[1] = b; n[1] = nb;
+    for (i = 0; i < 2; i++) {
+        if (n[i] > 3 && memcmp(s[i] + n[i] - 3, "\xE2\x80\xA6", 3) == 0)
+            n[i] -= 3;
+        else if (n[i] > 1 && s[i][n[i] - 1] == (char)0xC9)
+            n[i]--;
+        else
+            continue;
+        cut = 1;
+    }
+    if (cut && n[0] > n[1]) n[0] = n[1];
+    else if (cut) n[1] = n[0];
+    return n[0] == n[1] && memcmp(a, b, n[0]) == 0;
+}
+
 static int dir_visit(void *ctx, int part, const char *path)
 {
     DirScan *s = (DirScan *)ctx;
@@ -2573,6 +2612,16 @@ static int dir_visit(void *ctx, int part, const char *path)
     if (part > 1 && s->h->desc.scheme == UNC_FORMAT_DIASEG &&
         !dia_part_found(s->h, part, path))
         return 0;
+    /* Two files cut alike have pieces that pass for each other's, so one
+     * found by looking also has the opened piece's name but for the
+     * number. */
+    if (part && s->h->desc.scheme == UNC_FORMAT_FRAGSEG) {
+        const char *base = strrchr(path, '/');
+        base = base ? base + 1 : path;
+        if (!same_stem(base, numbered_stem(base),
+                       (const char *)s->h->desc.name,
+                       s->h->desc.name_len)) return 0;
+    }
     if (part) seg_record(s->h, part, path);
     else if (s->wrapped) (void)seg_wrapped_part_of(s->h, path);
     return 0;
@@ -3452,8 +3501,10 @@ static int layer_format(const CliArgs *a, const LayerState *st, Layer *L)
      * carries its own index, count and identity, so a set named
      * Archive.dd.001 is joined as the scheme it declares — the name
      * rule above exists for parts that declare nothing, and folding
-     * 94-byte headers into a file would be silent and wrong. */
+     * 94-byte headers into a file would be silent and wrong. Split & Join
+     * names its pieces NAME.001 too, and SplitIt! says NAME.1. */
     if (!a->no_parts && L->fmt != UNC_FORMAT_DDSEG &&
+        L->fmt != UNC_FORMAT_ASDGSEG && L->fmt != UNC_FORMAT_FRAGSEG &&
         (split_family_present(file) ||
          split_part_offered(file, a->partargs, a->nparts) ||
          /* --ask: a NAME.001 alone is the first of a set whose
@@ -3829,19 +3880,11 @@ static int seg_setup_content(const CliArgs *a, const LayerState *st,
      * are matched by CONTENT, that name is for display and for
      * the output file, never evidence. */
     if (L->fmt == UNC_FORMAT_DDSEG || L->fmt == UNC_FORMAT_MIMESEG ||
-        L->fmt == UNC_FORMAT_DIASEG) {
+        L->fmt == UNC_FORMAT_DIASEG || L->fmt == UNC_FORMAT_FRAGSEG) {
         const char *base = strrchr(file, '/');
-        const char *dot;
         size_t n;
         base = base ? base + 1 : file;
-        n = strlen(base);
-        dot = strrchr(base, '.');
-        if (dot && dot != base) {
-            const char *d;
-            for (d = dot + 1; *d; d++)
-                if (*d < '0' || *d > '9') break;
-            if (*d == 0 && d != dot + 1) n = (size_t)(dot - base);
-        }
+        n = numbered_stem(base);
         if (n > UNC_NAME_MAX) n = UNC_NAME_MAX;
         memcpy(seg->desc.name, base, n);
         seg->desc.name[n] = 0;

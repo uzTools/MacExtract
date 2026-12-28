@@ -52,7 +52,7 @@
 /* match — is unc_segid.c's.                                          */
 /* ------------------------------------------------------------------ */
 
-#define SEG_HEAD_MAX UNC_SEG_HEAD     /* the longest header a hook reads */
+#define SEG_HEAD_MAX 106              /* the longest header a hook reads */
 
 /* What a part's own header tells the joiner, for the three schemes whose
  * parts have one it reads. Every other scheme has row 0, all NULL. */
@@ -69,15 +69,20 @@ typedef struct SegHooks {
      * FORK across parts 1..this one (StuffIt), so the sum is carried
      * from part to part and the last part's is the whole fork's. A
      * StuffIt part stores two: the resource fork's and the data fork's,
-     * which `fork` selects (0 resource, 1 data); the joiner never reads
-     * across the fork boundary, so each read is in one sum (seg_read). */
+     * which `fork` selects (0 the one the stream starts with, 1 the
+     * other); the joiner never reads across the fork boundary, so each read
+     * is in one sum (seg_read). 2 is Split & Join's: a part's own bytes, a
+     * sum for each fork. */
     uint16_t (*stored_crc)(const uint8_t *head, int fork);
     uint16_t (*crc_fold)(uint16_t crc, const uint8_t *buf, int32_t len);
     /* How many bytes this part spends on its header, when that is not
      * the same for every part of the set. NULL means desc->head_len,
      * which is every scheme but message/partial: mail headers differ
      * in length from part to part, and the hook re-proves the part's
-     * identity while it is in there. */
+     * identity while it is in there. `out` is three numbers: the header's
+     * length; the payload's, where the part says it; and how many bytes
+     * that are neither lie where the first fork of the joined file ends and
+     * the second begins, if that is in this part. */
     int      (*hdr)(const UncSegmentDesc *d, UncIO *io, int part,
                     uint32_t size, uint32_t *out);
     uint8_t   head_len;      /* bytes payload() and stored_crc() read */
@@ -102,7 +107,23 @@ uint16_t unc_ddseg_stored_crc(const uint8_t *head, int fork)
     return unc_get_u16be(head + DS_CRC);
 }
 
-enum { SEG_PLAIN, SEG_HOOK_SIT, SEG_HOOK_DD, SEG_HOOK_MIME };
+/* Split & Join's, the sum of the bytes. It stores 32 bits and the lower
+ * half is what is held to: the joiner's sums are 16. Source:
+ * fmt_asdgseg_probe.c, 68 and 102. */
+static uint16_t asdg_stored_sum(const uint8_t *head, int fork)
+{
+    return unc_get_u16be(head + (fork ? 104 : 70));
+}
+
+static uint16_t asdg_sum(uint16_t sum, const uint8_t *buf, int32_t len)
+{
+    const uint8_t *end = buf + len;
+    while (buf < end) sum = (uint16_t)(sum + *buf++);
+    return sum;
+}
+
+enum { SEG_PLAIN, SEG_HOOK_SIT, SEG_HOOK_DD, SEG_HOOK_MIME, SEG_HOOK_ASDG,
+       SEG_HOOK_FRAG };
 
 static const SegHooks seg_hooks[] = {
     /* SEG_PLAIN */    { NULL, NULL, NULL, NULL, 0, 0, 0 },
@@ -113,14 +134,17 @@ static const SegHooks seg_hooks[] = {
      * across the set. */
     /* SEG_HOOK_DD */  { unc_ddseg_payload, unc_ddseg_stored_crc,
                          unc_crc16_xmodem, NULL, UNC_DDSEG_HEAD, 0, 1 },
-    /* SEG_HOOK_MIME */{ NULL, NULL, NULL, unc_mimeseg_head, 0, 0, 0 }
+    /* SEG_HOOK_MIME */{ NULL, NULL, NULL, unc_mimeseg_head, 0, 0, 0 },
+    /* SEG_HOOK_ASDG */{ NULL, asdg_stored_sum, asdg_sum, unc_asdgseg_head,
+                         106, 2, 1 },
+    /* SEG_HOOK_FRAG */{ NULL, NULL, NULL, unc_fragseg_head, 0, 0, 1 }
 };
 
-/* A scheme's flags, beside its hooks' row in the low two bits. */
-#define SEG_HOOKS     0x03
+/* A scheme's flags, beside its hooks' row in the low three bits. */
+#define SEG_HOOKS     0x07
 /* The archive stores (part, offset) pairs, so the joiner keeps them as
  * pairs instead of flattening the set. See the file header. */
-#define SEG_ADDRESSED 0x04
+#define SEG_ADDRESSED 0x40
 /* A part carries no header at all - no identity, no length, not even a
  * magic. The host's names and sizes are the whole map, and the
  * descriptor is the host's to build. */
@@ -194,6 +218,7 @@ typedef struct SegJoin {
     uint32_t curhdr;               /* and what its header costs, which is
                                     * desc->head_len for every scheme
                                     * whose parts agree on that */
+    uint32_t curgap;               /* bytes between its two forks' payload */
 
     int      addressed;            /* mode: see the header comment */
 
@@ -340,7 +365,7 @@ static void seg_release(SegJoin *j)
  * host cannot produce it), or another negative error. */
 static int seg_open(SegJoin *j, int part)
 {
-    uint32_t size;
+    uint32_t size, stated;
     int err;
 
     if (j->curpart == part) return UNC_OK;
@@ -378,11 +403,19 @@ static int seg_open(SegJoin *j, int part)
      * make start[] non-monotonic. */
     size = unc_io_size32(&j->cur);
     j->curhdr = j->desc->head_len;
+    j->curgap = 0;
+    stated = UNC_SIZE_UNKNOWN;
     if (j->hk->hdr && size != UNC_SIZE_UNKNOWN) {
-        uint32_t h = j->curhdr;
-        int e = j->hk->hdr(j->desc, &j->cur, part, size, &h);
+        uint32_t h[3];
+        int e;
+        h[0] = j->curhdr;
+        h[1] = UNC_SIZE_UNKNOWN;
+        h[2] = 0;
+        e = j->hk->hdr(j->desc, &j->cur, part, size, h);
         if (e != UNC_OK) { seg_release(j); return e; }
-        j->curhdr = h;
+        j->curhdr = h[0];
+        stated = h[1];
+        j->curgap = h[2];
     }
     if (size == UNC_SIZE_UNKNOWN || size < j->curhdr) {
         seg_release(j);
@@ -406,6 +439,7 @@ static int seg_open(SegJoin *j, int part)
                                    part, size, &payload);
             if (e != UNC_OK) { seg_release(j); return e; }
         }
+        if (stated != UNC_SIZE_UNKNOWN) payload = stated;
         end = j->start[part] + payload;
         if (end < j->start[part]) { seg_release(j); return UNC_ERR_CORRUPT; }
         j->start[part + 1] = end;
@@ -422,7 +456,7 @@ static int seg_open(SegJoin *j, int part)
      * for the first time or re-opened after a backward seek. One that
      * runs across the set is carried over: a re-open leaves it where it
      * was, and the first read at any other offset drops it. */
-    if (j->hk->stored_crc && !j->hk->crc_runs) {
+    if (j->hk->stored_crc && j->hk->crc_runs != 1) {
         j->crc = 0;
         j->crc_pos = j->start[part];
         j->crc_ok = 1;
@@ -566,7 +600,8 @@ static int32_t seg_read(void *ctx, void *buf, int32_t len)
     if (len <= 0) return 0;
 
     if (j->cur.seek(j->cur.ctx,
-                    j->curhdr + (j->pos - j->start[j->curpart])) < 0) {
+                    j->curhdr + (j->pos - j->start[j->curpart]) +
+                    (j->pos >= j->desc->data_size ? j->curgap : 0)) < 0) {
         j->err = UNC_ERR_IO;
         return -1;
     }
@@ -600,20 +635,21 @@ static int32_t seg_read(void *ctx, void *buf, int32_t len)
     if (j->hk->stored_crc && r > 0) {
         if (j->crc_ok && j->pos == j->crc_pos) {
             uint32_t end = j->start[j->curpart + 1];
-            uint32_t rsrc = j->hk->crc_runs ? j->desc->rsrc_size : 0;
+            uint32_t fork1 = !j->hk->crc_runs ? 0 : j->hk->data_first
+                             ? j->desc->data_size : j->desc->rsrc_size;
             if (end > j->total) end = j->total;
             j->crc = j->hk->crc_fold(j->crc, buf, r);
             j->crc_pos += (uint32_t)r;
-            if (j->crc_pos == end || j->crc_pos == rsrc) {
+            if (j->crc_pos == end || j->crc_pos == fork1) {
                 uint8_t h[SEG_HEAD_MAX];
                 if (unc_read_at(&j->cur, 0, h,
                                 (int32_t)j->hk->head_len) != UNC_OK ||
-                    j->hk->stored_crc(h, j->crc_pos > rsrc) != j->crc) {
+                    j->hk->stored_crc(h, j->crc_pos > fork1) != j->crc) {
                     j->err = UNC_ERR_CRC;
                     return -1;
                 }
             }
-            if (j->crc_pos == rsrc) j->crc = 0;
+            if (j->crc_pos == fork1) j->crc = 0;
         } else {
             j->crc_ok = 0;
         }
@@ -791,8 +827,8 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
         ret = unc_run(&c);
 #endif
     else
-        /* SITSEG, SPLIT (the copy above) and DDSEG all join into one
-         * file; only the fork order differs. The joiner's own verdict -
+        /* SITSEG, SPLIT (the copy above), DDSEG, ASDGSEG and FRAGSEG all
+         * join into one file; only the fork order differs. The joiner's own verdict -
          * a CRC that did not match - reaches the entry through the last
          * argument, since a failed read says only that it failed. */
         ret = unc_sitseg_emit(&c, j->desc, 0, j->hk->data_first, &j->err);

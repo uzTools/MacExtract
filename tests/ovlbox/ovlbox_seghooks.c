@@ -1,10 +1,11 @@
-/* ovlbox_seghooks.c - the joiner's three hooks, for the host lanes.
+/* ovlbox_seghooks.c - the joiner's hooks, for the host lanes.
  *
  * On a Macintosh src/unc_segment.c is built into the set code's image
  * (tools/overlay/ovl_segrun.c), which defines unc_sitseg_emit,
- * unc_ddseg_payload and unc_mimeseg_head over mac/ovl_shim.c's
- * ovl_call. The host lanes link src/unc_segment.c resident, so they
- * get the same three here.
+ * unc_ddseg_payload, unc_mimeseg_head and one function for
+ * unc_asdgseg_head and unc_fragseg_head over mac/ovl_shim.c's ovl_call.
+ * The host lanes link src/unc_segment.c resident, so they get the same
+ * here.
  *
  * SPDX-License-Identifier: 0BSD
  */
@@ -39,4 +40,19 @@ int unc_mimeseg_head(const UncSegmentDesc *d, UncIO *io, int part,
     g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
     g.off_out = out;
     return (int)ovl_call(OVL_ID_TEXT, OVL_MIMESEG_HEAD, &g, NULL);
+}
+
+int unc_asdgseg_head(const UncSegmentDesc *d, UncIO *io, int part,
+                     uint32_t size, uint32_t *out)
+{
+    OvlArgs g;
+    g.obj = (void *)d; g.in = io; g.pos = (uint32_t)part; g.extra = size;
+    g.off_out = out;
+    return (int)ovl_call(OVL_ID_SNIFF, OVL_SPLIT_HEAD, &g, NULL);
+}
+
+int unc_fragseg_head(const UncSegmentDesc *d, UncIO *io, int part,
+                     uint32_t size, uint32_t *out)
+{
+    return unc_asdgseg_head(d, io, part, size, out);
 }

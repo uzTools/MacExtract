@@ -3999,6 +3999,26 @@ had Finder fields that were not zero.
 **What it cannot see**: its header says. In short, a set of more than two
 disks Diamond itself wrote, and the two silences of a format without a checksum (FORMATS.md, *Diamond*).
 
+## Split & Join and SplitIt! (`tests/harness/run_splitters.py`, in `ci.sh`)
+
+Nothing else reads either program's pieces, so the writers are the graders:
+29 pieces of three files made here, cut by Split & Join 1.2.1 on System 6.0.8
+and SplitIt! 2.0 on System 7.0.1. The engine has to join them into those
+files, from every piece of Split & Join's, and `tools/synth_splitters.py` has
+to cut the same pieces again byte for byte (but for Split & Join's padding,
+which is whatever was in memory). What it cuts after that, random forks into
+up to 256 pieces, is graded too; then pieces missing, damaged, of the wrong
+length, of another file cut alike beside them, and long names SplitIt!
+shortens. On the Macintosh, `tools/vmac/interactive.py --cutset asdg|splitit`.
+
+**Shown to fail** (2026-12-27): 15 mutations of the engine and the two hosts,
+each caught by this or by `test_splitters`. **What the real pieces caught that
+the synthetic ones could not**: the byte Split & Join does not write after an
+odd `BODY`. The writer here had it, from the same reading of the code as the
+reader, and 290 sets agreed.
+
+**What it cannot see**: its header says.
+
 ## MAR (`tests/harness/run_mar.py`, in `ci.sh`)
 
 Nothing here reads MAR but the engine, and its author's readers are
@@ -4983,7 +5003,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,048 files, and the
+- **Any file it is not handed**: the corpus is 1,077 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

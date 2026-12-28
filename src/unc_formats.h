@@ -212,6 +212,13 @@
     FORMAT(UNC_FORMAT_DIASEG, "Diamond set", PART, 0, \
            RUN(OVL_ID_DIAMOND, OVL_DIAMOND_EXTRACT, RUN_MATCH), KEEP(KEEP_CRYPT_XOR), \
            JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_diamond_extract)) \
+    /* Two splitters' pieces, joined into the file they were cut from: no \
+     * reader of their own, and the whole bundle kept for what that file \
+     * is, as for the other joined sets. */ \
+    FORMAT(UNC_FORMAT_ASDGSEG, "Split & Join part", PART, 0, NORUN, NOKEEP, \
+           JOIN_EMIT(SEG_HOOK_ASDG)) \
+    FORMAT(UNC_FORMAT_FRAGSEG, "SplitIt! part", PART, 0, NORUN, NOKEEP, \
+           JOIN_EMIT(SEG_HOOK_FRAG)) \
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, 0), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
@@ -296,6 +303,9 @@
     PROBE(unc_sitseg_probe, ARCHIVE) \
     /* DiskDoubler's `SPLT`: two copies of its magic, 90 bytes apart. */ \
     PROBE(unc_ddseg_probe, ARCHIVE) \
+    /* Split & Join's piece, an IFF file whose chunks are where its one \
+     * writer puts them. */ \
+    PROBE(unc_asdgseg_probe, ARCHIVE) \
     /* 'SIT!' again, but with 'DFD3' behind it: SpaceSaver's header, and \
      * the StuffIt probe above would never claim it (its second long is \
      * 'rLau'). */ \
@@ -404,6 +414,9 @@
      * (fmt_diamond_probe.c). Ahead of everything that scans: a stored \
      * block may hold any document. */ \
     PROBE(unc_diamond_probe, ARCHIVE) \
+    /* And SplitIt!'s first piece: the number 1, two fork lengths the file's \
+     * own length has to fit, and eight printable bytes. */ \
+    PROBE(unc_fragseg_probe, ARCHIVE) \
     \
     /* Weaker/structural probes. */ \
     PROBE(unc_tar_probe, ARCHIVE) \
@@ -482,6 +495,8 @@
     /* A Diamond set's first disk, which the whole file's shape says: a read \
      * a block. */ \
     SEGID(UNC_FORMAT_DIASEG,  unc_diamond_describe, unc_diamond_match) \
+    SEGID(UNC_FORMAT_ASDGSEG, unc_asdgseg_describe, 0) \
+    SEGID(UNC_FORMAT_FRAGSEG, unc_fragseg_describe, unc_fragseg_match) \
     /* message/partial, whose describe() reads a mail header block and is \
      * therefore the dearest of them: it goes after every scheme that decides \
      * on a magic at offset 0. */ \

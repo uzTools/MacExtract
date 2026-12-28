@@ -63,6 +63,19 @@ EXPECT_BUNDLE = budgets.get("APP_BUNDLE_FILE")
 TOLERANCE_BUNDLE = 2048
 TAKEN = TAKEN_BUNDLE = "tools/budgets.txt"
 
+# The bundle is held WHOLE until the destination dialog has been answered, so
+# on a 512Ke its size is the dialog's memory. No tier sees that: the autotest
+# opens no dialog, and run_tiers.py counts what the release leaves. The heap
+# is the emulator's figure (three master pointer blocks, one floppy drive);
+# what the dialog needs is the least it was seen to work with; with 700 B
+# less than that it did not (DECISIONS.md 2026-12-28).
+DIALOG_HEAP = budgets.get("DIALOG_HEAP_SYS6_512K")
+DIALOG_NEEDS = budgets.get("DIALOG_NEEDS")
+
+
+def dialog_room(code, a5, bundle):
+    return DIALOG_HEAP - code - a5 - bundle
+
 
 def main():
     if len(sys.argv) != 2:
@@ -72,6 +85,18 @@ def main():
     if not os.path.exists(path):
         print("check_app_size: no %s — skipped (no Retro68 toolchain?)" % path)
         return 0
+
+    room = dialog_room(budgets.get("UNC_MAC_CODE_EAGER"),
+                       budgets.get("UNC_MAC_A5_EAGER"), EXPECT_BUNDLE)
+    if room < DIALOG_NEEDS:
+        print("check_app_size: a 512Ke under System 6.0.8 has %d B free for\n"
+              "  the destination dialog and it needs %d: every archive opened\n"
+              "  there would end in \"out of memory\", a restart. The bundle, CODE\n"
+              "  and A5 have to give back %d B between them."
+              % (room, DIALOG_NEEDS, DIALOG_NEEDS - room), file=sys.stderr)
+        return 1
+    print("dialogs:  %d B free on a 512Ke for the destination dialog, which "
+          "needs %d" % (room, DIALOG_NEEDS))
 
     # The bundle sits beside the CODE resource in the same build directory.
     bundle = os.path.join(os.path.dirname(path), "ovl_bundle.bin")

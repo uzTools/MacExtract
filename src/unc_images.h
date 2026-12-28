@@ -222,7 +222,7 @@
     IMAGE(SNIFF, 144, INFRA, "ovl_sniff.c $B/ovl_forwards_sniff_gen.c ovl_sittrack.c " \
                              "!unc_sniff.c fmt_applesingle_probe.c fmt_arc_probe.c " \
                              "fmt_b64_probe.c fmt_binhex_probe.c fmt_btoa_probe.c " \
-                             "fmt_yenc_probe.c fmt_nufx_probe.c fmt_yencseg_probe.c " \
+                             "fmt_yenc_probe.c fmt_nufx_probe.c fmt_yencseg_probe.c fmt_asdgseg_probe.c fmt_fragseg_probe.c " \
                              "fmt_cpt_probe.c fmt_cptseg_probe.c fmt_dd_probe.c " \
                              "fmt_ddseg_probe.c fmt_exo_probe.c fmt_lzh_probe.c " \
                              "fmt_macbinary_probe.c fmt_mar_probe.c fmt_abk_probe.c " \

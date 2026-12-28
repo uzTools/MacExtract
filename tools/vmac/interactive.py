@@ -2187,6 +2187,29 @@ def diamond_set(args, setdir):
     return out
 
 
+# What a splitter's program types a piece as, the pieces it cut (fixtures/, of
+# "Both forks" but for DiskDoubler's) and how many, and piece 2 of another file.
+CUTSETS = {
+    "asdg": ("SPLt", "SPLt", "made-asdg-both.%03d", 5, "made-asdg-long.002"),
+    "splitit": ("FRAG", "SPLT", "made-splitit-both.%d", 5,
+                "made-splitit-long.2"),
+    "dd": ("DDSP", "DDAP", "ddtf-dd377ad.dd.%d", 2, "ddtf-ddpro411ad1.dd.2"),
+}
+
+
+def cut_set(args, setdir):
+    """The pieces of one file the real program cut, as files of `setdir`
+    called "Both forks" and the number it gave them -> their paths."""
+    fx, count = CUTSETS[args.cutset][2:4]
+    os.makedirs(setdir)
+    out = []
+    for i in range(1, count + 1):
+        num = (fx % i).rpartition(".")[2]
+        out.append(os.path.join(setdir, "Both forks." + num))
+        shutil.copyfile(os.path.join(R.REPO, "fixtures", fx % i), out[-1])
+    return out
+
+
 def phase_abk(args, appbin, workdir, shot):
     """An Apple Backup set read across three floppies, one at a time.
 
@@ -2207,23 +2230,38 @@ def phase_abk(args, appbin, workdir, shot):
     disk 2 is wanted (cut), or a file of Diamond's type that is no disk of a
     set (real). What it cannot see: a wrong disk with the right two bytes,
     which nothing can (src/fmt_diamond_set.c).
+
+    With --cutset, the pieces Split & Join, SplitIt! or DiskDoubler cut a file
+    into, one a floppy, each under its own name and type. The decoy is piece 2 of
+    another file, of the same type and under the name asked for.
     """
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "harness"))
     import run_abk                                         # noqa: E402
     setdir = os.path.join(workdir, "abkset")
     if args.diaset:
-        disks, on_disk = diamond_set(args, setdir), "Packed"
+        disks = diamond_set(args, setdir)
+        names, code = ["Packed"] * len(disks), ("Pack", "Pack")
+    elif args.cutset:
+        disks = cut_set(args, setdir)
+        names = [os.path.basename(d) for d in disks]
+        code = CUTSETS[args.cutset][:2]
     else:
         run_abk.synth_set(setdir)
         disks = [os.path.join(setdir, f"Apple Backup Data {i}")
                  for i in (1, 2, 3)]
-        on_disk = "Apple Backup Data"
+        names, code = ["Apple Backup Data"] * len(disks), None
     ref = os.path.join(workdir, "abk-ref")
     cli = os.path.join(R.REPO, "build", "rel", "macextract")
     subprocess.run([cli, "x", "-o", ref, disks[0]], check=True,
                    capture_output=True)
-    lst = subprocess.run([cli, "l", disks[0]], capture_output=True,
+    listed = disks[0]
+    if args.cutset == "dd":      # an archive was cut: what is in it comes out
+        joined = os.path.join(workdir, "abk-joined")
+        subprocess.run([cli, "x", "-nr", "-o", joined, disks[0]], check=True,
+                       capture_output=True)
+        listed = os.path.join(joined, "Both forks")
+    lst = subprocess.run([cli, "l", listed], capture_output=True,
                          check=True).stdout.decode("utf-8")
     want = {}
     for line in lst.splitlines():
@@ -2239,6 +2277,8 @@ def phase_abk(args, appbin, workdir, shot):
     if args.diaset:
         decoy_src = disks[-1] if args.diaset == "cut" else \
             os.path.join(R.REPO, "fixtures", "made-diamond-lone.dia")
+    elif args.cutset:
+        decoy_src = os.path.join(R.REPO, "fixtures", CUTSETS[args.cutset][4])
 
     bootimg = os.path.join(workdir, "boot-abk.hfv")
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"),
@@ -2246,17 +2286,16 @@ def phase_abk(args, appbin, workdir, shot):
     flops = []
     for i, d in enumerate(disks, 1):
         fp = os.path.join(workdir, f"backup-{i}.dsk")
-        R.make_floppy(fp, f"Backup Disk {i}", extras=[(d, on_disk)],
+        R.make_floppy(fp, f"Backup Disk {i}", extras=[(d, names[i - 1])],
                       size_kb=1440)
-        if args.diaset:
-            set_type(fp, on_disk, "Pack", "Pack")
+        if code:
+            set_type(fp, names[i - 1], *code)
         flops.append(fp)
     decoy = os.path.join(workdir, "decoy.dsk")
-    R.make_floppy(decoy, "Other Backup", extras=[(decoy_src,
-                                                  on_disk)],
+    R.make_floppy(decoy, "Other Backup", extras=[(decoy_src, names[1])],
                   size_kb=1440)
-    if args.diaset:
-        set_type(decoy, on_disk, "Pack", "Pack")
+    if code:
+        set_type(decoy, names[1], *code)
 
     scratch = os.path.join(args.outdir, ".settle.png")
     elapsed, still_asking, decoy_out = None, None, None
@@ -3906,6 +3945,10 @@ def main():
     ap.add_argument("--diaset", choices=("cut", "real"),
                     help="as --abk, a Diamond set: three disks cut from an "
                          "archive Diamond packed, or the two it wrote")
+    ap.add_argument("--cutset", choices=sorted(CUTSETS),
+                    help="as --abk, the pieces Split & Join (asdg), "
+                         "SplitIt! or DiskDoubler cut one file into, a "
+                         "floppy each")
     ap.add_argument("--abk", action="store_true",
                     help="an Apple Backup set across three 1.44 MB floppies, "
                          "a decoy disk of another backup first; run it on a "
@@ -4159,7 +4202,7 @@ def main():
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
         return 0 if ok else 1
 
-    if args.abk or args.diaset:
+    if args.abk or args.diaset or args.cutset:
         try:
             ok = phase_abk(args, appbin, workdir, shot)
         finally:

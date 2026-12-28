@@ -76,7 +76,7 @@ two disks every few KB. Extract onto a hard disk if you have one.
 - MAR (.mar, .mac) and LZ4 (.lz4)
 - Apple Backup disks, even with some missing
 - the Tomes on Apple's install disks, and the files Apple's Installer keeps compressed
-- archives split into parts by StuffIt, Compact Pro or DiskDoubler, spanned zips (.z01), pieces named .001, Diamond archives on several disks, and mail sent in several messages
+- archives split into parts by StuffIt, Compact Pro or DiskDoubler, spanned zips (.z01), pieces named .001 or cut by Split & Join or SplitIt!, Diamond archives on several disks, and mail sent in several messages
 
 Archives inside archives, such as .sit.hqx or .tar.Z, come out in one go.
 Anything else, StuffIt X, RAR and 7-Zip among them, is not opened:

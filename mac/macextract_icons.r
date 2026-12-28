@@ -322,6 +322,11 @@ resource 'FREF' (180) { 'DDTM', 1, "" };
    creator and bundle are `pack`): read off files 5.0 and 5.6 packed.
    DECISIONS.md 2026-12-27, *the archiver that hid its codec*. */
 resource 'FREF' (181) { 'Pack', 1, "" };
+/* And the two splitters' pieces: SPLt/SPLt is Split & Join 1.2.1's, FRAG/SPLT
+   SplitIt! 2.0's, each read off pieces the program cut. DECISIONS.md
+   2026-12-27, *the two splitters*. */
+resource 'FREF' (182) { 'SPLt', 1, "" };
+resource 'FREF' (183) { 'FRAG', 1, "" };
 
 resource 'BNDL' (128) {
     'MExt', 0,
@@ -332,7 +337,7 @@ resource 'BNDL' (128) {
                 24, 152, 25, 153, 26, 154, 27, 155, 28, 156, 29, 158,
                 30, 157,
                 31, 171, 32, 172, 33, 173, 34, 174, 35, 175, 36, 176, 37, 177, 38, 178,
-                39, 179, 40, 180, 41, 181 } }
+                39, 179, 40, 180, 41, 181, 42, 182, 43, 183 } }
 };
 
 /* The SIGNATURE resource: type = the creator code, ID 0. The Finder wants

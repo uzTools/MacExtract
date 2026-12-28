@@ -280,11 +280,14 @@ EXPECT = {
                   "derived-SNDPatchV2.sit", "derived-Unzip101.sit",
                   "derived-EmpireBuilderDemo.sit", "derived-BitMap11.sit",
                   "derived-800saywhat301j.sit",
-                  # DERIVED 2026-12-27: Diamond adds 5,520 B of CODE and
-                  # 48 B of A5 to the control, and this one comes up 3,196 B
-                  # short. The shipped lanes do not move (DECISIONS.md
+                  # DERIVED 2026-12-27: Diamond adds 6,512 B to the
+                  # control, and this one comes up 4,140 B short. The shipped lanes do not move (DECISIONS.md
                   # 2026-12-27, *the archiver that hid its codec*).
-                  "derived-Auditor.sit"),
+                  "derived-Auditor.sit",
+                  # DERIVED 2026-12-28: the two splitters add 2,304 B, and
+                  # this one comes up 764 B short. The shipped lanes do not
+                  # move (DECISIONS.md 2026-12-28, *the two splitters*).
+                  "derived-MUSFMT10.ZIP"),
                   # Five more were refused from 2026-11-12 while Installer
                   # VISE was resident in the control, and left with it the
                   # same day (DECISIONS.md 2026-11-12, *VISE parked*).
