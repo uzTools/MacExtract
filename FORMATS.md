@@ -6500,6 +6500,14 @@ kilobytes, which is why MANUAL_TESTS.md §3's HD20 question is about a
 
 **Run 2026-12-23 at dad07345** (`mv-128K`, System 3.0 on MFS, the archives on a second MFS disk; the 64K-ROM 512K beside it as the control; frames read). The **lazy** build bombs at launch, `ID = 10` on the 128K and `ID = 03` on the 512K, with or without the `Hard Disk 20` file, so the heap sum above was never reached (the lazy loader's `HGetState`, measured 2026-12-24: read from the master pointer instead, it launched on both, and on the 128K answered "Unknown format." as the shipped build does; since then it reads it there on a 64K ROM, DECISIONS.md 2026-12-24, *the calls a 64K ROM lacks, grepped*). The **shipped** build launches on the 128K and shows the Open dialog, then answers "Unknown format." for a MacBinary file, a classic StuffIt and a Compact Pro archive that the 512K sniffs (hypothesis: the bundle, and with it the sniffer, could not be loaded). The `Hard Disk 20` file mounts nothing on the 128K ("This is not a Macintosh disk"), where the same disks mount `Hard Disk` on the 512K: without HFS there is no extraction on a 64K ROM. Not acted on, by the maintainer's decision.
 
+**Run 2026-12-28 at 4d39adf9**, the shipped build on the same disks, frames
+read: it launches, shows the Open dialog, and once a StuffIt archive
+(`derived-Export.sit`) is chosen says "Not enough memory for MacExtract" and
+quits to the Finder. The bundle in pieces does not reach a 128K: its core is
+54,736 B, more than the ~43 KB the heap sum above leaves (*derived*). The
+512K beside it sniffs the same archive, shows the destination dialog, and
+bombs `ID = 12` on Extract, having no HFS.
+
 **What would fit, measured by building it** — cutting rows from the sniff,
 format and segment scheme tables and letting `--gc-sections` run.
 `m68k-apple-macos-size`, MEASURED 2026-09-01:

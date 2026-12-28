@@ -55,8 +55,8 @@ second MFS disk (the three do not fit on one), In and Out, and two clicks at
 coordinates measured on 2026-11-07. Every fixture's grading is `run.py`'s.
 
 **A Macintosh 128K — `mv-128K` — is too small to run it**, and that is the
-RAM rather than the ROM: `ID = 03` on launch (FORMATS.md, *A Macintosh
-128K*). `tools/vmac/memtest` measures the machine instead — it prints the
+RAM rather than the ROM: it launches, then says "Not enough memory" once an
+archive is chosen (FORMATS.md, *A Macintosh 128K*). `tools/vmac/memtest` measures the machine instead — it prints the
 low-memory globals, then bisects the largest single `NewPtr` the heap will
 grant, which is what the Segment Loader asks and `FreeMem` does not answer
 (`FreeMem` reads 4,846 B on a 128K and a 512K alike; the zone grows on
