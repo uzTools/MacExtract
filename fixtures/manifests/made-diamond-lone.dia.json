@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "ttxt",
+   "data_sha256": "065d0353f04d5f8956592aca7b98a240e136dfc3398ccf3df89f67c987cbbcca",
+   "data_size": 982,
+   "finder_flags": 0,
+   "name": "made-diamond-lone",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-diamond-lone.dia",
+ "format": "Diamond",
+ "oracle": "the files Diamond packed (tests/harness/run_diamond.py)",
+ "sha256": "41ac9e27ded128765f61d5e0f8f9e18ae763a04565e9e3d67da057f13662914b",
+ "size": 756
+}

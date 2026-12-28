@@ -58,7 +58,10 @@ import run_diff  # noqa: E402  (IMPLEMENTED: the oracle's names -> ours)
 NOT_RECOGNIZED = "format not recognized"
 
 # Fixtures that are not archives on purpose, and must stay that way.
-NOT_ARCHIVES = ("synth-os9-rar.rar",)
+NOT_ARCHIVES = ("synth-os9-rar.rar",
+                # A Diamond set's second disk: it opens inside a fork, and
+                # only the first says what it is (src/fmt_diamond_probe.c).
+                "made-diamond-disk2.dia")
 
 
 def build(script, binary):

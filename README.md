@@ -46,7 +46,7 @@ Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read 
 ## What it opens
 
 StuffIt (classic and 5.x), Compact Pro, BinHex (and the older `.hex`/`.hcx` and `.dl`),
-MacBinary, PackIt, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
+MacBinary, PackIt, Diamond, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
 SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc, ShrinkIt (`.shk`, `.bxy`),
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
@@ -74,8 +74,8 @@ and `.Z`.
 - **Passwords:** StuffIt, StuffIt 5, Compact Pro, PackIt, Private File, zip
   (including AES) and ARC. An encrypted StuffIt keeps half its key in the
   resource fork, so a copy that lost the fork cannot be opened by anything.
-- **Split archives:** StuffIt, Compact Pro, DiskDoubler, spanned zip, `.001`
-  splits and multi-part mail. Open the first part; you are asked for any
+- **Split archives:** StuffIt, Compact Pro, DiskDoubler, Diamond, spanned zip,
+  `.001` splits and multi-part mail. Open the first part; you are asked for any
   that are elsewhere. Extract to a different disk from the parts.
 - **From a modern Mac, compress first** (the Finder's Compress, or StuffIt).
   Copied straight onto a USB stick or card, each file splits into `NAME`
@@ -108,11 +108,12 @@ PowerPC only.
 | Now Compress and Alysis SuperDisk! | 🔴 | 🔴 | 🔴 | ✅ |
 | RAR, ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
 | Private File (`.pf`) | 🔴 | ✅ | ✅ | ✅ |
+| Diamond | 🔴 | 🔴 | 🔴 | ✅ |
 | Self-mounting disk images | 🔴 | ✅ | ✅ | 🔴 |
 | A Mac file mailed as a MIME attachment | 🔴 | ✅ | ✅ | ✅ |
 | AppleSingle / AppleDouble (`.as`) | 🔴 | 🔴 ships a translator, writes nothing | ✅ AppleSingle only, whatever it is typed or named; lock and icon position lost | ✅ |
 | StuffIt sets split across floppies | 🔴 | ✅ | ✅ | ✅ |
-| Compact Pro, zip or `.001` sets split across floppies | 🔴 | 🔴 | 🔴 | ✅ |
+| Compact Pro, Diamond, zip or `.001` sets split across floppies | 🔴 | 🔴 | 🔴 | ✅ |
 | An archive that arrived as several mail messages | BinHex postings only, not MIME | BinHex postings only, not MIME | 🔴 | ✅ |
 | Encrypted StuffIt archives | ✅ | ✅ | ✅ | ✅ |
 | Anything StuffIt Deluxe 2.0 itself wrote — its five Optimizers, all five of its ciphers | 🔴 one of the ten ** | 🔴 two of the ten | 🔴 none | ✅** |

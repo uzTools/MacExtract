@@ -1007,7 +1007,7 @@ READ_ME_FORMATS = (
     ("Zip segment", "spanned zips"), ("Compact Pro segment", "Compact Pro or DiskDoubler"),
     ("DiskDoubler split", "or DiskDoubler, spanned"), ("Split file", ".001"),
     ("DiskDoubler (", "DiskDoubler and MacCompress"), ("Now Compress", "Now Compress"),
-    ("ARC", "ARC (.arc)"), ("btoa", "btoa"), ("yEnc", "yEnc"), ("ShrinkIt", "ShrinkIt"), ("base64", "base64"),
+    ("ARC", "ARC (.arc)"), ("btoa", "btoa"), ("yEnc", "yEnc"), ("ShrinkIt", "ShrinkIt"), ("Diamond", "Diamond"), ("base64", "base64"),
     ("MIME message", "MIME"), ("uuencode", "uuencode"), ("Alysis SuperDisk", "SuperDisk"),
     ("StuffIt SpaceSaver", "SpaceSaver"), ("LZH / LHA", "LZH/LHA"),
     ("AppleLink package", "AppleLink"), ("Private File", "Private File"))

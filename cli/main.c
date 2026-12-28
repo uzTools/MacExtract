@@ -2114,6 +2114,9 @@ typedef struct {
     const char *outdir;     /* where peeldir is made: -o for x, the
                              * system's temporary folder for l and t */
     char     peeldir[PATHBUF];
+    unsigned char given[UNC_SEG_MAX_PARTS + 1];  /* a Diamond set's disk
+                             * is not to be looked for: named with --part,
+                             * or one of two                           */
     int      peel_said;     /* that peeldir could not be made, said */
     unsigned char peeled[UNC_SEG_MAX_PARTS + 1];  /* 1: part-NNN written
                                                    * there, 3: and its
@@ -2526,10 +2529,50 @@ static void family_scan(const Family *f, FamilyVisit visit, void *ctx)
  * right is also tried as an envelope holding one. */
 typedef struct { SegHost *h; int wrapped; } DirScan;
 
+/* A later disk of a Diamond set shows two bytes, which any file might
+ * (unc_segment_match, macextract.h). Found in the folder rather than given,
+ * it is taken when no format claims it; and where two files could be the
+ * same disk neither is a guess to make, so the user is told to say which. */
+static int dia_part_found(SegHost *h, int part, const char *path)
+{
+    FileIO cf;
+    UncIO cio;
+    struct stat st;
+    UncFormat f;
+
+    if (h->given[part]) return 0;
+    if (stat(path, &st) != 0) return 0;
+    memset(&cf, 0, sizeof cf);
+    cf.f = fopen(path, "rb");
+    if (!cf.f) return 0;
+    cf.size = st_off(&st);
+    cio.ctx = &cf;
+    cio.read = fio_read;
+    cio.seek = fio_seek;
+    cio.tell = fio_tell;
+    cio.size = fio_size;
+    f = unc_sniff(&cio);
+    fclose(cf.f);
+    if (f != UNC_FORMAT_UNKNOWN) return 0;
+    if (h->path[part] && strcmp(h->path[part], path) != 0) {
+        fprintf(stderr, "macextract: %s and %s could each be part %d of "
+                "\"%s\"; name the right one with --part\n",
+                h->path[part], path, part, h->desc.name);
+        free(h->path[part]);
+        h->path[part] = NULL;
+        h->given[part] = 1;
+        return 0;
+    }
+    return !h->path[part];
+}
+
 static int dir_visit(void *ctx, int part, const char *path)
 {
     DirScan *s = (DirScan *)ctx;
     part = seg_part_of(s->h, path);
+    if (part > 1 && s->h->desc.scheme == UNC_FORMAT_DIASEG &&
+        !dia_part_found(s->h, part, path))
+        return 0;
     if (part) seg_record(s->h, part, path);
     else if (s->wrapped) (void)seg_wrapped_part_of(s->h, path);
     return 0;
@@ -3785,7 +3828,8 @@ static int seg_setup_content(const CliArgs *a, const LayerState *st,
      * minus the ".N" that numbers it — and because the parts
      * are matched by CONTENT, that name is for display and for
      * the output file, never evidence. */
-    if (L->fmt == UNC_FORMAT_DDSEG || L->fmt == UNC_FORMAT_MIMESEG) {
+    if (L->fmt == UNC_FORMAT_DDSEG || L->fmt == UNC_FORMAT_MIMESEG ||
+        L->fmt == UNC_FORMAT_DIASEG) {
         const char *base = strrchr(file, '/');
         const char *dot;
         size_t n;
@@ -3812,8 +3856,10 @@ static int seg_setup_content(const CliArgs *a, const LayerState *st,
          * or not anything else here is wrapped: it is one file,
          * and the user has said what it is. */
         int p = seg_part_of(seg, a->partargs[i]);
-        if (p) seg_record(seg, p, a->partargs[i]);
-        else if (!seg_wrapped_part_of(seg, a->partargs[i]))
+        if (p) {
+            seg_record(seg, p, a->partargs[i]);
+            seg->given[p] = 1;
+        } else if (!seg_wrapped_part_of(seg, a->partargs[i]))
             fprintf(stderr, "macextract: %s: not part of \"%s\", "
                     "ignored\n", a->partargs[i], seg->desc.name);
     }

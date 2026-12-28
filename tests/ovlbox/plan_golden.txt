@@ -2144,6 +2144,14 @@ NUFX yes m=40+noise => 6 | 00 15 15 25 28 29 2b 2c
 NUFX yes m=0 => 3 | 00 15 15 28 2c
 NUFX yes m=0+noise => 3 | 00 15 15 28 2c
 NUFX yes m=-1 => 6 | 00 15 15 25 28 29 2b 2c
+DIAMOND plain nosniff => 2 | 00 3a 3a 00
+DIAMOND plain unk => 2 | 00 3a 3a 00
+DIAMOND plain no => 2 | 00 3a 3a 00
+DIAMOND plain yes => 2 | 00 3a 3a 00
+DIASEG plain nosniff => 5 | 00 3a 3a 00 13 27 28
+DIASEG plain unk => 5 | 00 3a 3a 00 13 27 28
+DIASEG plain no => 5 | 00 3a 3a 00 13 27 28
+DIASEG plain yes => 5 | 00 3a 3a 00 13 27 28
 ZIP zipscan unk zc=0 zm=7e => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7e+noise => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7c => 8 | 00 1d 1d 0a 22 00 36 37 26 29
@@ -5360,6 +5368,12 @@ MACBINARY peek YENCSEG yes => 0
 MACBINARY peek NUFX unk => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
 MACBINARY peek NUFX no => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
 MACBINARY peek NUFX yes => 11 | 39 1e 1e 15 10 12 25 26 27 28 29 2b 2c
+MACBINARY peek DIAMOND unk => 8 | 3a 1e 1e 3a 10 12 00 26 27 28
+MACBINARY peek DIAMOND no => 8 | 3a 1e 1e 3a 10 12 00 26 27 28
+MACBINARY peek DIAMOND yes => 8 | 3a 1e 1e 3a 10 12 00 26 27 28
+MACBINARY peek DIASEG unk => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
+MACBINARY peek DIASEG no => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
+MACBINARY peek DIASEG yes => 9 | 3b 1e 1e 3a 10 12 00 13 26 27 28
 MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
@@ -5487,6 +5501,12 @@ APPLESINGLE peek YENCSEG yes => 0
 APPLESINGLE peek NUFX unk => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
 APPLESINGLE peek NUFX no => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
 APPLESINGLE peek NUFX yes => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
+APPLESINGLE peek DIAMOND unk => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLESINGLE peek DIAMOND no => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLESINGLE peek DIAMOND yes => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLESINGLE peek DIASEG unk => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLESINGLE peek DIASEG no => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLESINGLE peek DIASEG yes => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
@@ -5614,6 +5634,12 @@ APPLEDOUBLE peek YENCSEG yes => 0
 APPLEDOUBLE peek NUFX unk => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
 APPLEDOUBLE peek NUFX no => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
 APPLEDOUBLE peek NUFX yes => 11 | 39 38 38 15 10 12 25 26 27 28 29 2b 2c
+APPLEDOUBLE peek DIAMOND unk => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLEDOUBLE peek DIAMOND no => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLEDOUBLE peek DIAMOND yes => 8 | 3a 38 38 3a 10 12 00 26 27 28
+APPLEDOUBLE peek DIASEG unk => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLEDOUBLE peek DIASEG no => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
+APPLEDOUBLE peek DIASEG yes => 9 | 3b 38 38 3a 10 12 00 13 26 27 28
 APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
@@ -5741,6 +5767,12 @@ BINHEX peek YENCSEG yes => 0
 BINHEX peek NUFX unk => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
 BINHEX peek NUFX no => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
 BINHEX peek NUFX yes => 11 | 39 0c 0c 15 10 12 25 26 27 28 29 2b 2c
+BINHEX peek DIAMOND unk => 8 | 3a 0c 0c 3a 10 12 00 26 27 28
+BINHEX peek DIAMOND no => 8 | 3a 0c 0c 3a 10 12 00 26 27 28
+BINHEX peek DIAMOND yes => 8 | 3a 0c 0c 3a 10 12 00 26 27 28
+BINHEX peek DIASEG unk => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
+BINHEX peek DIASEG no => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
+BINHEX peek DIASEG yes => 9 | 3b 0c 0c 3a 10 12 00 13 26 27 28
 BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
@@ -5868,6 +5900,12 @@ GZIP peek YENCSEG yes => 0
 GZIP peek NUFX unk => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
 GZIP peek NUFX no => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
 GZIP peek NUFX yes => 11 | 39 0a 0a 15 10 12 25 26 27 28 29 2b 2c
+GZIP peek DIAMOND unk => 8 | 3a 0a 0a 3a 10 12 00 26 27 28
+GZIP peek DIAMOND no => 8 | 3a 0a 0a 3a 10 12 00 26 27 28
+GZIP peek DIAMOND yes => 8 | 3a 0a 0a 3a 10 12 00 26 27 28
+GZIP peek DIASEG unk => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
+GZIP peek DIASEG no => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
+GZIP peek DIASEG yes => 9 | 3b 0a 0a 3a 10 12 00 13 26 27 28
 GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
@@ -5995,6 +6033,12 @@ COMPRESS_Z peek YENCSEG yes => 0
 COMPRESS_Z peek NUFX unk => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
 COMPRESS_Z peek NUFX no => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
 COMPRESS_Z peek NUFX yes => 11 | 39 16 16 15 10 12 25 26 27 28 29 2b 2c
+COMPRESS_Z peek DIAMOND unk => 9 | 3a 16 16 3a 10 12 00 26 27 28 2c
+COMPRESS_Z peek DIAMOND no => 9 | 3a 16 16 3a 10 12 00 26 27 28 2c
+COMPRESS_Z peek DIAMOND yes => 9 | 3a 16 16 3a 10 12 00 26 27 28 2c
+COMPRESS_Z peek DIASEG unk => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
+COMPRESS_Z peek DIASEG no => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
+COMPRESS_Z peek DIASEG yes => 10 | 3b 16 16 3a 10 12 00 13 26 27 28 2c
 COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
@@ -6122,6 +6166,12 @@ UU peek YENCSEG yes => 0
 UU peek NUFX unk => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 UU peek NUFX no => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 UU peek NUFX yes => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+UU peek DIAMOND unk => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+UU peek DIAMOND no => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+UU peek DIAMOND yes => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+UU peek DIASEG unk => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+UU peek DIASEG no => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+UU peek DIASEG yes => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
@@ -6249,6 +6299,12 @@ BTOA peek YENCSEG yes => 0
 BTOA peek NUFX unk => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
 BTOA peek NUFX no => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
 BTOA peek NUFX yes => 11 | 39 0d 0d 15 10 12 25 26 27 28 29 2b 2c
+BTOA peek DIAMOND unk => 8 | 3a 0d 0d 3a 10 12 00 26 27 28
+BTOA peek DIAMOND no => 8 | 3a 0d 0d 3a 10 12 00 26 27 28
+BTOA peek DIAMOND yes => 8 | 3a 0d 0d 3a 10 12 00 26 27 28
+BTOA peek DIASEG unk => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
+BTOA peek DIASEG no => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
+BTOA peek DIASEG yes => 9 | 3b 0d 0d 3a 10 12 00 13 26 27 28
 BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
@@ -6376,6 +6432,12 @@ BASE64 peek YENCSEG yes => 0
 BASE64 peek NUFX unk => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 BASE64 peek NUFX no => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
 BASE64 peek NUFX yes => 11 | 39 1f 1f 15 10 12 25 26 27 28 29 2b 2c
+BASE64 peek DIAMOND unk => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+BASE64 peek DIAMOND no => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+BASE64 peek DIAMOND yes => 8 | 3a 1f 1f 3a 10 12 00 26 27 28
+BASE64 peek DIASEG unk => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+BASE64 peek DIASEG no => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
+BASE64 peek DIASEG yes => 9 | 3b 1f 1f 3a 10 12 00 13 26 27 28
 BASE64 peek NOROW unk => 0
 BASE64 peek NOROW no => 0
 BASE64 peek NOROW yes => 0
@@ -6503,6 +6565,12 @@ PRIVATEFILE peek YENCSEG yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 3
 PRIVATEFILE peek NUFX unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NUFX no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NUFX yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIAMOND unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIAMOND no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIAMOND yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIASEG unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIASEG no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek DIASEG yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW unk => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW no => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW yes => 21 | 07 10 10 09 10 12 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
@@ -6630,6 +6698,12 @@ BINHEX_OLD peek YENCSEG yes => 0
 BINHEX_OLD peek NUFX unk => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
 BINHEX_OLD peek NUFX no => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
 BINHEX_OLD peek NUFX yes => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
+BINHEX_OLD peek DIAMOND unk => 8 | 3a 39 39 3a 10 12 00 26 27 28
+BINHEX_OLD peek DIAMOND no => 8 | 3a 39 39 3a 10 12 00 26 27 28
+BINHEX_OLD peek DIAMOND yes => 8 | 3a 39 39 3a 10 12 00 26 27 28
+BINHEX_OLD peek DIASEG unk => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+BINHEX_OLD peek DIASEG no => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+BINHEX_OLD peek DIASEG yes => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
@@ -6757,6 +6831,12 @@ DL peek YENCSEG yes => 0
 DL peek NUFX unk => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
 DL peek NUFX no => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
 DL peek NUFX yes => 11 | 39 39 39 15 10 12 25 26 27 28 29 2b 2c
+DL peek DIAMOND unk => 8 | 3a 39 39 3a 10 12 00 26 27 28
+DL peek DIAMOND no => 8 | 3a 39 39 3a 10 12 00 26 27 28
+DL peek DIAMOND yes => 8 | 3a 39 39 3a 10 12 00 26 27 28
+DL peek DIASEG unk => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+DL peek DIASEG no => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
+DL peek DIASEG yes => 9 | 3b 39 39 3a 10 12 00 13 26 27 28
 DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
@@ -6884,6 +6964,12 @@ LZ4 peek YENCSEG yes => 0
 LZ4 peek NUFX unk => 11 | 39 2e 2e 15 10 12 25 26 27 28 29 2b 2c
 LZ4 peek NUFX no => 11 | 39 2e 2e 15 10 12 25 26 27 28 29 2b 2c
 LZ4 peek NUFX yes => 11 | 39 2e 2e 15 10 12 25 26 27 28 29 2b 2c
+LZ4 peek DIAMOND unk => 8 | 3a 2e 2e 3a 10 12 00 26 27 28
+LZ4 peek DIAMOND no => 8 | 3a 2e 2e 3a 10 12 00 26 27 28
+LZ4 peek DIAMOND yes => 8 | 3a 2e 2e 3a 10 12 00 26 27 28
+LZ4 peek DIASEG unk => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
+LZ4 peek DIASEG no => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
+LZ4 peek DIASEG yes => 9 | 3b 2e 2e 3a 10 12 00 13 26 27 28
 LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
@@ -7011,6 +7097,12 @@ YENC peek YENCSEG yes => 0
 YENC peek NUFX unk => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
 YENC peek NUFX no => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
 YENC peek NUFX yes => 11 | 39 14 14 15 10 12 25 26 27 28 29 2b 2c
+YENC peek DIAMOND unk => 8 | 3a 14 14 3a 10 12 00 26 27 28
+YENC peek DIAMOND no => 8 | 3a 14 14 3a 10 12 00 26 27 28
+YENC peek DIAMOND yes => 8 | 3a 14 14 3a 10 12 00 26 27 28
+YENC peek DIASEG unk => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
+YENC peek DIASEG no => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
+YENC peek DIASEG yes => 9 | 3b 14 14 3a 10 12 00 13 26 27 28
 YENC peek NOROW unk => 0
 YENC peek NOROW no => 0
 YENC peek NOROW yes => 0
@@ -7426,12 +7518,24 @@ layer NUFX track=2000 as=57 => 140:1 144:1 146:1
 layer NUFX track=20000 as=57 => 140:1 144:1 146:1
 layer NUFX track=10000 as=57 => 140:1 144:1 146:1
 layer NUFX track=1e000 as=57 => 140:1 144:1 146:1
-layer NOROW track=ffffffffffffffff as=58 => 140:1 144:1 146:1
-layer NOROW track=0 as=58 => 140:1 144:1 146:1
-layer NOROW track=2000 as=58 => 140:1 144:1 146:1
-layer NOROW track=20000 as=58 => 140:1 144:1 146:1
-layer NOROW track=10000 as=58 => 140:1 144:1 146:1
-layer NOROW track=1e000 as=58 => 140:1 144:1 146:1
+layer DIAMOND track=ffffffffffffffff as=58 => 140:1 144:1 146:1
+layer DIAMOND track=0 as=58 => 140:1 144:1 146:1
+layer DIAMOND track=2000 as=58 => 140:1 144:1 146:1
+layer DIAMOND track=20000 as=58 => 140:1 144:1 146:1
+layer DIAMOND track=10000 as=58 => 140:1 144:1 146:1
+layer DIAMOND track=1e000 as=58 => 140:1 144:1 146:1
+layer DIASEG track=ffffffffffffffff as=59 => 140:1 144:1 146:1
+layer DIASEG track=0 as=59 => 140:1 144:1 146:1
+layer DIASEG track=2000 as=59 => 140:1 144:1 146:1
+layer DIASEG track=20000 as=59 => 140:1 144:1 146:1
+layer DIASEG track=10000 as=59 => 140:1 144:1 146:1
+layer DIASEG track=1e000 as=59 => 140:1 144:1 146:1
+layer NOROW track=ffffffffffffffff as=60 => 140:1 144:1 146:1
+layer NOROW track=0 as=60 => 140:1 144:1 146:1
+layer NOROW track=2000 as=60 => 140:1 144:1 146:1
+layer NOROW track=20000 as=60 => 140:1 144:1 146:1
+layer NOROW track=10000 as=60 => 140:1 144:1 146:1
+layer NOROW track=1e000 as=60 => 140:1 144:1 146:1
 layer2 MACBINARY as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 MACBINARY as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 MACBINARY as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7460,6 +7564,8 @@ layer2 MACBINARY as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 MACBINARY as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 MACBINARY as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 MACBINARY as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 MACBINARY as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 MACBINARY as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 APPLESINGLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLESINGLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLESINGLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7488,6 +7594,8 @@ layer2 APPLESINGLE as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 APPLESINGLE as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 APPLESINGLE as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 APPLESINGLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 APPLESINGLE as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 APPLESINGLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 APPLEDOUBLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLEDOUBLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLEDOUBLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7516,6 +7624,8 @@ layer2 APPLEDOUBLE as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 APPLEDOUBLE as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 APPLEDOUBLE as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 APPLEDOUBLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 APPLEDOUBLE as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 APPLEDOUBLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BINHEX as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BINHEX as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BINHEX as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7544,6 +7654,8 @@ layer2 BINHEX as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 BINHEX as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BINHEX as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BINHEX as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 BINHEX as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 BINHEX as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 GZIP as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 GZIP as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 GZIP as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7572,6 +7684,8 @@ layer2 GZIP as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 GZIP as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 GZIP as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 GZIP as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 GZIP as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 GZIP as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 COMPRESS_Z as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 COMPRESS_Z as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 COMPRESS_Z as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7600,6 +7714,8 @@ layer2 COMPRESS_Z as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 COMPRESS_Z as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 COMPRESS_Z as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 COMPRESS_Z as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 COMPRESS_Z as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 COMPRESS_Z as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 UU as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 UU as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 UU as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7628,6 +7744,8 @@ layer2 UU as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 UU as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 UU as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 UU as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 UU as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 UU as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BTOA as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BTOA as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BTOA as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7656,6 +7774,8 @@ layer2 BTOA as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 BTOA as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BTOA as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BTOA as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 BTOA as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 BTOA as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BASE64 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BASE64 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BASE64 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7684,6 +7804,8 @@ layer2 BASE64 as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 BASE64 as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BASE64 as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BASE64 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 BASE64 as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 BASE64 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 PRIVATEFILE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1 179:1 180:1
 layer2 PRIVATEFILE as=SIT track=0 now=7 => 137:1 167:1
 layer2 PRIVATEFILE as=SIT track=2000 now=7 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
@@ -7717,6 +7839,8 @@ layer2 BINHEX_OLD as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 BINHEX_OLD as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 BINHEX_OLD as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 BINHEX_OLD as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 BINHEX_OLD as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 BINHEX_OLD as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 DL as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 DL as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 DL as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7745,6 +7869,8 @@ layer2 DL as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 DL as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 DL as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 DL as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 DL as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 DL as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 LZ4 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 LZ4 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 LZ4 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7773,6 +7899,8 @@ layer2 LZ4 as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 LZ4 as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 LZ4 as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 LZ4 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 LZ4 as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 LZ4 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 YENC as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 YENC as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 YENC as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7801,3 +7929,5 @@ layer2 YENC as=MAR track=ffffffffffffffff now=50 => 156:1
 layer2 YENC as=ABK track=ffffffffffffffff now=52 => 147:1 167:1 168:1 175:1
 layer2 YENC as=TOME track=ffffffffffffffff now=53 => 176:1
 layer2 YENC as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1 172:1
+layer2 YENC as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
+layer2 YENC as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1

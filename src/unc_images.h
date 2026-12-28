@@ -231,9 +231,9 @@
                              "fmt_pf_probe.c fmt_sit5_probe.c fmt_sit_probe.c " \
                              "fmt_sitseg_probe.c !fmt_sitseg_end.c !unc_encinfo.c " \
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
-                             "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c " \
+                             "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c fmt_diamond_probe.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
-                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c !fmt_pf.c") \
+                             "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c fmt_diamond_set.c !fmt_pf.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
@@ -285,7 +285,8 @@
     IMAGE(CRYPTZIP, 182, INFRA, "ovl_cryptzip.c !unc_crypt_zip.c ovl_crcsmall.c !+unc_crypt.c") \
     IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c") \
     IMAGE(APPLESINGLE, 184, CONTAINER, "ovl_applesingle.c $B/ovl_forwards_gen.c !fmt_applesingle.c") \
-    IMAGE(HECX, 185, CONTAINER, "ovl_hecx.c $B/ovl_forwards_gen.c !fmt_hecx.c fmt_binhex_probe.c")
+    IMAGE(HECX, 185, CONTAINER, "ovl_hecx.c $B/ovl_forwards_gen.c !fmt_hecx.c fmt_binhex_probe.c") \
+    IMAGE(DIAMOND, 186, CONTAINER, "ovl_diamond.c $B/ovl_forwards_gen.c !fmt_diamond.c fmt_diamond_set.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

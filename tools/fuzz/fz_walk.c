@@ -319,7 +319,8 @@ static int w_set(Walk *w)
             UncIO io;
             s_io(&io, &t.f[(pick + i) % t.k]);
             if (unc_segment_describe(&io, &t.desc) == UNC_OK &&
-                (t.desc.nparts || t.desc.total != UNC_SIZE_UNKNOWN))
+                (t.desc.nparts || t.desc.total != UNC_SIZE_UNKNOWN ||
+                 t.desc.scheme == UNC_FORMAT_DIASEG))      /* open-ended */
                 break;
         }
         if (i == t.k) return UNC_ERR_FORMAT;

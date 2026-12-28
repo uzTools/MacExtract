@@ -1,0 +1,33 @@
+{
+ "entries": [
+  {
+   "is_dir": true,
+   "name": "made-diamond-exact"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "b6bde8400c427bde0d43a982f0522220f15cdb15ca94addca16abe52ad975937",
+   "data_size": 1000,
+   "finder_flags": 0,
+   "name": "made-diamond-exact/After",
+   "rsrc_sha256": "3d6a87f65e6384f626fb04819129f8b877097291d5def96cb018d5b7ceea930a",
+   "rsrc_size": 100,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "2153fd53598d8197372ab839f251082167b08ac06094ae6e755fd513190f66b0",
+   "data_size": 32767,
+   "finder_flags": 0,
+   "name": "made-diamond-exact/Exact",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-diamond-exact.dia",
+ "format": "Diamond",
+ "oracle": "the files Diamond packed (tests/harness/run_diamond.py)",
+ "sha256": "8398c103dbcac88f6bd6c060b5c7bf043e0c84c0f2eaceb0e6a1bac4f6d43ba9",
+ "size": 13949
+}

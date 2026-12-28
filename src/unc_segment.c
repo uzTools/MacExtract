@@ -125,6 +125,9 @@ static const SegHooks seg_hooks[] = {
  * magic. The host's names and sizes are the whole map, and the
  * descriptor is the host's to build. */
 #define SEG_ANONYMOUS 0x08
+/* Nothing says how many parts there are, and the reader knows when it has
+ * had the last (a Diamond set's directory says what is in it). */
+#define SEG_OPEN_ENDED 0x20
 /* The parts hold an ARCHIVE, read by the reader SEG_READ names. Without
  * it they join into one FILE, which unc_sitseg_emit writes. */
 #define SEG_READER    0x10
@@ -685,7 +688,7 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
     if (desc->nparts > UNC_SEG_MAX_PARTS) return UNC_ERR_UNSUPPORTED;
     /* Neither a size nor a count is a set nobody can tell the end of. */
     if (desc->nparts == 0 && desc->total == UNC_SIZE_UNKNOWN &&
-        !(sc->flags & SEG_ANONYMOUS))         /* a split may be open-ended */
+        !(sc->flags & (SEG_ANONYMOUS | SEG_OPEN_ENDED)))
         return UNC_ERR_CORRUPT;
 
     j->desc = desc;
@@ -706,7 +709,7 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
     j->crc_pos = 0;
     j->crc_ok = 1;                 /* nothing read yet: the sum is whole */
     j->err = UNC_OK;
-    j->open = 0;
+    j->open = sc->flags & SEG_OPEN_ENDED;
     j->ps = NULL;
     j->io.ctx = j;
     j->io.read = seg_read;

@@ -142,6 +142,9 @@ typedef enum UncFormat {
      * extracted on its own (see UNC_FORMAT_YENCSEG below). */
     UNC_FORMAT_YENCSEG,       /* one part of a yEnc post in several files */
     UNC_FORMAT_NUFX,          /* ShrinkIt / NuFX, the Apple II archive */
+    /* Brought in scope 2026-12-27; appended for the same ABI reason. */
+    UNC_FORMAT_DIAMOND,       /* Diamond, SOFT Technologies' archiver  */
+    UNC_FORMAT_DIASEG,        /* the first disk of a Diamond set       */
 
     UNC_FORMAT__COUNT
 } UncFormat;
@@ -719,7 +722,9 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /* A segmented archive is one logical stream cut across several        */
 /* files, one per floppy. Seven schemes are described here, and they   */
 /* differ in one respect — how much a part can prove about itself     */
-/* (an Apple Backup disk, UNC_FORMAT_ABK, is read as a set as well):    */
+/* (an Apple Backup disk, UNC_FORMAT_ABK, is read as a set as well, and */
+/* so is a Diamond set, UNC_FORMAT_DIASEG, which says neither its size   */
+/* nor its part count, and is described from its first disk alone):      */
 /*                                                                    */
 /*  UNC_FORMAT_SITSEG  Every part carries a header that names the set, */
 /*      numbers the part within it, and fingerprints the original      */
@@ -825,7 +830,8 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /* Identity of a SET, plus which part of it we happened to look at. */
 typedef struct UncSegmentDesc {
     UncFormat scheme;        /* a part scheme: SITSEG, CPTSEG, ZIPSEG,
-                              * SPLIT, DDSEG, MIMESEG, YENCSEG, ABK    */
+                              * SPLIT, DDSEG, MIMESEG, YENCSEG, ABK,
+                              * DIASEG                                 */
     uint16_t  part;          /* part number of the inspected file, >= 1 */
     uint32_t  head_len;      /* header bytes to drop from each part      */
 
@@ -884,8 +890,12 @@ int unc_segment_describe_as(UncIO *io, UncFormat scheme,
                             UncSegmentDesc *desc);
 
 /* Test a candidate file's first bytes against a known set. Returns its
- * part number (>= 1) if it belongs, or 0. `len` under UNC_SEG_HEAD
- * always answers 0: a candidate too short to prove itself is not one.
+ * part number (>= 1) if it belongs, or 0. A candidate too short to prove
+ * itself is not one: give UNC_SEG_HEAD bytes, or all a shorter file has.
+ *
+ * DIASEG's later parts prove next to nothing (two bytes): a match says that
+ * the file could be the part, and a host that found it by looking, rather
+ * than being given it, has to ask more of it (src/fmt_diamond_set.c).
  *
  * Answers 0 for every candidate of a scheme whose parts carry no
  * identity (ZIPSEG, SPLIT). That is not "this file does not belong" —

@@ -83,6 +83,9 @@ IMPLEMENTED = {
     # rewrites of one archive in every thread format it writes
     # (tests/harness/run_shrinkit.py).
     "ShrinkIt": "ShrinkIt",
+    # Nor Diamond: the files Diamond itself packed, whose bytes are known
+    # (tests/harness/run_diamond.py).
+    "Diamond": "Diamond",
 }
 
 # A fixture whose oracle names a format this engine does not have. Until

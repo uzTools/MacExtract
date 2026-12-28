@@ -92,7 +92,8 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
     err = FSRead(ref, &count, head);
     FSClose(ref);
     if (err != noErr && err != eofErr) return 0;
-    if (count < (long)sizeof head) return 0;
+    if (count < (long)sizeof head && h->desc.scheme != UNC_FORMAT_DIASEG)
+        return 0;           /* a Diamond set's last disk may hold less */
     part = unc_segment_match(&h->desc, head, (int32_t)count);
     /* A Compact Pro segment with an index offset is the last one, and
      * says so how many there are: what SegFindLast's describe would.
@@ -281,6 +282,12 @@ static void SegScanDir(SegHost *h, short vol, long dir)
         pb.hFileInfo.ioFDirIndex = idx;
         if (PBGetCatInfoSync(&pb) != noErr) return;    /* past the last item */
         if (pb.hFileInfo.ioFlAttrib & ioDirMask) continue;
+        /* Two bytes are all a later disk of a Diamond set has to show, so
+         * one is taken unasked only with Diamond's type; the user may
+         * still name any other (src/fmt_diamond_set.c). */
+        if (h->desc.scheme == UNC_FORMAT_DIASEG &&
+            pb.hFileInfo.ioFlFndrInfo.fdType != 0x5061636BL)   /* Pack */
+            continue;
         {
             int part = SegPartOf(h, vol, dir, nm);
             if (part) SegRemember(h, part, vol, dir, nm);

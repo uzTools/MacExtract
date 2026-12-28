@@ -755,7 +755,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-27 (the open files past the 63rd) — `SegVolBusy` reads the list of open files to its end: it stopped at the 63rd, and a disk with a later one open would have been ejected; 0 B
 - 2026-12-27 (the 12 KB left for a dialog) — a set's held parts are given up before the part dialog instead of just after it: beside them Shrink's table left it 12 KB, and it needs more than 9; resident 0 B, `ovl_segrun` +28 B
 - 2026-12-27 (the Cancel a dialog threw away) — a Cancel click or Cmd-. made between the last progress pump and a dialog is kept: `WaitForFront`, which reads the waiting events, dropped it; resident +96 B, `ovl_segrun` +28 B
-
+- 2026-12-27 (the archiver that hid its codec) — Diamond (SOFT Technologies, 1990) is read, from its own code, whose packer the program keeps complemented; graded on archives it packed, one of which it cannot unpack itself; its own image, 0 B resident; one more fixture leaves the control
 ---
 
 ## M0
@@ -31375,3 +31375,71 @@ is still shown.
 **Price.** Resident CODE 96 B (64 without Cmd-., not taken: the button would
 answer and its key would not). Nothing runs during an extraction. The
 password dialog was not run with a Cancel waiting.
+
+## 2026-12-27 (the archiver that hid its codec) — Diamond (SOFT Technologies, 1990) is read, from its own code, whose packer the program keeps complemented; graded on archives it packed, one of which it cannot unpack itself; its own image, 0 B resident; one more fixture leaves the control
+
+**Asked by the maintainer**: Macintosh Garden's *Compression & Archiving*
+list, read from its oldest page up, for the first archiver nothing here
+opens. OPEN_ITEMS.md had Diamond among the backup programs, off its name; its
+listing says "a very old file compression program … Its files cannot be
+opened by StuffIt Expander, ZipIt, etc.—only by Diamond itself."
+
+**Read, not guessed.** No description of the format exists. 2.5 KB of Diamond
+5.6's 9.7 KB `CODE` 1 disassembles to nonsense, and a loop beside it
+complements exactly that range at launch: the packer. The layout and the
+unpacker are read from the code (`docs/formats/diamond.md`), a Python reader
+was written from that, and it read the first six archives Diamond packed but
+for one mistake (the directory of an encrypted one is clear). The engine's
+reader was written after, and the two are held to each other.
+
+**Diamond's miscount (measured, 5.6 on System 6.0.8).** A folder with a file
+of 32,767 bytes packs, and does not unpack: *"Can't open and read source
+file."* The count of blocks is the length divided by 32,767, one too many
+for an exact multiple. Which fork it was follows from the blocks around it (a
+fork's last block is never full; a fork of several opens with a full one), so
+the reader repairs it instead of handing every later fork the wrong bytes,
+which is what a reader true to the program does in silence. Its cost is
+580 B of the image. An archive cut exactly between two blocks looks the same:
+left, a cut there being one chance in thousands and nothing in the format
+telling them apart.
+
+**Sets across disks are read** (asked of the maintainer the same day, and
+wanted). A format of its own (`UNC_FORMAT_DIASEG`), the first disk only: a
+later one shows two bytes. It goes through the joiner as Compact Pro's and
+Apple Backup's do, addressed by disk, and is the first archive scheme with no
+part count (`SEG_OPEN_ENDED`): the directory is on the first disk, so the
+reader knows when it has had the last, and nobody is asked for a disk that
+does not exist. What was a look ahead for an entry's sizes would have been a
+disk swapped in and out again, so an entry that runs on is announced without
+them. **Refused, not repaired, in a set: the miscount above**, whose repair
+counts every block to the end first: a pass over all the disks, for one fork
+in 32,767. **Not taken: matching the file's name**, which on Diamond's own
+floppies is the same on every disk: a set copied to a hard disk has to be
+renamed. **Not read ahead**: with no count, the set is not held in memory
+before the first file is written, so on one drive with a floppy destination
+the disks alternate.
+
+**The probe.** With no signature, it is the chain of blocks ending where the
+file does and a first directory entry that could be Diamond's; it runs
+before everything that scans, since a stored block may hold any document.
+One short read per 32 KB of a file that passes, none of a file that does not.
+
+**`Pack` is claimed** in the bundle (FREF 181), the type and creator of what
+5.0 and 5.6 wrote. MacStamp's census holds one `Pack` creator, a copy of the
+program, and no archive: nobody's packed file has been seen here. No helper.
+
+**Price.** Resident CODE and A5 0; `ovl_diamond` 5,928 B, `ovl_sniff` +1,002,
+`ovl_segrun` +28, `ovl_segsetup` +10, the bundle +6,980 (sets: 1,100 of it).
+The shipped tallies do not move (74/74, 72/74, 72/74). The all-resident
+control, which nobody runs, gains 6,512 B and loses `derived-Auditor.sit` at
+System 6.0.8 / 512 KB, 4,140 B short: 55/74; the maintainer's yes, 2026-12-27.
+
+**Found on the way: `gUses` ended one image short.** The plan's table of
+shared images was sized by the last image's name, and Diamond's came after
+it, so its row was the byte past the table. Thirty emulator runs passed; the
+host lane's bounds check did not (`tests/run_overlay_host.sh`).
+
+**`run_tiers.py` charged a joined set the whole bundle on a 512 KB machine**,
+which it has not kept since this morning (*the part a 512 KB Macintosh could
+not ask for*); the bundle's growth made that a failure. It reads the plan's
+own list and threshold now.

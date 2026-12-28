@@ -279,7 +279,12 @@ EXPECT = {
                   # (DECISIONS.md 2026-12-15, *the Apple II's archive*).
                   "derived-SNDPatchV2.sit", "derived-Unzip101.sit",
                   "derived-EmpireBuilderDemo.sit", "derived-BitMap11.sit",
-                  "derived-800saywhat301j.sit"),
+                  "derived-800saywhat301j.sit",
+                  # DERIVED 2026-12-27: Diamond adds 5,520 B of CODE and
+                  # 48 B of A5 to the control, and this one comes up 3,196 B
+                  # short. The shipped lanes do not move (DECISIONS.md
+                  # 2026-12-27, *the archiver that hid its codec*).
+                  "derived-Auditor.sit"),
                   # Five more were refused from 2026-11-12 while Installer
                   # VISE was resident in the control, and left with it the
                   # same day (DECISIONS.md 2026-11-12, *VISE parked*).
@@ -750,21 +755,41 @@ def gain(keep):
 # and Private File left them 2026-12-23 and keep what they need; the peak
 # below is still MIME's 8,322 B, the larger, which they were held to. A grant
 # below the largest refuses them on that tier, and no tally shows it: the Mac
-# sample holds none of them. Since 2026-12-27 a joined set with under 128 KB
-# free keeps the join's images alone (mac/release_plan.inc.c, gJoined), which
-# this does not model: on a 512 KB tier it is charged more than it holds.
+# sample holds none of them. Since 2026-12-27 a joined set with too little
+# free (PLAN_SHORT) keeps the join's images alone (gJoined); both are read out
+# of mac/release_plan.inc.c, so a tier is charged what its plan keeps. The
+# envelope in an envelope still keeps the bundle there, and is not a format
+# this holds to a peak.
 WHOLE_BUNDLE_PEAK = 8322
+
+
+def joined_plan():
+    """(images a joined set keeps when short, what free memory is short)."""
+    src = open(os.path.join(REPO, "mac", "release_plan.inc.c"),
+               encoding="utf-8").read()
+    m = re.search(r"gJoined\[\] = \{(.*?)\};", src, re.S)
+    k = re.search(r"define PLAN_SHORT\(\) \(FreeMem\(\) < (\d+)L \* 1024\)",
+                  src)
+    ids = [i for i in re.findall(r"OVL_ID_\w+", m.group(1) if m else "")
+           if i != "OVL_ID_CRYPT"]
+    if not ids or not k:
+        raise SystemExit("run_tiers: gJoined or PLAN_SHORT is not where "
+                         "joined_plan() reads it in mac/release_plan.inc.c")
+    return frozenset(ids), int(k.group(1)) * 1024
 
 
 def check_whole_bundle():
     """(failures, lines): each tier's whole-bundle grant against the peak."""
     bad, lines = 0, []
+    joined, little = joined_plan()
     for tier in sorted(TIERS):
-        grant = TIERS[tier][0] + gain(())
+        grant, what = TIERS[tier][0] + gain(()), "whole bundle"
+        if grant + RESERVE < little:
+            grant, what = TIERS[tier][0] + gain(joined), "joined set  "
         short = grant < WHOLE_BUNDLE_PEAK
         bad += short
-        lines.append("run_tiers: whole bundle %-11s granted %d B, %s %d B"
-                     % (tier, grant, "SHORT of the peak by" if short else
+        lines.append("run_tiers: %s %-11s granted %d B, %s %d B"
+                     % (what, tier, grant, "SHORT of the peak by" if short else
                         "the peak's margin", abs(grant - WHOLE_BUNDLE_PEAK)))
     return bad, lines
 

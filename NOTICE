@@ -474,6 +474,13 @@ transcribed any more:
     The application is fetched, never committed (tools/vmac/README.md,
     *Making a Private File*).
 
+  * Diamond 5.6 (SOFT Technologies, 1990). No specification of its
+    archives exists and nothing else reads them, so `src/fmt_diamond.c`,
+    `src/fmt_diamond_probe.c` and `src/fmt_diamond_set.c` were written from the program's own 68k code
+    (`CODE` 1, whose packer is stored complemented; the offsets are cited),
+    then graded on archives that program wrote under emulation. No code was
+    copied. The application is fetched, never committed.
+
   * StuffIt Engine 3.5.2 (Aladdin Systems, Inc., 1990-94), the extension
     StuffIt Deluxe 3.5.1 installs. StuffIt classic's password code in
     `src/unc_crypt.c` — the key schedule, the fold of the password into

@@ -2154,7 +2154,7 @@ format, and one per layer*). Both assert the refused fixtures **BY NAME**
 different refusals:
 
 - resident, from `EXPECT`: **74/74** at the 1 MB floor target, **70/74**
-  at System 3.0 / 512 KB, **56/74** at System 6.0.8 / 512 KB. The resident
+  at System 3.0 / 512 KB, **55/74** at System 6.0.8 / 512 KB. The resident
   build last ran on all three machines on 2026-10-09 (72/72, 68/72 and
   63/72); every change since is DERIVED and recorded in `run_tiers.py`'s
   `EXPECT` beside the name.
@@ -3968,6 +3968,37 @@ set fails**, and so does a specimen with no subject.
 6.0.8, answering its password dialog wrongly once, and both forks are read
 back off the volume.
 
+## Diamond (`tests/harness/run_diamond.py`, in `ci.sh`)
+
+Nothing else reads Diamond's archives, so the writer is the grader: files
+Diamond 5.6 packed on System 6.0.8 from files made here, whose bytes are the
+oracle (`~/.cache/macextract/specimens/diamond/truth`, and by hash in the
+manifests). `tools/synth_diamond.py` is a second reader, written from the
+program's code before the engine's and sharing nothing with it; the two must
+agree on every fork, date and Finder field. Its writer makes what those
+files do not have: each match length class, a block past 65,535 bytes of
+tokens and map, twelve folders left at once, counts of over 127 blocks,
+forks of exactly 1, 2 and 3 blocks, every Finder field non-zero. Then cuts,
+changed bits, wrong passwords.
+
+**Sets**: the two disks Diamond wrote, and archives cut up as it cuts
+(`synth_diamond.cut`) into 2 to 157 disks: between forks, between a length
+word and its block, with an entry over three; each disk opened once, in
+order. Then one missing, two that could be the same, a wrong one named, a
+listing of every cut, and the miscount. Of eleven mutations nine are caught;
+the two left move only the progress bar and whether a size is shown.
+`tools/vmac/interactive.py --diaset cut|real` reads a set floppy by floppy on
+one drive, with a wrong disk put in first. `walk_set` fuzzes them.
+
+**Shown to fail** (2026-12-27): eight mutations of the reader, each caught:
+the miscount not looked for, a length class boundary, each Finder field and
+a date misplaced, the password over a block's last odd bytes, the second
+length word off by one. A folder's view passed until the synthetic archives
+had Finder fields that were not zero.
+
+**What it cannot see**: its header says. In short, a set of more than two
+disks Diamond itself wrote, and the two silences of a format without a checksum (FORMATS.md, *Diamond*).
+
 ## MAR (`tests/harness/run_mar.py`, in `ci.sh`)
 
 Nothing here reads MAR but the engine, and its author's readers are
@@ -4952,7 +4983,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,039 files, and the
+- **Any file it is not handed**: the corpus is 1,048 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

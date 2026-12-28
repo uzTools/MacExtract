@@ -1624,6 +1624,9 @@ int unc_inflate_raw(UncBufIn *in, UncAlloc *al,
                     int (*emit)(void *ctx, const uint8_t *p, int32_t n),
                     void *ectx);
 /* Apple Backup (fmt_abk.c): a set of disks, read in addressed mode. */
+int unc_diamond_describe(UncIO *io, UncSegmentDesc *desc);
+int unc_diamond_match(const UncSegmentDesc *desc, const uint8_t *head,
+                      int32_t len);
 UncFormat unc_abk_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_abk_describe(UncIO *io, UncSegmentDesc *desc);
 int unc_abk_match(const UncSegmentDesc *desc, const uint8_t *head,

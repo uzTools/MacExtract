@@ -17,7 +17,7 @@
  *
  * SPDX-License-Identifier: 0BSD
  */
-#include "unc_internal.h"
+#include "fmt_diamond_priv.h"
 
 /* Compact Pro. Source: the layout comment in src/fmt_cpt.c, which has
  * been docs/formats/compact-pro.md's and the three wiki pages it
@@ -207,6 +207,14 @@ static int sit5_has_encrypted(UncIO *io)
     return (b & 0x80) ? UNC_ENC_YES : UNC_ENC_NO;
 }
 
+/* Diamond. Bit 3 of the first byte (src/fmt_diamond_priv.h, DIA_CRYPT). */
+static int dia_has_encrypted(UncIO *io)
+{
+    uint8_t b;
+    if (unc_read_at(io, 0, &b, 1) != UNC_OK) return UNC_ENC_UNKNOWN;
+    return (b & DIA_CRYPT) ? UNC_ENC_YES : UNC_ENC_NO;
+}
+
 int unc_archive_encrypted(UncFormat fmt, UncIO *io)
 {
     if (io == NULL) return UNC_ENC_UNKNOWN;
@@ -214,6 +222,8 @@ int unc_archive_encrypted(UncFormat fmt, UncIO *io)
     case UNC_FORMAT_COMPACTPRO: return cpt_has_encrypted(io);
     case UNC_FORMAT_ZIP:        return zip_has_encrypted(io);
     case UNC_FORMAT_SIT5:       return sit5_has_encrypted(io);
+    case UNC_FORMAT_DIASEG:
+    case UNC_FORMAT_DIAMOND:    return dia_has_encrypted(io);
     default:                    return UNC_ENC_UNKNOWN;
     }
 }

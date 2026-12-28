@@ -2143,12 +2143,48 @@ def mac_forks(image, workdir):
 PROMPT_LINE = (100, 284, 420, 302)
 
 
+def set_type(image, name, kind, creator):
+    """Give a file on an HFS image its type and creator."""
+    home = tempfile.mkdtemp(prefix="hfs-")
+    env = dict(os.environ, HOME=home)
+    try:
+        for a in (("hmount", image),
+                  ("hattrib", "-t", kind, "-c", creator, ":" + name),
+                  ("humount",)):
+            if CD.hfs(env, *a).returncode:
+                raise SystemExit(f"interactive: {' '.join(a)} failed")
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
 def prompt_line(png):
     """The prompt line's pixels, 8-bit gray, at 512x342."""
     px = subprocess.run(["convert", png, "-scale", "512x342!", "-depth", "8",
                          "gray:-"], capture_output=True, check=True).stdout
     x0, y0, x1, y1 = PROMPT_LINE
     return b"".join(px[y * 512 + x0:y * 512 + x1] for y in range(y0, y1))
+
+
+def diamond_set(args, setdir):
+    """A Diamond set's disks as files of `setdir` -> their paths.
+    `--diaset cut`: three disks, a folder Diamond 5.6 packed, cut up here as
+    it cuts (tools/synth_diamond.py). `--diaset real`: the two it wrote."""
+    import synth_diamond as S                              # noqa: E402
+    fx = os.path.join(R.REPO, "fixtures")
+    os.makedirs(setdir)
+    if args.diaset == "real":
+        disks = [open(os.path.join(fx, f"made-diamond-disk{i}.dia"),
+                      "rb").read() for i in (1, 2)]
+    else:
+        disks = S.cut(open(os.path.join(fx, "made-diamond-stored.dia"),
+                           "rb").read(), 70000)
+        if len(disks) != 3:
+            raise SystemExit(f"interactive: the set has {len(disks)} disks")
+    out = []
+    for i, b in enumerate(disks, 1):
+        out.append(os.path.join(setdir, f"Packed.{i}"))
+        open(out[-1], "wb").write(b)
+    return out
 
 
 def phase_abk(args, appbin, workdir, shot):
@@ -2165,13 +2201,24 @@ def phase_abk(args, appbin, workdir, shot):
     did"); then disk 2, then disk 3, nothing clicked after either. Every
     file is read back off the boot disk, both forks, type and creator,
     against the Linux CLI's extraction of the same set.
+
+    With --diaset, a Diamond set instead, every disk's file called "Packed"
+    and of Diamond's type. Its decoy is the set's own LAST disk, put in when
+    disk 2 is wanted (cut), or a file of Diamond's type that is no disk of a
+    set (real). What it cannot see: a wrong disk with the right two bytes,
+    which nothing can (src/fmt_diamond_set.c).
     """
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "harness"))
     import run_abk                                         # noqa: E402
     setdir = os.path.join(workdir, "abkset")
-    run_abk.synth_set(setdir)
-    disks = [os.path.join(setdir, f"Apple Backup Data {i}") for i in (1, 2, 3)]
+    if args.diaset:
+        disks, on_disk = diamond_set(args, setdir), "Packed"
+    else:
+        run_abk.synth_set(setdir)
+        disks = [os.path.join(setdir, f"Apple Backup Data {i}")
+                 for i in (1, 2, 3)]
+        on_disk = "Apple Backup Data"
     ref = os.path.join(workdir, "abk-ref")
     cli = os.path.join(R.REPO, "build", "rel", "macextract")
     subprocess.run([cli, "x", "-o", ref, disks[0]], check=True,
@@ -2189,6 +2236,9 @@ def phase_abk(args, appbin, workdir, shot):
             r = open(rp, "rb").read() if os.path.exists(rp) else b""
             want[tuple(rel.split("/"))] = (d, r, tc[:4], tc[5:9])
     decoy_src = os.path.join(R.REPO, "fixtures", "abk-perfA-disk5.data")
+    if args.diaset:
+        decoy_src = disks[-1] if args.diaset == "cut" else \
+            os.path.join(R.REPO, "fixtures", "made-diamond-lone.dia")
 
     bootimg = os.path.join(workdir, "boot-abk.hfv")
     R.sh(sys.executable, os.path.join(HERE, "mkboot.py"),
@@ -2196,13 +2246,17 @@ def phase_abk(args, appbin, workdir, shot):
     flops = []
     for i, d in enumerate(disks, 1):
         fp = os.path.join(workdir, f"backup-{i}.dsk")
-        R.make_floppy(fp, f"Backup Disk {i}", extras=[(d, "Apple Backup Data")],
+        R.make_floppy(fp, f"Backup Disk {i}", extras=[(d, on_disk)],
                       size_kb=1440)
+        if args.diaset:
+            set_type(fp, on_disk, "Pack", "Pack")
         flops.append(fp)
     decoy = os.path.join(workdir, "decoy.dsk")
     R.make_floppy(decoy, "Other Backup", extras=[(decoy_src,
-                                                  "Apple Backup Data")],
+                                                  on_disk)],
                   size_kb=1440)
+    if args.diaset:
+        set_type(decoy, on_disk, "Pack", "Pack")
 
     scratch = os.path.join(args.outdir, ".settle.png")
     elapsed, still_asking, decoy_out = None, None, None
@@ -2236,11 +2290,13 @@ def phase_abk(args, appbin, workdir, shot):
         decoy_out = not image_open(mac, decoy)
         shot(mac, "abk-4-after-decoy.png")
 
-        drop_disk(mac, flops[1])                   # nothing clicked from here
-        wait_for_alert(mac, scratch, timeout=args.complete_timeout)
-        time.sleep(3.0)
-        shot(mac, "abk-5-insert-3.png")
-        drop_disk(mac, flops[2])
+        for i, fp in enumerate(flops[1:], 2):      # nothing clicked from here
+            drop_disk(mac, fp)
+            if i == len(flops):
+                break
+            wait_for_alert(mac, scratch, timeout=args.complete_timeout)
+            time.sleep(3.0)
+            shot(mac, f"abk-5-insert-{i + 1}.png")
         elapsed = mac.settle(scratch, interval=5.0, quiet=EXTRACT_QUIET,
                              timeout=args.complete_timeout)
         shot(mac, "abk-6-complete.png")
@@ -2293,7 +2349,7 @@ def phase_abk(args, appbin, workdir, shot):
           + ("BYTE-EXACT" if ok else "WRONG")
           + f" ({masked} resource fork(s) with bytes 16..127 masked)")
     if elapsed is not None:
-        print(f"interactive: settled ~{elapsed:.0f}s after disk 3 went in")
+        print(f"interactive: settled ~{elapsed:.0f}s after the last disk went in")
     return ok and bool(still_asking)
 
 
@@ -3847,6 +3903,9 @@ def main():
                     help="with --dest: start the second volume as a copy of "
                          "IMG (its name must be Dest) instead of a blank "
                          "floppy, e.g. one already full")
+    ap.add_argument("--diaset", choices=("cut", "real"),
+                    help="as --abk, a Diamond set: three disks cut from an "
+                         "archive Diamond packed, or the two it wrote")
     ap.add_argument("--abk", action="store_true",
                     help="an Apple Backup set across three 1.44 MB floppies, "
                          "a decoy disk of another backup first; run it on a "
@@ -4100,7 +4159,7 @@ def main():
         print(f"interactive: screenshots in {args.outdir} — LOOK AT THEM.")
         return 0 if ok else 1
 
-    if args.abk:
+    if args.abk or args.diaset:
         try:
             ok = phase_abk(args, appbin, workdir, shot)
         finally:

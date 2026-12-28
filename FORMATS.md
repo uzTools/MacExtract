@@ -25,6 +25,7 @@ below it. Per-format detail is under *Table notes*.
 - Encryption
 - AppleLink packages: SqueezePlay, read out of Aladdin's own expander
 - Private File: Aladdin's encrypted single file
+- Diamond: the archiver that hid its codec
 - MAR: Hampa Hug's archive, graded by what wrote it
 - LZ4 frames: mar 0.2.0's other compressed MAR
 - Apple Backup: a Performa's backup on floppies, graded by two readers in a box
@@ -103,6 +104,7 @@ below it. Per-format detail is under *Table notes*.
 | LZH / LHA (.lzh, .lha) | extract | -lh0- store, -lh1- (LHarc's adaptive Huffman, shared with StuffIt method 5), **-lh2- (both codes adaptive, the position tree growing with the output)**, **-lh3- (static, rebuilt per block)**, -lh4-/-lh5-/-lh6-/-lh7- (static Huffman over a 4/8/32/64 KB window), -lhd- directories, LArc's -lz4-/-lz5-/-lzs-; header levels 0, 1, 2 and 3; **MacLHA's MacBinary payload unwrapped into two forks**; every method the format has except PMarc✵ | 8 fixtures (1 real Amiga archive + 7 of lhasa's) + **182 archives from fourteen writers**, each graded against `unar` and against lhasa, + 12 sets written by LHa 1.14i itself, + 21 -lh2- and 13 -lh3- entries generated for the purpose✵ | 4–74 KB✵ | full |
 | AppleLink package (.pkg) | extract | LZW (Unix `compress` at 13 bits) and stored, both forks, versions 0 and 1, folders★★★★ | **67 forks of 8 real packages** — every path the format has — against `derive_sqp.py`'s independent reading and each record's own declared length, 4 of them against a recorded sha256, + 6 synthesised packages (22 forks) in the differential suite, + **every LZW fork decoded by `gzip` through a `.Z` header**★★★★ | 8–41 KB★★★★ | full |
 | Private File (.pf) | extract (envelope) | RC4 under the first 5 (export build) or up to 16 bytes of MD5(password); the payload is the StuffIt archive PF Encrypt makes first | no corpus file and no other reader: **3 files Private File 2.0 itself wrote**, graded byte-exact through every layer against the subjects that went in (*Private File*, below) | 5 KB | full |
+| Diamond (`Pack`/`Pack`, no extension) | extract | stored, and one packer (LZ77 whose token words are turned bit by bit and their zeros mapped out); **its password undone** (four characters, XOR); **sets across disks** | 6 archives Diamond 5.6 packed from files made here, graded against those files and by a second reader, + 3 for its harness alone (*Diamond*, below) | 111 KB (145 KB at most) | full |
 
 ## Table notes
 
@@ -2344,10 +2346,9 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,039 corpus files that are
-packages and for nothing else** (re-measured 2026-11-10 with Apple Backup's
-probe in the sniffer; no file's answer changed but the six Apple Backup
-disks'), a sweep
+*AppleLink package* for **exactly the 7 of 1,048 corpus files that are
+packages and for nothing else** (re-measured 2026-12-27 with Diamond's
+probe in the sniffer; no file's answer changed but Diamond's own eight), a sweep
 that can fail both ways (BLOCKERS.md).
 
 **The reference is `AppleLink Package Translator` 3.0.3, "Copyright ©
@@ -2667,6 +2668,69 @@ we cannot read"*). PF Encrypt refuses passwords under six characters
 The reader cost **+1,652 B** resident, so it lives in `ovl_stuffit`; byte
 compares took the probe from 222 B to 186 (`tools/build_mac.sh`).
 
+## Diamond: the archiver that hid its codec
+
+**Reads** (since 2026-12-27, `src/fmt_diamond.c`; the format is
+`docs/formats/diamond.md`): the archives of SOFT Technologies' Diamond (1990),
+type and creator `Pack`: a file, a folder or a volume, both forks, dates,
+Finder info, the four-character password, and the data fork of a
+self-unpacking one, and a set across disks (below).
+
+| fixture | what | graded by |
+|---|---|---|
+| `made-diamond-compact.dia`, `-fast`, `-stored` | six files of text, noise, zeros, nothing and both forks, at three of the four settings | the files that were packed |
+| `made-diamond-password.dia` | the first, under `abcd` | the same; the harness alone |
+| `made-diamond-lone.dia` | one file, not a folder | the same |
+| `made-diamond-exact.dia`, `-nested` | forks of 1 and 2 times 32,767 bytes; four levels of folder, no dates or Finder info | the same. **Diamond 5.6 cannot unpack `-exact`** |
+| `made-diamond-disk1.dia`, `-disk2` | a set over two 800K floppies | the files that were packed; the harness alone |
+
+All but the last pair were written by Diamond 5.6 on System 6.0.8 (Mini
+vMac). 5.0 packed the first folder into the same 62,502 bytes. The second
+disk's file was cut out of the floppy's image: the emulator was closed
+before its catalog was written.
+
+**Diamond's own miscount.** A fork of an exact multiple of 32,767 bytes is
+counted one block too many, and every fork behind it is then read a block
+late: 5.6 answers *"Can't open and read source file."* (measured). The
+reader finds which fork it was from the lengths of the blocks around it, and
+both archives come out whole.
+
+**What the format cannot say.** It has no checksum: of 300 archives with one
+bit changed, 74 are refused and 226 come out with nothing said. 300 wrong
+passwords were all refused, by the structure of the first packed block; in
+an archive where every block is stored, any four characters are taken. An
+archive cut exactly between two blocks that also holds a fork of several
+reads as the miscount above, and a fork can come out wrong unnoticed.
+
+**A set across disks** is read from its first disk, which is the only one
+that shows what it is (`UNC_FORMAT_DIASEG`). No block is cut, so the reader
+only goes forward, each disk opened once; the directory says when the last is
+reached, and the listing asks for no other disk. **A later disk shows two
+bytes**: the first one's flags and its number. So a disk of another Diamond
+set packed with the same settings, put in at the wrong moment, is taken, and
+shows as damaged files; the Macintosh takes a disk unasked only for a file of
+type `Pack`, and the CLI only a file no format claims, and neither of two.
+With a disk missing the files before it come out and the rest cannot be
+placed. Diamond's miscount is refused in a set, not repaired: finding whose
+block it is takes the whole archive in view.
+
+**On the Macintosh** (Mini vMac, System 6.0.8, 2026-12-27): six of the
+archives extracted at 4 MB; and Diamond's own two disks, and an archive cut
+into three, floppy by floppy on one drive, on a 1 MB machine and a 512Ke,
+every fork, type and creator exact, a disk of another set put in first and
+ejected each time.
+
+**No signature either.** The probe asks that the flags, the directory's
+first entry and a chain of blocks ending where the file does all agree
+(`src/fmt_diamond_probe.c`): of 53,959 files (`reference/`, the specimen
+cache, a Linux system's `/usr/share`) it claims Diamond's own 19 and no other,
+and of the corpus's 1,048 the eight above (measured 2026-12-27).
+
+**Cost.** Resident CODE and A5 0; `ovl_diamond` 5,928 B, `ovl_sniff` +1,002 B,
+the bundle +6,980 B, of which sets are 796, 272 and 1,100 B. Peak heap 111,321 B on these files: 66 KB of state and
+block buffers, what the largest block unmaps to (at most 74,941 B, in steps
+of 4 KB) and the directory.
+
 ## MAR: Hampa Hug's archive, graded by what wrote it
 
 **Reads** (since 2026-11-03, `src/fmt_mar.c`; DECISIONS.md 2026-11-03,
@@ -2735,7 +2799,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_lz4`, `ovl_mar`, the sniffer and the
-shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->250,070 B at System 6.0.8 /
+shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->249,054 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -2826,7 +2890,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,039 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,048 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -2840,7 +2904,7 @@ the engine table's row and name and the keep set's two bytes; the `idcp`
 type in the bundle is a map entry outside that unit, 12 B by LZ4's
 measurement, not re-measured on the probe. `ovl_zipold` 18,720 → 21,934 B,
 `ovl_sniff` +168, the bundle 204,520 B. A Tome keeps `ovl_tome` (since 2026-12-22) and the
-shared images it calls (*What each format is granted*): <!-- grant: sys6-512K tome -->274,826 B at System 6.0.8 / 512 KB,
+shared images it calls (*What each format is granted*): <!-- grant: sys6-512K tome -->274,814 B at System 6.0.8 / 512 KB,
 three times its peak. Deepest chain 944 B (`tools/stack_depth.py`).
 
 **'part' resources** (since 2026-11-11; DECISIONS.md 2026-11-11, *the
@@ -3074,7 +3138,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,039 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,048 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).
@@ -3364,7 +3428,7 @@ joiner matches on all 26 identity bytes anyway.
 
 ## Hardening
 
-- Differential: 1,017 fixtures byte-exact against `unar` manifests (both
+- Differential: 1,023 fixtures byte-exact against `unar` manifests (both
   forks + type/creator + Finder flags), `./ci.sh`; the DiskDoubler corpus's
   manifests are built from the files it was made from rather than from a
   decoder (TESTING.md). `run_diff.py` prints the number it ran, plus two
@@ -4508,13 +4572,13 @@ Measured 2026-09-27:
 whose tallies it is quoted beside. It cancels in a difference taken from
 one probe pair (*What it buys, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **219,840 B** (`OVL_SAVED`,
+2026-09-27. The shipped pair is **226,352 B** (`OVL_SAVED`,
 `tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
 the probe pair has not been re-measured, so the 320 B is that
 day's difference, not today's.
 
-The bundle is **270,832 B** — the 57 images sum to 270,082 B, so its
-index costs **750 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
+The bundle is **277,812 B** — the 58 images sum to 277,050 B, so its
+index costs **762 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
 4-byte header, 12 bytes of directory per image and padding of each image to
 a multiple of 4 — the padding is why the index is not a constant. The
 bundle is not `ovl_bundle.r.rsrc.bin`, the Rez'd resource fork around it
@@ -4574,7 +4638,7 @@ carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 
 A tier's budget for a format is the resident build's budget for that tier
 (`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 219,840 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
+the 226,352 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
 *Three configurations, one tree*), less the images the format keeps, each
 aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
 are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
@@ -4608,28 +4672,29 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
 | sniffed format | images kept, besides the shared images those call | granted, against the control |
 |---|---|---|
-| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+215,658 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now | <!-- gain: now -->**+212,538 B** (measured) |
-| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+214,226 B, <!-- gain: superdisk sdlz -->+212,470 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh | <!-- gain: lzh -->**+207,354 B** (measured) |
-| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+209,610 B** (measured) |
-| DiskDoubler | dd | <!-- gain: dd -->**+198,774 B** (measured) |
-| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+215,994 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+207,398 B** (measured), <!-- gain: arc arcpak crypt -->+204,898 B with arcpak (arithmetic) |
-| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+207,886 B (arithmetic), and <!-- gain: cpt -->**+209,798 B** where the directory says no entry is encrypted (measured) |
-| Tar | tar | <!-- gain: tar -->**+212,534 B** (measured) |
-| MAR | mar | <!-- gain: mar -->+217,554 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | abk | <!-- gain: abk -->+216,754 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | tome | <!-- gain: tome -->+211,886 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+199,710 B** (measured), and <!-- gain: sit5 sitdec -->**+204,686 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+173,178 B (arithmetic), <!-- gain: zip exo zipold -->**+178,070 B** unencrypted (measured), <!-- gain: zip exo -->+182,970 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+164,106 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+187,130 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+170,586 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+172,046 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+153,790 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+171,794 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+172,194 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+173,654 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+168,978 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+172,086 B for btoa (arithmetic) |
-| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+204,686 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+142,786 B (arithmetic) |
-| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+192,486 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+183,558 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- gain: bundle -->**−51,402 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+222,170 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now | <!-- gain: now -->**+219,050 B** (measured) |
+| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+220,738 B, <!-- gain: superdisk sdlz -->+218,982 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh | <!-- gain: lzh -->**+213,866 B** (measured) |
+| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+216,122 B** (measured) |
+| DiskDoubler | dd | <!-- gain: dd -->**+205,286 B** (measured) |
+| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+222,506 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+213,910 B** (measured), <!-- gain: arc arcpak crypt -->+211,410 B with arcpak (arithmetic) |
+| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+214,398 B (arithmetic), and <!-- gain: cpt -->**+216,310 B** where the directory says no entry is encrypted (measured) |
+| Tar | tar | <!-- gain: tar -->**+219,046 B** (measured) |
+| Diamond | diamond and crypt (it asks for the password; the XOR is the reader's own) | <!-- gain: diamond crypt -->+218,726 B (arithmetic: no Diamond archive is in the Mac sample) |
+| MAR | mar | <!-- gain: mar -->+224,066 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | abk | <!-- gain: abk -->+223,266 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | tome | <!-- gain: tome -->+218,398 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+206,222 B** (measured), and <!-- gain: sit5 sitdec -->**+211,198 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+179,690 B (arithmetic), <!-- gain: zip exo zipold -->**+184,582 B** unencrypted (measured), <!-- gain: zip exo -->+189,482 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+169,614 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+192,638 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+176,094 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+177,554 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+159,298 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+177,302 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+177,702 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+179,162 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+174,486 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+177,594 B for btoa (arithmetic) |
+| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+211,198 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), segsetup, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff segsetup stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+148,286 B (arithmetic) |
+| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+198,970 B (arithmetic) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and segsetup as an envelope | <!-- gain: hecx sniff segsetup -->+189,058 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- gain: bundle -->**−51,870 B** (−29,118 B measured, before 2026-11-07) |
 
 A change to resident code moves every row by the control's growth less the
 shipped build's; a change to an image moves only the rows that keep it — so a
@@ -4640,12 +4705,12 @@ left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
 bundle runs with **less** memory than a resident build would give it —
-270,832 B held against 219,840 B saved. Until 2026-11-12 that was every
+277,812 B held against 226,352 B saved. Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->227,046 B there instead of <!-- grant: sys6-512K bundle -->11,538 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->226,030 B there instead of <!-- grant: sys6-512K bundle -->4,546 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -6684,7 +6749,7 @@ StuffIt Engine to work with this archive."*
 | System 7 conveniences | drag-and-drop of files, folders and whole disks; watch folders; background expansion; Apple events | an archive dropped on the application's icon opens it, whatever its type (System 7 and later, measured: DECISIONS.md 2026-08-31, *the drop the Finder does not make*); otherwise Standard File, one archive at a time; no watch folders, background expansion or Apple events |
 | Self-mounting disk images (`.img`, `.smi`) | **no, read from its own files 2026-10-11**: the `open` 128 resource lists the 21 types it accepts (`SIT!`, `SITD`, `PACT`, `HBSF`, `TEXT`, five segment types, `SPSV`, `mArc`, `m@rc`, `ZIVU`, `ZIVM`, `Gzip`, `pZIP`, `ZIP `, `fold`, `disk`, `****`) and none is a disk image; no disk-image string occurs in the application or its documents. Not run on a `.img` | no — disk images are out of scope (OPEN_ITEMS.md, Part 1) |
 | StuffIt Deluxe 2.0's Optimizers and ciphers | **measured 2026-10-11**: `Text 1` extracts, byte-identical to this engine's; the other four Optimizers and all five ciphers are refused with *"Unable to decompress some items due to use of optimizers."* | all ten (*StuffIt 2.0's pluggable modules*, above) |
-| Verification | none published | 1,017 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
+| Verification | none published | 1,023 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
 | Licence | free, closed | free, 0BSD; zlib's inflate and the few files NOTICE lists are their owners' |
 | Memory partition | **512 KB preferred, 384 KB minimum** (`SIZE` (-1), measured 2026-08-29; BLOCKERS.md) | 2,048 KB preferred, 400 KB minimum (`SIZE` (-1) of `dist/MacExtract.bin`, re-read 2026-10-25); engine peak heap per format in the matrix above |
 

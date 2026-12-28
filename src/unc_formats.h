@@ -200,6 +200,18 @@
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \
            RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, 0), KEEPG(0, NUFXZ), NOJOIN) \
+    /* Diamond: a password of four characters over the file blocks, taken \
+     * by its own loop, so of the ciphers' images only the one that asks \
+     * (unc_password) is kept, as for ARC. */ \
+    FORMAT(UNC_FORMAT_DIAMOND, "Diamond", FILE, unc_diamond_extract, \
+           RUN(OVL_ID_DIAMOND, OVL_DIAMOND_EXTRACT, 0), KEEP(KEEP_CRYPT_XOR), NOJOIN) \
+    /* The first disk of a Diamond set, the same reader through the joiner: \
+     * addressed, and open-ended, because only the directory says when the \
+     * last disk is reached. Matched in its reader's image, as Apple Backup's \
+     * disks are (fmt_diamond_set.c). */ \
+    FORMAT(UNC_FORMAT_DIASEG, "Diamond set", PART, 0, \
+           RUN(OVL_ID_DIAMOND, OVL_DIAMOND_EXTRACT, RUN_MATCH), KEEP(KEEP_CRYPT_XOR), \
+           JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_diamond_extract)) \
     FORMAT(UNC_FORMAT_NOWCOMPRESS, "Now Compress", FILE, unc_now_extract, \
            RUN(OVL_ID_NOW, OVL_NOW_EXTRACT, 0), KEEP(0), NOJOIN) \
     FORMAT(UNC_FORMAT_SUPERDISK, "SuperDisk!", FILE, unc_superdisk_extract, \
@@ -387,6 +399,11 @@
      * package that reached them would pay for the scan before being \
      * recognised (fmt_sqp_probe.c). */ \
     PROBE(unc_sqp_probe, ARCHIVE) \
+    /* Diamond has none either: its flag byte, its directory's first entry \
+     * and a chain of blocks that ends where the file does \
+     * (fmt_diamond_probe.c). Ahead of everything that scans: a stored \
+     * block may hold any document. */ \
+    PROBE(unc_diamond_probe, ARCHIVE) \
     \
     /* Weaker/structural probes. */ \
     PROBE(unc_tar_probe, ARCHIVE) \
@@ -462,6 +479,9 @@
      * of its magic at offset 90, so it is the cheapest to refuse. */ \
     SEGID(UNC_FORMAT_DDSEG,   unc_ddseg_describe,   unc_ddseg_match) \
     SEGID(UNC_FORMAT_ZIPSEG,  unc_zipseg_describe,  0) \
+    /* A Diamond set's first disk, which the whole file's shape says: a read \
+     * a block. */ \
+    SEGID(UNC_FORMAT_DIASEG,  unc_diamond_describe, unc_diamond_match) \
     /* message/partial, whose describe() reads a mail header block and is \
      * therefore the dearest of them: it goes after every scheme that decides \
      * on a magic at offset 0. */ \
@@ -508,6 +528,7 @@
     DECODER(unc_mar_extract) \
     DECODER(unc_lz4_extract) \
     DECODER(unc_abk_extract) \
-    DECODER(unc_tome_extract)
+    DECODER(unc_tome_extract) \
+    DECODER(unc_diamond_extract)
 
 #endif /* UNC_FORMATS_H */

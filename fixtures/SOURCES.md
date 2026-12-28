@@ -11,9 +11,9 @@ joined set is graded against. They have no manifest and are not meant to
 have one — `make_manifests.py`'s NOT_ARCHIVES says so where a rebuild
 would otherwise make two, and DECISIONS.md 2026-09-22 (*the sidecar is
 not an archive*) says why. They are the only two that need saying:
-sixteen other fixtures have no manifest — the six `.1`/`.2` parts,
-`derived-SD__Utilities.x`, the three `synth-os9-*` and the six `abk-*`
-Apple Backup disks — and none of them needs a declaration, because `unar`
+nineteen other fixtures have no manifest — the six `.1`/`.2` parts,
+`derived-SD__Utilities.x`, the three `synth-os9-*`, the six `abk-*`
+Apple Backup disks, Diamond's encrypted archive and its set's two disks — and none of them needs a declaration, because `unar`
 cannot produce a manifest for any of them anyway. Each is graded by the
 suite that owns it (TESTING.md).
 
@@ -53,6 +53,14 @@ the time they were made, so the bytes cannot be made again; a `derived:cache:`
 URL takes them from `~/.cache/macextract/` (DECISIONS.md 2026-12-15, *the Apple
 II's archive*). The seven real ones are from Asimov's archive, by way of its
 mirror at apple2.org.za.
+
+**Nine fixtures were packed here by Diamond 5.6** on System 6.0.8 (Mini vMac,
+2026-12-27) from files made for it: this repository's `LICENSE` and the first
+bytes of its documents, seeded random bytes, zeros, and Diamond's own
+resource fork. The archives hold the time they were made in a folder's Finder
+info, and the program is Macintosh Garden's `diamond-5x.sit`; a
+`derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
+2026-12-27, *the archiver that hid its codec*).
 
 | name | sha256 | size | url |
 |---|---|---|---|
@@ -815,6 +823,15 @@ mirror at apple2.org.za.
 | macweek-reviews-93.hqx | 6cd9591e415e7ce2aaf6391da7828a32dc8bdbc4f46e486aa8f7c8fa0aed9be9 | 9037 | http://www.nic.funet.fi/index/info-mac/info/macweek-reviews-93.hqx |
 | macwoof12.cpt | 0d18c27620680be6ce947b899f82c294da692a6b7a51d6c22f4fd7144c34cf34 | 175232 | http://www.nic.funet.fi/pub/mac/comm/macwoof12.cpt |
 | maczoo-21.hqx | 1777a4c9bbd8d4cddaf9294899fbfc7e8eb6fab7f1eb954f7bde6d9cb43c0079 | 85553 | http://www.nic.funet.fi/index/info-mac/cmp/maczoo-21.hqx |
+| made-diamond-compact.dia | b10a415847e8fc031d82f66f438a6b655a9ee4514eb398e33f62e761f024416e | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-compact.dia |
+| made-diamond-disk1.dia | 9ebabb101d627d67628fea4c30290475324488f748b59afc93a66c97443cc0d4 | 786505 | derived:cache:specimens/diamond/fixtures/made-diamond-disk1.dia |
+| made-diamond-disk2.dia | ab160c665558876d47508c50ac532cf6182aaf42428eee53d5063f4143517e3f | 117118 | derived:cache:specimens/diamond/fixtures/made-diamond-disk2.dia |
+| made-diamond-exact.dia | 8398c103dbcac88f6bd6c060b5c7bf043e0c84c0f2eaceb0e6a1bac4f6d43ba9 | 13949 | derived:cache:specimens/diamond/fixtures/made-diamond-exact.dia |
+| made-diamond-fast.dia | 5e65477f338a108d7fb1ead9cfb42289a7b9add6e11ab082bbb65c137b447525 | 64327 | derived:cache:specimens/diamond/fixtures/made-diamond-fast.dia |
+| made-diamond-lone.dia | 41ac9e27ded128765f61d5e0f8f9e18ae763a04565e9e3d67da057f13662914b | 756 | derived:cache:specimens/diamond/fixtures/made-diamond-lone.dia |
+| made-diamond-nested.dia | a584ca51a0bad27dc06bd2a5d1f0305549e570d9202ba242d2c658c536aca673 | 47045 | derived:cache:specimens/diamond/fixtures/made-diamond-nested.dia |
+| made-diamond-password.dia | 01dbbe7d0b422ef752cb124e174a48776e5dd88d2d9d30edd763a092bd684d80 | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-password.dia |
+| made-diamond-stored.dia | 9ffdf19124185e103d33d27955320a5de1b0ed8eaadc725bcf33dd81c724d0e3 | 138875 | derived:cache:specimens/diamond/fixtures/made-diamond-stored.dia |
 | made-nulib2-bzip2.shk | 559c2ebaf3db5e1cd95d018da01559c8aa72931a5ffe56402da423c6cf922f36 | 30465 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-bzip2.shk |
 | made-nulib2-deflate.shk | 11c244344373dc08b59078fe6a7c57ca19d34c5783446e291d5cc2d8bd5a4707 | 26795 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-deflate.shk |
 | made-nulib2-lzc12.shk | fe3a92d1965c642ce0b773758683016fd21462c923905efd97bfb94918bd155f | 46623 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzc12.shk |

@@ -9254,6 +9254,154 @@ static void test_malformed_regressions(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* Diamond (src/fmt_diamond.c)                                        */
+/*                                                                    */
+/* A folder "In" holding `a`, one packed block of three matches and a  */
+/* stored resource fork, and `b` stored beside it: made by             */
+/* tools/synth_diamond.py, the second reading of the format, which     */
+/* Diamond's own files grade (tests/harness/run_diamond.py). What this */
+/* cannot see is anything Diamond writes that its reading has wrong.   */
+/* ------------------------------------------------------------------ */
+
+typedef struct DiaAsk { const char *say[3]; int n; } DiaAsk;
+
+static int dia_ask(void *ctx, uint8_t *buf, uint16_t cap, uint16_t *len,
+                   int attempt)
+{
+    DiaAsk *a = (DiaAsk *)ctx;
+    (void)attempt;
+    if (a->n == 3 || !a->say[a->n]) return 0;
+    *len = (uint16_t)strlen(a->say[a->n]);
+    if (*len > cap) return 0;
+    memcpy(buf, a->say[a->n++], *len);
+    return 1;
+}
+
+static void test_diamond(void)
+{
+    static const uint8_t arc[] = {
+        0x80, 0xFF, 0xE7, 0x22, 0x49, 0x6E, 0x0F, 0x01, 0x61, 0x54, 0x45, 0x58,
+        0x54, 0x74, 0x74, 0x78, 0x74, 0x8A, 0x01, 0x62, 0x54, 0x45, 0x58, 0x54,
+        0x74, 0x74, 0x78, 0x74, 0x00, 0x12, 0x61, 0x62, 0x63, 0x78, 0x79, 0x7A,
+        0x21, 0x65, 0x6E, 0x64, 0x02, 0x22, 0x40, 0x21, 0x07, 0x30, 0x00, 0x14,
+        0xFF, 0xFB, 0x52, 0x53, 0x52, 0x43, 0x21, 0xFF, 0xF4, 0x68, 0x65, 0x6C,
+        0x6C, 0x6F, 0x2C, 0x20, 0x77, 0x6F, 0x72, 0x6C, 0x64,
+    };
+    static const char plain[] = "abcabccxyz!bcabccxyzend";
+    UncSegmentDesc desc;
+    uint8_t f[sizeof arc];
+    uint32_t n = (uint32_t)sizeof arc, i, k;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncOptions opt;
+    UncPasswordSource src;
+    DiaAsk ask = { { "abc", "wxyz", "abcd" }, 0 };
+
+    CHECK(UNC_FORMAT_DIAMOND == 58);
+    CHECK(UNC_FORMAT_DIASEG == 59);
+    test_make_alloc(&al);
+    memset(&opt, 0, sizeof opt);
+    /* Diamond's own suffix comes off the archive's name. */
+    opt.name_hint = (const uint8_t *)"Top \xBA";
+    opt.name_hint_len = 5;
+
+    test_make_memio(&io, &m, arc, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_DIAMOND);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.count == 4);
+    CHECK(cap.info[0].is_dir && strcmp((char *)cap.info[0].name, "Top") == 0);
+    CHECK(cap.info[1].is_dir && strcmp((char *)cap.info[1].name, "Top/In") == 0);
+    CHECK(strcmp((char *)cap.info[2].name, "Top/In/a") == 0);
+    CHECK(strcmp((char *)cap.info[3].name, "Top/b") == 0);
+    CHECK(cap.dlen[2] == 23 && memcmp(cap.data[2], plain, 23) == 0);
+    CHECK(cap.rlen[2] == 5 && memcmp(cap.rsrc[2], "RSRC!", 5) == 0);
+    CHECK(cap.dlen[3] == 12 && memcmp(cap.data[3], "hello, world", 12) == 0);
+    /* A packed last block does not say what it holds; a stored one does. */
+    CHECK(cap.info[2].data_size == UNC_SIZE_UNKNOWN);
+    CHECK(cap.info[2].rsrc_size == 5 && cap.info[3].data_size == 12);
+    CHECK(cap.info[2].type == 0x54455854u && cap.info[2].creator == 0x74747874u);
+
+    /* No name to go by: the entries at the top. */
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 3 && strcmp((char *)cap.info[2].name, "b") == 0);
+
+    /* Cut anywhere: never finished as if whole, and claimed only where the
+     * cut is between two blocks, of which there are three. */
+    for (i = 0, k = 0; i < n; i++) {
+        test_make_memio(&io, &m, arc, i);
+        k += unc_sniff(&io) == UNC_FORMAT_DIAMOND;
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) != UNC_OK);
+    }
+    CHECK(k == 3);
+
+    /* The first disk of a set: what lies on it, then "segments". */
+    memcpy(f, arc, n);
+    f[0] |= 0x30;
+    test_make_memio(&io, &m, f, n - 14);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) ==
+          UNC_ERR_SEGMENTED);
+    CHECK(cap.count == 4 && cap.status[2] == UNC_OK &&
+          cap.status[3] == UNC_ERR_SEGMENTED);
+    /* Which disk of which set: by the shape of the first, two bytes of a
+     * later one, and all of a short one. */
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_DIASEG);
+    CHECK(unc_archive_encrypted(UNC_FORMAT_DIASEG, &io) == UNC_ENC_NO);
+    CHECK(unc_extract_as(UNC_FORMAT_DIASEG, &io, &sk, &al, NULL, NULL)
+          == UNC_ERR_UNSUPPORTED);
+    CHECK(unc_segment_describe(&io, &desc) == UNC_OK);
+    CHECK(desc.scheme == UNC_FORMAT_DIASEG && desc.part == 1 &&
+          desc.nparts == 0 && desc.head_len == 2 && desc.name_len == 0);
+    CHECK(unc_segment_match(&desc, f, (int32_t)n) == 1);
+    CHECK(unc_segment_match(&desc, (const uint8_t *)"\x90\0", 2) == 2);
+    CHECK(unc_segment_match(&desc, (const uint8_t *)"\x90\7", 2) == 9);
+    CHECK(unc_segment_match(&desc, (const uint8_t *)"\x90", 1) == 0);
+    CHECK(unc_segment_match(&desc, (const uint8_t *)"\x98\0", 2) == 0);
+    f[20] ^= 1;                                  /* another set's first */
+    CHECK(unc_segment_match(&desc, f, (int32_t)n) == 0);
+    f[20] ^= 1;
+    f[0] = 0x90;                                 /* a later disk */
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
+    CHECK(unc_segment_describe(&io, &desc) == UNC_ERR_FORMAT);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) ==
+          UNC_ERR_FORMAT);
+
+    /* Under "abcd": whole longs of each file block. `a`'s packed block is
+     * 18 bytes that end 21 before the end, its resource fork 5, `b` 12. */
+    memcpy(f, arc, n);
+    f[0] |= 0x08;
+    for (i = 0; i < 16; i++) f[n - 39 + i] ^= (uint8_t)"abcd"[i & 3];
+    for (i = 0; i < 4; i++) f[n - 19 + i] ^= (uint8_t)"abcd"[i & 3];
+    for (i = 0; i < 12; i++) f[n - 12 + i] ^= (uint8_t)"abcd"[i & 3];
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_DIAMOND);
+    CHECK(unc_archive_encrypted(UNC_FORMAT_DIAMOND, &io) == UNC_ENC_YES);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(cap.status[2] == UNC_ERR_PASSWORD && cap.dlen[2] == 0);
+    CHECK(cap.status[3] == UNC_ERR_PASSWORD && cap.dlen[3] == 0);
+    /* Three characters, four wrong ones, then the right ones; asked once
+     * for the archive. */
+    src.ctx = &ask;
+    src.ask = dia_ask;
+    opt.ask = &src;
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_DIAMOND, &io, &sk, &al, NULL, &opt) == UNC_OK);
+    CHECK(ask.n == 3);
+    CHECK(cap.status[2] == UNC_OK && cap.dlen[2] == 23 &&
+          memcmp(cap.data[2], plain, 23) == 0);
+    CHECK(cap.status[3] == UNC_OK && memcmp(cap.data[3], "hello, world", 12) == 0);
+}
+
+/* ------------------------------------------------------------------ */
 /* The text walks and the three statuses that end a walk              */
 /*                                                                    */
 /* A sink that fails, a reader that fails and a Cancel are not an     */
@@ -9800,6 +9948,7 @@ void run_format_tests(void)
     test_text_probe_depth();
     test_mar();
     test_tome();
+    test_diamond();
     test_tome_parts();
     test_lz4_block_bound();
     test_mar_comment_listing();

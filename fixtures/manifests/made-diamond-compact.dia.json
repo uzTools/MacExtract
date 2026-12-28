@@ -1,0 +1,73 @@
+{
+ "entries": [
+  {
+   "is_dir": true,
+   "name": "made-diamond-compact"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "82e785c7c752658aedfcf6e1a0268473ceb7c204f47c2ea40fcad0ae5c71fc49",
+   "data_size": 600,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Both",
+   "rsrc_sha256": "429d03dcb5b890b6f566efae542fa1a53978bdfa4f050e9398201a1a9a8192e2",
+   "rsrc_size": 32818,
+   "type": "BINA"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Empty",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "4257a8e52c4bb6daa2e19caff8ae394200521359663cdb786d3c1c9a8e2337d9",
+   "data_size": 79261,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Long",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "18e90d07e723e7d095d1d7a5a357470c35782f0bf02bb9b092af29602342e406",
+   "data_size": 5000,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Noise",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "BINA"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "065d0353f04d5f8956592aca7b98a240e136dfc3398ccf3df89f67c987cbbcca",
+   "data_size": 982,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Text",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "????",
+   "data_sha256": "28b4f41a7f3ee6d8cc87272db6e09c6d3566551fd4d18702b041a21658272a85",
+   "data_size": 20000,
+   "finder_flags": 0,
+   "name": "made-diamond-compact/Zeros",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "BINA"
+  }
+ ],
+ "fixture": "made-diamond-compact.dia",
+ "format": "Diamond",
+ "oracle": "the files Diamond packed (tests/harness/run_diamond.py)",
+ "sha256": "b10a415847e8fc031d82f66f438a6b655a9ee4514eb398e33f62e761f024416e",
+ "size": 62502
+}

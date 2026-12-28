@@ -1,0 +1,70 @@
+{
+ "entries": [
+  {
+   "is_dir": true,
+   "name": "made-diamond-nested"
+  },
+  {
+   "is_dir": true,
+   "name": "made-diamond-nested/In"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "f6eabace9946af93815230dcafec57723f185114781791409c5390a2a3953481",
+   "data_size": 3000,
+   "name": "made-diamond-nested/In/Deep",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "is_dir": true,
+   "name": "made-diamond-nested/In/Down"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "0d4e2ca9e9cbced7a7a5380eb29e1a3783b9b6d0db72de36a1051038e1c1fbc7",
+   "data_size": 300,
+   "name": "made-diamond-nested/In/Down/A name of thirty-one characters",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "711764073e69bd643cf00fb5409772712591fcdb6ad50dc84bb1b9dedd1b943b",
+   "data_size": 32768,
+   "name": "made-diamond-nested/Lone",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "is_dir": true,
+   "name": "made-diamond-nested/Side"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "acb73236841ba27275562cc22f7bf2e4488ed9c2bfc83f8ceb0b7665231e84ba",
+   "data_size": 6000,
+   "name": "made-diamond-nested/Side/Tail",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "0db6e2ab3d2ccb9bfc608ab732f169ab7e8f0e2ac5486a37b634df017aa0a026",
+   "data_size": 65534,
+   "name": "made-diamond-nested/Two",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-diamond-nested.dia",
+ "format": "Diamond",
+ "oracle": "the files Diamond packed (tests/harness/run_diamond.py)",
+ "sha256": "a584ca51a0bad27dc06bd2a5d1f0305549e570d9202ba242d2c658c536aca673",
+ "size": 47045
+}

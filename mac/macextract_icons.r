@@ -318,6 +318,10 @@ resource 'FREF' (179) { 'xpi ', 1, "" };
    DECISIONS.md 2026-11-14, *the DiskDoubler working file that is an
    archive*. */
 resource 'FREF' (180) { 'DDTM', 1, "" };
+/* And `Pack`/`Pack`, Diamond's archives (5.0, 5.6 and 6.0; the French 5.2's
+   creator and bundle are `pack`): read off files 5.0 and 5.6 packed.
+   DECISIONS.md 2026-12-27, *the archiver that hid its codec*. */
+resource 'FREF' (181) { 'Pack', 1, "" };
 
 resource 'BNDL' (128) {
     'MExt', 0,
@@ -328,7 +332,7 @@ resource 'BNDL' (128) {
                 24, 152, 25, 153, 26, 154, 27, 155, 28, 156, 29, 158,
                 30, 157,
                 31, 171, 32, 172, 33, 173, 34, 174, 35, 175, 36, 176, 37, 177, 38, 178,
-                39, 179, 40, 180 } }
+                39, 179, 40, 180, 41, 181 } }
 };
 
 /* The SIGNATURE resource: type = the creator code, ID 0. The Finder wants

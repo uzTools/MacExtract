@@ -12,16 +12,16 @@
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=226392   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=27432
+UNC_MAC_CODE_DEFAULT=232832   # the resident control (UNC_OVL_RESIDENT)
+UNC_MAC_A5_DEFAULT=27504
 UNC_MAC_CODE_EAGER=30472      # the shipped build
 UNC_MAC_A5_EAGER=3512
 UNC_MAC_CODE_LAZY=29580       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-TIERS_CONTROL=253824          # the control's CODE + A5
-OVL_SAVED=219840              # the control's CODE + A5 less the shipped build's
-BUNDLE=270832                 # ovl_bundle.bin
+TIERS_CONTROL=260336          # the control's CODE + A5
+OVL_SAVED=226352              # the control's CODE + A5 less the shipped build's
+BUNDLE=277812                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=5410
 IMAGE_BINHEX=2618
@@ -37,10 +37,10 @@ IMAGE_SQP=1740
 IMAGE_SUPERDISK=5186
 IMAGE_TEXT=8880
 IMAGE_ZIPOLD=4170
-IMAGE_SNIFF=24416
+IMAGE_SNIFF=25418
 IMAGE_DESTDLG=5092
-IMAGE_SEGSETUP=5378
-IMAGE_SEGRUN=10510
+IMAGE_SEGSETUP=5388
+IMAGE_SEGRUN=10538
 IMAGE_YENC=3222
 IMAGE_NUFX=6896
 IMAGE_COMPRESSZ=682
@@ -80,15 +80,16 @@ IMAGE_CRYPTRC4=1804
 IMAGE_CRYPTZIP=618
 IMAGE_APPLESINGLE=1624
 IMAGE_HECX=3070
+IMAGE_DIAMOND=5928
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=35072           # MacExtract.code.bin
-APP_BUNDLE_FILE=270832        # ovl_bundle.bin
+APP_BUNDLE_FILE=277812        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build
-TIERS_MACHINE_SYS3_512K=414224   # System 3.0, Macintosh 512Ke
-TIERS_MACHINE_SYS6_512K=318820   # System 6.0.8, Macintosh 512Ke
-TIERS_MACHINE_FLOOR_1M=843108    # System 6.0.8, 1 MB Mac Plus
+TIERS_MACHINE_SYS3_512K=414212   # System 3.0, Macintosh 512Ke
+TIERS_MACHINE_SYS6_512K=318808   # System 6.0.8, Macintosh 512Ke
+TIERS_MACHINE_FLOOR_1M=843096    # System 6.0.8, 1 MB Mac Plus
 OVL_RESIDUE=-402                 # the shipped probes' budgets less the model's
 
 # ---- CEILINGS: decisions, with headroom
