@@ -57,7 +57,6 @@ static int release_plan_read(const OverlayHost *host, OverlayEntry sniff,
 /* A set's setup looks for the parts through its reader (OVL_SEG_MATCH), and
  * runs before the release: what the set keeps is read ahead of it. No set's
  * plan reads the file. */
-static const OverlayHost *gPartHost = (const OverlayHost *)1;
 static void part_set(UncFormat scheme)
 {
     unsigned char t[OVL_PLAN_MAX];

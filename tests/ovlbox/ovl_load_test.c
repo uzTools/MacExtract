@@ -499,7 +499,7 @@ int main(int argc, char **argv)
         long full = ovlbox_resource_len(OVL_ID_BUNDLE), got;
         long rawlen = 0, handles0, reads0;
         unsigned char *raw;
-        extern int gPeeked;
+        extern short gPeeked;
         int k, f, compared = 0, nested = 0;
         CHECK(ovl_reload() != 0, "no bundle to lend");
         handles0 = ovlbox_handles;
@@ -625,7 +625,7 @@ int main(int argc, char **argv)
      * LZH; a peek that was right reads nothing. */
     printf("the layer under a wrong peek reads the bundle again\n");
     {
-        extern int gPeeked;
+        extern short gPeeked;
         reads0 = ovlbox_reads;
         gPeeked = UNC_FORMAT_TAR;
         ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_TAR);
@@ -735,7 +735,7 @@ int main(int argc, char **argv)
      * it is now. */
     printf("the layer under an envelope packs what it keeps again\n");
     {
-        extern int gPeeked;
+        extern short gPeeked;
         void ovlbox_layer_set(short drop, int as);
         long rawlen = 0;
         unsigned char *raw;

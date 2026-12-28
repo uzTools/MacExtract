@@ -199,7 +199,7 @@ for*). Left:
 
 ## The bundle on a 512Ke
 
-**7,312 B of growth are left** before the destination dialog has too little
+**7,512 B of growth are left** before the destination dialog has too little
 memory on a 512Ke under System 6.0.8 (`tools/check_app_size.py`, which fails
 then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left* and *the
 switches zlib lost in the bundle*). A format costs 2 to 9 KB. INITs

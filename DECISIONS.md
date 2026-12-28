@@ -760,7 +760,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
 - 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
 - 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
-- 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,312 B
+- 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,112 B
 
 ---
 
@@ -31605,7 +31605,7 @@ A bomb before the application's own code runs is the System's.
 
 ---
 
-## 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,312 B
+## 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,112 B
 
 **Claim (measured, `mv-512Ke`, System 6.0.8, StuffIt archives, by
 `interactive.py --sysheap-extra`).** Free memory falls as the System heap grows:
@@ -31635,6 +31635,9 @@ A bomb before the application's own code runs is the System's.
   reader, and the layer under it is planned afresh.
 - **Resident 0 B**: the relocation of a bundle just read and the check on a
   layer under an envelope moved into the setup's image and paid for the rest.
+  That image runs the application's own relocation and flush through two
+  pointers in the host record: a copy of its own was 200 B of bundle, and the
+  pointers cost 0 (measured both ways, 2026-12-28).
 
 **Swaps (measured, `onedrive.py`, a 300 KB partition).** One: MacExtract's disk
 and back, after Extract. Two things cost more until they were changed. The
@@ -31654,7 +31657,7 @@ whatever the memory (`-D UNC_AT_CORE`): the tallies of the shipped build on 4 MB
 512Ke, the 64K ROM and System 7.0.1. DiskDoubler and SplitIt! sets floppy by
 floppy, a folder of 200 files, Cancel and the archive chosen again.
 
-**Costs.** The bundle +2,312 B, which leaves a 512Ke 7,312 B of growth before a
+**Costs.** The bundle +2,112 B, which leaves a 512Ke 7,512 B of growth before a
 dialog borrows, not 9,624. Past it an archive costs one swap, not a bundle read
 again. The "Size" line is not shown in pieces: there is no reader to count with.
 

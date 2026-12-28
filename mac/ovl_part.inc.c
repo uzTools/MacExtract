@@ -152,6 +152,10 @@ static Handle part_core(void)
 }
 
 #ifndef PART_CORE_ONLY
+/* The host, whose relocation and flush are used here; set on the first entry
+ * (OVL_PART_FIX). */
+static const OverlayHost *gPartHost = (const OverlayHost *)1;
+
 /* Every image that is in memory relocated where it is, just read. */
 static void part_fix(Handle h)
 {
@@ -159,9 +163,9 @@ static void part_fix(Handle h)
     unsigned n;
     for (n = ovl_be16(b); n != 0; n--, e += 12) {
         unsigned char *p = b + ovl_be32(e + 4);
-        ovl_fixup(p, ovl_be32(e + 8), (long)p);
+        gPartHost->fixup(p, ovl_be32(e + 8), (long)p);
     }
-    ovl_flush_code();
+    gPartHost->flush();
 }
 
 /* The bundle's handle once it is in pieces (part_room), else NULL's stand-in:
@@ -224,8 +228,8 @@ static int part_load(unsigned id)
         if ((unsigned long)GetHandleSize(gPart) < dst + len) return 0;
     }
     if (!part_read(gPartAt + (long)off, b + dst, (long)len)) return 0;
-    ovl_fixup(b + dst, len, (long)(b + dst));
-    ovl_flush_code();
+    gPartHost->fixup(b + dst, len, (long)(b + dst));
+    gPartHost->flush();
     /* Its entry goes after those of the images that are here. */
     for (i = 0; i < 12; i++) t[i] = at[i];
     t[4] = (unsigned char)(dst >> 24);

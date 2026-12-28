@@ -38,12 +38,14 @@ int ovlbox_short;                 /* a 512 KB heap: PLAN_SHORT */
 #include "release_plan.inc.c"
 #include "ovl_part_plan.inc.c"
 
+static const OverlayHost *ovlbox_host(void);
 void ovlbox_fix(Handle h);
 void ovlbox_fix(Handle h)
 {
     /* A bundle just read: the image this stands for is fresh with it. */
     gPart = PART_WHOLE;
     gPartAt = 1;
+    gPartHost = ovlbox_host();
     part_fix(h);
 }
 Handle ovlbox_core(void);
@@ -51,11 +53,9 @@ Handle ovlbox_core(void)
 {
     return ovlbox_no_room == 1 ? NULL : part_core();
 }
-static const OverlayHost *ovlbox_host(void);
 void ovlbox_room(Handle h);
 void ovlbox_room(Handle h)
 {
-    gPartHost = ovlbox_host();
     part_room(h);
 }
 /* What a set's setup reads ahead (tools/overlay/ovl_segsetup.c). */

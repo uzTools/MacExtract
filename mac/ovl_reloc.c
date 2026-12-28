@@ -98,7 +98,7 @@ void ovl_fixup(unsigned char *base, unsigned long size, long delta)
  * silicon is MANUAL_TESTS.md's. */
 /* -1 until asked: this file is in the setup's image too
  * (mac/ovl_part.inc.c), which may carry .data and no .bss. */
-static int gFlushRoute = -1;    /* 0 none, 1 _HWPriv, 2 FlushCodeCache */
+static short gFlushRoute = -1;    /* 0 none, 1 _HWPriv, 2 FlushCodeCache */
 
 static int ovl_trap_live(unsigned short trap)
 {

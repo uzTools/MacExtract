@@ -438,7 +438,7 @@ if [ "$1" = "--mutate" ]; then
     # The documented instruction-cache flush, at the bundle site.
     mutate "the bundle fixup does not flush" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_part.inc.c \
-        "    ovl_flush_code();" ""
+        "    gPartHost->flush();" ""
     # The bundle lent to a dialog (DECISIONS.md 2026-12-28).
     mutate "the loan cuts into the sniffer" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
@@ -455,7 +455,7 @@ if [ "$1" = "--mutate" ]; then
     pieces "an image read from beside its place in the file" ovl_part.inc.c \
         "off += (ovl_be32(e + 8) + 3) & ~3UL;" "off += ovl_be32(e + 8);"
     pieces "an image read alone is not relocated" ovl_part.inc.c \
-        "    ovl_fixup(b + dst, len, (long)(b + dst));" ""
+        "    gPartHost->fixup(b + dst, len, (long)(b + dst));" ""
     pieces "an image read alone is not counted" ovl_part.inc.c \
         "    b[1]++;" ""
     pieces "the core says it is the whole bundle" ovl_part.inc.c \

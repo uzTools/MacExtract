@@ -37,6 +37,10 @@ typedef struct OverlayHost {
      * ovl_host_gen.h and sees the real thing. */
     const struct OverlayHostFns *fns;
 
+    /* The application's own relocation and cache flush (mac/ovl_reloc.c), for
+     * the set's setup, which reads images (mac/ovl_part.inc.c). */
+    void (*fixup)(unsigned char *base, unsigned long size, long delta);
+    void (*flush)(void);
 } OverlayHost;
 
 /* Every overlay begins with this, at offset 0 of the blob: the application

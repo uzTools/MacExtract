@@ -26,9 +26,9 @@
 /* The whole thing until the release; after it, the same block detached
  * from the resource map and cut down to what was kept (ovl_pack). */
 static Handle gBundle;
-static int    gBundleTried;
-static int    gPacked;          /* gBundle holds only what the release kept */
-int           gPeeked;          /* the format the peek named. Not static:
+static short  gBundleTried;
+static short  gPacked;          /* gBundle holds only what the release kept */
+short         gPeeked;          /* the format the peek named. Not static:
                                  * tests/ovlbox sets it, having no peek */
 
 /* An image's directory entry in the bundle: id, keep count, offset, length,

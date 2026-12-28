@@ -35,11 +35,11 @@ static const SegRunExports *gX = (const SegRunExports *)1;
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
     if (which == OVL_PART_FIX) {
+        gPartHost = host;
         part_fix((Handle)a);
         return 0;
     }
     if (which == OVL_PART_ROOM) {
-        gPartHost = host;
         part_room((Handle)a);
         return 0;
     }

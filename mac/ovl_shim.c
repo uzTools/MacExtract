@@ -47,7 +47,8 @@ extern uint32_t __udivsi3(uint32_t, uint32_t);
  * (mac/ovl_load_eager.c, ovl_plan), which asks the sniffer's. Its `call`
  * is how an image calls another (ovl_call, below). */
 const OverlayHost gOvlHost = { ovl_call, OVL_MULSI3, OVL_UDIVSI3,
-                                      (const struct OverlayHostFns *)&gOvlFns };
+                                      (const struct OverlayHostFns *)&gOvlFns,
+                                      ovl_fixup, ovl_flush_code };
 
 /* Ready the shared images an image calls: the CRCs, the bit reader and the
  * coders, which plant themselves in the host vector and so must be there
