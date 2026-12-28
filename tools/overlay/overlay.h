@@ -80,6 +80,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * same table for the build. */
 #include "unc_images.h"
 #define OVL_ID_BUNDLE        128
+#define OVL_ID_PART          127  /* reads the bundle's core, where the bundle does
+                                   * not fit (tools/overlay/ovl_part.c); in no bundle */
 #define OVL_ID_ENUM(name, id, role, files) OVL_ID_##name = id,
 #define OVL_ID_COUNT(name, id, role, files) + 1
 enum { UNC_IMAGES(OVL_ID_ENUM) };
@@ -153,8 +155,9 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
                                     * method byte), or -1
                                     * where no count of it finished */
 #define OVL_LAYER_RELEASE      81  /* the layer under a peeked envelope, before it is
-                                    * packed: a = its UncIO*, b = the bundle's
-                                    * directory (mac/release_plan.inc.c, release_layer) */
+                                    * packed: a = its UncFormat, b = the bundle's
+                                    * directory (mac/release_plan.inc.c, layer_fits);
+                                    * returns 0 if the bundle has to be read again */
 #define OVL_TRACK_WRAP         82  /* an envelope's sink, watched for a StuffIt archive's
                                     * methods: a = its UncCtx* (ovl_sittrack.c) */
 #define OVL_TRACK_DONE         83  /* ...and given back: a = the UncCtx*, b = its status */
@@ -184,6 +187,11 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_DIAMOND_EXTRACT   107
 #define OVL_SPLIT_HEAD        108  /* unc_asdgseg_head, unc_fragseg_head: a = OvlArgs* as
                                     * OVL_MIMESEG_HEAD's; the desc's scheme says which */
+#define OVL_PART_ROOM         109  /* the bundle's core is in memory alone: hold room
+                                    * for the images after it; a = the bundle's Handle
+                                    * (mac/ovl_part.inc.c) */
+#define OVL_PART_FIX          110  /* the bundle, just read, relocated where it is: a = its
+                                    * Handle. Run before any image is, this one's included */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

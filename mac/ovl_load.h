@@ -95,11 +95,12 @@ int ovl_reload(void);
 
 /* Around a dialog, before the release: ovl_lend lets the Memory Manager take
  * most of the bundle rather than refuse the dialog an allocation, and ovl_back
- * ends that and reads the bundle again if it was taken (gOvlCut). ovl_back is
- * 0 if there is no bundle, not read at launch or no room for it now: then
- * nothing can be opened. No image but the three the cut leaves (the sniffer,
- * the destination dialog, a set's setup) may run between the two. Lazy: nothing
- * is held, nothing is lent. */
+ * ends that and holds room for the images the archive will want if it was
+ * taken (gOvlCut), which the release then reads. ovl_back is 0 if there is no
+ * bundle and no room for its core: then nothing can be opened. While gOvlCut
+ * is set no image runs but the core's (the sniffer, the destination dialog,
+ * the set code, a set's setup) until the setup's image has read it. Lazy:
+ * nothing is held, nothing is lent. */
 extern short gOvlCut;
 void ovl_lend(void);
 int ovl_back(void);

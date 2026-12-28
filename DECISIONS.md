@@ -760,6 +760,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the 1,224 bytes a 512Ke had left) — the whole bundle is held until the destination dialog is answered, and on a 512Ke under System 6.0.8 the two splitters' 2,344 B left it 1,224 B: every set opened there ended in the bomb. 9 of the 12 master pointer blocks go, 2,376 B; what the dialog has is checked now
 - 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
 - 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
+- 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,312 B
 
 ---
 
@@ -31601,3 +31602,61 @@ Macintoshes that work, and a long folder still bombs above it.
 
 **What it cannot do.** A count cut short leaves the reader's buffers allocated.
 A bomb before the application's own code runs is the System's.
+
+---
+
+## 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,312 B
+
+**Claim (measured, `mv-512Ke`, System 6.0.8, StuffIt archives, by
+`interactive.py --sysheap-extra`).** Free memory falls as the System heap grows:
+
+| System heap, more by | *the bundle lent to the dialogs* | now |
+|---|---|---|
+| 18 to 22 KB | opens and extracts | the same |
+| 26 KB | "Not enough memory for MacExtract" | cut by a dialog, what is wanted read alone; opens and extracts |
+| 34 to 175 KB | the message (34, 100) | the core alone at launch; opens and extracts |
+| 185 to 214 KB | not run | opens; the entry is refused, "Needs at least 8K more memory" |
+| 221 KB | not run | the message |
+
+**Taken.**
+- **The core is the bundle's first images** (`tools/overlay/mkbundle.py`): the
+  three CRCs, the sniffer, the destination dialog, the set code, the setup. The
+  set code (11 KB) was not in the approved 41 KB: it says which drive a part is
+  in, and read alone it would first have the part's disk put out.
+- **`ovl_grow` cuts to the core**, and the directory's count with it: an image
+  that is not there is not found, which costs nothing resident.
+- **The setup's image reads the rest** (`mac/ovl_part.inc.c`), from the
+  application's own resource fork at an offset, by the File Manager. The plan
+  says what; its images go after the core in the bundle's own block, whose room
+  `ovl_back` holds again, so the release packs them as it does a whole bundle.
+- **At launch**, `'OVLY'` 127, 672 B, reads the core when the bundle does not
+  fit. Resident, that code would cost every Macintosh.
+- **An envelope in an envelope**, which keeps a whole bundle, keeps here its
+  reader, and the layer under it is planned afresh.
+- **Resident 0 B**: the relocation of a bundle just read and the check on a
+  layer under an envelope moved into the setup's image and paid for the rest.
+
+**Swaps (measured, `onedrive.py`, a 300 KB partition).** One: MacExtract's disk
+and back, after Extract. Two things cost more until they were changed. The
+allocation that failed had purged the dialogs' layouts, read again one by one:
+they are read with the core and held until the release. And a listing or a zip's
+directory was read between two visits to MacExtract's disk: the reader and all
+its methods are read ahead of it, and what the archive does not name is dropped.
+
+**Found on the way.** A 64K ROM leaves `MemErr` as it was after
+`SetHandleSize`: all but 15 of 74 archives failed there when read in pieces, on
+that ROM alone. The block's size is asked instead.
+
+**Evidence.** The host lane: 24 formats keep the same images whole, cut and from
+the core, the file's bytes, relocated where they are; the extraction lanes in
+pieces; seven new mutants, each caught. The emulator sweeps with the core alone
+whatever the memory (`-D UNC_AT_CORE`): the tallies of the shipped build on 4 MB,
+512Ke, the 64K ROM and System 7.0.1. DiskDoubler and SplitIt! sets floppy by
+floppy, a folder of 200 files, Cancel and the archive chosen again.
+
+**Costs.** The bundle +2,312 B, which leaves a 512Ke 7,312 B of growth before a
+dialog borrows, not 9,624. Past it an archive costs one swap, not a bundle read
+again. The "Size" line is not shown in pieces: there is no reader to count with.
+
+**What it cannot do.** The core wants 40 KB free beside it, for the Open dialog.
+A long enough folder still bombs there: there is nothing left to lend.

@@ -448,6 +448,12 @@ def keep_sets(path=PLAN):
                        text)
     want = [("m & 1", "(unsigned char)(OVL_ID_CRC32 - OVL_ID_CRYPT + i)"),
             ("p->group == grp && meth_uses(m, p)", "p->image"),
+            ("", "0"),
+            ("cs & CS_DES", "OVL_ID_CRYPTDES - OVL_ID_CRYPT"),
+            ("cs & CS_RC4", "OVL_ID_CRYPTRC4 - OVL_ID_CRYPT"),
+            ("cs & CS_CPT", "OVL_ID_CRYPTCPT - OVL_ID_CRYPT"),
+            ("cs & CS_ZIP", "OVL_ID_CRYPTZIP - OVL_ID_CRYPT"),
+            ("cs & CS_AES", "OVL_ID_CRYPTAES - OVL_ID_CRYPT"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
@@ -455,15 +461,10 @@ def keep_sets(path=PLAN):
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_UUB64", "OVL_ID_UUB64 - OVL_ID_CRYPT"),
             ("under", "OVL_ID_SIT5 - OVL_ID_CRYPT"),
-            ("row & KEEP_CRYPT", "0"),
-            ("cs & CS_DES", "OVL_ID_CRYPTDES - OVL_ID_CRYPT"),
-            ("cs & CS_RC4", "OVL_ID_CRYPTRC4 - OVL_ID_CRYPT"),
-            ("cs & CS_CPT", "OVL_ID_CRYPTCPT - OVL_ID_CRYPT"),
-            ("cs & CS_ZIP", "OVL_ID_CRYPTZIP - OVL_ID_CRYPT"),
-            ("cs & CS_AES", "OVL_ID_CRYPTAES - OVL_ID_CRYPT"),
             ("as < UNC_FORMAT__COUNT && gIsSet[as]",
              "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want or \
+            "if (row & KEEP_CRYPT) k = cipher_images(cs, k);" not in text or \
             "k = shared_images(out + 2, k);" not in text:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
                          "— this model reads the method loop and twelve keeps, "
@@ -654,7 +655,8 @@ def check_images(builddir=os.path.join(REPO, "build", "mac")):
     import glob
     for p in sorted(glob.glob(os.path.join(builddir, "ovl_*.bin"))):
         name = os.path.basename(p)[len("ovl_"):-len(".bin")]
-        if name.startswith("bundle"):        # the bundle, and its Rez fork
+        # the bundle and its Rez fork; the reader of its core, no image
+        if name.startswith("bundle") or name.split(".")[0] == "part":
             continue
         if "OVL_ID_" + name.upper() not in IMAGES:
             bad.append("OVL_ID_%s: %d B built, not in tools/budgets.txt"

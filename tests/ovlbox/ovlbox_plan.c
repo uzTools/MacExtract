@@ -28,7 +28,39 @@ static void peek_free(void *ctx, void *ptr)
 
 int ovlbox_short;                 /* a 512 KB heap: PLAN_SHORT */
 #define PLAN_SHORT() ovlbox_short
+/* The bundle in pieces, which the Macintosh runs in the same image and in
+ * tools/overlay/ovl_part.c. FreeMem is the harness's own answer here. */
+#include "Files.h"
+#include "Resources.h"
+#include "ovlbox.h"
+#define FreeMem() ovlbox_free
+#include "ovl_part.inc.c"
 #include "release_plan.inc.c"
+#include "ovl_part_plan.inc.c"
+
+void ovlbox_fix(Handle h);
+void ovlbox_fix(Handle h)
+{
+    /* A bundle just read: the image this stands for is fresh with it. */
+    gPart = PART_WHOLE;
+    gPartAt = 1;
+    part_fix(h);
+}
+Handle ovlbox_core(void);
+Handle ovlbox_core(void)
+{
+    return ovlbox_no_room == 1 ? NULL : part_core();
+}
+static const OverlayHost *ovlbox_host(void);
+void ovlbox_room(Handle h);
+void ovlbox_room(Handle h)
+{
+    gPartHost = ovlbox_host();
+    part_room(h);
+}
+/* What a set's setup reads ahead (tools/overlay/ovl_segsetup.c). */
+void ovlbox_part_set(UncFormat scheme);
+void ovlbox_part_set(UncFormat scheme) { part_set(scheme); }
 
 /* The host the plan calls images with. Where no image can be called — the
  * loader test natively, and with the shipped (Retro68) images under qemu,
@@ -68,7 +100,8 @@ unsigned ovlbox_plan_uses(short id)
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out);
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 {
-    return release_plan(ovlbox_host(), ovl_image(OVL_ID_SNIFF), fmt, io, out);
+    return release_plan_read(ovlbox_host(), ovl_image(OVL_ID_SNIFF), fmt, io,
+                             out);
 }
 
 /* The plan and the layer release with a host that answers what the test
@@ -118,10 +151,10 @@ void ovlbox_layer_set(short drop, int as)
 
 /* The layer under a peeked envelope (mac/ovl_load_eager.c, OVL_LAYER),
  * which the Macintosh runs in the same image. */
-int ovlbox_layer(UncIO *io, unsigned char *dir);
-int ovlbox_layer(UncIO *io, unsigned char *dir)
+int ovlbox_layer(UncFormat fmt, unsigned char *dir);
+int ovlbox_layer(UncFormat fmt, unsigned char *dir)
 {
-    return (int)release_layer(ovlbox_host(), dir, io);
+    return layer_fits(ovlbox_host(), dir, fmt);
 }
 
 

@@ -1886,7 +1886,15 @@ int main(int argc, char **argv)
                                                            : "unset");
         return 2;
     }
+    /* $OVLBOX_PIECES: no room for the bundle, the core alone at launch and
+     * each image read out of the file as the archive wants it. */
+    if (getenv("OVLBOX_PIECES")) {
+        ovlbox_no_room = 2;
+        ovlbox_above = 1L << 20;
+    }
     ovl_preload();
+    { extern int ovl_back(void);
+      if (!ovl_back()) { fprintf(stderr, "overlay lane: no core\n"); return 2; } }
 #endif
     if (getenv("UNC_MOCK_FORK_MAX"))
         gForkMax = atol(getenv("UNC_MOCK_FORK_MAX"));

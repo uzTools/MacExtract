@@ -125,6 +125,9 @@ RELOCS=$("${OVL_TOOL}readelf" -r "$TMP/ovl.elf" 2>/dev/null \
                  }
                  /R_68K_32/ && keep { print \$1 }" | sort | uniq)   # hex
 NREL=$(printf '%s' "$RELOCS" | grep -c . || true)
+# OVL_NORELOC: an image its loader does not relocate (ovl_part.c).
+[ -z "$OVL_NORELOC" ] || [ "$NREL" = 0 ] || {
+    echo "mkoverlay: $OUT needs $NREL relocation(s) and is entered as read" >&2; exit 1; }
 # .bss is refused and .data is allowed, and the difference matters: objcopy
 # writes .data INTO the image, where it lands inside the locked Handle and is
 # writable, while .bss is only a SIZE and lives past the image end — a blob

@@ -96,8 +96,9 @@ void ovl_fixup(unsigned char *base, unsigned long size, long delta)
  * works, and the gFlushHas/gFlushCalls diagnostics below are what a run can
  * actually report: which route was taken, and how many times. Real 68020-and-up
  * silicon is MANUAL_TESTS.md's. */
-static int gFlushProbed;
-static int gFlushRoute;         /* 0 none, 1 _HWPriv, 2 FlushCodeCache */
+/* -1 until asked: this file is in the setup's image too
+ * (mac/ovl_part.inc.c), which may carry .data and no .bss. */
+static int gFlushRoute = -1;    /* 0 none, 1 _HWPriv, 2 FlushCodeCache */
 
 static int ovl_trap_live(unsigned short trap)
 {
@@ -116,14 +117,14 @@ void ovl_flush_code(void)
      * flush the LC 475 did not need*). Never shipped. */
     return;
 #endif
-    if (!gFlushProbed) {
+    if (gFlushRoute < 0) {
         /* ROM85, the low-memory global: >0 on a 128K ROM, which is where
          * either trap can exist at all. The ADDRESS is a macro for one
          * reason — tests/ovlbox/ points it at a variable so this file can
          * run off the Macintosh (tests/run_overlay_host.sh). Identical
          * codegen in every shipped build; the default is the address. */
         const short *rom85 = (const short *)OVL_LOWMEM_ROM85;
-        gFlushProbed = 1;
+        gFlushRoute = 0;
         if (*rom85 > 0) {                    /* a 64K ROM has neither trap */
             if (ovl_trap_live(_HWPriv)) gFlushRoute = 1;
             else if (ovl_trap_live(0xA0BD)) gFlushRoute = 2;

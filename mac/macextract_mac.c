@@ -4349,7 +4349,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             /* Cancelled, what was lent stays so for the Open dialog. */
             if (go) go = ovl_back();
 #ifdef UNC_SHELL_IMAGES
-            if (go && x) x = SegRun();      /* read again, it may have moved */
+            if (go && x) x = SegRun();
 #endif
 #endif
             if (!go) {
@@ -5350,6 +5350,7 @@ int main(void)
     gHasWNE = *(const short *)0x028EL > 0 && TrapAvailable(_WaitNextEvent);
 #ifdef UNC_AT_OVERLAY
     { extern void ovl_preload(void); ovl_preload(); }   /* while the boot disk is in */
+    ovl_back();                 /* no dialog here: room, if it is the core alone */
 #endif
     StackMark(&gStkInit);
 

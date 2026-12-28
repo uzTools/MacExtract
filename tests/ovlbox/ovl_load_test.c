@@ -53,6 +53,7 @@ int ovl_spent(void);
 void ovl_lend(void);
 int ovl_back(void);
 extern short gOvlCut;
+void ovlbox_part_set(UncFormat scheme);
 unsigned long ovl_be32(const unsigned char *p);
 unsigned short ovl_be16(const unsigned char *p);
 void ovl_fixup(unsigned char *base, unsigned long size, long delta);
@@ -109,6 +110,7 @@ static unsigned char *raw_image(const char *dir, short id, long *len)
  * the wrong way round, an offset read little-endian, a trailer written for a
  * different image — all of them land here, per image, at its real address.
  */
+static int check_quiet;
 static int check_relocs(const char *what, short id, const unsigned char *mem,
                         const unsigned char *raw, long rawlen)
 {
@@ -137,10 +139,35 @@ static int check_relocs(const char *what, short id, const unsigned char *mem,
             gFails++;
         }
     }
-    if (!bad && n)
+    if (!bad && n && !check_quiet)
         printf("  image %d: %lu relocation(s) correct at %p\n",
                (int)id, n, (const void *)mem);
     return bad;
+}
+
+#include "unc_formats.h"
+#define IS_FORMAT(f, n, k, x, run, keep, join) [f] = 1,
+static const unsigned char kIsFormat[UNC_FORMAT__COUNT] = {
+    UNC_FORMATS(IS_FORMAT)
+};
+
+/* An image's bytes are the file's, but for the longs its trailer lists. */
+static int same_but_relocs(const unsigned char *mem, const unsigned char *raw,
+                           long rawlen)
+{
+    unsigned long n = ovl_be32(raw + rawlen - 4), i, table;
+    unsigned char *want = (unsigned char *)malloc((size_t)rawlen);
+    int same;
+    memcpy(want, raw, (size_t)rawlen);
+    if (n <= ((unsigned long)rawlen - 4) / 4) {
+        table = (unsigned long)rawlen - 4 - n * 4;
+        for (i = 0; i < n; i++)
+            memcpy(want + ovl_be32(raw + table + i * 4),
+                   mem + ovl_be32(raw + table + i * 4), 4);
+    }
+    same = memcmp(want, mem, (size_t)rawlen) == 0;
+    free(want);
+    return same;
 }
 
 /* The trailer's guards, on crafted input. ovl_fixup must leave an image alone
@@ -460,26 +487,33 @@ int main(int argc, char **argv)
     }
 
     /* The bundle lent to a dialog (ovl_lend): taken, the sniffer's image is
-     * whole where it was and the block ends with it; ovl_back reads the
-     * bundle again, or says there is none where it cannot. */
+     * whole where it was and the block ends with it; ovl_back reads nothing
+     * and holds the room again, which a second dialog can take. Then every
+     * format's release, out of a bundle cut by a dialog and out of a core
+     * alone (the launch had no room for the bundle), keeps the images it
+     * keeps out of a whole one, relocated where they are, and reads each one
+     * once out of the file. */
+    printf("the bundle lent to a dialog, and read in pieces\n");
     {
         OverlayEntry e;
         long full = ovlbox_resource_len(OVL_ID_BUNDLE), got;
         long rawlen = 0, handles0, reads0;
         unsigned char *raw;
-        int k;
+        extern int gPeeked;
+        int k, f, compared = 0, nested = 0;
         CHECK(ovl_reload() != 0, "no bundle to lend");
         handles0 = ovlbox_handles;
         ovl_lend();
         reads0 = ovlbox_reads;
-        CHECK(ovl_back() != 0 && ovlbox_reads == reads0,
+        CHECK(ovl_back() != 0 && ovlbox_reads == reads0 && !gOvlCut,
               "a loan nobody took read the bundle again");
         CHECK(ovlbox_growzone == NULL, "the procedure outlived the dialog");
         for (k = 0; k < 2; k++) {
             ovl_lend();
             e = ovl_image(OVL_ID_SNIFF);
             got = ovlbox_growzone(1000);
-            CHECK(got > 0 && gOvlCut, "nothing was given to the dialog");
+            CHECK(got > 0 && got < full && gOvlCut,
+                  "nothing was given to the dialog (%d)", k);
             CHECK(ovlbox_growzone(1000) == 0, "the tail was given twice");
             raw = raw_image(rawdir, OVL_ID_SNIFF, &rawlen);
             CHECK(ovl_image(OVL_ID_SNIFF) == e, "the sniffer moved");
@@ -489,18 +523,94 @@ int main(int argc, char **argv)
                                       raw + rawlen - 4, 4),
                   "the cut took the sniffer's last bytes");
             free(raw);
+            CHECK(ovl_image_q(OVL_ID_LZH, 1) == NULL,
+                  "an image that was lent still answers");
             reads0 = ovlbox_reads;
-            ovlbox_no_room = k;
-            if (k == 0) {
-                CHECK(ovl_back() != 0 && ovlbox_reads == reads0 + 1,
-                      "the bundle was not read again after the loan");
-                CHECK(got < full && ovl_image(OVL_ID_LZH) != NULL && !gOvlCut,
-                      "an image that was lent is not back");
-                CHECK(ovlbox_handles == handles0, "the loan left a handle");
-            } else
-                CHECK(ovl_back() == 0 && ovl_spent(),
-                      "no room for the bundle was not said");
+            CHECK(ovl_back() != 0 && ovlbox_reads == reads0 && gOvlCut,
+                  "the bundle was read again after the loan");
+            CHECK(ovlbox_handles == handles0, "the loan left a handle");
         }
+        ovlbox_above = full;
+        for (f = 1; f < UNC_FORMAT__COUNT; f++) {
+            unsigned char kept[3][NIDS];
+            int way, n[3], packed;
+            if (!kIsFormat[f]) continue;    /* a number no format has */
+            for (way = 0; way < 3; way++) {
+                ovlbox_no_room = way == 2 ? 2 : 0;
+                CHECK(ovl_reload() != 0, "format %d, way %d: no core", f, way);
+                CHECK(gOvlCut == (way == 2), "way %d says gOvlCut %d", way,
+                      gOvlCut);
+                if (way == 1) {
+                    ovl_lend();
+                    ovlbox_growzone(1000);
+                    CHECK(ovl_back() != 0, "no core after a loan");
+                }
+                reads0 = ovlbox_filereads;
+                ovlbox_part_set((UncFormat)f);
+                ovl_release_if_unwanted((UncFormat)f, &io);
+                packed = ovl_spent();
+                CHECK(way == 0 || packed, "format %d was not released", f);
+                for (n[way] = 0, i = 0; i < NIDS; i++) {
+                    e = ovl_image_q(kIds[i], 1);
+                    kept[way][i] = e != NULL;
+                    if (e == NULL) continue;
+                    n[way]++;
+                    raw = raw_image(rawdir, kIds[i], &rawlen);
+                    CHECK(raw != NULL, "no raw image %d", (int)kIds[i]);
+                    if (raw == NULL) continue;
+                    if (way != 0) {
+                        check_quiet = 1;
+                        check_relocs("read alone", kIds[i],
+                                     (const unsigned char *)e, raw, rawlen);
+                        check_quiet = 0;
+                        CHECK(same_but_relocs((const unsigned char *)e, raw,
+                                              rawlen),
+                              "format %d, way %d: image %d's bytes are "
+                              "another's", f, way, (int)kIds[i]);
+                    }
+                    free(raw);
+                }
+                CHECK(ovlbox_filereads - reads0 <= n[way],
+                      "format %d, way %d: %ld reads for %d images", f, way,
+                      ovlbox_filereads - reads0, n[way]);
+                CHECK(way != 0 || ovlbox_filereads == reads0,
+                      "a whole bundle was read in pieces");
+            }
+            CHECK(!memcmp(kept[1], kept[2], sizeof kept[1]),
+                  "format %d keeps other images cut than read short", f);
+            if (n[0] == NIDS) {     /* the whole bundle: here, less of it */
+                CHECK(n[1] >= 4 && n[1] < 12 && gPeeked == OVL_PEEK_JOINED &&
+                      ovl_image_q(OVL_ID_SNIFF, 1) != NULL,
+                      "format %d keeps %d images, peek %d", f, n[1], gPeeked);
+                nested++;
+                continue;
+            }
+            compared++;
+            CHECK(!memcmp(kept[0], kept[1], sizeof kept[0]),
+                  "format %d keeps other images in pieces than whole", f);
+        }
+        CHECK(compared > 20, "only %d formats compared", compared);
+        CHECK(nested > 10, "only %d envelopes and joined sets", nested);
+        printf("  %d format(s) keep the same images whole and in pieces, %d "
+               "what the next layer needs\n", compared, nested);
+        gKeepFail = 0;              /* this lane has none of a set's code */
+        /* No room for the images either: a keep fails, nothing else. */
+        ovlbox_above = 0;
+        ovlbox_no_room = 2;
+        CHECK(ovl_reload() != 0 && gOvlCut, "no core with nothing above it");
+        gKeepFail = 0;
+        ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
+        CHECK(ovl_image_q(OVL_ID_LZH, 1) == NULL && gKeepFail,
+              "an image was read into no room");
+        gKeepFail = 0;
+        /* Nor for a dialog beside the core: there is no bundle, and it is
+         * said. */
+        ovlbox_free = 8192;
+        CHECK(ovl_reload() == 0 && ovl_spent(), "a core no dialog fits beside");
+        ovlbox_free = 1L << 20;
+        ovlbox_no_room = 1;
+        CHECK(ovl_reload() == 0 && ovl_spent(),
+              "no room for the core was not said");
         ovlbox_no_room = 0;
         CHECK(ovl_reload() != 0, "the bundle did not come back");
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);

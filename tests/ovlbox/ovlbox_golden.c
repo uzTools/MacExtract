@@ -379,3 +379,21 @@ Handle NewHandle(Size n) { (void)n; return NULL; }
 void DisposeHandle(Handle h) { (void)h; }
 void MoveHHi(Handle h) { (void)h; }
 void HLock(Handle h) { (void)h; }
+/* The bundle in pieces (mac/ovl_part.inc.c), which this test never is. */
+#include "Files.h"
+#include "Resources.h"
+int ovlbox_no_room;
+long ovlbox_free;
+Size GetHandleSize(Handle h) { (void)h; return 0; }
+void SetHandleSize(Handle h, Size n) { (void)h; (void)n; }
+void ReserveMem(Size n) { (void)n; }
+OSErr PBReadSync(ParamBlockRec *pb) { (void)pb; return -39; }
+unsigned long ovl_be32(const unsigned char *p) { (void)p; return 0; }
+unsigned short ovl_be16(const unsigned char *p) { (void)p; return 0; }
+void ovl_fixup(unsigned char *b, unsigned long n, long d) { (void)b; (void)n; (void)d; }
+void ovl_flush_code(void) { }
+void SetResLoad(Boolean on) { (void)on; }
+Handle GetResource(ResType t, short id) { (void)t; (void)id; return NULL; }
+short HomeResFile(Handle h) { (void)h; return 0; }
+void HNoPurge(Handle h) { (void)h; }
+void HPurge(Handle h) { (void)h; }

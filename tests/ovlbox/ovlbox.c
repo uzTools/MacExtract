@@ -51,6 +51,7 @@
 
 #include "ovlbox.h"
 #include "toolbox/OSUtils.h"
+#include "toolbox/Files.h"
 #include "toolbox/Dialogs.h"
 
 long ovlbox_reads, ovlbox_flushes, ovlbox_moves, ovlbox_handles;
@@ -71,7 +72,7 @@ typedef struct Blk {
     Ptr    cell;
     void  *map;
     size_t maplen;
-    Size   size;
+    Size   size, cap;             /* cap: what it can grow to in place */
     int    inuse, locked;
     short  resid;                 /* -1 if not a resource */
 } Blk;
@@ -128,6 +129,7 @@ static void shuffle(void)
         if (!b->inuse || b->locked) continue;
         m = map_block((size_t)b->size, &maplen, &data);
         if (m == NULL) continue;          /* out of room: leave it be */
+        b->cap = b->size;
         memcpy(data, b->cell, (size_t)b->size);
         munmap(b->map, b->maplen);
         b->map = m; b->maplen = maplen; b->cell = (Ptr)data;
@@ -135,7 +137,7 @@ static void shuffle(void)
     }
 }
 
-static Blk *blk_new(Size n, short resid)
+static Blk *blk_new(Size n, Size cap, short resid)
 {
     int i;
     shuffle();
@@ -144,8 +146,9 @@ static Blk *blk_new(Size n, short resid)
         void *m, *data;
         size_t maplen;
         if (b->inuse) continue;
-        m = map_block((size_t)n, &maplen, &data);
+        m = map_block((size_t)cap, &maplen, &data);
         if (m == NULL) return NULL;
+        b->cap = cap;
         b->map = m; b->maplen = maplen; b->cell = (Ptr)data;
         b->size = n; b->inuse = 1; b->locked = 0; b->resid = resid;
         gLive += (long)n;
@@ -178,9 +181,10 @@ static void blk_free(Blk *b)
 
 /* ---- Memory Manager ------------------------------------------------- */
 
+long ovlbox_above;
 Handle NewHandle(Size n)
 {
-    Blk *b = blk_new(n, -1);
+    Blk *b = blk_new(n, n + (Size)ovlbox_above, -1);
     return b ? (Handle)&b->cell : NULL;
 }
 
@@ -196,13 +200,14 @@ Size GetHandleSize(Handle h)
     return b ? b->size : 0;
 }
 
-/* Shrinking only, which is all the loader asks (ovl_pack): in place, as a
- * Macintosh shrinks a locked block; the bytes cut off are overwritten, so
- * a kept image that was not moved below the cut is garbage here. */
+/* In place, as a Macintosh does with a locked block: shrunk, the bytes cut off
+ * are overwritten, so a kept image that was not moved below the cut is garbage
+ * here; grown, only as far as the block once reached or ovlbox_above lets it. */
 void SetHandleSize(Handle h, Size n)
 {
     Blk *b = blk_of(h);
-    if (b == NULL || n > b->size) return;
+    if (b == NULL || n > b->cap) return;     /* said nowhere, as on a 64K ROM */
+    if (n > b->size) { gLive += (long)(n - b->size); b->size = n; return; }
     memset(b->cell + n, 0xA5, (size_t)(b->size - n));
     gLive -= (long)(b->size - n);
     b->size = n;
@@ -216,6 +221,8 @@ signed char HGetState(Handle h)
     return (signed char)(b && b->locked ? 0x80 : 0);
 }
 void HNoPurge(Handle h) { (void)h; }
+void HPurge(Handle h) { (void)h; }
+short HomeResFile(Handle h) { (void)h; return OVLBOX_APP_REF; }
 
 /* A Macintosh moves the block as high in the heap as it can; what matters to
  * a loader is that it MOVES, and that it must not be locked when it does.
@@ -228,6 +235,7 @@ void MoveHHi(Handle h)
     if (b == NULL || b->locked) return;
     m = map_block((size_t)b->size, &maplen, &data);
     if (m == NULL) return;
+    b->cap = b->size;
     memcpy(data, b->cell, (size_t)b->size);
     munmap(b->map, b->maplen);
     b->map = m; b->maplen = maplen; b->cell = (Ptr)data;
@@ -351,7 +359,7 @@ Handle GetResource(ResType type, short id)
             return (Handle)&gUnloadedCell;
         }
         if (ovlbox_no_room) return NULL;
-        b = blk_new((Size)r->len, id);
+        b = blk_new((Size)r->len, (Size)r->len, id);
         if (b == NULL) return NULL;
         memcpy(b->cell, r->bytes, r->len);
         r->open = b;
@@ -359,6 +367,59 @@ Handle GetResource(ResType type, short id)
         return (Handle)&b->cell;
     }
     return NULL;
+}
+
+/* The application's resource fork, as the Rez of the build would lay it out:
+ * a type and an 'OVLY' of another id before the bundle's, so that finding it
+ * is a walk (mac/ovl_part.inc.c, part_where).
+ * Source: Inside Macintosh I, The Resource Manager, *Format of a Resource
+ * File*. */
+#define FILE_DATA 256
+long ovlbox_filereads, ovlbox_free = 1L << 20;
+static unsigned char *gFile;
+static long gFileLen;
+static unsigned char *put(unsigned char *p, unsigned long v, int n)
+{
+    while (n-- > 0) *p++ = (unsigned char)(v >> (8 * n));
+    return p;
+}
+static void file_make(void)
+{
+    long len = ovlbox_resource_len(128), map;
+    unsigned char *p;
+    int i;
+    if (gFile != NULL || len < 0) return;
+    map = FILE_DATA + 4 + 6 + 4 + 2 + 4 + len;
+    gFileLen = map + 28 + 2 + 2 * 8 + 3 * 12;
+    gFile = (unsigned char *)calloc(1, (size_t)gFileLen);
+    p = put(gFile, FILE_DATA, 4); p = put(p, (unsigned long)map, 4);
+    p = put(p, (unsigned long)(map - FILE_DATA), 4);
+    put(p, (unsigned long)(gFileLen - map), 4);
+    p = put(gFile + FILE_DATA, 6, 4) + 6;        /* 'CODE' 0 */
+    p = put(p, 2, 4) + 2;                        /* 'OVLY' 127 */
+    p = put(p, (unsigned long)len, 4);
+    for (i = 0; i < MAX_RES; i++)
+        if (gRes[i].used && gRes[i].id == 128)
+            memcpy(p, gRes[i].bytes, (size_t)len);
+    p = put(gFile + map + 24, 28, 2); put(p, 28 + 2 + 16 + 36, 2);
+    p = put(gFile + map + 28, 1, 2);
+    p = put(p, 0x434F4445UL, 4); p = put(p, 0, 2); p = put(p, 18, 2);
+    p = put(p, 0x4F564C59UL, 4); p = put(p, 1, 2); p = put(p, 30, 2);
+    p = put(p, 0, 2); p = put(p, 0xFFFF, 2); p = put(p, 0, 4); p = put(p, 0, 4);
+    p = put(p, 127, 2); p = put(p, 0xFFFF, 2); p = put(p, 0x20UL << 24 | 10, 4);
+    p = put(p, 0, 4);
+    p = put(p, 128, 2); p = put(p, 0xFFFF, 2); put(p, 0x20UL << 24 | 16, 4);
+}
+OSErr PBReadSync(ParamBlockRec *pb)
+{
+    long at = pb->ioParam.ioPosOffset, n = pb->ioParam.ioReqCount;
+    file_make();
+    if (pb->ioParam.ioRefNum != OVLBOX_APP_REF ||
+        pb->ioParam.ioPosMode != fsFromStart || at < 0 || n < 0 ||
+        at + n > gFileLen) return -39;
+    memcpy(pb->ioParam.ioBuffer, gFile + at, (size_t)n);
+    if (n > 12) ovlbox_filereads++;
+    return 0;
 }
 
 void ReleaseResource(Handle h) { blk_free(blk_of(h)); }

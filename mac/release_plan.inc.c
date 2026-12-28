@@ -165,6 +165,9 @@ static const unsigned char gJoined[] = {
 #define PLAN_SHORT() (FreeMem() < 128L * 1024)
 #endif
 
+/* Whether the bundle is in pieces (mac/ovl_part.inc.c). */
+#define PLAN_PART() (gPart != PART_WHOLE)
+
 static const unsigned char gUnnamed[] = {
     OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
     OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
@@ -374,6 +377,17 @@ static const unsigned char gCipherSet[8] = {
     CS_DES, CS_RC4, CS_CPT, CS_ZIP | CS_AES, 0, 0
 };
 
+static unsigned char *cipher_images(unsigned cs, unsigned char *k)
+{
+    *k++ = 0;                                   /* OVL_ID_CRYPT */
+    if (cs & CS_DES) *k++ = OVL_ID_CRYPTDES - OVL_ID_CRYPT;
+    if (cs & CS_RC4) *k++ = OVL_ID_CRYPTRC4 - OVL_ID_CRYPT;
+    if (cs & CS_CPT) *k++ = OVL_ID_CRYPTCPT - OVL_ID_CRYPT;
+    if (cs & CS_ZIP) *k++ = OVL_ID_CRYPTZIP - OVL_ID_CRYPT;
+    if (cs & CS_AES) *k++ = OVL_ID_CRYPTAES - OVL_ID_CRYPT;
+    return k;
+}
+
 /* What the layer under a peeked envelope gives back, kept by the plan for
  * it: the envelope's own reader and the format the peek named. In .data
  * (an image carries no .bss), set by every plan that peeks. */
@@ -462,6 +476,19 @@ static int32_t release_layer(const OverlayHost *host, unsigned char *bundle,
     return as;
 }
 
+/* The layer's release, and whether what is left reads the layer, which was
+ * sniffed as `fmt`: what it was planned as, or, where a head named nothing,
+ * one of the formats only an end can name (gUnnamed). */
+static int layer_fits(const OverlayHost *host, unsigned char *bundle,
+                      UncFormat fmt)
+{
+    int32_t as = release_layer(host, bundle, NULL);
+    return as == (int32_t)fmt ||
+           (as == OVL_PEEK_UNNAMED &&
+            (fmt == UNC_FORMAT_COMPACTPRO || fmt == UNC_FORMAT_CPTSEG ||
+             fmt == UNC_FORMAT_DISKDOUBLER || fmt == UNC_FORMAT_SUPERDISK));
+}
+
 /* The row for `fmt`, or 0. A peek answers in a byte, so the bound is
  * checked here rather than trusted. */
 static unsigned long keep_row(unsigned fmt)
@@ -509,7 +536,8 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
          * bundle again as under a peek that was wrong: gLayerAs is no
          * format, so no layer is the one it was planned as (DECISIONS.md
          * 2026-12-27, *the part a 512 KB Macintosh could not ask for*). */
-        if (fmt >= UNC_FORMAT__COUNT || !gIsSet[fmt] || !PLAN_SHORT())
+        if (fmt >= UNC_FORMAT__COUNT || !gIsSet[fmt] ||
+            !(PLAN_PART() || PLAN_SHORT()))
             return 0;
         gLayerDrop = OVL_ID_SEGRUN - OVL_ID_CRYPT;
         gLayerAs = OVL_PEEK_JOINED;
@@ -650,14 +678,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
     cs = gCipherSet[(row & KEEP_CIPHERS) >> KEEP_CIPHER_SHIFT];
     cs &= (unsigned)~(CS_ZIP | CS_AES) | zc;    /* a zip's directory */
     cs |= pfc;
-    if (row & KEEP_CRYPT) *k++ = 0;             /* OVL_ID_CRYPT */
-    if (row & KEEP_CRYPT) {
-        if (cs & CS_DES) *k++ = OVL_ID_CRYPTDES - OVL_ID_CRYPT;
-        if (cs & CS_RC4) *k++ = OVL_ID_CRYPTRC4 - OVL_ID_CRYPT;
-        if (cs & CS_CPT) *k++ = OVL_ID_CRYPTCPT - OVL_ID_CRYPT;
-        if (cs & CS_ZIP) *k++ = OVL_ID_CRYPTZIP - OVL_ID_CRYPT;
-        if (cs & CS_AES) *k++ = OVL_ID_CRYPTAES - OVL_ID_CRYPT;
-    }
+    if (row & KEEP_CRYPT) k = cipher_images(cs, k);
     /* And a set its own shell code, which asks for and opens each part as
      * the join reaches it (mac/seg_run.inc.c). Under an envelope it is the
      * layer's: a peek that names a Compact Pro segment or a spanned zip's

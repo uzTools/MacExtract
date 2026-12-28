@@ -18,6 +18,8 @@ Handle GetResource(ResType type, short id);
 void   ReleaseResource(Handle h);
 void   DetachResource(Handle h);
 short  ResError(void);
+short  HomeResFile(Handle h);
+void   HPurge(Handle h);
 void   SetResLoad(Boolean load);
 long   GetResourceSizeOnDisk(Handle h);   /* the classic SizeRsrc, A9A5 */
 

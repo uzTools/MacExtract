@@ -886,7 +886,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.step = 0;
     S.a = a;
     S.lastDisk = 0;
-    S.kind = a->kind;
+    S.kind = *a->cut ? 0 : a->kind;     /* no reader here to count with */
     S.co = S.stop = S.shown = S.enough = S.paused = S.read = 0;
     S.modseen = S.encseen = S.counted = 0;
     S.mseen = 0;

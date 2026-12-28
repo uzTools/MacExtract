@@ -17,13 +17,19 @@ the disk once.
 Layout — chosen so the shim can find an image without a parser:
 
     +0  uint16  count
-    +2  uint16  reserved (0)
+    +2  uint16  how many of them are the core
     +4  per entry, count of them, 12 bytes each:
             uint16 id        the OVL_ID_* the image answers to
             uint16 pad
             uint32 offset    from the start of the resource
             uint32 length
         then the images, each aligned to 4.
+
+The CORE comes first: what runs before an archive's format is known (CORE
+below, and the shared images those call), the setup last, which is where
+mac/ovl_load_eager.c cuts. Where memory is short it is in memory alone and the
+others, in the order of their ids, are read as an archive wants them
+(mac/ovl_part.inc.c).
 
 All big-endian, which is both the 68000's order and this project's rule about
 byte-wise reads.
@@ -41,6 +47,16 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ovlid
+import unc_images  # noqa: E402  (ovlid.py puts tools/ on the path)
+
+CORE = ["SNIFF", "DESTDLG", "SEGRUN", "SEGSETUP"]
+
+
+def core_ids():
+    """The core's ids, in the bundle's order."""
+    ids, uses = unc_images.images(), unc_images.uses()
+    shared = {s for n in CORE for s in uses.get(n, [])}
+    return sorted(ids[s] for s in shared) + [ids[n] for n in CORE]
 
 
 def main():
@@ -62,7 +78,10 @@ def main():
         sid, path = arg.split(":", 1)
         with open(path, "rb") as f:
             items.append((ovlid.resolve(sid), f.read()))
-    items.sort()
+    core = core_ids()
+    items.sort(key=lambda i: (0, core.index(i[0])) if i[0] in core
+               else (1, i[0]))
+    ncore = sum(i[0] in core for i in items)
 
     head = 4 + 12 * len(items)
     off = head
@@ -72,7 +91,7 @@ def main():
         dir_bytes += struct.pack(">HHII", sid, 0, off, len(img))
         body += img + b"\0" * pad
         off += len(img) + pad
-    blob = struct.pack(">HH", len(items), 0) + dir_bytes + body
+    blob = struct.pack(">HH", len(items), ncore) + dir_bytes + body
 
     if raw:
         with open(raw, "wb") as f:

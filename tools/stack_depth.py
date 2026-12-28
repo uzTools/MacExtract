@@ -453,6 +453,9 @@ NOT_FOLLOWED = {
     "e@ovl_load_eager.c": "the release's plan, in the set's setup image "
                           "(ovl_segsetup), not compiled here; it runs "
                           "before the engine",
+    "OverlayEntry@ovl_load_eager.c": "the reader of the bundle's core "
+                          "(ovl_part), not compiled here; it runs at launch "
+                          "or between two layers, before the engine",
 }
 # Address-taken functions no class needs to list: (file the address is
 # taken in, regex on the function's name, why).

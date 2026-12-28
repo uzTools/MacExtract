@@ -237,7 +237,7 @@
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
-    IMAGE(SEGSETUP, 146, SHELL, "ovl_segsetup.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
+    IMAGE(SEGSETUP, 146, SHELL, "ovl_segsetup.c mac/ovl_reloc.c +mac/ovl_load.h +mac/ovl_part.inc.c +mac/ovl_part_plan.inc.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                 "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                 "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
     IMAGE(SEGRUN, 147, SHELL, "ovl_segrun.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \

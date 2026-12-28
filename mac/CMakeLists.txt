@@ -98,7 +98,8 @@ else()
         list(APPEND OVERLAY_SHIM ovl_load_eager.c)
         # The per-image .r files are still built — they are where the images
         # come from — but only the bundle is linked in.
-        set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r)
+        set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
+                      ${CMAKE_CURRENT_BINARY_DIR}/ovl_part.r)
     else()
         list(APPEND OVERLAY_SHIM ovl_load_lazy.c)
         # The shell's three images too: the shell calls them as images in
@@ -487,6 +488,10 @@ target_compile_options(MacExtract PRIVATE -mcpu=68000 -Os -Wno-multichar
                        # UNC_AT_TWICE: the same archive extracted twice into
                        # one folder; read the Out disk, not the grid.
                        $<$<BOOL:$ENV{UNC_AT_TWICE}>:-DUNC_AT_TWICE>
+                       # UNC_AT_CORE: never the whole bundle, the core alone and
+                       # each image read as an archive wants it, whatever the
+                       # memory (mac/ovl_part.inc.c).
+                       $<$<BOOL:$ENV{UNC_AT_CORE}>:-DUNC_AT_CORE>
                        # UNC_AT_HEAPLOG: append the heap's free total, largest
                        # block and every block that cannot move to "Heap Log"
                        # beside the application, written between archives.
@@ -580,8 +585,33 @@ endif()
 if("$ENV{UNC_AT_DESTCOUNT}")
     set(OVL_SHELL_DEFS "${OVL_SHELL_DEFS} -DUNC_AT_DESTCOUNT")
 endif()
+# UNC_AT_PIECES: which images were read alone, marked on the screen
+# (mac/ovl_part.inc.c).
+set(OVL_PART_DEFS "")
+if("$ENV{UNC_AT_PIECES}")
+    set(OVL_PART_DEFS "-DUNC_AT_PIECES")
+    set(OVL_SHELL_DEFS "${OVL_SHELL_DEFS} -DUNC_AT_PIECES")
+endif()
 # One rule an image, written from the table (tools/overlay/gen_images.py).
 include(${CMAKE_CURRENT_BINARY_DIR}/ovl_images_rules.cmake)
+# What reads the bundle's core where the bundle does not fit: a resource
+# beside the bundle, no image of it. The loader enters it as it is read, so a
+# relocation in it fails the build.
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ovl_part.r
+    COMMAND ${CMAKE_COMMAND} -E env OVL_ID=OVL_ID_PART OVL_NORELOC=1
+            "OVL_DEFS=${OVL_PART_DEFS}"
+            OVL_INC=${CMAKE_CURRENT_BINARY_DIR}
+            sh ${ENGINE_DIR}/tools/overlay/mkoverlay.sh
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_part.r
+            ${ENGINE_DIR}/tools/overlay/ovl_part.c
+            ${ENGINE_DIR}/mac/ovl_reloc.c
+    DEPENDS ${ENGINE_DIR}/tools/overlay/ovl_part.c
+            ${ENGINE_DIR}/mac/ovl_part.inc.c
+            ${ENGINE_DIR}/mac/ovl_reloc.c
+            ${ENGINE_DIR}/mac/ovl_load.h
+            ${CMAKE_CURRENT_BINARY_DIR}/ovl_host_gen.h
+            ${OVL_DEPS})
 # The bundle. Depends on the per-format .r rules only so that their .bin
 # side-products exist; mkoverlay.sh writes <out>.bin beside <out>.r.
 #

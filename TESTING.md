@@ -3078,6 +3078,7 @@ Four lanes, in one script, ~65 s, plus `--shipped-only` as variant 3d:
 | the ciphers' images | `tools/synth_crypt.py`'s archive of each cipher but StuffIt classic's (eight: StuffIt 5, PackIt's two, Compact Pro, ARC, zip's traditional cipher and AES at two key lengths), extracted with `$MACSINK_PASSWORD` through the images under `qemu-m68k`, both lifetimes, and compared with the resident build's extraction with the same password, which must succeed: so an image that the release did not keep (CRYPT passes a cipher on to the image that holds it, and a missing one answers UNC_ERR_MEM) differs from it. Under `--mutate`, each cipher image's keep is removed in turn and the archive that needs it must come out different, one that does not unchanged. **Cannot see:** StuffIt classic, whose `'MKey'` the shell reads from a resource fork (`interactive.py --password --password-kind sit`, `sit-bin`) |
 | extraction | the sink suite's fixture list, extracted THROUGH the images under `qemu-m68k` and compared with the oracle manifests by `tools/check_mac_sink.py`: **23 fixtures, byte-exact, in both lifetimes** (measured 2026-12-14; the row said 20), including `synth-exo-zip-implode.zip` (the only run zip method 6 gets through its own image). **The only check that zip KEEPS `ovl_zipold`**: with that keep removed, the eager lane fails on `derived-MUSFMT10.ZIP` (bent by hand once; not a `--mutate` break) |
 | one per image | 21 fixtures reaching sixteen of the eighteen format images (measured 2026-12-14; not reached: `ovl_spacesaver`, no SpaceSaver fixture in the list, and the ciphers' images, which the next row reaches; the old "sixteen of the seventeen" is not re-checked) (every one runs the sniffer's, released before the decoder's is called; `shrink-wild-BBA.zip` and `reduce-wild-fractlan.zip` for `ovl_zipold`), each compared with the RESIDENT build of the same engine — the only oracle for an image no manifest covers (SuperDisk!, btoa, MIME, AppleLink). Exit status is compared too |
+| in pieces | every format's release out of a bundle a dialog cut and out of the core alone, natively and under `qemu-m68k`: the images it keeps out of a whole bundle, the file's bytes, relocated where they are, each read once out of a mock resource fork (24 formats; the 19 that keep the whole bundle keep what the next layer needs). The three extraction lanes run a third time with no room for the bundle (`$OVLBOX_PIECES`). **Cannot see:** whether a locked block grows, what purges a layout, or a floppy swap (`tools/vmac/README.md`, `UNC_AT_PIECES`, `UNC_AT_CORE`) |
 | the SHIPPED images (`--shipped-only`, `ci.sh` variant 3d) | the same loader against the images **Retro68** just built — the bytes `dist/` ships — in both lifetimes: found, relocated, kept, released. The only check on the bundle's own directory and on **30 relocations across six images** (the m68k-linux build emits 15 in one). They cannot be CALLED: a Retro68 image entered from an m68k-linux host binary segfaults (measured) |
 
 **The mock is harsher than a Macintosh, deliberately**
@@ -3085,10 +3086,11 @@ Four lanes, in one script, ~65 s, plus `--shipped-only` as variant 3d:
 every block's last byte abuts a guard page; a released resource is really
 gone, the next `GetResource` counted as a fresh read.
 
-**Made to fail, every run.** `--mutate` breaks the loader six ways and
-requires each to be caught: the delta dropped, the trailer's table
+**Made to fail, every run.** `--mutate` breaks the loader fifteen ways and
+requires each to be caught, among them: the delta dropped, the trailer's table
 mislocated, a kept copy relocated by its own address, the bundle fixup not
-flushing, the lazy loader not locking, the shared images not kept (in the plan);
+flushing, an image read alone from the wrong place, not relocated or not
+counted, the lazy loader not locking, the shared images not kept (in the plan);
 it also breaks the plan's table eleven ways and each cipher image's keep seven
 ways (the archive that needs the image must come out differently, one that does
 not unchanged).
@@ -3103,7 +3105,8 @@ emulator tiers cover these):
   475, round 2).
 - **Not Retro68's code generation, where an image is EXECUTED** (variant 3d
   loads the shipped images but cannot run them).
-- **No Resource Manager**: no resource map, no purging, no file.
+- **No Resource Manager**: no purging, and a resource map only as
+  `mac/ovl_part.inc.c` reads it from a made-up file.
 - **Not the release's plan as an image.** The Macintosh decides what a
   release keeps in the set's setup image (`mac/release_plan.inc.c`, in
   `ovl_segsetup`), which only Retro68 builds; this lane compiles the same

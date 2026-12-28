@@ -35,9 +35,9 @@ def resolve(name):
     if not name.startswith("OVL_ID_"):
         raise SystemExit("ovlid: %r is not an OVL_ID_* name — "
                          "src/unc_images.h is where the number lives" % name)
-    if name == "OVL_ID_BUNDLE":      # the bundle's own resource: overlay.h's
+    if name in ("OVL_ID_BUNDLE", "OVL_ID_PART"):   # not images: overlay.h's
         with open(HDR) as f:
-            m = re.search(r"^#define\s+OVL_ID_BUNDLE\s+(\d+)", f.read(), re.M)
+            m = re.search(r"^#define\s+%s\s+(\d+)" % name, f.read(), re.M)
         return int(m.group(1))
     ids = unc_images.images()
     if name[len("OVL_ID_"):] not in ids:

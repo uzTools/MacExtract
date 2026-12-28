@@ -122,12 +122,12 @@ INC="-Iinclude -Isrc -Imac -Itools/overlay -Itests/ovlbox -Itests/ovlbox/toolbox
 # UNC_AT_BUDGET is what defines gWantedAfterRelease/gKeepFail/gFlushHas/
 # gFlushCalls — the probe fields a Macintosh only shows on its completion
 # alert. Here they are assertions.
-DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_LEND_AFTER=OVL_ID_SNIFF"
+DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_CORE=ovlbox_core -DOVL_FIX=ovlbox_fix -DOVL_ROOM=ovlbox_room -DOVL_LEND_AFTER=OVL_ID_SNIFF"
 # The sink lane does NOT define UNC_AT_BUDGET: in mac/macextract_mac.c that
 # switch turns on a heap probe built out of ApplicationZone, LMGetApplLimit and
 # MaxBlock, which the mock Toolbox does not carry and which has nothing to do
 # with overlays. The loader test is where those fields are read.
-SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_LEND_AFTER=OVL_ID_SNIFF"
+SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_CORE=ovlbox_core -DOVL_FIX=ovlbox_fix -DOVL_ROOM=ovlbox_room -DOVL_LEND_AFTER=OVL_ID_SNIFF"
 
 build_loadtest() {   # <out> <loader.c> <extra-defs> <cc...>
     out=$1; loader=$2; extra=$3; shift 3
@@ -147,7 +147,7 @@ if [ "$MODE" = "--shipped-only" ]; then
     # than being quietly left out.
     for f in build/mac/ovl_*.bin; do
         n=$(basename "$f" .bin)
-        case $n in ovl_bundle|ovl_bundle.r.rsrc) continue;; esac
+        case $n in ovl_bundle|ovl_part|*.r.rsrc) continue;; esac
         ident="OVL_ID_$(printf '%s' "${n#ovl_}" | tr 'a-z' 'A-Z')"
         id=$(python3 tools/overlay/ovlid.py "$ident") || fail "no id for $n"
         cp "$f" $IMG/$id.bin
@@ -287,14 +287,24 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   made-nulib2-deflate.shk made-diamond-compact.dia
                   synth-sqp-forks.pkg"
 
+# `pieces` is the eager build with no room for the bundle: the core alone, and
+# each image read out of the application's file once the archive is known
+# (mac/ovl_part.inc.c).
+sink_lane() {   # <eager|lazy|pieces> <archive> <out>
+    if [ "$1" = pieces ]; then
+        OVLBOX_PIECES=1 OVLBOX_IMAGES=$B/manifest_eager.txt \
+            qemu-m68k $B/sink_eager "$2" "$3"
+    else
+        OVLBOX_IMAGES=$B/manifest_$1.txt qemu-m68k $B/sink_$1 "$2" "$3"
+    fi
+}
 graded=0
 for fx in $ORACLE_FIXTURES; do
     [ -f "fixtures/$fx" ] || continue
     [ -f "fixtures/manifests/$fx.json" ] || continue
-    for lane in eager lazy; do
+    for lane in eager lazy pieces; do
         out=$(mktemp -d)
-        OVLBOX_IMAGES=$B/manifest_$lane.txt qemu-m68k $B/sink_$lane \
-            "fixtures/$fx" "$out" >/dev/null 2>&1 \
+        sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1 \
             || { rm -rf "$out"; fail "$lane: extracting $fx"; }
         python3 tools/check_mac_sink.py "fixtures/manifests/$fx.json" \
             "$out" "fixtures/$fx" >/dev/null \
@@ -303,7 +313,7 @@ for fx in $ORACLE_FIXTURES; do
     done
     graded=$((graded + 1))
 done
-echo "overlay-host: $graded fixture(s) byte-exact against the oracle, both lifetimes"
+echo "overlay-host: $graded fixture(s) byte-exact against the oracle, both lifetimes and in pieces"
 
 perimage=0
 for fx in $CONTROL_FIXTURES; do
@@ -319,10 +329,9 @@ for fx in $CONTROL_FIXTURES; do
     # once, making the whole lane look like it had passed.
     if qemu-m68k $B/sink_resident "fixtures/$fx" "$ctl" >/dev/null 2>&1
     then rc_ctl=0; else rc_ctl=$?; fi
-    for lane in eager lazy; do
+    for lane in eager lazy pieces; do
         out=$(mktemp -d)
-        if OVLBOX_IMAGES=$B/manifest_$lane.txt qemu-m68k $B/sink_$lane \
-               "fixtures/$fx" "$out" >/dev/null 2>&1
+        if sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1
         then rc_lane=0; else rc_lane=$?; fi
         [ "$rc_lane" = "$rc_ctl" ] \
             || { rm -rf "$out" "$ctl"; fail "$lane: $fx exited $rc_lane, the resident build $rc_ctl"; }
@@ -333,7 +342,7 @@ for fx in $CONTROL_FIXTURES; do
     rm -rf "$ctl"
     perimage=$((perimage + 1))
 done
-echo "overlay-host: $perimage fixture(s) identical to the resident build, both lifetimes"
+echo "overlay-host: $perimage fixture(s) identical to the resident build, both lifetimes and in pieces"
 
 # The ciphers' images, which no fixture above reaches (the corpus holds
 # nothing encrypted): tools/synth_crypt.py's archive of each cipher but
@@ -351,13 +360,12 @@ for k in sit5-rc4 packit-xor packit-des cpt arc-garble zip-crypt zip-aes \
     python3 tools/synth_crypt.py --kind $k --password hushnow \
         -o $ENC/$k.bin >/dev/null || fail "synth_crypt $k"
 done
-encrypted_lane() {   # <sink binary suffix: eager|lazy|resident> <archive> <out>
+encrypted_lane() {   # <sink binary suffix: eager|lazy|pieces|resident> <archive> <out>
     if [ "$1" = resident ]; then
         MACSINK_PASSWORD=hushnow qemu-m68k $B/sink_resident "$2" "$3" \
             >/dev/null 2>&1
     else
-        MACSINK_PASSWORD=hushnow OVLBOX_IMAGES=$B/manifest_$1.txt \
-            qemu-m68k $B/sink_$1 "$2" "$3" >/dev/null 2>&1
+        MACSINK_PASSWORD=hushnow sink_lane "$1" "$2" "$3" >/dev/null 2>&1
     fi
 }
 encgraded=0
@@ -365,7 +373,7 @@ for fx in $ENC/*.bin; do
     ctl=$(mktemp -d)
     encrypted_lane resident "$fx" "$ctl" \
         || { rm -rf "$ctl"; fail "the resident build did not extract $fx with its password"; }
-    for lane in eager lazy; do
+    for lane in eager lazy pieces; do
         out=$(mktemp -d)
         encrypted_lane $lane "$fx" "$out" \
             || { rm -rf "$out" "$ctl"; fail "$lane: $(basename $fx) did not extract through its cipher image"; }
@@ -376,7 +384,7 @@ for fx in $ENC/*.bin; do
     rm -rf "$ctl"
     encgraded=$((encgraded + 1))
 done
-echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher images, identical to the resident build, both lifetimes"
+echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher images, identical to the resident build, both lifetimes and in pieces"
 
 # ---------------------------------------------------------------------------
 # Can it fail? Five breaks, each of which a green run must catch. This is the
@@ -384,7 +392,7 @@ echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? nine breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
+    echo "overlay-host: can it fail? fifteen breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -396,7 +404,8 @@ if [ "$1" = "--mutate" ]; then
         name=$1; loader=$2; extra=$3; man=$4; target=$5; old=$6; new=$7
         rm -rf $MUT; mkdir -p $MUT
         cp mac/ovl_reloc.c mac/ovl_load_eager.c mac/ovl_load_lazy.c \
-           mac/release_plan.inc.c $MUT/
+           mac/release_plan.inc.c mac/ovl_part.inc.c \
+           mac/ovl_part_plan.inc.c $MUT/
         python3 tests/ovlbox/mutate.py "$MUT/$target" "$old" "$new" \
             || fail "the mutation '$name' did not apply"
         eval "$NATIVE -std=gnu99 -I$MUT $INC $DEFS $extra \
@@ -428,20 +437,35 @@ if [ "$1" = "--mutate" ]; then
         "(long)dst - (long)src);" "(long)dst);"
     # The documented instruction-cache flush, at the bundle site.
     mutate "the bundle fixup does not flush" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
-        "    ovl_flush_code();
-}
-
-/* While a dialog" "}
-
-/* While a dialog"
+        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_part.inc.c \
+        "    ovl_flush_code();" ""
     # The bundle lent to a dialog (DECISIONS.md 2026-12-28).
     mutate "the loan cuts into the sniffer" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
         "SetHandleSize(gBundle, (Size)end);" "SetHandleSize(gBundle, (Size)end - 4);"
-    mutate "the bundle is not read again after a loan" mac/ovl_load_eager.c \
+    mutate "no room is held after a loan" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
-        "        return ovl_reload();" "        return 1;"
+        "if (gOvlCut && gBundle != NULL) OVL_ROOM(gBundle);" ""
+    # The bundle read in pieces (mac/ovl_part.inc.c; DECISIONS.md 2026-12-28,
+    # *the decoders read once the archive is known*).
+    pieces() {
+        mutate "$1" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+            $B/manifest_eager.txt $2 "$3" "$4"
+    }
+    pieces "an image read from beside its place in the file" ovl_part.inc.c \
+        "off += (ovl_be32(e + 8) + 3) & ~3UL;" "off += ovl_be32(e + 8);"
+    pieces "an image read alone is not relocated" ovl_part.inc.c \
+        "    ovl_fixup(b + dst, len, (long)(b + dst));" ""
+    pieces "an image read alone is not counted" ovl_part.inc.c \
+        "    b[1]++;" ""
+    pieces "the core says it is the whole bundle" ovl_part.inc.c \
+        "    (*h)[1] = (*h)[3];" ""
+    pieces "what the plan keeps is not read" ovl_part_plan.inc.c \
+        "    part_all(out + 2, n);" ""
+    pieces "an envelope in an envelope keeps nothing in pieces" \
+        ovl_part_plan.inc.c "if (n == 0 && keep_row(fmt)) {" "if (0) {"
+    pieces "the core kept with no room for a dialog" ovl_part.inc.c \
+        "FreeMem() < PART_LEAST" "FreeMem() < 0"
     mutate "the grow zone procedure outlives the dialog" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
         "    SetGrowZone(NULL);" ""

@@ -43,7 +43,12 @@ extern GrowZoneUPP ovlbox_growzone;  /* what SetGrowZone was given     */
 extern long ovlbox_reserves;     /* ReserveMem calls                        */
 extern long ovlbox_reserved;     /* ...and the size the last one asked for  */
 extern long ovlbox_alerts;       /* StopAlert calls                         */
-extern int  ovlbox_no_room;      /* set: GetResource finds no memory        */
+extern int  ovlbox_no_room;      /* 1: GetResource finds no memory, nor does the
+                                  * core; 2: the core alone does            */
+extern long ovlbox_filereads;    /* reads of an image out of the file (more
+                                  * than a directory's or a map's bytes)    */
+extern long ovlbox_free;         /* what FreeMem answers the core's reader  */
+extern long ovlbox_above;        /* a new handle can grow by this in place  */
 long ovlbox_resource_len(short id); /* a registered resource's size, or -1 */
 
 /* Every relocatable (unlocked) block moves on every allocation. A real
