@@ -2,7 +2,7 @@
  * ovl_segrun.c — a segmented set's run-time shell code as an image of its
  * own: kept by a set when the bundle is given back (mac/release_plan.inc.c)
  * and given back with it by anything else. The code is mac/seg_run.inc.c,
- * which the lazy and resident instruments compile into the application
+ * which the resident control and the host tests compile into the program
  * (mac/macextract_mac.c, UNC_SHELL_IMAGES); here every resident name it
  * uses is the SegRunFns entry the application passes as `b`, and its two
  * CRCs are the shared images' (OVL_SEGRUN_HOST).

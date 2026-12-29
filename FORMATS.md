@@ -4511,10 +4511,14 @@ bundle*.
 
 ### Three configurations, one tree
 
+Two since 2026-12-29: the third, one resource an image, each read when a format
+wanted it (`UNC_OVL_LAZY`), was removed once the shipped build needed no more
+memory than it did (DECISIONS.md 2026-12-29, *the lazy build removed*). What
+this file says of a "lazy" build below is that one's, as measured then.
+
 | build | switch | resident `CODE` | A5 | `MacExtract.code.bin` | `MacExtract.bin` |
 |---|---|---|---|---|---|
 | **eager — SHIPPED** | (default) | **39,672 B** | 16,712 B | **47,744 B** | **250,496 B** |
-| lazy | `UNC_OVL_LAZY=1` | 38,500 B | 16,764 B | 46,464 B | 245,248 B |
 | resident — the control | `UNC_OVL_RESIDENT=1` | **185,232 B** | **36,656 B** | 215,936 B | 224,256 B |
 
 Read off the builds 2026-11-04, after the fuzzer's null-pointer offsets (the
@@ -4598,11 +4602,11 @@ format's file and read the six numbers off. Zip's Macintosh extra fields
 with no halves left*) and StuffIt method 14 (+2,624 / +0, 2026-10-03) are
 the same measurement on real formats.
 
-`ci.sh` compiles all three configurations since 2026-09-26 (TESTING.md,
-*The three Macintosh configurations*).
+`ci.sh` compiles both configurations (TESTING.md,
+*The Macintosh configurations*).
 
-**What the harness builds is none of those three, and what the probe
-builds is a fourth** — every budget figure in this file is read off a
+**What the harness builds is neither of those, and what the probe
+builds is another** — every budget figure in this file is read off a
 `UNC_MAC_AUTOTEST` build with `-D UNC_AT_BUDGET`, the only way a budget
 reaches the screen (`tools/vmac/README.md`, *Why an entry is refused*).
 Measured 2026-09-27:
@@ -4674,7 +4678,7 @@ unchanged while each grant rose the same 536 B as the control (DECISIONS.md
 
 **Eager against lazy is 894 B–10.7 KB** of budget for a format that keeps the
 ciphers, against no disk access after the archive is chosen (measured
-2026-09-24; the lazy lifetime is not shipped and not re-measured). Eager ships
+2026-09-24; the lazy build is gone). Eager shipped
 because on a one-drive Mac Plus the application's floppy may be out by then.
 From 2026-10-15 to 2026-11-04 that held for the images only: the launch's
 growth of the heap purged the dialogs' preloaded layouts, which no image

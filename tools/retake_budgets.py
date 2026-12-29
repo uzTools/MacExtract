@@ -8,12 +8,11 @@ from, what tools/check_app_size.py watches, and every grant in FORMATS.md's
 *What each format is granted*. They used to be moved by hand, in four files,
 a paragraph of history each; adding or removing a format meant all of them.
 
-This builds the three configurations (or reads the builds already there),
+This builds the two configurations (or reads the builds already there),
 measures them, and rewrites:
 
   * tools/budgets.txt, the MEASURED figures only — the machine's
-    (TIERS_MACHINE_*, OVL_RESIDUE) are the emulator's to re-take, and a
-    ceiling with headroom (UNC_MAC_A5_LAZY) moves only if a build passes it;
+    (TIERS_MACHINE_*, OVL_RESIDUE) are the emulator's to re-take;
   * FORMATS.md: every `<!-- gain: ... -->` figure, the sentences
     tools/check_docs.py holds to OVL_SAVED and BUNDLE, and the bundle's
     images-and-index sentence.
@@ -22,7 +21,7 @@ It prints what moved, for the commit message, which must say what the bytes
 bought: running this IS the acknowledgement the ratchets exist to force.
 Then run tools/run_tiers.py --check, which says whether a tier's tally moved.
 
-    tools/retake_budgets.py             # build all three, then re-take
+    tools/retake_budgets.py             # build both, then re-take
     tools/retake_budgets.py --no-build  # re-take from build/mac* as they are
     tools/retake_budgets.py --dry-run   # say what would move, write nothing
 
@@ -49,7 +48,6 @@ import budgets  # noqa: E402
 BUILDS = {
     # name: (build dir, environment)
     "eager": ("build/mac", {"UNC_AT_OVERLAY": "1"}),
-    "lazy": ("build/mac-lazy", {"UNC_AT_OVERLAY": "1", "UNC_OVL_LAZY": "1"}),
     "resident": ("build/mac-resident",
                  {"UNC_AT_OVERLAY": "1", "UNC_OVL_RESIDENT": "1"}),
 }
@@ -108,7 +106,6 @@ def measure():
         "UNC_MAC_A5_DEFAULT": m["resident"][1],
         "UNC_MAC_CODE_EAGER": m["eager"][0],
         "UNC_MAC_A5_EAGER": m["eager"][1],
-        "UNC_MAC_CODE_LAZY": m["lazy"][0],
         "TIERS_CONTROL": sum(m["resident"]),
         "OVL_SAVED": sum(m["resident"]) - sum(m["eager"]),
         "BUNDLE": os.path.getsize(os.path.join(ship, "ovl_bundle.bin")),
@@ -119,10 +116,10 @@ def measure():
     }
     for n, v in images.items():
         new["IMAGE_" + n] = v
-    return new, m["lazy"][1]
+    return new
 
 
-def rewrite_budgets(new, lazy_a5, old, dry):
+def rewrite_budgets(new, dry):
     """budgets.txt with the measured figures replaced in place; an image the
     build no longer has is removed, a new one added after the last."""
     text = open(budgets.PATH, encoding="utf-8").read().split("\n")
@@ -133,8 +130,6 @@ def rewrite_budgets(new, lazy_a5, old, dry):
             k = m.group(1)
             if k.startswith("IMAGE_") and k not in new:
                 continue                          # an image that left
-            if k == "UNC_MAC_A5_LAZY" and lazy_a5 > old[k]:
-                new[k] = lazy_a5                   # a ceiling passed
             if k in new:
                 line = re.sub(r"=-?\d+", "=%d" % new[k], line, count=1)
                 seen.add(k)
@@ -243,7 +238,7 @@ def main():
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--from", dest="prefix", metavar="PREFIX",
-                    help="read PREFIX-eager, PREFIX-lazy and PREFIX-resident "
+                    help="read PREFIX-eager and PREFIX-resident "
                          "instead of build/mac* (implies --no-build)")
     a = ap.parse_args()
     if a.prefix:
@@ -256,8 +251,8 @@ def main():
             build(name)
     old = budgets.load()
     old_text = open(budgets.PATH, encoding="utf-8").read()
-    new, lazy_a5 = measure()
-    rewrite_budgets(new, lazy_a5, old, a.dry_run)
+    new = measure()
+    rewrite_budgets(new, a.dry_run)
     lines = []
     for k in sorted(set(old) | set(new)):
         if k in new and old.get(k) != new[k]:

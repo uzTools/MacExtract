@@ -550,13 +550,13 @@ python3 tools/check_app_size.py build/mac/MacExtract.code.bin \
 step "variant 3d: the SHIPPED overlay images, through the real loader"
 sh tests/run_overlay_host.sh --shipped-only || fail "shipped overlay images"
 
-# variant 4b, added 2026-09-09: the OVERLAY configuration, EAGER — the
-# lifetime the application ships. Merging a new format in once passed every check
+# variant 4b, added 2026-09-09: the OVERLAY configuration, the one
+# the application ships. Merging a new format in once passed every check
 # above and left this unlinkable, a resident decoder calling unc_lzah_decode
 # which lives in the codecs image, because ci.sh built only the configuration
 # without overlays. A feature that IS a build configuration has to be built.
-step "variant 4b: the overlay configuration, eager"
-UNC_AT_OVERLAY=1 sh tools/build_mac.sh || fail "overlay build (eager)"
+step "variant 4b: the overlay configuration"
+UNC_AT_OVERLAY=1 sh tools/build_mac.sh || fail "overlay build"
 
 # The shipped lane's budgets are made OF the image sizes, one per format
 # (FORMATS.md, *What each format is granted*), and the images do not exist
@@ -579,22 +579,12 @@ else
     echo "the 68000 call depth: no Retro68 m68k-apple-macos-gcc, skipped"
 fi
 
-# variant 4c: the LAZY lifetime — the same fifteen images, one resource
-# each, read when a format turns out to want one. It is not shipped, and that
-# is precisely why it is built: the two lifetimes were separate branches until
-# 2026-09-25, and because neither tree compiled the other, the same
-# build-staleness fix had to be found and written twice, days apart. An
-# unbuilt variant is a variant that rots.
-step "variant 4c: the overlay configuration, lazy"
-UNC_AT_OVERLAY=1 UNC_OVL_LAZY=1 UNC_MAC_BUILD_DIR=build/mac-lazy \
-    sh tools/build_mac.sh || fail "overlay build (lazy)"
-
 # variant 4d, added 2026-09-26: the RESIDENT control — every decoder linked
 # in, the instrument the overlay figures are measured against (FORMATS.md,
 # *Overlays*). It was the one configuration nothing built, and it rotted
-# exactly as 4c's comment says: a four-byte predicate in src/fmt_arc.c put it
+# as an unbuilt variant does: a four-byte predicate in src/fmt_arc.c put it
 # 4 B over its own ratchet, green everywhere else because that file is in an
-# overlay in both shipped lifetimes (DECISIONS.md 2026-09-26). A control that
+# overlay in the shipped build (DECISIONS.md 2026-09-26). A control that
 # is not built is not a control.
 step "variant 4d: the overlay configuration, resident control"
 UNC_AT_OVERLAY=1 UNC_OVL_RESIDENT=1 UNC_MAC_BUILD_DIR=build/mac-resident \

@@ -7,8 +7,8 @@
 # The MEASURED figures are rewritten from the builds by tools/retake_budgets.py,
 # which is the acknowledgement that they moved: run it, read what it prints,
 # and say in the commit what the bytes bought. Do not edit them by hand. The
-# MACHINE figures are the emulator's (tools/vmac/README.md) and the CEILINGS
-# are decisions; retake_budgets.py moves neither.
+# MACHINE figures are the emulator's (tools/vmac/README.md), and
+# retake_budgets.py does not move them.
 
 # ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
 # ratchets tools/build_mac.sh holds each build to
@@ -16,7 +16,6 @@ UNC_MAC_CODE_DEFAULT=234928   # the resident control (UNC_OVL_RESIDENT)
 UNC_MAC_A5_DEFAULT=27712
 UNC_MAC_CODE_EAGER=30692      # the shipped build
 UNC_MAC_A5_EAGER=3516
-UNC_MAC_CODE_LAZY=29660       # the lazy lifetime (UNC_OVL_LAZY)
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
 TIERS_CONTROL=262640          # the control's CODE + A5
@@ -99,6 +98,3 @@ OVL_RESIDUE=-402                 # the shipped probes' budgets less the model's
 # 1,224 bytes a 512Ke had left*).
 DIALOG_HEAP_SYS6_512K=317740
 DIALOG_NEEDS=2636
-
-# ---- CEILINGS: decisions, with headroom
-UNC_MAC_A5_LAZY=19200

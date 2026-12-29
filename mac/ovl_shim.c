@@ -9,11 +9,8 @@
  *
  * NOTHING HERE KNOWS WHEN AN IMAGE IS READ. `ovl_image()` answers with one
  * whether the bundle was read at launch and this one kept, or the resource is
- * being fetched now because this shim asked — mac/ovl_load_eager.c and
- * mac/ovl_load_lazy.c, selected by UNC_OVL_LAZY at build time and
- * described in mac/ovl_load.h. The two were separate branches until
- * 2026-09-25 and this file was ~340 lines of the difference between them,
- * identical on both sides.
+ * being fetched now because this shim asked (mac/ovl_load_eager.c,
+ * described in mac/ovl_load.h).
  *
  * FAILURE TO LOAD is handled, not ignored. Where the signature allows it the
  * shim returns UNC_ERR_MEM; where it does not, it clears the cipher kind so
@@ -62,9 +59,9 @@ const OverlayHost gOvlHost = { ovl_call, OVL_MULSI3, OVL_UDIVSI3,
  * allocation failure.
  *
  * The vector is patched to an ADDRESS, so a bit of gShared holds only while
- * the image it points into stays put: the eager release moves what it keeps
+ * the image it points into stays put: the release moves what it keeps
  * and calls ovl_shared_invalidate, and the next entry plants the vector
- * again. The lazy lifetime never moves an image and never calls it. */
+ * again. */
 static unsigned char gShared;
 
 static OverlayEntry ovl_ready(short id)

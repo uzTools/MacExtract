@@ -52,9 +52,8 @@
 
 /* The destination dialog, a set's setup and its set code run as images
  * (tools/overlay/ovl_destdlg.c, ovl_segsetup.c, ovl_segrun.c), so that
- * none is resident while the engine extracts: in the bundle in the eager
- * lifetime, each its own resource in the lazy one. The resident control
- * links them in and keeps Standard File's own Save dialog. */
+ * none is resident while the engine extracts: in the bundle.
+ * The resident control links them in and keeps Standard File's own Save dialog. */
 #if defined(UNC_AT_OVERLAY)
 #define UNC_SHELL_IMAGES 1
 #include "ovl_load.h"     /* ovl_image: the autotest build runs the setup too */
@@ -4038,8 +4037,7 @@ static void ProgOpen(Progress *pr, ConstStr255Param name);
 /* The destination dialog, with a New Folder button on every System, is
  * the image OVL_ID_DESTDLG (tools/overlay/ovl_destdlg.c), run from the
  * bundle and given back with it, so none of it is resident while the engine
- * extracts. Only the eager lifetime keeps the bundle until after the
- * dialog. */
+ * extracts. The bundle is kept until after the dialog. */
 static void DestCall(int32_t which)
 {
     OverlayEntry e = ovl_image(OVL_ID_DESTDLG);
@@ -7334,7 +7332,7 @@ int main(void)
         }
 #ifdef UNC_AT_OVERLAY
         /* The decoders this archive did not need are gone, and reading
-         * them again is a disk access the eager lifetime exists to avoid.
+         * them again is a disk access the bundle exists to avoid.
          * Offering Standard File again offered what could not be done:
          * on an LC475 a .sit opened after a .cpt failed. So the
          * application quits, and the next archive starts a fresh launch

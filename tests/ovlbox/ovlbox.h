@@ -32,8 +32,7 @@ void ovlbox_set_rom85(short v);    /* after the flush route is latched */
 void ovlbox_set_flush_route(int route);
 
 /* Counters. Every one of these is a property no tier here can report:
- * `reads` is what says the eager lifetime reads the bundle ONCE and the lazy
- * one reads per format; `flushes` that the documented flush is reached at
+ * `reads` is what says the bundle is read ONCE; `flushes` that the documented flush is reached at
  * both fixup sites; `moves` that the loader survives a heap that compacts. */
 extern long ovlbox_reads;        /* GetResource calls that hit the "disk"   */
 extern long ovlbox_flushes;      /* HWPriv/FlushCodeCache calls             */

@@ -762,6 +762,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
 - 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,112 B
 - 2026-12-29 (no more memory than one image at a time) — short of memory, MacExtract holds the image its work in hand runs and drops what is done with, so that it extracts in 11 to 44 KB less heap than the lazy build it is measured against, and in a 200 KB partition asks for no floppy; resident 0 B, the bundle +2,028 B, an envelope's layer +4 KB of budget
+- 2026-12-29 (the lazy build removed) — the build that read one resource an image as a format wanted it existed for the memory it saved; the shipped one now needs less, so the lazy one, its lane and its ceilings are gone; the shipped application unchanged to the byte
 
 ---
 
@@ -31743,3 +31744,23 @@ borrows, not 7,512. Past it the images lent are the least likely to be wanted.
 
 **What it cannot do.** A Macintosh 128K: its heap is 78,568 B at most.
 
+---
+## 2026-12-29 (the lazy build removed) — the build that read one resource an image as a format wanted it existed for the memory it saved; the shipped one now needs less, so the lazy one, its lane and its ceilings are gone; the shipped application unchanged to the byte
+
+**Decided by the maintainer.** `UNC_OVL_LAZY` and `mac/ovl_load_lazy.c` are
+gone, with `ci.sh` variant 4c, the host lane's lazy loader and sink, and the
+two lazy figures of `tools/budgets.txt`.
+
+**Why.** It kept one thing the shipped build lacked, extraction in less heap,
+and paid a floppy swap for it. On eight archives of eight the shipped build now
+extracts in less (*no more memory than one image at a time*). A second loader
+had to be kept true to every change of the first, and was not always: it had no
+destination dialog until 2026-11-23, and called a trap a 64K ROM lacks until
+2026-12-24.
+
+**What it was the only one to test.** An image left unlocked, one of the host
+lane's seventeen breaks, was the lazy loader's; the shipped loader's own lock on
+the bundle takes its place, and the lane catches it.
+
+**What is lost.** On a Macintosh 128K it said "Unknown format." where the
+shipped build says "Not enough memory"; neither extracts there.

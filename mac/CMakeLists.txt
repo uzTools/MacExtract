@@ -28,28 +28,10 @@ file(GLOB ZLIB_SRC ${ENGINE_DIR}/third_party/zlib/*.c)
 # overlay build gains belongs to the mechanism rather than to a month of other
 # work (FORMATS.md, *Overlays*). An instrument, not a fallback.
 #
-# UNC_OVL_LAZY — WHEN an image is read, which is a whole loader:
-#
-#   unset (default)  EAGER: all seventeen in ONE resource, read at launch while
-#                    the boot disk is certainly in, and everything the sniffed
-#                    format cannot want released before the engine takes its
-#                    budget. mac/ovl_load_eager.c, bundle by mkbundle.py.
-#   set              LAZY: one resource per image, read when a format turns
-#                    out to want it — no launch cost, one disk access per
-#                    format AFTER the archive has been chosen, which on a
-#                    one-drive Mac Plus is when its floppy may be out.
-#                    mac/ovl_load_lazy.c, the per-image .r files linked.
-#
-# A boolean rather than a name, because every harness here passes build
-# switches as `-D NAME` and sets them to "1" (tools/vmac/run.py,
-# build_autotest_app). A lifetime spelled as a VALUE could not be driven from
-# any of them, so the loader that is not the default could never be run on a
-# Macintosh — which is the one thing a variant has to stay able to do.
-#
-# Both share every image, the relocation trailer, the instruction-cache flush
-# and all ~340 lines of dispatch in mac/ovl_shim.c; they were two branches
-# until 2026-09-25 and 21 of the 24 files under tools/overlay/ were
-# byte-identical between them. FORMATS.md, *Overlays*, prices the two.
+# All the images are ONE resource, read at launch while the boot disk is
+# certainly in, and everything the sniffed format cannot want is released
+# before the engine takes its budget: mac/ovl_load_eager.c, bundle by
+# mkbundle.py. Where that does not fit, one at a time (mac/ovl_part.inc.c).
 set(OVERLAY_R "")
 set(OVERLAY_SHIM "")
 if(DEFINED ENV{UNC_AT_OVERLAY})
@@ -83,34 +65,12 @@ if(DEFINED ENV{UNC_OVL_RESIDENT})
                    "not what dist/ ships")
 else()
     set(OVL_COMPILE_DEFS "-DUNC_AT_OVERLAY")
-    if(DEFINED ENV{UNC_OVL_LAZY})
-        set(OVL_LIFETIME "lazy")
-    else()
-        set(OVL_LIFETIME "eager")
-    endif()
-    # Printed because the two differ by a disk access per format and by
-    # nothing a build output would otherwise show.
-    message(STATUS "overlay: ${OVL_N} images, ${OVL_LIFETIME}")
-    # The dispatch, the relocation trailer and the cache flush are shared; the
-    # loader is the lifetime.
-    set(OVERLAY_SHIM ovl_shim.c ovl_reloc.c)
-    if(OVL_LIFETIME STREQUAL "eager")
-        list(APPEND OVERLAY_SHIM ovl_load_eager.c)
-        # The per-image .r files are still built — they are where the images
-        # come from — but only the bundle is linked in.
-        set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
-                      ${CMAKE_CURRENT_BINARY_DIR}/ovl_first.r)
-    else()
-        list(APPEND OVERLAY_SHIM ovl_load_lazy.c)
-        # The shell's three images too: the shell calls them as images in
-        # both lifetimes (mac/macextract_mac.c, UNC_SHELL_IMAGES). Linked
-        # only into the bundle until 2026-11-23, so this build had no
-        # destination dialog and no set (DECISIONS.md 2026-11-23, *the
-        # shell images the lazy build lacked*).
-        foreach(img ${OVL_FORMAT_IMAGES} ${OVL_SHELL_IMAGES})
-            list(APPEND OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_${img}.r)
-        endforeach()
-    endif()
+    message(STATUS "overlay: ${OVL_N} images")
+    set(OVERLAY_SHIM ovl_shim.c ovl_reloc.c ovl_load_eager.c)
+    # The per-image .r files are still built — they are where the images
+    # come from — but only the bundle is linked in.
+    set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
+                  ${CMAKE_CURRENT_BINARY_DIR}/ovl_first.r)
     # The DECODERS and the SNIFFER leave the resident link. The probe files
     # stay in it for what their readers share (mb_version, ddseg_parse, the
     # MIME header walk...); the probes themselves go with -gc-sections, since
@@ -568,9 +528,8 @@ add_custom_command(TARGET MacExtract_APPL POST_BUILD
 
 # The destination dialog and a set's setup: shell code in images of their
 # own, bundled so that they are read at launch and given back with the bundle
-# (mac/macextract_mac.c, UNC_SHELL_IMAGES). The eager lifetime links them in
-# the bundle, the lazy one each as its own resource; the resident control
-# compiles their code in.
+# (mac/macextract_mac.c, UNC_SHELL_IMAGES). The resident control compiles
+# their code in.
 # ovl_segrun's code has its autotest form (UNC_MAC_AUTOTEST), as the
 # application's had when it was resident.
 set(OVL_SHELL_DEFS "")

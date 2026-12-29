@@ -2217,8 +2217,8 @@ in through `xdnd_insert` after an eject, as on a floppy-only Mac Plus.
 ## On-demand probes — the `-D` switches and the one-off harnesses
 
 Every switch below rebuilds the autotest application and answers one question
-the normal replay cannot. The first two change the BUILD (which overlay
-lifetime, or none); the rest add a probe. None is part of any suite. **A `-D`
+the normal replay cannot. The first changes the BUILD (no overlays at
+all); the rest add a probe. None is part of any suite. **A `-D`
 the CMakeLists does not know is silently ignored** — `run.py` passes it
 through the environment and CMake drops what it has no rule for, so a probe
 can "work" and change nothing. Check that its numbers moved before believing
@@ -2234,7 +2234,6 @@ sweeps run under the default, so a path reached only by another extension
 
 | switch | answers | where the result is |
 |---|---|---|
-| `UNC_OVL_LAZY` | the OTHER overlay lifetime: one image per format, read when a format wants it, instead of the shipped bundle-at-launch. A boolean, so every harness can pass it | FORMATS.md, *Overlays* |
 | `UNC_OVL_RESIDENT` | every decoder linked in, no images (the application before 2026-09-25) — the CONTROL for any budget claim about the overlays | FORMATS.md, *Overlays* |
 | `UNC_AT_BUDGET` | why an entry was refused: over budget, or `NewPtr` failed | below; DECISIONS.md 2026-08-06 |
 | `UNC_AT_RESERVE` | what the shell needs of the heap kept back from the engine — a `FreeMem()` low-water mark on the completion alert; it priced `kMemReserveMax` from 80 KB down to 48 KB (13,242 B measured). **Needs a fixture that FITS and is heavy**: a small one never fires the progress pump, a big one is refused before the heap is stressed | FORMATS.md, *Budget* |

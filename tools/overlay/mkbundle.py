@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
 """mkbundle.py — the seventeen overlay images as ONE resource.
 
-The LAZY lifetime (`mac/ovl_load_lazy.c`, `UNC_OVL_LAZY=1`) carries one `OVLY`
-per image and reads whichever the archive turns out to need. That costs a disk
-access AFTER the archive has been chosen, and on a Mac Plus with one drive the
-application's own floppy may have been swapped by then (FORMATS.md,
-*Overlays*).
-
-This bundle is the EAGER lifetime, which is what ships and trades the other
-way: **one read at launch, while the boot disk is certainly still in**, and
-then everything the archive cannot want is thrown away before the engine asks
-for memory. One resource rather than seventeen because seventeen `GetResource`
-calls are seventeen reads, and the whole point of loading eagerly is to pay for
-the disk once.
+**One read at launch, while the boot disk is certainly still in**, and then
+everything the archive cannot want is thrown away before the engine asks for
+memory: on a Mac Plus with one drive the application's own floppy may have
+been swapped by the time the archive is chosen (FORMATS.md, *Overlays*). One
+resource rather than one an image because each `GetResource` is a read, and
+the whole point is to pay for the disk once.
 
 Layout — chosen so the shim can find an image without a parser:
 

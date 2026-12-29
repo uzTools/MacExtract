@@ -12,7 +12,7 @@
 # The build directory is settable because CMake reads UNC_AT_* and UNC_OVL_*
 # from the environment at CONFIGURE time: reusing one directory for two
 # configurations keeps the first one for ever, silently. ci.sh builds the
-# eager lifetime into build/mac and the lazy one into build/mac-lazy for
+# shipped build into build/mac and the control into build/mac-resident for
 # exactly that reason.
 set -e
 cd "$(dirname "$0")/.."
@@ -95,9 +95,6 @@ ls -la "$BUILD_DIR"/MacExtract.APPL "$BUILD_DIR"/MacExtract.bin "$BUILD_DIR"/Mac
 if [ -n "$UNC_OVL_RESIDENT" ]; then
     UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE_DEFAULT}
     UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5_DEFAULT}
-elif [ -n "$UNC_OVL_LAZY" ]; then
-    UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE_LAZY}
-    UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5_LAZY}
 else
     UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE_EAGER}
     UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5_EAGER}

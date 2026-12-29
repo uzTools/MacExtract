@@ -15,8 +15,8 @@
 #   1. the decoders' images, built from the SAME sources with the SAME flags by
 #      tools/overlay/mkoverlay.sh, with the m68k-linux toolchain instead of
 #      Retro68's (OVL_TOOL);
-#   2. the REAL loader — mac/ovl_load_eager.c or mac/ovl_load_lazy.c,
-#      unmodified — against those images through the mock Memory and Resource
+#   2. the REAL loader — mac/ovl_load_eager.c, unmodified — against those
+#      images through the mock Memory and Resource
 #      Managers in tests/ovlbox/, natively under ASan and big-endian under
 #      qemu-m68k: read counts, keep and release, the relocation of every image
 #      at the address it runs at, and the documented cache flush;
@@ -90,11 +90,11 @@ while read -r ident srcs; do
         || { cat $B/mk.log; fail "building image $ident"; }
     id=$(python3 tools/overlay/ovlid.py "$ident")
     cp $IMG/$ident.bin $IMG/$id.bin          # the loader test wants them by id
-    printf '%s %s/%s.bin\n' "$id" "$IMG" "$id" >> $B/manifest_lazy.txt
+    printf '%s %s/%s.bin\n' "$id" "$IMG" "$id" >> $B/images.txt
 done < $B/inv.txt
-[ "$(wc -l < $B/manifest_lazy.txt)" = "$NIMG" ] || fail "not $NIMG images"
+[ "$(wc -l < $B/images.txt)" = "$NIMG" ] || fail "not $NIMG images"
 
-# The eager lifetime reads ONE resource: the bundle, with every image in it.
+# The loader reads ONE resource: the bundle, with every image in it.
 pairs=""
 while read -r ident srcs; do pairs="$pairs $ident:$IMG/$ident.bin"; done < $B/inv.txt
 python3 tools/overlay/mkbundle.py $IMG/bundle.r --bin $IMG/bundle.bin \
@@ -129,11 +129,11 @@ DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL
 # with overlays. The loader test is where those fields are read.
 SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_PIECES=ovlbox_pieces"
 
-build_loadtest() {   # <out> <loader.c> <extra-defs> <cc...>
-    out=$1; loader=$2; extra=$3; shift 3
-    eval "$* -std=gnu99 $INC $DEFS -DOVLBOX_NO_CALLS $extra \
+build_loadtest() {   # <out> <cc...>
+    out=$1; shift
+    eval "$* -std=gnu99 $INC $DEFS -DOVLBOX_NO_CALLS \
         tests/ovlbox/ovl_load_test.c tests/ovlbox/ovlbox.c tests/ovlbox/ovlbox_plan.c \
-        mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c $loader $RESIDENT_SRC -o $out" \
+        mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_eager.c $RESIDENT_SRC -o $out" \
         2>$B/cc.log || { grep -v multi-char $B/cc.log | head -20; \
                          fail "building $out"; }
 }
@@ -151,13 +151,13 @@ if [ "$MODE" = "--shipped-only" ]; then
         ident="OVL_ID_$(printf '%s' "${n#ovl_}" | tr 'a-z' 'A-Z')"
         id=$(python3 tools/overlay/ovlid.py "$ident") || fail "no id for $n"
         cp "$f" $IMG/$id.bin
-        printf '%s %s/%s.bin\n' "$id" "$IMG" "$id" >> $B/manifest_lazy.txt
+        printf '%s %s/%s.bin\n' "$id" "$IMG" "$id" >> $B/images.txt
     done
     # The decoders' images and the shell's own, the destination dialog and
     # a set's setup (mac/macextract_mac.c, UNC_SHELL_IMAGES), which only the
     # Retro68 build makes — they are Toolbox code, so images.py counts them
     # apart.
-    [ "$(wc -l < $B/manifest_lazy.txt)" = "$((NIMG + NSHELL))" ] \
+    [ "$(wc -l < $B/images.txt)" = "$((NIMG + NSHELL))" ] \
         || fail "not $((NIMG + NSHELL)) shipped images"
     cp build/mac/ovl_bundle.bin $IMG/bundle.bin
     cp build/mac/ovl_first.bin $IMG/first.bin
@@ -166,12 +166,9 @@ if [ "$MODE" = "--shipped-only" ]; then
 fi
 
 echo "overlay-host: the loader, native (ASan+UBSan)"
-build_loadtest $B/loadtest_eager mac/ovl_load_eager.c -DOVL_LANE_EAGER $NATIVE
-build_loadtest $B/loadtest_lazy  mac/ovl_load_lazy.c  ""                $NATIVE
+build_loadtest $B/loadtest_eager $NATIVE
 OVLBOX_IMAGES=$B/manifest_eager.txt $B/loadtest_eager $IMG \
     || fail "the eager loader (native)"
-OVLBOX_IMAGES=$B/manifest_lazy.txt $B/loadtest_lazy $IMG \
-    || fail "the lazy loader (native)"
 # A 64K ROM has neither flush trap, and every image must still load with the
 # flush falling through. The route is latched on the first call, so this is a
 # whole run of its own rather than a switch inside one.
@@ -215,17 +212,14 @@ if ! command -v qemu-m68k >/dev/null 2>&1; then
 fi
 
 echo "overlay-host: the loader, big-endian m68k (qemu)"
-build_loadtest $B/loadtest_eager_m68k mac/ovl_load_eager.c -DOVL_LANE_EAGER $M68K
-build_loadtest $B/loadtest_lazy_m68k  mac/ovl_load_lazy.c  ""               $M68K
+build_loadtest $B/loadtest_eager_m68k $M68K
 OVLBOX_IMAGES=$B/manifest_eager.txt qemu-m68k $B/loadtest_eager_m68k $IMG \
     || fail "the eager loader (m68k)"
-OVLBOX_IMAGES=$B/manifest_lazy.txt qemu-m68k $B/loadtest_lazy_m68k $IMG \
-    || fail "the lazy loader (m68k)"
 
 if [ "$MODE" = "--shipped-only" ]; then
     # And no further. These images are Retro68's, and a Retro68 image called
     # from an m68k-linux host binary segfaults — measured 2026-09-26, not
-    # assumed, on `synth-sit-rle90.sit` through the lazy sink. What this lane
+    # assumed, on `synth-sit-rle90.sit` through the sink. What this lane
     # grades is that the SHIPPED bytes are found, relocated correctly at the
     # address they run at, kept and released; executing them is the emulator
     # tiers' (DECISIONS.md 2026-09-26, *the loader that could be run after
@@ -248,7 +242,6 @@ build_sink() {  # <out> <loader.c|""> <defs>
 SINK_EXTRA=""
 echo "overlay-host: extraction through the images (qemu-m68k)"
 build_sink $B/sink_eager "tests/ovlbox/ovlbox.c tests/ovlbox/ovlbox_plan.c mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_eager.c $RESIDENT_SRC" "$SINK_DEFS"
-build_sink $B/sink_lazy  "tests/ovlbox/ovlbox.c mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c mac/ovl_reloc.c mac/ovl_load_lazy.c $RESIDENT_SRC"  "$SINK_DEFS"
 # The control: the same engine with every decoder LINKED, which is the only
 # oracle for an image no manifest covers.
 build_sink $B/sink_resident "src/*.c third_party/zlib/*.c" ""
@@ -293,7 +286,7 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
 # (mac/ovl_part.inc.c). `tight` is a heap that holds the sniffer and little
 # more, so that each step drops what the last one was done with. The heap is
 # the images' alone; the engine's buffers are not in it.
-sink_lane() {   # <eager|lazy|pieces|tight> <archive> <out>
+sink_lane() {   # <eager|pieces|tight> <archive> <out>
     case "$1" in
     pieces|tight)
         [ "$1" = pieces ] && room=170000 || room=$TIGHT
@@ -307,7 +300,7 @@ graded=0
 for fx in $ORACLE_FIXTURES; do
     [ -f "fixtures/$fx" ] || continue
     [ -f "fixtures/manifests/$fx.json" ] || continue
-    for lane in eager lazy pieces tight; do
+    for lane in eager pieces tight; do
         out=$(mktemp -d)
         sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1 \
             || { rm -rf "$out"; fail "$lane: extracting $fx"; }
@@ -318,7 +311,7 @@ for fx in $ORACLE_FIXTURES; do
     done
     graded=$((graded + 1))
 done
-echo "overlay-host: $graded fixture(s) byte-exact against the oracle, both lifetimes and in pieces"
+echo "overlay-host: $graded fixture(s) byte-exact against the oracle, whole and in pieces"
 
 perimage=0
 for fx in $CONTROL_FIXTURES; do
@@ -334,7 +327,7 @@ for fx in $CONTROL_FIXTURES; do
     # once, making the whole lane look like it had passed.
     if qemu-m68k $B/sink_resident "fixtures/$fx" "$ctl" >/dev/null 2>&1
     then rc_ctl=0; else rc_ctl=$?; fi
-    for lane in eager lazy pieces tight; do
+    for lane in eager pieces tight; do
         out=$(mktemp -d)
         if sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1
         then rc_lane=0; else rc_lane=$?; fi
@@ -347,7 +340,7 @@ for fx in $CONTROL_FIXTURES; do
     rm -rf "$ctl"
     perimage=$((perimage + 1))
 done
-echo "overlay-host: $perimage fixture(s) identical to the resident build, both lifetimes and in pieces"
+echo "overlay-host: $perimage fixture(s) identical to the resident build, whole and in pieces"
 
 # The ciphers' images, which no fixture above reaches (the corpus holds
 # nothing encrypted): tools/synth_crypt.py's archive of each cipher but
@@ -365,7 +358,7 @@ for k in sit5-rc4 packit-xor packit-des cpt arc-garble zip-crypt zip-aes \
     python3 tools/synth_crypt.py --kind $k --password hushnow \
         -o $ENC/$k.bin >/dev/null || fail "synth_crypt $k"
 done
-encrypted_lane() {   # <sink binary suffix: eager|lazy|pieces|resident> <archive> <out>
+encrypted_lane() {   # <sink binary suffix: eager|pieces|resident> <archive> <out>
     if [ "$1" = resident ]; then
         MACSINK_PASSWORD=hushnow qemu-m68k $B/sink_resident "$2" "$3" \
             >/dev/null 2>&1
@@ -378,7 +371,7 @@ for fx in $ENC/*.bin; do
     ctl=$(mktemp -d)
     encrypted_lane resident "$fx" "$ctl" \
         || { rm -rf "$ctl"; fail "the resident build did not extract $fx with its password"; }
-    for lane in eager lazy pieces tight; do
+    for lane in eager pieces tight; do
         out=$(mktemp -d)
         encrypted_lane $lane "$fx" "$out" \
             || { rm -rf "$out" "$ctl"; fail "$lane: $(basename $fx) did not extract through its cipher image"; }
@@ -389,7 +382,7 @@ for fx in $ENC/*.bin; do
     rm -rf "$ctl"
     encgraded=$((encgraded + 1))
 done
-echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher images, identical to the resident build, both lifetimes and in pieces"
+echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher images, identical to the resident build, whole and in pieces"
 
 # ---------------------------------------------------------------------------
 # Can it fail? Five breaks, each of which a green run must catch. This is the
@@ -399,24 +392,24 @@ echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher
 if [ "$1" = "--mutate" ]; then
     echo "overlay-host: can it fail? seventeen breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
-    # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
+    # <name> <manifest> <file> <old> <new>
     #
     # The mutation is applied by tests/ovlbox/mutate.py, which FAILS when its
     # pattern is absent: a sed that matches nothing exits 0, and the first
     # version of this lane reported a break as uncaught when it had never been
     # applied at all.
     mutate() {
-        name=$1; loader=$2; extra=$3; man=$4; target=$5; old=$6; new=$7
+        name=$1; man=$2; target=$3; old=$4; new=$5
         rm -rf $MUT; mkdir -p $MUT
-        cp mac/ovl_reloc.c mac/ovl_load_eager.c mac/ovl_load_lazy.c \
+        cp mac/ovl_reloc.c mac/ovl_load_eager.c \
            mac/release_plan.inc.c mac/ovl_part.inc.c \
            mac/ovl_part_plan.inc.c $MUT/
         python3 tests/ovlbox/mutate.py "$MUT/$target" "$old" "$new" \
             || fail "the mutation '$name' did not apply"
-        eval "$NATIVE -std=gnu99 -I$MUT $INC $DEFS $extra \
+        eval "$NATIVE -std=gnu99 -I$MUT $INC $DEFS \
             tests/ovlbox/ovl_load_test.c tests/ovlbox/ovlbox.c \
             tests/ovlbox/ovlbox_plan.c \
-            mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c $MUT/ovl_reloc.c $MUT/$(basename $loader) \
+            mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c $MUT/ovl_reloc.c $MUT/ovl_load_eager.c \
             $RESIDENT_SRC -o $B/mut_bin" 2>$B/cc.log \
             || { grep -v multi-char $B/cc.log | head; fail "building mutant $name"; }
         if OVLBOX_IMAGES=$man $B/mut_bin $IMG >$B/mut.log 2>&1; then
@@ -427,22 +420,21 @@ if [ "$1" = "--mutate" ]; then
         echo "  caught: $name"
     }
     # The relocation arithmetic itself.
-    mutate "the delta dropped" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+    mutate "the delta dropped" \
         $B/manifest_eager.txt ovl_reloc.c \
         "+ (unsigned long)delta;" "+ 0;"
     # The trailer read with the table in the wrong place, which makes every
     # offset look like it is outside the image and skips the lot.
-    mutate "the trailer table mislocated" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+    mutate "the trailer table mislocated" \
         $B/manifest_eager.txt ovl_reloc.c \
         "table = size - 4 - n * 4;" "table = size - 4;"
     # The kept copy's SECOND fixup, by the DIFFERENCE of two addresses — the
-    # subtlest line in either loader, and the one no tier can see fail.
-    mutate "the kept copy relocated by its own address" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
+    # subtlest line in the loader, and the one no tier can see fail.
+    mutate "the kept copy relocated by its own address" $B/manifest_eager.txt ovl_load_eager.c \
         "(long)dst - (long)src);" "(long)dst);"
     # The bundle's first image (mac/ovl_part.inc.c), and the plan's part.
     pieces() {
-        mutate "$1" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+        mutate "$1" \
             $B/manifest_eager.txt $2 "$3" "$4"
     }
     # The documented instruction-cache flush, at the bundle site.
@@ -473,17 +465,17 @@ if [ "$1" = "--mutate" ]; then
         "    plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | drop);" ""
     pieces "an envelope in an envelope keeps nothing in pieces" \
         ovl_part_plan.inc.c "(n == 0 ||" "(0 ||"
-    mutate "the grow zone procedure outlives the dialog" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
+    mutate "the grow zone procedure outlives the dialog" $B/manifest_eager.txt ovl_load_eager.c \
         "    SetGrowZone(NULL);" ""
-    # An image left unlocked, which the mock's compacting heap then moves.
-    mutate "the lazy loader does not lock" mac/ovl_load_lazy.c "" \
-        $B/manifest_lazy.txt ovl_load_lazy.c \
-        "        HLock(h);" "        /* HLock(h); */"
+    # The bundle left unlocked, which the mock's compacting heap then moves.
+    mutate "the loader does not lock the bundle" \
+        $B/manifest_eager.txt ovl_load_eager.c \
+        "    HLock(gBundle);
+    OVL_PIECES(OVL_PART_FIX" "    OVL_PIECES(OVL_PART_FIX"
     # And the release that keeps nothing it must: the shared images, which
     # every image reaches through the host vector. The plan is the set's
     # setup image's on the Macintosh and compiled in here (ovlbox_plan.c).
-    mutate "the shared images are not kept" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
+    mutate "the shared images are not kept" \
         $B/manifest_eager.txt release_plan.inc.c \
         "    k = shared_images(out + 2, k);" "    /* not kept */"
     # A wrong mask, which compiles and shows only as a per-entry "not enough

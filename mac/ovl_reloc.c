@@ -1,9 +1,9 @@
-/* ovl_reloc.c — the two things both overlay lifetimes do to an image.
+/* ovl_reloc.c — the two things done to an image wherever it was read.
  *
  * Applying the relocation trailer, and telling the processor that what was
- * just written as data is now instructions. Neither depends on WHEN the
- * image was read, which is the whole of the difference between
- * mac/ovl_load_eager.c and mac/ovl_load_lazy.c.
+ * just written as data is now instructions. Called by mac/ovl_load_eager.c
+ * and, through the host record, by the bundle's first image
+ * (tools/overlay/ovl_pieces.c).
  */
 #include "ovl_load.h"
 #include <OSUtils.h>

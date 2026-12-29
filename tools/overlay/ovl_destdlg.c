@@ -5,7 +5,7 @@
  * 6.0.8's PACK 3 calls DirCreate.
  *
  * Shell code in an image, so that none of it is resident while the engine
- * extracts: run from the bundle, which the eager lifetime keeps whole and
+ * extracts: run from the bundle, which the loader keeps whole and
  * locked until after this dialog, and given back with it (as the sniffer's
  * image is; DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
  * Standard File calls the hook, the filter and the user item back here, all

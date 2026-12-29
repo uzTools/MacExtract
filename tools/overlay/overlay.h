@@ -73,14 +73,12 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
 /* The images' ids. They are the table's (src/unc_images.h, UNC_IMAGES), which
  * is the one place an image is declared; this makes the C names of them.
  *
- * In the EAGER lifetime, which is what ships, all the images live in ONE
- * resource, 'OVLY' 128, read once at launch (tools/overlay/mkbundle.py). The
- * per-image ids are then indexes INTO that bundle rather than resource
- * numbers; under UNC_OVL_LAZY=1 they are the resource numbers themselves.
+ * All the images live in ONE resource, 'OVLY' 128, read once at launch
+ * (tools/overlay/mkbundle.py). The per-image ids are indexes INTO that
+ * bundle rather than resource numbers.
  *
  * OVL_IMAGE_MAX is how many there are, for sizing a table rather than for
- * numbering one: mac/ovl_load_lazy.c keeps a loaded image per slot. Ids run
- * from OVL_ID_BUNDLE and are never reused; tools/overlay/ovlid.py reads the
+ * numbering one. Ids run from OVL_ID_BUNDLE and are never reused; tools/overlay/ovlid.py reads the
  * same table for the build. */
 #include "unc_images.h"
 #define OVL_ID_BUNDLE        128

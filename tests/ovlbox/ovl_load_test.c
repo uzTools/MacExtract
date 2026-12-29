@@ -1,21 +1,19 @@
 /* ovl_load_test.c — the overlay loader, asserted off the Macintosh.
  *
- * Runs the REAL loader (mac/ovl_load_eager.c or mac/ovl_load_lazy.c, chosen
- * by the build exactly as the application chooses it) against the REAL images
+ * Runs the REAL loader (mac/ovl_load_eager.c) against the REAL images
  * the build just wrote, through the mock Memory and Resource Managers in
  * tests/ovlbox/ovlbox.c. Every assertion here is a property that, until
  * 2026-09-26, could only be read off a probe build's completion alert on an
  * emulated Macintosh:
  *
- *   - the eager lifetime reads the bundle ONCE and never re-reads it, and the
- *     lazy one reads once per image and not twice;
+ *   - the bundle is read ONCE and never re-read;
  *   - every relocation in every image lands at the address the image actually
  *     runs at — checked against the raw file's own trailer, arithmetic and
  *     all, including for a KEPT image whose copy is relocated a second time
  *     by the DIFFERENCE of two addresses;
  *   - the documented instruction-cache flush is reached at both fixup sites,
  *     and falls through without a trap on a 64K ROM;
- *   - what the eager release keeps and what it gives back, per format, and
+ *   - what the release keeps and what it gives back, per format, and
  *     that an image wanted after the release is reported rather than
  *     returned.
  *
@@ -269,7 +267,6 @@ int main(int argc, char **argv)
     }
 
     ovl_preload();
-#ifdef OVL_LANE_EAGER
     printf("eager: preload read %ld resource(s), %ld flush(es)\n",
            ovlbox_reads, ovlbox_flushes);
     CHECK(ovlbox_reads == 1, "the bundle took %ld reads, not 1", ovlbox_reads);
@@ -277,16 +274,9 @@ int main(int argc, char **argv)
           "the bundle fixup flushed %ld time(s)", ovlbox_flushes);
     /* The flush route is latched now. */
     ovlbox_set_rom85(1);
-#else
-    printf("lazy: preload read %ld resource(s) (it reads nothing, by design)\n",
-           ovlbox_reads);
-    CHECK(ovlbox_reads == 0, "the lazy lifetime read %ld resource(s) at launch",
-          ovlbox_reads);
-#endif
 
     /* Every image is found, and every relocation in it is right where it
-     * sits. In the eager lifetime that is inside the bundle; in the lazy one
-     * each is its own resource and each read is counted. */
+     * sits, inside the bundle, with no further read. */
     printf("every image, found and relocated\n");
     for (i = 0; i < NIDS; i++) {
         long rawlen = 0;
@@ -308,17 +298,7 @@ int main(int argc, char **argv)
                   (int)kIds[i], ((const unsigned char *)(const void *)e)[2],
                   ovlbox_plan_uses(kIds[i]));
         }
-#ifdef OVL_LANE_EAGER
         CHECK(ovlbox_reads == before, "image %d cost a second read", (int)kIds[i]);
-#else
-        CHECK(ovlbox_reads == before + 1,
-              "image %d read %ld time(s), not once", (int)kIds[i],
-              ovlbox_reads - before);
-        /* Asked twice, read once. */
-        { OverlayEntry again = ovl_image(kIds[i]);
-          CHECK(again == e, "image %d moved between two asks", (int)kIds[i]);
-          CHECK(ovlbox_reads == before + 1, "image %d was re-read", (int)kIds[i]); }
-#endif
         free(raw);
     }
 
@@ -328,9 +308,8 @@ int main(int argc, char **argv)
      * again — an image the loader forgot to lock changes address, and its
      * relocations are then wrong for where it sits.
      *
-     * Neither lifetime has ever moved one; the eager one locks the bundle at
-     * preload and never unlocks it, and the lazy one locks each image
-     * before its first fixup. This is what says so without a Macintosh. */
+     * It has never moved one: the loader locks the bundle at preload and
+     * never unlocks it. This is what says so without a Macintosh. */
     printf("every image stays put across a compaction\n");
     {
         OverlayEntry before[NIDS];
@@ -352,7 +331,6 @@ int main(int argc, char **argv)
     reads0 = ovlbox_reads;
     flushes0 = ovlbox_flushes;
 
-#ifdef OVL_LANE_EAGER
     /* The release, for StuffIt: its keeps — the decoder, the ciphers
      * (StuffIt flags encryption per entry, so the release cannot know and
      * must keep them), the method images and the shared images those call
@@ -803,18 +781,6 @@ int main(int argc, char **argv)
               ovl_image_q(OVL_ID_LZAH, 1) != NULL,
               "the shared images went with the layer above");
     }
-#else
-    /* The lazy lifetime releases nothing, and its release entry point must be
-     * a no-op rather than a hole: the shell calls it either way. */
-    printf("the release, which this lifetime does not have\n");
-    ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
-    for (i = 0; i < NIDS; i++)
-        CHECK(ovl_image(kIds[i]) != NULL,
-              "image %d went away in a lifetime that releases nothing",
-              (int)kIds[i]);
-    CHECK(ovlbox_reads == reads0, "the release re-read %ld resource(s)",
-          ovlbox_reads - reads0);
-#endif
 
     /* The ciphers, from what a count or a tracker saw: StuffIt classic and
      * PackIt give them back unless an entry said it was encrypted or no

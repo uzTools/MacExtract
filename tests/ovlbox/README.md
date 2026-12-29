@@ -9,7 +9,7 @@ KEPT, RELEASED or RE-READ was answered only by emulator tiers, by hand
 defects lived in that gap.
 
 This box closes the Linux-side half of it. `mac/ovl_load_eager.c`,
-`mac/ovl_load_lazy.c`, `mac/ovl_reloc.c` and `mac/ovl_shim.c` are compiled
+`mac/ovl_reloc.c` and `mac/ovl_shim.c` are compiled
 **unmodified** against the stub Toolbox headers here, the images are built from
 the same sources with the same flags by `tools/overlay/mkoverlay.sh`, and the
 result runs natively under ASan and big-endian under `qemu-m68k`.

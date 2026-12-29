@@ -9,7 +9,6 @@ the roles, the files, the calls, the ids.
 
     tools/overlay/images.py            # one line per image: ID source...
     tools/overlay/images.py --check    # just assert the table
-    tools/overlay/images.py --names    # their names, in id order (the build's)
     tools/overlay/images.py --count    # how many; --shell-count, the shell's
     tools/overlay/images.py --c-ids    # their ids as a C list (the loader test)
     tools/overlay/images.py --resident # the sources the images TAKE OUT of
@@ -274,9 +273,6 @@ def main():
         return 1
     ids = unc_images.images()
     imgs = sorted(images(), key=lambda r: ids[r[0][len("OVL_ID_"):]])
-    if "--names" in sys.argv:          # the build's lazy list, in id order
-        print(" ".join(i[len("OVL_ID_"):].lower() for i, _ in imgs))
-        return 0
     if "--count" in sys.argv:
         print(len(imgs))
         return 0

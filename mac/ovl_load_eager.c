@@ -1,10 +1,8 @@
 /* ovl_load_eager.c — all seventeen images as ONE resource, read at launch, and
  * most of it thrown away as soon as the archive says what it is.
  *
- * The lifetime this file implements is the shipped one. `mac/ovl_load_lazy.c`
- * is the other: one image per format, read when a format turns out to want
- * it. Both answer mac/ovl_load.h and nothing else; the dispatch shims in
- * mac/ovl_shim.c cannot tell which is linked.
+ * It answers mac/ovl_load.h and nothing else; the dispatch shims in
+ * mac/ovl_shim.c do not know when an image is read.
  *
  * The trade, measured (FORMATS.md, *Overlays*): this one grants the engine
  * 84-103 KB more than a resident build and needs NO disk access after the
@@ -12,9 +10,7 @@
  * the application's floppy may be out. That is the images'; the dialogs'
  * layouts, which no image carries, are the resource file's preloads, which
  * stay in memory because the launch grows the heap without purging
- * (mac/macextract_mac.c, GrowApplZone). The lazy one grants 894 B-10.7 KB
- * more still, for a format that must keep the ciphers, and pays a disk
- * access per format instead.
+ * (mac/macextract_mac.c, GrowApplZone).
  *
  * Bundle layout: tools/overlay/mkbundle.py. Two byte-wise big-endian reads
  * per field, no unaligned dereference, per the 68000 rules in CLAUDE.md.
@@ -135,8 +131,8 @@ void ovl_preload(void)
     OVL_PIECES(OVL_PART_FIX, &gBundle, 0);
 }
 
-/* Never reloads by itself. One disk read at launch is the whole of this
- * lifetime's argument, and a loader that quietly re-read the application's
+/* Never reloads by itself. One disk read at launch is the whole
+ * argument of this file, and a loader that quietly re-read the application's
  * resource fork mid-extraction would spend exactly what it exists to save —
  * on a Mac Plus with one drive, at the moment the archive's floppy is in.
  * The one exception is a bundle in pieces, where an image is read when it is
@@ -303,7 +299,7 @@ void ovl_release_if_unwanted(UncFormat fmt, UncIO *io)
     ovl_pack();
 }
 
-/* The one disk read after launch this lifetime makes, and only when the
+/* The one disk read after launch this loader makes, and only when the
  * Finder handed over several archives at once: the release gave back what
  * the next one may need (DECISIONS.md 2026-10-12, *the reload that the
  * list needs*). The copies kept for the last archive go first, so that the

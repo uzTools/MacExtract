@@ -6,8 +6,7 @@ this turns the rows into the two files CMake includes at configure time, so
 that no image is also a rule written by hand:
 
     ovl_images_vars.cmake    OVL_FORMAT_IMAGES   the decoders' images, by name,
-                                                 in id order (the bundle's and
-                                                 the lazy build's list)
+                                                 in id order (the bundle's)
                              OVL_SHELL_IMAGES    the shell's own, likewise
                              OVL_RESIDENT_OUT    the engine sources the images
                                                  take out of the resident link

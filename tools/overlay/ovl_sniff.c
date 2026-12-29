@@ -3,9 +3,8 @@
  * StuffIt set's part 1 needs (fmt_sitseg_end.c), the encryption check
  * and the envelope peek the release asks before it gives the bundle back
  * (unc_encinfo.c, unc_peek.c), and which set a file belongs to
- * (unc_segid.c), whose parsers are the probes'. The EAGER lifetime runs
- * it from the bundle before the release and gives it back with the rest;
- * the LAZY one reads it once and keeps it like any other image
+ * (unc_segid.c), whose parsers are the probes'. It runs from the bundle
+ * before the release and is given back with the rest
  * (DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
  *
  * Its forwards file leaves out unc_macbinary_probe, which this image

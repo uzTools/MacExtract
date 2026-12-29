@@ -2,7 +2,7 @@
  * ovl_segsetup.c — a segmented set's setup as an image of its own,
  * bundled so that it is read at launch and given back with the bundle
  * before the engine takes its budget. The code is mac/seg_setup.inc.c,
- * which the lazy and resident instruments compile into the application
+ * which the resident control and the host tests compile into the program
  * (mac/macextract_mac.c, UNC_SHELL_IMAGES); here every resident call goes
  * through the SegSetupFns the application passes as `b`.
  *

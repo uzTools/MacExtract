@@ -9,8 +9,7 @@
  * (DECISIONS.md 2026-09-26, *the loader that could be run after all*). Three
  * defects have lived there.
  *
- * So the real loaders — mac/ovl_load_eager.c, mac/ovl_load_lazy.c,
- * mac/ovl_reloc.c, mac/ovl_shim.c, unmodified — are compiled against the stub
+ * So the real loader — mac/ovl_load_eager.c, mac/ovl_reloc.c, mac/ovl_shim.c, unmodified — are compiled against the stub
  * Toolbox headers beside this file and run here.
  *
  * WHAT THIS MOCK DOES THAT A MACINTOSH DOES NOT, deliberately:
@@ -23,7 +22,7 @@
  *     rather than corrupting a neighbour. The trailer's own guard
  *     (`off + 4 > table`) is what this is aimed at;
  *   - a released resource is really gone, and the next GetResource is COUNTED
- *     as a fresh read. That count is how the two lifetimes are told apart.
+ *     as a fresh read.
  *
  * WHAT IT CANNOT SEE, and the reason the emulator tiers stay:
  *
