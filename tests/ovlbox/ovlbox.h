@@ -39,15 +39,15 @@ extern long ovlbox_reads;        /* GetResource calls that hit the "disk"   */
 extern long ovlbox_flushes;      /* HWPriv/FlushCodeCache calls             */
 extern long ovlbox_moves;        /* relocatable blocks moved by the mock    */
 extern long ovlbox_handles;      /* handles currently allocated             */
-extern GrowZoneUPP ovlbox_growzone;  /* what SetGrowZone was given     */
 extern long ovlbox_reserves;     /* ReserveMem calls                        */
 extern long ovlbox_reserved;     /* ...and the size the last one asked for  */
 extern long ovlbox_alerts;       /* StopAlert calls                         */
-extern int  ovlbox_no_room;      /* 1: GetResource finds no memory, nor does the
-                                  * core; 2: the core alone does            */
+extern int  ovlbox_no_room;      /* 1: GetResource finds no memory; 2: none for
+                                  * the bundle, but for its first image     */
 extern long ovlbox_filereads;    /* reads of an image out of the file (more
                                   * than a directory's or a map's bytes)    */
-extern long ovlbox_free;         /* what FreeMem answers the core's reader  */
+extern long ovlbox_free;         /* the heap: what FreeMem answers and a block
+                                  * can grow by is this less what is held   */
 extern long ovlbox_above;        /* a new handle can grow by this in place  */
 long ovlbox_resource_len(short id); /* a registered resource's size, or -1 */
 

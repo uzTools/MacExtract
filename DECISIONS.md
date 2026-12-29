@@ -761,6 +761,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the switches zlib lost in the bundle) — `mkoverlay.sh` never gave zlib's sources the `Z_TESTW=0` and `NO_GZIP` the application's and the Makefile's builds give them, so `ovl_exo` carried a gzip wrapper and a CRC-32 nothing runs: 21,024 → 11,926 B, the bundle −9,096 B, resident 0 B; a 512Ke's dialog has 10,060 B of growth instead of 964
 - 2026-12-28 (the bundle lent to the dialogs) — with the whole bundle in memory a dialog refused an allocation bombs, at any folder long enough; the Memory Manager is given 158 KB of decoders instead, read again after the dialog, and where they no longer fit MacExtract says "Not enough memory for MacExtract"; resident +224 B
 - 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,112 B
+- 2026-12-29 (no more memory than one image at a time) — short of memory, MacExtract holds the image its work in hand runs and drops what is done with, so that it extracts in 11 to 44 KB less heap than the lazy build it is measured against, and in a 200 KB partition asks for no floppy; resident 0 B, the bundle +2,028 B, an envelope's layer +4 KB of budget
 
 ---
 
@@ -31663,3 +31664,82 @@ again. The "Size" line is not shown in pieces: there is no reader to count with.
 
 **What it cannot do.** The core wants 40 KB free beside it, for the Open dialog.
 A long enough folder still bombs there: there is nothing left to lend.
+
+## 2026-12-29 (no more memory than one image at a time) — short of memory, MacExtract holds the image its work in hand runs and drops what is done with, so that it extracts in 11 to 44 KB less heap than the lazy build it is measured against, and in a 200 KB partition asks for no floppy; resident 0 B, the bundle +2,028 B, an envelope's layer +4 KB of budget
+
+**Asked by the maintainer**: short of memory the shipped build should be at
+least as good as the lazy one, and with memory enough read nothing after launch.
+
+**Claim (measured, `mv-512Ke`, System 6.0.8, `interactive.py`'s walk with
+`--sysheap-extra`, by bisection to 5 KB; the least application heap that
+extracts every file):**
+
+| archive | lazy | *the decoders read once the archive is known* | now |
+|---|---|---|---|
+| `derived-Downer.sit` | 140,875 B | 152,984 B yes, 138,984 no | 97,125 B |
+| `derived-MacROT13.cpt` | 124,469 | not run | 94,391 |
+| `export-hc.hqx` | 140,875 | not run | 97,125 |
+| `synth-exo-zip-deflate.zip` | 140,875 | not run | 105,328 |
+| `synth-packit-2.pit` | 105,328 | not run | 94,391 |
+| `derived-DandStoQIF2.sea` | 127,203 | not run | 94,391 |
+| `derived-KeyGraphics.sit` | 173,688 | not run | 140,875 |
+| `ascii-converter.hqx` | 206,500 | not run | 173,688 |
+
+**What was wrong.** At 138,984 B the entry was refused with 58 KB free: the
+block had been filled with every StuffIt method, read ahead of the listing that
+would have named the one, beside 27 KB of sniffer that had answered, and it
+could not grow past what had been allocated above it.
+
+**Taken.**
+- **The bundle's first image is the one that reads the others**
+  (`mac/ovl_part.inc.c`, `ovl_pieces`), and is all that must stay. With the
+  directory it is also `'OVLY'` 127, what is read where the bundle does not
+  fit: no second program to read a core.
+- **An image asked for and not there is read** (`ovl_image_q`), and where there
+  is no room what is after the loader goes first, if nothing of it is running:
+  the sniffer's room becomes the dialog's, then the decoders'.
+- **The plan is an image of its own** (`ovl_plan`, 3,517 B), out of the set's
+  setup (7,494 B, now 3,032), and the set code is read by a set alone. An
+  envelope keeps the plan where it kept the setup: 4 KB more for its layer, on
+  every Macintosh.
+- **A dialog takes the last image, then the next**, not all the decoders at
+  once, and the bundle's order is what is given up last
+  (`tools/overlay/mkbundle.py`): the commonest formats' decoders follow the set
+  code. A launch short of memory reads as much of that order as leaves 40 KB.
+- **Where the reader is there the archive is listed first**, and only what it
+  names and is missing is read; where it is not, all it might name in one go if
+  that fits, for one swap, else only what it names.
+- **An envelope whose layer's images would leave its reader under 48 KB** keeps
+  the reader alone, and the layer is planned afresh.
+- **Resident 0 B** (34,208 B): the code that found the core paid for it.
+
+**Swaps (measured, `onedrive.py`).** None in a 300 KB and a 200 KB partition,
+where the entry before this one asked for one, and none with memory enough.
+Two things cost one until they were changed: the bundle's size asked of the file
+after a dialog, and three shared images StuffIt's decoders call, 4.5 KB, sorted
+after everything else.
+
+**Found on the way.** Read again under a joined set's layer, the loader's 3 KB
+landed in a gap with something fixed above it and could not grow: "MacExtract
+could not get ready for the next archive". Alone in its block it moves
+(`part_move`), and takes room for what is read after it. The destination
+dialog, read in the sniffer's room, was given its 25 KB only once the block was
+trimmed: between "extracts" and "Not enough memory" lay a band of 5 KB that
+bombed. By reading: a shared image dropped and read again elsewhere would leave
+the host vector pointing at the old one, so in pieces it is planted at every
+call.
+
+**Evidence.** The host lane: 172 releases in pieces keep what a whole bundle's
+keep or what the next layer needs, in a heap down to 86,000 B; three extraction
+lanes in 170,000 B and 62,000 B of images; eleven breaks, each caught. The emulator
+sweeps with one image at a time whatever the memory (`-D UNC_AT_TIGHT`):
+BLOCKERS.md, *Status*. DiskDoubler and SplitIt! sets floppy by floppy to 225 and
+200 KB more System heap, a folder of 200 files, Cancel and the archive again.
+The plan's table is the one before with the setup's id read as the plan's
+(1,515 rows, no other difference).
+
+**Costs.** The bundle +2,028 B: a 512Ke has 5,484 B of growth before a dialog
+borrows, not 7,512. Past it the images lent are the least likely to be wanted.
+
+**What it cannot do.** A Macintosh 128K: its heap is 78,568 B at most.
+

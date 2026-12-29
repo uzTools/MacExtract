@@ -97,9 +97,9 @@ done < $B/inv.txt
 # The eager lifetime reads ONE resource: the bundle, with every image in it.
 pairs=""
 while read -r ident srcs; do pairs="$pairs $ident:$IMG/$ident.bin"; done < $B/inv.txt
-python3 tools/overlay/mkbundle.py $IMG/bundle.r --bin $IMG/bundle.bin $pairs \
-    >/dev/null || fail "mkbundle"
-printf '128 %s/bundle.bin\n' "$IMG" > $B/manifest_eager.txt
+python3 tools/overlay/mkbundle.py $IMG/bundle.r --bin $IMG/bundle.bin \
+    --first $IMG/first.r $pairs >/dev/null || fail "mkbundle"
+printf '127 %s/first.bin\n128 %s/bundle.bin\n' "$IMG" "$IMG" > $B/manifest_eager.txt
 fi
 
 # The engine sources that are NOT resident in an overlay build — the same list
@@ -122,12 +122,12 @@ INC="-Iinclude -Isrc -Imac -Itools/overlay -Itests/ovlbox -Itests/ovlbox/toolbox
 # UNC_AT_BUDGET is what defines gWantedAfterRelease/gKeepFail/gFlushHas/
 # gFlushCalls — the probe fields a Macintosh only shows on its completion
 # alert. Here they are assertions.
-DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_CORE=ovlbox_core -DOVL_FIX=ovlbox_fix -DOVL_ROOM=ovlbox_room -DOVL_LEND_AFTER=OVL_ID_SNIFF"
+DEFS="-DUNC_AT_OVERLAY -DUNC_AT_BUDGET '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_PIECES=ovlbox_pieces"
 # The sink lane does NOT define UNC_AT_BUDGET: in mac/macextract_mac.c that
 # switch turns on a heap probe built out of ApplicationZone, LMGetApplLimit and
 # MaxBlock, which the mock Toolbox does not carry and which has nothing to do
 # with overlays. The loader test is where those fields are read.
-SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_CORE=ovlbox_core -DOVL_FIX=ovlbox_fix -DOVL_ROOM=ovlbox_room -DOVL_LEND_AFTER=OVL_ID_SNIFF"
+SINK_DEFS="-DUNC_AT_OVERLAY '-DOVL_LOWMEM_ROM85=ovlbox_rom85()' -DOVL_PLAN=ovlbox_plan -DOVL_LAYER=ovlbox_layer -DOVL_PIECES=ovlbox_pieces"
 
 build_loadtest() {   # <out> <loader.c> <extra-defs> <cc...>
     out=$1; loader=$2; extra=$3; shift 3
@@ -147,7 +147,7 @@ if [ "$MODE" = "--shipped-only" ]; then
     # than being quietly left out.
     for f in build/mac/ovl_*.bin; do
         n=$(basename "$f" .bin)
-        case $n in ovl_bundle|ovl_part|*.r.rsrc) continue;; esac
+        case $n in ovl_bundle|ovl_first|*.r.rsrc) continue;; esac
         ident="OVL_ID_$(printf '%s' "${n#ovl_}" | tr 'a-z' 'A-Z')"
         id=$(python3 tools/overlay/ovlid.py "$ident") || fail "no id for $n"
         cp "$f" $IMG/$id.bin
@@ -160,7 +160,8 @@ if [ "$MODE" = "--shipped-only" ]; then
     [ "$(wc -l < $B/manifest_lazy.txt)" = "$((NIMG + NSHELL))" ] \
         || fail "not $((NIMG + NSHELL)) shipped images"
     cp build/mac/ovl_bundle.bin $IMG/bundle.bin
-    printf '128 %s/bundle.bin\n' "$IMG" > $B/manifest_eager.txt
+    cp build/mac/ovl_first.bin $IMG/first.bin
+    printf '127 %s/first.bin\n128 %s/bundle.bin\n' "$IMG" "$IMG" > $B/manifest_eager.txt
     echo "overlay-host: the SHIPPED images (Retro68), $(stat -c%s $IMG/bundle.bin) B of bundle"
 fi
 
@@ -287,22 +288,26 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   made-nulib2-deflate.shk made-diamond-compact.dia
                   synth-sqp-forks.pkg"
 
-# `pieces` is the eager build with no room for the bundle: the core alone, and
-# each image read out of the application's file once the archive is known
-# (mac/ovl_part.inc.c).
-sink_lane() {   # <eager|lazy|pieces> <archive> <out>
-    if [ "$1" = pieces ]; then
-        OVLBOX_PIECES=1 OVLBOX_IMAGES=$B/manifest_eager.txt \
-            qemu-m68k $B/sink_eager "$2" "$3"
-    else
-        OVLBOX_IMAGES=$B/manifest_$1.txt qemu-m68k $B/sink_$1 "$2" "$3"
-    fi
+# `pieces` is the eager build with no room for the bundle: what fits at launch,
+# and the rest read out of the application's file once the archive is known
+# (mac/ovl_part.inc.c). `tight` is a heap that holds the sniffer and little
+# more, so that each step drops what the last one was done with. The heap is
+# the images' alone; the engine's buffers are not in it.
+sink_lane() {   # <eager|lazy|pieces|tight> <archive> <out>
+    case "$1" in
+    pieces|tight)
+        [ "$1" = pieces ] && room=170000 || room=$TIGHT
+        OVLBOX_PIECES=$room OVLBOX_IMAGES=$B/manifest_eager.txt \
+            qemu-m68k $B/sink_eager "$2" "$3" ;;
+    *)  OVLBOX_IMAGES=$B/manifest_$1.txt qemu-m68k $B/sink_$1 "$2" "$3" ;;
+    esac
 }
+TIGHT=62000
 graded=0
 for fx in $ORACLE_FIXTURES; do
     [ -f "fixtures/$fx" ] || continue
     [ -f "fixtures/manifests/$fx.json" ] || continue
-    for lane in eager lazy pieces; do
+    for lane in eager lazy pieces tight; do
         out=$(mktemp -d)
         sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1 \
             || { rm -rf "$out"; fail "$lane: extracting $fx"; }
@@ -329,7 +334,7 @@ for fx in $CONTROL_FIXTURES; do
     # once, making the whole lane look like it had passed.
     if qemu-m68k $B/sink_resident "fixtures/$fx" "$ctl" >/dev/null 2>&1
     then rc_ctl=0; else rc_ctl=$?; fi
-    for lane in eager lazy pieces; do
+    for lane in eager lazy pieces tight; do
         out=$(mktemp -d)
         if sink_lane $lane "fixtures/$fx" "$out" >/dev/null 2>&1
         then rc_lane=0; else rc_lane=$?; fi
@@ -373,7 +378,7 @@ for fx in $ENC/*.bin; do
     ctl=$(mktemp -d)
     encrypted_lane resident "$fx" "$ctl" \
         || { rm -rf "$ctl"; fail "the resident build did not extract $fx with its password"; }
-    for lane in eager lazy pieces; do
+    for lane in eager lazy pieces tight; do
         out=$(mktemp -d)
         encrypted_lane $lane "$fx" "$out" \
             || { rm -rf "$out" "$ctl"; fail "$lane: $(basename $fx) did not extract through its cipher image"; }
@@ -392,7 +397,7 @@ echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? fifteen breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
+    echo "overlay-host: can it fail? seventeen breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
     # <name> <loader.c> <extra-defs> <manifest> <file> <old> <new>
     #
@@ -435,37 +440,39 @@ if [ "$1" = "--mutate" ]; then
     mutate "the kept copy relocated by its own address" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
         "(long)dst - (long)src);" "(long)dst);"
-    # The documented instruction-cache flush, at the bundle site.
-    mutate "the bundle fixup does not flush" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_part.inc.c \
-        "    gPartHost->flush();" ""
-    # The bundle lent to a dialog (DECISIONS.md 2026-12-28).
-    mutate "the loan cuts into the sniffer" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
-        "SetHandleSize(gBundle, (Size)end);" "SetHandleSize(gBundle, (Size)end - 4);"
-    mutate "no room is held after a loan" mac/ovl_load_eager.c \
-        -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
-        "if (gOvlCut && gBundle != NULL) OVL_ROOM(gBundle);" ""
-    # The bundle read in pieces (mac/ovl_part.inc.c; DECISIONS.md 2026-12-28,
-    # *the decoders read once the archive is known*).
+    # The bundle's first image (mac/ovl_part.inc.c), and the plan's part.
     pieces() {
         mutate "$1" mac/ovl_load_eager.c -DOVL_LANE_EAGER \
             $B/manifest_eager.txt $2 "$3" "$4"
     }
+    # The documented instruction-cache flush, at the bundle site.
+    pieces "the bundle fixup does not flush" ovl_part.inc.c \
+        "(long)p);
+    }
+    gPartHost->flush();" "(long)p);
+    }"
+    # The bundle lent to a dialog (DECISIONS.md 2026-12-28 and 2026-12-29).
+    pieces "the loan cuts into the image before" ovl_load_eager.c \
+        "end = (long)ovl_be32(e + 4);" "end = (long)ovl_be32(e + 4) - 4;"
+    pieces "the sniffer that was lent is not read again" ovl_load_eager.c \
+        "OVL_PIECES(OVL_PART_ROOM, NULL, sniff)" "1"
+    pieces "the room held leaves nothing beside it" ovl_part.inc.c \
+        "FreeMem() - PART_BESIDE" "FreeMem()"
     pieces "an image read from beside its place in the file" ovl_part.inc.c \
-        "off += (ovl_be32(e + 8) + 3) & ~3UL;" "off += ovl_be32(e + 8);"
+        "gPartAt + (long)ovl_be32(ent + 4), PART_DIR + dst" \
+        "gPartAt + (long)ovl_be32(ent + 4) + 4, PART_DIR + dst"
     pieces "an image read alone is not relocated" ovl_part.inc.c \
-        "    gPartHost->fixup(b + dst, len, (long)(b + dst));" ""
+        "        gPartHost->fixup(b + dst, len, (long)(b + dst));" ""
     pieces "an image read alone is not counted" ovl_part.inc.c \
-        "    b[1]++;" ""
-    pieces "the core says it is the whole bundle" ovl_part.inc.c \
-        "    (*h)[1] = (*h)[3];" ""
+        "        b[1]++;" ""
+    pieces "a bundle in pieces says it is whole" ovl_part.inc.c \
+        "r = PART_HERE != PART_ALL;" "r = 0;"
+    pieces "what is done with is not dropped" ovl_part.inc.c \
+        "        PART_DIR[1] = (unsigned char)i;" "        break;"
     pieces "what the plan keeps is not read" ovl_part_plan.inc.c \
-        "    part_all(out + 2, n);" ""
+        "    plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | drop);" ""
     pieces "an envelope in an envelope keeps nothing in pieces" \
-        ovl_part_plan.inc.c "if (n == 0 && keep_row(fmt)) {" "if (0) {"
-    pieces "the core kept with no room for a dialog" ovl_part.inc.c \
-        "FreeMem() < PART_LEAST" "FreeMem() < 0"
+        ovl_part_plan.inc.c "(n == 0 ||" "(0 ||"
     mutate "the grow zone procedure outlives the dialog" mac/ovl_load_eager.c \
         -DOVL_LANE_EAGER $B/manifest_eager.txt ovl_load_eager.c \
         "    SetGrowZone(NULL);" ""

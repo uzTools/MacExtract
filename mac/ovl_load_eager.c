@@ -26,7 +26,6 @@
 /* The whole thing until the release; after it, the same block detached
  * from the resource map and cut down to what was kept (ovl_pack). */
 static Handle gBundle;
-static short  gBundleTried;
 static short  gPacked;          /* gBundle holds only what the release kept */
 short         gPeeked;          /* the format the peek named. Not static:
                                  * tests/ovlbox sets it, having no peek */
@@ -54,44 +53,53 @@ static void ovl_put32(unsigned char *p, unsigned long v)
     p[3] = (unsigned char)v;
 }
 
-/* While a dialog is up the bundle's tail is lent to the Memory Manager. The
- * whole bundle is in memory then, and Standard File and the Dialog Manager
- * answer a refused allocation with a bomb: on a 512Ke under System 6.0.8 with
- * some 10 KB of INITs, or a folder of a few hundred files, "out of memory",
- * "Standard File not present" or a frozen screen (DECISIONS.md 2026-12-28,
- * *the bundle lent to the dialogs*). The Memory Manager calls this before it
- * refuses: what is after the setup image goes, in place, and the core stays
- * where it is: the sniffer, the destination dialog (which may be running),
- * the set code and the setup (tools/overlay/mkbundle.py).
+/* The bundle's first image (mac/ovl_part.inc.c), which relocates the bundle
+ * and, where memory is short, reads the others; entered without ovl_call,
+ * which looks an image up and would come back here for one that is missing.
+ * The host lane has no shell image, and compiles it natively
+ * (tests/ovlbox/ovlbox_plan.c). */
+#ifndef OVL_PIECES
+static int ovl_pieces(int32_t which, void *a, long b)
+{
+    const unsigned char *p = (const unsigned char *)*gBundle;
+    return (int)((OverlayEntry)(const void *)(p + ovl_be32(p + 8)))(
+        &gOvlHost, which, a, (void *)b);
+}
+#define OVL_PIECES ovl_pieces
+#else
+int OVL_PIECES(int32_t which, void *a, long b);
+#endif
+
+/* While a dialog is up the bundle is lent to the Memory Manager. It may fill
+ * the heap then, and Standard File and the Dialog Manager answer a refused
+ * allocation with a bomb: on a 512Ke under System 6.0.8 with some 10 KB of
+ * INITs, or a folder of a few hundred files, "out of memory", "Standard File
+ * not present" or a frozen screen (DECISIONS.md 2026-12-28, *the bundle lent
+ * to the dialogs*). The Memory Manager calls this before it refuses, and
+ * again while that was not enough: the last image goes each time, in place,
+ * down to the destination dialog's, which may be running, or to the first.
+ * The bundle's order is what is given up last (tools/overlay/mkbundle.py).
  *
- * From then on (gOvlCut) the bundle is in pieces: the directory counts the
- * core alone, and what an archive wants is read once its format is known, by
- * the setup's image (mac/ovl_part.inc.c; DECISIONS.md 2026-12-28, *the
- * decoders read once the archive is known*). A second dialog takes back what
- * ovl_back held for that.
+ * From then on (gOvlCut) the bundle is in pieces: its directory counts what is
+ * here, and the rest is read as it is wanted, by the bundle's first image
+ * (DECISIONS.md 2026-12-29, *no more memory than one image at a time*).
  *
  * Installed only around the dialogs (ovl_lend), before anything is released: a
  * decoder that is running must not lose its own code (the dialog's count
  * looks at gOvlCut first). Any answer but 0 has the Memory Manager try again
  * (Inside Macintosh II, *Grow Zone Operations*). */
-#ifndef OVL_LEND_AFTER
-#define OVL_LEND_AFTER OVL_ID_SEGSETUP  /* tests/ovlbox has no shell image */
-#endif
 short gOvlCut;
 static pascal long ovl_grow(Size need)
 {
     long a5 = SetCurrentA5(), end = 0;
-    const unsigned char *e;
+    unsigned char *b = (unsigned char *)*gBundle;
+    const unsigned char *e = b + 4 + (b[1] - 1) * 12;
     (void)need;
-    if ((e = ovl_entry(OVL_LEND_AFTER)) != NULL) {
-        end = (long)(ovl_be32(e + 4) + ovl_be32(e + 8));
-        if (GetHandleSize(gBundle) > end) {
-            (*gBundle)[1] = (*gBundle)[3];
-            SetHandleSize(gBundle, (Size)end);
-            gOvlCut = 1;
-        } else {
-            end = 0;
-        }
+    if (b[1] > 1 && ovl_be16(e) != OVL_ID_DESTDLG) {
+        b[1]--;
+        gOvlCut = 1;
+        end = (long)ovl_be32(e + 4);
+        SetHandleSize(gBundle, (Size)end);
     }
     SetA5(a5);
     return end;
@@ -99,71 +107,40 @@ static pascal long ovl_grow(Size need)
 
 void ovl_lend(void)
 {
-    SetGrowZone(NewGrowZoneUPP(ovl_grow));
+    if (gBundle != NULL) SetGrowZone(NewGrowZoneUPP(ovl_grow));
 }
 
-/* Relocate every image where it sits in the bundle, once, at load: each is
- * run there, and ovl_pack applies the relocations again, by the difference,
- * to an image it moves. Once per read is what makes a fixup safe. The
- * setup's image does it, entered before any image is relocated: it has no
- * relocation of its own, and mac/CMakeLists.txt's build fails if it gets
- * one.
- *
- * The host lane has no shell image, and compiles what these three call
- * natively (tests/ovlbox/ovlbox_plan.c). */
-#ifndef OVL_CORE
-/* The bundle's core alone, by the image that reads it out of the
- * application's file (tools/overlay/ovl_part.c), or NULL. It has no
- * relocations and has just been read: nothing to fix up. */
-static Handle ovl_core(void)
-{
-    Handle h = GetResource('OVLY', OVL_ID_PART), core = NULL;
-    if (h != NULL && *h != NULL) {
-        HLock(h);
-        core = (Handle)((OverlayEntry)(void *)*h)(NULL, 0, NULL, NULL);
-        ReleaseResource(h);
-    }
-    return core;
-}
-#define OVL_CORE ovl_core
-#define OVL_FIX(h) ovl_call(OVL_ID_SEGSETUP, OVL_PART_FIX, (h), NULL)
-#define OVL_ROOM(h) ovl_call(OVL_ID_SEGSETUP, OVL_PART_ROOM, (h), NULL)
-#else
-Handle OVL_CORE(void);
-void OVL_FIX(Handle h);
-void OVL_ROOM(Handle h);
-#endif
-
-int ovl_back(void)
+int ovl_back(int sniff)
 {
     SetGrowZone(NULL);
-    if (gOvlCut && gBundle != NULL) OVL_ROOM(gBundle);
-    return gBundle != NULL;
+    if (gBundle == NULL) return 0;
+    return !gOvlCut || OVL_PIECES(OVL_PART_ROOM, NULL, sniff);
 }
 
-/* Called from main() while the boot disk is certainly in. */
+/* Called from main() while the boot disk is certainly in. Relocated where it
+ * is once, at load: each image is run there, and ovl_pack applies the
+ * relocations again, by the difference, to one it moves. Once per read is
+ * what makes a fixup safe. */
 void ovl_preload(void)
 {
-    if (gBundleTried) return;
-    gBundleTried = 1;
 #ifndef UNC_AT_CORE     /* probe: every Macintosh one the bundle does not fit */
     gBundle = GetResource('OVLY', OVL_ID_BUNDLE);
 #endif
     if (gBundle == NULL || *gBundle == NULL) {
-        gBundle = OVL_CORE();
+        gBundle = GetResource('OVLY', OVL_ID_FIRST);
+        if (gBundle == NULL) return;
         gOvlCut = 1;
     }
-    if (gBundle != NULL) {
-        HLock(gBundle);
-        OVL_FIX(gBundle);
-    }
+    HLock(gBundle);
+    OVL_PIECES(OVL_PART_FIX, &gBundle, 0);
 }
 
 /* Never reloads by itself. One disk read at launch is the whole of this
  * lifetime's argument, and a loader that quietly re-read the application's
  * resource fork mid-extraction would spend exactly what it exists to save —
  * on a Mac Plus with one drive, at the moment the archive's floppy is in.
- * The one exception is a bundle in pieces, above. The re-reads are ovl_reload, BETWEEN archives, and only when the Finder
+ * The one exception is a bundle in pieces, where an image is read when it is
+ * asked for. The re-reads are ovl_reload, BETWEEN archives, and only when the Finder
  * handed over more than one; and between two LAYERS, only when an envelope's
  * peek named a format the layer under it turned out not to be.
  *
@@ -174,8 +151,11 @@ void ovl_preload(void)
  * ciphers. */
 OverlayEntry ovl_image_q(short id, int expected)
 {
-    const unsigned char *e = ovl_entry(id);
-    if (e == NULL) {
+    const unsigned char *e;
+    while ((e = ovl_entry(id)) == NULL) {
+        /* In pieces it is read now, if there is room for it. */
+        if (gOvlCut && !expected && OVL_PIECES(OVL_PART_MISS, NULL, id))
+            continue;
         OVL_DIAG(if (!expected && (gPacked || gBundle == NULL))
                      gWantedAfterRelease = id);
         (void)expected;
@@ -250,7 +230,7 @@ static void ovl_pack(void)
     ovl_shared_invalidate();
 }
 
-/* What to keep is decided in the bundle, by the set's setup image, while
+/* What to keep is decided in the bundle, by the plan's image, while
  * the bundle is whole (mac/release_plan.inc.c, which says what each format
  * keeps and why): this file keeps what the plan lists. The host lane has no
  * such image and compiles the plan natively instead (tests/ovlbox), so it is
@@ -260,13 +240,10 @@ static void ovl_pack(void)
 #ifndef OVL_PLAN
 static int ovl_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 {
-    OverlayEntry e = ovl_image(OVL_ID_SEGSETUP);
     OvlArgs g;
-    if (!e) return 0;
-    g.obj = (void *)ovl_image(OVL_ID_SNIFF);
     g.in = io;
     g.len = (uint32_t)fmt;
-    return (int)e(&gOvlHost, OVL_RELEASE_PLAN, &g, out);
+    return (int)ovl_call(OVL_ID_PLAN, OVL_RELEASE_PLAN, &g, out);
 }
 #define OVL_PLAN ovl_plan
 #else
@@ -274,15 +251,15 @@ int OVL_PLAN(UncFormat fmt, UncIO *io, unsigned char *out);
 #endif
 
 /* The layer under a peeked envelope gives back what the plan kept for it
- * alone — the envelope's reader, the sniffer, the setup image that planned
+ * alone — the envelope's reader, the sniffer, the plan's image that planned
  * it — and, for a StuffIt archive, the methods its file does not use; the
- * setup image decides that and edits the directory itself, and answers
+ * plan's image decides that and edits the directory itself, and answers
  * whether what is left reads this layer (mac/release_plan.inc.c,
  * layer_fits). The host lane has no such image and compiles it natively
  * (tests/ovlbox), through OVL_LAYER. */
 #ifndef OVL_LAYER
 #define OVL_LAYER(fmt, dir) \
-    ovl_call(OVL_ID_SEGSETUP, OVL_LAYER_RELEASE, (void *)(long)(fmt), (dir))
+    ovl_call(OVL_ID_PLAN, OVL_LAYER_RELEASE, (void *)(long)(fmt), (dir))
 #else
 int OVL_LAYER(UncFormat fmt, unsigned char *dir);
 #endif
@@ -356,10 +333,9 @@ int ovl_reload(void)
         h = GetResource('OVLY', OVL_ID_BUNDLE);
         SetResLoad(true);
         if (h != NULL) ReserveMem(GetResourceSizeOnDisk(h));
-        gBundleTried = 0;
         ovl_preload();
     }
-    return ovl_back();          /* the core alone wants its room */
+    return ovl_back(1);         /* in pieces it wants its room */
 }
 
 /* Released is packed. A bundle that never loaded reads as spent too, and
@@ -367,5 +343,5 @@ int ovl_reload(void)
  * either. */
 int ovl_spent(void)
 {
-    return gPacked || (gBundleTried && gBundle == NULL);
+    return gPacked || gBundle == NULL;
 }

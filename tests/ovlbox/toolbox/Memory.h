@@ -32,8 +32,12 @@ OSErr  MemError(void);
 #endif
 typedef long (*GrowZoneUPP)(Size need);
 #define NewGrowZoneUPP(proc) (proc)
-extern GrowZoneUPP ovlbox_growzone;
+typedef struct Zone { GrowZoneUPP gzProc; } Zone, *THz;
+extern Zone ovlbox_zone;
+#define ApplicationZone() (&ovlbox_zone)
+#define ovlbox_growzone (ovlbox_zone.gzProc)
 #define SetGrowZone(proc) (ovlbox_growzone = (proc))
+long   ovlbox_freemem(void);             /* ovlbox_free, less what is held */
 #define SetCurrentA5() 0L
 #define SetA5(a5) ((void)(a5))
 void   ReserveMem(Size n);                /* the classic ResrvMem, A040 */

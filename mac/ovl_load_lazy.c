@@ -33,7 +33,7 @@
 /* Nothing is held while a dialog is up, so nothing is lent. */
 short gOvlCut;
 void ovl_lend(void) { }
-int ovl_back(void) { return 1; }
+int ovl_back(int sniff) { (void)sniff; return 1; }
 
 void ovl_preload(void)
 {

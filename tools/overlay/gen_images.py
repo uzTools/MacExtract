@@ -56,7 +56,7 @@ def rule(im, gen):
     env = ["OVL_ID=OVL_ID_%s" % im.name, "OVL_INC=" + B_.rstrip("/")]
     if shell:
         env.append('"OVL_DEFS=${OVL_SHELL_DEFS}"')
-    if im.name == "SEGSETUP":       # it relocates the others (ovl_part.inc.c)
+    if im.name == "PIECES":         # it relocates the others (ovl_part.inc.c)
         env.append("OVL_NORELOC=1")
     r = ["add_custom_command(", "    OUTPUT " + out,
          "    COMMAND ${CMAKE_COMMAND} -E env " + env[0]]

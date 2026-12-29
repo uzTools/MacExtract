@@ -457,7 +457,7 @@ def keep_sets(path=PLAN):
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
-            ("", "OVL_ID_SEGSETUP - OVL_ID_CRYPT"),
+            ("", "OVL_ID_PLAN - OVL_ID_CRYPT"),
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_UUB64", "OVL_ID_UUB64 - OVL_ID_CRYPT"),
             ("under", "OVL_ID_SIT5 - OVL_ID_CRYPT"),
@@ -514,12 +514,12 @@ def keep_sets(path=PLAN):
         out[fmt] = frozenset(keep)
     # Private File (KEEP_UNDER_SIT) is planned as an envelope that peeked a
     # classic StuffIt archive: that format's keep set, the reader of the
-    # other kind, and the sniffer and the set's setup image for the layer
+    # other kind, and the sniffer and the plan's image for the layer
     # (mac/release_plan.inc.c). Its method group is every image (above).
     for fmt, image, fl in plan_rows(text):
         if "KEEP_UNDER_SIT" in fl:
             out[fmt] = frozenset(out[fmt] | out["UNC_FORMAT_SIT"] | {
-                "OVL_ID_SIT5", "OVL_ID_SNIFF", "OVL_ID_SEGSETUP"})
+                "OVL_ID_SIT5", "OVL_ID_SNIFF", "OVL_ID_PLAN"})
     if len(out) < 15:
         raise SystemExit("run_tiers: parsed %d release rows, expected 15+"
                          % len(out))
@@ -629,7 +629,7 @@ def peek_keep(ident, path, base, keep, peek, release, ask, fmts):
     inner = next((k for k, (n, _env) in fmts.items() if n == name), None)
     if inner is None or inner not in keep or inner in peek:
         return frozenset()
-    k = set(keep[inner]) | {peek[ident], "OVL_ID_SNIFF", "OVL_ID_SEGSETUP"}
+    k = set(keep[inner]) | {peek[ident], "OVL_ID_SNIFF", "OVL_ID_PLAN"}
     if inner in release and enc == "no":
         k -= CIPHER_IMAGES
     return frozenset(k)
@@ -656,7 +656,7 @@ def check_images(builddir=os.path.join(REPO, "build", "mac")):
     for p in sorted(glob.glob(os.path.join(builddir, "ovl_*.bin"))):
         name = os.path.basename(p)[len("ovl_"):-len(".bin")]
         # the bundle and its Rez fork; the reader of its core, no image
-        if name.startswith("bundle") or name.split(".")[0] == "part":
+        if name.startswith("bundle") or name.split(".")[0] == "first":
             continue
         if "OVL_ID_" + name.upper() not in IMAGES:
             bad.append("OVL_ID_%s: %d B built, not in tools/budgets.txt"

@@ -100,8 +100,8 @@ def measure():
     images = {}
     for p in sorted(glob.glob(os.path.join(ship, "ovl_*.bin"))):
         n = os.path.basename(p)[len("ovl_"):-len(".bin")]
-        if n.startswith("bundle") or n.split(".")[0] == "part":
-            continue        # neither is an image: ovl_part reads the core
+        if n.startswith("bundle") or n.split(".")[0] == "first":
+            continue        # neither is an image (tools/overlay/mkbundle.py)
         images[n.upper()] = os.path.getsize(p)
     new = {
         "UNC_MAC_CODE_DEFAULT": m["resident"][0],

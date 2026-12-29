@@ -26,37 +26,19 @@ static const SegRunExports *gX = (const SegRunExports *)1;
 #define SX(f) (gX->f)
 
 #include "../../mac/seg_setup.inc.c"
-#include "unc_internal.h"             /* UNC_ENC_*, for the release's plan */
-#include "../../mac/ovl_load.h"
-#include "../../mac/ovl_part.inc.c"   /* before the plan, which reads with it */
-#include "../../mac/release_plan.inc.c"
-#include "../../mac/ovl_part_plan.inc.c"
 
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
-    if (which == OVL_PART_FIX) {
-        gPartHost = host;
-        part_fix((Handle)a);
-        return 0;
-    }
-    if (which == OVL_PART_ROOM) {
-        part_room((Handle)a);
-        return 0;
-    }
-    if (which == OVL_RELEASE_PLAN) {
-        const OvlArgs *g = (const OvlArgs *)a;
-        return release_plan_read(host, (OverlayEntry)g->obj, (UncFormat)g->len,
-                            (UncIO *)g->in, (unsigned char *)b);
-    }
-    if (which == OVL_LAYER_RELEASE) {
-        return layer_fits(host, (unsigned char *)b, (UncFormat)(long)a);
-    }
     if (which != OVL_SEGSETUP_RUN) return UNC_ERR_IO;
     gF = (const SegSetupFns *)b;
     gX = ((const SegSetupArgs *)a)->x;
-    {   const SegSetupArgs *s = (const SegSetupArgs *)a;
-        part_set(s->famSplit ? UNC_FORMAT_SPLIT
-                             : s->famZip ? UNC_FORMAT_ZIPSEG : s->desc->scheme);
+    {   /* What the set keeps, read before its parts are looked for, where the
+         * bundle is in pieces (mac/ovl_part_plan.inc.c). */
+        const SegSetupArgs *s = (const SegSetupArgs *)a;
+        host->call(OVL_ID_PLAN, OVL_PLAN_SET,
+                   (void *)(long)(s->famSplit ? UNC_FORMAT_SPLIT
+                                  : s->famZip ? UNC_FORMAT_ZIPSEG
+                                              : s->desc->scheme), NULL);
     }
     return SegSetup((const SegSetupArgs *)a);
 }

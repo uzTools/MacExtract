@@ -5,7 +5,7 @@
  * format is known, and keeps the rest. Which ones it keeps is decided here:
  * by format, by the envelope peek's answer under an envelope, and by the
  * archive's own directory where it says no entry is encrypted. Included by
- * tools/overlay/ovl_segsetup.c, so that the decision is in the bundle while
+ * tools/overlay/ovl_plan.c, so that the decision is in the bundle while
  * the bundle is whole — which is the only time it runs — and goes back with
  * it; the resident loader keeps only the list it is handed (DECISIONS.md
  * 2026-11-11, *the release decided in the bundle*). tests/ovlbox compiles
@@ -151,11 +151,11 @@ static const unsigned char gIsSet[UNC_FORMAT__COUNT] = {
 
 /* What the join of a set into a file calls, on a machine short of memory
  * (release_plan): the set code, the sniffer (the join's hooks, and the next
- * layer's sniff), the text image (the part search), the setup image (the
+ * layer's sniff), the text image (the part search), this image (the
  * layer's release), and last, for yEnc's sets alone, its reader. */
 static const unsigned char gJoined[] = {
     OVL_ID_SEGRUN - OVL_ID_CRYPT, OVL_ID_SNIFF - OVL_ID_CRYPT,
-    OVL_ID_TEXT - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
+    OVL_ID_TEXT - OVL_ID_CRYPT, OVL_ID_PLAN - OVL_ID_CRYPT,
     OVL_ID_YENC - OVL_ID_CRYPT
 };
 
@@ -165,11 +165,17 @@ static const unsigned char gJoined[] = {
 #define PLAN_SHORT() (FreeMem() < 128L * 1024)
 #endif
 
-/* Whether the bundle is in pieces (mac/ovl_part.inc.c). */
-#define PLAN_PART() (gPart != PART_WHOLE)
+/* Whether the bundle is in pieces, asked of the image that reads them
+ * (mac/ovl_part.inc.c) by every plan; and that image, called. */
+static unsigned char gPieces = 2;
+#define PLAN_PART() (gPieces == 1)
+#ifndef PLAN_PIECES
+#define PLAN_PIECES(host, which, a, b) \
+    ((host)->call(OVL_ID_PIECES, (which), (a), (b)))
+#endif
 
 static const unsigned char gUnnamed[] = {
-    OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_SEGSETUP - OVL_ID_CRYPT,
+    OVL_ID_SNIFF - OVL_ID_CRYPT, OVL_ID_PLAN - OVL_ID_CRYPT,
     OVL_ID_CPT - OVL_ID_CRYPT, OVL_ID_SUPERDISK - OVL_ID_CRYPT,
     OVL_ID_SDLZ - OVL_ID_CRYPT, 0, OVL_ID_CRYPTCPT - OVL_ID_CRYPT
 };
@@ -180,7 +186,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_DIAMOND - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_PLAN - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -283,6 +289,14 @@ static int32_t at_count(const OverlayHost *host, UncFormat fmt, UncIO *io)
     al.free = walk_free;
     for (i = 0; i < sizeof opt; i++) ((char *)&opt)[i] = 0;
     opt.list_only = 1;
+    if (PLAN_PART()) {      /* in pieces, the reader in the sniffer's room */
+        unsigned char t[9], *k;
+        t[0] = (unsigned char)((gKeepSet[fmt] & KEEP_IMAGE_MASK) - 1);
+        k = shared_images(t, t + 1);
+        PLAN_PIECES(host, OVL_PART_WANT, t,
+                    (void *)((k - t) | OVL_WANT_KB(16) | OVL_WANT_DROP));
+        PLAN_PIECES(host, OVL_PART_TRIM, NULL, NULL);
+    }
     if (io->seek(io->ctx, 0) < 0) return -1;
     if (((const OverlayHostFns *)host->fns)->extract_as(fmt, io, &sk, &al,
                                                         &pg, &opt) != UNC_OK)
@@ -342,9 +356,11 @@ static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
         if (gListed[grp] == MG_LISTED_ZIPSCAN) {
             m = zm;
         } else {
+            /* In pieces the dialog counted nothing, and may be gone. */
             g.len = (uint32_t)fmt;
             g.in = io;
-            m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
+            if (!PLAN_PART())
+                m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
             if (m < 0 && gListed[grp] != MG_LISTED_COUNT_ONLY)
                 m = at_count(host, fmt, io);
         }
@@ -471,7 +487,7 @@ static int32_t release_layer(const OverlayHost *host, unsigned char *bundle,
             }
         }
     }
-    dir_drop(bundle, OVL_ID_SEGSETUP);
+    dir_drop(bundle, OVL_ID_PLAN);
     shared_resync(bundle);
     return as;
 }
@@ -501,11 +517,11 @@ static unsigned long keep_row(unsigned fmt)
  * envelope's own reader, for the layer under it to give back, and from
  * out[2] the images to keep, each as an offset from 128, one per keep — an
  * image kept twice is listed twice. Returns how many, or 0 to keep the
- * whole bundle. `sniff` is whether the sniffer's image is there (non-NULL),
+ * whole bundle. `sniff` is whether the sniffer's image can be asked,
  * which answers the peek and the encryption check, called through
  * host->call so that the CRCs it uses are patched in first
  * (mac/ovl_shim.c, ovl_ready); without it every answer is UNKNOWN. */
-static int release_plan(const OverlayHost *host, OverlayEntry sniff,
+static int release_plan(const OverlayHost *host, int sniff,
                         UncFormat fmt, UncIO *io, unsigned char *out)
 {
     unsigned char *k = out + 2;
@@ -669,7 +685,7 @@ static int release_plan(const OverlayHost *host, OverlayEntry sniff,
         out[0] = (unsigned char)as;
         *k++ = (unsigned char)inner;
         *k++ = OVL_ID_SNIFF - OVL_ID_CRYPT;
-        *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
+        *k++ = OVL_ID_PLAN - OVL_ID_CRYPT;
     }
     if (row & KEEP_ZLIB) *k++ = OVL_ID_EXO - OVL_ID_CRYPT;
     if (row & KEEP_UUB64) *k++ = OVL_ID_UUB64 - OVL_ID_CRYPT;

@@ -178,6 +178,11 @@
  *             bundle before the release, in no keep set.
  *   SEGSETUP  a segmented set's setup, before the join (mac/seg_setup.inc.c).
  *   SEGRUN    a set's run-time shell code (mac/seg_run.inc.c): kept by a set.
+ *   PIECES    the bundle's first image: relocates it at launch and, where
+ *             memory is short, reads the others alone (mac/ovl_part.inc.c).
+ *   PLAN      what the release keeps (mac/release_plan.inc.c); kept by an
+ *             envelope and by a set that joins to a file, whose layer it
+ *             releases.
  *   YENC      yEnc, which nothing calls into and which calls nothing: its
  *             own image, as btoa has, for the reader of the code
  *             (DECISIONS.md 2026-12-14, *the encoding Usenet took up*).
@@ -237,7 +242,7 @@
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
-    IMAGE(SEGSETUP, 146, SHELL, "ovl_segsetup.c mac/ovl_reloc.c +mac/ovl_load.h +mac/ovl_part.inc.c +mac/ovl_part_plan.inc.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
+    IMAGE(SEGSETUP, 146, SHELL, "ovl_segsetup.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
                                 "+mac/seg_run.inc.c +unc_segment.c +mac/release_plan.inc.c " \
                                 "+unc_images.h +mac/seg_types.h +mac/fm_inline.h") \
     IMAGE(SEGRUN, 147, SHELL, "ovl_segrun.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
@@ -286,7 +291,10 @@
     IMAGE(CRYPTAES, 183, INFRA, "ovl_cryptaes.c !+unc_crypt.c") \
     IMAGE(APPLESINGLE, 184, CONTAINER, "ovl_applesingle.c $B/ovl_forwards_gen.c !fmt_applesingle.c") \
     IMAGE(HECX, 185, CONTAINER, "ovl_hecx.c $B/ovl_forwards_gen.c !fmt_hecx.c fmt_binhex_probe.c") \
-    IMAGE(DIAMOND, 186, CONTAINER, "ovl_diamond.c $B/ovl_forwards_gen.c !fmt_diamond.c fmt_diamond_set.c")
+    IMAGE(DIAMOND, 186, CONTAINER, "ovl_diamond.c $B/ovl_forwards_gen.c !fmt_diamond.c fmt_diamond_set.c") \
+    IMAGE(PIECES, 187, SHELL, "ovl_pieces.c mac/ovl_reloc.c +mac/ovl_load.h +mac/ovl_part.inc.c") \
+    IMAGE(PLAN, 188, SHELL, "ovl_plan.c +mac/ovl_load.h +mac/ovl_part_plan.inc.c " \
+                            "+mac/release_plan.inc.c +unc_images.h +unc_formats.h")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

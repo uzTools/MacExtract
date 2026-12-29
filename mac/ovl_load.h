@@ -94,16 +94,15 @@ int ovl_spent(void);
 int ovl_reload(void);
 
 /* Around a dialog, before the release: ovl_lend lets the Memory Manager take
- * most of the bundle rather than refuse the dialog an allocation, and ovl_back
- * ends that and holds room for the images the archive will want if it was
- * taken (gOvlCut), which the release then reads. ovl_back is 0 if there is no
- * bundle and no room for its core: then nothing can be opened. While gOvlCut
- * is set no image runs but the core's (the sniffer, the destination dialog,
- * the set code, a set's setup) until the setup's image has read it. Lazy:
- * nothing is held, nothing is lent. */
+ * images of the bundle rather than refuse the dialog an allocation, and
+ * ovl_back ends that and holds room for those the archive will want if any was
+ * taken (gOvlCut), which the release then reads. With `sniff`, before a file
+ * is looked at, it is 0 if there is no room for the sniffer: then nothing can
+ * be opened. While gOvlCut is set an image that is not in memory is read as it
+ * is asked for (ovl_image). Lazy: nothing is held, nothing is lent. */
 extern short gOvlCut;
 void ovl_lend(void);
-int ovl_back(void);
+int ovl_back(int sniff);
 
 /* The host the images are called with (mac/ovl_shim.c), and its `call`:
  * image `id` entered at `which`, or UNC_ERR_MEM where it cannot be had. */

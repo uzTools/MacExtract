@@ -96,7 +96,7 @@ void ovl_fixup(unsigned char *base, unsigned long size, long delta)
  * works, and the gFlushHas/gFlushCalls diagnostics below are what a run can
  * actually report: which route was taken, and how many times. Real 68020-and-up
  * silicon is MANUAL_TESTS.md's. */
-/* -1 until asked: this file is in the setup's image too
+/* -1 until asked: this file is in the loader's image too
  * (mac/ovl_part.inc.c), which may carry .data and no .bss. */
 static short gFlushRoute = -1;    /* 0 none, 1 _HWPriv, 2 FlushCodeCache */
 

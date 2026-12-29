@@ -38,7 +38,7 @@ typedef struct OverlayHost {
     const struct OverlayHostFns *fns;
 
     /* The application's own relocation and cache flush (mac/ovl_reloc.c), for
-     * the set's setup, which reads images (mac/ovl_part.inc.c). */
+     * the image that reads the others (mac/ovl_part.inc.c). */
     void (*fixup)(unsigned char *base, unsigned long size, long delta);
     void (*flush)(void);
 } OverlayHost;
@@ -84,8 +84,8 @@ typedef int32_t (*OverlayEntry)(const OverlayHost *host, int32_t which,
  * same table for the build. */
 #include "unc_images.h"
 #define OVL_ID_BUNDLE        128
-#define OVL_ID_PART          127  /* reads the bundle's core, where the bundle does
-                                   * not fit (tools/overlay/ovl_part.c); in no bundle */
+#define OVL_ID_FIRST         127  /* the bundle's directory and its first image, where
+                                   * the bundle does not fit (tools/overlay/mkbundle.py) */
 #define OVL_ID_ENUM(name, id, role, files) OVL_ID_##name = id,
 #define OVL_ID_COUNT(name, id, role, files) + 1
 enum { UNC_IMAGES(OVL_ID_ENUM) };
@@ -135,9 +135,8 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
                                     * in head, len) */
 #define OVL_ABK_EXTRACT        67
 #define OVL_TOME_EXTRACT       68
-#define OVL_RELEASE_PLAN       69  /* what the eager release keeps, in the set's
-                                    * setup image: a = OvlArgs* (obj the sniffer's
-                                    * entry, in io, len the format), b = the plan
+#define OVL_RELEASE_PLAN       69  /* what the eager release keeps, in the plan's
+                                    * image: a = OvlArgs* (in io, len the format), b = the plan
                                     * (mac/release_plan.inc.c); returns its length */
 #define OVL_SITSEG_EXTRACT     70
 #define OVL_DDSEG_EXTRACT      71
@@ -191,11 +190,27 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_DIAMOND_EXTRACT   107
 #define OVL_SPLIT_HEAD        108  /* unc_asdgseg_head, unc_fragseg_head: a = OvlArgs* as
                                     * OVL_MIMESEG_HEAD's; the desc's scheme says which */
-#define OVL_PART_ROOM         109  /* the bundle's core is in memory alone: hold room
-                                    * for the images after it; a = the bundle's Handle
-                                    * (mac/ovl_part.inc.c) */
-#define OVL_PART_FIX          110  /* the bundle, just read, relocated where it is: a = its
-                                    * Handle. Run before any image is, this one's included */
+/* mac/ovl_part.inc.c, the bundle's first image. */
+#define OVL_PART_ROOM         109  /* a dialog took part of the bundle: the sniffer read if
+                                    * it is gone and b is not 0, and room held for the
+                                    * images an archive will want; returns 0 if there is
+                                    * no room for the sniffer */
+#define OVL_PART_FIX          110  /* the bundle, just read, relocated where it is: a = where
+                                    * its Handle is kept, which a move changes. Run before
+                                    * any other image is */
+#define OVL_PART_MISS         111  /* an image that is not in memory, read: b = its id */
+#define OVL_PART_WANT         112  /* a list of images, read: a = their offsets from 128,
+                                    * b = how many, or'd with the next four */
+#define OVL_WANT_DROP      0x100L  /* what is after the plan's image may go for them */
+#define OVL_WANT_ALL       0x200L  /* nothing is read if they do not all fit */
+#define OVL_WANT_HERE      0x400L  /* nothing is read: are they here? */
+#define OVL_WANT_KB(n) ((long)(n) << 16)    /* left free beside them */
+#define OVL_PART_TRIM         113  /* the room held, given back */
+#define OVL_PART_STATE        114  /* 1 if the bundle is not whole */
+#define OVL_PART_DONE         115  /* the dialogs' layouts, held since the bundle was
+                                    * cut, are purgeable again */
+#define OVL_PLAN_SET          116  /* what a set keeps, read before its setup looks for
+                                    * parts: a = its scheme (mac/ovl_part_plan.inc.c) */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

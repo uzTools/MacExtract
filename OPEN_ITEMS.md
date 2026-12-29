@@ -199,14 +199,14 @@ for*). Left:
 
 ## The bundle on a 512Ke
 
-**7,512 B of growth are left** before the destination dialog has too little
+**5,484 B of growth are left** before the destination dialog has too little
 memory on a 512Ke under System 6.0.8 (`tools/check_app_size.py`, which fails
 then; DECISIONS.md 2026-12-28, *the 1,224 bytes a 512Ke had left* and *the
 switches zlib lost in the bundle*). A format costs 2 to 9 KB. INITs
 and drivers come off the same figure, which is a stripped System's. Past it
-nothing bombs: the dialog borrows the decoders' memory, and those the archive
-wants are read once it is known, on one floppy drive a swap (DECISIONS.md
-2026-12-28, *the decoders read once the archive is known*).
+nothing bombs: the dialog borrows the bundle's last images, and one the archive
+wants is read again once it is known, on one floppy drive a swap (DECISIONS.md
+2026-12-29, *no more memory than one image at a time*).
 
 **What would close it: the decoders' images packed in the bundle.** Not
 started. Sizes are ESTIMATES, a cost model and no packer, for the 221,516 B of

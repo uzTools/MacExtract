@@ -2660,13 +2660,15 @@ less, as INITs and drivers do. System 6.0.8 grows its own by some 11 KB on a
 patches, or a heap an INIT has broken up.
 
 **`-D UNC_AT_PIECES`** marks on the desktop's last lines which images were read
-alone, a black byte a column: an image's id less 128, 60 the core read alone at
-launch, 61 a bundle a dialog cut, 62 room held for the whole bundle, 63 for
-less (`mac/ovl_part.inc.c`). Nothing else on the screen says the bundle is in
-pieces. **`-D UNC_AT_CORE`** never reads the whole bundle, whatever the memory:
-any sweep then runs every archive in pieces. For `onedrive.py`, whose 4 MB are
-never short, lower the application's `'SIZE'` in the MacBinary (300 KB is the
-core alone).
+alone, a black byte a column: an image's id less 128, 61 a launch that did not
+read the whole bundle, 62 images dropped to make room, 63 one there was no room
+for (`mac/ovl_part.inc.c`). Nothing else on the screen says the bundle is in
+pieces. **`-D UNC_AT_CORE`** never reads the whole bundle, whatever the memory,
+but what runs before an archive's format is known; **with `-D UNC_AT_TIGHT`** as
+well, its first image alone, and every step drops what the last was done with:
+any sweep then runs every archive the way the smallest heap does. For
+`onedrive.py`, whose 4 MB are never short, lower the application's `'SIZE'` in
+the MacBinary (300 KB does not hold the bundle).
 
 **`--named zip` needs a fixture larger than 64 KB.** `zip -s 64k` marks an
 archive split whatever its size, so a smaller payload makes one `Aset.zip` and

@@ -1,7 +1,7 @@
 /* ovlbox_plan.c — the eager release's plan, compiled into the host lane.
  *
- * On the Macintosh the plan runs in the set's setup image
- * (tools/overlay/ovl_segsetup.c), which is Toolbox code that only the
+ * On the Macintosh the plan runs in an image of its own
+ * (tools/overlay/ovl_plan.c), which is Toolbox code that only the
  * Retro68 build makes, so this lane has no such image to call. The loader
  * reaches the plan through OVL_PLAN, which this lane defines as
  * ovlbox_plan: the same source, mac/release_plan.inc.c, compiled here and
@@ -28,39 +28,28 @@ static void peek_free(void *ctx, void *ptr)
 
 int ovlbox_short;                 /* a 512 KB heap: PLAN_SHORT */
 #define PLAN_SHORT() ovlbox_short
-/* The bundle in pieces, which the Macintosh runs in the same image and in
- * tools/overlay/ovl_part.c. FreeMem is the harness's own answer here. */
+/* The image that reads the others (tools/overlay/ovl_pieces.c) and the plan's
+ * own part of it, compiled here too. */
 #include "Files.h"
 #include "Resources.h"
 #include "ovlbox.h"
-#define FreeMem() ovlbox_free
+/* The sink test has a FreeMem of its own, the engine's. */
+#define FreeMem() ovlbox_freemem()
 #include "ovl_part.inc.c"
+int ovlbox_pieces(int32_t which, void *a, long b);
+#define PLAN_PIECES(host, which, a, b) \
+    ((void)(host), ovlbox_pieces((which), (a), (long)(b)))
 #include "release_plan.inc.c"
 #include "ovl_part_plan.inc.c"
 
 static const OverlayHost *ovlbox_host(void);
-void ovlbox_fix(Handle h);
-void ovlbox_fix(Handle h)
+int ovlbox_pieces(int32_t which, void *a, long b)
 {
-    /* A bundle just read: the image this stands for is fresh with it. */
-    gPart = PART_WHOLE;
-    gPartAt = 1;
-    gPartHost = ovlbox_host();
-    part_fix(h);
+    return (int)part_main(&gOvlHost, which, a, (void *)b);
 }
-Handle ovlbox_core(void);
-Handle ovlbox_core(void)
-{
-    return ovlbox_no_room == 1 ? NULL : part_core();
-}
-void ovlbox_room(Handle h);
-void ovlbox_room(Handle h)
-{
-    part_room(h);
-}
-/* What a set's setup reads ahead (tools/overlay/ovl_segsetup.c). */
+/* What a set's setup asks (tools/overlay/ovl_segsetup.c). */
 void ovlbox_part_set(UncFormat scheme);
-void ovlbox_part_set(UncFormat scheme) { part_set(scheme); }
+void ovlbox_part_set(UncFormat scheme) { part_set(ovlbox_host(), scheme); }
 
 /* The host the plan calls images with. Where no image can be called — the
  * loader test natively, and with the shipped (Retro68) images under qemu,
@@ -100,8 +89,7 @@ unsigned ovlbox_plan_uses(short id)
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out);
 int ovlbox_plan(UncFormat fmt, UncIO *io, unsigned char *out)
 {
-    return release_plan_read(ovlbox_host(), ovl_image(OVL_ID_SNIFF), fmt, io,
-                             out);
+    return release_plan_read(ovlbox_host(), fmt, io, out);
 }
 
 /* The plan and the layer release with a host that answers what the test
@@ -131,7 +119,7 @@ int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
 int ovlbox_plan_answers(UncFormat fmt, UncIO *io, unsigned char *out,
                         int32_t dest)
 {
-    return release_plan(ans_host(dest, -1), NULL, fmt, io, out);
+    return release_plan(ans_host(dest, -1), 0, fmt, io, out);
 }
 
 int32_t ovlbox_layer_answers(UncIO *io, unsigned char *dir, int32_t track);
@@ -233,7 +221,7 @@ int ovlbox_golden_plan(UncFormat fmt, int sniff, int peek_as, int peek_enc,
     fns.extract_as = g_extract;
     h.call = g_call;
     h.fns = (const struct OverlayHostFns *)&fns;
-    return release_plan(&h, sniff ? g_sniff : NULL, fmt, io, out);
+    return release_plan(&h, sniff, fmt, io, out);
 }
 
 /* The layer release over a directory of every image, two keeps each:

@@ -73,6 +73,8 @@ static OverlayEntry ovl_ready(short id)
     unsigned m, bit = 1;
     short v = OVL_ID_CRC32;
     if (e == NULL) return NULL;
+    /* In pieces an image may have gone and come back elsewhere: every time. */
+    if (gOvlCut) gShared = 0;
     m = ((const unsigned char *)(const void *)e)[2] & ~(unsigned)gShared;
     for (; m != 0; v++, bit <<= 1) {
         OverlayEntry sh;

@@ -3073,12 +3073,12 @@ Four lanes, in one script, ~65 s, plus `--shipped-only` as variant 3d:
 
 | lane | what it grades |
 |---|---|
-| the images | eighteen format images plus three shell images (destdlg, segsetup, segrun), from `tools/overlay/images.py`'s inventory, read out of `src/unc_images.h` (since 2026-12-21; `mac/CMakeLists.txt` before), from which the build's image rules are generated too, so an image cannot exist in the build and be missing here; the script derives the count from `images.py` (`NIMG`) and asserts no number (measured 2026-12-14; the "count has to be raised with each new image" this row used to carry is withdrawn). The shell images are Toolbox code, Retro68's only, and counted by the shipped lane alone |
+| the images | eighteen format images plus five shell images (destdlg, segsetup, segrun, pieces, plan), from `tools/overlay/images.py`'s inventory, read out of `src/unc_images.h` (since 2026-12-21; `mac/CMakeLists.txt` before), from which the build's image rules are generated too, so an image cannot exist in the build and be missing here; the script derives the count from `images.py` (`NIMG`) and asserts no number (measured 2026-12-14; the "count has to be raised with each new image" this row used to carry is withdrawn). The shell images are Toolbox code, Retro68's only, and counted by the shipped lane alone |
 | the loader | both lifetimes, natively under ASan+UBSan and big-endian under `qemu-m68k`: read counts, keep and release per format (including that a StuffIt release gives `ovl_zipold` back), the `wa`/`kf`/`rf`/`fc`/`fn` probe fields, and **every relocation in every image checked against the raw file's own trailer at the address the image runs at** — including a kept image moved down in the bundle's block, relocated by the difference of two addresses |
 | the ciphers' images | `tools/synth_crypt.py`'s archive of each cipher but StuffIt classic's (eight: StuffIt 5, PackIt's two, Compact Pro, ARC, zip's traditional cipher and AES at two key lengths), extracted with `$MACSINK_PASSWORD` through the images under `qemu-m68k`, both lifetimes, and compared with the resident build's extraction with the same password, which must succeed: so an image that the release did not keep (CRYPT passes a cipher on to the image that holds it, and a missing one answers UNC_ERR_MEM) differs from it. Under `--mutate`, each cipher image's keep is removed in turn and the archive that needs it must come out different, one that does not unchanged. **Cannot see:** StuffIt classic, whose `'MKey'` the shell reads from a resource fork (`interactive.py --password --password-kind sit`, `sit-bin`) |
 | extraction | the sink suite's fixture list, extracted THROUGH the images under `qemu-m68k` and compared with the oracle manifests by `tools/check_mac_sink.py`: **23 fixtures, byte-exact, in both lifetimes** (measured 2026-12-14; the row said 20), including `synth-exo-zip-implode.zip` (the only run zip method 6 gets through its own image). **The only check that zip KEEPS `ovl_zipold`**: with that keep removed, the eager lane fails on `derived-MUSFMT10.ZIP` (bent by hand once; not a `--mutate` break) |
 | one per image | 21 fixtures reaching sixteen of the eighteen format images (measured 2026-12-14; not reached: `ovl_spacesaver`, no SpaceSaver fixture in the list, and the ciphers' images, which the next row reaches; the old "sixteen of the seventeen" is not re-checked) (every one runs the sniffer's, released before the decoder's is called; `shrink-wild-BBA.zip` and `reduce-wild-fractlan.zip` for `ovl_zipold`), each compared with the RESIDENT build of the same engine — the only oracle for an image no manifest covers (SuperDisk!, btoa, MIME, AppleLink). Exit status is compared too |
-| in pieces | every format's release out of a bundle a dialog cut and out of the core alone, natively and under `qemu-m68k`: the images it keeps out of a whole bundle, the file's bytes, relocated where they are, each read once out of a mock resource fork (24 formats; the 19 that keep the whole bundle keep what the next layer needs). The three extraction lanes run a third time with no room for the bundle (`$OVLBOX_PIECES`). **Cannot see:** whether a locked block grows, what purges a layout, or a floppy swap (`tools/vmac/README.md`, `UNC_AT_PIECES`, `UNC_AT_CORE`) |
+| in pieces | every format's release out of a bundle lent in part to a dialog, lent whole, not read at launch, and in a heap of 86,000 B, natively and under `qemu-m68k`: the images it keeps out of a whole bundle, the file's bytes, relocated where they are, out of a mock resource fork; an envelope may keep its own reader and plan its layer afresh instead. The three extraction lanes run twice more in a heap of 170,000 B and of 62,000 B, images alone (`$OVLBOX_PIECES`), the second of which holds the sniffer or the decoders and not both. **Cannot see:** whether a locked block grows, what purges a layout, a floppy swap, or the loader and the plan as images: both are compiled in (`tools/vmac/README.md`, `UNC_AT_PIECES`, `UNC_AT_CORE`, `UNC_AT_TIGHT`) |
 | the SHIPPED images (`--shipped-only`, `ci.sh` variant 3d) | the same loader against the images **Retro68** just built — the bytes `dist/` ships — in both lifetimes: found, relocated, kept, released. The only check on the bundle's own directory and on **30 relocations across six images** (the m68k-linux build emits 15 in one). They cannot be CALLED: a Retro68 image entered from an m68k-linux host binary segfaults (measured) |
 
 **The mock is harsher than a Macintosh, deliberately**
@@ -3086,11 +3086,11 @@ Four lanes, in one script, ~65 s, plus `--shipped-only` as variant 3d:
 every block's last byte abuts a guard page; a released resource is really
 gone, the next `GetResource` counted as a fresh read.
 
-**Made to fail, every run.** `--mutate` breaks the loader fifteen ways and
+**Made to fail, every run.** `--mutate` breaks the loader seventeen ways and
 requires each to be caught, among them: the delta dropped, the trailer's table
 mislocated, a kept copy relocated by its own address, the bundle fixup not
 flushing, an image read alone from the wrong place, not relocated or not
-counted, the lazy loader not locking, the shared images not kept (in the plan);
+counted, what is done with not dropped, the lazy loader not locking, the shared images not kept (in the plan);
 it also breaks the plan's table eleven ways and each cipher image's keep seven
 ways (the archive that needs the image must come out differently, one that does
 not unchanged).
@@ -3108,8 +3108,8 @@ emulator tiers cover these):
 - **No Resource Manager**: no purging, and a resource map only as
   `mac/ovl_part.inc.c` reads it from a made-up file.
 - **Not the release's plan as an image.** The Macintosh decides what a
-  release keeps in the set's setup image (`mac/release_plan.inc.c`, in
-  `ovl_segsetup`), which only Retro68 builds; this lane compiles the same
+  release keeps in the plan's image (`mac/release_plan.inc.c`, in
+  `ovl_plan`), which only Retro68 builds; this lane compiles the same
   source into its binaries (`tests/ovlbox/ovlbox_plan.c`, through
   `OVL_PLAN`), and under `qemu-m68k` that plan asks the real sniffer image
   for its peek (DECISIONS.md 2026-11-11, *the release decided in the

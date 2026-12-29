@@ -72,8 +72,9 @@ What it CANNOT see:
   * library code: memcpy, memset and libgcc's arithmetic (__mulsi3,
     __divsi3...) are charged the frames in LIBRARY below, read off
     their disassembly, not compiled here.
-  * the three shell images (ovl_destdlg, ovl_segsetup, ovl_segrun): the
-    dialogs and the set code they hold run from the shell, not under the
+  * the shell images (ovl_destdlg, ovl_segsetup, ovl_segrun, ovl_pieces,
+    ovl_plan): the dialogs, the set code, the reader of the others and the
+    release's plan run from the shell, not under the
     engine, and are not compiled here; the run lists the calls into them it did not follow.
   * a fact EDGE_RULES gets wrong. Each rule removes paths; a wrong one
     removes real ones, and nothing here can tell.
@@ -207,8 +208,8 @@ CLASSES = {
     "comment": [SH + "macextract_mac.c:sink_comment"],
     "set_info": [SH + "macextract_mac.c:sink_set_info"],
     # UncAlloc, and zlib's own pair (unc_inflate.c installs unc_z*)
-    # The release's peek allocator is the set's setup image's since
-    # 2026-11-11 (mac/release_plan.inc.c), which is not compiled here; it
+    # The release's peek allocator is an image's since 2026-11-11, the
+    # plan's now (tools/overlay/ovl_plan.c), which is not compiled here; it
     # runs before the engine, and calls NewPtr and nothing else.
     "alloc": [SH + "macextract_mac.c:mal_alloc"],
     "free": [SH + "macextract_mac.c:mal_free"],
@@ -450,12 +451,10 @@ NOT_FOLLOWED = {
                                 "UNC_AT_STACK builds",
     "HideInvisible@ovl_segrun.c": "a Standard File filter, handed to the "
                                   "ROM, not called",
-    "e@ovl_load_eager.c": "the release's plan, in the set's setup image "
-                          "(ovl_segsetup), not compiled here; it runs "
-                          "before the engine",
-    "OverlayEntry@ovl_load_eager.c": "the reader of the bundle's core "
-                          "(ovl_part), not compiled here; it runs at launch "
-                          "or between two layers, before the engine",
+    "OverlayEntry@ovl_load_eager.c": "the image that relocates the bundle and "
+                          "reads it in pieces (ovl_pieces), not compiled "
+                          "here; it runs before the engine, or under the "
+                          "plan's listing of an archive's headers",
 }
 # Address-taken functions no class needs to list: (file the address is
 # taken in, regex on the function's name, why).

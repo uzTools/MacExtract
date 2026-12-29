@@ -382,11 +382,13 @@ void HLock(Handle h) { (void)h; }
 /* The bundle in pieces (mac/ovl_part.inc.c), which this test never is. */
 #include "Files.h"
 #include "Resources.h"
-int ovlbox_no_room;
-long ovlbox_free;
+Zone ovlbox_zone;
+short gOvlCut;
+long ovlbox_freemem(void) { return 0; }
 Size GetHandleSize(Handle h) { (void)h; return 0; }
 void SetHandleSize(Handle h, Size n) { (void)h; (void)n; }
 void ReserveMem(Size n) { (void)n; }
+void DetachResource(Handle h) { (void)h; }
 OSErr PBReadSync(ParamBlockRec *pb) { (void)pb; return -39; }
 unsigned long ovl_be32(const unsigned char *p) { (void)p; return 0; }
 unsigned short ovl_be16(const unsigned char *p) { (void)p; return 0; }

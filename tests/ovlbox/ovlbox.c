@@ -55,7 +55,7 @@
 #include "toolbox/Dialogs.h"
 
 long ovlbox_reads, ovlbox_flushes, ovlbox_moves, ovlbox_handles;
-GrowZoneUPP ovlbox_growzone;
+Zone ovlbox_zone;
 long ovlbox_reserves, ovlbox_reserved;
 
 static int gShuffle = 1;
@@ -181,7 +181,8 @@ static void blk_free(Blk *b)
 
 /* ---- Memory Manager ------------------------------------------------- */
 
-long ovlbox_above;
+long ovlbox_above, ovlbox_free = 1L << 20;
+long ovlbox_freemem(void) { return ovlbox_free > gLive ? ovlbox_free - gLive : 0; }
 Handle NewHandle(Size n)
 {
     Blk *b = blk_new(n, n + (Size)ovlbox_above, -1);
@@ -207,6 +208,7 @@ void SetHandleSize(Handle h, Size n)
 {
     Blk *b = blk_of(h);
     if (b == NULL || n > b->cap) return;     /* said nowhere, as on a 64K ROM */
+    if (n > b->size && (long)(n - b->size) > ovlbox_freemem()) return;
     if (n > b->size) { gLive += (long)(n - b->size); b->size = n; return; }
     memset(b->cell + n, 0xA5, (size_t)(b->size - n));
     gLive -= (long)(b->size - n);
@@ -358,8 +360,8 @@ Handle GetResource(ResType type, short id)
             gUnloadedId = id;
             return (Handle)&gUnloadedCell;
         }
-        if (ovlbox_no_room) return NULL;
-        b = blk_new((Size)r->len, (Size)r->len, id);
+        if (ovlbox_no_room == 1 || (ovlbox_no_room && id == 128)) return NULL;
+        b = blk_new((Size)r->len, (Size)(r->len + ovlbox_above), id);
         if (b == NULL) return NULL;
         memcpy(b->cell, r->bytes, r->len);
         r->open = b;
@@ -375,7 +377,7 @@ Handle GetResource(ResType type, short id)
  * Source: Inside Macintosh I, The Resource Manager, *Format of a Resource
  * File*. */
 #define FILE_DATA 256
-long ovlbox_filereads, ovlbox_free = 1L << 20;
+long ovlbox_filereads;
 static unsigned char *gFile;
 static long gFileLen;
 static unsigned char *put(unsigned char *p, unsigned long v, int n)
@@ -418,7 +420,7 @@ OSErr PBReadSync(ParamBlockRec *pb)
         pb->ioParam.ioPosMode != fsFromStart || at < 0 || n < 0 ||
         at + n > gFileLen) return -39;
     memcpy(pb->ioParam.ioBuffer, gFile + at, (size_t)n);
-    if (n > 12) ovlbox_filereads++;
+    if (n > 96) ovlbox_filereads++;
     return 0;
 }
 

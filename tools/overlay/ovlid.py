@@ -35,7 +35,7 @@ def resolve(name):
     if not name.startswith("OVL_ID_"):
         raise SystemExit("ovlid: %r is not an OVL_ID_* name — "
                          "src/unc_images.h is where the number lives" % name)
-    if name in ("OVL_ID_BUNDLE", "OVL_ID_PART"):   # not images: overlay.h's
+    if name in ("OVL_ID_BUNDLE", "OVL_ID_FIRST"):   # not images: overlay.h's
         with open(HDR) as f:
             m = re.search(r"^#define\s+%s\s+(\d+)" % name, f.read(), re.M)
         return int(m.group(1))

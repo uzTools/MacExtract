@@ -78,7 +78,7 @@ def problems(root=ROOT, text=None):
             out.append("%s: a shell image links no host forwards" % r.name)
         if r.role in ("CONTAINER", "METHOD", "VECTOR") and not [g for g in gen if "forwards" in g]:
             out.append("%s: no host forwards file" % r.name)
-    for want, n in (("SHELL", 3),):
+    for want, n in (("SHELL", 5),):
         if len(roles.get(want, [])) != n:
             out.append("%d %s images, expected %d"
                        % (len(roles.get(want, [])), want, n))

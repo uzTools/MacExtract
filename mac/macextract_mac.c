@@ -4347,7 +4347,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             go = AskDest(&outVol, kind, extractedAs, refNum, fileSize, inVol);
 #ifdef UNC_AT_OVERLAY
             /* Cancelled, what was lent stays so for the Open dialog. */
-            if (go) go = ovl_back();
+            if (go) go = ovl_back(0);
 #ifdef UNC_SHELL_IMAGES
             if (go && x) x = SegRun();
 #endif
@@ -4418,9 +4418,8 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
 #ifdef UNC_SHELL_IMAGES
                 /* The setup is read from the bundle at launch and given
                  * back with it before the budget (ovl_segsetup.c). */
-                {   OverlayEntry e = ovl_image(OVL_ID_SEGSETUP);
-                    r = e ? (int)e(NULL, OVL_SEGSETUP_RUN, &sa,
-                                   (void *)&gSegSetupFns) : UNC_ERR_MEM; }
+                r = (int)ovl_call(OVL_ID_SEGSETUP, OVL_SEGSETUP_RUN, &sa,
+                                  (void *)&gSegSetupFns);
 #else
                 r = SegSetup(&sa);
 #endif
@@ -5350,7 +5349,7 @@ int main(void)
     gHasWNE = *(const short *)0x028EL > 0 && TrapAvailable(_WaitNextEvent);
 #ifdef UNC_AT_OVERLAY
     { extern void ovl_preload(void); ovl_preload(); }   /* while the boot disk is in */
-    ovl_back();                 /* no dialog here: room, if it is the core alone */
+    ovl_back(1);                /* no dialog here: the sniffer, if it is in pieces */
 #endif
     StackMark(&gStkInit);
 
@@ -7306,7 +7305,7 @@ int main(void)
 #ifdef UNC_AT_OVERLAY
         /* No decoders, and no room for them: said, where the next dialog
          * would have bombed. What they took is free for the alert. */
-        if (!ovl_back()) {
+        if (!ovl_back(1)) {
     noMemory:
             StopAlert(kNoMemoryALRT, NULL);
             break;
