@@ -93,7 +93,7 @@ static struct {
 #define LM_TICKS     (*(volatile unsigned long *)0x16AL)
 #define COUNT_STACK  8192L      /* the count's stack */
 /* The count takes only what is free, and leaves this: an allocation refused
- * would have the bundle's tail given to it (mac/ovl_load_eager.c, ovl_grow),
+ * would have the bundle's tail given to it (mac/ovl_part.inc.c, part_lend),
  * and with it the reader that is counting. */
 #define COUNT_FITS(n) (MaxBlock() >= (long)(n) + 512)
 #define COUNT_SLICE  3UL        /* ticks of counting per null event */
@@ -530,7 +530,7 @@ static void CountLost(void)
  * and once when it ends. */
 static void CountIdle(DialogPtr d)
 {
-    if (*S.a->cut) CountLost();
+    if (*S.a->cut > 1) CountLost();
     if (S.co == 0) {
         if (S.kind) CountStart();
         else S.co = 2;          /* nothing to count: written once */
@@ -552,7 +552,7 @@ static void CountIdle(DialogPtr d)
  * engine unwinding as from any abort, and gives its memory back. */
 static void CountEnd(void)
 {
-    if (*S.a->cut) CountLost();
+    if (*S.a->cut > 1) CountLost();
     S.stop = 1;
     while (S.co == 1) CountSlice();
     if (S.stack) { DisposePtr(S.stack); S.stack = NULL; }
@@ -886,7 +886,7 @@ static int32_t Ask(OvlDestArgs *a)
     S.step = 0;
     S.a = a;
     S.lastDisk = 0;
-    S.kind = *a->cut ? 0 : a->kind;     /* no reader here to count with */
+    S.kind = *a->cut > 1 ? 0 : a->kind;     /* no reader here to count with */
     S.co = S.stop = S.shown = S.enough = S.paused = S.read = 0;
     S.modseen = S.encseen = S.counted = 0;
     S.mseen = 0;

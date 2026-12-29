@@ -39,7 +39,7 @@ extern long ovlbox_flushes;      /* HWPriv/FlushCodeCache calls             */
 extern long ovlbox_moves;        /* relocatable blocks moved by the mock    */
 extern long ovlbox_handles;      /* handles currently allocated             */
 extern long ovlbox_reserves;     /* ReserveMem calls                        */
-extern long ovlbox_reserved;     /* ...and the size the last one asked for  */
+extern long ovlbox_reserved;     /* ...and the most one of them asked for   */
 extern long ovlbox_alerts;       /* StopAlert calls                         */
 extern int  ovlbox_no_room;      /* 1: GetResource finds no memory; 2: none for
                                   * the bundle, but for its first image     */

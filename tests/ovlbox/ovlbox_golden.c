@@ -384,6 +384,10 @@ void HLock(Handle h) { (void)h; }
 #include "Resources.h"
 Zone ovlbox_zone;
 short gOvlCut;
+void BlockMoveData(const void *src, void *dst, Size n)
+{
+    (void)src; (void)dst; (void)n;
+}
 long ovlbox_freemem(void) { return 0; }
 Size GetHandleSize(Handle h) { (void)h; return 0; }
 void SetHandleSize(Handle h, Size n) { (void)h; (void)n; }

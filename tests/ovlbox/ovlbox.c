@@ -250,7 +250,11 @@ OSErr MemError(void) { return 0; }
  * the bundle's size before reading it again. What the reservation DOES is
  * measured on the Macintosh (DECISIONS.md 2026-10-12, *the reload that the
  * list needs*). */
-void ReserveMem(Size n) { ovlbox_reserves++; ovlbox_reserved = (long)n; }
+void ReserveMem(Size n)
+{
+    ovlbox_reserves++;
+    if ((long)n > ovlbox_reserved) ovlbox_reserved = (long)n;
+}
 
 /* The loader's one alert (Dialogs.h); counted, never shown. */
 long ovlbox_alerts;

@@ -390,7 +390,7 @@ echo "overlay-host: $encgraded encrypted archive(s) decrypted through the cipher
 # here rather than discovered about it later (CLAUDE.md, *Traps*).
 # ---------------------------------------------------------------------------
 if [ "$1" = "--mutate" ]; then
-    echo "overlay-host: can it fail? seventeen breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
+    echo "overlay-host: can it fail? twenty-seven breaks in the loader, eleven in the plan's table, seven in what an encrypted archive needs"
     MUT=$B/mut
     # <name> <manifest> <file> <old> <new>
     #
@@ -412,7 +412,8 @@ if [ "$1" = "--mutate" ]; then
             mac/ovl_shim.c tests/ovlbox/ovlbox_seghooks.c $MUT/ovl_reloc.c $MUT/ovl_load_eager.c \
             $RESIDENT_SRC -o $B/mut_bin" 2>$B/cc.log \
             || { grep -v multi-char $B/cc.log | head; fail "building mutant $name"; }
-        if OVLBOX_IMAGES=$man $B/mut_bin $IMG >$B/mut.log 2>&1; then
+        # A break can have the loader ask for ever; the test takes a second.
+        if OVLBOX_IMAGES=$man timeout 60 $B/mut_bin $IMG >$B/mut.log 2>&1; then
             echo "  NOT CAUGHT: $name" >&2
             sed -n '1,12p' $B/mut.log >&2
             fail "the loader test passed with '$name' broken"
@@ -444,19 +445,45 @@ if [ "$1" = "--mutate" ]; then
     gPartHost->flush();" "(long)p);
     }"
     # The bundle lent to a dialog (DECISIONS.md 2026-12-28 and 2026-12-29).
-    pieces "the loan cuts into the image before" ovl_load_eager.c \
-        "end = (long)ovl_be32(e + 4);" "end = (long)ovl_be32(e + 4) - 4;"
+    pieces "the loan cuts into the image before" ovl_part.inc.c \
+        "        end = ovl_be32(e + 4);" "        end = ovl_be32(e + 4) - 4;"
+    pieces "an image is lent before the room held" ovl_part.inc.c \
+        "GetHandleSize(gPart) <= end) {" "GetHandleSize(gPart) > 0) {"
     pieces "the sniffer that was lent is not read again" ovl_load_eager.c \
         "OVL_PIECES(OVL_PART_ROOM, NULL, sniff)" "1"
     pieces "the room held leaves nothing beside it" ovl_part.inc.c \
         "FreeMem() - PART_BESIDE" "FreeMem()"
     pieces "an image read from beside its place in the file" ovl_part.inc.c \
-        "gPartAt + (long)ovl_be32(ent + 4), PART_DIR + dst" \
-        "gPartAt + (long)ovl_be32(ent + 4) + 4, PART_DIR + dst"
+        "gPartAt + (long)ovl_be32(ent + 4), PART_DIR + at" \
+        "gPartAt + (long)ovl_be32(ent + 4) + 4, PART_DIR + at"
     pieces "an image read alone is not relocated" ovl_part.inc.c \
-        "        gPartHost->fixup(b + dst, len, (long)(b + dst));" ""
+        "part_unpack(b + at, b + dst, size);
+    gPartHost->fixup(b + dst, size, (long)(b + dst));" \
+        "part_unpack(b + at, b + dst, size);"
     pieces "an image read alone is not counted" ovl_part.inc.c \
-        "        b[1]++;" ""
+        "    b[1]++;
+    return 1;" "    return 1;"
+    # The decoders packed in the bundle (DECISIONS.md 2026-12-29).
+    pieces "an offset one short" ovl_part.inc.c "c >> 1) + 1;" "c >> 1);"
+    pieces "a kept image unpacked and not relocated" ovl_part.inc.c \
+        "            gPartHost->fixup(b + dst, size, (long)(b + dst));" ""
+    pieces "a ready image moved and not relocated" ovl_part.inc.c \
+        "if (full == 0) gPartHost->fixup" "if (0) gPartHost->fixup"
+    pieces "a packed image unpacked over its own bytes" ovl_part.inc.c \
+        "at = (unsigned long)GetHandleSize(gPart) & ~3UL;" \
+        "at = part_past(w - 12);"
+    pieces "the block ends short of its last image's aligned end" ovl_part.inc.c \
+        "part_grow(PART_ALIGN(dst + size), 0)" "part_grow(dst + size, 0)"
+    pieces "what was unpacked is still listed packed" ovl_part.inc.c \
+        "        b[1]--;" ""
+    pieces "no room is held for a decoder" ovl_part.inc.c \
+        "    if (n == PART_ALL) part_hold();" ""
+    pieces "the release does not unpack what it keeps" ovl_part_plan.inc.c \
+        "        plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | OVL_WANT_DROP);" ""
+    pieces "a set's join is not made ready beside a whole bundle" \
+        ovl_part_plan.inc.c \
+        "    return plan_want(host, t, shared_images(t, k), OVL_WANT_ALL);" \
+        "    return 1;"
     pieces "a bundle in pieces says it is whole" ovl_part.inc.c \
         "r = PART_HERE != PART_ALL;" "r = 0;"
     pieces "what is done with is not dropped" ovl_part.inc.c \

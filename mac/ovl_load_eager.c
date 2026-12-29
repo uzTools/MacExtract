@@ -27,7 +27,8 @@ short         gPeeked;          /* the format the peek named. Not static:
                                  * tests/ovlbox sets it, having no peek */
 
 /* An image's directory entry in the bundle: id, keep count, offset, length,
- * twelve bytes (tools/overlay/mkbundle.py, which writes the count as 0).
+ * twelve bytes (tools/overlay/mkbundle.py, which writes the count as 0, and
+ * says of a packed image its length unpacked too: OVL_PACKED).
  * NULL if this bundle has no such id — before the release a build mismatch,
  * after it an image that was not kept. */
 static unsigned char *ovl_entry(short id)
@@ -66,44 +67,14 @@ static int ovl_pieces(int32_t which, void *a, long b)
 int OVL_PIECES(int32_t which, void *a, long b);
 #endif
 
-/* While a dialog is up the bundle is lent to the Memory Manager. It may fill
- * the heap then, and Standard File and the Dialog Manager answer a refused
- * allocation with a bomb: on a 512Ke under System 6.0.8 with some 10 KB of
- * INITs, or a folder of a few hundred files, "out of memory", "Standard File
- * not present" or a frozen screen (DECISIONS.md 2026-12-28, *the bundle lent
- * to the dialogs*). The Memory Manager calls this before it refuses, and
- * again while that was not enough: the last image goes each time, in place,
- * down to the destination dialog's, which may be running, or to the first.
- * The bundle's order is what is given up last (tools/overlay/mkbundle.py).
- *
- * From then on (gOvlCut) the bundle is in pieces: its directory counts what is
- * here, and the rest is read as it is wanted, by the bundle's first image
- * (DECISIONS.md 2026-12-29, *no more memory than one image at a time*).
- *
- * Installed only around the dialogs (ovl_lend), before anything is released: a
- * decoder that is running must not lose its own code (the dialog's count
- * looks at gOvlCut first). Any answer but 0 has the Memory Manager try again
- * (Inside Macintosh II, *Grow Zone Operations*). */
+/* While a dialog is up the bundle is lent to the Memory Manager, by a grow
+ * zone procedure in the bundle's first image (mac/ovl_part.inc.c, part_lend),
+ * until ovl_back. Only before anything is released: a decoder that is running
+ * must not lose its own code (the dialog's count looks at gOvlCut first). */
 short gOvlCut;
-static pascal long ovl_grow(Size need)
-{
-    long a5 = SetCurrentA5(), end = 0;
-    unsigned char *b = (unsigned char *)*gBundle;
-    const unsigned char *e = b + 4 + (b[1] - 1) * 12;
-    (void)need;
-    if (b[1] > 1 && ovl_be16(e) != OVL_ID_DESTDLG) {
-        b[1]--;
-        gOvlCut = 1;
-        end = (long)ovl_be32(e + 4);
-        SetHandleSize(gBundle, (Size)end);
-    }
-    SetA5(a5);
-    return end;
-}
-
 void ovl_lend(void)
 {
-    if (gBundle != NULL) SetGrowZone(NewGrowZoneUPP(ovl_grow));
+    if (gBundle != NULL) OVL_PIECES(OVL_PART_LEND, NULL, 0);
 }
 
 int ovl_back(int sniff)
@@ -125,10 +96,12 @@ void ovl_preload(void)
     if (gBundle == NULL || *gBundle == NULL) {
         gBundle = GetResource('OVLY', OVL_ID_FIRST);
         if (gBundle == NULL) return;
+        gOvlCut = OVL_CUT;
+    } else {
         gOvlCut = 1;
     }
     HLock(gBundle);
-    OVL_PIECES(OVL_PART_FIX, &gBundle, 0);
+    OVL_PIECES(OVL_PART_FIX, &gBundle, (long)&gOvlCut);
 }
 
 /* Never reloads by itself. One disk read at launch is the whole
@@ -136,7 +109,8 @@ void ovl_preload(void)
  * resource fork mid-extraction would spend exactly what it exists to save —
  * on a Mac Plus with one drive, at the moment the archive's floppy is in.
  * The one exception is a bundle in pieces, where an image is read when it is
- * asked for. The re-reads are ovl_reload, BETWEEN archives, and only when the Finder
+ * asked for. Until the release a packed one is unpacked when it is, once,
+ * from memory: it keeps its .data. The re-reads are ovl_reload, BETWEEN archives, and only when the Finder
  * handed over more than one; and between two LAYERS, only when an envelope's
  * peek named a format the layer under it turned out not to be.
  *
@@ -148,8 +122,8 @@ void ovl_preload(void)
 OverlayEntry ovl_image_q(short id, int expected)
 {
     const unsigned char *e;
-    while ((e = ovl_entry(id)) == NULL) {
-        /* In pieces it is read now, if there is room for it. */
+    while ((e = ovl_entry(id)) == NULL || OVL_PACKED(e)) {
+        /* Unpacked now, or in pieces read, if there is room for it. */
         if (gOvlCut && !expected && OVL_PIECES(OVL_PART_MISS, NULL, id))
             continue;
         OVL_DIAG(if (!expected && (gPacked || gBundle == NULL))
@@ -174,7 +148,7 @@ OverlayEntry ovl_image(short id) { return ovl_image_q(id, 0); }
 static void ovl_keep(short id)
 {
     unsigned char *e = ovl_entry(id);
-    if (e == NULL) { OVL_DIAG(gKeepFail = 1); return; }
+    if (e == NULL || OVL_PACKED(e)) { OVL_DIAG(gKeepFail = 1); return; }
     e[3]++;
 }
 

@@ -191,6 +191,21 @@ if set(IMAGES) != _table:
                      "building" % sorted(set(IMAGES) ^ _table))
 BUNDLE = budgets.get("BUNDLE")
 
+
+def bundle_gap():
+    """The room held after a whole bundle for the decoders unpacked beside it
+    (mac/ovl_part.inc.c, PART_GAP): at most this, less where a Macintosh has
+    not 40 KB more, so a whole bundle is charged the most it can hold."""
+    src = open(os.path.join(REPO, "mac", "ovl_part.inc.c"),
+               encoding="utf-8").read()
+    m = re.search(r"#define PART_GAP +\((\d+)L \* 1024\)", src)
+    if not m:
+        raise SystemExit("run_tiers: no PART_GAP in mac/ovl_part.inc.c")
+    return int(m.group(1)) * 1024
+
+
+BUNDLE_GAP = bundle_gap()
+
 # What --check asserts, and it is the refused fixtures BY NAME
 # rather than a tally: a tier that refuses two different fixtures and still
 # counts 69 is exactly what a count cannot fail on. `sys3-512K` was run on
@@ -577,7 +592,7 @@ def with_uses(keep):
 def held(keep):
     """What a release holds of the heap for `keep`, in bytes."""
     if not keep:                          # the whole bundle stays
-        return BUNDLE + OVL_HANDLE
+        return BUNDLE + BUNDLE_GAP + OVL_HANDLE
     keep = with_uses(keep)
     return (OVL_HANDLE + OVL_DIR_HEAD
             + sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))

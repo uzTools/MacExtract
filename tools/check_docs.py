@@ -525,26 +525,26 @@ def check_derived_figures(text=None):
     if text is None:
         text = (ROOT / "FORMATS.md").read_text()
     out = []
-    # The bundle's three terms, which must close: the index is the
-    # difference, and it does not depend on how big an image is.
+    # The bundle's three terms, which must close: what packing the decoders
+    # saves, less the directory, is the difference.
     m = re.search(r"The bundle is \*\*([\d,]+) B\*\* — the \w+ images "
-                  r"sum to ([\d,]+) B, so its\nindex costs \*\*([\d,]+) B\*\*",
+                  r"sum to ([\d,]+) B, so\npacking saves \*\*([\d,]+) B\*\*",
                   text)
     if not m:
-        out.append("FORMATS.md: no bundle/images/index sentence — this "
+        out.append("FORMATS.md: no bundle/images/packing sentence — this "
                    "check has stopped checking the bundle's arithmetic")
     else:
-        bundle, images, index = (_n(g) for g in m.groups())
+        bundle, images, saved = (_n(g) for g in m.groups())
         if bundle != consts["BUNDLE"]:
             out.append("FORMATS.md says the bundle is %s B; "
                        "tools/budgets.txt has BUNDLE = %s"
                        % ("{:,}".format(bundle),
                           "{:,}".format(consts["BUNDLE"])))
-        if images + index != bundle:
+        if images - saved != bundle:
             out.append("FORMATS.md: the bundle's terms do not close — "
-                       "%s B of images plus %s B of index is %s, not %s"
-                       % ("{:,}".format(images), "{:,}".format(index),
-                          "{:,}".format(images + index),
+                       "%s B of images less %s B saved is %s, not %s"
+                       % ("{:,}".format(images), "{:,}".format(saved),
+                          "{:,}".format(images - saved),
                           "{:,}".format(bundle)))
     return out
 

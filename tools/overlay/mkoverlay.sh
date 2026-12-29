@@ -128,6 +128,14 @@ NREL=$(printf '%s' "$RELOCS" | grep -c . || true)
 # OVL_NORELOC: an image its loader does not relocate (ovl_pieces.c).
 [ -z "$OVL_NORELOC" ] || [ "$NREL" = 0 ] || {
     echo "mkoverlay: $OUT needs $NREL relocation(s) and is entered as read" >&2; exit 1; }
+# Such an image is also the packed ones' dictionary, but for its last 64 bytes
+# (tools/overlay/mkbundle.py): what changes in it, its .data, and the
+# trailer's count of 0 have to fit in those.
+if [ -n "$OVL_NORELOC" ]; then
+    dsz=$("${OVL_TOOL}size" -A "$TMP/ovl.elf" | awk '$1==".data"{print $2}')
+    [ "${dsz:-0}" -le 56 ] || {
+        echo "mkoverlay: $OUT has $dsz B of .data, more than mkbundle.py leaves out" >&2; exit 1; }
+fi
 # .bss is refused and .data is allowed, and the difference matters: objcopy
 # writes .data INTO the image, where it lands inside the locked Handle and is
 # writable, while .bss is only a SIZE and lives past the image end — a blob

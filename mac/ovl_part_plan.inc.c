@@ -69,6 +69,31 @@ static int part_nested(UncFormat fmt, unsigned char *out)
     return (int)(shared_images(out + 2, k) - (out + 2));
 }
 
+/* The plan where the bundle is whole and nothing it lists is unpacked yet
+ * (part_settle does that, in the room of what it does not list). A plan of
+ * nothing keeps the bundle, its decoders packed, and has what this layer runs
+ * made ready beside it. Where there is no room for that it is planned as in
+ * pieces, 0 here: what this layer runs, and the bundle read again after it. */
+static int plan_whole(const OverlayHost *host, UncFormat fmt,
+                      unsigned char *out, int n)
+{
+    unsigned char t[OVL_PLAN_MAX], *k = t;
+    unsigned long row = keep_row(fmt);
+    unsigned i;
+    if (n != 0) {
+        plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | OVL_WANT_DROP);
+        return 1;
+    }
+    if (row) {
+        *k++ = (unsigned char)((row & KEEP_IMAGE_MASK) - 1);
+        if (row & KEEP_UUB64) *k++ = OVL_ID_UUB64 - OVL_ID_CRYPT;
+    } else {
+        for (i = 0; i < sizeof gJoined - (fmt != UNC_FORMAT_YENCSEG); i++)
+            *k++ = gJoined[i];
+    }
+    return plan_want(host, t, shared_images(t, k), OVL_WANT_ALL);
+}
+
 /* The plan, and what it keeps read. An envelope that holds an envelope keeps
  * the whole bundle where there is one; here its reader, and the layer under
  * it is planned afresh. So is one's whose layer's images would leave the
@@ -85,7 +110,11 @@ static int release_plan_read(const OverlayHost *host, UncFormat fmt, UncIO *io,
         PLAN_PIECES(host, OVL_PART_TRIM, NULL, NULL);
     }
     n = release_plan(host, sniff, fmt, io, out);
-    if (!gPieces) return n;
+    if (!gPieces) {
+        if (plan_whole(host, fmt, out, n)) return n;
+        gPieces = 1;
+        if (keep_row(fmt) == 0) n = release_plan(host, sniff, fmt, io, out);
+    }
     if (keep_row(fmt) &&
         (n == 0 || (out[0] != 0 && out[0] != OVL_PEEK_JOINED &&
                     !plan_want(host, out + 2, out + 2 + n,

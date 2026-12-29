@@ -35,6 +35,10 @@ int ovlbox_short;                 /* a 512 KB heap: PLAN_SHORT */
 #include "ovlbox.h"
 /* The sink test has a FreeMem of its own, the engine's. */
 #define FreeMem() ovlbox_freemem()
+/* The plan is not run from its image here, which may be gone: what a
+ * Macintosh never drops is then the first image, the packed ones'
+ * dictionary. */
+#define PART_FLOOR (part_upto(OVL_ID_PLAN) ? OVL_ID_PLAN : OVL_ID_PIECES)
 #include "ovl_part.inc.c"
 int ovlbox_pieces(int32_t which, void *a, long b);
 #define PLAN_PIECES(host, which, a, b) \
@@ -46,6 +50,14 @@ static const OverlayHost *ovlbox_host(void);
 int ovlbox_pieces(int32_t which, void *a, long b)
 {
     return (int)part_main(&gOvlHost, which, a, (void *)b);
+}
+/* Image `id` in the bundle's block: 0 not there, 1 packed, 2 ready to run.
+ * ovl_image_q(id, 1) says only the last. */
+int ovlbox_has(short id);
+int ovlbox_has(short id)
+{
+    int i = part_upto((unsigned)id);
+    return i == 0 ? 0 : OVL_PACKED(PART_DIR + 4 + (i - 1) * 12) ? 1 : 2;
 }
 /* What a set's setup asks (tools/overlay/ovl_segsetup.c). */
 void ovlbox_part_set(UncFormat scheme);

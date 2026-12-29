@@ -18,6 +18,10 @@
 #include "unc_internal.h"
 #include <Memory.h>
 
+/* A directory entry of an image that is packed (tools/overlay/mkbundle.py):
+ * the high byte of its length unpacked, 0 for one that can be run. */
+#define OVL_PACKED(e) ((e)[8] != 0)
+
 /* mac/ovl_reloc.c */
 unsigned long ovl_be32(const unsigned char *p);
 unsigned short ovl_be16(const unsigned char *p);
@@ -78,11 +82,13 @@ int ovl_reload(void);
 
 /* Around a dialog, before the release: ovl_lend lets the Memory Manager take
  * images of the bundle rather than refuse the dialog an allocation, and
- * ovl_back ends that and holds room for those the archive will want if any was
- * taken (gOvlCut), which the release then reads. With `sniff`, before a file
+ * ovl_back ends that and holds room for those the archive will want, which the
+ * release then unpacks, or reads if any was taken. With `sniff`, before a file
  * is looked at, it is 0 if there is no room for the sniffer: then nothing can
- * be opened. While gOvlCut is set an image that is not in memory is read as it
- * is asked for (ovl_image). */
+ * be opened. gOvlCut is 0 once released, 1 while the bundle is whole and its
+ * decoders packed, OVL_CUT where part of it is not in memory; while it is not
+ * 0 an image is unpacked or read as it is asked for (ovl_image). */
+#define OVL_CUT 2
 extern short gOvlCut;
 void ovl_lend(void);
 int ovl_back(int sniff);

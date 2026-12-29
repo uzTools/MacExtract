@@ -28,6 +28,11 @@ host-side watchdog, re-run alone, and every one so far passed alone
 `-D UNC_AT_BUDGET` sweep: no refusal, first-entry error, late image or
 failed keep in 238 runs.
 
+**Swept again on 2026-12-29 with the decoders packed in the bundle**: System
+6.0.8 at 4 MB, 1 MB and 512 KB, System 3.0 at 512 KB and on the 64K ROM, System
+7.0.1, and one image at a time at 512 KB and on the 64K ROM (one NOGRID, its
+window never opened, passed alone). The other rows are older than that change.
+
 | tier | latest whole sweep |
 |---|---|
 | System 3.0, 4 MB Mac Plus (Mini vMac raises no address error: *Withdrawn claims*) | **74/74**, 2026-12-27 (`sys30.py`) |
@@ -38,7 +43,7 @@ failed keep in 238 runs.
 | System 6.0.8, **1 MB** — the RAM floor | **74/74**, 2026-12-29 (`run.py --mem 1M`); no memory-budget refusal |
 | System 6.0.8, **512 KB** Macintosh 512Ke | **72/74**, 2026-12-29 (`run.py --emu mv-512Ke --system System6.hfv`; the same with one image in memory at a time (`-D UNC_AT_CORE -D UNC_AT_TIGHT`)): `synth-dd-m5.dd` and Library_ISBN (33 of 34) refused per entry, as `run_tiers.py --check` predicts; the four tar envelopes' chains byte-exact through the real application (2026-11-12, `interactive.py --chain`; DECISIONS.md 2026-11-11, *the copies that moved down*) |
 | Macintosh 512K, **64 KB ROM**, System 3.0 with the `Hard Disk 20` file less its `.Sony` patch (`hd20boot.py`, `mv-512K`) | **72/74**, 2026-12-29 (`sys30.py --rom64`; the same with one image in memory at a time (`-D UNC_AT_CORE -D UNC_AT_TIGHT`)): the same two refusals (DECISIONS.md 2026-11-07, *the decoders a 64K ROM kept low*). From 5aeba823 (2026-12-19) to d8dd6a38 the eager build bombed there at Extract in the release plan, in no release (DECISIONS.md 2026-12-24, *the MoveHHi the release plan called on a 64K ROM*). Not the `.Sony` a real HD20 loads (FORMATS.md, *A true Macintosh 512K*; MANUAL_TESTS.md §3) |
-| System 7.0.1, 4 MB | **74/74**, 2026-12-29 (`run.py --system Sys7.img`; the same with one image in memory at a time (`-D UNC_AT_CORE -D UNC_AT_TIGHT`)); the only tier that flushes the code cache (`_HWPriv`, once per kept image and the bundle fixup) |
+| System 7.0.1, 4 MB | **74/74**, 2026-12-29, the decoders packed (`run.py --system Sys7.img`; before that the same with one image in memory at a time (`-D UNC_AT_CORE -D UNC_AT_TIGHT`)); the only tier that flushes the code cache (`_HWPriv`, once per kept image and the bundle fixup) |
 | Mac OS 9.2 (QEMU PowerPC, 68LC040 emulation) | **22/22**, 2026-12-27 (`os9.py --list os9sample.txt --launch`), every one byte-exact, in two halves of 11 |
 | **Macintosh Plus, real** (1 MB, one floppy drive, System 6.0.8 from a floppy) | 2026-11-14, staged v0.46.0: address error (ID 02) as the destination dialog appeared, fixed before the tag. 2026-11-17, a build with that fix and the one-drive fixes: "everything is in working order" (DECISIONS.md 2026-11-17, *the disk in the drive*). No later run recorded |
 | **Macintosh LC 475, real** (68LC040, System 7.6.1, 12 MB), three rounds | 2026-10-11, v0.39.0: 9/11 by eye; the two zips were a shell defect, fixed (DECISIONS.md 2026-10-11, *the zip that was a set of one*). At the 400 KB minimum partition a StuffIt 5 archive refused one entry "at least 136K" short, no bomb. 2026-10-12, 238feef: **24/24 archives, 188 files byte-exact in both forks** over AppleShare; a full floppy stops on *"The disk is full"*, the entry deleted (DECISIONS.md 2026-10-12, *the flush the LC 475 did not need*). 2026-10-13, f4e87ac, by eye: Standard File across volumes, a two-floppy set in one drive, Cancel, Cmd-. on U.S. and AZERTY, output two folders deep, `/` in names, a second run numbered `fold~1`, nothing overwritten; while a window is held the extraction pauses, as every background process does (DECISIONS.md 2026-10-14, *the swaps that are the System's*) |

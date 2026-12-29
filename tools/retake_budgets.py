@@ -171,14 +171,14 @@ def rewrite_formats(dry):
     total = sum(imgs.values())
     text, n = re.subn(
         r"The bundle is \*\*[\d,]+ B\*\* — the \w+ images sum to [\d,]+ B, "
-        r"so its\nindex costs \*\*[\d,]+ B\*\*",
-        "The bundle is **%s B** — the %s images sum to %s B, so its\nindex "
-        "costs **%s B**" % (fig(run_tiers.BUNDLE),
+        r"so\npacking saves \*\*[\d,]+ B\*\*",
+        "The bundle is **%s B** — the %s images sum to %s B, so\npacking "
+        "saves **%s B**" % (fig(run_tiers.BUNDLE),
                            WORDS[len(imgs)] if len(imgs) < len(WORDS)
                            else str(len(imgs)), fig(total),
-                           fig(run_tiers.BUNDLE - total)), text, count=1)
+                           fig(total - run_tiers.BUNDLE)), text, count=1)
     if not n:
-        die("FORMATS.md has no bundle/images/index sentence")
+        die("FORMATS.md has no bundle/images/packing sentence")
     if not dry:
         open(path, "w", encoding="utf-8").write(text)
     return moved

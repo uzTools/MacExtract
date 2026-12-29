@@ -51,6 +51,7 @@ int ovl_spent(void);
 void ovl_lend(void);
 int ovl_back(int sniff);
 extern short gOvlCut;
+int ovlbox_has(short id);          /* 1 packed, 2 ready (ovlbox_plan.c) */
 void ovlbox_part_set(UncFormat scheme);
 unsigned long ovl_be32(const unsigned char *p);
 unsigned short ovl_be16(const unsigned char *p);
@@ -266,6 +267,7 @@ int main(int argc, char **argv)
         return 2;
     }
 
+    ovlbox_above = 400L * 1024;     /* every image unpacked beside the bundle */
     ovl_preload();
     printf("eager: preload read %ld resource(s), %ld flush(es)\n",
            ovlbox_reads, ovlbox_flushes);
@@ -275,9 +277,16 @@ int main(int argc, char **argv)
     /* The flush route is latched now. */
     ovlbox_set_rom85(1);
 
+    /* The launch holds room for a decoder before anything is allocated above
+     * the bundle: one is unpacked with not a byte free. */
+    ovlbox_free = 0;
+    CHECK(ovl_image(OVL_ID_YENC) != NULL, "the launch held no room");
+    ovlbox_free = 1L << 20;
+
     /* Every image is found, and every relocation in it is right where it
      * sits, inside the bundle, with no further read. */
-    printf("every image, found and relocated\n");
+    int packed = 0;
+    printf("every image, found, unpacked and relocated\n");
     for (i = 0; i < NIDS; i++) {
         long rawlen = 0;
         unsigned char *raw = raw_image(rawdir, kIds[i], &rawlen);
@@ -285,10 +294,13 @@ int main(int argc, char **argv)
         long before = ovlbox_reads;
         CHECK(raw != NULL, "no raw image for id %d in %s", (int)kIds[i], rawdir);
         if (raw == NULL) continue;
+        packed += ovlbox_has(kIds[i]) == 1;
         e = ovl_image(kIds[i]);
         CHECK(e != NULL, "image %d did not load", (int)kIds[i]);
         if (e == NULL) { free(raw); continue; }
         check_relocs("loaded", kIds[i], (const unsigned char *)e, raw, rawlen);
+        CHECK(same_but_relocs((const unsigned char *)e, raw, rawlen),
+              "image %d did not unpack to its bytes", (int)kIds[i]);
         {   /* what the image says it calls (mac/ovl_shim.c, ovl_ready reads
              * it) is what the plan keeps for it */
             extern unsigned ovlbox_plan_uses(short id);
@@ -301,6 +313,9 @@ int main(int argc, char **argv)
         CHECK(ovlbox_reads == before, "image %d cost a second read", (int)kIds[i]);
         free(raw);
     }
+
+    CHECK(packed > 40, "only %d images were packed", packed);
+    CHECK(ovlbox_filereads == 0, "a whole bundle was read in pieces");
 
     /* Nothing the loader hands out may move, and the mock is the instrument
      * for it: every unlocked block moves on every allocation here, where a
@@ -347,6 +362,7 @@ int main(int argc, char **argv)
     CHECK(gKeepFail == 0, "a keep failed: kf=%d", (int)gKeepFail);
     CHECK(ovlbox_reads == reads0, "the release cost %ld disk read(s)",
           ovlbox_reads - reads0);
+    /* All were unpacked above, so the pack's own is the one there is. */
     CHECK(ovlbox_flushes == flushes0 + (getenv("OVLBOX_NO_FLUSH_ROUTE") ? 0 : 1),
           "the pack flushed %ld time(s)", ovlbox_flushes - flushes0);
     {
@@ -432,26 +448,27 @@ int main(int argc, char **argv)
         unsigned char *raw;
         OverlayEntry e;
         reads0 = ovlbox_reads;
+        ovlbox_above = 0;           /* a release needs no room but its own */
+        ovlbox_reserves = ovlbox_reserved = 0;
         CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
         CHECK(ovlbox_reads == reads0 + 1, "the reload took %ld read(s), not 1",
               ovlbox_reads - reads0);
-        CHECK(ovlbox_reserves == 1 &&
+        CHECK(ovlbox_reserves >= 1 &&
               ovlbox_reserved == ovlbox_resource_len(OVL_ID_BUNDLE),
-              "ReserveMem asked %ld time(s), last for %ld B, the bundle is %ld B",
+              "ReserveMem asked %ld time(s), for %ld B at most, the bundle is %ld B",
               ovlbox_reserves, ovlbox_reserved,
               ovlbox_resource_len(OVL_ID_BUNDLE));
         CHECK(ovlbox_handles == handles0,
               "%ld handle(s) after the reload, %ld before: the kept block "
               "was not given back", ovlbox_handles, handles0);
-        e = ovl_image_q(OVL_ID_LZH, 1);
-        CHECK(e != NULL, "an image the last release gave back is still gone");
-        raw = raw_image(rawdir, OVL_ID_STUFFIT, &rawlen);
-        e = ovl_image(OVL_ID_STUFFIT);
-        CHECK(e != NULL, "the StuffIt image is not in the reloaded bundle");
-        if (e && raw) check_relocs("reloaded", OVL_ID_STUFFIT,
-                                   (const unsigned char *)e, raw, rawlen);
-        free(raw);
+        CHECK(ovlbox_has(OVL_ID_LZH) == 1,
+              "an image the last release gave back is still gone");
+        CHECK(ovlbox_has(OVL_ID_STUFFIT) == 1 &&
+              ovl_image(OVL_ID_STUFFIT) == NULL,
+              "an image was unpacked into no room");
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);
+        CHECK(ovlbox_filereads == 0, "a release out of a whole bundle, with no "
+              "room but its own, read %ld image(s)", ovlbox_filereads);
         CHECK(gKeepFail == 0, "a keep failed after the reload: kf=%d",
               (int)gKeepFail);
         raw = raw_image(rawdir, OVL_ID_LZH, &rawlen);
@@ -462,6 +479,34 @@ int main(int argc, char **argv)
         free(raw);
         CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) == NULL,
               "the second release kept the first archive's decoder");
+    }
+
+    /* An image a dialog's count unpacked, and the release after it with too
+     * little room to unpack the rest beside it: it moves with what is kept
+     * (part_settle), and method 13's carries relocations. */
+    printf("the release, with a decoder already unpacked\n");
+    {
+        long rawlen = 0;
+        unsigned char *raw = raw_image(rawdir, OVL_ID_SIT13, &rawlen);
+        OverlayEntry was, e;
+        ovlbox_above = 32L * 1024;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        ovlbox_free = 0;            /* nothing but the room held */
+        CHECK(ovl_image(OVL_ID_LZH) != NULL, "no room was held for LZH's image");
+        was = ovl_image(OVL_ID_SIT13);
+        CHECK(was != NULL, "no room was held for method 13's");
+        ovl_release_if_unwanted(UNC_FORMAT_SIT, &io);
+        ovlbox_free = 1L << 20;
+        e = ovl_image_q(OVL_ID_SIT13, 1);
+        CHECK(e != NULL && e != was && !gKeepFail && ovlbox_filereads == 0,
+              "method 13's image did not move, or something was read");
+        if (e && raw) {
+            check_relocs("settled", OVL_ID_SIT13, (const unsigned char *)e,
+                         raw, rawlen);
+            CHECK(same_but_relocs((const unsigned char *)e, raw, rawlen),
+                  "method 13's bytes are another's");
+        }
+        free(raw);
     }
 
     /* The bundle lent to a dialog (ovl_lend): each time the Memory Manager
@@ -481,11 +526,12 @@ int main(int argc, char **argv)
         unsigned char *raw;
         extern short gPeeked;
         int k, f, taken, compared = 0, nested = 0, dropped = 0;
+        ovlbox_above = 40L * 1024;
         CHECK(ovl_reload() != 0, "no bundle to lend");
         handles0 = ovlbox_handles;
         ovl_lend();
         reads0 = ovlbox_reads;
-        CHECK(ovl_back(1) != 0 && ovlbox_reads == reads0 && !gOvlCut,
+        CHECK(ovl_back(1) != 0 && ovlbox_reads == reads0 && gOvlCut == 1,
               "a loan nobody took read the bundle again");
         CHECK(ovlbox_growzone == NULL, "the procedure outlived the dialog");
         for (k = 0; k < 2; k++) {
@@ -493,9 +539,12 @@ int main(int argc, char **argv)
             ovl_lend();
             e = ovl_image_q(OVL_ID_SNIFF, 1);
             CHECK(e != NULL, "no sniffer before the loan");
+            got = ovlbox_growzone(1000);
+            CHECK(got == full && gOvlCut == 1 && ovlbox_has(OVL_ID_LZH) == 1,
+                  "the room held was not lent first: %ld B of %ld", got, full);
             for (last = full + 1, taken = 0; (got = ovlbox_growzone(1000)) > 0;
                  taken++) {
-                CHECK(got < last && gOvlCut, "a loan gave nothing (%d)", k);
+                CHECK(got < last && gOvlCut == 2, "a loan gave nothing (%d)", k);
                 last = got;
                 if (ovl_image_q(OVL_ID_SNIFF, 1) == NULL) continue;
                 seen = taken + 1;
@@ -512,13 +561,13 @@ int main(int argc, char **argv)
             }
             CHECK(taken > 4 && seen < taken, "%d image(s) lent, the sniffer "
                   "there after %d", taken, seen);
-            CHECK(ovl_image_q(OVL_ID_LZH, 1) == NULL,
+            CHECK(ovlbox_has(OVL_ID_LZH) == 0,
                   "an image that was lent still answers");
             reads0 = ovlbox_reads;
             ovlbox_above = full;
             CHECK(ovl_back(1) != 0 && ovl_image_q(OVL_ID_SNIFF, 1) != NULL,
                   "the sniffer did not come back");
-            CHECK(ovlbox_reads == reads0 && gOvlCut,
+            CHECK(ovlbox_reads == reads0 && gOvlCut == 2,
                   "the bundle was read again after the loan");
             CHECK(ovlbox_handles == handles0, "the loan left a handle");
             CHECK(ovl_reload() != 0, "no bundle to lend again");
@@ -536,7 +585,7 @@ int main(int argc, char **argv)
                 ovlbox_no_room = way >= 3 ? 2 : 0;
                 ovlbox_free = room;
                 CHECK(ovl_reload() != 0, "format %d, way %d: no sniffer", f, way);
-                CHECK(gOvlCut == (way >= 3), "way %d says gOvlCut %d", way,
+                CHECK(gOvlCut == 1 + (way >= 3), "way %d says gOvlCut %d", way,
                       gOvlCut);
                 if (way == 1 || way == 2) {
                     ovl_lend();
@@ -547,7 +596,7 @@ int main(int argc, char **argv)
                 CHECK(way != 3 || ovlbox_freemem() >= 24L * 1024,
                       "%ld B left beside the room held", ovlbox_freemem());
                 for (had = i = 0; i < NIDS; i++)
-                    had += ovl_image_q(kIds[i], 1) != NULL;
+                    had += ovlbox_has(kIds[i]) != 0;
                 CHECK(way != 0 || had == NIDS, "the whole bundle is %d", had);
                 reads0 = ovlbox_filereads;
                 ovlbox_part_set((UncFormat)f);
@@ -556,13 +605,17 @@ int main(int argc, char **argv)
                 CHECK(way == 0 || packed, "format %d was not released", f);
                 for (n[way] = 0, i = 0; i < NIDS; i++) {
                     e = ovl_image_q(kIds[i], 1);
-                    kept[way][i] = e != NULL;
+                    kept[way][i] = e != NULL || (!packed && ovlbox_has(kIds[i]));
+                    CHECK(!packed || ovlbox_has(kIds[i]) != 1,
+                          "format %d, way %d kept image %d packed", f, way,
+                          (int)kIds[i]);
+                    n[way] += e == NULL && kept[way][i];
                     if (e == NULL) continue;
                     n[way]++;
                     raw = raw_image(rawdir, kIds[i], &rawlen);
                     CHECK(raw != NULL, "no raw image %d", (int)kIds[i]);
                     if (raw == NULL) continue;
-                    if (way != 0) {
+                    {
                         check_quiet = 1;
                         check_relocs("read alone", kIds[i],
                                      (const unsigned char *)e, raw, rawlen);
@@ -603,6 +656,17 @@ int main(int argc, char **argv)
                compared, nested + dropped, dropped);
         ovlbox_free = 1L << 20;
         gKeepFail = 0;              /* this lane has none of a set's code */
+        /* The CRCs read at launch into a block that cannot grow where it is:
+         * the sniffer comes in another, for which they go first. */
+        ovlbox_no_room = 2;
+        ovlbox_above = 0;
+        ovlbox_free = 47000;
+        CHECK(ovl_reload() != 0 && ovl_image_q(OVL_ID_SNIFF, 1) != NULL,
+              "no sniffer beside a block that cannot grow");
+        k = (int)ovlbox_handles;
+        CHECK(ovl_back(1) != 0 && ovlbox_handles == k - 1,
+              "the block moved out of was not given back at the next call");
+        ovlbox_above = full;
         /* Room for the sniffer, or for LZH's images, and not for both. */
         ovlbox_no_room = 2;
         ovlbox_free = 40000;
@@ -615,7 +679,7 @@ int main(int argc, char **argv)
               "the sniffer's room was not LZH's");
         ovlbox_free = 1L << 20;
         /* No room at all beside what is there: a keep fails, nothing else. */
-        CHECK(ovl_reload() != 0 && gOvlCut, "no bundle in pieces");
+        CHECK(ovl_reload() != 0 && gOvlCut == 2, "no bundle in pieces");
         gKeepFail = 0;
         ovl_lend();
         while (ovlbox_growzone(1000) > 0) ;
@@ -714,7 +778,7 @@ int main(int argc, char **argv)
               "the bundle reads as there after a reload that failed");
         ovlbox_no_room = 0;
         ovlbox_alerts = 0;
-        CHECK(ovl_reload() != 0 && ovl_image_q(OVL_ID_LZH, 1) != NULL,
+        CHECK(ovl_reload() != 0 && ovlbox_has(OVL_ID_LZH) != 0,
               "the reload after one that failed did not bring the bundle");
         /* and what the cases below start from */
         gPeeked = OVL_PEEK_UNNAMED;
@@ -731,8 +795,21 @@ int main(int argc, char **argv)
         extern int ovlbox_short;
         CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
         ovl_release_if_unwanted(UNC_FORMAT_SITSEG, &io);
-        CHECK(ovl_image_q(OVL_ID_STUFFIT, 1) != NULL && !ovl_spent(),
+        CHECK(ovlbox_has(OVL_ID_STUFFIT) && !ovl_spent() &&
+              ovl_image_q(OVL_ID_TEXT, 1) != NULL,
               "a set gave decoders back with room for them all");
+        /* And with no room to unpack what the join calls beside it: those
+         * alone, in the bundle's own block, and nothing read. */
+        ovlbox_above = 0;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        reads0 = ovlbox_reads + ovlbox_filereads;
+        ovl_release_if_unwanted(UNC_FORMAT_SITSEG, &io);
+        CHECK(ovl_spent() && ovl_image_q(OVL_ID_TEXT, 1) != NULL &&
+              !ovlbox_has(OVL_ID_STUFFIT) &&
+              reads0 == ovlbox_reads + ovlbox_filereads,
+              "a set with no room to unpack kept the bundle, or read it");
+        ovlbox_above = 40L * 1024;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
         ovlbox_short = 1;
         ovl_release_if_unwanted(UNC_FORMAT_SITSEG, &io);
         CHECK(ovl_image_q(OVL_ID_SNIFF, 1) != NULL &&

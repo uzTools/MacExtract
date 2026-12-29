@@ -194,8 +194,8 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
                                     * images an archive will want; returns 0 if there is
                                     * no room for the sniffer */
 #define OVL_PART_FIX          110  /* the bundle, just read, relocated where it is: a = where
-                                    * its Handle is kept, which a move changes. Run before
-                                    * any other image is */
+                                    * its Handle is kept, which a move changes, b = the
+                                    * loader's gOvlCut. Run before any other image is */
 #define OVL_PART_MISS         111  /* an image that is not in memory, read: b = its id */
 #define OVL_PART_WANT         112  /* a list of images, read: a = their offsets from 128,
                                     * b = how many, or'd with the next four */
@@ -207,6 +207,7 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_PART_STATE        114  /* 1 if the bundle is not whole */
 #define OVL_PART_DONE         115  /* the dialogs' layouts, held since the bundle was
                                     * cut, are purgeable again */
+#define OVL_PART_LEND         117  /* a dialog is next: the grow zone procedure, set */
 #define OVL_PLAN_SET          116  /* what a set keeps, read before its setup looks for
                                     * parts: a = its scheme (mac/ovl_part_plan.inc.c) */
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
@@ -239,7 +240,7 @@ typedef struct {
     void *(*alloc)(void *ctx, uint32_t n);
     void  (*free)(void *ctx, void *p);
     long *shortBy;
-    const short *cut;  /* the readers went to the dialog (ovl_lend): no count */
+    const short *cut;  /* 2: readers went to the dialog (ovl_lend): no count */
 } OvlDestArgs;
 
 /* One struct for every entry, because the entry signature is fixed. Fields

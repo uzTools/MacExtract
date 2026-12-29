@@ -765,6 +765,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (the lazy build removed) — the build that read one resource an image as a format wanted it existed for the memory it saved; the shipped one now needs less, so the lazy one, its lane and its ceilings are gone; the shipped application unchanged to the byte
 - 2026-12-29 (the all-in-memory build removed) — the Macintosh build with every decoder resident was the control the overlays' budgets were subtracted from, and it cancels out of every one of them; it is gone, and the 186 budgets the model computes are the same to the byte
 - 2026-12-29 (each archive held to its own least memory) — 94 archives must extract in the memory a table gives them, to 256 B, so a decoder that asks for more fails on Linux before a Macintosh refuses anything
+- 2026-12-29 (the decoders packed in the bundle) — the 51 decoders' images are packed in the 'OVLY' bundle and unpacked as an archive wants them: 275,412 B are 206,448, a 512Ke has 77,212 B for the destination dialog where it had 8,120, resident −128 B, and an extraction starts 0.2 to 0.9 s later on a Plus
 
 ---
 
@@ -31818,3 +31819,66 @@ move with it, so the allowance is spent once.
 **Left out.** `derived-Domino_v1.4.sit` and `derived-Library_ISBN_Barcoder.sit`,
 45 s and 18 s at their least for the Arsenic fallback that
 `derived-Cool_Tools__.sit` and `derived-a2basic.dmg.sit` run too.
+
+---
+## 2026-12-29 (the decoders packed in the bundle) — the 51 decoders' images are packed in the 'OVLY' bundle and unpacked as an archive wants them: 275,412 B are 206,448, a 512Ke has 77,212 B for the destination dialog where it had 8,120, resident −128 B, and an extraction starts 0.2 to 0.9 s later on a Plus
+
+**Asked for by the maintainer**, from OPEN_ITEMS.md (*The bundle on a 512Ke*).
+
+**The format (measured on the shipped images, 218,594 B).** An optimal parse of
+ZX0's kind, this project's own (`tools/overlay/ovlpack.c`):
+
+| | B |
+|---|---|
+| bytes, no dictionary | 153,518 |
+| 16-bit words, as 68000 code is aligned | 160,522 |
+| deflate | 153,554 |
+| bytes, the sniffer as dictionary | 139,702 |
+| **bytes, the bundle's first image as dictionary** | **147,612** |
+
+The sniffer would save 8 KB more and may be gone where memory is short; the
+first image unpacks the others, so it is there, and nothing relocates it.
+
+**Taken.**
+- **What runs before the format is known is not packed**: the first image, the
+  three CRCs, the sniffer and the shell's own (`mkbundle.py`, `RAW`).
+- **32 KB are held after the bundle** at launch, less where 40 KB would not be
+  left beside them: a decoder wanted before the release (the dialog's count, a
+  peek, a set's parts) is unpacked there, and nothing that runs moves. A dialog
+  short of memory takes that room before any image.
+- **At the release** what is kept slides to the end of the block and is unpacked
+  down from there (`part_settle`), in the room of what is not kept: no memory
+  asked for, no disk read.
+- **A layer that keeps the whole bundle** keeps it packed, its own reader ready.
+- **The grow zone procedure moved into the first image**, which pays for the
+  rest: `CODE` −108 B, A5 −20.
+- **The unpacker is 68000 assembly**, the C kept for the host lane: GCC's took
+  half as long again. It did not wait for the VM pass (OPEN_ITEMS.md,
+  *Hand-written 68000 assembly*): the qemu lane runs it on every decoder.
+
+**Time (measured, `mv-4M-1x`, `UNC_AT_TICKGAP`, the release, ticks).**
+
+| archive | before | in C | now |
+|---|---|---|---|
+| `derived-MacROT13.cpt` | 2 | 20 | 13 |
+| `synth-dd-m5.dd` | 2 | 40 | 25 |
+| `synth-exo-zip-deflate.zip` | 3 | 53 | 31 |
+| `derived-Downer.sit` | 4 | 50 | 33 |
+| `export-hc.hqx` | 78 | 168 | 133 |
+
+A launch reads 69 KB less; what that saves on a floppy is not measured, the
+emulator's disks taking no time.
+
+**Evidence.** Every tier's tally is the recorded one (BLOCKERS.md, *Status*),
+one image at a time too on a 512Ke and the 64K ROM. On a 512Ke with 40,000 to
+253,000 B more System heap a StuffIt archive extracts at all fourteen levels
+tried; at 258,000, where the build before does not, it and a BinHex one still do.
+DiskDoubler and SplitIt! sets floppy by floppy; no swap on one drive. The host
+lane catches ten new breaks.
+
+**Found by that lane.** A block that ended short of its last image's aligned end
+had the image before clobbered as it slid: found on one format in one heap, and
+no tier would have named it.
+
+**What it cannot do.** The dialog's count costs its decoder's room, 15 KB at
+most, while the dialog is up.
