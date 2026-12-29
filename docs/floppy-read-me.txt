@@ -65,6 +65,7 @@ two disks every few KB. Extract onto a hard disk if you have one.
 - MacBinary (.bin), AppleSingle and AppleDouble
 - PackIt (.pit)
 - Diamond
+- The Parer 1.5 (not files made by earlier versions)
 - DiskDoubler and MacCompress
 - Now Compress
 - Alysis SuperDisk! (.X)

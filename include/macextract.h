@@ -147,6 +147,8 @@ typedef enum UncFormat {
     UNC_FORMAT_DIASEG,        /* the first disk of a Diamond set       */
     UNC_FORMAT_ASDGSEG,       /* one piece ASDG's Split & Join cut     */
     UNC_FORMAT_FRAGSEG,       /* the first piece SplitIt! cut          */
+    /* Brought in scope 2026-12-29; appended for the same ABI reason. */
+    UNC_FORMAT_PARER,         /* The Parer 1.5, a pared file or library */
 
     UNC_FORMAT__COUNT
 } UncFormat;

@@ -9434,6 +9434,107 @@ static void test_splitters(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* The Parer (src/fmt_parer.c)                                        */
+/*                                                                    */
+/* One pared file, its data fork a literal, two runs and a literal:   */
+/* the ranks and the code stream are tools/synth_parer.py's, the      */
+/* second reading of the program's code, which The Parer's own files  */
+/* grade (tests/harness/run_parer.py).                                */
+/* ------------------------------------------------------------------ */
+
+#define PARER_LEN (660u + (uint32_t)sizeof stream)
+
+static void test_parer(void)
+{
+    /* The byte values that occur, in rank order. */
+    static const uint8_t order[] = {
+        0x00, 0x04, 0x52, 0x7A, 0x01, 0x03, 0x21, 0x43, 0x53, 0x61, 0x62, 0x63,
+        0xC9, 0xCC, 0xFF,
+    };
+    static const uint8_t stream[] = {
+        0x92, 0x3A, 0x49, 0x96, 0xAA, 0xBA, 0xE9, 0x43, 0x1B, 0x62, 0x36, 0x2F,
+        0xBD, 0x00,
+    };
+    static const char mark[] =
+        "This file must be converted with The Parer Version 1.5";
+    uint8_t f[4 + 3 * (4 + 660 + sizeof stream)], *p;
+    uint32_t i, one = PARER_LEN, k;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+
+    CHECK(UNC_FORMAT_PARER == 62);
+    test_make_alloc(&al);
+    memset(f, 0, sizeof f);
+    memcpy(f, mark, 54);
+    memcpy(f + 64, "\001a", 2);
+    memcpy(f + 128, "TEXTttxt\x21", 9);
+    for (i = 0; i < sizeof order; i++) f[144 + 2 * order[i] + 1] = (uint8_t)(i + 1);
+    f[659] = 23;
+    memcpy(f + 660, stream, sizeof stream);
+
+    test_make_memio(&io, &m, f, one);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_PARER);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_PARER, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 1 && cap.status[0] == UNC_OK);
+    CHECK(strcmp((char *)cap.info[0].name, "a") == 0);
+    CHECK(cap.info[0].type == 0x54455854u && cap.info[0].creator == 0x74747874u);
+    CHECK(cap.info[0].finder_flags == 0x2100);
+    CHECK(cap.info[0].data_size == 204 && cap.info[0].rsrc_size == 4);
+    CHECK(cap.dlen[0] == 204 && memcmp(cap.data[0], "abczz", 5) == 0 &&
+          cap.data[0][202] == 'z' && cap.data[0][203] == '!');
+    CHECK(cap.rlen[0] == 4 && memcmp(cap.rsrc[0], "RSRC", 4) == 0);
+
+    /* Cut anywhere, it does not finish as if whole. */
+    for (i = 0; i < one; i++) {
+        test_make_memio(&io, &m, f, i);
+        cap_make(&sk, &cap);
+        k = unc_extract_as(UNC_FORMAT_PARER, &io, &sk, &al, NULL, NULL) != UNC_OK;
+        CHECK(k || (cap.count == 1 && cap.status[0] != UNC_OK));
+    }
+    /* A symbol too few and one too many; a rank given twice; one skipped. */
+    for (i = 0; i < 4; i++) {
+        uint32_t at = i < 2 ? 659u : 144u + 2u * order[0] + 1u;
+        uint8_t was = f[at];
+        f[at] = i == 0 ? was - 1 : i == 1 ? was + 1 : i == 2 ? 2 : 200;
+        test_make_memio(&io, &m, f, one);
+        cap_make(&sk, &cap);
+        (void)unc_extract_as(UNC_FORMAT_PARER, &io, &sk, &al, NULL, NULL);
+        CHECK(cap.count == 1 && cap.status[0] != UNC_OK);
+        f[at] = was;
+    }
+
+    /* A library of three, the second a file of the version before: named
+     * from 12 bytes nearer, refused, and the third still read. */
+    for (i = 3; i-- > 0;) {
+        p = f + 4 + i * (4 + one);
+        memmove(p + 4, f, one);
+        put32(p, one);
+    }
+    put32(f, 3);
+    p = f + 4 + (4 + one) + 4;
+    memset(p, ' ', 52);
+    p[37] = 'E';
+    memcpy(p + 52, "\003old", 4);
+    test_make_memio(&io, &m, f, sizeof f);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_PARER);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_PARER, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 3 && cap.status[0] == UNC_OK &&
+          cap.status[1] == UNC_ERR_UNSUPPORTED && cap.status[2] == UNC_OK);
+    CHECK(strcmp((char *)cap.info[1].name, "old") == 0);
+    CHECK(cap.dlen[2] == 204);
+    /* A count past the end is a cut library. */
+    put32(f, 4);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_PARER, &io, &sk, &al, NULL, NULL) != UNC_OK);
+}
+#undef PARER_LEN
+
+/* ------------------------------------------------------------------ */
 /* Diamond (src/fmt_diamond.c)                                        */
 /*                                                                    */
 /* A folder "In" holding `a`, one packed block of three matches and a  */
@@ -10129,6 +10230,7 @@ void run_format_tests(void)
     test_mar();
     test_tome();
     test_diamond();
+    test_parer();
     test_splitters();
     test_tome_parts();
     test_lz4_block_bound();

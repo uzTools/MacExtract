@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "Test",
+   "data_sha256": "4443dc5e03ace715ce9b5a352efbfeaf8c19743124f7bb5c2e37a619771270c0",
+   "data_size": 12512,
+   "finder_flags": 0,
+   "name": "Codes",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "Junk"
+  }
+ ],
+ "fixture": "made-parer-codes.mti",
+ "format": "The Parer",
+ "oracle": "the files The Parer packed (tests/harness/run_parer.py)",
+ "sha256": "c67100bade88c588c0d993c32628e81ba55c014f720f3eb45e459049d43b35a1",
+ "size": 12595
+}

@@ -3995,6 +3995,24 @@ had Finder fields that were not zero.
 **What it cannot see**: its header says. In short, a set of more than two
 disks Diamond itself wrote, and the two silences of a format without a checksum (FORMATS.md, *Diamond*).
 
+## The Parer (`tests/harness/run_parer.py`, in `ci.sh`)
+
+Nothing else reads the format, so the writer is the grader: three files and a
+library The Parer 1.5 made on a Macintosh 512K (`tools/vmac/parer.py`) from
+`synth_parer.subjects()`, whose bytes are the oracle, by hash in the manifests
+too. `tools/synth_parer.py` is a second reader, written from the program's
+code before the engine's; The Parer unpacked a file its writer made, so what
+it writes is evidence: seven shapes those files do not have, and a library of
+them. Then every cut of a file and of a library, 644 changed bytes, and a
+library with a file of the version before in it.
+
+**Shown to fail** (2026-12-29): a row of the code table one entry short fails
+the harness; symbols left over, and a code read past the end of the file, fail
+`test_parer`. A changed expectation is refused on every run. 5,781 mutants
+under ASan and UBSan, no fault.
+
+**What it cannot see**: its header says.
+
 ## Split & Join and SplitIt! (`tests/harness/run_splitters.py`, in `ci.sh`)
 
 Nothing else reads either program's pieces, so the writers are the graders:
@@ -4999,7 +5017,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,077 files, and the
+- **Any file it is not handed**: the corpus is 1,082 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

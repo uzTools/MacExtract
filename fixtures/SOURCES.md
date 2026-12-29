@@ -11,10 +11,10 @@ joined set is graded against. They have no manifest and are not meant to
 have one — `make_manifests.py`'s NOT_ARCHIVES says so where a rebuild
 would otherwise make two, and DECISIONS.md 2026-09-22 (*the sidecar is
 not an archive*) says why. They are the only two that need saying:
-forty-eight other fixtures have no manifest — the six `.1`/`.2` parts,
+forty-nine other fixtures have no manifest — the six `.1`/`.2` parts,
 `derived-SD__Utilities.x`, the three `synth-os9-*`, the six `abk-*`
-Apple Backup disks, Diamond's encrypted archive and its set's two disks, the
-twenty-nine pieces two splitters cut — and none of them needs a declaration, because `unar`
+Apple Backup disks, Diamond's encrypted archive and its set's two disks, The Parer's mixed
+library, the twenty-nine pieces two splitters cut — and none of them needs a declaration, because `unar`
 cannot produce a manifest for any of them anyway. Each is graded by the
 suite that owns it (TESTING.md).
 
@@ -62,6 +62,14 @@ resource fork. The archives hold the time they were made in a folder's Finder
 info, and the program is Macintosh Garden's `diamond-5x.sit`; a
 `derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
 2026-12-27, *the archiver that hid its codec*).
+
+**Five fixtures were packed here by The Parer 1.5** on a Macintosh 512K,
+System 1.1 (Mini vMac, 2026-12-29) from files `tools/synth_parer.py` makes:
+three files, a library of them, and a library with an older-style file
+written here between two. The program is Macintosh Garden's
+`The_Parer_1.5.sit`; `tools/vmac/parer.py` makes the first four again, and a
+`derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
+2026-12-29, *The Parer*).
 
 **Twenty-nine pieces were cut here from three files made for it** by
 Split & Join 1.2.1 on System 6.0.8 (`made-asdg-*`, two of the sets in one size
@@ -851,6 +859,11 @@ The programs are Macintosh Garden's `asdg-split-join.sit` and `splitit.sit`; a
 | made-diamond-nested.dia | a584ca51a0bad27dc06bd2a5d1f0305549e570d9202ba242d2c658c536aca673 | 47045 | derived:cache:specimens/diamond/fixtures/made-diamond-nested.dia |
 | made-diamond-password.dia | 01dbbe7d0b422ef752cb124e174a48776e5dd88d2d9d30edd763a092bd684d80 | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-password.dia |
 | made-diamond-stored.dia | 9ffdf19124185e103d33d27955320a5de1b0ed8eaadc725bcf33dd81c724d0e3 | 138875 | derived:cache:specimens/diamond/fixtures/made-diamond-stored.dia |
+| made-parer-both.mti | 178622013e7dedf881664adcaec4b108916c93bda0fff6d6624b7f51714edd89 | 2147 | derived:cache:specimens/the-parer/fixtures/made-parer-both.mti |
+| made-parer-codes.mti | c67100bade88c588c0d993c32628e81ba55c014f720f3eb45e459049d43b35a1 | 12595 | derived:cache:specimens/the-parer/fixtures/made-parer-codes.mti |
+| made-parer-library.mtl | 0b782c495d34da802cca0b5c534ea759b09386b4525bc94afa7c903fe4cb2b5f | 15461 | derived:cache:specimens/the-parer/fixtures/made-parer-library.mtl |
+| made-parer-mixed.mtl | 149ab3a12560f7758f770db92f91737d0e0b7058833a9a35e9876442dfdf7ca7 | 4052 | derived:cache:specimens/the-parer/fixtures/made-parer-mixed.mtl |
+| made-parer-rsrc.mti | 80b259f009177c5ffa67efd0dc9ee086e4edea02d11f05c39ae384b314a35be0 | 703 | derived:cache:specimens/the-parer/fixtures/made-parer-rsrc.mti |
 | made-splitit-both.1 | e307e9770e20afb27449d39f6d1f65cbe76a77375ddf0b523abf2deee9c6ffd4 | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.1 |
 | made-splitit-both.2 | 3d6ced496680742613baedbcd098e1d83824416a91c9854d0830df05d9fa04fb | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.2 |
 | made-splitit-both.3 | 144b03a0aeb8dbbcb16ce5472896c7beb380c3399323bccac10578fb22f4f40b | 12000 | derived:cache:specimens/splitters/fixtures/made-splitit-both.3 |

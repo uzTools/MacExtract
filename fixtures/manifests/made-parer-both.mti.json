@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "ttxt",
+   "data_sha256": "3ba7be25dd54dee00992433ded19ace6a4239a678bd5e53f6d26cc40ee601514",
+   "data_size": 2816,
+   "finder_flags": 0,
+   "name": "Both",
+   "rsrc_sha256": "78e7fb50f2099a4e09e8bba7d6500648399ef65d881a536ee33810a5ca00062a",
+   "rsrc_size": 333,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-parer-both.mti",
+ "format": "The Parer",
+ "oracle": "the files The Parer packed (tests/harness/run_parer.py)",
+ "sha256": "178622013e7dedf881664adcaec4b108916c93bda0fff6d6624b7f51714edd89",
+ "size": 2147
+}

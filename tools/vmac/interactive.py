@@ -116,9 +116,9 @@ class Mac:
     # longest sessions are a few settles of up to 900 s each: an hour.
     limit = 3600
 
-    def __init__(self, bootimg, emudir, workdir, extra=()):
+    def __init__(self, bootimg, emudir, workdir, extra=(), rom="vMac.ROM"):
         emu = os.path.join(R.VMAC_HOME, emudir, "minivmac")
-        rom = os.path.join(R.VMAC_HOME, "vMac.ROM")
+        rom = os.path.join(R.VMAC_HOME, rom)
         if not os.path.exists(emu):
             raise SystemExit(f"interactive: no emulator at {emu} — run setup.sh")
         boot = os.path.join(workdir, "boot.hfv")

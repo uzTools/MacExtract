@@ -46,7 +46,7 @@ Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read 
 ## What it opens
 
 StuffIt (classic and 5.x), Compact Pro, BinHex (and the older `.hex`/`.hcx` and `.dl`),
-MacBinary, PackIt, Diamond, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
+MacBinary, PackIt, Diamond, The Parer, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
 SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc, ShrinkIt (`.shk`, `.bxy`),
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
@@ -83,7 +83,8 @@ and `.Z`.
   and `._NAME`, and the two are not put back together. A Finder zip comes
   out whole.
 - **Not opened:** StuffIt X, RAR, 7-Zip, bzip2, xz and other PC or modern
-  formats. The Mac says *"Unknown format."*
+  formats, and files made by The Parer before version 1.5. The Mac says
+  *"Unknown format."*
 
 ## Compared with what Aladdin sold
 

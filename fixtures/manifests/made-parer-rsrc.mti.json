@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "RSED",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "Rsrc",
+   "rsrc_sha256": "4392307ca6b022bab064a9ca2e1a3d5f501293b20948a68ec789a21afdf22524",
+   "rsrc_size": 375,
+   "type": "rsrc"
+  }
+ ],
+ "fixture": "made-parer-rsrc.mti",
+ "format": "The Parer",
+ "oracle": "the files The Parer packed (tests/harness/run_parer.py)",
+ "sha256": "80b259f009177c5ffa67efd0dc9ee086e4edea02d11f05c39ae384b314a35be0",
+ "size": 703
+}

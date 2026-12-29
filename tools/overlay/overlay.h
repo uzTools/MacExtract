@@ -210,6 +210,7 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_PART_LEND         117  /* a dialog is next: the grow zone procedure, set */
 #define OVL_PLAN_SET          116  /* what a set keeps, read before its setup looks for
                                     * parts: a = its scheme (mac/ovl_part_plan.inc.c) */
+#define OVL_PARER_EXTRACT     118
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

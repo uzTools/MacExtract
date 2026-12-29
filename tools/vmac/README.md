@@ -766,6 +766,18 @@ volume. So a folder is opened first, then Folder. Save then opens inside
 that folder, where the next run would archive the first archive too: the
 pop-up over the list takes it up a level before Return.
 
+## The Parer writes pared files and a library — `parer.py`
+
+    tools/vmac/parer.py --make     boot a 512K, pare three, unpack three, a library
+    tools/vmac/parer.py --back     grade what the floppy holds, both ways
+
+A Macintosh 512K with its 64K ROM, off an MFS floppy whose shell is The Parer
+(`mkmfs.py --shell`): on System 6.0.8 with an HFS disk it leaves an empty,
+untyped file and says nothing. **An icon on the desktop was read as success
+there**; the harness reads the bytes. Mini vMac writes the floppy as the guest
+does, so nothing has to be ejected. Its library command's YES (an entire
+volume) ends in the bomb, ID 28.
+
 ## BinHex 2.0 writes `.hex` and `.hcx` — `binhex2.py`
 
     tools/vmac/binhex2.py --make     boot System 6.0.8, encode four times

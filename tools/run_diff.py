@@ -86,6 +86,9 @@ IMPLEMENTED = {
     # Nor Diamond: the files Diamond itself packed, whose bytes are known
     # (tests/harness/run_diamond.py).
     "Diamond": "Diamond",
+    # Nor The Parer: files it pared itself, whose bytes are known
+    # (tests/harness/run_parer.py).
+    "The Parer": "The Parer",
 }
 
 # A fixture whose oracle names a format this engine does not have. Until

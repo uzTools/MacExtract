@@ -200,6 +200,9 @@
      * for what is in it and nothing else (src/fmt_nufx.c). */ \
     FORMAT(UNC_FORMAT_NUFX, "ShrinkIt", FILE, unc_nufx_extract, \
            RUN(OVL_ID_NUFX, OVL_NUFX_EXTRACT, 0), KEEPG(0, NUFXZ), NOJOIN) \
+    /* The Parer: a fixed prefix code over runs, and nothing shared. */ \
+    FORMAT(UNC_FORMAT_PARER, "The Parer", FILE, unc_parer_extract, \
+           RUN(OVL_ID_PARER, OVL_PARER_EXTRACT, 0), KEEP(0), NOJOIN) \
     /* Diamond: a password of four characters over the file blocks, taken \
      * by its own loop, so of the ciphers' images only the one that asks \
      * (unc_password) is kept, as for ARC. */ \
@@ -311,6 +314,9 @@
      * 'rLau'). */ \
     PROBE(unc_spacesaver_probe, ARCHIVE) \
     PROBE(unc_packit_probe, ARCHIVE) \
+    /* The Parer, by a sentence of 54 bytes, at 0 or behind a library's \
+     * count and first length (fmt_parer_probe.c). */ \
+    PROBE(unc_parer_probe, ARCHIVE) \
     /* NuFX's ID is six bytes no other format starts with; a wrapper (Binary \
      * II, GS/OS self-extractor) puts it later, and is told by its own \
      * first bytes. */ \
@@ -544,6 +550,7 @@
     DECODER(unc_lz4_extract) \
     DECODER(unc_abk_extract) \
     DECODER(unc_tome_extract) \
-    DECODER(unc_diamond_extract)
+    DECODER(unc_diamond_extract) \
+    DECODER(unc_parer_extract)
 
 #endif /* UNC_FORMATS_H */

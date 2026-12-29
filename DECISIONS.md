@@ -766,6 +766,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (the all-in-memory build removed) — the Macintosh build with every decoder resident was the control the overlays' budgets were subtracted from, and it cancels out of every one of them; it is gone, and the 186 budgets the model computes are the same to the byte
 - 2026-12-29 (each archive held to its own least memory) — 94 archives must extract in the memory a table gives them, to 256 B, so a decoder that asks for more fails on Linux before a Macintosh refuses anything
 - 2026-12-29 (the decoders packed in the bundle) — the 51 decoders' images are packed in the 'OVLY' bundle and unpacked as an archive wants them: 275,412 B are 206,448, a 512Ke has 77,212 B for the destination dialog where it had 8,120, resident −128 B, and an extraction starts 0.2 to 0.9 s later on a Plus
+- 2026-12-29 (The Parer) — The Parer 1.5's pared files and libraries are read, from the program's own code; graded on files it wrote on a Macintosh 512K, since it writes nothing on an HFS disk; files from before 1.5 refused; its own image, 0 B resident; a helper
 
 ---
 
@@ -31882,3 +31883,37 @@ no tier would have named it.
 
 **What it cannot do.** The dialog's count costs its decoder's room, 15 KB at
 most, while the dialog is up.
+
+## 2026-12-29 (The Parer) — The Parer 1.5's pared files and libraries are read, from the program's own code; graded on files it wrote on a Macintosh 512K, since it writes nothing on an HFS disk; files from before 1.5 refused; its own image, 0 B resident; a helper
+
+**Asked by the maintainer**, after Revisionist, the first choice on the list
+of formats nothing here opens, proved to be a version-control program and was
+dropped: its page calls it an archiver, and nobody had opened it.
+
+**Read, not guessed.** The program is 12 KB of assembly. A Python reader and
+writer came first (`tools/synth_parer.py`), the engine's after, and neither
+had to change when the first real files arrived.
+
+**It runs where it was written to run.** On System 6.0.8 The Parer makes an
+empty file with no type and returns. Its icon on the desktop was taken for a
+packed file, and said to the maintainer as one, until the bytes were read. Its
+File Manager calls set bit 9 of the trap word, which a 64K ROM ignores and an
+HFS one takes for a directory's id; that is a hypothesis, but a Macintosh 512K
+with an MFS floppy was tried because of it, and there everything works.
+
+**Files from before 1.5 are out** (the maintainer, 2026-12-29). 1.5 still has
+the code to open them, which is all that is known of them. Asked to, it
+brought back the data fork of two written here and dropped the resource fork:
+the half of its code that reads one is never reached. In a library such a file
+is named and refused, and its neighbours are read.
+
+**Claimed**: `MTIS` and `MTIL` in the bundle (FREF 184, 185), and the
+twenty-ninth helper, `TheParer`, creator `MTI1` (the maintainer's yes). No
+file of either type is in MacStamp's census: nobody's has been seen here.
+
+**Price.** Resident CODE and A5 0; `ovl_parer` 2,104 B, `ovl_sniff` +248 B, the
+packed bundle +1,844 B. No tier's tally moves (74/74, 72/74, 72/74).
+
+**Found on the way.** `gUses` again ended one image short, as it did for
+Diamond, and was fixed before it ran. An entry number taken on main in the
+meantime was seen as a duplicate at the rebase; nothing checks for one.
