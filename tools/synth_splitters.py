@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""synth_splitters.py — cut a file as Split & Join 1.2.1 or SplitIt! 2.0 does.
+"""synth_splitters.py — cut a file as Split & Join 1.2.1, SplitIt! 2.0 or
+SplitsVille 1.0.1 does.
 
-For what the two programs' own pieces do not show: any length, any fork, any
-place for the cut. Written from the programs' code (src/fmt_asdgseg_probe.c
-and src/fmt_fragseg_probe.c name the places), and held to pieces they cut by
+For what the programs' own pieces do not show: any length, any fork, any
+place for the cut. Written from the programs' code (src/fmt_asdgseg_probe.c,
+src/fmt_fragseg_probe.c and src/fmt_svseg_probe.c name the places), and held to pieces they cut by
 tests/harness/run_splitters.py, which makes the same cuts and compares.
 
-  asdg(...) and frag(...) return the pieces, a list of bytes.
+  asdg(...), frag(...) and sv(...) return the pieces, a list of bytes.
 
 SPDX-License-Identifier: 0BSD
 """
@@ -77,3 +78,33 @@ def frag_name(name, part):
         return name + b"." + n
     drop = max(2, len(name) + 2 + len(n) - 31)
     return name[:len(name) - drop] + b"\xc9." + n
+
+
+STUB = 34834        # SV_Reassembler_1.0.1's resource fork, in the first piece
+
+
+def sv(name, data, rsrc, size, type_=b"TEXT", creator=b"ttxt", created=0,
+       modified=0, stub=STUB, attributes=0):
+    """Data forks of the pieces. The first is `stub` bytes shorter: those are
+    in its resource fork, which is the program that joins the set."""
+    left, out = data + rsrc, []
+    n, rest = divmod(len(left) + stub, size)
+    n += 1
+    if 76 * n > rest:       # its own sum, wrong where a piece is nearly full
+        n += 1
+    while True:
+        room = size - 76 - (0 if out else stub)
+        out.append(b"\1\0\1" + name.ljust(31, b"\0") +
+                   struct.pack(">HHHIIIII", n, len(out) + 1, 0, size,
+                               len(data), len(rsrc), modified, created) +
+                   bytes((attributes, 0, 0, 0)) + creator + type_ +
+                   b"\x4c\0\0\0" + left[:room])
+        # As SplitIt!: a last piece that is full is followed by an empty one.
+        if len(left) < room:
+            return out
+        left = left[room:]
+
+
+def sv_name(name, part):
+    """The name SplitsVille gives a piece."""
+    return name[:26] + b"@%d" % part

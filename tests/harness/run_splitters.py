@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""run_splitters.py — Split & Join's and SplitIt!'s pieces
-(src/fmt_asdgseg_probe.c, src/fmt_fragseg_probe.c).
+"""run_splitters.py — Split & Join's, SplitIt!'s and SplitsVille's pieces
+(src/fmt_asdgseg_probe.c, src/fmt_fragseg_probe.c, src/fmt_svseg_probe.c).
 
     run_splitters.py [--macextract BIN]
 
-Nothing else reads either program's pieces. What grades the engine:
+Nothing else reads any of the three programs' pieces. What grades the engine:
 
   made-asdg-*, made-splitit-*   pieces Split & Join 1.2.1 (System 6.0.8) and
                     SplitIt! 2.0 (System 7.0.1) cut on Mini vMac from files
                     made here, whose bytes are the oracle
                     (specimens/splitters/truth in the cache).
+  made-splitsville-*   the same of SplitsVille 1.0.1 (System 7.0.1;
+                    specimens/splitsville/truth): a set whose header counts a
+                    piece too few, one that counts one too many, one whose
+                    last piece is empty, one without the reassembler.
   the writer        tools/synth_splitters.py, written from the programs'
                     code, has to make those same pieces, byte for byte; what
                     it makes after that stands for the programs.
   sets made by it   random forks, empty and odd ones too, cut into 1 to 256
-                    pieces, opened at any piece (Split & Join) or the first.
+                    pieces, opened at any piece or, SplitIt!'s, the first.
 
 Then what must not pass for a whole file: a piece missing, a byte changed
-(Split & Join's sums; in SplitIt!, which has none, it is counted and
+(Split & Join's sums; in the other two, which have none, it is counted and
 printed), a piece of the wrong length, and beside SplitIt!'s pieces those of
 another file cut alike, which are only told apart by name.
 
@@ -25,7 +29,8 @@ another file cut alike, which are only told apart by name.
 (tools/vmac/interactive.py). Pieces Split & Join's Amiga original wrote, if
 it wrote any: none is known here, and the probe asks for the Macintosh's
 order of chunks. A SplitIt! piece of the right number, length and name out
-of another set.
+of another set. SplitsVille's pieces from its PowerPC half, which was not
+run. What a SplitsVille piece carries is graded by its length alone.
 
 SPDX-License-Identifier: 0BSD
 """
@@ -44,6 +49,8 @@ import synth_splitters as S  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 TRUTH = os.path.expanduser("~/.cache/macextract/specimens/splitters/truth")
+SV_TRUTH = os.path.expanduser(
+    "~/.cache/macextract/specimens/splitsville/truth")
 DATE = 0xA5000000
 FAILS = []
 
@@ -61,6 +68,16 @@ def put(d, stem, pieces, wide=False):
         out.append(os.path.join(d, f"{stem}.{i + 1:0{3 if wide else 1}d}"))
         with open(out[-1], "wb") as f:
             f.write(p)
+    return out
+
+
+def put_sv(d, name, pieces):
+    os.makedirs(d, exist_ok=True)
+    out = [os.path.join(d, S.sv_name(name, i + 1).decode("mac_roman"))
+           for i in range(len(pieces))]
+    for f, p in zip(out, pieces):
+        with open(f, "wb") as o:
+            o.write(p)
     return out
 
 
@@ -221,8 +238,8 @@ def refusals(cli, tmp):
     return silent, tried
 
 
-def truth(name):
-    return [open(os.path.join(TRUTH, f"{name}.{x}"), "rb").read()
+def truth(name, where=TRUTH):
+    return [open(os.path.join(where, f"{name}.{x}"), "rb").read()
             for x in ("data", "rsrc")]
 
 
@@ -279,6 +296,117 @@ def real(cli, tmp):
     return n
 
 
+def splitsville(cli, tmp):
+    """-> pieces the program cut, sets made here, silent, tried."""
+    groups = {}
+    for f in sorted(os.listdir(FIX)):
+        m = re.fullmatch(r"made-splitsville-(\w+)@(\d)", f)
+        if m:
+            groups.setdefault(m[1], []).append(f)
+    n = 0
+    counts = {}
+    for which, fs in groups.items():
+        blobs = [open(os.path.join(FIX, f), "rb").read() for f in fs]
+        d, r = truth(which, SV_TRUTH)
+        n += len(fs)
+        for f in fs:
+            rc, got, err = extract(cli, os.path.join(FIX, f), tmp)
+            if rc or list(got.values()) != [[d, r]]:
+                fail(f"{f}: exit {rc}, not the file that was cut {err[:200]}")
+        h = blobs[0]
+        u = lambda at: int.from_bytes(h[at:at + 4], "big")
+        counts[which] = (u(34) >> 16) - len(fs)
+        again = S.sv(h[3:34].rstrip(b"\0"), d, r, u(40), h[68:72], h[64:68],
+                     u(56), u(52), u(40) - len(h))
+        if again != blobs:
+            fail(f"made-splitsville-{which}: the writer here cuts it "
+                 "differently")
+    if groups and counts != {"data": -1, "small": 1, "long": -1, "plain": 0}:
+        fail(f"SplitsVille's miscounts are not in the fixtures: {counts}")
+
+    rng = random.Random(20261229)
+    blob = rng.randbytes
+    made = silent = tried = 0
+    room = 64000 - 76
+    for k in range(60):
+        stub = rng.choice((0, S.STUB))
+        size = rng.choice((64000, 64001, 70000, 100000))
+        # Around the places where a piece fills and where the count is wrong.
+        total = max(1, rng.choice((1, 2, 3, 5)) * (size - 76) - stub +
+                    rng.choice((-200, -1, 0, 1, 90, 5000)))
+        dl = rng.choice((0, total, rng.randrange(total + 1),
+                         min(total, size - 76 - stub)))
+        d, r = blob(dl), blob(total - dl)
+        name = bytes(rng.randrange(97, 123) for _ in range(rng.randrange(1, 32)))
+        ps = S.sv(name, d, r, size, created=DATE, modified=DATE + 9, stub=stub)
+        w = os.path.join(tmp, "sv")
+        shutil.rmtree(w, True)
+        fs = put_sv(w, name, ps)
+        rc, got, err = extract(cli, rng.choice(fs), tmp)
+        if rc or got != {name.decode(): [d, r]}:
+            fail(f"SplitsVille {dl}+{total - dl} in {len(ps)} of {size}, "
+                 f"stub {stub}: exit {rc} {err[:200]}")
+        made += 1
+
+    d, r = blob(90000), blob(60000)
+    ps = S.sv(b"My file", d, r, 64000, created=DATE)
+    plain = S.sv(b"My file", d, r, 64000, created=DATE, stub=0)
+    other = S.sv(b"My file", blob(90000), r, 64000, created=DATE + 1)
+    want = {"My file": [d, r]}
+    w = os.path.join(tmp, "svbad")
+
+    def run(pieces, at=0, *args):
+        shutil.rmtree(w, True)
+        fs = put_sv(w, b"My file", [p or b"" for p in pieces])
+        for f, p in zip(fs, pieces):
+            if p is None:
+                os.remove(f)
+        return extract(cli, fs[at], tmp, *args)
+
+    for what, pieces, at in (
+            ("piece 1 missing", [None] + ps[1:], 1),
+            ("piece 2 missing", [ps[0], None, ps[2]], 0),
+            ("piece 3 missing", ps[:2] + [None], 0),
+            ("a piece short", [ps[0], ps[1][:-1], ps[2]], 0),
+            ("a piece long", [ps[0], ps[1] + b"x", ps[2]], 0),
+            ("the last long", ps[:2] + [ps[2] + b"x"], 0),
+            ("another cut's piece", [ps[0], other[1], ps[2]], 0),
+            ("a first piece cut without the reassembler", [plain[0]] + ps[1:], 0)):
+        rc, _, err = run(pieces, at)
+        if rc == 0:
+            fail(f"SplitsVille, {what}: exit 0")
+    for _ in range(60):
+        i = rng.randrange(len(ps))
+        at = rng.randrange(76) if rng.randrange(2) else rng.randrange(len(ps[i]))
+        b = bytearray(ps[i])
+        b[at] ^= 1 << rng.randrange(8)
+        rc, got, _ = run(ps[:i] + [bytes(b)] + ps[i + 1:])
+        tried += 1
+        # In the header: the version, the count's low bits, the lock, a
+        # creator; or a byte carried.
+        if rc == 0 and got != want:
+            if at < 76:
+                fail(f"SplitsVille, header byte {at} of piece {i + 1}: exit 0")
+            silent += 1
+    # The first piece as it travels: an application in MacBinary.
+    sys.path.insert(0, os.path.join(ROOT, "tools", "vmac"))
+    import arcmac
+    shutil.rmtree(w, True)
+    fs = put_sv(w, b"My file", ps)
+    app = blob(S.STUB)
+    with open(fs[0] + ".bin", "wb") as o:
+        o.write(arcmac.macbinary("My file@1", "APPL", "KDT3", ps[0], app))
+    os.remove(fs[0])
+    # Opened itself it comes out as the application it is, and the chain
+    # stops there (DECISIONS.md 2026-10-16, *the installer that was a layer*).
+    for f, then in ((fs[1], want), (fs[0] + ".bin", {"My file@1": [ps[0], app]})):
+        rc, got, err = extract(cli, f, tmp)
+        if rc or got != then:
+            fail(f"SplitsVille, piece 1 in MacBinary, opened at "
+                 f"{os.path.basename(f)}: exit {rc} {err[:200]}")
+    return n, made, silent, tried
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--macextract",
@@ -291,6 +419,7 @@ def main():
             return 77
         count, most = sets(cli, tmp)
         silent, tried = refusals(cli, tmp)
+        vn, vmade, vsilent, vtried = splitsville(cli, tmp)
     if FAILS:
         print(f"run_splitters: {len(FAILS)} FAILED")
         return 1
@@ -298,6 +427,9 @@ def main():
           f"was cut and made again by the writer here; {count} sets of its "
           f"own, up to {most} pieces; of {tried} changed bytes {silent} pass "
           "for a good file, all SplitIt!'s or a name or date")
+    print(f"run_splitters: {vn} pieces SplitsVille cut and {vmade} sets made "
+          f"as it does; of {vtried} changed bytes {vsilent} pass, all in what "
+          "a piece carries")
     return 0
 
 

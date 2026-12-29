@@ -149,6 +149,7 @@ typedef enum UncFormat {
     UNC_FORMAT_FRAGSEG,       /* the first piece SplitIt! cut          */
     /* Brought in scope 2026-12-29; appended for the same ABI reason. */
     UNC_FORMAT_PARER,         /* The Parer 1.5, a pared file or library */
+    UNC_FORMAT_SVSEG,         /* one piece SplitsVille cut              */
 
     UNC_FORMAT__COUNT
 } UncFormat;
@@ -830,6 +831,11 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 /*      the set, without a name, which is the host's                    */
 /*      (src/fmt_fragseg_probe.c).                                      */
 /*                                                                    */
+/*  UNC_FORMAT_SVSEG   Keith Turner's SplitsVille. Every part names its */
+/*      set and its number, both fork lengths and the original's name;  */
+/*      its part count is wrong for some files, so `nparts` is 0        */
+/*      (src/fmt_svseg_probe.c).                                        */
+/*                                                                    */
 /* The engine sequences the parts; the host opens them. That keeps     */
 /* every file operation on the caller's side (engine discipline) and   */
 /* puts the "where is part 2?" question — a directory scan, a dialog,  */
@@ -845,7 +851,7 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
 typedef struct UncSegmentDesc {
     UncFormat scheme;        /* a part scheme: SITSEG, CPTSEG, ZIPSEG,
                               * SPLIT, DDSEG, MIMESEG, YENCSEG, ABK,
-                              * DIASEG, ASDGSEG, FRAGSEG               */
+                              * DIASEG, ASDGSEG, FRAGSEG, SVSEG        */
     uint16_t  part;          /* part number of the inspected file, >= 1 */
     uint32_t  head_len;      /* header bytes to drop from each part      */
 

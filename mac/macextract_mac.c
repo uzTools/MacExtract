@@ -4165,6 +4165,7 @@ static int IsLayer(UncFormat f)
     case UNC_FORMAT_SITSEG: case UNC_FORMAT_DDSEG:
     case UNC_FORMAT_YENCSEG: case UNC_FORMAT_SPLIT:
     case UNC_FORMAT_ASDGSEG: case UNC_FORMAT_FRAGSEG:
+    case UNC_FORMAT_SVSEG:
         return 1;
     default:
         return unc_format_is_envelope(f);

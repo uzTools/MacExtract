@@ -11,10 +11,10 @@ joined set is graded against. They have no manifest and are not meant to
 have one — `make_manifests.py`'s NOT_ARCHIVES says so where a rebuild
 would otherwise make two, and DECISIONS.md 2026-09-22 (*the sidecar is
 not an archive*) says why. They are the only two that need saying:
-forty-nine other fixtures have no manifest — the six `.1`/`.2` parts,
+sixty other fixtures have no manifest — the six `.1`/`.2` parts,
 `derived-SD__Utilities.x`, the three `synth-os9-*`, the six `abk-*`
 Apple Backup disks, Diamond's encrypted archive and its set's two disks, The Parer's mixed
-library, the twenty-nine pieces two splitters cut — and none of them needs a declaration, because `unar`
+library, the forty pieces three splitters cut — and none of them needs a declaration, because `unar`
 cannot produce a manifest for any of them anyway. Each is graded by the
 suite that owns it (TESTING.md).
 
@@ -78,6 +78,13 @@ and one in two) and SplitIt! 2.0 on System 7.0.1 (`made-splitit-*`), Mini vMac,
 The programs are Macintosh Garden's `asdg-split-join.sit` and `splitit.sit`; a
 `derived:cache:` URL takes the pieces from `~/.cache/macextract/` (DECISIONS.md
 2026-12-28, *the two splitters*).
+
+**Eleven more were cut by SplitsVille 1.0.1** on System 7.0.1
+(`made-splitsville-*`, Mini vMac, 2026-12-29), from four files of the same two
+kinds, in pieces of 64,000 bytes: the data forks alone, without the program the
+first one carries. `plain` was cut with the reassembler turned off in the
+preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
+(DECISIONS.md 2026-12-29, *the splitter that cannot count*).
 
 | name | sha256 | size | url |
 |---|---|---|---|
@@ -883,6 +890,17 @@ The programs are Macintosh Garden's `asdg-split-join.sit` and `splitit.sit`; a
 | made-splitit-long.7 | 91a7cb12c9be83c922ead1f08ea949e4795cc0dab9f63db85571910f014bdddb | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.7 |
 | made-splitit-long.8 | f581be8b358f32731b9a4479d5a897e183da65ae86c4315104b193a7cde76297 | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.8 |
 | made-splitit-long.9 | 985250e22190922ca28b28d39c4d0d40d6adfcba3638c9e0b35dd7879f9dc1eb | 2100 | derived:cache:specimens/splitters/fixtures/made-splitit-long.9 |
+| made-splitsville-data@1 | 508735d829ab7f4f497b259bad9070552bcb1af53241a0f902f19cb55e83db97 | 29166 | derived:cache:specimens/splitsville/fixtures/made-splitsville-data@1 |
+| made-splitsville-data@2 | 04990424d8530a90ec361d20d5731ec08f17e5576d15f3a70391386303f170bf | 64000 | derived:cache:specimens/splitsville/fixtures/made-splitsville-data@2 |
+| made-splitsville-data@3 | 0308455655112e61482055054f0a482e2564e60cd3462f1048e9e5843ac93ecc | 128 | derived:cache:specimens/splitsville/fixtures/made-splitsville-data@3 |
+| made-splitsville-long@1 | 4b9084c726d5e0690fec0ec4a698e09190440c9394b57062730fe263908e437d | 29166 | derived:cache:specimens/splitsville/fixtures/made-splitsville-long@1 |
+| made-splitsville-long@2 | 57a19e0a84190c6f9af06df9bf464e1d69cb46117d2c6f98b64d76d006c5919a | 64000 | derived:cache:specimens/splitsville/fixtures/made-splitsville-long@2 |
+| made-splitsville-long@3 | bcbf3dcfd7ab80521e03b375c24687974cd1946ef5b83c7619d0e9bbb752b48f | 76 | derived:cache:specimens/splitsville/fixtures/made-splitsville-long@3 |
+| made-splitsville-plain@1 | 193a28eedc6378d07ef12256ce39cf28ab43c037f2771a026a10e43d0993c8f7 | 64000 | derived:cache:specimens/splitsville/fixtures/made-splitsville-plain@1 |
+| made-splitsville-plain@2 | 6eb85975c6029751a3691e56d6909d253bd67a500523a6606eba01a97e3d9d57 | 64000 | derived:cache:specimens/splitsville/fixtures/made-splitsville-plain@2 |
+| made-splitsville-plain@3 | e99ce4975562cf5d837b87d3e5e525a6181dd8931168bc7d4426659cff1f4673 | 12232 | derived:cache:specimens/splitsville/fixtures/made-splitsville-plain@3 |
+| made-splitsville-small@1 | 7646f1733bae9f8ec862375042735a8dbaed8258e534ca885088c3e31b565269 | 29166 | derived:cache:specimens/splitsville/fixtures/made-splitsville-small@1 |
+| made-splitsville-small@2 | c5f442f5582ff0b36c60b41368f619cd9ed357160e148e349ce2a75c489045e4 | 202 | derived:cache:specimens/splitsville/fixtures/made-splitsville-small@2 |
 | made-nulib2-bzip2.shk | 559c2ebaf3db5e1cd95d018da01559c8aa72931a5ffe56402da423c6cf922f36 | 30465 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-bzip2.shk |
 | made-nulib2-deflate.shk | 11c244344373dc08b59078fe6a7c57ca19d34c5783446e291d5cc2d8bd5a4707 | 26795 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-deflate.shk |
 | made-nulib2-lzc12.shk | fe3a92d1965c642ce0b773758683016fd21462c923905efd97bfb94918bd155f | 46623 | derived:cache:specimens/shrinkit/fixtures/made-nulib2-lzc12.shk |

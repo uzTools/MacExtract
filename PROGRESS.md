@@ -1,6 +1,6 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M86, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M87, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
@@ -97,3 +97,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M84 Diamond | SOFT Technologies' archiver (1990), read from its own code, whose packer the program keeps complemented; graded on archives it packed, two of which it cannot unpack itself; its own image, 0 B resident | DECISIONS.md 2026-12-27 (*the archiver that hid its codec*), FORMATS.md (*Diamond*) |
 | M85 Split & Join and SplitIt! | Two splitters' pieces, joined to the file that was cut, floppy by floppy on the Mac; read from the programs' own code and graded on pieces they cut; in the sniffer's image, 0 B resident; helpers for both and for Diamond | DECISIONS.md 2026-12-28 (*the two splitters*), FORMATS.md (*Split & Join and SplitIt!*) |
 | M86 The Parer | Micro Technologies' packer (1986), version 1.5's files and libraries, read from the program's own code and graded on files it wrote on a Macintosh 512K, the machine it needs; its own image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*The Parer*), FORMATS.md (*The Parer*) |
+| M87 SplitsVille | A third splitter's pieces, opened at any of them; read from the program's own code and graded on pieces it cut, among them a set it cannot join itself; in the sniffer's image, 0 B resident | DECISIONS.md 2026-12-29 (*the splitter that cannot count*), FORMATS.md (*SplitsVille*) |

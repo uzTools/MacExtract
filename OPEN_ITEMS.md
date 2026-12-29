@@ -237,8 +237,8 @@ program's name and description; none has been held against a file.**
 |---|---|---|
 | shell archives (`shar`) | unshar | named nowhere |
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit | named nowhere |
-| splitters that may add a header | MacHacha, SplitsVille, Split&Concat | plain `.001`, DiskDoubler's, Split & Join's and SplitIt!'s |
-| unidentified | GIF Blast, MacSQZ!, The Parer, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
+| splitters that may add a header | MacHacha, Split&Concat | plain `.001`, DiskDoubler's, Split & Join's, SplitIt!'s and SplitsVille's |
+| unidentified | GIF Blast, MacSQZ!, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
 
 Closing a row: a specimen written by the program, then a second reader to
 grade against.

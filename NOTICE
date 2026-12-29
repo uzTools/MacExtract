@@ -494,6 +494,11 @@ transcribed any more:
     (offsets cited there), then graded on pieces they cut under emulation.
     No code was copied. The applications are fetched, never committed.
 
+  * SplitsVille 1.0.1 (Keith Turner, ShadeTree Programming, 2000).
+    `src/fmt_svseg_probe.c` was written from the program's own 68k code
+    (offsets cited there), then graded on pieces it cut under emulation. No
+    code was copied. The application is fetched, never committed.
+
   * StuffIt Engine 3.5.2 (Aladdin Systems, Inc., 1990-94), the extension
     StuffIt Deluxe 3.5.1 installs. StuffIt classic's password code in
     `src/unc_crypt.c` — the key schedule, the fold of the password into

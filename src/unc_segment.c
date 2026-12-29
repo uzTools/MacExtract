@@ -90,6 +90,9 @@ typedef struct SegHooks {
     /* The joined stream starts with the DATA fork. StuffIt's split puts
      * the resource fork first; DiskDoubler's puts the data fork. */
     uint8_t   data_first;
+    /* The parts hold `total` bytes and no more. For a scheme that has no
+     * checksum, a part of another length is all there is to notice. */
+    uint8_t   exact;
 } SegHooks;
 
 /* The two running CRC-16/ARCs a part stores (the file comment): at 96
@@ -123,21 +126,22 @@ static uint16_t asdg_sum(uint16_t sum, const uint8_t *buf, int32_t len)
 }
 
 enum { SEG_PLAIN, SEG_HOOK_SIT, SEG_HOOK_DD, SEG_HOOK_MIME, SEG_HOOK_ASDG,
-       SEG_HOOK_FRAG };
+       SEG_HOOK_FRAG, SEG_HOOK_SV };
 
 static const SegHooks seg_hooks[] = {
-    /* SEG_PLAIN */    { NULL, NULL, NULL, NULL, 0, 0, 0 },
+    /* SEG_PLAIN */    { NULL, NULL, NULL, NULL, 0, 0, 0, 0 },
     /* SEG_HOOK_SIT */ { NULL, unc_sitseg_stored_crc, unc_crc16_arc, NULL,
-                         UNC_SEG_HEAD, 1, 0 },
+                         UNC_SEG_HEAD, 1, 0, 0 },
     /* DiskDoubler's `SPLT`, the only scheme whose parts state their own
      * payload length; its CRC is each part's own, where StuffIt's runs
      * across the set. */
     /* SEG_HOOK_DD */  { unc_ddseg_payload, unc_ddseg_stored_crc,
-                         unc_crc16_xmodem, NULL, UNC_DDSEG_HEAD, 0, 1 },
-    /* SEG_HOOK_MIME */{ NULL, NULL, NULL, unc_mimeseg_head, 0, 0, 0 },
+                         unc_crc16_xmodem, NULL, UNC_DDSEG_HEAD, 0, 1, 0 },
+    /* SEG_HOOK_MIME */{ NULL, NULL, NULL, unc_mimeseg_head, 0, 0, 0, 0 },
     /* SEG_HOOK_ASDG */{ NULL, asdg_stored_sum, asdg_sum, unc_asdgseg_head,
-                         106, 2, 1 },
-    /* SEG_HOOK_FRAG */{ NULL, NULL, NULL, unc_fragseg_head, 0, 0, 1 }
+                         106, 2, 1, 0 },
+    /* SEG_HOOK_FRAG */{ NULL, NULL, NULL, unc_fragseg_head, 0, 0, 1, 0 },
+    /* SEG_HOOK_SV */  { NULL, NULL, NULL, NULL, 0, 0, 1, 1 }
 };
 
 /* A scheme's flags, beside its hooks' row in the low three bits. */
@@ -441,7 +445,10 @@ static int seg_open(SegJoin *j, int part)
         }
         if (stated != UNC_SIZE_UNKNOWN) payload = stated;
         end = j->start[part] + payload;
-        if (end < j->start[part]) { seg_release(j); return UNC_ERR_CORRUPT; }
+        if (end < j->start[part] || (j->hk->exact && end > j->total)) {
+            seg_release(j);
+            return UNC_ERR_CORRUPT;
+        }
         j->start[part + 1] = end;
         j->known = part + 1;
         /* A scheme that declares a part COUNT and no byte total knows
@@ -827,8 +834,8 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
         ret = unc_run(&c);
 #endif
     else
-        /* SITSEG, SPLIT (the copy above), DDSEG, ASDGSEG and FRAGSEG all
-         * join into one file; only the fork order differs. The joiner's own verdict -
+        /* SITSEG, SPLIT (the copy above), DDSEG, ASDGSEG, FRAGSEG and SVSEG
+         * all join into one file; only the fork order differs. The joiner's own verdict -
          * a CRC that did not match - reaches the entry through the last
          * argument, since a failed read says only that it failed. */
         ret = unc_sitseg_emit(&c, j->desc, 0, j->hk->data_first, &j->err);

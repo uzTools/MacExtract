@@ -9433,6 +9433,121 @@ static void test_splitters(void)
     CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
 }
 
+/* SplitsVille (src/fmt_svseg_probe.c), laid out from the file comment. */
+static void test_splitsville(void)
+{
+    uint8_t p[3][400], all[351];
+    uint32_t i, k;
+    UncSegmentDesc d, e;
+    SegParts sp;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+
+    CHECK(UNC_FORMAT_SVSEG == 63);
+    test_make_alloc(&al);
+    for (i = 0; i < sizeof all; i++) all[i] = (uint8_t)(i * 31 + (i >> 3));
+    memset(&sp, 0, sizeof sp);
+    memset(p, 0, sizeof p);
+    /* 250 bytes of data and 101 of resource fork: 90 in the piece that has
+     * the application, 200, and what is left. The size asked for is never
+     * under 64,000, and the joiner goes by the files' lengths. */
+    for (k = 0; k < 3; k++) {
+        uint8_t *h = p[k];
+        h[0] = 1; h[2] = 1;
+        memcpy(h + 3, "Piece", 5);
+        h[35] = 2;                       /* wrong, as the program has it */
+        h[37] = (uint8_t)(k + 1);
+        put32(h + 40, 64000); put32(h + 44, 250); put32(h + 48, 101);
+        put32(h + 52, 0xA8123456u); put32(h + 56, 0xA0000000u);
+        memcpy(h + 64, "mineTEST", 8);
+        h[72] = 76;
+        sp.part[k] = h;
+    }
+    memcpy(p[0] + 76, all, 90);
+    memcpy(p[1] + 76, all + 90, 200);
+    memcpy(p[2] + 76, all + 290, 61);
+    sp.len[0] = 166; sp.len[1] = 276; sp.len[2] = 137;
+    sp.nparts = 3;
+    for (k = 0; k < 3; k++) {
+        test_make_memio(&io, &m, p[k], sp.len[k]);
+        CHECK(unc_sniff(&io) == UNC_FORMAT_SVSEG);
+        CHECK(unc_segment_describe(&io, &d) == UNC_OK);
+        CHECK(d.scheme == UNC_FORMAT_SVSEG && d.part == k + 1);
+        CHECK(unc_segment_match(&d, p[2], UNC_SEG_HEAD) == 3);
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_OK && sp.opens == 3);
+        CHECK(cap.dlen[0] == 250 && memcmp(cap.data[0], all, 250) == 0);
+        CHECK(cap.rlen[0] == 101 && memcmp(cap.rsrc[0], all + 250, 101) == 0);
+    }
+    CHECK(d.nparts == 0 && d.total == 351 && d.name_len == 5 &&
+          memcmp(d.name, "Piece", 6) == 0 && d.type == 0x54455354u &&
+          d.creator == 0x6D696E65u && d.mod_date == 0xA8123456u &&
+          d.create_date == 0xA0000000u);
+    CHECK(unc_extract_as(UNC_FORMAT_SVSEG, &io, &sk, &al, NULL, NULL) ==
+          UNC_ERR_UNSUPPORTED);
+    /* A piece is known by 76 bytes, no fewer; a last one can have no more. */
+    CHECK(unc_segment_match(&d, p[1], 76) == 2);
+    CHECK(unc_segment_match(&d, p[1], 75) == 0);
+    /* Every field the set repeats, one bit of each. */
+    {
+        static const uint8_t same[] = { 5, 8, 35, 43, 47, 51, 55, 59, 71 };
+        for (i = 0; i < sizeof same; i++) {
+            p[1][same[i]] ^= 1;
+            CHECK(unc_segment_match(&d, p[1], UNC_SEG_HEAD) == 0);
+            p[1][same[i]] ^= 1;
+        }
+    }
+    /* What says that it is a piece at all. */
+    {
+        static const uint8_t mark[] = { 0, 1, 38, 39, 61, 62, 63,
+                                        72, 73, 74, 75 };
+        for (i = 0; i < sizeof mark; i++) {
+            p[1][mark[i]] ^= 2;
+            test_make_memio(&io, &m, p[1], sp.len[1]);
+            CHECK(unc_sniff(&io) != UNC_FORMAT_SVSEG);
+            CHECK(unc_segment_describe_as(&io, UNC_FORMAT_SVSEG, &e) !=
+                  UNC_OK);
+            p[1][mark[i]] ^= 2;
+        }
+    }
+    test_make_memio(&io, &m, p[1], sp.len[1]);
+    put32(p[1] + 40, 63999);                     /* no smaller piece */
+    CHECK(unc_sniff(&io) != UNC_FORMAT_SVSEG);
+    put32(p[1] + 40, 64000);
+    p[1][37] = 0;                                /* and none before the first */
+    CHECK(unc_sniff(&io) != UNC_FORMAT_SVSEG);
+    p[1][37] = 2;
+    put32(p[1] + 44, 63924u * 256);              /* 257 pieces, or more */
+    CHECK(unc_sniff(&io) != UNC_FORMAT_SVSEG);
+    put32(p[1] + 44, 63924u * 256 - 102);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_SVSEG);
+    put32(p[1] + 44, 250);
+    /* A name of 31 has no zero of its own. */
+    memset(p[1] + 3, 'n', 31);
+    test_make_memio(&io, &m, p[1], sp.len[1]);
+    CHECK(unc_segment_describe(&io, &e) == UNC_OK && e.name_len == 31 &&
+          e.name[31] == 0);
+    memset(p[1] + 3, 0, 31);
+    memcpy(p[1] + 3, "Piece", 5);
+    /* A byte too many in any piece, or one too few, or a piece missing. */
+    for (k = 0; k < 3; k++) {
+        sp.len[k]++;
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_CORRUPT);
+        sp.len[k] -= 2;
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_SEGMENTED);
+        sp.len[k]++;
+        sp.missing = (int)k + 1;
+        cap_make(&sk, &cap);
+        CHECK(join_parts(&sp, &d, &sk, &al) == UNC_ERR_SEGMENTED);
+        sp.missing = 0;
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* The Parer (src/fmt_parer.c)                                        */
 /*                                                                    */
@@ -10232,6 +10347,7 @@ void run_format_tests(void)
     test_diamond();
     test_parer();
     test_splitters();
+    test_splitsville();
     test_tome_parts();
     test_lz4_block_bound();
     test_mar_comment_listing();

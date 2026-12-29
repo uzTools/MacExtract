@@ -99,8 +99,9 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
     FSClose(ref);
     if (err != noErr && err != eofErr) return 0;
     if (count < (long)sizeof head && h->desc.scheme != UNC_FORMAT_DIASEG &&
-        h->desc.scheme != UNC_FORMAT_FRAGSEG)
-        return 0;           /* the last of either set may hold less */
+        h->desc.scheme != UNC_FORMAT_FRAGSEG &&
+        h->desc.scheme != UNC_FORMAT_SVSEG)
+        return 0;           /* the last of any of these may hold less */
     part = unc_segment_match(&h->desc, head, (int32_t)count);
     /* A Compact Pro segment with an index offset is the last one, and
      * says so how many there are: what SegFindLast's describe would.

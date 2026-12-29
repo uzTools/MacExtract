@@ -4031,6 +4031,14 @@ the synthetic ones could not**: the byte Split & Join does not write after an
 odd `BODY`. The writer here had it, from the same reading of the code as the
 reader, and 290 sets agreed.
 
+**SplitsVille's**, since 2026-12-29, in the same harness: 11 pieces of four
+files, cut by 1.0.1 on System 7.0.1, each opened in turn. Two sets are of a
+length its code miscounts, one too few and one too many; one fills its last
+piece exactly, with the forks meeting where a piece ends; one is without the
+reassembler. The writer cuts them again byte for byte, then 60 more around
+those lengths. 10 mutations, each caught by the harness or by
+`test_splitsville` (2026-12-29). On the Macintosh, `--cutset splitsville`.
+
 **What it cannot see**: its header says.
 
 ## MAR (`tests/harness/run_mar.py`, in `ci.sh`)
@@ -5017,7 +5025,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,082 files, and the
+- **Any file it is not handed**: the corpus is 1,093 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

@@ -1746,6 +1746,10 @@ int unc_fragseg_match(const UncSegmentDesc *desc, const uint8_t *head,
                       int32_t len);
 int unc_fragseg_head(const UncSegmentDesc *d, UncIO *io, int part,
                      uint32_t size, uint32_t *out);
+/* And one SplitsVille cut (fmt_svseg_probe.c). */
+int unc_svseg_describe(UncIO *io, UncSegmentDesc *desc);
+int unc_svseg_match(const UncSegmentDesc *desc, const uint8_t *head,
+                    int32_t len);
 
 
 /* LZH / LHA (fmt_lzh.c). */

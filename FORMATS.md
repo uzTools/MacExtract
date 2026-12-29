@@ -2348,9 +2348,9 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,082 corpus files that are
-packages and for nothing else** (re-measured 2026-12-29 with The Parer's
-probe in the sniffer; no file's answer changed but its own five), a sweep
+*AppleLink package* for **exactly the 7 of 1,093 corpus files that are
+packages and for nothing else** (re-measured 2026-12-29 with SplitsVille's
+probe in the sniffer; no file's answer changed but its own eleven), a sweep
 that can fail both ways (BLOCKERS.md).
 
 **The reference is `AppleLink Package Translator` 3.0.3, "Copyright ©
@@ -2762,7 +2762,7 @@ resource fork. No copy of that version or of a file it wrote is known.
 bytes in one small file, 91 go unnoticed. A cut is always refused.
 
 **The probe** is a sentence of 54 bytes, at 0 or behind a library's first
-eight. It claims the five files above and no other of 1,082 corpus files or
+eight. It claims the five files above and no other of 1,093 corpus files or
 17,699 others (`reference/`, the specimen cache, this tree, `/usr/share/doc`;
 2026-12-29). MacStamp's census of 143,723 files holds none of either type.
 
@@ -2837,7 +2837,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_lz4`, `ovl_mar`, the sniffer and the
-shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->246,878 B at System 6.0.8 /
+shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->246,150 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -2928,7 +2928,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,082 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,093 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -3176,7 +3176,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,082 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,093 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).
@@ -3203,10 +3203,10 @@ continues into it.
 ## Segmented archives (multi-part sets)
 
 One logical file cut across several, one per floppy or, for
-`message/partial`, one per mail message. **Eight schemes**: StuffIt
+`message/partial`, one per mail message. **Nine schemes**: StuffIt
 segments, Compact Pro segments, spanned zip, plain `.NNN` splits,
-DiskDoubler's `SPLT`, Split & Join's and SplitIt!'s pieces and
-`message/partial`. They differ in how much a part
+DiskDoubler's `SPLT`, Split & Join's, SplitIt!'s and SplitsVille's pieces
+and `message/partial`. They differ in how much a part
 can prove about itself (DECISIONS.md 2026-08-08, 2026-08-09, 2026-08-10,
 2026-08-14, 2026-08-21 and 2026-08-29).
 
@@ -3506,6 +3506,50 @@ its two bytes and none is claimed (measured 2026-12-28).
 
 **Cost.** Resident CODE and A5 0; `ovl_sniff` +1,832 B, `ovl_segrun` +496,
 `ovl_segsetup` +14, the bundle +2,344 B.
+
+### SplitsVille
+
+Keith Turner's SplitsVille 1.0.1 (ShadeTree Programming, 2000), since
+2026-12-29; layout in `docs/formats/splitters.md`, read from the program's
+code. Nothing is compressed; the joined file is the original, both forks,
+with its name, type, creator and both dates. The format keeps no Finder flags.
+
+| | |
+|---|---|
+| type/creator, name | `CHOP`/`KDT2`, `NAME@1`; the first is as a rule `APPL`/`KDT3`, a program that joins the set |
+| signature | none; 76 bytes of header that have to agree |
+| opened at | any piece |
+| a piece is known by | its number, and the name, size, lengths, dates, type and count the set repeats |
+| damage noticed | a set that holds more bytes or fewer than the file had |
+
+**It joins sets SplitsVille cannot.** The program miscounts the pieces of some
+files. Where it counts one too few (`made-splitsville-data`), its own joiner
+was still at "Joining pieces..." after two minutes, where two other sets were
+done within 13 seconds (System 7.0.1). The count is not used here.
+
+**Graded** by `tests/harness/run_splitters.py` on 11 pieces SplitsVille cut
+(TESTING.md). SplitsVille's own join of two sets gives what was cut too, but
+for bytes 48 to 125 of a resource fork, which the Macintosh stamps.
+
+**On the Macintosh** (Mini vMac, System 6.0.8, 2026-12-29, `interactive.py
+--cutset splitsville`): three pieces as SplitsVille left them, the first with
+its program, floppy by floppy on one drive, on a 1 MB machine and a 512Ke,
+both forks, type and creator exact; piece 2 of another file put in first was
+ejected.
+
+**What it cannot tell.** No checksum: a changed byte in what a piece carries
+goes unnoticed. The pieces written by the program's PowerPC half were not
+seen, nor any version but 1.0.1. A set of over 256 pieces is not recognised.
+**A first piece in MacBinary**, opened itself, comes out as the application it
+is and the chain stops there, as for every application; open that, or any
+other piece.
+
+**The probe** claims those 11 files and nothing else of 120,339 (the corpus,
+`reference/`, the specimen cache, MacStamp's tree, a Linux system's
+`/usr/share` and `/usr/lib`; 2026-12-29). 54 begin with its two bytes.
+
+**Cost.** Resident CODE and A5 0 (+4 and -4); `ovl_sniff` +728 B, `ovl_segrun`
++48, `ovl_plan` +6, the packed bundle +784 B.
 
 ## Hardening
 
@@ -4663,8 +4707,8 @@ one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
 2026-09-27.
 
-The bundle is **208,292 B** — the 61 images sum to 278,975 B, so
-packing saves **70,683 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
+The bundle is **209,076 B** — the 61 images sum to 279,757 B, so
+packing saves **70,681 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
 directory (4 B and 12 an image) paid. The decoders are packed one by one, what
 runs before the format is known is not (`tools/overlay/mkbundle.py`; DECISIONS.md
 2026-12-29, *the decoders packed in the bundle*). The
@@ -4776,13 +4820,13 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Installer Tome | tome | <!-- grant: sys6-512K tome -->274,718 B (arithmetic: no Tome is in the Mac sample) |
 | StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- grant: sys6-512K stuffit sitdec crypt cryptdes -->**262,542 B** (measured), and <!-- grant: sys6-512K sit5 sitdec -->**267,518 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
 | Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->245,106 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**249,998 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->254,898 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**232,950 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**246,878 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**230,334 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->231,794 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**222,634 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->231,542 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->231,942 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->233,402 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->228,726 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->231,834 B for btoa (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**232,222 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**246,150 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**229,606 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->231,066 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**221,906 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->230,814 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->231,214 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->232,674 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->227,998 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->231,106 B for btoa (arithmetic) |
 | MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- grant: sys6-512K text uub64 -->267,518 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->204,098 B (arithmetic) |
-| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->254,794 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->244,870 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**41,202 B** |
+| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->203,362 B (arithmetic) |
+| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->254,746 B (arithmetic) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->244,134 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**40,418 B** |
 
 A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
@@ -4798,7 +4842,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->232,950 B there instead of <!-- grant: sys6-512K bundle -->41,202 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->232,222 B there instead of <!-- grant: sys6-512K bundle -->40,418 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.

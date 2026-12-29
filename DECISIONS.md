@@ -767,6 +767,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (each archive held to its own least memory) — 94 archives must extract in the memory a table gives them, to 256 B, so a decoder that asks for more fails on Linux before a Macintosh refuses anything
 - 2026-12-29 (the decoders packed in the bundle) — the 51 decoders' images are packed in the 'OVLY' bundle and unpacked as an archive wants them: 275,412 B are 206,448, a 512Ke has 77,212 B for the destination dialog where it had 8,120, resident −128 B, and an extraction starts 0.2 to 0.9 s later on a Plus
 - 2026-12-29 (The Parer) — The Parer 1.5's pared files and libraries are read, from the program's own code; graded on files it wrote on a Macintosh 512K, since it writes nothing on an HFS disk; files from before 1.5 refused; its own image, 0 B resident; a helper
+- 2026-12-29 (the splitter that cannot count) — SplitsVille's pieces join, read from the program's own code; it miscounts the pieces of some files and cannot join those sets itself, so the count in the header is not used; in the sniffer's image, 0 B resident
 
 ---
 
@@ -31917,3 +31918,42 @@ packed bundle +1,844 B. No tier's tally moves (74/74, 72/74, 72/74).
 **Found on the way.** `gUses` again ended one image short, as it did for
 Diamond, and was fixed before it ran. An entry number taken on main in the
 meantime was seen as a duplicate at the rebase; nothing checks for one.
+
+## 2026-12-29 (the splitter that cannot count) — SplitsVille's pieces join, read from the program's own code; it miscounts the pieces of some files and cannot join those sets itself, so the count in the header is not used; in the sniffer's image, 0 B resident
+
+**Asked by the maintainer**, off Macintosh Garden's list.
+
+**A row and a probe.** Its header is 76 bytes in every piece, all of what
+identifies a set within the 100 a host reads, so it joins as StuffIt's
+segments do: no hook of its own, and any piece opens the set. It is one more
+scheme of the joiner's and the match is the sniffer's.
+
+**The count is wrong, and was found by reading before it was seen.** The code
+compares what is left over with the headers' bytes the wrong way round
+(`CODE` 1 `+0x844e`). The files to cut were chosen for it: 93,066 bytes make
+three pieces of 64,000 where the header says two, 29,216 make two where it
+says three. SplitsVille's joiner opens no more than it counted, and on the
+first set was still going after two minutes. The two fork lengths say when a
+set is whole; `nparts` is left 0.
+
+**The first cut of the fixtures missed both cases.** They were worked out
+without the program the first piece carries, 34,834 bytes, which the dialog
+cannot turn off though it shows a tick for it. Cut again with it counted.
+
+**No checksum, so length is held to**: `SegHooks.exact`, a set that holds more
+bytes than the two forks is refused; one that holds fewer asks for a piece. The
+other schemes keep their silence about bytes after the end, which StuffIt's
+last part may have.
+
+**An application is still where a chain stops.** The first piece is one, and
+in MacBinary it comes out as `NAME@1` and is not joined
+(2026-10-16, *the installer that was a layer*). No exception was made.
+
+**The version bytes are not asked for** past the second: the program's own
+joiner looks at none of them. No other version is known here.
+
+**Claimed**: `CHOP` in the bundle (FREF 186). None is in MacStamp's census,
+which has the two programs. No helper: not asked.
+
+**Price.** Resident CODE +4 B and A5 -4 B; `ovl_sniff` +728 B, `ovl_segrun` +48,
+`ovl_plan` +6, the packed bundle +784 B. No tier's tally moves.

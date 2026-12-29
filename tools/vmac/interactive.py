@@ -2157,6 +2157,15 @@ def set_type(image, name, kind, creator):
         shutil.rmtree(home, ignore_errors=True)
 
 
+def whole_file(image, name, macbin):
+    """Put a MacBinary's two forks, type and creator in the place of `name`."""
+    with tempfile.TemporaryDirectory(prefix="whole-") as home:
+        env = dict(os.environ, HOME=home)
+        for a in (["hmount", image], ["hdel", ":" + name],
+                  ["hcopy", "-m", macbin, ":" + name], ["humount"]):
+            subprocess.run(a, env=env, check=True, capture_output=True)
+
+
 def prompt_line(png):
     """The prompt line's pixels, 8-bit gray, at 512x342."""
     px = subprocess.run(["convert", png, "-scale", "512x342!", "-depth", "8",
@@ -2194,6 +2203,11 @@ CUTSETS = {
     "splitit": ("FRAG", "SPLT", "made-splitit-both.%d", 5,
                 "made-splitit-long.2"),
     "dd": ("DDSP", "DDAP", "ddtf-dd377ad.dd.%d", 2, "ddtf-ddpro411ad1.dd.2"),
+    # In MacBinary, as SplitsVille left them: piece 1 is an application whose
+    # resource fork is the program that joins the set.
+    "splitsville": ("CHOP", "KDT2", os.path.expanduser(
+        "~/.cache/macextract/specimens/splitsville/pieces/Both_forks@%d.bin"),
+        3, "made-splitsville-long@2"),
 }
 
 
@@ -2204,6 +2218,12 @@ def cut_set(args, setdir):
     os.makedirs(setdir)
     out = []
     for i in range(1, count + 1):
+        if args.cutset == "splitsville":
+            b = open(fx % i, "rb").read()
+            out.append(os.path.join(setdir, f"Both forks@{i}"))
+            with open(out[-1], "wb") as f:
+                f.write(b[128:128 + int.from_bytes(b[83:87], "big")])
+            continue
         num = (fx % i).rpartition(".")[2]
         out.append(os.path.join(setdir, "Both forks." + num))
         shutil.copyfile(os.path.join(R.REPO, "fixtures", fx % i), out[-1])
@@ -2231,8 +2251,8 @@ def phase_abk(args, appbin, workdir, shot):
     set (real). What it cannot see: a wrong disk with the right two bytes,
     which nothing can (src/fmt_diamond_set.c).
 
-    With --cutset, the pieces Split & Join, SplitIt! or DiskDoubler cut a file
-    into, one a floppy, each under its own name and type. The decoy is piece 2 of
+    With --cutset, the pieces Split & Join, SplitIt!, SplitsVille or
+    DiskDoubler cut a file into, one a floppy, each under its own name and type. The decoy is piece 2 of
     another file, of the same type and under the name asked for.
     """
     sys.path.insert(0, os.path.join(R.REPO, "tools"))
@@ -2288,7 +2308,9 @@ def phase_abk(args, appbin, workdir, shot):
         fp = os.path.join(workdir, f"backup-{i}.dsk")
         R.make_floppy(fp, f"Backup Disk {i}", extras=[(d, names[i - 1])],
                       size_kb=1440)
-        if code:
+        if args.cutset == "splitsville":
+            whole_file(fp, names[i - 1], CUTSETS[args.cutset][2] % i)
+        elif code:
             set_type(fp, names[i - 1], *code)
         flops.append(fp)
     decoy = os.path.join(workdir, "decoy.dsk")
@@ -3947,8 +3969,8 @@ def main():
                          "archive Diamond packed, or the two it wrote")
     ap.add_argument("--cutset", choices=sorted(CUTSETS),
                     help="as --abk, the pieces Split & Join (asdg), "
-                         "SplitIt! or DiskDoubler cut one file into, a "
-                         "floppy each")
+                         "SplitIt!, SplitsVille or DiskDoubler cut one file "
+                         "into, a floppy each")
     ap.add_argument("--abk", action="store_true",
                     help="an Apple Backup set across three 1.44 MB floppies, "
                          "a decoy disk of another backup first; run it on a "
