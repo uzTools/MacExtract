@@ -191,10 +191,9 @@ python3 tools/run_names.py --macextract build/san/macextract \
 # What a small Macintosh refuses, decided on Linux. The Mac shell's
 # allocator is a running total against a cap, and `--budget` is the same
 # rule, so a tier's memory result can be swept here in seconds instead of
-# one emulator boot per fixture. Two lanes: the RESIDENT one holds the
-# engine to a fixed ceiling per tier, the SHIPPED one gives each format —
-# and each envelope layer — the budget the 'OVLY' release leaves it, and
-# asserts the refused fixtures by name. Only what a machine has agreed
+# one emulator boot per fixture. Each format, and each envelope layer, gets
+# the budget the 'OVLY' release leaves it, and the refused fixtures are
+# asserted by name. Only what a machine has agreed
 # with is asserted; a tally that moves is a memory regression or a memory
 # win, and either should be deliberate (TESTING.md, *The tiers a budget
 # predicts*).
@@ -479,6 +478,10 @@ fi
 step "variant 3: release build (warnings are errors)"
 make BUILD=build/rel CFLAGS="-O2 -Werror" all >/dev/null || fail "release build"
 ./build/rel/unit_tests || fail "unit tests (release)"
+# What each archive needs, to 256 B, where the tier check above sees only what
+# a Macintosh refuses. Here for its speed: the low rungs of Arsenic's ladder
+# are slow under the sanitizers.
+python3 tools/run_least.py || fail "the least memory an archive extracts in"
 
 # The engine carries a container offset in unc_off_t. Every lane above
 # builds the host default, 64 bits; the MACINTOSH build is 32 bits and

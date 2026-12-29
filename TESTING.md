@@ -2150,6 +2150,15 @@ The last is the tier this PREDICTED before any machine ran it (FORMATS.md,
 decoder resident, went with that build (DECISIONS.md 2026-12-29, *the
 all-in-memory build removed*).
 
+**What an archive needs, where no tier refuses it** (`tools/run_least.py`,
+`ci.sh` variant 3, ~10 s): 94 archives, the Mac sample and the hungriest of
+each format, each held within 256 B to the least memory it extracts in
+(`tests/least_memory.tsv`). More fails, and so does less, so that a win is
+recorded; `--retake` bisects the table again. A row bent each way must be
+reported on every run, and 1,024 B more in Compact Pro's decoder was caught by
+it and by no tier (2026-12-29). **Cannot see:** what its docstring lists, among
+them a decoder no row reaches (SuperDisk! has one row, Private File none).
+
 **And the whole bundle, which no tally sees.** `--check` also fails when
 a tier's grant to the formats that keep the whole bundle (the sets that
 join to a file, an envelope in an envelope; MIME, Private File and

@@ -764,6 +764,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (no more memory than one image at a time) — short of memory, MacExtract holds the image its work in hand runs and drops what is done with, so that it extracts in 11 to 44 KB less heap than the lazy build it is measured against, and in a 200 KB partition asks for no floppy; resident 0 B, the bundle +2,028 B, an envelope's layer +4 KB of budget
 - 2026-12-29 (the lazy build removed) — the build that read one resource an image as a format wanted it existed for the memory it saved; the shipped one now needs less, so the lazy one, its lane and its ceilings are gone; the shipped application unchanged to the byte
 - 2026-12-29 (the all-in-memory build removed) — the Macintosh build with every decoder resident was the control the overlays' budgets were subtracted from, and it cancels out of every one of them; it is gone, and the 186 budgets the model computes are the same to the byte
+- 2026-12-29 (each archive held to its own least memory) — 94 archives must extract in the memory a table gives them, to 256 B, so a decoder that asks for more fails on Linux before a Macintosh refuses anything
 
 ---
 
@@ -31793,6 +31794,27 @@ Linux compiler's build of the same sources, not the Macintosh's.
 **What is lost.** The resident lane swept the engine at 54 KB to 578 KB with no
 image in the sum, so a decoder that asked for more memory moved a tally at the
 tightest tier that the shipped budgets, at 204 KB and up there but for the whole bundle's,
-do not notice.
+do not notice (answered the same day: *each archive held to its own least memory*).
 A re-take of `TIERS_MACHINE_*` now reads the shipped build's budget probe, with
 the images its release keeps added back.
+
+---
+## 2026-12-29 (each archive held to its own least memory) — 94 archives must extract in the memory a table gives them, to 256 B, so a decoder that asks for more fails on Linux before a Macintosh refuses anything
+
+**Asked for by the maintainer**, to replace what the all-resident lane saw.
+
+**Why not one tight budget for all.** That is what was offered, and it only
+notices an archive that sits just under it: at 54,112 B, 20 of 74 were already
+refused and most of the rest had room to spare. Each archive's own least is
+tight for every one, needs no Macintosh figure, and does not move when a
+decoder is added.
+
+**Evidence (measured).** 1,024 B more in Compact Pro's decoder: every Compact
+Pro row that decodes fails, and `run_tiers.py --check` passes. ~10 s.
+
+**The 256 B** let a field join a struct without a re-take; the row does not
+move with it, so the allowance is spent once.
+
+**Left out.** `derived-Domino_v1.4.sit` and `derived-Library_ISBN_Barcoder.sit`,
+45 s and 18 s at their least for the Arsenic fallback that
+`derived-Cool_Tools__.sit` and `derived-a2basic.dmg.sit` run too.
