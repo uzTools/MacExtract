@@ -23,11 +23,8 @@ paths. Run the System 7 tier at 4 MB.
 mv-512Ke` is **72/74** and `run.py --emu mv-512Ke --system System6.hfv` is
 **72/74** on the shipped build, the refusals per entry and by name (the
 current dates are BLOCKERS.md's, *Status*; FORMATS.md, *512 KB machines*).
-With every decoder resident (`-D UNC_OVL_RESIDENT`) the two are **68/72** and
-**63/72** (2026-10-09). The resident budgets measured are **183,688 B** and
-**88,284 B**, re-taken on the machine 2026-11-11 with the floor's.
-`tools/run_tiers.py` reproduces both lanes on all three tiers on Linux,
-fixture for fixture and by name.
+`tools/run_tiers.py` reproduces all three tiers on Linux, fixture for fixture
+and by name.
 
 **A true Macintosh 512K — `mv-512K`, a 64 KB ROM — boots, and with the
 `Hard Disk 20` file this application extracts on it.** Without that file it
@@ -2217,8 +2214,7 @@ in through `xdnd_insert` after an eject, as on a floppy-only Mac Plus.
 ## On-demand probes — the `-D` switches and the one-off harnesses
 
 Every switch below rebuilds the autotest application and answers one question
-the normal replay cannot. The first changes the BUILD (no overlays at
-all); the rest add a probe. None is part of any suite. **A `-D`
+the normal replay cannot. Each adds a probe. None is part of any suite. **A `-D`
 the CMakeLists does not know is silently ignored** — `run.py` passes it
 through the environment and CMake drops what it has no rule for, so a probe
 can "work" and change nothing. Check that its numbers moved before believing
@@ -2234,7 +2230,6 @@ sweeps run under the default, so a path reached only by another extension
 
 | switch | answers | where the result is |
 |---|---|---|
-| `UNC_OVL_RESIDENT` | every decoder linked in, no images (the application before 2026-09-25) — the CONTROL for any budget claim about the overlays | FORMATS.md, *Overlays* |
 | `UNC_AT_BUDGET` | why an entry was refused: over budget, or `NewPtr` failed | below; DECISIONS.md 2026-08-06 |
 | `UNC_AT_RESERVE` | what the shell needs of the heap kept back from the engine — a `FreeMem()` low-water mark on the completion alert; it priced `kMemReserveMax` from 80 KB down to 48 KB (13,242 B measured). **Needs a fixture that FITS and is heavy**: a small one never fires the progress pump, a big one is refused before the heap is stressed | FORMATS.md, *Budget* |
 | `UNC_AT_STACK` | what `kStackBump` is worth: paints the region between ApplLimit and the stack base at launch and reads back how far down anything wrote. **Read the watermark, not the first transition** — a frame holding an uninitialised buffer leaves clean longs inside it. Autotest under-reads the shipped build, which has the dialogs | FORMATS.md, *Stack* |
@@ -2322,12 +2317,10 @@ route (0 none, 1 `_HWPriv`, 2 `FlushCodeCache`) and `fn` its calls. **What it
 cannot see:** `rf` is the last releasing layer's only, and `bg`/`short` the
 last budget's — a `.sit.hqx` re-takes one per layer.
 
-**Pair it with `-D UNC_OVL_RESIDENT` for a budget that can be subtracted from
-another.** The switch costs the eager configuration 400 B of `CODE` + A5 and
-the control 304 B, so a grant compared against a base from a DIFFERENT build
-carries the difference as a mystery — 2,926 B of "residue" on 2026-09-27
-(FORMATS.md, *Three configurations, one tree*; DECISIONS.md 2026-09-27, *the
-residue that was two numbers*).
+**The switch itself costs ~400 B of `CODE` + A5** (2026-09-27), so a grant
+compared against a base from a DIFFERENT build carries the difference as a
+mystery, 2,926 B of "residue" that day (DECISIONS.md 2026-09-27, *the residue
+that was two numbers*).
 
 `UNC_AT_HANDLES` swaps the engine allocator to `NewHandle` + `MoveHHi` +
 `HLock` (the reverted remedy, kept buildable) and reports the block's

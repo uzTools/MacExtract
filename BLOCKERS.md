@@ -32,7 +32,7 @@ failed keep in 238 runs.
 |---|---|
 | System 3.0, 4 MB Mac Plus (Mini vMac raises no address error: *Withdrawn claims*) | **74/74**, 2026-12-27 (`sys30.py`) |
 | System 3.0, **1 MB** — the oldest System at the RAM floor | **74/74**, 2026-12-27 (`sys30.py --mem 1M`) |
-| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, 2026-12-29 (`sys30.py --emu mv-512Ke`): two per-entry memory refusals, the two `run_tiers.py --shipped` names; 68/72 with every decoder resident (FORMATS.md, *512 KB machines*) |
+| System 3.0, **512 KB** Macintosh 512Ke | **72/74**, 2026-12-29 (`sys30.py --emu mv-512Ke`): two per-entry memory refusals, the two `run_tiers.py` names (FORMATS.md, *512 KB machines*) |
 | System 6.0.8, 4 MB Mac Plus | **74/74**, 2026-12-29 (`run.py`) |
 | System 6.0.8, 4 MB, **the stock System Folder**, every INIT and cdev loaded (`run.py --keep-inits`) | **74/74**, 2026-12-27; v0.41.0 bombed here (issue #1, *Withdrawn claims*). At 1 MB the System's own alert stops the machine before any grid, so the 1 MB tier stays stripped |
 | System 6.0.8, **1 MB** — the RAM floor | **74/74**, 2026-12-29 (`run.py --mem 1M`); no memory-budget refusal |
@@ -1379,7 +1379,8 @@ route, and an item naming the wrong obstacle.
 - **`OVL_SAVED` = 117,056 B** — 32 B stale from 2026-09-26 to 2026-09-27,
   under a comment naming a table that had been corrected; it moved thirty
   budgets. **Cost: part of a hypothesis that took two boots to settle.**
-  `run_tiers.py --check-saved` grades it in `ci.sh` since 2026-09-27.
+  `run_tiers.py --check-saved` graded it in `ci.sh` until the figure went with
+  the build it was taken from (2026-12-29); `--check-code` grades what is left.
 
 - **"`overlay-eager` costs one archive at 512 KB against `selective-loading`"**
   — withdrawn 2026-09-03 on the branch, recorded 2026-09-25. Releasing the

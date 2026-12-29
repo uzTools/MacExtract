@@ -12,67 +12,47 @@ against a cap, refused per entry).
 CORPUS at one cap and reports per format. This file sweeps the Mac
 SAMPLE at the tiers' own budgets and asserts the tallies.
 
-TWO LANES, and they grade different things
-------------------------------------------
-- **resident** — one budget per tier, which is what a build with every
-  decoder linked in has. That build still exists as the control
-  (`UNC_OVL_RESIDENT=1`), and this lane is a REGRESSION DETECTOR: a
-  decoder that starts asking for more memory moves a tally here whatever
-  the Macintosh shell does with its resources.
-- **shipped** (`--shipped`) — one budget per tier PER FORMAT, which is
-  what the `'OVLY'` build has: the decoders and the sniffer are seventeen images read as
-  one bundle at launch, and everything the sniffed format cannot want is
-  released before the engine takes its budget (FORMATS.md, *Overlays*).
-  This is the lane that predicts what a user's Macintosh refuses.
+One budget per tier PER FORMAT: the decoders and the sniffer are images read
+as one bundle at launch, and everything the sniffed format cannot want is
+released before the engine takes its budget (FORMATS.md, *Overlays*). Swept
+in seconds:
 
-Both are swept in seconds:
-
-    tools/run_tiers.py --check                       # both lanes, asserted
-    tools/run_tiers.py --tier sys3-512K              # resident, one tier
-    tools/run_tiers.py --tier sys3-512K --shipped    # shipped, one tier
+    tools/run_tiers.py --check                # every tier, asserted by name
+    tools/run_tiers.py --tier sys3-512K       # one tier, with the shortfalls
     tools/run_tiers.py --budget 129244 --list tools/vmac/sample.txt
     tools/run_tiers.py --tier floor-1M --macextract build/rel/macextract
-    tools/run_tiers.py --check-saved     # OVL_SAVED against the two builds
+    tools/run_tiers.py --check-code      # CODE and A5 against build/mac
 
-Each prints one line per refusal with the shortfall, and the tally. The
-resident lane reproduced all three tiers exactly when a resident build
-last ran on them (2026-09-22) — 71/71, 67/71 and 64/71, the same four and
-seven fixtures by name — and again on 2026-10-09: 72/72, 68/72 and 63/72,
-the same four and nine, which it asserts by name from that day. The shipped lane reproduces all three tiers a machine
-ran on 2026-10-09: 72/72 at the floor target, **70/72** at System 3.0 /
-512 KB and **66/72** at System 6.0.8 / 512 KB, refusing the same
-fixtures by name — after the budgets were re-taken, because on the stale
-ones it said 67/72 and passed `a2ps.V4.3.tar.Z` (FORMATS.md, *512 KB
-machines*).
+`--budget` is one flat cap for every fixture, whatever its format.
 
-How the shipped lane gets a budget per format
----------------------------------------------
+How a budget per format is made
+-------------------------------
 Everything below is derived rather than restated: the keep set comes out
 of `mac/release_plan.inc.c`'s own table, the format names out of the
 engine's table, the image sizes out of the build. A second copy of any
 of them would grade something other than what the Macintosh runs.
 
-    budget(tier, format) = resident budget(tier) + OVL_SAVED + OVL_RESIDUE
-                           - sum(kept image sizes) - 8 per kept image
+    budget(tier, format) = what the machine has - the application's CODE + A5
+                           - the images the release keeps
 
-`OVL_SAVED` is the resident `CODE` + A5 the overlay build does not carry;
-a kept image is a locked copy on the heap, and an envelope keeps the
-whole bundle instead. The arithmetic reproduces all three granted budgets
-the machine has measured (FORMATS.md, *What it buys, against the
-control*) — but each layer of a `.sit.hqx` gets its OWN budget on the
-Macintosh, because the shell re-takes one per envelope layer, so this
-lane sweeps a fixture layer by layer and a fixture passes only if every
-layer does. Why it is built this way: DECISIONS.md 2026-09-26, *a budget
+A kept image is part of one locked block on the heap, and an envelope that
+names nothing keeps the whole bundle instead. Each layer of a `.sit.hqx` gets
+its OWN budget on the Macintosh, because the shell re-takes one per envelope
+layer, so this sweeps a fixture layer by layer and a fixture passes only if
+every layer does. Why it is built this way: DECISIONS.md 2026-09-26, *a budget
 per format, and one per layer*.
+
+Until 2026-12-29 a second lane swept the budgets of a build with every
+decoder resident, which is gone (DECISIONS.md 2026-12-29, *the all-in-memory
+build removed*).
 
 What it CANNOT see, and why the emulator stays
 ----------------------------------------------
 - **The budget itself, which is the one that has actually bitten.** It
   is `FreeMem() - 20,480` measured on the machine (FORMATS.md,
   *Budget*), so every constant here goes stale the moment the
-  application's size does. `--check-saved` notices since 2026-10-09, when
-  all three were 16,888 B stale (TIERS_CONTROL); it cannot notice a new
-  System, emulator or ROM. All three were also
+  application's size does. `--check-code` notices that; it cannot notice a new
+  System, emulator or ROM. All three were 16,888 B stale on 2026-10-09. All three were also
   stale on 2026-09-22 — two by 21,666 B — and the one-fixture
   System 6.0.8 / 512 KB disagreement that had been filed under
   fragmentation below was this, entirely.
@@ -93,15 +73,11 @@ What it CANNOT see, and why the emulator stays
   peaks at 37,356 B before its block here and 37,372 B there. Tens of
   bytes, not thousands — but a fixture that misses by 20 bytes is not
   decided by this file.
-- **The probe's own weight.** Every budget here was read off a
-  `-D UNC_AT_BUDGET` build, and that switch costs the shipped
-  configuration 400 B of `CODE` + A5 and the control 320 B (measured
-  2026-09-27, `m68k-apple-macos-size`). The sweeps whose tallies these
-  assert run WITHOUT it, so every budget in TIERS is ~320 B lower than
-  the build being graded actually has, and every shipped prediction
-  ~400 B lower. Pessimistic, and it decides nothing at the margins
-  below; it is not corrected arithmetically, because that is how the
-  floor budget was once made worse.
+- **The probe's own weight.** The machine's figures were read off a
+  `-D UNC_AT_BUDGET` build, and that switch costs ~400 B of `CODE` + A5
+  (measured 2026-09-27) that the sweeps run WITHOUT, so every prediction is
+  about that much pessimistic; it is not corrected arithmetically, because
+  that is how the floor budget was once made worse.
 - **Anything that is not memory.** Names, CRCs, the File Manager, the
   interface. Those are `tools/vmac/run.py`'s.
 - **What the shortfall means.** It is a floor: the first refused
@@ -133,32 +109,24 @@ REPO = os.path.dirname(HERE)
 # emulator. Their history is that file's git log and DECISIONS.md; it was
 # kept here, a paragraph a change, until 2026-11-13.
 
-# What the MACHINE measured: each tier's budget, `FreeMem() - 20,480` taken
-# with `-D UNC_OVL_RESIDENT -D UNC_AT_BUDGET` (FORMATS.md, *Budget*, *512 KB
-# machines*), plus the control it was read against. A change to the
-# application cannot move these sums; only a re-take on the machine does.
+# What the MACHINE has for the application and the engine together: each
+# tier's budget, `FreeMem() - 20,480`, measured 2026-11-11 with every decoder
+# resident, plus that build's own CODE and A5 (FORMATS.md, *Budget*, *512 KB
+# machines*). A change to the application cannot move these sums; only a
+# re-take on the machine does, with any build whose keep set is known:
+# budget + CODE + A5 + held(keep) - OVL_RESIDUE, from an autotest build
+# (which takes no report block).
 TIERS_MACHINE = {
     "sys3-512K": budgets.get("TIERS_MACHINE_SYS3_512K"),
     "sys6-512K": budgets.get("TIERS_MACHINE_SYS6_512K"),
     "floor-1M":  budgets.get("TIERS_MACHINE_FLOOR_1M"),
 }
 
-# The resident control's CODE + A5 (build/mac-resident): what those budgets
-# were read against, pinned, so that --check-saved (in ci.sh) fails when the
-# control build moves away from it. A sum whose terms are kept current at
-# different rates is wrong by exactly the term nobody re-takes.
-# **What this control cannot see: the autotest harness.** The budgets were
-# read from an autotest build (`UNC_MAC_AUTOTEST`), and build/mac-resident
-# has no harness in it, so harness growth lowers what a sweep is granted and
-# moves nothing --check-saved compares.
-TIERS_CONTROL = budgets.get("TIERS_CONTROL")
+# The application's CODE + A5, which --check-code (in ci.sh) holds to the
+# build. **What this cannot see: the autotest harness**, whose growth lowers
+# what a sweep is granted and is not in build/mac.
+RESIDENT = budgets.get("UNC_MAC_CODE") + budgets.get("UNC_MAC_A5")
 
-# THE RESIDENT BUILD'S BUDGETS, which is what a build with every decoder
-# linked in has and not what ships: the machine's sum less the control. A
-# control-build change moves them one for one (DECISIONS.md 2026-10-09, *the
-# base nobody re-took*). The shipped build's budget is one of these PLUS what
-# the overlay release gives back for the sniffed format, which is the
-# `--shipped` lane below.
 # The report's first block, taken before the budget (mac/macextract_mac.c,
 # kRepFirst, RepReset) by the interactive application and by no autotest
 # build, which is what TIERS_MACHINE was read with: a handle, so its 8 B of
@@ -169,140 +137,7 @@ REPORT_FIRST = int(re.search(
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                       "mac", "macextract_mac.c")).read()).group(1)) + 8
 
-TIERS = {
-    "sys3-512K": (TIERS_MACHINE["sys3-512K"] - TIERS_CONTROL - REPORT_FIRST,
-                  "System 3.0, Macintosh 512Ke (204,168 B free)"),
-    "sys6-512K": (TIERS_MACHINE["sys6-512K"] - TIERS_CONTROL - REPORT_FIRST,
-                  "System 6.0.8, Macintosh 512Ke (108,764 B free)"),
-    "floor-1M":  (TIERS_MACHINE["floor-1M"] - TIERS_CONTROL - REPORT_FIRST,
-                  "System 6.0.8, 1 MB Mac Plus — the floor target"),
-}
-
-
 SHORT = re.compile(r"at least (\d+) bytes more memory")
-
-# What the RESIDENT lane asserts: every tier an emulator has independently
-# agreed with for that build, which since 2026-09-22 is all three. Each
-# matched the machine fixture for fixture that day — `floor-1M` 71/71, `sys3-512K`
-# 67/71 (the same four names), `sys6-512K` 64/71 (the same seven).
-# `sys6-512K` was a diagnostic until that day because it read 59/69 where the
-# machine said 58 and later 63; it is asserted now, because the disagreement
-# was the stale budget above and not the model.
-#
-# A tally that moves here is either a memory regression or a memory WIN;
-# both want the number below changed deliberately, which is the point of
-# pinning it. 69 -> 71 on 2026-09-22: the sample gained the two StuffIt 5
-# fixtures whose names are UTF-8, and `derived-Cool_Tools__.sit` needs
-# 242,464 B, so it is a 512 KB refusal on both systems. Nothing that was
-# passing stopped. 71 -> 72 on 2026-10-09: `shrink-wild-titanic.zip`
-# joined, the first Shrink archive on a Macintosh; at 38,777 B it passes
-# every tier, so each tally rose one.
-# 65 -> 63 at sys6-512K the same day, with TIERS re-taken 16,888 B lower:
-# `derived-Terrainman_2.0__.sea` and `derived-LHA_Expander_1.0.3.sea` fall
-# out. That was the model's until the same evening, when the resident build
-# ran the sample on all three machines and refused exactly these fixtures.
-#
-# BY NAME since then, as the shipped lane is, and for the same reason: a
-# count cannot fail on two different refusals.
-# 65 -> 64 at sys6-512K on 2026-10-11, DERIVED and not run on the
-# machine: the control's +704 B for `JPEG Lossy` at every width and mode
-# puts `derived-DD_Expand.sea` 436 B short, where it had 268 B to spare.
-# The shipped lanes do not move: the material is all in `ovl_stuffit`
-# (DECISIONS.md 2026-10-11, *the constant was a square*).
-# 64 -> 63 at sys6-512K on 2026-11-02, DERIVED: `derived-PuzzleGetter_0.8.sit`
-# (below). 63 -> 64 on 2026-11-03, DERIVED: it left again.
-# 64 -> 62 at sys6-512K on 2026-11-11, DERIVED: the 'part' resources (below).
-# 62 -> 63 on 2026-11-13, DERIVED: `derived-PuzzleGetter_0.8.sit` left again
-# with the folder memo's 1,600 B of A5 (below). 63 -> 62 on 2026-11-21,
-# DERIVED: it joined again with MIME's decode, the maintainer's call (below).
-# 62 -> 61 on 2026-11-22, DERIVED: `derived-unshar_1.11_folder.sit` joined
-# with StuffIt methods 3 and 5's speed work, the maintainer's call (below).
-# 61 -> 62 on 2026-12-13, DERIVED: it left again when the report's pool
-# left A5 for the heap (+6,524 B less the 2,056 B block RepReset takes;
-# DECISIONS.md 2026-12-13, *the report the heap holds*).
-EXPECT = {
-    "floor-1M": (),
-    "sys3-512K": ("derived-Cool_Tools__.sit",
-                  "derived-Library_ISBN_Barcoder.sit",
-                  "derived-a2basic.dmg.sit", "synth-dd-m5.dd"),
-    "sys6-512K": ("derived-Cool_Tools__.sit", "derived-DD_Expand.sea",
-                  "derived-Expand_Now_1.0.1.sea",
-                  "derived-LHA_Expander_1.0.3.sea",
-                  "derived-Library_ISBN_Barcoder.sit",
-                  # `derived-PuzzleGetter_0.8.sit` joined 2026-11-02,
-                  # DERIVED, needing 101,582 B of 101,064 (DECISIONS.md
-                  # 2026-11-02, *the dialogs that became the application*),
-                  # and left 2026-11-03: StuffIt 5's folder table is no
-                  # longer a fixed 18,440 B, and it needs 83,654 (bisected;
-                  # DECISIONS.md 2026-11-03, *the folders past the table*).
-                  "derived-Terrainman_2.0__.sea",
-                  "derived-Troi-ClipSave-Plug-in1.1.sit",
-                  # Joined 2026-10-17: the control grew 4,592 B with the
-                  # archives' Finder info, every reader resident in it, and
-                  # this one needs between 98,780 and 103,372 B. The
-                  # shipped lane does not move (DECISIONS.md 2026-10-17,
-                  # *the archives' own Finder info*).
-                  # Left 2026-10-22: the MacsBug names stripped give the
-                  # control 10,176 B back, and this one needed less than
-                  # that (DECISIONS.md 2026-10-22, *the names in the code*).
-                  "derived-a2basic.dmg.sit", "popper-1.7.tar.Z",
-                  "synth-dd-m5.dd",
-                  # Both joined 2026-11-11, DERIVED: the control grew
-                  # 4,800 B with an Installer Tome's 'part' resources,
-                  # every reader resident in it. The shipped lane does
-                  # not move (DECISIONS.md 2026-11-11, *the parts the
-                  # Installer expands*).
-                  # PuzzleGetter, the second, left 2026-11-13: the folder
-                  # memo's 1,600 B went from A5 onto the relocator's dead
-                  # code (DECISIONS.md 2026-11-13, *the memo on the
-                  # relocator*).
-                  "a2ps.V4.3.tar.Z",
-                  # PuzzleGetter back 2026-11-21, DERIVED, and let go by
-                  # the maintainer: it needs 83,654 B and the control
-                  # gives 83,060 since MIME and base64 decode a run of
-                  # characters at a time (DECISIONS.md 2026-11-21, *the
-                  # mail read twice*). The shipped lane does not move.
-                  "derived-PuzzleGetter_0.8.sit",
-                  # Let go by the maintainer 2026-12-14, DERIVED: yEnc
-                  # adds 3,408 B of CODE and 96 B of A5 to the control,
-                  # every reader resident in it, and this one comes up
-                  # 3,396 B short. The shipped lane does not move
-                  # (DECISIONS.md 2026-12-14, *the encoding Usenet took
-                  # up*).
-                  "derived-unshar_1.11_folder.sit",
-                  # Five more, DERIVED, and let go by the maintainer
-                  # (2026-12-15): ShrinkIt / NuFX adds 10,808 B of CODE and 280 B
-                  # of A5 to the control, every reader resident in it, and
-                  # these come up 9,452 to 9,454 B short (SNDPatchV2,
-                  # Unzip101, EmpireBuilderDemo, BitMap11) and 103,107 B short
-                  # (800saywhat301j). The shipped lanes do not move
-                  # (DECISIONS.md 2026-12-15, *the Apple II's archive*).
-                  "derived-SNDPatchV2.sit", "derived-Unzip101.sit",
-                  "derived-EmpireBuilderDemo.sit", "derived-BitMap11.sit",
-                  "derived-800saywhat301j.sit",
-                  # DERIVED 2026-12-27: Diamond adds 6,512 B to the
-                  # control, and this one comes up 4,140 B short. The shipped lanes do not move (DECISIONS.md
-                  # 2026-12-27, *the archiver that hid its codec*).
-                  "derived-Auditor.sit",
-                  # DERIVED 2026-12-28: the two splitters add 2,304 B, and
-                  # this one comes up 764 B short. The shipped lanes do not
-                  # move (DECISIONS.md 2026-12-28, *the two splitters*).
-                  "derived-MUSFMT10.ZIP"),
-                  # Five more were refused from 2026-11-12 while Installer
-                  # VISE was resident in the control, and left with it the
-                  # same day (DECISIONS.md 2026-11-12, *VISE parked*).
-}
-
-# ---------------------------------------------------------------------------
-# The shipped build's model: a budget per tier PER FORMAT.
-# ---------------------------------------------------------------------------
-
-# What the overlay build does NOT carry resident, in bytes: the control's
-# `CODE` + A5 less the shipped build's (FORMATS.md, *Three configurations,
-# one tree*). check_saved() below grades it against the two builds whenever
-# they and the toolchain are present, so a stale figure fails `ci.sh`
-# instead of surfacing as a residue.
-OVL_SAVED = budgets.get("OVL_SAVED")
 
 # A relocatable block costs 8 bytes of header (Inside Macintosh: Memory).
 # Since 2026-11-11 what a release keeps is ONE block, the bundle's own, cut
@@ -314,15 +149,29 @@ OVL_DIR_HEAD = 4
 OVL_DIR_ENTRY = 12
 
 # The constant the machine-measured granted budgets leave over the arithmetic
-# above: the shipped and the resident budget probes booted back to back on
-# all three tiers, the measured shipped budget less TIERS + OVL_SAVED, the
-# images kept and their headers, the most pessimistic of the three. Part of
+# above: the budget probe of this build and of one with every decoder
+# resident, booted back to back on all three tiers, the measured budget less
+# the machine's sum, CODE and A5, the images kept and their headers, the most
+# pessimistic of the three. Part of
 # it is attributed — the probe build is not the shipped build, and `-D
 # UNC_AT_BUDGET` costs the two configurations different amounts — and the
 # rest is reproducible (DECISIONS.md 2026-09-27, *the residue that was two
 # numbers*; 2026-11-11, *the glue the shell expands*). Re-taken on the
 # machine, never from a build.
 OVL_RESIDUE = budgets.get("OVL_RESIDUE")
+
+# What the engine would be granted on each tier with no image kept; a
+# format's budget is this less held() of the images its release keeps.
+def _base(tier):
+    return TIERS_MACHINE[tier] - RESIDENT - REPORT_FIRST + OVL_RESIDUE
+
+
+TIERS = {
+    "sys3-512K": (_base("sys3-512K"), "System 3.0, Macintosh 512Ke"),
+    "sys6-512K": (_base("sys6-512K"), "System 6.0.8, Macintosh 512Ke"),
+    "floor-1M":  (_base("floor-1M"),
+                  "System 6.0.8, 1 MB Mac Plus — the floor target"),
+}
 
 # The images and the bundle they are read as, in bytes, off `build/mac/`.
 # check_images() below grades them against that build whenever it is
@@ -342,7 +191,7 @@ if set(IMAGES) != _table:
                      "building" % sorted(set(IMAGES) ^ _table))
 BUNDLE = budgets.get("BUNDLE")
 
-# What the SHIPPED lane asserts, and it is the refused fixtures BY NAME
+# What --check asserts, and it is the refused fixtures BY NAME
 # rather than a tally: a tier that refuses two different fixtures and still
 # counts 69 is exactly what a count cannot fail on. `sys3-512K` was run on
 # the v0.33.0 binary on 2026-09-25 (`sys30.py --emu mv-512Ke`), the 1 MB
@@ -356,7 +205,7 @@ BUNDLE = budgets.get("BUNDLE")
 # binary returned 66/71 refusing those five and no others. That is the only
 # unfalsified-then-tested prediction the model has, which is why the sweep
 # was worth a boot (FORMATS.md, *512 KB machines*; DECISIONS.md 2026-09-27).
-EXPECT_SHIPPED = {
+EXPECT = {
     "floor-1M": (),
     "sys3-512K": ("derived-Library_ISBN_Barcoder.sit", "synth-dd-m5.dd"),
     # a2ps.V4.3.tar.Z joined 2026-10-09: the machine refused it (66/72) where
@@ -442,7 +291,7 @@ def keep_sets(path=PLAN):
     # peeked envelope adds (peek_keep()'s), zip's old methods, the ciphers
     # and a set scheme's shell code (gIsSet[as]: the rows with a join, a
     # layer under a peeked envelope as well), and beside them the shared
-    # images those use (shared_images(), which gain() adds). A keep of another shape would be an image the model
+    # images those use (shared_images(), which held() adds). A keep of another shape would be an image the model
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
                        text)
@@ -624,7 +473,7 @@ def peek_keep(ident, path, base, keep, peek, release, ask, fmts):
     nothing); or the whole bundle (an empty set) when it names a format this
     table does not keep, or another envelope."""
     name, enc, peak = ask(path, peek=True)
-    if name is None or peak > base + gain(frozenset()) + RESERVE:
+    if name is None or peak > base - held(frozenset()) + RESERVE:
         return frozenset(unnamed_keeps() | {peek[ident]})
     inner = next((k for k, (n, _env) in fmts.items() if n == name), None)
     if inner is None or inner not in keep or inner in peek:
@@ -699,38 +548,20 @@ def code_and_a5(builddir):
     return int(row[0]) + int(row[1]) + int(row[2]) - names
 
 
-def check_saved(ship=os.path.join(REPO, "build", "mac"),
-                control=os.path.join(REPO, "build", "mac-resident")):
-    """Grade OVL_SAVED against the two builds it is the difference of.
-
-    Every format's gain is OVL_SAVED less the images it keeps, so a stale
-    OVL_SAVED is a stale budget for all thirty formats at once — and it went
-    32 B stale on 2026-09-26 with FORMATS.md corrected and this file not,
-    which then read as part of the residue. A difference of two builds can be
-    checked, so it is.
-    """
-    a, b = code_and_a5(control), code_and_a5(ship)
-    if a is None or b is None:
+def check_code(ship=os.path.join(REPO, "build", "mac")):
+    """Grade the application's CODE + A5 against the build: every format's
+    budget has it subtracted, so a stale one is stale for all of them."""
+    got = code_and_a5(ship)
+    if got is None:
         return None
-    if a - b != OVL_SAVED:
+    if got != RESIDENT:
         raise SystemExit(
-            "run_tiers: OVL_SAVED is %d B and the builds say %d B —\n"
-            "    %s: %d B of CODE + A5\n    %s: %d B\n"
-            "  Run tools/retake_budgets.py, which re-takes it with "
-            "TIERS_CONTROL and the\n  grants FORMATS.md derives from them, "
-            "and say in the commit what moved."
-            % (OVL_SAVED, a - b, os.path.relpath(control, REPO), a,
-               os.path.relpath(ship, REPO), b))
-    if a != TIERS_CONTROL:
-        raise SystemExit(
-            "run_tiers: %s is %d B of CODE + A5 and TIERS was measured "
-            "against %d B —\n  every budget in TIERS moves one for one "
-            "with the control. Run\n  tools/retake_budgets.py."
-            % (os.path.relpath(control, REPO), a, TIERS_CONTROL))
-    return ("OVL_SAVED agrees with %s less %s (%d B), and TIERS was taken "
-            "against this control"
-            % (os.path.relpath(control, REPO), os.path.relpath(ship, REPO),
-               OVL_SAVED))
+            "run_tiers: CODE + A5 is %d B in tools/budgets.txt and %d B in "
+            "%s.\n  Run tools/retake_budgets.py, which re-takes it with the "
+            "grants FORMATS.md\n  derives from it, and say in the commit what "
+            "moved." % (RESIDENT, got, os.path.relpath(ship, REPO)))
+    return "CODE + A5 agrees with %s (%d B)" % (os.path.relpath(ship, REPO),
+                                                got)
 
 
 def with_uses(keep):
@@ -743,18 +574,18 @@ def with_uses(keep):
     return out
 
 
-def gain(keep):
-    """What the overlay release gives this format's layer, in bytes."""
+def held(keep):
+    """What a release holds of the heap for `keep`, in bytes."""
     if not keep:                          # the whole bundle stays
-        return OVL_SAVED + OVL_RESIDUE - BUNDLE - OVL_HANDLE
+        return BUNDLE + OVL_HANDLE
     keep = with_uses(keep)
-    return (OVL_SAVED + OVL_RESIDUE - OVL_HANDLE - OVL_DIR_HEAD
-            - sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
+    return (OVL_HANDLE + OVL_DIR_HEAD
+            + sum((IMAGES[i] + 3) // 4 * 4 + OVL_DIR_ENTRY for i in keep))
 
 
 # The formats that keep the whole bundle (the sets that join to a file, an
 # envelope in an envelope) decode their own layer with every image held, so
-# their grant is gain(()), and each image added to the bundle comes out of it.
+# their grant is TIERS less held(()), and each image added to the bundle comes out of it.
 # Their peaks are flat: a join's is 8,208 B (measured, DECISIONS.md
 # 2026-12-19, *the formats that keep the whole bundle*). MIME, message/partial
 # and Private File left them 2026-12-23 and keep what they need; the peak
@@ -788,9 +619,9 @@ def check_whole_bundle():
     bad, lines = 0, []
     joined, little = joined_plan()
     for tier in sorted(TIERS):
-        grant, what = TIERS[tier][0] + gain(()), "whole bundle"
+        grant, what = TIERS[tier][0] - held(()), "whole bundle"
         if grant + RESERVE < little:
-            grant, what = TIERS[tier][0] + gain(joined), "joined set  "
+            grant, what = TIERS[tier][0] - held(joined), "joined set  "
         short = grant < WHOLE_BUNDLE_PEAK
         bad += short
         lines.append("run_tiers: %s %-11s granted %d B, %s %d B"
@@ -832,7 +663,7 @@ def sweep(binary, fixtures, budget, fixdir):
     return fails
 
 
-# --- the shipped lane -------------------------------------------------------
+# --- a budget per format, layer by layer -------------------------------------------------------
 
 def sniff(binary, path):
     r = subprocess.run([binary, "sniff", path], capture_output=True, text=True)
@@ -884,9 +715,9 @@ def peel(binary, path, tmp, fmts):
     return out
 
 
-def sweep_shipped(binary, fixtures, base, fixdir, keep, fmts, tmp,
+def sweep_layers(binary, fixtures, base, fixdir, keep, fmts, tmp,
                   release=frozenset(), ask=None, peek=None):
-    """Sweep at `base` plus what each layer's format gets back. A layer of
+    """Sweep at `base` less what each layer's format keeps. A layer of
     a format in `release` keeps no ciphers when `ask` says NO, as the
     loader does."""
     fails = []
@@ -912,7 +743,7 @@ def sweep_shipped(binary, fixtures, base, fixdir, keep, fmts, tmp,
             elif ident in release and "OVL_ID_CRYPT" in k and \
                     ask(path) == "no":
                 k = k - CIPHER_IMAGES
-            budget = base + gain(k)
+            budget = base - held(k)
             r = subprocess.run([binary, "t", "-nr", "--budget", str(budget),
                                 path], capture_output=True, text=True)
             if r.returncode == 0 and not cliexit.crash(r):
@@ -946,30 +777,25 @@ def main():
     ap.add_argument("--fixtures", default=os.path.join(REPO, "fixtures"))
     ap.add_argument("--tier", choices=sorted(TIERS))
     ap.add_argument("--budget", type=int,
-                    help="an explicit cap, instead of a tier's")
-    ap.add_argument("--shipped", action="store_true",
-                    help="the 'OVLY' build: a budget per format, per layer")
+                    help="one flat cap for every format, instead of a tier's")
     ap.add_argument("--check", action="store_true",
-                    help="sweep both lanes' asserted tiers, fail on a change")
+                    help="sweep every tier, fail on a change")
     ap.add_argument("--check-images", action="store_true",
                     help="grade IMAGES against build/mac and stop; `make "
                          "clean` means --check runs before that build exists")
-    ap.add_argument("--check-saved", action="store_true",
-                    help="grade OVL_SAVED against build/mac and "
-                         "build/mac-resident and stop; needs BOTH built, so "
-                         "it runs after ci.sh's resident control")
+    ap.add_argument("--check-code", action="store_true",
+                    help="grade the application's CODE + A5 against "
+                         "build/mac and stop")
     a = ap.parse_args()
     if a.check_images:
         print("run_tiers: %s" % check_images())
         return 0
-    if a.check_saved:
-        # Asked for by name, so not being able to check is a failure: ci.sh
-        # runs this after both builds, and a step that cannot fail is not
-        # a check.
-        r = check_saved()
+    if a.check_code:
+        # Asked for by name, so not being able to check is a failure.
+        r = check_code()
         if r is None:
-            raise SystemExit("run_tiers: --check-saved needs build/mac, "
-                             "build/mac-resident and the m68k size tool")
+            raise SystemExit("run_tiers: --check-code needs build/mac and "
+                             "the m68k size tool")
         print("run_tiers: %s" % r)
         return 0
     if not a.tier and not a.budget and not a.check:
@@ -980,14 +806,13 @@ def main():
     fixtures = names(a.list)
     keep = fmts = tmp = ask = peek = None
     release = frozenset()
-    if a.shipped or a.check:
+    if a.tier or a.check:
         fmts, keep, release = formats(), keep_sets(), cipher_release()
         peek = peek_rows()
         print("run_tiers: %s" % check_images())
-        print("run_tiers: %s" % (check_saved() or
-                                 "OVL_SAVED not checked (no m68k size tool, "
-                                 "or build/mac and build/mac-resident are "
-                                 "not both built)"))
+        print("run_tiers: %s" % (check_code() or
+                                 "CODE + A5 not checked (no m68k size tool, "
+                                 "or no build/mac)"))
         tmp = tempfile.mkdtemp(prefix="run_tiers.")
         ask = encinfo_probe(tmp)
     try:
@@ -995,28 +820,14 @@ def main():
             bad, lines = check_whole_bundle()
             for line in lines:
                 print(line)
-            for tier, want in sorted(EXPECT.items()):
-                fails = sweep(a.macextract, fixtures, TIERS[tier][0],
-                              a.fixtures)
-                if fails is None:
-                    return 1
-                got = len(fixtures) - len(fails)
-                ok = sorted(f[0] for f in fails) == sorted(want)
-                print("run_tiers: resident %-11s %d/%d pass at %d bytes%s"
-                      % (tier, got, len(fixtures), TIERS[tier][0],
-                         "" if ok else "   EXPECTED %d, refusing %s"
-                         % (len(fixtures) - len(want),
-                            ", ".join(want) or "nothing")))
-                report(fails, "     ")
-                bad += not ok
             for tier in sorted(TIERS):
-                fails = sweep_shipped(a.macextract, fixtures, TIERS[tier][0],
+                fails = sweep_layers(a.macextract, fixtures, TIERS[tier][0],
                                       a.fixtures, keep, fmts, tmp,
                                       release, ask, peek)
                 if fails is None:
                     return 1
                 got = len(fixtures) - len(fails)
-                want = EXPECT_SHIPPED.get(tier)
+                want = EXPECT.get(tier)
                 note = "   (not asserted: no machine has run this tier)"
                 if want is not None:
                     note = ("" if sorted(f[0] for f in fails) == sorted(want)
@@ -1024,32 +835,31 @@ def main():
                                  % (len(fixtures) - len(want),
                                     ", ".join(want) or "nothing"))
                     bad += bool(note)
-                print("run_tiers: shipped  %-11s %d/%d pass, per format%s"
+                print("run_tiers: %-11s %d/%d pass, per format%s"
                       % (tier, got, len(fixtures), note))
                 report(fails, "     ")
             return 1 if bad else 0
 
-        budget = a.budget or TIERS[a.tier][0]
-        what = a.tier and TIERS[a.tier][1] or "an explicit budget"
-        if a.shipped:
-            fails = sweep_shipped(a.macextract, fixtures, budget, a.fixtures,
+        if a.tier:
+            budget, what = TIERS[a.tier]
+            fails = sweep_layers(a.macextract, fixtures, budget, a.fixtures,
                                   keep, fmts, tmp, release, ask, peek)
             if fails is None:
                 return 1
-            print("run_tiers: %d of %d pass on the shipped build — %s"
+            print("run_tiers: %d of %d pass — %s"
                   % (len(fixtures) - len(fails), len(fixtures), what))
-            print("   a budget per format: %d B resident, plus %s B by format"
+            print("   a budget per format: %d B less the %s B a format keeps"
                   % (budget, "{:,} to {:,}".format(
-                      min(gain(k) for k in keep.values()),
-                      max(gain(k) for k in keep.values()))))
+                      min(held(k) for k in keep.values()),
+                      max(held(k) for k in keep.values()))))
             report(fails, "   ")
             return 0
 
-        fails = sweep(a.macextract, fixtures, budget, a.fixtures)
+        fails = sweep(a.macextract, fixtures, a.budget, a.fixtures)
         if fails is None:
             return 1
-        print("run_tiers: %d of %d pass at %d bytes — %s"
-              % (len(fixtures) - len(fails), len(fixtures), budget, what))
+        print("run_tiers: %d of %d pass at %d bytes"
+              % (len(fixtures) - len(fails), len(fixtures), a.budget))
         report(fails, "   ")
         return 0
     finally:

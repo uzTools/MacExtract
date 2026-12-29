@@ -21,13 +21,6 @@ file(GLOB ZLIB_SRC ${ENGINE_DIR}/third_party/zlib/*.c)
 # behind (DECISIONS.md 2026-12-19). This is what `dist/` ships and
 # what every tier is measured on, as of 2026-09-25.
 #
-# UNC_OVL_RESIDENT — the old monolithic application, every decoder linked in.
-# NOT shipped and not the default, kept because it is the CONTROL every budget
-# figure rests on: with all seventeen images resident the engine is granted the
-# same heap whatever it decodes, and that is what says the 84-103 KB the
-# overlay build gains belongs to the mechanism rather than to a month of other
-# work (FORMATS.md, *Overlays*). An instrument, not a fallback.
-#
 # All the images are ONE resource, read at launch while the boot disk is
 # certainly in, and everything the sniffed format cannot want is released
 # before the engine takes its budget: mac/ovl_load_eager.c, bundle by
@@ -59,34 +52,28 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
              ${ENGINE_DIR}/tools/unc_images.py
              ${ENGINE_DIR}/tools/unc_formats.py)
 list(LENGTH OVL_FORMAT_IMAGES OVL_N)
-set(OVL_COMPILE_DEFS "")
-if(DEFINED ENV{UNC_OVL_RESIDENT})
-    message(STATUS "overlay: RESIDENT control build — no images, "
-                   "not what dist/ ships")
-else()
-    set(OVL_COMPILE_DEFS "-DUNC_AT_OVERLAY")
-    message(STATUS "overlay: ${OVL_N} images")
-    set(OVERLAY_SHIM ovl_shim.c ovl_reloc.c ovl_load_eager.c)
-    # The per-image .r files are still built — they are where the images
-    # come from — but only the bundle is linked in.
-    set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
-                  ${CMAKE_CURRENT_BINARY_DIR}/ovl_first.r)
-    # The DECODERS and the SNIFFER leave the resident link. The probe files
-    # stay in it for what their readers share (mb_version, ddseg_parse, the
-    # MIME header walk...); the probes themselves go with -gc-sections, since
-    # nothing resident calls one once unc_sniff.c has left — except
-    # unc_macbinary_probe, which two images reach through the host vector
-    # (DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
-    # Which sources leave is the table's (a `!` in an image's files,
-    # src/unc_images.h); the sidecars zip and tar share are compiled into both
-    # their images, a copy each (DECISIONS.md 2026-12-19, *zip's Shrink,
-    # Reduce and Implode, an image of their own*).
-    foreach(f ${OVL_RESIDENT_OUT})
-        list(FILTER ENGINE_SRC EXCLUDE REGEX "/${f}\\.c$")
-    endforeach()
-    # zlib goes with the inflate wrapper: fmt_exo is their only caller.
-    set(ZLIB_SRC "")
-endif()
+set(OVL_COMPILE_DEFS "-DUNC_AT_OVERLAY")
+message(STATUS "overlay: ${OVL_N} images")
+set(OVERLAY_SHIM ovl_shim.c ovl_reloc.c ovl_load_eager.c)
+# The per-image .r files are still built — they are where the images
+# come from — but only the bundle is linked in.
+set(OVERLAY_R ${CMAKE_CURRENT_BINARY_DIR}/ovl_bundle.r
+              ${CMAKE_CURRENT_BINARY_DIR}/ovl_first.r)
+# The DECODERS and the SNIFFER leave the resident link. The probe files
+# stay in it for what their readers share (mb_version, ddseg_parse, the
+# MIME header walk...); the probes themselves go with -gc-sections, since
+# nothing resident calls one once unc_sniff.c has left — except
+# unc_macbinary_probe, which two images reach through the host vector
+# (DECISIONS.md 2026-10-21, *the probes that left with the bundle*).
+# Which sources leave is the table's (a `!` in an image's files,
+# src/unc_images.h); the sidecars zip and tar share are compiled into both
+# their images, a copy each (DECISIONS.md 2026-12-19, *zip's Shrink,
+# Reduce and Implode, an image of their own*).
+foreach(f ${OVL_RESIDENT_OUT})
+    list(FILTER ENGINE_SRC EXCLUDE REGEX "/${f}\\.c$")
+endforeach()
+# zlib goes with the inflate wrapper: fmt_exo is their only caller.
+set(ZLIB_SRC "")
 
 # CREATOR is not decoration: the Finder binds an icon family to an
 # application by matching the 'BNDL' owner to the application's creator
@@ -387,10 +374,9 @@ target_compile_options(MacExtract PRIVATE -mcpu=68000 -Os -Wno-multichar
                        # the stack size. FORMATS.md, *Stack*.
                        $<$<BOOL:$ENV{UNC_STACK_BUMP_KB}>:-DUNC_STACK_BUMP_KB=$ENV{UNC_STACK_BUMP_KB}>
                        # UNC_AT_OVERLAY, the C macro, means "this build has
-                       # images" and is now set by the CONFIGURATION rather
-                       # than by an environment switch: the shell's preload
-                       # and release call sites are guarded with it, and they
-                       # are in every build but the resident control one.
+                       # images": the shell's preload and release call sites
+                       # are guarded with it, for the host tests' builds
+                       # without.
                        ${OVL_COMPILE_DEFS}
                        # UNC_AT_PASSWORD: the autotest answers every ask with the
                        # password "secret", so that a timing or a budget run
@@ -528,8 +514,7 @@ add_custom_command(TARGET MacExtract_APPL POST_BUILD
 
 # The destination dialog and a set's setup: shell code in images of their
 # own, bundled so that they are read at launch and given back with the bundle
-# (mac/macextract_mac.c, UNC_SHELL_IMAGES). The resident control compiles
-# their code in.
+# (mac/macextract_mac.c, UNC_SHELL_IMAGES).
 # ovl_segrun's code has its autotest form (UNC_MAC_AUTOTEST), as the
 # application's had when it was resident.
 set(OVL_SHELL_DEFS "")

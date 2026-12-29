@@ -4511,10 +4511,13 @@ bundle*.
 
 ### Three configurations, one tree
 
-Two since 2026-12-29: the third, one resource an image, each read when a format
-wanted it (`UNC_OVL_LAZY`), was removed once the shipped build needed no more
-memory than it did (DECISIONS.md 2026-12-29, *the lazy build removed*). What
-this file says of a "lazy" build below is that one's, as measured then.
+One since 2026-12-29. Two others were built beside it: one resource an image,
+each read when a format wanted it (`UNC_OVL_LAZY`), and every decoder resident,
+the control the overlays were measured against (`UNC_OVL_RESIDENT`)
+(DECISIONS.md 2026-12-29, *the lazy build removed*, *the all-in-memory build
+removed*). What this file says of a "lazy" build, a "control" or a "resident
+build" is theirs, as measured then; `OVL_SAVED`, `TIERS_CONTROL` and
+`run_tiers.py`'s resident lane went with them.
 
 | build | switch | resident `CODE` | A5 | `MacExtract.code.bin` | `MacExtract.bin` |
 |---|---|---|---|---|---|
@@ -4602,10 +4605,7 @@ format's file and read the six numbers off. Zip's Macintosh extra fields
 with no halves left*) and StuffIt method 14 (+2,624 / +0, 2026-10-03) are
 the same measurement on real formats.
 
-`ci.sh` compiles both configurations (TESTING.md,
-*The Macintosh configurations*).
-
-**What the harness builds is neither of those, and what the probe
+**What the harness builds is not what ships, and what the probe
 builds is another** — every budget figure in this file is read off a
 `UNC_MAC_AUTOTEST` build with `-D UNC_AT_BUDGET`, the only way a budget
 reaches the screen (`tools/vmac/README.md`, *Why an entry is refused*).
@@ -4621,12 +4621,9 @@ Measured 2026-09-27:
 **The probe cost the eager configuration 400 B and the control 304 B**
 (2026-09-27), and every budget here is that much lower than the build
 whose tallies it is quoted beside. It cancels in a difference taken from
-one probe pair (*What it buys, against the control*): **117,040 B saved
+one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
-2026-09-27. The shipped pair is **228,432 B** (`OVL_SAVED`,
-`tools/run_tiers.py`) since 2026-11-12 (*VISE parked*);
-the probe pair has not been re-measured, so the 320 B is that
-day's difference, not today's.
+2026-09-27.
 
 The bundle is **275,412 B** — the 60 images sum to 274,621 B, so its
 index costs **791 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`): a
@@ -4647,7 +4644,7 @@ read at launch by the Segment Loader, was 196,608 B; the shipped build read
 233,608 B; the terms are quoted and the subtraction left to the reader,
 because the difference went stale twice when only one term was updated.
 
-### What it buys, against the control
+### What it bought, against the control
 
 The number is what the engine is GRANTED — `mal_take_budget` at its first
 allocation, every image already loaded. **Measured 2026-09-27 at 1 MB on
@@ -4669,8 +4666,7 @@ with and without `-D UNC_OVL_RESIDENT`):
 
 **The control is 653,532 B for every row** (three LZH archives at this tier,
 two formats at System 6.0.8 / 512 KB): with every decoder linked the heap does
-not depend on the archive, so the gain belongs to the mechanism — which is why
-the resident build is kept, as an instrument. The arithmetic of *What each
+not depend on the archive, so the gain belongs to the mechanism. The arithmetic of *What each
 format is granted* accounts for all ten rows to the byte with one additive
 constant; re-taken after the AppleLink probe's removal, every gain was
 unchanged while each grant rose the same 536 B as the control (DECISIONS.md
@@ -4685,22 +4681,21 @@ growth of the heap purged the dialogs' preloaded layouts, which no image
 carries, and they were read again from the floppy (DECISIONS.md 2026-11-04,
 *the layouts the release did not hold*).
 
-### What each format is granted, against the control
+### What each format is granted
 
-A tier's budget for a format is the resident build's budget for that tier
-(`TIERS`; *512 KB machines*, *Floor target verification*), plus
-the 228,432 B of `CODE` and A5 the shipped build does not carry (`OVL_SAVED`;
-*Three configurations, one tree*), less the images the format keeps, each
-aligned to 4 B with a 12 B directory entry, and 12 B for the one block they
-are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*), less a
-**402 B residue** (`OVL_RESIDUE`, re-taken 2026-11-11 from the shipped and
-resident budget probes on all three tiers; DECISIONS.md 2026-11-11, *the glue
-the shell expands*; the packed layout's budgets moved by it to the byte on
-four keep sets and three tiers the same day). The `UNC_AT_BUDGET` probe has
-read 220 B above it (216 on System 3.0) since 64af88c0 (measured 2026-11-12;
-corrected that day from "agreed with it to the byte"; DECISIONS.md
-2026-11-11, *the release decided in the bundle*).
-`run_tiers.gain()` computes it and `tools/run_tiers.py --shipped` applies it
+A tier's budget for a format is what the machine has for the application and
+the engine together (`TIERS_MACHINE_*`; *512 KB machines*, *Floor target
+verification*), less the application's `CODE` and A5, less the images the format
+keeps, each aligned to 4 B with a 12 B directory entry, and 12 B for the one
+block they are kept in (DECISIONS.md 2026-11-11, *the copies that moved down*),
+less a **402 B residue** (`OVL_RESIDUE`, re-taken 2026-11-11 from the budget
+probes of the shipped and the all-resident build on all three tiers;
+DECISIONS.md 2026-11-11, *the glue the shell expands*; the packed layout's
+budgets moved by it to the byte on four keep sets and three tiers the same
+day). The `UNC_AT_BUDGET` probe has read 220 B above it (216 on System 3.0)
+since 64af88c0 (measured 2026-11-12; corrected that day from "agreed with it to
+the byte"; DECISIONS.md 2026-11-11, *the release decided in the bundle*).
+`run_tiers.held()` computes what is kept and `tools/run_tiers.py` applies it
 (TESTING.md, *The tiers a budget predicts*; DECISIONS.md 2026-09-26, *a budget
 per format, and one per layer*).
 
@@ -4712,8 +4707,10 @@ WITHDRAWN 2026-10-09**: the bases were the CONTROL build's, 16,888 B stale, and
 a fixture was refused (*Budget*; DECISIONS.md 2026-10-09, *the base nobody
 re-took*).
 
-Every figure is `run_tiers.gain()` of the images it keeps, which each one
-carries beside it in the source (`<!-- gain: ... -->`): `tools/check_docs.py`
+The table is System 6.0.8 on a 512Ke, the tier with least. System 3.0 there
+gives every row 95,404 B more, the 1 MB floor 524,288 B more. Every figure is
+`TIERS` less `run_tiers.held()` of the images it keeps, which each one carries
+beside it in the source (`<!-- grant: ... -->`): `tools/check_docs.py`
 holds every one to the function, and `tools/retake_budgets.py` rewrites them
 when a build moves (since 2026-11-13; until then the table was moved by hand
 and its history kept here). Rows marked *(measured)* are formats whose TALLY
@@ -4721,42 +4718,41 @@ the machine confirmed at that budget (a fixture is in the Mac sample); the
 rest are the same sum with no fixture, and every row has moved by arithmetic
 since 2026-10-09 with `run_tiers.py --check` moving no tally.
 
-| sniffed format | images kept, besides the shared images those call | granted, against the control |
+| sniffed format | images kept, besides the shared images those call | granted, System 6.0.8 / 512 KB |
 |---|---|---|
-| **AppleLink package** | **sqp** | <!-- gain: sqp -->**+224,250 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
-| Now Compress | now | <!-- gain: now -->**+221,130 B** (measured) |
-| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- gain: superdisk -->+222,818 B, <!-- gain: superdisk sdlz -->+221,062 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
-| LZH | lzh | <!-- gain: lzh -->**+215,946 B** (measured) |
-| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- gain: packit crypt cryptdes -->**+218,202 B** (measured) |
-| DiskDoubler | dd | <!-- gain: dd -->**+207,366 B** (measured) |
-| StuffIt SpaceSaver | spacesaver | <!-- gain: spacesaver -->+224,586 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
-| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- gain: arc crypt -->**+215,990 B** (measured), <!-- gain: arc arcpak crypt -->+213,490 B with arcpak (arithmetic) |
-| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- gain: cpt crypt cryptcpt -->+216,478 B (arithmetic), and <!-- gain: cpt -->**+218,390 B** where the directory says no entry is encrypted (measured) |
-| Tar | tar | <!-- gain: tar -->**+221,126 B** (measured) |
-| Diamond | diamond and crypt (it asks for the password; the XOR is the reader's own) | <!-- gain: diamond crypt -->+220,806 B (arithmetic: no Diamond archive is in the Mac sample) |
-| MAR | mar | <!-- gain: mar -->+226,146 B (arithmetic: no MAR fixture is in the Mac sample) |
-| Apple Backup | abk | <!-- gain: abk -->+225,346 B (arithmetic: no Apple Backup set is in the Mac sample) |
-| Installer Tome | tome | <!-- gain: tome -->+220,478 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- gain: stuffit sitdec crypt cryptdes -->**+208,302 B** (measured), and <!-- gain: sit5 sitdec -->**+213,278 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- gain: zip exo zipold crypt cryptzip cryptaes -->+190,866 B (arithmetic), <!-- gain: zip exo zipold -->**+195,758 B** unencrypted (measured), <!-- gain: zip exo -->+200,658 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- gain: exo sniff tar -->**+178,958 B** for a `.tar.gz` (arithmetic), <!-- gain: lz4 mar sniff -->**+192,886 B** for a `.mar.lz4` (arithmetic), <!-- gain: binhex sniff stuffit sitdec crypt cryptdes -->**+176,342 B** for a StuffIt archive in BinHex (measured), <!-- gain: macbin sniff stuffit sitdec crypt cryptdes -->+177,802 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- gain: exo sniff cpt superdisk sdlz crypt cryptcpt -->**+168,642 B** for a `.gz` or `.Z`, <!-- gain: lz4 sniff cpt superdisk sdlz crypt cryptcpt -->+177,550 B for an `.lz4`, <!-- gain: binhex sniff cpt superdisk sdlz crypt cryptcpt -->+177,950 B for BinHex, <!-- gain: macbin sniff cpt superdisk sdlz crypt cryptcpt -->+179,410 B for MacBinary, <!-- gain: uub64 sniff cpt superdisk sdlz crypt cryptcpt -->+174,734 B for uuencode or base64, <!-- gain: btoa sniff cpt superdisk sdlz crypt cryptcpt -->+177,842 B for btoa (arithmetic) |
-| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- gain: text uub64 -->+213,278 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- gain: sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->+150,402 B (arithmetic) |
-| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- gain: text uub64 segrun -->+200,554 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- gain: hecx sniff plan -->+191,174 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- gain: bundle -->**−47,390 B** (−29,118 B measured, before 2026-11-07) |
+| **AppleLink package** | **sqp** | <!-- grant: sys6-512K sqp -->**278,362 B** (arithmetic: no `.pkg` is in the Mac sample) — the largest grant, because `ovl_sqp` is the smallest decoder image at 1,736 B |
+| Now Compress | now | <!-- grant: sys6-512K now -->**275,242 B** (measured) |
+| SuperDisk! | superdisk and sdlz when a fork names method 10 or 11 | <!-- grant: sys6-512K superdisk -->276,930 B, <!-- grant: sys6-512K superdisk sdlz -->275,174 B with sdlz (arithmetic: no SuperDisk! fixture is in the Mac sample) |
+| LZH | lzh | <!-- grant: sys6-512K lzh -->**270,058 B** (measured) |
+| PackIt | packit, crypt and cryptdes (XOR and DES: the count cannot tell PMa5 from PMa6) | <!-- grant: sys6-512K packit crypt cryptdes -->**272,314 B** (measured) |
+| DiskDoubler | dd | <!-- grant: sys6-512K dd -->**261,478 B** (measured) |
+| StuffIt SpaceSaver | spacesaver | <!-- grant: sys6-512K spacesaver -->278,698 B (arithmetic: no SpaceSaver fixture is in the Mac sample) |
+| ARC | arc, crypt (its XOR) and arcpak when an entry is Crushed or Distilled | <!-- grant: sys6-512K arc crypt -->**270,102 B** (measured), <!-- grant: sys6-512K arc arcpak crypt -->267,602 B with arcpak (arithmetic) |
+| Compact Pro, Compact Pro segment | cpt, crypt and cryptcpt | <!-- grant: sys6-512K cpt crypt cryptcpt -->270,590 B (arithmetic), and <!-- grant: sys6-512K cpt -->**272,502 B** where the directory says no entry is encrypted (measured) |
+| Tar | tar | <!-- grant: sys6-512K tar -->**275,238 B** (measured) |
+| Diamond | diamond and crypt (it asks for the password; the XOR is the reader's own) | <!-- grant: sys6-512K diamond crypt -->274,918 B (arithmetic: no Diamond archive is in the Mac sample) |
+| MAR | mar | <!-- grant: sys6-512K mar -->280,258 B (arithmetic: no MAR fixture is in the Mac sample) |
+| Apple Backup | abk | <!-- grant: sys6-512K abk -->279,458 B (arithmetic: no Apple Backup set is in the Mac sample) |
+| Installer Tome | tome | <!-- grant: sys6-512K tome -->274,590 B (arithmetic: no Tome is in the Mac sample) |
+| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- grant: sys6-512K stuffit sitdec crypt cryptdes -->**262,414 B** (measured), and <!-- grant: sys6-512K sit5 sitdec -->**267,390 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->244,978 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**249,870 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->254,770 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**233,070 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**246,998 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**230,454 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->231,914 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**222,754 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->231,662 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->232,062 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->233,522 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->228,846 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->231,954 B for btoa (arithmetic) |
+| MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- grant: sys6-512K text uub64 -->267,390 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->204,514 B (arithmetic) |
+| message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->254,666 B (arithmetic) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->245,286 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**6,722 B** |
 
-A change to resident code moves every row by the control's growth less the
-shipped build's; a change to an image moves only the rows that keep it — so a
+A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
 (zip method 6, 2026-10-07: the `ovl_exo` rows −68 B against +1,856 elsewhere;
 DECISIONS.md 2026-10-07, *the method that was out for a premise with no halves
 left*).
 
 **The last row is the one no tally had shown**: a wrapper that keeps the
-bundle runs with **less** memory than a resident build would give it —
-275,412 B held against 228,432 B saved. Until 2026-11-12 that was every
+bundle runs with 275 KB less than the application could give it.
+Until 2026-11-12 that was every
 envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
@@ -5030,22 +5026,21 @@ output sections answer what the budget asks.
 
 ### Budget
 
-**What a 1 MB Mac Plus leaves the engine in the resident control build:
-630,496 B, measured 2026-10-22** (`-D UNC_OVL_RESIDENT -D UNC_AT_BUDGET`,
+**What a 1 MB Mac Plus left the engine with every decoder resident:
+630,496 B, measured 2026-10-22** (`-D UNC_AT_BUDGET`, a build now gone,
 `derived-PCCTS.tar`; `FreeMem()` less a flat 20 KB reserve), with 201,590
 and 106,208 B on the 512Ke tiers (*512 KB machines*). Lowered since by
 derivation, one for one with the control's growth, and **re-taken on the
 machine at 612,572 B on 2026-11-11**, with 183,688 and 88,284 B, the
 derivation by then 1,150 B below the machine (1,172 at System 3.0;
 DECISIONS.md 2026-11-11, *the glue the shell expands*); `tools/run_tiers.py`
-(`TIERS`, `TIERS_CONTROL`, `TIERS_MACHINE`) holds the current figures and
-each step. Earlier machine figures: 634,364
+(`TIERS_MACHINE`, `TIERS`) holds the machine's sums, which no build moves, and
+the budgets made from them. Earlier machine figures: 634,364
 (2026-10-09), 653,532 (2026-09-27), 648,250 (2026-09-22), 648,100
 (2026-08-31). Every re-take before 2026-11-11 moved all three tiers by the
 identical amount — the control build's `CODE` + A5 change. `-D UNC_AT_BUDGET` itself
-costs the control ~300 B (*Three configurations, one tree*). The shipped
-build's per-format budget is this plus what the overlay release gives back
-(*Overlays*).
+cost that build ~300 B. The budget per format is *What each format is
+granted*.
 
 **Withdrawn on this figure** (BLOCKERS.md, *Withdrawn claims*): `TIERS`
 16,888 B above the machine 2026-10-02 → 10-09, so the shipped lane
@@ -6204,13 +6199,11 @@ build's budget; the shipped build grants 82–105 KB more.
 free heap (`sys30.py --emu mv-512Ke -D UNC_OVL_RESIDENT -D UNC_AT_BUDGET`,
 slots swapped per `tools/vmac/README.md`) less the flat 20,480 B reserve.
 Re-taken on the machine at **201,590 B** on 2026-10-22 and at **183,688 B**
-on 2026-11-11, the figure `tools/run_tiers.py` asserts (CORRECTED
-2026-10-25: this read "205,476 B, the figure run_tiers.py asserts"). History of the figure: *Budget*.
+on 2026-11-11. History of the figure: *Budget*.
 
-**68/72 is the resident build's ceiling**, a property of four archives
-against that budget. `tools/run_tiers.py` reproduces it fixture for fixture,
-and with a budget per format (*What each format is granted*) the shipped
-build's refusals by name. Minimum budgets, re-bisected 2026-11-03, the three
+**68/72 was the resident build's ceiling**, a property of four archives
+against that budget. With a budget per format (*What each format is granted*)
+`tools/run_tiers.py` reproduces the shipped build's refusals by name. Minimum budgets, re-bisected 2026-11-03, the three
 StuffIt 5 rows +16 B on 2026-11-04 (the 2.5-byte table's state) (CORRECTED:
 the 2026-09-22 bisection read 17,928-18,440 B higher on every StuffIt 5 row,
 its fixed folder table; DECISIONS.md 2026-11-03, *the folders past the table*):
@@ -6228,7 +6221,7 @@ archive would, not a smaller engine. The line is the BLOCK SIZE the
 compressor chose, not the format: the sample's other five StuffIt 5 fixtures
 pass, `derived-Troi-ClipSave-Plug-in1.1.sit` needing 144,690 B.
 
-**The whole corpus at both 512 KB tiers** (`run_tiers.py --shipped --list`
+**The whole corpus at both 512 KB tiers** (`run_tiers.py --list`
 over all 992 fixtures of 2026-11-10 (CORRECTED 2026-12-14 from "1,001",
 which later commits wrote without re-running it); `main` at a6668bd, 2026-11-04, re-taken the same day
 with Arsenic's 2.5-byte table and the launch that purges nothing — grants
@@ -6282,7 +6275,7 @@ constant on both, so the budget gap is the same 95,400 B. (It read "~74 KB"
 until 2026-09-22: the difference between two peaks on one fixture.)
 
 **The shipped System 6 tier was PREDICTED before it was run**:
-`tools/run_tiers.py --tier sys6-512K --shipped` said 66/71 on 2026-09-27 and
+`tools/run_tiers.py --tier sys6-512K` said 66/71 on 2026-09-27 and
 named five; the machine refused those five and no others. On 2026-10-09 the
 model was wrong — it passed `a2ps.V4.3.tar.Z`, which the machine refused
 (granted 81,938 B, needs 86,080) — because its bases were 16,888 B stale;

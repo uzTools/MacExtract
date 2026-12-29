@@ -11,9 +11,7 @@
 #
 # The build directory is settable because CMake reads UNC_AT_* and UNC_OVL_*
 # from the environment at CONFIGURE time: reusing one directory for two
-# configurations keeps the first one for ever, silently. ci.sh builds the
-# shipped build into build/mac and the control into build/mac-resident for
-# exactly that reason.
+# configurations keeps the first one for ever, silently.
 set -e
 cd "$(dirname "$0")/.."
 BUILD_DIR=${UNC_MAC_BUILD_DIR:-build/mac}
@@ -74,31 +72,14 @@ ls -la "$BUILD_DIR"/MacExtract.APPL "$BUILD_DIR"/MacExtract.bin "$BUILD_DIR"/Mac
 # code ceiling: 44,096 B = 32,644 data + 11,452 bss. It had grown unwatched
 # the whole time this file said data was free.
 #
-# A CEILING PER CONFIGURATION, because one ceiling measured on another build
-# cannot fire. The figures above are the RESIDENT control build, which carries
-# every decoder; the shipped build's resident code is a third of that, so
-# holding it to 153,804 B would let it triple before anything complained —
-# which is the "a test that passes may not be testing anything" trap in this
-# repository's own CLAUDE.md.
-#
-# Set 2026-09-25, at the size each configuration was on the day overlays
-# became the build. Moved deliberately, in the commit that moves it, and
-# say what the bytes bought: on this target every byte of resident code is a
-# byte off the budget of every extraction.
-#
-# The figures are tools/budgets.txt's, with every other size this tree
+# The ceilings are tools/budgets.txt's, with every other size this tree
 # asserts about its builds: tools/retake_budgets.py rewrites them from the
 # builds, which is the deliberate step, and the commit says what the bytes
 # bought. Their history is that file's git log and DECISIONS.md; it was
 # kept here, a paragraph a change, until 2026-11-13.
 . tools/budgets.txt           # the cwd is the repository root (above)
-if [ -n "$UNC_OVL_RESIDENT" ]; then
-    UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE_DEFAULT}
-    UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5_DEFAULT}
-else
-    UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE_EAGER}
-    UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5_EAGER}
-fi
+UNC_MAC_MAX_CODE=${UNC_MAC_MAX_CODE:-$UNC_MAC_CODE}
+UNC_MAC_MAX_A5=${UNC_MAC_MAX_A5:-$UNC_MAC_A5}
 SIZE="$TOOLCHAIN/bin/m68k-apple-macos-size"
 GDB="$BUILD_DIR"/MacExtract.code.bin.gdb
 # A ceiling that is not a number compares as nothing and the check passes

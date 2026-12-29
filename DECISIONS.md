@@ -763,6 +763,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-28 (the decoders read once the archive is known) — where the bundle does not fit, or a dialog took its memory, MacExtract holds the sniffer and its own windows alone and reads what the archive wants once it is sniffed; resident 0 B, the bundle +2,112 B
 - 2026-12-29 (no more memory than one image at a time) — short of memory, MacExtract holds the image its work in hand runs and drops what is done with, so that it extracts in 11 to 44 KB less heap than the lazy build it is measured against, and in a 200 KB partition asks for no floppy; resident 0 B, the bundle +2,028 B, an envelope's layer +4 KB of budget
 - 2026-12-29 (the lazy build removed) — the build that read one resource an image as a format wanted it existed for the memory it saved; the shipped one now needs less, so the lazy one, its lane and its ceilings are gone; the shipped application unchanged to the byte
+- 2026-12-29 (the all-in-memory build removed) — the Macintosh build with every decoder resident was the control the overlays' budgets were subtracted from, and it cancels out of every one of them; it is gone, and the 186 budgets the model computes are the same to the byte
 
 ---
 
@@ -31764,3 +31765,34 @@ the bundle takes its place, and the lane catches it.
 
 **What is lost.** On a Macintosh 128K it said "Unknown format." where the
 shipped build says "Not enough memory"; neither extracts there.
+
+---
+## 2026-12-29 (the all-in-memory build removed) — the Macintosh build with every decoder resident was the control the overlays' budgets were subtracted from, and it cancels out of every one of them; it is gone, and the 186 budgets the model computes are the same to the byte
+
+**Decided by the maintainer.** `UNC_OVL_RESIDENT` is gone, with `ci.sh` variant
+4d, its ceilings, `TIERS_CONTROL`, `OVL_SAVED` and `run_tiers.py`'s resident
+lane.
+
+**Why.** A shipped budget was the control's (the machine's sum less the
+control's `CODE` and A5) plus `OVL_SAVED` (the control's `CODE` and A5 less the
+shipped build's): the control is added and taken away. It is now the machine's
+sum less the shipped build's own, less the images kept, less the residue
+(`run_tiers.held()`). Every decoder added moved the control's figures and its
+list of refusals, 20 of 74 at System 6.0.8 / 512 KB, for a build nobody runs.
+
+**Evidence (measured).** Every tier (3) by every keep set the plan or FORMATS.md
+names, 186 budgets, computed before and after: none differs. `--check` refuses
+the same fixtures by name with the same shortfalls. FORMATS.md's table now gives
+what a format is granted, not what it gains over the control.
+
+**What stays.** The host lane's extraction with every decoder linked
+(`sink_resident`, `tests/run_overlay_host.sh`), the only oracle for an image no
+manifest covers, and with it the shell's branches without images. That is the
+Linux compiler's build of the same sources, not the Macintosh's.
+
+**What is lost.** The resident lane swept the engine at 54 KB to 578 KB with no
+image in the sum, so a decoder that asked for more memory moved a tally at the
+tightest tier that the shipped budgets, at 204 KB and up there but for the whole bundle's,
+do not notice.
+A re-take of `TIERS_MACHINE_*` now reads the shipped build's budget probe, with
+the images its release keeps added back.

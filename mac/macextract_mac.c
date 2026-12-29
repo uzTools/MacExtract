@@ -53,7 +53,8 @@
 /* The destination dialog, a set's setup and its set code run as images
  * (tools/overlay/ovl_destdlg.c, ovl_segsetup.c, ovl_segrun.c), so that
  * none is resident while the engine extracts: in the bundle.
- * The resident control links them in and keeps Standard File's own Save dialog. */
+ * The host tests compile the shell without images: it links them in there and
+ * keeps Standard File's own Save dialog. */
 #if defined(UNC_AT_OVERLAY)
 #define UNC_SHELL_IMAGES 1
 #include "ovl_load.h"     /* ovl_image: the autotest build runs the setup too */

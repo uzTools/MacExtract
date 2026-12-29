@@ -452,60 +452,23 @@ def check_doc_sizes():
 
 
 # ------------------------------------------------- figures derived from one
-# What this catches, and why a grep could not: `OVL_SAVED` is quoted in
-# FORMATS.md three times in three different sentences, and EVERY per-format
-# budget in *What each format is granted* is derived from it. On 2026-10-02
-# all of them were stale — the constant had moved twice (117,664 -> 119,680
-# in 527bfe0, then -> 123,776 for `src/sit_ccube.c`) and the prose had moved
-# neither time. It was invisible to a search for the literal number because
-# the prose figure was never the same literal: it read 117,328 against a
-# constant of 117,664, a related-but-different quantity, which is exactly how
-# one goes stale while still looking plausible.
-#
-# So this holds the PROSE against the constant the model actually computes
-# with. The number nothing measures is the one nobody can correct
-# (DECISIONS.md 2026-10-02, *C-Cube's JPEG is in the engine*).
-#
-# What it cannot see: the twelve per-format rows themselves. They are
-# `run_tiers.gain()` of a set of images, and nothing here recomputes them —
-# re-take them from that function, which is what produced them.
-DERIVED = [
-    (r"the ([\d,]+) B of `CODE` and A5 the shipped build does not carry",
-     "OVL_SAVED", "what the release leaves, in *What each format is granted*"),
-    (r"The shipped pair is \*\*([\d,]+) B\*\*",
-     "OVL_SAVED", "the shipped pair, under the probe-build table"),
-    (r"([\d,]+) B held against ([\d,]+) B saved",
-     "BUNDLE,OVL_SAVED", "the envelope row's own arithmetic"),
-]
-
-
+# FORMATS.md quotes figures that a build moves. A grep for the literal cannot
+# find a stale one, because it was never the same literal: on 2026-10-02 every
+# per-format budget was stale while still looking plausible (DECISIONS.md
+# 2026-10-02, *C-Cube's JPEG is in the engine*). So each is held to what the
+# model computes with.
 def _run_tiers_consts():
     path = ROOT / "tools" / "budgets.txt"
-    out = {}
-    for name in ("OVL_SAVED", "BUNDLE"):
-        m = re.search(r"^%s=(-?\d+)" % name, path.read_text(), re.M)
-        if m:
-            out[name] = int(m.group(1))
-    return out
+    m = re.search(r"^BUNDLE=(-?\d+)", path.read_text(), re.M)
+    return {"BUNDLE": int(m.group(1))} if m else {}
 
 
-# Every figure in *What each format is granted* is `run_tiers.gain()` of a
-# set of images, and each one carries that set beside it, invisible on
-# GitHub: `<!-- gain: sqp codecs -->**+174,022 B**` (`bundle` for the whole
-# bundle kept). tools/retake_budgets.py rewrites them; this holds each one
-# to the function, which nothing did until 2026-11-13.
-GAIN = re.compile(r"<!-- gain: ([a-z0-9 ]+) -->(\**)([+\u2212-])([\d,]+) B")
-# And a tier's budget for a format, in prose: `TIERS[tier]` plus the same
-# gain, `<!-- grant: sys6-512K zipold codecs -->233,186 B`.
+# Every figure in *What each format is granted* is a tier's `TIERS` less
+# `run_tiers.held()` of a set of images, and each one carries the tier and the
+# set beside it, invisible on GitHub: `<!-- grant: sys6-512K sqp -->**280,254
+# B**` (`bundle` for the whole bundle kept). tools/retake_budgets.py rewrites
+# them; this holds each one to the function.
 GRANT = re.compile(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)([\d,]+) B")
-
-
-def gain_of(names):
-    sys.path.insert(0, str(ROOT / "tools"))
-    import run_tiers
-    if names.split() == ["bundle"]:
-        return run_tiers.gain([])
-    return run_tiers.gain(["OVL_ID_" + n.upper() for n in names.split()])
 
 
 def check_grants(text=None):
@@ -514,48 +477,35 @@ def check_grants(text=None):
     out = []
     sys.path.insert(0, str(ROOT / "tools"))
     import run_tiers
-    for tier, names, _b, num in GRANT.findall(text):
+    found = GRANT.findall(text)
+    # A tag the pattern cannot read is checked by nothing and rewritten by
+    # nothing: `uub64`'s digits escaped it until 2026-12-21.
+    tags = len(re.findall(r"<!-- grant: [\w -]+ -->", text))
+    if tags != len(found):
+        out.append("FORMATS.md: %d `<!-- grant: -->` tags, %d of them "
+                   "readable — correct the one this check cannot parse"
+                   % (tags, len(found)))
+    if len(found) < 20:
+        return ["FORMATS.md: %d annotated grants — this check has stopped "
+                "checking *What each format is granted*" % len(found)]
+    for tier, names, _b, num in found:
         if tier not in run_tiers.TIERS:
             out.append("FORMATS.md: a grant for tier %r, which run_tiers.py "
                        "does not have" % tier)
             continue
-        want = run_tiers.TIERS[tier][0] + gain_of(names)
+        ids = [] if names.split() == ["bundle"] else \
+            ["OVL_ID_" + n.upper() for n in names.split()]
+        want = run_tiers.TIERS[tier][0] - run_tiers.held(ids)
         if _n(num) != want:
-            out.append("FORMATS.md grants %s B at %s for {%s}; TIERS + gain() "
-                       "is %s B — run tools/retake_budgets.py"
+            out.append("FORMATS.md grants %s B at %s for {%s}; TIERS less "
+                       "held() is %s B — run tools/retake_budgets.py"
                        % (num, tier, names, "{:,}".format(want)))
-    found = GAIN.findall(text)
-    # A tag the patterns cannot read is checked by nothing and rewritten by
-    # nothing: `uub64`'s digits escaped both until 2026-12-21.
-    for kind, pat in (("gain", GAIN), ("grant", GRANT)):
-        tags = len(re.findall(r"<!-- %s: [\w -]+ -->" % kind, text))
-        if tags != len(pat.findall(text)):
-            out.append("FORMATS.md: %d `<!-- %s: -->` tags, %d of them "
-                       "readable — correct the one this check cannot parse"
-                       % (tags, kind, len(pat.findall(text))))
-    if len(found) < 20:
-        return ["FORMATS.md: %d annotated grants — this check has stopped "
-                "checking *What each format is granted*" % len(found)]
-    for names, _b, sign, num in found:
-        got = _n(num) * (-1 if sign != "+" else 1)
-        want = gain_of(names)
-        if got != want:
-            out.append("FORMATS.md grants %s B for {%s}; run_tiers.gain() is "
-                       "%s B — run tools/retake_budgets.py"
-                       % ("{:+,}".format(got), names, "{:+,}".format(want)))
     return out
 
 
 def selftest_grants():
     text = (ROOT / "FORMATS.md").read_text()
-    m = GAIN.search(text)
-    if not m:
-        return 0
-    bent = text[:m.start(4)] + "{:,}".format(_n(m.group(4)) + 4) + \
-        text[m.end(4):]
-    if not check_grants(bent):
-        return 0
-    m = GRANT.search(text)          # and a tier's figure in the prose
+    m = GRANT.search(text)
     if not m:
         return 0
     bent = text[:m.start(4)] + "{:,}".format(_n(m.group(4)) + 4) + \
@@ -569,29 +519,13 @@ def _n(s):
 
 def check_derived_figures(text=None):
     consts = _run_tiers_consts()
-    missing = [k for k in ("OVL_SAVED", "BUNDLE") if k not in consts]
-    if missing:
-        return ["tools/budgets.txt: no %s — check_docs has stopped "
-                "checking the figures derived from it" % ", ".join(missing)]
+    if not consts:
+        return ["tools/budgets.txt: no BUNDLE — check_docs has stopped "
+                "checking the figures derived from it"]
     if text is None:
         text = (ROOT / "FORMATS.md").read_text()
     out = []
-    for pattern, keys, shown in DERIVED:
-        m = re.search(pattern, text)
-        if not m:
-            out.append("FORMATS.md: no sentence matching %r — this check "
-                       "has stopped checking %s" % (pattern, shown))
-            continue
-        for got, key in zip(m.groups(), keys.split(",")):
-            if _n(got) != consts[key]:
-                out.append("FORMATS.md says %s for %s; tools/budgets.txt "
-                           "has %s = %s. Every per-format budget "
-                           "in *What each format is granted* is derived from "
-                           "it, so correct the table in the same commit "
-                           "(tools/retake_budgets.py)."
-                           % (got, shown, key, "{:,}".format(consts[key])))
-
-    # And the bundle's own three terms, which must close: the index is the
+    # The bundle's three terms, which must close: the index is the
     # difference, and it does not depend on how big an image is.
     m = re.search(r"The bundle is \*\*([\d,]+) B\*\* — the \w+ images "
                   r"sum to ([\d,]+) B, so its\nindex costs \*\*([\d,]+) B\*\*",
@@ -616,16 +550,11 @@ def check_derived_figures(text=None):
 
 
 def selftest_derived():
-    """Establish that it can fail: perturb each figure and require a report."""
+    """Establish that it can fail: perturb the figure and require a report."""
     text = (ROOT / "FORMATS.md").read_text()
-    consts = _run_tiers_consts()
-    caught = 0
-    for name in ("OVL_SAVED", "BUNDLE"):
-        bent = text.replace("{:,}".format(consts[name]),
-                            "{:,}".format(consts[name] + 64))
-        if bent != text and check_derived_figures(bent):
-            caught += 1
-    return caught
+    size = _run_tiers_consts()["BUNDLE"]
+    bent = text.replace("{:,}".format(size), "{:,}".format(size + 64))
+    return 1 if bent != text and check_derived_figures(bent) else 0
 
 
 # --------------------------------------------------------------- counts
@@ -746,7 +675,7 @@ CORPUS_HISTORICAL = {
     # One entry per (file, kind, figure); it covers every occurrence of
     # that figure in that file. Each was read before it was declared.
     ("FORMATS.md", "manifests", 992):
-        "the whole corpus at both 512 KB tiers, run_tiers.py --shipped "
+        "the whole corpus at both 512 KB tiers, run_tiers.py "
         "--list over the 992 fixtures of 2026-11-10, its tallies out of 992; "
         "moved to 993 and 1,001 by later commits that did not re-run it",
     ("FORMATS.md", "files", 983):
@@ -1052,14 +981,14 @@ def main():
                 check_corpus_figures() + check_corpus_class() +
                 check_decision_dates() + check_read_me_formats())
     if not selftest_grants():
-        problems.append("check_docs: the grant selftest bent a table figure "
-                        "and a prose one and one was not caught — it cannot fail, so it is not "
+        problems.append("check_docs: the grant selftest bent a figure "
+                        "and it was not caught — it cannot fail, so it is not "
                         "checking the grants")
     caught = selftest_derived()
-    if caught != 2:
-        problems.append("check_docs: the derived-figure selftest bent two "
-                        "figures and %d were caught — it cannot fail, so it "
-                        "is not checking them" % caught)
+    if caught != 1:
+        problems.append("check_docs: the derived-figure selftest bent the "
+                        "bundle's size and it was not caught — it cannot "
+                        "fail, so it is not checking it")
     caught = selftest_corpus()
     if caught is not None and caught != 3:
         problems.append("check_docs: the corpus-figure selftest bent three "

@@ -72,14 +72,11 @@
    from the list; and:
 
    - **Figures derived from `tools/run_tiers.py`'s model** (since
-     2026-10-02): FORMATS.md's three `OVL_SAVED` sentences and the
-     bundle's own three terms (images + index = bundle) are held against
-     the constants, and the run refuses to pass unless bending two of
-     them is caught. It was also failed from outside once (one `123,776`
-     changed by hand to `123,777`). **Cannot see:** the twelve
-     per-format rows of *What each format is granted* — those are
-     `run_tiers.gain()` of a set of images; re-take them from that
-     function rather than by hand.
+     2026-10-02): every budget of *What each format is granted*, each
+     tagged with its tier and images, is held to the function that makes
+     it, and the bundle's own three terms (images + index = bundle) to
+     `tools/budgets.txt`; the run refuses to pass unless bending one of
+     each is caught.
    - **Figures derived from the corpus** (since 2026-10-06): the
      differential suite's size (the manifests), the robustness suite's
      (`run_robustness.variants`, ten per manifest whose format is
@@ -689,7 +686,8 @@ minutes*).
 `make clean` (`rm -rf $(BUILD)`, `BUILD ?= build`), and every later build
 goes to its own directory (`build/san`, `build/ars`, `build/ars1`,
 `build/lzwlen`, `build/sit14stack`, `build/m32`, `build/rel`,
-`build/off32`, and cmake's `build/mac` and `build/mac-resident`) — so a green `ci.sh` leaves no `build/macextract`.
+`build/off32`, and cmake's `build/mac`) — so a green
+`ci.sh` leaves no `build/macextract`.
 Most suites then say `no CLI at <path>`, exit 1; **if a suite dies with a
 traceback rather than a message, check for the binary before believing
 anything about the suite.**
@@ -2136,30 +2134,21 @@ without an emulator, a ROM or an X server.
 
     tools/run_tiers.py --check                 # what ci.sh runs: both lanes
     tools/run_tiers.py --tier sys3-512K        # one tier, with shortfalls
-    tools/run_tiers.py --tier sys3-512K --shipped     # the 'OVLY' build
     tools/run_tiers.py --budget 102328         # any cap
 
 `tools/run_budget.py` is the other half: the whole CORPUS at one cap, per
 format (layer 5 above). `ci.sh` also runs `--check-images` after the
-eager overlay build and `--check-saved` after the resident control build.
+application's build, and `--check-code` with it.
 
-**Two lanes, and `--check` runs both.** The RESIDENT lane sweeps one
-budget per tier (the control build, `UNC_OVL_RESIDENT=1`) and grades the
-engine against a fixed ceiling; the SHIPPED lane sweeps one budget per
-tier PER FORMAT and per envelope LAYER (the `'OVLY'` build) and predicts
-what a user's Macintosh refuses (DECISIONS.md 2026-09-26, *a budget per
-format, and one per layer*). Both assert the refused fixtures **BY NAME**
-(`EXPECT`, `EXPECT_SHIPPED`), because a count cannot fail on two
-different refusals:
-
-- resident, from `EXPECT`: **74/74** at the 1 MB floor target, **70/74**
-  at System 3.0 / 512 KB, **55/74** at System 6.0.8 / 512 KB. The resident
-  build last ran on all three machines on 2026-10-09 (72/72, 68/72 and
-  63/72); every change since is DERIVED and recorded in `run_tiers.py`'s
-  `EXPECT` beside the name.
-- shipped: **74/74, 72/74 and 72/74**. The System 6.0.8 tier is the one
-  this lane PREDICTED before any machine ran it (FORMATS.md, *512 KB
-  machines*).
+**One budget per tier PER FORMAT and per envelope LAYER**, which predicts what
+a user's Macintosh refuses (DECISIONS.md 2026-09-26, *a budget per format, and
+one per layer*). `--check` asserts the refused fixtures **BY NAME** (`EXPECT`),
+because a count cannot fail on two different refusals: **74/74** at the 1 MB
+floor target, **72/74** at System 3.0 / 512 KB and at System 6.0.8 / 512 KB.
+The last is the tier this PREDICTED before any machine ran it (FORMATS.md,
+*512 KB machines*). The second lane, one budget per tier for a build with every
+decoder resident, went with that build (DECISIONS.md 2026-12-29, *the
+all-in-memory build removed*).
 
 **And the whole bundle, which no tally sees.** `--check` also fails when
 a tier's grant to the formats that keep the whole bundle (the sets that
@@ -2173,13 +2162,12 @@ bundle 11,000 B larger (System 6.0.8 / 512 KB 136 B short); it cannot see
 a peak that stops being flat.
 
 The budgets are `TIERS`, each `TIERS_MACHINE` (re-taken on the machine
-2026-11-11) less `TIERS_CONTROL`, the control it was read against; both
-and every other figure the model uses are `tools/budgets.txt`'s, which
-`tools/retake_budgets.py` re-takes from the builds. The keep set, format
-names and envelope flags are `src/unc_formats.h`'s (through
-`tools/unc_formats.py`), image sizes checked against `build/mac/`
-(`--check-images`), and `OVL_SAVED` against `build/mac` and
-`build/mac-resident` (`--check-saved`; FORMATS.md, *What each format is
+2026-11-11) less the application's `CODE` and A5; both and every other figure
+the model uses are `tools/budgets.txt`'s, which `tools/retake_budgets.py`
+re-takes from the build. The keep set, format names and envelope flags are
+`src/unc_formats.h`'s (through `tools/unc_formats.py`), the image sizes and the
+`CODE` + A5 checked against `build/mac/` (`--check-images`, `--check-code`;
+FORMATS.md, *What each format is
 granted*). A tally that moves is a memory regression or a memory win;
 either way the names are changed deliberately.
 
@@ -2189,9 +2177,9 @@ either way the names are changed deliberately.
   bitten.** Each figure is `FreeMem() - 20,480` on the machine
   (FORMATS.md, *Budget*), so it moves when the application's size does;
   stale budgets have twice cost a wrong prediction (BLOCKERS.md,
-  *Withdrawn claims*). `--check-saved` fails when the control build's
-  `CODE` + A5 leaves `TIERS_CONTROL`; asked for by name, it fails rather than skips
-  when the builds are missing. It cannot see a change the size does not
+  *Withdrawn claims*). `--check-code` fails when the build's
+  `CODE` + A5 is not `tools/budgets.txt`'s; asked for by name, it fails rather
+  than skips when the build is missing. It cannot see a change the size does not
   show — a different System, emulator or ROM, growth that lands in slack,
   or resident bytes outside the `CODE` + A5 unit (the autotest harness;
   `run_tiers.py` notes each).
@@ -2998,7 +2986,7 @@ what it checks, nor how the text wraps or looks: that is an emulator run,
 DECISIONS.md 2026-11-16, *the Read Me in styles*. Nor can it see a heading
 the source misspelled, which comes out as body text.
 
-## The Macintosh configurations (`ci.sh` variants 4, 4b, 4d, 4e)
+## The Macintosh configurations (`ci.sh` variants 4, 4b, 4e)
 
 `ci.sh` compiles every configuration the tree has, because one that nothing
 builds rots (DECISIONS.md 2026-09-25, *two branches that were one file apart*;
@@ -3007,13 +2995,12 @@ builds rots (DECISIONS.md 2026-09-25, *two branches that were one file apart*;
 | variant | build | what it is |
 |---|---|---|
 | 4 | `build/mac` | the SHIPPED application — twenty images (the seventeen below and the shell's three: since v0.45.0 the destination dialog and a set's setup, since 2026-11-23 the set code the join runs), **eager**: one bundle read at launch, everything the sniffed format cannot want released before the engine takes its budget. `dist/` is compared against this one |
-| 4d | `build/mac-resident` | `UNC_OVL_RESIDENT=1` — every decoder linked in. The CONTROL for budget measurements (FORMATS.md, *Overlays*), with its own ceiling in `tools/build_mac.sh` |
 | 4e | `build/mac-autotest-ci` | `UNC_MAC_AUTOTEST=1` — the application every emulator tier runs (`tools/vmac/run.py`), built as `run.py` builds it, without the shipped ceilings. Added 2026-11-02, when v0.45.0's merge left it unbuildable under a green CI (DECISIONS.md 2026-11-02, *the dialogs that became the application*) |
 
 Variant 4b (`UNC_AT_OVERLAY=1 sh tools/build_mac.sh`) rebuilds the eager
 configuration with the variable set explicitly — it has been the default
 since 2026-09-25 (`mac/CMakeLists.txt`) — and is followed by `run_tiers.py
---check-images`; 4d is followed by `--check-saved`. All of them skip
+--check-images` and `--check-code`. All of them skip
 without a Retro68 toolchain.
 
 **Each build fails if Retro68's library copy of `FSRead`, `FSWrite`,

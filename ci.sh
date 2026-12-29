@@ -579,25 +579,10 @@ else
     echo "the 68000 call depth: no Retro68 m68k-apple-macos-gcc, skipped"
 fi
 
-# variant 4d, added 2026-09-26: the RESIDENT control — every decoder linked
-# in, the instrument the overlay figures are measured against (FORMATS.md,
-# *Overlays*). It was the one configuration nothing built, and it rotted
-# as an unbuilt variant does: a four-byte predicate in src/fmt_arc.c put it
-# 4 B over its own ratchet, green everywhere else because that file is in an
-# overlay in the shipped build (DECISIONS.md 2026-09-26). A control that
-# is not built is not a control.
-step "variant 4d: the overlay configuration, resident control"
-UNC_AT_OVERLAY=1 UNC_OVL_RESIDENT=1 UNC_MAC_BUILD_DIR=build/mac-resident \
-    sh tools/build_mac.sh || fail "overlay build (resident control)"
-
-# Every format's granted budget is OVL_SAVED less the images it keeps, so a
-# stale OVL_SAVED is a stale budget for all of them at once — and it went 32 B
-# stale on 2026-09-26 with FORMATS.md corrected and run_tiers.py not, which
-# then read as part of the residue under the model (BLOCKERS.md, *Corrected
-# figures*). It is the difference of the two builds above, so it can be
-# graded, and this is the first point in the run where both exist.
-python3 tools/run_tiers.py --check-saved \
-    || fail "OVL_SAVED or TIERS_CONTROL no longer matches build/mac and build/mac-resident — run tools/retake_budgets.py"
+# The budget model's own figure for the application's CODE and A5, against
+# the build above: a stale one is a stale budget for every format at once.
+python3 tools/run_tiers.py --check-code \
+    || fail "the application's CODE or A5 moved — run tools/retake_budgets.py"
 
 # variant 4e, added 2026-11-02: the AUTOTEST application, which every
 # emulator tier runs (tools/vmac/run.py, sys30.py). v0.45.0's merge passed

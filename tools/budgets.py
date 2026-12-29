@@ -2,7 +2,7 @@
 """budgets.py — tools/budgets.txt, read.
 
     import budgets
-    budgets.get("OVL_SAVED")     -> 182208
+    budgets.get("BUNDLE")        -> 275412
     budgets.load()               -> {name: int}, in the file's order
     budgets.images()             -> {"OVL_ID_ARC": 7924, ...}
 

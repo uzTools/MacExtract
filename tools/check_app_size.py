@@ -88,8 +88,8 @@ def main():
         print("check_app_size: no %s — skipped (no Retro68 toolchain?)" % path)
         return 0
 
-    room = dialog_room(budgets.get("UNC_MAC_CODE_EAGER"),
-                       budgets.get("UNC_MAC_A5_EAGER"), EXPECT_BUNDLE)
+    room = dialog_room(budgets.get("UNC_MAC_CODE"),
+                       budgets.get("UNC_MAC_A5"), EXPECT_BUNDLE)
     if room < DIALOG_NEEDS:
         print("check_app_size: a 512Ke under System 6.0.8 has %d B free for\n"
               "  the destination dialog and it needs %d: every archive opened\n"

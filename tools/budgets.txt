@@ -10,16 +10,13 @@
 # MACHINE figures are the emulator's (tools/vmac/README.md), and
 # retake_budgets.py does not move them.
 
-# ---- MEASURED: resident CODE and A5 (data + bss) per configuration, the
-# ratchets tools/build_mac.sh holds each build to
-UNC_MAC_CODE_DEFAULT=234928   # the resident control (UNC_OVL_RESIDENT)
-UNC_MAC_A5_DEFAULT=27712
-UNC_MAC_CODE_EAGER=30692      # the shipped build
-UNC_MAC_A5_EAGER=3516
+# ---- MEASURED: the application's resident CODE and A5 (data + bss), the
+# ratchets tools/build_mac.sh holds the build to, and what tools/run_tiers.py
+# takes from each machine's figure
+UNC_MAC_CODE=30692
+UNC_MAC_A5=3516
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-TIERS_CONTROL=262640          # the control's CODE + A5
-OVL_SAVED=228432              # the control's CODE + A5 less the shipped build's
 BUNDLE=275412                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=5410
@@ -87,11 +84,13 @@ IMAGE_PLAN=3517
 APP_CODE_FILE=35328           # MacExtract.code.bin
 APP_BUNDLE_FILE=275412        # ovl_bundle.bin
 
-# ---- MACHINE: measured on the emulator, not from a build
+# ---- MACHINE: measured on the emulator, not from a build. A tier's figure is
+# the budget the engine was given with every decoder resident, on 2026-11-11,
+# plus that build's CODE and A5: it holds whatever the application's size
 TIERS_MACHINE_SYS3_512K=414212   # System 3.0, Macintosh 512Ke
 TIERS_MACHINE_SYS6_512K=318808   # System 6.0.8, Macintosh 512Ke
 TIERS_MACHINE_FLOOR_1M=843096    # System 6.0.8, 1 MB Mac Plus
-OVL_RESIDUE=-402                 # the shipped probes' budgets less the model's
+OVL_RESIDUE=-402                 # the application's measured budgets less the model's
 # What CODE, A5 and the whole bundle may take together on a 512Ke under System
 # 6.0.8 before the destination dialog has no byte free, and the least it was
 # seen to work with (tools/check_app_size.py; DECISIONS.md 2026-12-28, *the
