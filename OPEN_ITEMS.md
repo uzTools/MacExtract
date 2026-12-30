@@ -209,8 +209,12 @@ come off the same figure. What is left is smaller:
 - the code two images carry each, Compact Pro's forks in `ovl_dd` and the
   sidecars in `ovl_zip`, as shared images: about 5.5 KB unpacked (ESTIMATE). The
   image header's byte of shared-image bits is full;
-- `synth-dd-m5.dd` is 26 B short at System 6.0.8 / 512 KB
-  (`tools/run_tiers.py`), of resident code.
+- `synth-dd-m5.dd` is no near miss: it needs 401,408 B and DiskDoubler is
+  granted 261,526 B at System 6.0.8 / 512 KB, 356,930 B at System 3.0 / 512 KB
+  (measured on Linux 2026-12-30, `--budget` and `tools/run_tiers.py`, whose
+  "short by at least" is the first refused request's). Only smaller trees
+  would close it, declined once: DECISIONS.md 2026-11-03, *the parents the
+  descent already knew*.
 
 ## Hand-written 68000 assembly: candidates, held for one VM pass
 
