@@ -155,9 +155,13 @@ void unc_bufin_init(UncBufIn *b, UncIO *io, UncProgressState *ps,
     b->ps = ps;
     b->buf = storage;
     b->cap = cap;
-    b->len = b->pos = 0;
+    b->len = b->pos = b->full = 0;
     b->lenfed = 0;
     b->limit = UNC_U32_MAX;
+    /* A decoder's 4 KB is seconds of a Mac Plus on the slow methods, so it
+     * gets it in slices, with progress at each. A stored copy's larger buffer
+     * goes whole: it is written as it is read. */
+    b->slice = cap <= UNC_IOBUF ? UNC_PROGRESS_STEP : cap;
     b->crypt = NULL;
     b->err = UNC_OK;
 }
@@ -201,7 +205,7 @@ void unc_bufin_init_mem(UncBufIn *b, const uint8_t *mem, uint32_t len)
     b->ps = NULL;
     b->buf = (uint8_t *)mem;
     b->cap = len;
-    b->len = len;
+    b->len = b->full = len;
     b->pos = 0;
     b->lenfed = len;
     b->limit = len;
@@ -215,6 +219,7 @@ int unc_bufin_next_slow(UncBufIn *b)
     int32_t r;
     uint32_t want = b->cap, at = b->lenfed;
     if (b->err != UNC_OK) return -1;   /* sticky */
+    if (b->len < b->full) goto slice;
     /* `lenfed` passes `limit` by up to a block's padding (below): the
      * difference is then not a length. */
     if (b->lenfed >= b->limit) want = 0;
@@ -251,10 +256,14 @@ int unc_bufin_next_slow(UncBufIn *b)
         if (r < 0)  { b->err = UNC_ERR_IO; return -1; }
         if (r == 0) { b->err = UNC_ERR_TRUNCATED; return -1; }
     }
-    b->len = (uint32_t)r;
-    b->pos = 0;
+    b->full = (uint32_t)r;
+    b->len = b->pos = 0;
+    if (b->crypt) unc_crypt_apply(b->crypt, b->buf, b->full, at);
+slice:
+    r = (int32_t)(b->full - b->len);
+    if ((uint32_t)r > b->slice) r = (int32_t)b->slice;
+    b->len += (uint32_t)r;
     b->lenfed += (uint32_t)r;
-    if (b->crypt) unc_crypt_apply(b->crypt, b->buf, b->len, at);
     if (b->ps) {
         int e = unc_progress_add(b->ps, (uint32_t)r);
         if (e != UNC_OK) { b->err = e; return -1; }

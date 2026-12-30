@@ -20,14 +20,15 @@ Two rules, applied to every archive the corpus holds, at every layer:
 
   1. an archive the engine EXTRACTS (ret == UNC_OK) that is larger than
      MIN_SIZE must tick at least once. Below that a tick may never come
-     due: the step is UNC_PROGRESS_STEP (1,024 B), but the pump runs where
-     a decoder refills its buffer (UNC_IOBUF, 4,096 B) or copies a stored
-     fork (UNC_COPY_BUF, 8,192 B);
+     due: the pump runs where a decoder comes to the end of a slice of its
+     buffer (UNC_PROGRESS_STEP, 512 B; BinHex's is the whole 4,096 B) or
+     copies a stored fork (UNC_COPY_BUF, 8,192 B);
   2. no gap between consecutive ticks may exceed the bound of the layer's
      FORMAT (the name `macextract sniff` gives it): GAP_BOUND, else
      DEFAULT_GAP.
 
-DEFAULT_GAP is 2 * UNC_IOBUF + UNC_PROGRESS_STEP = 9,216 B. Measured
+DEFAULT_GAP is 9,216 B, two 4 KB refills and 1 KB: the stored copies are
+what needs it since the slices (2026-12-30). Measured
 2026-12-23 over 1,039 fixtures: the widest gap was 4,096 B for 509 of
 them, 8,192..9,203 B for 326 (a stored fork's copy, and two refills at a
 fork boundary), and larger only for the two Now Compress fixtures, 19,370
@@ -61,7 +62,7 @@ from envelopes import layers, sniff                     # noqa: E402
 from concurrent import futures                           # noqa: E402
 
 MIN_SIZE = 64 * 1024
-# Source: src/unc_internal.h UNC_IOBUF 4096u and UNC_PROGRESS_STEP 1024u;
+# Source: src/unc_internal.h UNC_COPY_BUF 8192u, and 1 KB for a short read;
 # measured 2026-12-23, widest 9,203 B outside Now Compress.
 DEFAULT_GAP = 2 * 4096 + 1024
 # Source: src/fmt_now.c NOW_INBLOCK 0x8000u: the block is read whole.

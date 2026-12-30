@@ -808,7 +808,7 @@ int unc_rar_ppm_run(RarLz *z, uint32_t goal, int escape)
 {
     RarPpm *p = z->m3->model;
     UncBitIn *bi = &z->bi;
-    int full = 0;
+    int full = 0, wait = 64;
 
     while (z->pos != goal) {
         uint32_t back, n;
@@ -816,6 +816,15 @@ int unc_rar_ppm_run(RarLz *z, uint32_t goal, int escape)
         /* After a byte, not before: a window that waits for a filter's whole
          * stretch stays more than half full. */
         if (full) return RARP_FULL;
+        /* 512 B of input can be nine seconds of a Mac Plus here, so progress
+         * is told by the symbol too. */
+        if (--wait == 0) {
+            wait = 64;
+            if (z->in.ps) {
+                z->in.ps->since_tick = UNC_PROGRESS_STEP;
+                if ((v = unc_progress_add(z->in.ps, 0)) != UNC_OK) return v;
+            }
+        }
         full = RAR_FULL(z);
         if ((v = pp_next(p, bi)) < 0) return p->err;
         if (v != escape) { RAR_PUT(z, v); continue; }

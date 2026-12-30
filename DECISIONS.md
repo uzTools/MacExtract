@@ -774,6 +774,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (RAR 3 to 7 read) — RAR 3, 4, 5 and what 7 writes are extracted, with passwords, encrypted names, split sets and Windows self-extracting archives; graded on 58 archives RAR itself packed from known files; five images, resident 0 B
 - 2026-12-30 (the password that looked frozen) — while a password is checked the progress window says "N%   verifying the password" and its bar moves, in every format where that takes time; WinZip's AES key in half the time; an ARC archive's bar no longer fills halfway
 - 2026-12-30 (the bar that could not move) — a split set with every part at hand gets a percentage, one still arriving on floppies says "Part N   NK extracted" over a barber pole, and a StuffIt 5 fork's bar moves while a block is decoded
+- 2026-12-30 (the input handed out in slices) — a decoder gets its 4 KB buffer 512 bytes at a time, with progress at each, so a click waits and the bar stands still a quarter as long on the slow formats, for 1 to 3 % of time; BinHex's and the stored copies' go whole
 
 ---
 
@@ -32217,3 +32218,25 @@ host's time.
 **Checked** on an emulated Mac Plus and a Mac II at 256 colours: 24 frames of the
 floppy case show all four positions of the stripes (`interactive.py --named-floppy`,
 which fails on fewer than three).
+## 2026-12-30 (the input handed out in slices) — a decoder gets its 4 KB buffer 512 bytes at a time, with progress at each, so a click waits and the bar stands still a quarter as long on the slow formats, for 1 to 3 % of time; BinHex's and the stored copies' go whole
+
+**The maintainer**, of the barber pole moving about once a second on a Mac Plus
+reading RAR 3: could it go faster?
+
+**Why it did not.** The step has been 1 KB since 2026-11-06, but a refill brings
+4 KB and told of it once (FORMATS.md, *What the step costs*). `unc_bufin_next_slow`
+still reads 4 KB and moves the buffer's visible end on by `slice`, 512 B, each time a
+decoder reaches it. Nothing is added to a byte, no read is added, and no decoder
+changed: a position in the buffer is what it was.
+
+**Measured** (FORMATS.md, the same section). What the first try cost and why:
+
+- **zip +6.7 %, gzip +3.1 %**: `unc_inflate_raw` wrote whatever it had at each end of
+  its input. It writes when its buffer is full now: +2.6 and +1.6 %.
+- **BinHex +9.2 %**: a line cut by a slice's end is decoded the slow way. Its waits
+  were 0.3 s; it keeps its buffer whole.
+- 256 B was not measured to the end: it can only double what the slices cost.
+
+**RAR 3's PPMd** can take nine seconds over 512 B, so it tells of progress every 64
+symbols as well: 27 s at the worst became 6 s, once in seven minutes. What those six
+seconds are is not known; the window's writes, 512 B each, are not it.

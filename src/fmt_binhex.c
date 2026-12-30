@@ -83,6 +83,9 @@ static void bh_init(BhDec *d, UncCtx *c, uint8_t *storage, uint32_t cap)
 {
     uint32_t i;
     unc_bufin_init(&d->in, c->io, &c->ps, storage, cap);
+    /* Whole: 0.3 s of a Mac Plus, and a line cut by a slice's end is decoded
+     * the slow way (9 % of the time at 512 B). */
+    d->in.slice = cap;
     for (i = 0; i < 256; i++) d->lut[i] = 0xFF;
     for (i = 0; i < 64; i++) d->lut[(uint8_t)bh_alphabet[i]] = (uint8_t)i;
     d->lut[':'] = 0xFE;

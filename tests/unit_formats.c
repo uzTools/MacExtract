@@ -9789,6 +9789,57 @@ static void test_open_total(void)
     }
 }
 
+/* A decoder's 4 KB buffer is handed out a slice at a time, with progress at
+ * each; a stored copy's larger one whole. The bytes and the position are the
+ * same either way, and so is where a Cancel stops. */
+static struct { uint32_t n, last, gap, stop; } sl;
+static int sl_tick(void *ctx, uint32_t done, uint32_t total)
+{
+    (void)ctx; (void)total;
+    sl.n++;
+    if (done - sl.last > sl.gap) sl.gap = done - sl.last;
+    sl.last = done;
+    return sl.n != sl.stop;
+}
+
+static void test_input_slices(void)
+{
+    static uint8_t text[20000], buf[UNC_COPY_BUF];
+    static const uint32_t caps[2] = { UNC_IOBUF, UNC_COPY_BUF };
+    uint32_t i, k;
+    UncProgressState ps;
+    UncProgress pg;
+    MemIO m;
+    UncIO io;
+    UncBufIn in;
+    for (i = 0; i < sizeof text; i++) text[i] = (uint8_t)(i * 31 >> 5);
+    pg.ctx = NULL;
+    pg.tick = sl_tick;
+    for (k = 0; k < 3; k++) {
+        int same = 1;
+        memset(&ps, 0, sizeof ps);
+        memset(&sl, 0, sizeof sl);
+        sl.stop = k == 2 ? 3 : 0;
+        ps.prog = &pg;
+        ps.total = sizeof text;
+        test_make_memio(&io, &m, text, sizeof text);
+        unc_bufin_init(&in, &io, &ps, buf, caps[k & 1]);
+        for (i = 0; i < sizeof text; i++) {
+            int c = unc_bufin_next(&in);
+            if (c < 0) break;
+            same &= c == text[i] && unc_bufin_tell(&in) == i + 1;
+        }
+        CHECK(same);
+        if (k == 2) {
+            CHECK(i == 2 * UNC_PROGRESS_STEP && in.err == UNC_ERR_ABORTED);
+            continue;
+        }
+        CHECK(i == sizeof text && unc_bufin_next(&in) < 0 &&
+              in.err == UNC_ERR_TRUNCATED);
+        CHECK(sl.gap == (k ? UNC_COPY_BUF : UNC_PROGRESS_STEP));
+    }
+}
+
 static struct { uint32_t n, last, stop; int back; } rar_kt;
 static int rar_key_ticked(void *ctx, uint32_t done, uint32_t total)
 {
@@ -10708,6 +10759,7 @@ void run_format_tests(void)
     test_diamond();
     test_parer();
     test_open_total();
+    test_input_slices();
     test_rar_key();
     test_rar();
     test_splitters();

@@ -829,8 +829,14 @@ static inline int ddn_seek(DdnState *st, UncCtx *c, UncBufIn *in,
      * and 179,695 B on a 5,193 B archive, and progress counted every one
      * (DECISIONS.md 2026-10-09, *DiskDoubler read every block six times*). */
     uint32_t lo = st->origin + in->lenfed - in->len;
-    if (abs >= lo && abs <= st->origin + in->lenfed) {
+    if (abs >= lo && abs - lo <= in->full) {
         in->pos = abs - lo;
+        if (in->pos > in->len) {        /* past the slice handed out */
+            uint32_t n = in->pos - in->len;
+            in->len = in->pos;
+            in->lenfed += n;
+            return unc_progress_add(in->ps, n);
+        }
         return UNC_OK;
     }
     if (abs - st->base > st->end - st->base) return UNC_ERR_CORRUPT;

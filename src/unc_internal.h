@@ -100,7 +100,7 @@ static inline void unc_free(UncAlloc *al, void *p)
 /* place the step is set: how long a click on the Macintosh waits, and  */
 /* nothing else depends on its size (FORMATS.md, *How long a click      */
 /* waits*; DECISIONS.md 2026-11-06, *the step a click waits for*).      */
-#define UNC_PROGRESS_STEP 1024u
+#define UNC_PROGRESS_STEP 512u
 /* The buffer a stored fork is copied through. Its own constant, so the */
 /* step can move without moving a format's memory.                      */
 #define UNC_COPY_BUF 8192u
@@ -306,9 +306,13 @@ typedef struct UncBufIn {
     UncProgressState *ps;    /* may be NULL */
     uint8_t          *buf;   /* caller-provided storage */
     uint32_t          cap;
-    uint32_t          len;   /* valid bytes in buf */
+    uint32_t          len;   /* bytes of buf handed out so far: all of them,
+                              * or a slice more at each call of next_slow */
+    uint32_t          full;  /* valid bytes in buf */
+    uint32_t          slice; /* the most handed out at once */
     uint32_t          pos;   /* read cursor */
-    uint32_t          lenfed; /* total bytes pulled from io so far */
+    uint32_t          lenfed; /* total bytes handed out so far, so that
+                              * `lenfed - len` is where buf begins */
     uint32_t          limit; /* max bytes to pull from io (default ~0u):
                               * bounds a substream (e.g. one compressed
                               * fork) so corrupt data cannot read past

@@ -67,47 +67,48 @@ int unc_inflate_raw(UncBufIn *in, UncAlloc *al,
         if (inflateInit2(&zs, -wbits) != Z_OK) return UNC_ERR_MEM;
     }
 
+    zs.next_out = obuf;
+    zs.avail_out = ocap;
     for (;;) {
+        uint32_t got;
+        zerr = Z_BUF_ERROR;
         if (zs.avail_in == 0) {
             /* Refill from the buffered reader. unc_bufin_next both
              * refills and consumes one byte; hand zlib that byte plus
              * whatever remains in the window. */
-            int b = unc_bufin_next(in);
-            if (b < 0) {
-                err = in->err == UNC_ERR_TRUNCATED ? UNC_ERR_TRUNCATED
-                                                   : in->err;
+            if (unc_bufin_next(in) < 0) {
+                err = in->err;
+            } else {
+                zs.next_in = in->buf + in->pos - 1;
+                zs.avail_in = in->len - in->pos + 1;
+                in->pos = in->len;   /* consumed below by zlib */
+            }
+        }
+        if (err == UNC_OK) {
+            zerr = inflate(&zs, Z_NO_FLUSH);
+            if (zerr != Z_OK && zerr != Z_STREAM_END && zerr != Z_BUF_ERROR)
+                err = UNC_ERR_CORRUPT;
+            /* Written when the buffer is full or nothing more comes, not at
+             * each slice of input. */
+            else if (zerr != Z_STREAM_END && zs.avail_out != 0)
+                continue;
+        }
+        got = ocap - zs.avail_out;
+        if (got) {
+            if (maxout != UNC_SIZE_UNKNOWN && total + got > maxout) {
+                err = UNC_ERR_CORRUPT;   /* more output than declared */
                 break;
             }
-            zs.next_in = in->buf + in->pos - 1;
-            zs.avail_in = in->len - in->pos + 1;
-            in->pos = in->len;   /* consumed below by zlib */
+            if (crc) *crc = unc_crc32(*crc, obuf, (int32_t)got);
+            if (emit && emit(ectx, obuf, (int32_t)got) != UNC_OK) {
+                err = UNC_ERR_SINK;
+                break;
+            }
+            total += got;
         }
-
+        if (err != UNC_OK || zerr == Z_STREAM_END) break;
         zs.next_out = obuf;
         zs.avail_out = ocap;
-        zerr = inflate(&zs, Z_NO_FLUSH);
-        if (zerr != Z_OK && zerr != Z_STREAM_END && zerr != Z_BUF_ERROR) {
-            err = UNC_ERR_CORRUPT;
-            break;
-        }
-
-        {
-            uint32_t got = ocap - zs.avail_out;
-            if (got) {
-                if (maxout != UNC_SIZE_UNKNOWN && total + got > maxout) {
-                    err = UNC_ERR_CORRUPT;   /* more output than declared */
-                    break;
-                }
-                if (crc) *crc = unc_crc32(*crc, obuf, (int32_t)got);
-                if (emit && emit(ectx, obuf, (int32_t)got) != UNC_OK) {
-                    err = UNC_ERR_SINK;
-                    break;
-                }
-                total += got;
-            }
-        }
-
-        if (zerr == Z_STREAM_END) break;
     }
 
     /* Return unread input bytes to the window so the caller can parse
