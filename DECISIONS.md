@@ -31970,8 +31970,9 @@ Nothing here extracts a RAR yet.
 
 **Why these versions.** MacRAR 2.0 to 2.5.1 (1999 to 2000) wrote RAR on Mac OS
 (its own help, read). It stores a Mac file as MacBinary III or as two entries,
-one a fork, with a dictionary of 64 KB to 1 MB. RAR 3's methods (PPMd, a
-virtual machine) are later than it, and stay out until asked for.
+one a fork, with a dictionary of 64 KB to 1 MB. **The scope, the same day**: 1.x and 2.x whole,
+with passwords, split sets and PC self-extracting archives; 3 and later is an
+open item, to be decided (OPEN_ITEMS.md).
 
 **Measured, by a prototype outside the tree.** 31 archives from Discmaster, PC
 and Amiga discs: 281 of 281 whole members match the CRC-32 the archive holds

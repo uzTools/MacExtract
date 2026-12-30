@@ -46,7 +46,7 @@ refusal — the brief has grown before, on request.
 | The Parer's files from before 1.5 | **not recognised**; inside a library, named and refused per entry | the maintainer, 2026-12-29: no copy of that version or of a file it wrote is known, and 1.5 itself brings back only their data fork (FORMATS.md, *The Parer*) |
 | PMarc (`-pm0-`, `-pm1-`, `-pm2-`) and `-lhx-` | **not recognised** | another family behind an LZH-shaped header; neither reached a Macintosh |
 | Self-extracting LZH | **not recognised** | nothing says where the first header is (DECISIONS.md 2026-10-05, *the scan that was already being paid for*) |
-| RAR 3 and later, 7z, bzip2, xz, Cabinet, Zoo, ar/`.deb`, cpio, ARJ, Zstandard, lzip, lrzip, WIM, Apple Archive | **not recognised** | not Macintosh formats (DECISIONS.md 2026-10-18, *the formats it only named*); held by `tools/run_foreign.py` (TESTING.md, *Archives this engine does not have*) |
+| 7z, bzip2, xz, Cabinet, Zoo, ar/`.deb`, cpio, ARJ, Zstandard, lzip, lrzip, WIM, Apple Archive | **not recognised** | not Macintosh formats (DECISIONS.md 2026-10-18, *the formats it only named*); held by `tools/run_foreign.py` (TESTING.md, *Archives this engine does not have*) |
 | SuperDisk! method 13 | **not implemented** | its module refuses to decompress, so nothing could grade a decoder (FORMATS.md, *Module 13*) |
 | A MIME part's `Content-MD5` | **not checked**; a wrong `message/partial` anchor comes out wrong with exit 0, as from munpack | declined by the maintainer (DECISIONS.md 2026-10-11, *the digest our own oracle could not compute*) |
 | Zip64 past 4 GB | **over-4-GB fields refused** (per archive, or per entry) | a format change, not a type change (DECISIONS.md 2026-08-28, *what a width costs*; FORMATS.md, *Size limits*) |
@@ -243,7 +243,7 @@ program's name and description; none has been held against a file.**
 Closing a row: a specimen written by the program, then a second reader to
 grade against.
 
-## RAR 1.5 to 2.x: in scope since 2026-12-30, nothing in the engine yet
+## RAR 1.x and 2.x: in scope since 2026-12-30, nothing in the engine yet
 
 DECISIONS.md 2026-12-30, *RAR is back*. Until it is read it sniffs `unknown`.
 
@@ -252,7 +252,12 @@ DECISIONS.md 2026-12-30, *RAR is back*. Until it is read it sniffs `unknown`.
 | the eight archives MacRAR 2.5.1 wrote (`tools/vmac/macrar.py`) | not fixtures yet; multimedia, solid, MacBinary, split forks and a password are in them |
 | the decoders, in 0BSD | written from a description, not from XADMaster's source, which the prototype followed |
 | the Macintosh side | `Resource.FRK\NAME` joined to `NAME`, a MacBinary member split, type and creator from the `0x77` block |
-| volumes and passwords | not written; MacRAR 2.5.1 ignored the volume size given it, so volumes need a PC's set |
+| passwords, split sets, PC self-extracting archives, RAR 1.3 and 1.4 | in scope (the maintainer, 2026-12-30), not written; MacRAR 2.5.1 ignored the volume size given it, so split sets need a PC's |
+
+**RAR 3 and later: to be decided** (the maintainer, 2026-12-30). Not
+recognised until then. RAR 3 adds a window of up to 4 MB, filters run by a
+virtual machine with 256 KB of memory, and PPMd, whose memory the archive sets,
+1 MB at least; how many real archives use which is not measured.
 
 ## yEnc: what is left
 
