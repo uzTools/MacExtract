@@ -31953,7 +31953,9 @@ in MacBinary it comes out as `NAME@1` and is not joined
 joiner looks at none of them. No other version is known here.
 
 **Claimed**: `CHOP` in the bundle (FREF 186). None is in MacStamp's census,
-which has the two programs. No helper: not asked.
+which has the two programs. The thirtieth helper, `SplVille`, creator `KDT2`,
+followed on 2026-12-30: **a supported format gets a helper unless it is a
+special case** (the maintainer, that day; CLAUDE.md, *Rules*).
 
 **Price.** Resident CODE +4 B and A5 -4 B; `ovl_sniff` +728 B, `ovl_segrun` +48,
 `ovl_plan` +6, the packed bundle +784 B. No tier's tally moves.
