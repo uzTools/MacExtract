@@ -252,7 +252,8 @@ DECISIONS.md 2026-12-30, *RAR is back*. Until it is read it sniffs `unknown`.
 | the eight archives MacRAR 2.5.1 wrote (`tools/vmac/macrar.py`) | not fixtures yet; multimedia, solid, MacBinary, split forks and a password are in them |
 | the decoders, in 0BSD | written from a description, not from XADMaster's source, which the prototype followed |
 | the Macintosh side | `Resource.FRK\NAME` joined to `NAME`, a MacBinary member split, type and creator from the `0x77` block |
-| passwords, split sets, PC self-extracting archives, RAR 1.3 and 1.4 | in scope (the maintainer, 2026-12-30), not written; MacRAR 2.5.1 ignored the volume size given it, so split sets need a PC's |
+| passwords, split sets, PC self-extracting archives, RAR 1.3 and 1.4 | in scope (the maintainer, 2026-12-30), done in the prototype, not in the engine |
+| the ciphers of RAR 1.3 and 1.5 | no archive grades them: write one with RAR 1.51 under DOSBox, and with a 1.3 or 1.4 if one is found |
 
 **RAR 3 and later: to be decided** (the maintainer, 2026-12-30). Not
 recognised until then. RAR 3 adds a window of up to 4 MB, filters run by a

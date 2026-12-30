@@ -32001,3 +32001,18 @@ subject in the prototype; the password one read by `unar`, both forks right.
 
 **The first bug says what a small sample hides.** A distance table wrong from
 128 KB up passed all 24 archives under 100 KB, and failed the first large ones.
+
+**The rest of the scope, in the prototype the same day.** 160 more members of
+17 archives match, none fails: RAR 1.3 and 1.4 (`RE~^`), PC self-extracting
+archives of both containers, and two split sets, one of them 1.4's with a
+member of 5,532,688 B across four parts.
+
+- **RAR 1.3 and 1.4 pack as 1.5 does**; only the container differs, and its
+  checksum, 16 bits, is weaker than a CRC-32. In a solid archive older than 2.0
+  the archive's flag says so, not the member's.
+- **The first part of a split set may be the `.exe`** (both sets): the marker is
+  searched for past the program, 5,291 to 28,898 B in.
+- **The 2.0 cipher is graded** by MacRAR's own archive. **Those of 1.3 and 1.5
+  are not**: no encrypted archive that old found. RAR 1.51 itself is here, in a
+  self-extracting archive, and could write one under DOSBox.
+- PC archives do have multimedia blocks: `fhn120.exe`'s has one.
