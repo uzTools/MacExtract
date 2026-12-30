@@ -116,7 +116,9 @@ class Mac:
     # longest sessions are a few settles of up to 900 s each: an hour.
     limit = 3600
 
-    def __init__(self, bootimg, emudir, workdir, extra=(), rom="vMac.ROM"):
+    def __init__(self, bootimg, emudir, workdir, extra=(), rom=None):
+        # The colour emulators are a Mac II's and refuse the Plus's ROM.
+        rom = rom or ("MacII.ROM" if "II" in emudir else "vMac.ROM")
         emu = os.path.join(R.VMAC_HOME, emudir, "minivmac")
         rom = os.path.join(R.VMAC_HOME, rom)
         if not os.path.exists(emu):
@@ -2894,7 +2896,31 @@ def phase_named(args, appbin, workdir, shot):
         mac.key("Return")
         shot(mac, f"named-{args.named}-2-destination.png")
         accept_destination(mac)
-        if later:
+        if args.named.startswith("rar"):
+            # A set in one folder: a percentage. One whose last part is on the
+            # floppy: "Part <N>   <N>K extracted" and a barber pole, whose
+            # stripes have to have moved.
+            # Only the -1x emulators take a Macintosh's time over it.
+            time.sleep(12.0 if args.emu.endswith("-1x") else 0.0)
+            seen = []
+            for i in range(24):
+                name = f"named-{args.named}-2a-reading{i:02d}.png"
+                shot(mac, name)
+                bar = subprocess.run(
+                    ["convert", os.path.join(args.outdir, name), "-crop",
+                     "190x14+89+134", "rgb:-"], check=True,
+                    capture_output=True).stdout
+                seen.append(bar)
+                time.sleep(0.1)
+            runs = [i for i in range(24) if i and seen[i] != seen[i - 1]]
+            print(f"interactive: the bar over 24 frames: {len(set(seen))} "
+                  f"drawings, changed at frames {runs}")
+            # The pole has four. A set in one folder may be small enough to be
+            # done by now, so its count is only printed.
+            if later and len(set(seen)) < 3:
+                raise SystemExit("interactive: the barber pole stands still")
+        # RAR's last part is found on the floppy unasked: it is mounted.
+        if later and not args.named.startswith("rar"):
             time.sleep(10.0)
             shot(mac, f"named-{args.named}-2b-asked.png")
             mac.click(*PART_DRIVE)           # over to the Parts floppy

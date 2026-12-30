@@ -773,6 +773,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the set in an envelope) — a set whose first part is in BinHex or MacBinary failed again since e1077ecb, for want of its setup's code; and one whose envelope could not say it held a set never worked
 - 2026-12-30 (RAR 3 to 7 read) — RAR 3, 4, 5 and what 7 writes are extracted, with passwords, encrypted names, split sets and Windows self-extracting archives; graded on 58 archives RAR itself packed from known files; five images, resident 0 B
 - 2026-12-30 (the password that looked frozen) — while a password is checked the progress window says "N%   verifying the password" and its bar moves, in every format where that takes time; WinZip's AES key in half the time; an ARC archive's bar no longer fills halfway
+- 2026-12-30 (the bar that could not move) — a split set with every part at hand gets a percentage, one still arriving on floppies says "Part N   NK extracted" over a barber pole, and a StuffIt 5 fork's bar moves while a block is decoded
 
 ---
 
@@ -32184,3 +32185,35 @@ now, half the blocks.
 **Found by the check** (`tools/run_ticks.py`, which gives a password now): the
 Macintosh tries every ARC entry without one first, and counted that, so any ARC
 archive's bar was at 100 % halfway. It is not counted.
+
+## 2026-12-30 (the bar that could not move) — a split set with every part at hand gets a percentage, one still arriving on floppies says "Part N   NK extracted" over a barber pole, and a StuffIt 5 fork's bar moves while a block is decoded
+
+**The maintainer** asked where the bar cannot go from 0 to 100 %, took all three
+answers, and asked for the barber pole where nothing can be computed: "something
+moving so that the user know the computer didn't freeze".
+
+| where | before | now |
+|---|---|---|
+| a set that does not say how many parts it has (RAR's, a splitter's), all in one folder | 0 % throughout | a percentage |
+| the same, parts on floppies | 0 % throughout | the part, what has been written, a barber pole |
+| StuffIt 5, method 15 | still while a block is decoded, most of the fork | three quarters for input taken, one for output made |
+
+**When a set counts as whole.** Splitters cut every part but the last to one
+length, so a last known part shorter than the one before it ends the set. That is
+an inference: a set whose last part is exactly full keeps the pole, and one with a
+short part in the middle gets a percentage of too little until the next part is
+found. Only the bar rests on it. Diamond's reader knows its own total and keeps it.
+
+**The protocol.** A tick whose total is `UNC_PROGRESS_OPEN` plus a part's number has
+no total. The pole is a pattern slid two pixels a draw, in the colours of the copy
+bar.
+
+**StuffIt 5's shares are a guess**, not a measurement: decoding a block is 254 of
+`a2basic`'s 281 s on a Mac Plus, and about half where memory allows only the
+sampled index. The longest standstill in the corpus went from 28.5 to 3.5 ms of the
+host's time.
+
+**Cost (measured).** Resident `CODE` +312 B, A5 −8 B, bundle +156 B; no tier moves.
+**Checked** on an emulated Mac Plus and a Mac II at 256 colours: 24 frames of the
+floppy case show all four positions of the stripes (`interactive.py --named-floppy`,
+which fails on fewer than three).

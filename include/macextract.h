@@ -562,6 +562,11 @@ typedef struct UncSink {
  * to see whether it was right. `bytes_done` is then how much of that is done,
  * 0 to 100. The next tick with any other total is the archive's again. */
 #define UNC_PROGRESS_KEY 0xFFFFFFFEu
+/* `bytes_total` less this is a part's number, 1 to 256, while a set that does
+ * not say how many parts it has is read and more of them may follow: there is
+ * nothing to take a percentage of, and `bytes_done` only grows. Once the parts
+ * the host knows of look complete, or the set ends, it is a total again. */
+#define UNC_PROGRESS_OPEN 0xFFFFFE00u
 
 typedef struct UncProgress {
     void *ctx;

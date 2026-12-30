@@ -536,7 +536,9 @@ typedef struct Arsenic {
                              * running one is the fork writer's */
     int        has_compcrc;
 
-    uint32_t   ppos;        /* the position last reported */
+    uint32_t   pbase;       /* where the fork's input begins */
+    uint32_t   pspan;       /* ...and how long it is */
+    uint32_t   pout;        /* the share of it the output has earned */
 } Arsenic;
 
 /* ------------------------------------------------------------------ */
@@ -634,6 +636,32 @@ static inline void ars_half_put(uint8_t *t, uint8_t *nib, uint32_t k,
  * its sampled index at 1 MB. Chunked so the inner loops test nothing. */
 #define ARS_BWT_CHUNK 8192u
 
+/* span * num / den in 32-bit arithmetic (68000 discipline: no 64-bit in
+ * hot paths). Shifts num and den down together until the product cannot
+ * overflow, which costs at most one part in 2^16 of precision — far finer
+ * than a progress bar can show. */
+static uint32_t ars_scale(uint32_t span, uint32_t num, uint32_t den)
+{
+    if (den == 0 || span == 0) return 0;
+    if (num > den) num = den;
+    while (num != 0 && num > 0xFFFFFFFFu / span) { num >>= 1; den >>= 1; }
+    if (den == 0) return span;
+    return span * num / den;
+}
+
+/* Where the fork is, for the progress bar: three quarters for the input taken
+ * and one for the output made. A block is decoded whole and then walked, and
+ * which of the two is most of the time depends on the index memory allowed:
+ * decoding, 254 of a2basic's 281 s on a Mac Plus, during which the bar stood
+ * still until 2026-12-30, or about half. */
+static int ars_report(Arsenic *a)
+{
+    const UncBufIn *in = a->dec.in;
+    uint32_t part = a->pspan / 4;
+    return unc_progress_at(in->ps, a->pbase + a->pout +
+                           ars_scale(a->pspan - part, in->lenfed, a->pspan));
+}
+
 #ifndef UNC_ARS_FORCE_SAMPLED
 
 /* The standard inverse: count each value, turn the counts into the
@@ -652,7 +680,7 @@ static int ars_inverse_bwt(Arsenic *a)
     for (i = 0; i < 256; i++) next[i] = 0;
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < n; ) {
-            if ((e = unc_progress_at(a->dec.in->ps, a->ppos)) != UNC_OK)
+            if ((e = ars_report(a)) != UNC_OK)
                 return e;
             end = n - i > ARS_BWT_CHUNK ? i + ARS_BWT_CHUNK : n;
             if (pass == 0)
@@ -725,7 +753,7 @@ static int ars_index_build(Arsenic *a, UncAlloc *al)
      * Mac Plus. */
     for (i = 0; i < 256; i++) counts[i] = 0;
     for (i = 0; i < n; ) {
-        if ((e = unc_progress_at(a->dec.in->ps, a->ppos)) != UNC_OK)
+        if ((e = ars_report(a)) != UNC_OK)
             return e;
         end = n - i > ARS_BWT_CHUNK ? i + ARS_BWT_CHUNK : n;
         for (; i < end; i++) counts[a->block[i]]++;
@@ -774,7 +802,7 @@ static int ars_index_build(Arsenic *a, UncAlloc *al)
     a->index = ix;
     for (i = 0; i < 256; i++) counts[i] = 0;
     for (i = 0; i < n; ) {
-        if ((e = unc_progress_at(a->dec.in->ps, a->ppos)) != UNC_OK)
+        if ((e = ars_report(a)) != UNC_OK)
             return e;
         end = n - i > ARS_BWT_CHUNK ? i + ARS_BWT_CHUNK : n;
         for (; i < end; i++) {
@@ -1019,12 +1047,11 @@ static int ars_read_block(Arsenic *a, UncAlloc *al)
         /* Decoding a block emits nothing, and at 4 MB it is most of the
          * fork's time: 254 of a2basic's 281 s on a Mac Plus went by with
          * no callback at all (DECISIONS.md 2026-10-12, *the block nobody
-         * could cancel*). Report at the walk's position, so the bar holds
-         * still and the pump runs. A threshold, not a mask: a run of zeros
+         * could cancel*). A threshold, not a mask: a run of zeros
          * steps over multiples, and a mask cost KeyGraphics a third of
          * its reports. */
         if (a->numbytes >= pnext) {
-            int perr = unc_progress_at(a->dec.in->ps, a->ppos);
+            int perr = ars_report(a);
             if (perr != UNC_OK) return perr;
             pnext = a->numbytes + ARS_PROGRESS_STEP;
         }
@@ -1059,19 +1086,6 @@ static int ars_read_block(Arsenic *a, UncAlloc *al)
     return ars_bwt_prepare(a, al);
 }
 
-/* span * num / den in 32-bit arithmetic (68000 discipline: no 64-bit in
- * hot paths). Shifts num and den down together until the product cannot
- * overflow, which costs at most one part in 2^16 of precision — far finer
- * than a progress bar can show. */
-static uint32_t ars_scale(uint32_t span, uint32_t num, uint32_t den)
-{
-    if (den == 0 || span == 0) return 0;
-    if (num > den) num = den;
-    while (num != 0 && num > 0xFFFFFFFFu / span) { num >>= 1; den >>= 1; }
-    if (den == 0) return span;
-    return span * num / den;
-}
-
 /* ------------------------------------------------------------------ */
 /* The fork                                                           */
 /* ------------------------------------------------------------------ */
@@ -1088,7 +1102,7 @@ int unc_arsenic_decode(UncBufIn *in, UncAlloc *al, uint32_t outlen,
      * decodes a whole block before emitting any of it, so the input
      * position races to the end of the fork and then stops moving while
      * the walk runs — which under the sampled index is most of the time.
-     * Hold the input pump and interpolate across the span instead. */
+     * Hold the input pump and report both, weighed (ars_report). */
     uint32_t pbase = in->ps ? in->ps->done : 0;
     uint32_t pspan = in->limit;
     uint32_t phold = in->ps ? in->ps->hold : 0;
@@ -1107,7 +1121,9 @@ int unc_arsenic_decode(UncBufIn *in, UncAlloc *al, uint32_t outlen,
     a->block = NULL;
     a->transform = NULL;
     a->index = NULL;
-    a->ppos = pbase;
+    a->pbase = pbase;
+    a->pspan = pspan;
+    a->pout = 0;
 
     ars_dec_init(&a->dec, in);
 
@@ -1172,8 +1188,8 @@ int unc_arsenic_decode(UncBufIn *in, UncAlloc *al, uint32_t outlen,
          * below re-enters the loop body without advancing `produced`. */
         if (produced >= nexttick) {
             nexttick = produced + ARS_PROGRESS_STEP;
-            a->ppos = pbase + ars_scale(pspan, produced, outlen);
-            err = unc_progress_at(in->ps, a->ppos);
+            a->pout = ars_scale(pspan / 4, produced, outlen);
+            err = ars_report(a);
             if (err != UNC_OK) goto out;
         }
 

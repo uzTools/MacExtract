@@ -1149,6 +1149,8 @@ static int rar_walk(Rar *r)
     if (r->size == UNC_SIZE_UNKNOWN) return UNC_ERR_IO;
     err = rar_open(r);
     if (err != UNC_OK) return err;
+    /* A RAR 5 whose headers were encrypted was only taken for a set. */
+    if (r->seg && !(r->m.flags & RAR_VOLUME)) c->ps.total = r->size;
     r->at = r->m.next;
     if ((err = rar_comment(r)) != UNC_OK) return err;
     for (;;) {

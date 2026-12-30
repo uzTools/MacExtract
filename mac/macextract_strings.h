@@ -67,6 +67,10 @@
 #define S_PROG_ESTIMATING   "   estimating time left"
 /* "<N>%   verifying the password": a RAR's key, minutes of a 68000 */
 #define S_PROG_PASSWORD     "   verifying the password"
+/* "Part <N>   <N>K extracted": a set whose end nobody knows yet */
+#define S_PROG_PART         "Part "
+#define S_PROG_GAP          "   "
+#define S_PROG_KB           "K extracted"
 #define S_PROG_ABOUT        "   about "
 #define S_PROG_SECONDS      " seconds left"
 #define S_PROG_MINUTE       " minute left"

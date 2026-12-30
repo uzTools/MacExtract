@@ -468,7 +468,7 @@ def _run_tiers_consts():
 # set beside it, invisible on GitHub: `<!-- grant: sys6-512K sqp -->**280,254
 # B**` (`bundle` for the whole bundle kept). tools/retake_budgets.py rewrites
 # them; this holds each one to the function.
-GRANT = re.compile(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)([\d,]+) B")
+GRANT = re.compile(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)(-?[\d,]+) B")
 
 
 def check_grants(text=None):

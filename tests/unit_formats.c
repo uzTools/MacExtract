@@ -9702,6 +9702,93 @@ static uint32_t rar_head_at(uint8_t *p, int flags)
     return 20;
 }
 
+/* A split set of stored RARs, in memory: what the ticks give as the total. */
+static struct { const uint8_t *p[3]; uint32_t n[3]; int have, hide; MemIO m;
+                uint32_t first, last, parts, out; } rs;
+static int rs_need(void *ctx, const UncSegmentDesc *d, int part, UncIO *io)
+{
+    (void)ctx; (void)d;
+    if (part > rs.have) return UNC_SEG_ENDS;
+    test_make_memio(io, &rs.m, (uint8_t *)rs.p[part - 1], rs.n[part - 1]);
+    return UNC_OK;
+}
+static void rs_release(void *ctx, UncIO *io) { (void)ctx; (void)io; }
+static uint32_t rs_size(void *ctx, const UncSegmentDesc *d, int part)
+{
+    (void)ctx; (void)d;
+    return part <= rs.have - rs.hide ? rs.n[part - 1] : UNC_SIZE_UNKNOWN;
+}
+static int rs_tick(void *ctx, uint32_t done, uint32_t total)
+{
+    (void)ctx; (void)done;
+    if (!rs.first) rs.first = total;
+    rs.last = total;
+    if (total - UNC_PROGRESS_OPEN <= 256)
+        rs.parts |= 1u << (total - UNC_PROGRESS_OPEN);
+    return 1;
+}
+
+static int rs_write(void *ctx, UncFork fork, const void *b, int32_t n)
+{
+    (void)ctx; (void)fork; (void)b;
+    rs.out += (uint32_t)n;
+    return 0;
+}
+
+static void test_open_total(void)
+{
+    static uint8_t part[3][9000], text[24000], scratch[4096];
+    uint32_t i, crc, at = 0;
+    UncVolumeSource vs = {0};
+    UncSegmentDesc desc;
+    UncProgress pg;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    int hide;
+
+    for (i = 0; i < sizeof text; i++) text[i] = (uint8_t)(i * 7 >> 3);
+    crc = unc_crc32(UNC_CRC32_INIT, text, sizeof text) ^ 0xFFFFFFFFu;
+    for (i = 0; i < 3; i++) {
+        uint32_t k = i < 2 ? 8900 : (uint32_t)sizeof text - at, n;
+        n = rar_head_at(part[i], 1);
+        n += rar_member_at(part[i] + n, "A", 20, 0x30, (i ? 1 : 0) | (i < 2 ? 2 : 0), 2,
+                           text + at, k, (uint32_t)sizeof text, i < 2 ? 0 : crc);
+        at += k;
+        rs.p[i] = part[i];
+        rs.n[i] = n;
+    }
+    CHECK(unc_segment_scratch_size() <= sizeof scratch);
+    test_make_alloc(&al);
+    pg.ctx = NULL;
+    pg.tick = rs_tick;
+    vs.need = rs_need;
+    vs.release = rs_release;
+    vs.size = rs_size;
+    for (hide = 0; hide < 2; hide++) {
+        /* All there: the last is shorter, so their sum. The last not seen
+         * until it is asked for: the part's number, then the sum. */
+        rs.have = 3;
+        rs.hide = hide;
+        rs.first = rs.last = rs.parts = 0;
+        memset(&desc, 0, sizeof desc);
+        desc.scheme = UNC_FORMAT_RARSEG;
+        desc.part = 1;
+        desc.total = UNC_SIZE_UNKNOWN;
+        cap_make(&sk, &cap);
+        sk.write = rs_write;        /* more than a CapSink holds */
+        rs.out = 0;
+        CHECK(unc_extract_segments(&desc, &vs, scratch, &sk, &al, &pg, NULL) == UNC_OK);
+        CHECK(cap.count == 1 && cap.status[0] == UNC_OK && rs.out == sizeof text);
+        if (!hide) {
+            CHECK(rs.first == rs.n[0] + rs.n[1] + rs.n[2] && rs.last == rs.first);
+            CHECK(rs.parts == 0);
+        } else {
+            CHECK(rs.parts == (1u << 1 | 1u << 2 | 1u << 3));
+        }
+    }
+}
+
 static struct { uint32_t n, last, stop; int back; } rar_kt;
 static int rar_key_ticked(void *ctx, uint32_t done, uint32_t total)
 {
@@ -10620,6 +10707,7 @@ void run_format_tests(void)
     test_tome();
     test_diamond();
     test_parer();
+    test_open_total();
     test_rar_key();
     test_rar();
     test_splitters();

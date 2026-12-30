@@ -314,14 +314,14 @@ fi
 # depth is fixed at build time, so each is its own binary. They need a System
 # that runs on a Mac II, which nothing above fetches: tools/vmac/README.md,
 # *A colour Finder*, says where the one used came from.
-build_mvII() {  # build_mvII <dir> <depth>
+build_mvII() {  # build_mvII <dir> <depth> [speed, default all out]
     if [ -x "$1/minivmac" ]; then echo "have $1/minivmac"; return 0; fi
     rm -rf "$1"
     mkdir -p "$1"
     tar xzf minivmac.src.tgz -C "$1" --strip-components=1
     ( cd "$1"
       gcc -o setup_t setup/tool.c
-      ./setup_t -t lx64 -m II -depth "$2" -mem 8M -speed a -as 0 -bg 1 \
+      ./setup_t -t lx64 -m II -depth "$2" -mem 8M -speed "${3:-a}" -as 0 -bg 1 \
                 -sound 0 -magnify 0 -drives 6 -n "macextract-$1" > setup.sh
       bash setup.sh >/dev/null
       make >/dev/null 2>&1 )
@@ -330,5 +330,6 @@ build_mvII() {  # build_mvII <dir> <depth>
 }
 build_mvII mv-II16 2
 build_mvII mv-II256 3
+build_mvII mv-II256-1x 3 z   # the barber pole, interactive.py --named-floppy
 
 echo "setup: ready in $VMAC_HOME"

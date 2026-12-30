@@ -13,11 +13,11 @@
 # ---- MEASURED: the application's resident CODE and A5 (data + bss), the
 # ratchets tools/build_mac.sh holds the build to, and what tools/run_tiers.py
 # takes from each machine's figure
-UNC_MAC_CODE=30756
-UNC_MAC_A5=3564
+UNC_MAC_CODE=31068
+UNC_MAC_A5=3556
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-BUNDLE=248968                 # ovl_bundle.bin
+BUNDLE=249124                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=5552
 IMAGE_BINHEX=2618
@@ -36,11 +36,11 @@ IMAGE_ZIPOLD=4170
 IMAGE_SNIFF=29938
 IMAGE_DESTDLG=5332
 IMAGE_SEGSETUP=3328
-IMAGE_SEGRUN=11794
+IMAGE_SEGRUN=11906
 IMAGE_YENC=3222
 IMAGE_NUFX=6896
 IMAGE_COMPRESSZ=682
-IMAGE_ARSENIC=5534
+IMAGE_ARSENIC=5578
 IMAGE_CCUBE=5096
 IMAGE_SIT13=5446
 IMAGE_SIT14=2654
@@ -80,7 +80,7 @@ IMAGE_DIAMOND=5976
 IMAGE_PIECES=4644
 IMAGE_PLAN=3909
 IMAGE_PARER=2104
-IMAGE_RAR=22720
+IMAGE_RAR=22708
 IMAGE_RAR3=6536
 IMAGE_RAR5=5640
 IMAGE_RARC3=4432
@@ -88,8 +88,8 @@ IMAGE_RARC5=6300
 IMAGE_RARPPM=6646
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
-APP_CODE_FILE=35456           # MacExtract.code.bin
-APP_BUNDLE_FILE=248968        # ovl_bundle.bin
+APP_CODE_FILE=35712           # MacExtract.code.bin
+APP_BUNDLE_FILE=249124        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build. A tier's figure is
 # the budget the engine was given with every decoder resident, on 2026-11-11,

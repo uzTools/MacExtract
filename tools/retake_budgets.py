@@ -164,7 +164,7 @@ def rewrite_formats(dry):
         return "<!-- grant: %s %s -->%s%s B" % (tier, names, bold,
                                                 "{:,}".format(new))
 
-    text = re.sub(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)([\d,]+) B",
+    text = re.sub(r"<!-- grant: ([A-Za-z0-9-]+) ([a-z0-9 ]+) -->(\**)(-?[\d,]+) B",
                   grant_sub, text)
     fig = "{:,}".format
     imgs = run_tiers.IMAGES

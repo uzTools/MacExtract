@@ -75,7 +75,7 @@ static int p_tick(void *ctx, uint32_t done, uint32_t total)
      * decode proper reads again must not count it twice, or the bar
      * fills early and sits at 100 % (DECISIONS.md 2026-10-09, *the bar
      * that counted the peek*). */
-    if (total != UNC_SIZE_UNKNOWN && done > total && done - total > overrun)
+    if (total < UNC_PROGRESS_OPEN && done > total && done - total > overrun)
         overrun = done - total;
     if (ticks) {
         uint32_t gap = done > last_done ? done - last_done : 0;

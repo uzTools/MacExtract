@@ -258,6 +258,7 @@ typedef struct SegJoin {
     /* The progress state, so that a total learned part by part reaches
      * the bar (seg_progress_estimate). Never read for the stream. */
     UncProgressState *ps;
+    uint32_t told;                 /* the total last given it, open-ended */
 } SegJoin;
 
 uint32_t unc_segment_scratch_size(void)
@@ -407,8 +408,27 @@ static void seg_progress_estimate(SegJoin *j)
     uint32_t sum = 0, ref = UNC_SIZE_UNKNOWN;
     int p, unseen = 0;
 
-    if (!j->ps || j->total != UNC_SIZE_UNKNOWN || !j->vs->size || j->open)
+    if (!j->ps) return;
+    if (j->open) {
+        /* Every part but the last is cut to one length: a last one known that
+         * is shorter than the one before it ends the set, as far as anything
+         * says. Otherwise there may be more, and only the part is told. */
+        uint32_t s = 0;
+        /* A reader that knows better has said so itself (Diamond's). */
+        if (j->ps->total != j->told) return;
+        ref = 0;
+        for (p = 1; j->vs->size && p <= j->last; p++) {
+            uint32_t n = j->vs->size(j->vs->ctx, j->desc, p);
+            if (n == UNC_SIZE_UNKNOWN) break;
+            ref = s;
+            s = n;
+            sum += n;
+        }
+        j->told = j->ps->total = s < ref ? sum
+                       : UNC_PROGRESS_OPEN + (uint32_t)(j->curpart ? j->curpart : 1);
         return;
+    }
+    if (j->total != UNC_SIZE_UNKNOWN || !j->vs->size) return;
     for (p = 1; p <= j->last; p++) {
         uint32_t s = j->vs->size(j->vs->ctx, j->desc, p);
         if (s == UNC_SIZE_UNKNOWN) { unseen++; continue; }
@@ -862,6 +882,7 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
     c.ps.prog = prog;
     c.ps.total = j->total;
     j->ps = &c.ps;
+    j->told = j->total;
     seg_progress_estimate(j);
     c.ps.done = 0;
     c.ps.since_tick = 0;

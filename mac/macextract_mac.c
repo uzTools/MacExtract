@@ -973,6 +973,7 @@ typedef struct {
     long      stall;        /* ticks in gaps between callbacks, off the ETA */
     short     shownPct;     /* what the bar and the text currently say, so an */
     long      shownRem;     /* unchanged reading costs no redraw and no flicker */
+    uint32_t  wrote;        /* bytes written, for a set with no known end */
 } Progress;
 
 /* What the dialog says: the percentage, returned, and the time left in
@@ -1044,7 +1045,8 @@ static void PStrCatNum(Str255 d, long n)
  * percentage lives in a file static because a userItem proc is handed
  * nothing but the dialog and the item number. (The no-global-state rule
  * is an ENGINE rule; the shell already keeps gBarPct and friends.) */
-static short gBarPct = 0;
+static short gBarPct = 0;       /* below 0, a barber pole: nothing to measure */
+static unsigned char gBarPole;  /* how far its stripes have slid */
 
 /* The System 7 Finder's copy bar: done in dark grey, the rest lavender,
  * inside a black frame. Measured on screen (System 7.5.5, Mac II, 256
@@ -1073,6 +1075,30 @@ static void BarDraw(DialogPtr d)
     PenNormal();
     FrameRect(&r);
     r.left++; r.top++; r.right--; r.bottom--;   /* inside the frame */
+    if (gBarPct < 0) {
+        /* The Finder's own two colours, in stripes four pixels wide that
+         * slide right two at a time. */
+        Pattern p;
+        RGBColor back;
+        Boolean c = BarInColour();
+        unsigned b = 0xF0F0u >> (gBarPole & 7);
+        for (w = 0; w < 8; w++) {
+            ((unsigned char *)&p)[w] = (unsigned char)b;
+            b = (b << 1 | (b >> 7 & 1)) & 0xFFu;
+        }
+        gBarPole += 2;
+        if (c) {
+            GetBackColor(&back);
+            RGBForeColor(&kBarDone);
+            RGBBackColor(&kBarLeft);
+        }
+        FillRect(&r, &p);
+        if (c) {
+            ForeColor(blackColor);
+            RGBBackColor(&back);
+        }
+        return;
+    }
     w = (short)((long)(r.right - r.left) * gBarPct / 100);
     fill = r;
     fill.right = (short)(r.left + w);
@@ -1140,6 +1166,9 @@ static void ProgressPump(Progress *pr)
     /* Cancel is the window's one control. */
     ControlHandle c = pr->dlg ? ((WindowPeek)pr->dlg)->controlList : NULL;
 
+    /* A barber pole slides here and not in prog_tick: writes pump too, and
+     * the input may stand still for all that a block of it expands to. */
+    if (gBarPct < 0) BarDraw(pr->dlg);
     SystemTask();
     if (GetNextEvent(everyEvent, &ev)) {
         if (ev.what == osEvt && (ev.message & 0xFF000000) == SUSPENDRESUMEBITS) {
@@ -1213,6 +1242,11 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
          * when it is done (the maintainer, 2026-12-30: it looked frozen). */
         pct = (short)done;
         rem = -2;
+    } else if (total - UNC_PROGRESS_OPEN <= 256) {
+        /* A set nobody knows the end of: the part, what has come out, and a
+         * bar that only shows it is alive. */
+        pct = -(short)(total - UNC_PROGRESS_OPEN);
+        rem = (long)(pr->wrote >> 10);
     } else
         pct = ProgressReading(elapsed, done, total, &rem);
 
@@ -1220,17 +1254,24 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
      * not changed: SetDialogItemText erases and redraws the item, and
      * redrawing the same "about 3 minutes" every second flickered on an
      * LC 475. */
-    rem = ProgressShown(rem, pct, pr->shownPct, pr->shownRem);
+    if (pct >= 0) rem = ProgressShown(rem, pct, pr->shownPct, pr->shownRem);
     if (pct == pr->shownPct && rem == pr->shownRem) return 1;
-    pr->shownPct = pct;
-    pr->shownRem = rem;
-
     gBarPct = pct;
     BarDraw(pr->dlg);   /* and sets the port for the line below */
+    pr->shownPct = pct;
+    pr->shownRem = rem;
 
     {
         Str255 s;
         s[0] = 0;
+        if (pct < 0) {
+            PStrCat(s, S_PROG_PART);
+            PStrCatNum(s, -pct);
+            PStrCat(s, S_PROG_GAP);
+            PStrCatNum(s, rem);
+            PStrCat(s, S_PROG_KB);
+            goto drawn;
+        }
         PStrCatNum(s, pct);
         PStrCat(s, S_PROG_PERCENT);
         if (rem < 0) {
@@ -1245,6 +1286,7 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
             PStrCatNum(s, mins);
             PStrCat(s, mins == 1 ? S_PROG_MINUTE : S_PROG_MINUTES);
         }
+drawn:
         /* Not SetDialogItemText: it erases the item before drawing it, and
          * on an LC 475 that blank was seen on some changes of the
          * percentage and not others, as the refresh fell. The item keeps
@@ -2984,6 +3026,7 @@ static int sink_write(void *ctx, UncFork fork, const void *buf, int32_t len)
 #ifndef UNC_SINK_TEST   /* the sink test has no progress window */
     if (gPr) {
         long now = TickCount();
+        gPr->wrote += (uint32_t)len;
 #ifdef UNC_AT_TICKGAP
         GapOpp();
         gOppWrites++;
@@ -6511,6 +6554,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
     pr.cancelled = false;
     pr.lastTicks = pr.pumpTicks = 0;
     gPr = &pr;
+    pr.wrote = 0;
     pr.shownPct = -1;      /* forces the first tick to draw */
     pr.shownRem = -2;
     gBarPct = 0;
