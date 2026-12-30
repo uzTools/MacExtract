@@ -1039,6 +1039,78 @@ int main(int argc, char **argv)
         }
     }
 
+    /* An envelope whose layer may be anything keeps the bundle whole where
+     * its reader has its memory beside it, and not otherwise: gzip around
+     * BinHex was "not enough memory" on a 512Ke (2026-12-30), and `.Z` around
+     * any envelope had always been. */
+    printf("an envelope's reader has its memory, the bundle whole or not\n");
+    {
+        static const struct { UncFormat f; long needs; } ev[] = {
+            { UNC_FORMAT_GZIP, 53L * 1024 }, { UNC_FORMAT_COMPRESS_Z, 121L * 1024 }
+        };
+        int j, whole = 0, cut = 0;
+        long room;
+        for (j = 0; j < 2; j++)
+            for (room = 8; room <= 256; room += 4) {
+                ovlbox_above = 64L * 1024;
+                ovlbox_free = 1L << 20;
+                CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+                ovlbox_free = (1L << 20) - ovlbox_freemem() + room * 1024;
+                ovl_release_if_unwanted(ev[j].f, &io);
+                if (ovlbox_has(OVL_ID_ARSENIC)) whole++;
+                else cut++;
+                CHECK(ovlbox_freemem() >= ev[j].needs,
+                      "format %d, %ld KB beside the bundle: %ld B left",
+                      (int)ev[j].f, room, ovlbox_freemem());
+            }
+        CHECK(whole > 10 && cut > 10, "whole %d times, cut %d", whole, cut);
+        printf("  whole %d times, cut %d\n", whole, cut);
+    }
+
+    /* A list made ready in the block that holds it packed (part_settle), with
+     * every other image dropped: the bundle's first two images, its first
+     * three, and so on. They unpack to more than they took, so what is still
+     * packed must wait at the block's end. Until 2026-12-30 that was seen only
+     * where a format's own images happened to lie so. */
+    printf("the bundle's first images made ready where they are\n");
+    {
+        int ovlbox_pieces(int32_t which, void *a, long b);
+        short ovlbox_nth(int i);
+        int n, i, settled = 0;
+        for (n = 2; n < NIDS; n++) {
+            unsigned char t[NIDS];
+            ovlbox_above = 64L * 1024;
+            ovlbox_free = 1L << 20;
+            CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+            ovlbox_free = 1L << 20;
+            for (i = 0; i < n; i++)
+                t[i] = (unsigned char)(ovlbox_nth(i) - OVL_ID_CRYPT);
+            /* The room held after the last image given back, and more left
+             * free than there is: only the settling can make them ready. */
+            (void)ovlbox_pieces(OVL_PART_TRIM, NULL, 0);
+            if (!ovlbox_pieces(OVL_PART_WANT, t,
+                               n | OVL_WANT_DROP | OVL_WANT_KB(8000)))
+                continue;
+            settled += ovlbox_nth(n) == 0;      /* the others were dropped */
+            for (i = 0; i < n; i++) {
+                long rawlen = 0;
+                short id = (short)(t[i] + OVL_ID_CRYPT);
+                OverlayEntry e = ovl_image_q(id, 1);
+                unsigned char *raw = raw_image(rawdir, id, &rawlen);
+                CHECK(e != NULL && raw != NULL &&
+                      same_but_relocs((const unsigned char *)e, raw, rawlen),
+                      "image %d, made ready among the first %d, is another's",
+                      (int)id, n);
+                free(raw);
+            }
+        }
+        CHECK(settled > NIDS / 2, "only %d lists were settled", settled);
+        printf("  %d lists\n", settled);
+        ovlbox_above = 0;
+        ovlbox_free = 1L << 20;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+    }
+
     printf("mock heap: %ld handle(s) live, %ld relocatable move(s)\n",
            ovlbox_handles, ovlbox_moves);
 

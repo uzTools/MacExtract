@@ -69,6 +69,12 @@ static int part_nested(UncFormat fmt, unsigned char *out)
     return (int)(shared_images(out + 2, k) - (out + 2));
 }
 
+/* What an envelope's reader takes beside its images, in KB: `.Z` 121 at 16
+ * bits and LZ4 a block, the rest gzip's 52 or less (tools/vmac/nestpairs.py;
+ * DECISIONS.md 2026-12-30, *the envelope in an envelope*). */
+#define PLAN_READS(fmt) \
+    ((fmt) == UNC_FORMAT_COMPRESS_Z || (fmt) == UNC_FORMAT_LZ4 ? 128 : 56)
+
 /* The plan where the bundle is whole and nothing it lists is unpacked yet
  * (part_settle does that, in the room of what it does not list). A plan of
  * nothing keeps the bundle, its decoders packed, and has what this layer runs
@@ -91,7 +97,12 @@ static int plan_whole(const OverlayHost *host, UncFormat fmt,
         for (i = 0; i < sizeof gJoined - (fmt != UNC_FORMAT_YENCSEG); i++)
             *k++ = gJoined[i];
     }
-    return plan_want(host, t, shared_images(t, k), OVL_WANT_ALL);
+    /* The room is asked for again: a list that is ready to run is not held
+     * to it (part_want). */
+    return plan_want(host, t, shared_images(t, k),
+                     row ? OVL_WANT_ALL | OVL_WANT_KB(PLAN_READS(fmt))
+                         : OVL_WANT_ALL) &&
+           (!row || FreeMem() >= PLAN_READS(fmt) * 1024L);
 }
 
 /* The plan, and what it keeps read. An envelope that holds an envelope keeps
@@ -118,7 +129,7 @@ static int release_plan_read(const OverlayHost *host, UncFormat fmt, UncIO *io,
     if (keep_row(fmt) &&
         (n == 0 || (out[0] != 0 && out[0] != OVL_PEEK_JOINED &&
                     !plan_want(host, out + 2, out + 2 + n,
-                               OVL_WANT_ALL | OVL_WANT_KB(48)))))
+                               OVL_WANT_ALL | OVL_WANT_KB(PLAN_READS(fmt))))))
         n = part_nested(fmt, out);
     plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | drop);
     if (io) PLAN_PIECES(host, OVL_PART_DONE, NULL, NULL);

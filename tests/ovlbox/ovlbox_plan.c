@@ -59,6 +59,12 @@ int ovlbox_has(short id)
     int i = part_upto((unsigned)id);
     return i == 0 ? 0 : OVL_PACKED(PART_DIR + 4 + (i - 1) * 12) ? 1 : 2;
 }
+/* The id of the `i`th image in the block, 0 past the last. */
+short ovlbox_nth(int i);
+short ovlbox_nth(int i)
+{
+    return i < PART_HERE ? (short)PART_DIR[4 + i * 12 + 1] : (short)0;
+}
 /* What a set's setup asks (tools/overlay/ovl_segsetup.c). */
 void ovlbox_part_set(UncFormat scheme);
 void ovlbox_part_set(UncFormat scheme) { part_set(ovlbox_host(), scheme); }

@@ -483,8 +483,11 @@ if [ "$1" = "--mutate" ]; then
         "        plan_want(host, out + 2, out + 2 + n, OVL_WANT_KB(8) | OVL_WANT_DROP);" ""
     pieces "a set's join is not made ready beside a whole bundle" \
         ovl_part_plan.inc.c \
-        "    return plan_want(host, t, shared_images(t, k), OVL_WANT_ALL);" \
-        "    return 1;"
+        "    return plan_want(host, t, shared_images(t, k)," \
+        "    return 1 || plan_want(host, t, shared_images(t, k),"
+    pieces "an envelope in an envelope keeps a bundle its reader has no room beside" \
+        ovl_part_plan.inc.c \
+        "UNC_FORMAT_LZ4 ? 128 : 56)" "UNC_FORMAT_LZ4 ? 0 : 0)"
     pieces "a bundle in pieces says it is whole" ovl_part.inc.c \
         "r = PART_HERE != PART_ALL;" "r = 0;"
     pieces "what is done with is not dropped" ovl_part.inc.c \

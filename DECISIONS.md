@@ -775,6 +775,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the password that looked frozen) — while a password is checked the progress window says "N%   verifying the password" and its bar moves, in every format where that takes time; WinZip's AES key in half the time; an ARC archive's bar no longer fills halfway
 - 2026-12-30 (the bar that could not move) — a split set with every part at hand gets a percentage, one still arriving on floppies says "Part N   NK extracted" over a barber pole, and a StuffIt 5 fork's bar moves while a block is decoded
 - 2026-12-30 (the input handed out in slices) — a decoder gets its 4 KB buffer 512 bytes at a time, with progress at each, so a click waits and the bar stands still a quarter as long on the slow formats, for 1 to 3 % of time; BinHex's and the stored copies' go whole
+- 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
 
 ---
 
@@ -32240,3 +32241,25 @@ changed: a position in the buffer is what it was.
 **RAR 3's PPMd** can take nine seconds over 512 B, so it tells of progress every 64
 symbols as well: 27 s at the worst became 6 s, once in seven minutes. What those six
 seconds are is not known; the window's writes, 512 B each, are not it.
+
+## 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
+
+**Claim (measured).** Nine envelopes, each around each, on a 512Ke
+(`tools/vmac/nestpairs.py`): 63 of 81 pairs before, the 18 with `.Z` or LZ4 outside
+"not enough memory"; 81 now.
+
+**Why.** An envelope in an envelope keeps every image, because the archive under the
+second is not known until the first is off. `plan_whole` asked only that the outer
+reader's own images fit, not what it decodes in: 53 KB for gzip, 121 for `.Z`. Where
+that is not there it now does what a bundle in pieces does, the reader kept and each
+layer planned afresh. The bar of the same day, 460 B, had moved gzip into the gap;
+no tier's tally moved, the Mac sample holding no such file.
+
+**Not taken.** The peek names the second envelope, so its reader could be kept beside
+the first's in place of the whole bundle. With memory enough the whole bundle saves
+reading the third layer's images, which on one floppy drive is two swaps.
+
+**Two tests that could not fail** came with it. "A packed image unpacked over its own
+bytes" was caught only where a format's images happened to lie so, and 460 B undid
+that; `ovl_load_test.c` settles the bundle's first two images, first three and so on
+now, and holds an envelope's reader to its memory over 8 to 256 KB of room.
