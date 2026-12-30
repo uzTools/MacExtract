@@ -95,6 +95,9 @@ CASES = {
     "rar-named": ("a split RAR whose first part is a DOS program, placed by "
                   "name, opened there",
                   "interactive:--named:rar"),
+    "rar3-named": ("RAR 3's set, NAME.part1.rar to part3, opened at the first",
+                   "interactive:--named:rar3"),
+    "rar5-named": ("RAR 5's", "interactive:--named:rar5"),
     "wrapped-rar": ("the same with that part in a BinHex envelope",
                     "interactive:--wrapped-set:rar"),
     "chain": ("a chained .sit.hqx: every layer off, intermediate removed",

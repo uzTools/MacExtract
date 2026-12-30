@@ -1,0 +1,29 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "50bd510600cfb8826be178be63e1dff3bbecb6ecc3f256c8064f6361c6ee1a5e",
+   "data_size": 3000,
+   "finder_flags": 0,
+   "name": "small.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "d35ef2b8a892a48a4e8a525cbc1185a29cc96035131a26916794b96a4eeddda1",
+   "data_size": 4,
+   "finder_flags": 0,
+   "name": "tiny.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "made-r3-text.rar",
+ "format": "RAR",
+ "oracle": "the files RAR packed (tests/harness/run_rar3.py)",
+ "sha256": "5370a91ba9c595480a81ecb797c3a0a2b4eb1c9f4cdd04a2f7bc1b37ff7fb211",
+ "size": 1848
+}

@@ -151,7 +151,7 @@ typedef enum UncFormat {
     UNC_FORMAT_PARER,         /* The Parer 1.5, a pared file or library */
     UNC_FORMAT_SVSEG,         /* one piece SplitsVille cut              */
     /* Brought in scope 2026-12-30; appended for the same ABI reason. */
-    UNC_FORMAT_RAR,           /* .rar - RAR 1.3 to 2.x, or a DOS, OS/2 or
+    UNC_FORMAT_RAR,           /* .rar - RAR 1.3 to 7, or a DOS, OS/2 or
                                * Windows program that carries one        */
     UNC_FORMAT_RARSEG,        /* one part of a split RAR                */
 
@@ -556,6 +556,12 @@ typedef struct UncSink {
 /* ------------------------------------------------------------------ */
 /* Progress / cooperative yield                                       */
 /* ------------------------------------------------------------------ */
+
+/* `bytes_total` while a password is being checked: a key made of it, which for
+ * RAR 3 and later is minutes of a 68000 with nothing read, or an entry decoded
+ * to see whether it was right. `bytes_done` is then how much of that is done,
+ * 0 to 100. The next tick with any other total is the archive's again. */
+#define UNC_PROGRESS_KEY 0xFFFFFFFEu
 
 typedef struct UncProgress {
     void *ctx;

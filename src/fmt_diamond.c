@@ -333,6 +333,8 @@ static int dia_password(Dia *d, uint32_t at)
         if (d->c->pwlen != 4) continue;
         for (i = 0; i < 4; i++) d->key[i] = d->c->pw[i];
         if (packed) {
+            err = unc_key_tick(&d->c->ps, 0);   /* seconds of a 68000 */
+            if (err != UNC_OK) return err;
             dia_xor(d, n);
             err = dia_unpack(d, n, &made);
             if (err == UNC_ERR_CORRUPT) { dia_xor(d, n); continue; }

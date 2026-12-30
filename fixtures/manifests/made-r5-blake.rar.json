@@ -1,0 +1,69 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "77c6a4766141fc7eb711e420d6ceb22699d3390544555a6c8caafb6974ffafba",
+   "data_size": 90000,
+   "finder_flags": 0,
+   "name": "code.exe",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "finder_flags": 0,
+   "name": "empty",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "50bd510600cfb8826be178be63e1dff3bbecb6ecc3f256c8064f6361c6ee1a5e",
+   "data_size": 3000,
+   "finder_flags": 0,
+   "name": "small.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "05e93e7fdf94a8a2ae84a5371586d4e4b02524ce02e6bac56d26d7d3e26d994c",
+   "data_size": 48000,
+   "finder_flags": 0,
+   "name": "table.dat",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "90e2d35e778feb19d2e4f03d702f9d27c82702eaded54ca1bd5b984768b9295f",
+   "data_size": 120000,
+   "finder_flags": 0,
+   "name": "text.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "d35ef2b8a892a48a4e8a525cbc1185a29cc96035131a26916794b96a4eeddda1",
+   "data_size": 4,
+   "finder_flags": 0,
+   "name": "tiny.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "made-r5-blake.rar",
+ "format": "RAR",
+ "oracle": "the files RAR packed (tests/harness/run_rar3.py)",
+ "sha256": "6261c4f4a8e153eacea7bfcf101cccee5bb4848ef2a36175b75175214955791c",
+ "size": 91439
+}

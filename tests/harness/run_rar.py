@@ -20,7 +20,7 @@ What grades it:
 
 Then what must be refused: a cut anywhere, a changed byte (every member has
 a checksum: nothing but a name, a date or an attribute may change unseen), a
-wrong password, a set short of a part, and RAR 3.
+wrong password, a set short of a part. RAR 3 and later: run_rar3.py.
 
 **What it cannot see.** What the Macintosh shell writes, or how it finds a
 set's parts. A 2.0 chain whose codes change right after a member's last byte:
@@ -236,12 +236,6 @@ def synthetic(cli, tmp):
     r, got = extract(cli, p, tmp)
     if r.returncode == 0 or got.get("B") != (text, b"") or b"checksum" not in r.stderr:
         fail("a bad checksum, then a good member: %r" % r.stderr)
-    # RAR 3's archives keep the marker and are not claimed.
-    for what, blob in (("a member for 2.9", new([S.member(b"A", text, ver=29)])),
-                       ("encrypted headers", new([S.member(b"A", text)], 0x80))):
-        open(p, "wb").write(blob)
-        if run(cli, "sniff", p).stdout.strip() != b"unknown":
-            fail("%s: claimed" % what)
     return len(shapes)
 
 

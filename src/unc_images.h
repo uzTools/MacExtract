@@ -191,6 +191,10 @@
  *   COMPRESSZ Unix compress, which calls only the shared LZW image and was kept
  *             with zlib's 30 KB until it left EXO (DECISIONS.md 2026-12-15,
  *             *the .Z that kept zlib*).
+ *   RAR3, RARPPM, RAR5, RARC3, RARC5   RAR 3's method and its PPMd, RAR 5's
+ *             with BLAKE2sp, and the key and AES of each. RAR has the walk of
+ *             every version's container, with 1.x's and 2.x's methods and
+ *             ciphers (DECISIONS.md 2026-12-30, *RAR 3 to 7 read*).
  *   SIT13, SIT14, ARSENIC, CCUBE   StuffIt's methods 13, 14, 15 and
  *             `JPEG Lossy`'s C-Cube decoder.
  */
@@ -298,7 +302,18 @@
                             "+mac/release_plan.inc.c +unc_images.h +unc_formats.h") \
     IMAGE(PARER, 189, CONTAINER, "ovl_parer.c $B/ovl_forwards_gen.c !fmt_parer.c fmt_parer_probe.c") \
     IMAGE(RAR, 190, CONTAINER, "ovl_rar.c $B/ovl_forwards_gen.c !fmt_rar.c !fmt_rar_lz.c " \
-                               "!fmt_rar_crypt.c fmt_rar_probe.c")
+                               "!fmt_rar_crypt.c !fmt_rar_head.c !fmt_rar_win.c fmt_rar_probe.c " \
+                               "ovl_rarcall.c ovl_rarkeycall.c") \
+    IMAGE(RAR3, 191, METHOD, "ovl_rar3.c ovl_rarppmcall.c $B/ovl_forwards_gen.c !fmt_rar3.c !fmt_rar_win.c " \
+                             "+ovl_rarcall.h") \
+    IMAGE(RARPPM, 192, METHOD, "ovl_rarppm.c $B/ovl_forwards_gen.c !fmt_rar_ppm.c !fmt_rar_win.c " \
+                               "+ovl_rarcall.h") \
+    IMAGE(RAR5, 193, METHOD, "ovl_rar5.c $B/ovl_forwards_gen.c !fmt_rar5.c !fmt_rar_blake.c " \
+                             "!fmt_rar_win.c +ovl_rarcall.h") \
+    IMAGE(RARC3, 194, METHOD, "ovl_rarc3.c $B/ovl_forwards_gen.c !fmt_rar_key3.c !fmt_rar_aes.c " \
+                              "+unc_sha1.h +ovl_rarcall.h") \
+    IMAGE(RARC5, 195, METHOD, "ovl_rarc5.c $B/ovl_forwards_gen.c !fmt_rar_key5.c !fmt_rar_aes.c " \
+                              "+ovl_rarcall.h")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),
@@ -317,6 +332,9 @@
     USES(ARC, UNC_SHARED(BITIN) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
     USES(NOW, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
     USES(RAR, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(CRC32)) \
+    USES(RAR3, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(CRC32)) \
+    USES(RARPPM, UNC_SHARED(BITIN)) \
+    USES(RAR5, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
     USES(PACKIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(CRCXM)) \
     USES(STUFFIT, UNC_SHARED(CRCARC)) \
     USES(SIT5, UNC_SHARED(CRCARC)) \
@@ -458,7 +476,21 @@
     CALL(uub64call, UUB64, unc_uu_data_line, HAND) \
     CALL(uub64call, UUB64, unc_uu_line_is_data, HAND) \
     CALL(uub64call, UUB64, unc_uu_mode_lock, HAND) \
-    CALL(uub64call, UUB64, unc_uu_name_span, HAND)
+    CALL(uub64call, UUB64, unc_uu_name_span, HAND) \
+    CALL(rarcall, RAR3, unc_rar3_run, HAND) \
+    CALL(rarcall, RAR3, unc_rar3_tables, HAND) \
+    CALL(rarppmcall, RARPPM, unc_rar_ppm_open, HAND) \
+    CALL(rarppmcall, RARPPM, unc_rar_ppm_run, HAND) \
+    CALL(rarppmcall, RARPPM, unc_rar_ppm_byte, HAND) \
+    CALL(rarcall, RAR5, unc_rar5_run, HAND) \
+    CALL(rarcall, RAR5, unc_rar_blake_init, HAND) \
+    CALL(rarcall, RAR5, unc_rar_blake_add, HAND) \
+    CALL(rarcall, RAR5, unc_rar_blake_end, HAND) \
+    CALL(rarkeycall, RARC3, unc_rar3_key, HAND) \
+    CALL(rarkeycall, RARC3, unc_rar_aes, HAND) \
+    CALL(rarkeycall, RARC5, unc_rar5_key, HAND) \
+    CALL(rarkeycall, RARC5, unc_rar_aes, HAND) \
+    CALL(rarkeycall, RARC5, unc_rar5_sum, HAND)
 
 /* The groups, in the order that numbers them in a format's keep word (1 up;
  * 0 is none). At most fifteen: the word has four bits for it. */
@@ -470,7 +502,8 @@
     GROUP(ZIPOLD, ZIPSCAN) \
     GROUP(SDLZ, COUNT) \
     GROUP(ARCPAK, COUNT) \
-    GROUP(PACKITENC, COUNT_ONLY)
+    GROUP(PACKITENC, COUNT_ONLY) \
+    GROUP(RARMETH, COUNT)
 
 /* A mask is a bit per method in what a listing of the archive answers, and
  * its images come out in this order.
@@ -494,7 +527,12 @@
  *             reports ARC 7's Trimmed, which shares the number 10, as 12
  *             (src/fmt_arc.c), and that needs no image; every other method
  *             byte is one the engine declines or one that needs none (the
- *             low four bits of 0x7f read as 15). */
+ *             low four bits of 0x7f read as 15).
+ *   RARMETH   RAR's, as its listing groups them (src/fmt_rar.c, rar_images):
+ *             7 and 9 packed by RAR 3 or 4, 11 and 13 by RAR 5, 8 and 9 and
+ *             12 and 13 encrypted. Whether a RAR 3 member is PPMd's is said
+ *             only inside it, so its image goes with the method's. An archive
+ *             whose headers are encrypted lists nothing, and keeps all. */
 #define UNC_METHOD_IMAGES(METHOD) \
     METHOD(SITMETH, SITDEC, 0x3FFFFL) \
     METHOD(SITMETH, SIT13, 0x2000L) \
@@ -506,6 +544,11 @@
     METHOD(LZHDYN, LZHDYN, 0x0CL) \
     METHOD(ZIPOLD, ZIPOLD, 0x7EL) \
     METHOD(SDLZ, SDLZ, 0xFC00L) \
-    METHOD(ARCPAK, ARCPAK, 0x0C00L)
+    METHOD(ARCPAK, ARCPAK, 0x0C00L) \
+    METHOD(RARMETH, RAR3, 0x0280L) \
+    METHOD(RARMETH, RARPPM, 0x0280L) \
+    METHOD(RARMETH, RAR5, 0x2800L) \
+    METHOD(RARMETH, RARC3, 0x0300L) \
+    METHOD(RARMETH, RARC5, 0x3000L)
 
 #endif

@@ -947,7 +947,7 @@ int unc_mime_extract(UncCtx *c)
     m->base = 0;
     m->hdrcut = 0;
     m->ps.prog = &m->relay;             /* its done and total go unread */
-    m->ps.since_tick = m->ps.hold = 0;
+    m->ps.since_tick = m->ps.hold = m->ps.part = 0;
     m->relay.ctx = m;
     m->relay.tick = mime_relay;
     m->wdone = 0;

@@ -771,6 +771,8 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (RAR is back) — RAR 1.5 to 2.x is in scope, which 2026-10-18 had dropped as not a Macintosh format: it was common for exchanging documents over the internet
 - 2026-12-30 (RAR read) — RAR 1.3 to 2.x is extracted, with passwords, split sets and PC self-extracting archives; MacRAR's forks come back; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here
 - 2026-12-30 (the set in an envelope) — a set whose first part is in BinHex or MacBinary failed again since e1077ecb, for want of its setup's code; and one whose envelope could not say it held a set never worked
+- 2026-12-30 (RAR 3 to 7 read) — RAR 3, 4, 5 and what 7 writes are extracted, with passwords, encrypted names, split sets and Windows self-extracting archives; graded on 58 archives RAR itself packed from known files; five images, resident 0 B
+- 2026-12-30 (the password that looked frozen) — while a password is checked the progress window says "N%   verifying the password" and its bar moves, in every format where that takes time; WinZip's AES key in half the time; an ARC archive's bar no longer fills halfway
 
 ---
 
@@ -32079,3 +32081,106 @@ set's code went back with the bundle and the set asked for it: the same alert.
 A layer that is not what was planned has the bundle read again; a set gets there
 first, so `ovl_image` reads it again when the set's code is what is missing.
 +40 B of CODE, +24 B of A5. New in `segcheck.py`: `wrapped-rar`, `rar-named`.
+
+## 2026-12-30 (RAR 3 to 7 read) — RAR 3, 4, 5 and what 7 writes are extracted, with passwords, encrypted names, split sets and Windows self-extracting archives; graded on 58 archives RAR itself packed from known files; five images, resident 0 B
+
+**The maintainer's call**, the open item of the same day: every version, with
+passwords, "fine with only some mac able to extract".
+
+**RAR is its own grader.** RARLAB's trial versions for Linux, 3.93, 5.40, 6.24
+and 7.11, run in the sandbox, and a switch forces each part of the format: a
+filter, PPMd and its memory, a dictionary, a cipher (`tools/rar_subjects.py`).
+All 58 come back byte for byte, and so do seven of RARLAB's own installers, 3.50 to
+7.11. `unar` 1.10.8 fails on 28 and 19 files of the last two.
+
+**No virtual machine.** RAR 3's filters are programs for one. RAR wrote six, told
+by length and CRC-32; four XADMaster knows, and the other two (pictures,
+Itanium) were read out of archives that force them, whose code is in them. A
+seventh would be refused with its member.
+
+**Filters write as they read.** Delta, sound, x86 and ARM take their stretch from
+the window and need no memory of their own; pictures and Itanium look back at what
+they wrote and have a buffer.
+
+**PPMd is given what there is.** The archive names the model's memory, tens of
+megabytes as a rule, and its size is part of the format: the model starts afresh
+when it is full. But a small file never fills it. So the most there is is taken,
+laid out the same, and the member refused at the moment the two would part. Never
+wrong: 32 runs in eight memories are right or say they are short.
+
+**What memory it takes (measured, `--budget`, the start of this file by RAR
+3.93):**
+
+| text | LZ | PPMd, order of `-m3` | of `-m5` |
+|---|---|---|---|
+| 4,000 B | 28 KB | 112 KB | 128 KB |
+| 16,000 | 40 KB | 204 KB | 372 KB |
+| 64,000 | 88 KB | 484 KB | 1.7 MB |
+| 250,000 | 280 KB | 2.2 MB | 6.5 MB |
+| 1,000,000 | 1.0 MB | 4.8 MB | 26 MB |
+
+RAR 3 and 4 choose PPMd by themselves only at `-m4` and `-m5` (rar.txt), and RAR 5
+has none.
+
+**A key takes 8.1 minutes (RAR 3) or 8.6 (RAR 5) on a Mac Plus** (measured,
+`mv-1M-1x`, a file of 4 bytes): RAR makes it slow on purpose. Once an archive, but
+twice where RAR 3 or 4 encrypted the names too, whose salt is another. They were 9.0 and 13.6 before one pass over each: SHA-256's turns nested
+and its words left where they are, and SHA-1's text copied without a call.
+
+**One walk for three containers**, and the methods and ciphers in images of their
+own, kept by what a listing names (`RARMETH`). An archive whose headers are
+encrypted lists nothing and keeps them all. The three old ciphers stay with the
+walk: 1,672 B, less than a split would save.
+
+**RAR 5's encrypted headers hide that a file is a part of a set**, so such an
+archive is always taken for one, and a set of one reads like any other.
+
+**An empty member may hold the next one's codes** (RAR 5, solid). XADMaster passes
+over empty members; a chain that starts with one then fails to its end.
+
+**A Windows self-extractor is found by its sections**, not looked through: in
+seven the archive starts where the last one ends, up to 504,832 B in.
+
+**BLAKE2sp is read** because an archive made with `-htb` has no other checksum:
+without it a damaged file would come out unremarked.
+
+**No new helper**: a Macintosh knows these files by MacRAR's type and creator,
+which has one.
+
+**Not done.** Two filters over one stretch, references to an identical file, and
+RAR 7's method for dictionaries past 4 GB (OPEN_ITEMS.md, *RAR*).
+
+**A set's plan has no file.** RAR's set is the first whose keep row names a method
+group, and in pieces its setup plans before a file is open (`part_set`): the listing
+went through a null `UncIO`. Found by the loader lane's UBSan; an emulated 512Ke
+extracted the set all the same. Every method stays there, and
+`tests/ovlbox/plan_golden.txt` enumerates RAR's method bits.
+
+## 2026-12-30 (the password that looked frozen) — while a password is checked the progress window says "N%   verifying the password" and its bar moves, in every format where that takes time; WinZip's AES key in half the time; an ARC archive's bar no longer fills halfway
+
+**The maintainer**, told that a RAR 3 key takes eight minutes of a Mac Plus: the
+window would stand at "0%   estimating time left" and look frozen; it should say
+what it is doing; and the same for every format with a password.
+
+**Taken.** A tick whose total is `UNC_PROGRESS_KEY` says how much of the check is
+done, 0 to 100. The window writes it with the bar beside it, and the archive's own
+progress begins after. None of it counts in the estimate of the time left.
+
+| format | the check | before |
+|---|---|---|
+| RAR 3 to 7 | a key, 8 minutes; then for 3 and 4 an entry decoded | nothing moved |
+| zip, WinZip's AES | a key an entry | nothing moved, no Cancel |
+| RAR 1.x and 2.x | an entry decoded, to 32 KB packed | the same |
+| Diamond | one block | the same |
+| Compact Pro | each entry decoded, then again to write it | counted as extraction: the bar full too soon |
+| ARC | the same | the same |
+
+StuffIt, StuffIt 5, zip's own cipher, PackIt and Private File read a few bytes and
+have nothing to show.
+
+**WinZip's key** hashed the password afresh every round: the keyed states are kept
+now, half the blocks.
+
+**Found by the check** (`tools/run_ticks.py`, which gives a password now): the
+Macintosh tries every ARC entry without one first, and counted that, so any ARC
+archive's bar was at 100 % halfway. It is not counted.

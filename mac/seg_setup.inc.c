@@ -468,10 +468,16 @@ static int SegSetupSet(const SegSetupArgs *A)
                 if (SX(SegGrow)(sh, sh->desc.part))
                     SegRow(sh, sh->desc.part)->plen = (uint32_t)A->size;
             } else {
-                /* NAME.r00 is not the first, whatever its folder lacks; any
+                /* NAME.r00 is not the first, whatever its folder lacks, and
+                 * NAME.part2.rar says which it is: the scan files both. Any
                  * other name is, and wins it over a NAME.exe beside it. */
+                short d = famStemLen;
+                while (d > 0 && famStem[d - 1] >= '0' && famStem[d - 1] <= '9')
+                    d--;
                 if (sh->desc.scheme != UNC_FORMAT_RARSEG ||
-                    name[name[0]] < '0' || name[name[0]] > '9')
+                    ((name[name[0]] < '0' || name[name[0]] > '9') &&
+                     !(d < famStemLen && d > 5 && famStem[d - 5] == '.' &&
+                       (famStem[d - 1] | 32) == 't')))
                     SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
                 SX(SegScanDir)(sh, inVol, inDir);
             }

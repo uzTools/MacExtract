@@ -9,53 +9,6 @@
 #include "fmt_rar_priv.h"
 
 /* ------------------------------------------------------------------ */
-/* The window                                                          */
-/* ------------------------------------------------------------------ */
-
-UNC_NOINLINE int unc_rar_flush(RarLz *z)
-{
-    while (z->flushed != z->pos) {
-        uint32_t at = z->flushed & z->mask, n = z->pos - z->flushed;
-        int err;
-        if (n > z->cap - at) n = z->cap - at;
-        err = unc_fork_write(z->out, z->win + at, n);
-        if (err != UNC_OK) return err;
-        z->flushed += n;
-    }
-    return UNC_OK;
-}
-
-/* `n` bytes from `back` before. A match never runs past the member. */
-UNC_HOT UNC_NOINLINE int unc_rar_copy(RarLz *z, uint32_t back, uint32_t n)
-{
-    uint32_t to = z->pos & z->mask, from;
-    uint8_t *w = z->win;
-
-    if (back == 0 || back > z->cap || back > z->pos) return UNC_ERR_CORRUPT;
-    if (n > z->end - z->pos) n = z->end - z->pos;
-    if (n == 0) return UNC_OK;
-    from = (z->pos - back) & z->mask;
-    z->pos += n;
-    if (to + n <= z->cap && from + n <= z->cap) {
-        uint8_t *d = w + to;
-        const uint8_t *s = w + from;
-        uint16_t k = (uint16_t)n;       /* a match is under 64 KB */
-        do *d++ = *s++; while (--k);
-        return UNC_OK;
-    }
-    while (n--) {
-        w[to] = w[from];
-        to = (to + 1) & z->mask;
-        from = (from + 1) & z->mask;
-    }
-    return UNC_OK;
-}
-
-#define RAR_PUT(z, b) ((z)->win[(z)->pos++ & (z)->mask] = (uint8_t)(b))
-/* Room for the longest match (258 bytes and three more) is left always. */
-#define RAR_FULL(z) ((z)->pos - (z)->flushed >= ((z)->cap >> 1))
-
-/* ------------------------------------------------------------------ */
 /* Method 2.0                                                          */
 /* ------------------------------------------------------------------ */
 

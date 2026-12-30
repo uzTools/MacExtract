@@ -433,67 +433,7 @@ void unc_md5(const uint8_t *msg, uint32_t len, uint8_t out[16])
 /* key's length, and the last two bytes as the verifier. See NOTICE.    */
 /* ------------------------------------------------------------------ */
 
-static void sha1_block(uint32_t h[5], const uint8_t *p)
-{
-    uint32_t w[80], a, b, c, d, e;
-    int i;
-
-    for (i = 0; i < 16; i++) w[i] = unc_get_u32be(p + 4 * i);
-    for (i = 16; i < 80; i++)
-        w[i] = rotl32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
-
-    a = h[0]; b = h[1]; c = h[2]; d = h[3]; e = h[4];
-    for (i = 0; i < 80; i++) {
-        uint32_t f, k, t;
-        if (i < 20)      { f = (b & c) | (~b & d);           k = 0x5a827999u; }
-        else if (i < 40) { f = b ^ c ^ d;                    k = 0x6ed9eba1u; }
-        else if (i < 60) { f = (b & c) | (b & d) | (c & d);  k = 0x8f1bbcdcu; }
-        else             { f = b ^ c ^ d;                    k = 0xca62c1d6u; }
-        t = rotl32(a, 5) + f + e + k + w[i];
-        e = d; d = c; c = rotl32(b, 30); b = a; a = t;
-    }
-    h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e;
-}
-
-static void sha1_init(UncSha1 *s)
-{
-    s->h[0] = 0x67452301u; s->h[1] = 0xefcdab89u; s->h[2] = 0x98badcfeu;
-    s->h[3] = 0x10325476u; s->h[4] = 0xc3d2e1f0u;
-    s->len = 0;
-    s->have = 0;
-}
-
-static void sha1_update(UncSha1 *s, const uint8_t *p, uint32_t n)
-{
-    s->len += n;
-    while (n > 0) {
-        uint32_t k = 64 - s->have;
-        uint32_t i;
-        if (k > n) k = n;
-        for (i = 0; i < k; i++) s->buf[s->have + i] = p[i];
-        s->have += k;
-        p += k;
-        n -= k;
-        if (s->have == 64) { sha1_block(s->h, s->buf); s->have = 0; }
-    }
-}
-
-static void sha1_final(UncSha1 *s, uint8_t out[20])
-{
-    uint32_t bits = s->len << 3, hi = s->len >> 29;
-    uint8_t pad = 0x80;
-    int i;
-    sha1_update(s, &pad, 1);
-    pad = 0;
-    while (s->have != 56) sha1_update(s, &pad, 1);
-    /* The length field is 64 bits; a fork is under 2 GB, so the top
-     * three bits are all that can be set above 32. */
-    { uint8_t l[8];
-      l[0] = 0; l[1] = 0; l[2] = 0; l[3] = (uint8_t)hi;
-      unc_put_u32be(l + 4, bits);
-      sha1_update(s, l, 8); }
-    for (i = 0; i < 5; i++) unc_put_u32be(out + 4 * i, s->h[i]);
-}
+#include "unc_sha1.h"
 
 /* HMAC-SHA1, kept as two saved states so the outer hash does not have
  * to re-key: exactly what hmac_sha1.c does. */
@@ -533,13 +473,17 @@ void unc_hmac_final(UncHmac *m, uint8_t out[20])
     sha1_final(&m->out, out);
 }
 
-/* PBKDF2-HMAC-SHA1, as XADWinZipAESHandle's DeriveKey. */
-static void pbkdf2(const uint8_t *pw, uint32_t pwlen,
+/* PBKDF2-HMAC-SHA1. The keyed states are made once and copied, which is half
+ * the blocks; `ps` is told how far it is, for it is seconds of a 68000. */
+static int pbkdf2(UncProgressState *ps, const uint8_t *pw, uint32_t pwlen,
                    const uint8_t *salt, uint32_t saltlen,
                    uint32_t iterations, uint8_t *out, uint32_t outlen)
 {
-    uint32_t block, done = 0;
+    uint32_t block, done = 0, whole = (outlen + 19) / 20 * iterations;
+    UncHmac keyed;
+    int err;
 
+    hmac_init(&keyed, pw, pwlen);
     for (block = 1; done < outlen; block++) {
         UncHmac m;
         uint8_t counter[4], buf[20], acc[20];
@@ -547,7 +491,7 @@ static void pbkdf2(const uint8_t *pw, uint32_t pwlen,
 
         counter[0] = (uint8_t)(block >> 24); counter[1] = (uint8_t)(block >> 16);
         counter[2] = (uint8_t)(block >> 8);  counter[3] = (uint8_t)block;
-        hmac_init(&m, pw, pwlen);
+        m = keyed;
         unc_hmac_update(&m, salt, saltlen);
         unc_hmac_update(&m, counter, 4);
         unc_hmac_final(&m, buf);
@@ -555,7 +499,10 @@ static void pbkdf2(const uint8_t *pw, uint32_t pwlen,
 
         for (j = 1; j < iterations; j++) {
             uint32_t k;
-            hmac_init(&m, pw, pwlen);
+            if ((j & 31) == 0 &&
+                (err = unc_key_tick(ps, ((block - 1) * iterations + j) * 100 /
+                                        whole)) != UNC_OK) return err;
+            m = keyed;
             unc_hmac_update(&m, buf, 20);
             unc_hmac_final(&m, buf);
             for (k = 0; k < 20; k++) acc[k] ^= buf[k];
@@ -564,6 +511,7 @@ static void pbkdf2(const uint8_t *pw, uint32_t pwlen,
         for (j = 0; j < n; j++) out[done + j] = acc[j];
         done += n;
     }
+    return UNC_OK;
 }
 
 /* Three hooks for the unit tests, which grade these against hashlib
@@ -577,7 +525,7 @@ void unc_pbkdf2_test(const uint8_t *pw, uint32_t pwlen,
                      const uint8_t *salt, uint32_t saltlen,
                      uint32_t iterations, uint8_t *out, uint32_t outlen)
 {
-    pbkdf2(pw, pwlen, salt, saltlen, iterations, out, outlen);
+    (void)pbkdf2(NULL, pw, pwlen, salt, saltlen, iterations, out, outlen);
 }
 
 /* ------------------------------------------------------------------ */
@@ -701,10 +649,11 @@ int unc_crypt_winzip_aes(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen,
 {
     uint8_t keybuf[2 * 32 + 2];
     int i;
+    UncProgressState *ps = cr->ps;
 
     unc_crypt_clear(cr, UNC_CRYPT_AES, 1);
-    pbkdf2(pw, pwlen, salt, (uint32_t)(keybytes / 2), 1000, keybuf,
-           (uint32_t)(2 * keybytes + 2));
+    if (pbkdf2(ps, pw, pwlen, salt, (uint32_t)(keybytes / 2), 1000, keybuf,
+               (uint32_t)(2 * keybytes + 2)) != UNC_OK) return UNC_ERR_ABORTED;
     if (keybuf[2 * keybytes] != verifier[0] ||
         keybuf[2 * keybytes + 1] != verifier[1])
         return UNC_ERR_PASSWORD;

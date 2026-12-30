@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,036 fixtures in `./ci.sh`.
+oracle across 1,041 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -201,9 +201,9 @@ for*). Left:
 ## The bundle on a 512Ke
 
 The decoders are packed in it (DECISIONS.md 2026-12-29, *the decoders packed in
-the bundle*), and **74,576 B of growth are left** before the destination dialog
-has too little memory on a 512Ke under System 6.0.8, less some 15 KB while a
-decoder is unpacked to count the archive (`tools/check_app_size.py`). INITs
+the bundle*), and **33,240 B of growth are left** (74,576 before RAR) before the
+destination dialog has too little memory on a 512Ke under System 6.0.8, less
+some 15 KB while a decoder is unpacked to count the archive (`tools/check_app_size.py`). INITs
 come off the same figure. What is left is smaller:
 
 - the code two images carry each, Compact Pro's forks in `ovl_dd` and the
@@ -247,15 +247,16 @@ program's name and description; none has been held against a file.**
 Closing a row: a specimen written by the program, then a second reader to
 grade against.
 
-## RAR: 3 and later, and what is left of 1.x and 2.x
+## RAR: what is left
 
-**RAR 3 and later: to be decided** (the maintainer, 2026-12-30). Not
-recognised until then. RAR 3 adds a window of up to 4 MB, filters run by a
-virtual machine with 256 KB of memory, and PPMd, whose memory the archive sets,
-1 MB at least; how many real archives use which is not measured.
+RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 
-| what of 1.x and 2.x | what closes it |
+| what | what closes it |
 |---|---|
+| a RAR 3 filter that is none of the six known programs, or two over one stretch: refused with its member | an archive that has one; none of 58 made here nor of seven of RARLAB's own |
+| RAR 7's method for dictionaries past 4 GB: refused | nothing here: no classic Macintosh holds one |
+| a password past ASCII for RAR 3 or later | an archive with one, and what each host's bytes stand for |
+| a hard link, or a file kept as a reference to one like it (RAR 5's `-oi`): refused | a second pass over the archive, or the first file read back |
 | a 1.4 archive's comment, where it is packed, is dropped | how it is packed and disguised: RAR 1.4x's code, or an archive to grade by |
 | RAR 1.3 itself: read as 1.4 | an archive 1.3 wrote; none found |
 | the 2.0 codes renewed after a member's last byte are read, unseen | an archive that does it: none of 463 members |

@@ -111,7 +111,31 @@ typedef struct UncProgressState {
     uint32_t     done;       /* bytes consumed so far */
     uint32_t     since_tick; /* bytes since last tick */
     uint32_t     hold;       /* nonzero: accumulate, but do not tick */
+    uint32_t     from, part; /* `part` nonzero: a password is being tried
+                              * (unc_trial) */
 } UncProgressState;
+
+/* What is decoded from here on, `span` bytes of input, only tells whether a
+ * password is right: the ticks say how much of that is done
+ * (UNC_PROGRESS_KEY), and after unc_trial_end none of it was read. */
+static inline void unc_trial(UncProgressState *ps, uint32_t span)
+{
+    ps->from = ps->done;
+    ps->part = span / 100u + 1u;
+}
+static inline void unc_trial_end(UncProgressState *ps)
+{
+    ps->done = ps->from;
+    ps->part = 0;
+}
+
+/* How far a key is, in hundredths. `ps` may be NULL. */
+static inline int unc_key_tick(const UncProgressState *ps, uint32_t pct)
+{
+    return ps && ps->prog && ps->prog->tick &&
+           !ps->prog->tick(ps->prog->ctx, pct, UNC_PROGRESS_KEY)
+           ? UNC_ERR_ABORTED : UNC_OK;
+}
 
 /* Account for n consumed input bytes; fires prog->tick at bounded
  * intervals, unless ps->hold is set. Returns UNC_OK or UNC_ERR_ABORTED. */
@@ -199,6 +223,8 @@ typedef struct UncCrypt {
      * ciphers that need none leave it NULL. */
     uint32_t *tab;
     int      tabkind;
+    UncProgressState *ps;  /* told how WinZip's key gets on; may be NULL, and
+                            * is the caller's to set before each key */
 } UncCrypt;
 
 /* Before the first key: no cipher, no table. Every host of a UncCrypt

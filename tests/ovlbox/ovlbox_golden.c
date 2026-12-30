@@ -140,6 +140,7 @@ static int32_t relevant(int f)
     if (f == fmt_by_name("NUFX")) return 0xC0L | 0x20000L;
     if (f == fmt_by_name("SUPERDISK")) return 0xFC00L | 0x20000L;
     if (f == fmt_by_name("PACKIT")) return 0x20000L;
+    if (f == fmt_by_name("RAR") || f == fmt_by_name("RARSEG")) return 0x3B80L;
     return 0;
 }
 
@@ -267,7 +268,7 @@ int main(int argc, char **argv)
         int32_t t, tracks[6] = { -1, 0, 0x2000L, 0x20000L, 0x10000L, 0x1E000L };
         int nt = 6, k;
         for (k = 0; k < (sit ? 35 : nt); k++) {
-            unsigned char dir[4 + 12 * 64];
+            unsigned char dir[4 + 12 * NALL];
             int i, nimg = NALL;
             char *p;
             if (sit && k < 32)
@@ -314,7 +315,7 @@ int main(int argc, char **argv)
                                             0x42000L };
             if (!kName[as]) continue;
             for (k = 0; k < ntrack; k++) {
-                unsigned char dir[4 + 12 * 64];
+                unsigned char dir[4 + 12 * NALL];
                 char *p;
                 n = plan((UncFormat)f, 1, as, -1, -1, -1, -1, -1);
                 if (n <= 0 || gOut[0] != as) continue;

@@ -52,6 +52,10 @@ int unc_progress_add(UncProgressState *ps, uint32_t n)
     ps->since_tick += n;
     if (ps->since_tick >= UNC_PROGRESS_STEP) {
         ps->since_tick = 0;
+        if (ps->part) {
+            uint32_t pct = (ps->done - ps->from) / ps->part;
+            return unc_key_tick(ps, pct < 100 ? pct : 100);
+        }
         if (!ps->hold && ps->prog && ps->prog->tick &&
             !ps->prog->tick(ps->prog->ctx, ps->done, ps->total))
             return UNC_ERR_ABORTED;

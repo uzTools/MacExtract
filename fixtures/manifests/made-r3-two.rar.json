@@ -1,0 +1,29 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "77c6a4766141fc7eb711e420d6ceb22699d3390544555a6c8caafb6974ffafba",
+   "data_size": 90000,
+   "finder_flags": 0,
+   "name": "code.exe",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "05e93e7fdf94a8a2ae84a5371586d4e4b02524ce02e6bac56d26d7d3e26d994c",
+   "data_size": 48000,
+   "finder_flags": 0,
+   "name": "table.dat",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "made-r3-two.rar",
+ "format": "RAR",
+ "oracle": "the files RAR packed (tests/harness/run_rar3.py)",
+ "sha256": "5cbe6bab591f381bb431fbfa49c7a67745e715e91041faa1fd500af944e55917",
+ "size": 82651
+}

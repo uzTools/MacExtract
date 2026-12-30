@@ -46,7 +46,7 @@ Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read 
 ## What it opens
 
 StuffIt (classic and 5.x), Compact Pro, BinHex (and the older `.hex`/`.hcx` and `.dl`),
-MacBinary, RAR (`.rar`, up to version 2, and PC self-extracting `.exe`), PackIt, Diamond, The Parer, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
+MacBinary, RAR (`.rar`, every version, and PC self-extracting `.exe`), PackIt, Diamond, The Parer, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
 SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc, ShrinkIt (`.shk`, `.bxy`),
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
@@ -82,7 +82,11 @@ and `.Z`.
   Copied straight onto a USB stick or card, each file splits into `NAME`
   and `._NAME`, and the two are not put back together. A Finder zip comes
   out whole.
-- **Not opened:** StuffIt X, RAR 3 and later (WinRAR since 2002), 7-Zip, bzip2, xz and other PC or modern
+- **RAR files from 2002 on** can need a lot of memory: as much as the files in
+  them, up to 4 MB for RAR 3 and 4, and up to 32 MB and more for RAR 5. Small ones
+  open on a Mac Plus. For a big one, give MacExtract more in Get Info. A password
+  on one takes eight or nine minutes to check on a Mac Plus.
+- **Not opened:** StuffIt X, 7-Zip, bzip2, xz and other PC or modern
   formats, and files made by The Parer before version 1.5. The Mac says
   *"Unknown format."*
 
@@ -108,8 +112,8 @@ PowerPC only.
 | `.lzh` / `.lha` | 🔴 | ✅ | ✅ | ✅ |
 | DiskDoubler (`.dd`) | 🔴 | ✅ | 🔴 | ✅ |
 | Now Compress and Alysis SuperDisk! | 🔴 | 🔴 | 🔴 | ✅ |
-| RAR up to version 2 | 🔴 | 🔴 | ✅ | ✅ |
-| RAR 3, ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
+| RAR | 🔴 | 🔴 | ✅ | ✅ |
+| ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
 | Private File (`.pf`) | 🔴 | ✅ | ✅ | ✅ |
 | Diamond | 🔴 | 🔴 | 🔴 | ✅ |
 | Self-mounting disk images | 🔴 | ✅ | ✅ | 🔴 |

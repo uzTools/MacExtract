@@ -937,7 +937,7 @@ READ_ME_FORMATS = (
     ("DiskDoubler split", "or DiskDoubler, spanned"), ("Split file", ".001"),
     ("DiskDoubler (", "DiskDoubler and MacCompress"), ("Now Compress", "Now Compress"),
     ("ARC", "ARC (.arc)"), ("btoa", "btoa"), ("yEnc", "yEnc"), ("ShrinkIt", "ShrinkIt"), ("Diamond", "Diamond"),
-    ("The Parer", "The Parer"), ("RAR 1.3", "RAR (.rar)"), ("RAR part", "split RARs"), ("base64", "base64"),
+    ("The Parer", "The Parer"), ("RAR 1.3", "RAR (.rar)"), ("RAR 3 to 7", "RAR (.rar)"), ("RAR part", "split RARs"), ("base64", "base64"),
     ("MIME message", "MIME"), ("uuencode", "uuencode"), ("Alysis SuperDisk", "SuperDisk"),
     ("StuffIt SpaceSaver", "SpaceSaver"), ("LZH / LHA", "LZH/LHA"),
     ("AppleLink package", "AppleLink"), ("Private File", "Private File"))

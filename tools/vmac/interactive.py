@@ -2478,6 +2478,14 @@ def build_named_set(kind, workdir, fixture):
             parts.append(os.path.join(d, "Aset." + ext))
             shutil.copyfile(fx + ext, parts[-1])
         return parts, None, None
+    if kind in ("rar3", "rar5"):
+        # RAR 3.93's and 6.24's sets of three, by the name they gave them.
+        parts = []
+        for n in (1, 2, 3):
+            parts.append(os.path.join(d, "Aset.part%d.rar" % n))
+            shutil.copyfile(os.path.join(R.REPO, "fixtures", "made-r%s-vol.part%d.rar"
+                                         % (kind[3], n)), parts[-1])
+        return parts, None, None
     cut = (len(blob) + 2) // 3
     parts = []
     for i in range(3):
@@ -2935,11 +2943,13 @@ def phase_named(args, appbin, workdir, shot):
     # (first seen 2026-11-08, the split of derived-xmasbeeps.sit).
     R.sh(CD.CLI, "x", "--forks", "hidden", "-o", ref, parts[0])
     want = {n for n in os.listdir(ref) if not n.startswith("._")}
-    if args.named == "rar":
+    if args.named.startswith("rar"):
         # Several files: in a folder of the set's name, their bytes compared.
+        want = {n for n in want if os.path.isfile(os.path.join(ref, n))}
+        top = b"Aset:" if args.named == "rar" else b"Aset.part1:"
         got = {n for n in want
                if (read_forks(os.path.join(workdir, "boot.hfv"),
-                              b"Aset:" + n.encode(), workdir) or (None,))[0]
+                              top + n.encode(), workdir) or (None,))[0]
                == open(os.path.join(ref, n), "rb").read()}
     ok = got == want
     print(f"interactive: the volume holds {sorted(got)}")
@@ -3181,6 +3191,14 @@ def phase_password(args, appbin, workdir, shot):
                                      "made-macrar-crypt.rar"), "rb").read()
             cases = [(n, d, r) for n, _t, _c, d, r in synth_rar.subjects()
                      if n in ("Short", "TwoForks")]
+        elif kind in ("rar3", "rar5"):
+            # The headers are encrypted too: the password is asked for before
+            # there is a name to show.
+            import rar_subjects                             # noqa: E402
+            blob = open(os.path.join(R.REPO, "fixtures",
+                                     "made-r%s-hp.rar" % kind[3]), "rb").read()
+            cases = [(n, rar_subjects.FILES[n](), b"")
+                     for n in rar_subjects.SMALL]
         elif kind == "arc":
             blob, _ = SC.build_arc_garble(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ARC_CASES]
@@ -3188,7 +3206,8 @@ def phase_password(args, appbin, workdir, shot):
             blob, _ = SC.build_cpt(password.encode("mac_roman"))
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
         ext = {"pit-xor": "pit", "pit-des": "pit", "zip-aes": "zip",
-               "sit5": "sit", "zip-gz": "zip.gz"}.get(kind, kind)
+               "sit5": "sit", "zip-gz": "zip.gz", "rar3": "rar",
+               "rar5": "rar"}.get(kind, kind)
         apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
         R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
@@ -3226,10 +3245,12 @@ def phase_password(args, appbin, workdir, shot):
             mac.key("Return")
             time.sleep(4.0)
             shot(mac, "pw-5-asked-again.png")
-        if kind == "rar":
+        if kind.startswith("rar"):
             for ch in "wrongone":
                 mac.key(ch)
             mac.key("Return")
+            if kind != "rar":       # a key is eight or nine minutes of a Plus
+                time.sleep(620.0)
             # The key is stirred and a member decoded before it is refused:
             # some seconds of a Mac Plus, and a key typed sooner is lost.
             time.sleep(15.0)
@@ -3238,17 +3259,21 @@ def phase_password(args, appbin, workdir, shot):
             mac.key(ch)
         shot(mac, "pw-6-typed.png")
         mac.key("Return")
+        if kind in ("rar3", "rar5", "zip-aes"): # "<N>%   verifying the password"
+            time.sleep(8.0 if kind == "zip-aes" else 200.0)
+            shot(mac, "pw-6b-verifying.png")
         if args.password_big:
             for i, wait in enumerate((2.0, 6.0, 12.0)):
                 time.sleep(wait)
                 shot(mac, "pw-6%c-ticking.png" % "abc"[i])
-        # WinZip's AES derives its key with 4,000 SHA-1 blocks an entry, and
-        # the progress window does not repaint while it does: minutes of a
-        # static screen on a Mac Plus, which is not a finished extraction.
+        # A key is minutes of a Mac Plus, and says how far it is, so a screen
+        # that stands still for a minute is a finished extraction (until
+        # 2026-12-30 it said nothing, and 15 minutes were waited).
         mac.settle(scratch, interval=5.0,
-                   quiet=900.0 if kind == "zip-aes" else EXTRACT_QUIET,
+                   quiet=60.0 if kind in ("zip-aes", "rar3", "rar5")
+                   else EXTRACT_QUIET,
                    timeout=max(args.complete_timeout, 3000.0)
-                   if kind == "zip-aes" else args.complete_timeout)
+                   if kind in ("zip-aes", "rar3", "rar5") else args.complete_timeout)
         shot(mac, "pw-7-complete.png")
     finally:
         mac.close()
@@ -4055,10 +4080,11 @@ def main():
     ap.add_argument("--chain", action="store_true",
                     help="drive a chained file (.sit.hqx) and check that "
                          "every envelope layer comes off")
-    ap.add_argument("--named", choices=("zip", "split", "rar"),
+    ap.add_argument("--named", choices=("zip", "split", "rar", "rar3", "rar5"),
                     help="drive a set placed by FILENAME: a spanned zip "
-                         "a plain .NNN split, or a split RAR whose first "
-                         "part is a DOS program, through Standard File")
+                         "a plain .NNN split, a split RAR whose first "
+                         "part is a DOS program, or RAR 3's or 5's "
+                         ".part1.rar, through Standard File")
     ap.add_argument("--named-floppy", action="store_true",
                     help="with --named: the later parts on a second floppy, "
                          "found through the part dialog")
@@ -4072,7 +4098,8 @@ def main():
                          "fixture, so this phase can fail on its own.")
     ap.add_argument("--password-kind",
                     choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
-                             "pit-des", "arc", "sit5", "zip-gz", "rar"),
+                             "pit-des", "arc", "sit5", "zip-gz", "rar",
+                             "rar3", "rar5"),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "

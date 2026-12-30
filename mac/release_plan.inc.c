@@ -186,7 +186,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_RAR - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_RARC5 - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -361,7 +361,8 @@ static int32_t meth_mask(const OverlayHost *host, int32_t zm, UncFormat fmt,
             g.in = io;
             if (!PLAN_PART())
                 m = host->call(OVL_ID_DESTDLG, OVL_DEST_METHODS, &g, NULL);
-            if (m < 0 && gListed[grp] != MG_LISTED_COUNT_ONLY)
+            /* No file for a set's setup (release_plan_read): every method. */
+            if (m < 0 && io && gListed[grp] != MG_LISTED_COUNT_ONLY)
                 m = at_count(host, fmt, io);
         }
     }

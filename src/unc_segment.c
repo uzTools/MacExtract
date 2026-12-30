@@ -276,6 +276,8 @@ uint32_t unc_segment_scratch_size(void)
 /* Source: RAR.DOC of RAR 1.51 and 2.00: "extension .RAR, following      */
 /*   volumes are numbered from .R00 to .R99"; and two sets whose first    */
 /*   part extracts itself, game.exe and INSTALL.EXE (docs/formats/rar.md).*/
+/* Source: RAR 3.93's rar.txt, -vn, and the sets it and RAR 6.24 wrote: */
+/*   since RAR 3 NAME.part1.rar, NAME.part2.rar...                      */
 /* XADMaster's two +volumesForHandle: patterns agree; compared, not    */
 /* borrowed.                                                           */
 /* A member is the stem, a '.' and the extension: three bytes, or four */
@@ -292,16 +294,44 @@ uint32_t unc_segment_scratch_size(void)
 
 #define SEG_LOWER(c) ((c) >= 'A' && (c) <= 'Z' ? (c) + ('a' - 'A') : (c))
 
-/* RAR's own: .rar, or .exe where it extracts itself; then .r00 to .r99. A
+/* Where a stem that ends `.partN` has the 'p' of it; 0 for any other. */
+static uint32_t seg_rar_numbered(const uint8_t *s, uint32_t n)
+{
+    static const char part[5] = "part";
+    uint32_t i, at = n;
+    while (at && s[at - 1] >= '0' && s[at - 1] <= '9') at--;
+    if (at == n || at < 6 || s[at - 5] != '.') return 0;
+    for (i = 0; i < 4; i++)
+        if (SEG_LOWER(s[at - 4 + i]) != (uint8_t)part[i]) return 0;
+    return at - 4;
+}
+
+/* RAR's own: .rar, or .exe where it extracts itself; then .r00 to .r99. Or,
+ * where the stem says so, .part1.rar (or .exe), .part2.rar and on. A
  * function of its own because only the scan for a set's parts asks it: on the
  * Macintosh that is an image, which has this copy, and the application's one
  * of the function below goes without (it is resident). */
 int unc_rar_name_part(const uint8_t *stem, uint32_t stemlen,
                       const uint8_t *name, uint32_t namelen)
 {
-    uint32_t i;
-    int a, b, c;
+    uint32_t i, at = seg_rar_numbered(stem, stemlen);
+    int a, b, c, n = 0;
 
+    if (at) {
+        if (namelen < 5 || name[namelen - 4] != '.' ||
+            seg_rar_numbered(name, namelen - 4) != at) return 0;
+        for (i = 0; i < at; i++)
+            if (SEG_LOWER(name[i]) != SEG_LOWER(stem[i])) return 0;
+        for (i = at + 4; i < namelen - 4; i++) {
+            n = n * 10 + name[i] - '0';
+            if (n > 9999) return 0;
+        }
+        a = SEG_LOWER(name[namelen - 3]);
+        b = SEG_LOWER(name[namelen - 2]);
+        c = SEG_LOWER(name[namelen - 1]);
+        return (a == 'r' && b == 'a' && c == 'r') ||
+               (n == 1 && a == 'e' && b == 'x' && c == 'e') ? n : 0;
+    }
     if (stemlen == 0 || namelen != stemlen + 4 || name[stemlen] != '.')
         return 0;
     for (i = 0; i < stemlen; i++)
@@ -835,7 +865,7 @@ int unc_extract_segments(const UncSegmentDesc *desc, UncVolumeSource *vs,
     seg_progress_estimate(j);
     c.ps.done = 0;
     c.ps.since_tick = 0;
-    c.ps.hold = 0;
+    c.ps.hold = c.ps.part = 0;
     /* The scheme, which names the reader as well as a format would: no
      * reader here serves two of them, and the Macintosh build finds the
      * reader's image by it (mac/ovl_shim.c, gRun). */

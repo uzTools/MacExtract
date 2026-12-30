@@ -1192,7 +1192,8 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
     /* The engine calls back every 1 KB of input, so a gap of 5 seconds
      * is a wait: a part dialog, a swap, the set read into memory, the
      * System asking for a disk. It is not the extraction's rate. */
-    if (now - pr->callTicks > 300) pr->stall += now - pr->callTicks;
+    if (now - pr->callTicks > 300 || total == UNC_PROGRESS_KEY)
+        pr->stall += now - pr->callTicks;
     pr->callTicks = now;
     if (now - pr->lastTicks < 6) return pr->cancelled ? 0 : 1;   /* ~10 Hz */
     pr->lastTicks = now;
@@ -1207,7 +1208,13 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
         return 1;
 
     elapsed = now - pr->startTicks - pr->stall;
-    pct = ProgressReading(elapsed, done, total, &rem);
+    if (total == UNC_PROGRESS_KEY) {
+        /* A key being made: the bar is its own, and the archive's begins
+         * when it is done (the maintainer, 2026-12-30: it looked frozen). */
+        pct = (short)done;
+        rem = -2;
+    } else
+        pct = ProgressReading(elapsed, done, total, &rem);
 
     /* Redraw nothing if the estimate as shown and the percentage have
      * not changed: SetDialogItemText erases and redraws the item, and
@@ -1227,7 +1234,7 @@ static int prog_tick(void *ctx, uint32_t done, uint32_t total)
         PStrCatNum(s, pct);
         PStrCat(s, S_PROG_PERCENT);
         if (rem < 0) {
-            PStrCat(s, S_PROG_ESTIMATING);
+            PStrCat(s, rem == -2 ? S_PROG_PASSWORD : S_PROG_ESTIMATING);
         } else if (rem < 60) {
             PStrCat(s, S_PROG_ABOUT);
             PStrCatNum(s, rem);

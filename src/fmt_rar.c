@@ -1,9 +1,10 @@
 /*
- * fmt_rar.c — RAR 1.3 to 2.x (Eugene Roshal, 1993 to 2002): the walk.
+ * fmt_rar.c — RAR, 1.3 to 7 (Eugene Roshal, from 1993): the walk.
  *
- * Two containers over two methods (fmt_rar_lz.c) and three ciphers
- * (fmt_rar_crypt.c); docs/formats/rar.md describes them all. What the walk
- * has to know beyond a header a member:
+ * Three containers over four methods (fmt_rar_lz.c, fmt_rar3.c with
+ * fmt_rar_ppm.c, fmt_rar5.c) and five ciphers (fmt_rar_crypt.c,
+ * fmt_rar_aes.c); docs/formats/rar.md describes them all. What the walk has
+ * to know beyond a header a member:
  *
  *   - a SOLID archive's members share one window and one set of codes, so
  *     one that is not wanted is decoded all the same, written nowhere, and
@@ -20,26 +21,32 @@
  * member, or its solid chain, comes to: most files need far less than 1 MB.
  *
  * Harness: tests/harness/run_rar.py
+ * Harness: tests/harness/run_rar3.py
  *
  * SPDX-License-Identifier: 0BSD
  */
 #include "fmt_rar_priv.h"
 #include "unc_date.h"
 
-#define RAR_HDR_MAX 512u        /* a header's part that is read: 32 bytes and
-                                 * a name */
+#define RAR_HDR_MAX 1024u       /* a header's part that is read: its fields
+                                 * and a name */
 #define RAR_WIN_MIN 4096u
 
-/* A member's header, from either container. */
-typedef struct RarMember {
-    uint32_t at;                /* its first packed byte, in its part */
-    uint32_t pack, size, sum, date;
-    uint32_t dict;
-    uint16_t nlen;
-    uint8_t  flags, ver, method, host, attr, dir;
-    uint8_t  type[4], creator[4], finfo[6];
-    uint8_t  meta;              /* 1: type and creator; 2: flags, place too */
-} RarMember;
+typedef struct RarFile {        /* one file: a member or two */
+    RarMember a, b;
+    uint32_t  next;             /* what follows the last of them */
+    int       two;
+    uint8_t   mb[128];          /* a MacBinary member's first bytes */
+} RarFile;
+
+/* BLAKE2sp over what is written: the caller's context, but for a sink that
+ * hashes and passes on. */
+typedef struct RarHash {
+    RarBlake b;
+    UncCtx   c;
+    UncSink  s;
+    uint8_t  wanted;            /* what it unpacks to is written */
+} RarHash;
 
 typedef struct Rar {
     UncCtx  *c;
@@ -57,16 +64,33 @@ typedef struct Rar {
     int      broken;            /* and why it cannot go on */
     int      lost;              /* why the walk cannot go on */
     uint32_t sum;               /* the member's checksum */
+    uint8_t  hash[32];          /* ...or this */
     RarKey  *key;
-    uint8_t  crypt;             /* this member is under it */
+    RarAes  *aes;               /* 3.0's and 5.0's */
+    uint8_t  crypt;             /* this member is under it: RARC_* */
+    RarSeal  seal;              /* 5.0's encrypted headers */
+    struct RarHash *hash2;      /* this member's checksum, where it is not a
+                                 * CRC-32 */
     RarLz    z;
     UncForkOut out;
     uint8_t *iobuf;
     uint8_t  h[RAR_HDR_MAX];    /* the header last read; its name at `name` */
-    uint8_t *name;
     uint8_t  keep[RAR_HDR_MAX - 32u];   /* the name of the member in hand */
     uint8_t  stage[UNC_STAGE];
+    RarFile  file;              /* the one in hand, off a 68000's stack */
+    RarMember ahead;            /* looked at past it */
 } Rar;
+
+enum { RARC_NONE, RARC_OLD, RARC_AES };
+/* The slots of RarAes. */
+enum { RAR_HEAD, RAR_DATA };
+
+/* Which method unpacks it: 15, 20, 29, 50, or 0 for none here. */
+static int rar_method(const RarMember *e)
+{
+    return e->ver < 20 ? 15 : e->ver <= 26 ? 20 : e->ver == 29 || e->ver == 36
+           ? 29 : e->ver == 50 ? 50 : 0;
+}
 
 /* ------------------------------------------------------------------ */
 /* Reading                                                             */
@@ -102,101 +126,315 @@ static uint32_t rar_sum13(uint32_t sum, const uint8_t *p, int32_t n)
     return v;
 }
 
-/* The member at `at`, passing over the blocks that are none, the one with
- * a Macintosh file's type excepted: that is the member's before it, `last`.
- * UNC_ERR_FORMAT at the end of the archive. *next is what follows it. */
-static int rar_member(Rar *r, uint32_t at, RarMember *e, RarMember *last,
-                      uint32_t *next)
+/* A password for an AES key, asked for again while the archive can tell it is
+ * wrong. */
+static int rar_unlock(Rar *r, int slot, const RarSeal *seal, int five,
+                      int salted, int again)
+{
+    UncCtx *c = r->c;
+    uint32_t i;
+    int err;
+
+    if (!r->aes) {
+        r->aes = (RarAes *)unc_alloc(c->al, (uint32_t)sizeof *r->aes);
+        if (!r->aes) return UNC_ERR_MEM;
+        for (i = 0; i < sizeof *r->aes; i++) ((uint8_t *)r->aes)[i] = 0;
+    }
+    for (;;) {
+        if ((err = unc_password(c, again)) != UNC_OK) return err;
+        if (again) r->aes->s[0].set = r->aes->s[1].set = 0;
+        err = five ? unc_rar5_key(r->aes, slot, c->pw, c->pwlen, seal, &c->ps)
+                   : unc_rar3_key(r->aes, slot, c->pw, c->pwlen, seal, salted,
+                                  &c->ps);
+        if (err == UNC_OK && r->keyed == 0) r->keyed = 1;
+        if (err == UNC_OK && five && (seal->how & RAR_CHECKED)) r->keyed = 2;
+        if (err != UNC_ERR_PASSWORD) return err;
+        again = 1;
+    }
+}
+
+/* The header at `at` into r->h, in clear: `*k` bytes of it are there, it is
+ * `*size` long, and `*disk` in the file. */
+static int rar_load(Rar *r, uint32_t at, uint32_t *k, uint32_t *size,
+                    uint32_t *disk)
 {
     uint8_t *h = r->h;
-    uint32_t left, n, k, add;
+    uint32_t left = r->size - at, pre = 0, n, m;
+    RarSpan v;
+    int err, i, again = 0;
+
+    if (r->m.sealed) pre = r->m.five ? 16 : 8;
+    if (left < pre + 7) return UNC_ERR_TRUNCATED;
+retry:
+    if (pre) {
+        RarSeal t;
+        uint8_t iv[16];
+        RarSlot *s;
+        if (left < pre + 16) return UNC_ERR_TRUNCATED;
+        if ((err = rar_get(r, at, iv, (int32_t)pre)) != UNC_OK) return err;
+        if (!r->m.five) for (i = 0; i < 16; i++) t.salt[i] = i < 8 ? iv[i] : 0;
+        err = rar_unlock(r, RAR_HEAD, r->m.five ? &r->seal : &t, r->m.five, 1,
+                         again);
+        if (err != UNC_OK) return err;
+        s = &r->aes->s[RAR_HEAD];
+        for (i = 0; i < 16; i++) s->iv[i] = r->m.five ? iv[i] : s->iv0[i];
+        if ((err = rar_get(r, at + pre, h, 16)) != UNC_OK) return err;
+        unc_rar_aes(r->aes, RAR_HEAD, h, 16);
+        m = 16;
+    } else {
+        m = left < RAR_HDR_MAX ? left : RAR_HDR_MAX;
+        if ((err = rar_get(r, at, h, (int32_t)m)) != UNC_OK) return err;
+    }
+    if (r->m.old) {
+        *k = m;
+        *size = *disk = m >= 12 ? unc_get_u16le(h + 10) : 0;
+        return UNC_OK;
+    }
+    if (r->m.five) {
+        v.p = h + 4;
+        v.end = h + 7;
+        v.big = v.bad = 0;
+        n = unc_rar_vint(&v);
+        if (v.bad || n == 0) { err = UNC_ERR_CORRUPT; goto wrong; }
+        n += (uint32_t)(v.p - h);
+    } else {
+        n = unc_get_u16le(h + 5);
+        if (n < 7) { err = UNC_ERR_CORRUPT; goto wrong; }
+    }
+    if (pre) {
+        uint32_t whole = (n + 15) & ~15u;
+        if (whole > left - pre) { err = UNC_ERR_TRUNCATED; goto wrong; }
+        *disk = pre + whole;
+        m = whole < RAR_HDR_MAX ? whole : RAR_HDR_MAX;
+        if (m > 16) {
+            err = rar_get(r, at + pre + 16, h + 16, (int32_t)m - 16);
+            if (err != UNC_OK) return err;
+            unc_rar_aes(r->aes, RAR_HEAD, h + 16, m - 16);
+        }
+        /* The header's own checksum is what tells 3.0's password, so one too
+         * long to check is a wrong password's until one has been right. */
+        if (n > m) { err = UNC_ERR_UNSUPPORTED; goto wrong; }
+        if (!(r->m.five
+                ? (unc_crc32(UNC_CRC32_INIT, h + 4, (int32_t)n - 4) ^
+                   0xFFFFFFFFu) == unc_get_u32le(h)
+                : ((unc_crc32(UNC_CRC32_INIT, h + 2, (int32_t)n - 2) ^
+                    0xFFFFu) & 0xFFFFu) == unc_get_u16le(h))) {
+            err = UNC_ERR_CORRUPT;
+            goto wrong;
+        }
+        r->keyed = 2;
+    } else {
+        if (n > left) return UNC_ERR_TRUNCATED;
+        *disk = n;
+    }
+    *k = m < n ? m : n;
+    /* What MacRAR adds lies behind its header, in clear. */
+    if (!pre && !r->m.five) *k = m;
+    *size = n;
+    return UNC_OK;
+wrong:
+    if (!pre || r->keyed == 2) return err;
+    again = 1;
+    goto retry;
+}
+
+static void rar_blank(RarMember *e)
+{
+    uint8_t *p = (uint8_t *)e;
+    uint32_t i;
+    for (i = 0; i < sizeof *e; i++) p[i] = 0;
+}
+
+/* A member of the 1.5 container, whose `k` bytes are at `h`. */
+static int rar_member15(const uint8_t *h, uint32_t k, uint32_t n, RarMember *e)
+{
+    uint32_t ck, at = 32, i;
+
+    if (n < 32 || k < 32) return UNC_ERR_CORRUPT;
+    e->pack = unc_get_u32le(h + 7);
+    e->size = unc_get_u32le(h + 11);
+    e->host = h[15];
+    e->sum = unc_get_u32le(h + 16);
+    e->sums = RAR_CRC;
+    i = unc_get_u32le(h + 20);
+    e->date = unc_dos_to_mac(i >> 16, i & 0xFFFFu);
+    e->ver = h[24];
+    e->method = (uint8_t)(h[25] - 0x30);
+    e->nlen = unc_get_u16le(h + 26);
+    e->attr = h[28];
+    e->mode = unc_get_u16le(h + 28);
+    e->flags = h[3];
+    e->dict = 0x10000u << ((h[3] >> 5) & 7u);
+    /* 2.0 has a dictionary size that says folder; 1.5 went by the DOS
+     * attribute. */
+    e->dir = (h[3] & 0xE0u) == 0xE0u ||
+             (e->ver < 20 && e->host == 0 && (e->attr & 0x10u));
+    if (e->ver < 20) e->dict = 0x10000u;
+    if (h[4] & 0x01u) {                 /* the lengths' high halves */
+        at = 40;
+        if (n < 40 || k < 40) return UNC_ERR_CORRUPT;
+        e->huge = unc_get_u32le(h + 32) || unc_get_u32le(h + 36);
+    }
+    e->name = h + at;
+    if (at + e->nlen > n) return UNC_ERR_CORRUPT;
+    if (at + e->nlen > k) return UNC_ERR_UNSUPPORTED;
+    /* The header's own sum, 16 bits of a CRC-32, stops short of a
+     * comment. */
+    ck = (e->flags & RAR_COMMENT) || n > k ? at + e->nlen : n;
+    if (((unc_crc32(UNC_CRC32_INIT, h + 2, (int32_t)ck - 2) ^ 0xFFFFu) &
+         0xFFFFu) != unc_get_u16le(h))
+        return UNC_ERR_CORRUPT;
+    at += e->nlen;
+    if ((h[4] & 0x04u) && at + 8 <= n && at + 8 <= k) {
+        for (i = 0; i < 8; i++) e->seal.salt[i] = h[at + i];
+        e->salted = 1;
+    }
+    if (h[4] & 0x02u) {
+        for (i = 0; i < e->nlen && e->name[i]; i++) ;
+        if (i == e->nlen) e->utf8 = 1;
+        else e->wide = 1;
+    }
+    return UNC_OK;
+}
+
+/* The member at `at`, passing over the blocks that are none, the one with
+ * a Macintosh file's type excepted: that is the member's before it, `last`.
+ * With `cmt`, the archive's comment will do too, if no member comes first.
+ * UNC_ERR_FORMAT at the end of the archive. *next is what follows it. */
+static int rar_find(Rar *r, uint32_t at, RarMember *e, RarMember *last,
+                    uint32_t *next, int cmt)
+{
+    uint8_t *h = r->h;
+    uint32_t left, n, k, disk, add;
     int err, i;
 
     for (;;) {
         if (at >= r->size) return UNC_ERR_FORMAT;
         left = r->size - at;
-        k = left < RAR_HDR_MAX ? left : RAR_HDR_MAX;
-        if (left < 7) return UNC_ERR_TRUNCATED;
-        if ((err = rar_get(r, at, h, (int32_t)k)) != UNC_OK) return err;
-        e->meta = 0;
+        if ((err = rar_load(r, at, &k, &n, &disk)) != UNC_OK) return err;
+        rar_blank(e);
         if (r->m.old) {
             if (k < 21) return UNC_ERR_TRUNCATED;
-            n = unc_get_u16le(h + 10);
             e->pack = unc_get_u32le(h);
             e->size = unc_get_u32le(h + 4);
             e->sum = unc_get_u16le(h + 8);
-            e->date = unc_get_u32le(h + 12);
+            e->sums = RAR_CRC;
+            add = unc_get_u32le(h + 12);
+            e->date = unc_dos_to_mac(add >> 16, add & 0xFFFFu);
             e->attr = h[16];
             e->flags = h[17];
             e->ver = 13;
             e->nlen = h[19];
             e->method = h[20];
-            e->host = 0;
             e->dict = 0x10000u;
             e->dir = (e->attr & 0x10u) != 0;
-            r->name = h + 21;
+            e->name = h + 21;
             if (n < 21u + e->nlen || 21u + e->nlen > k || e->method > 5)
                 return n > left ? UNC_ERR_TRUNCATED : UNC_ERR_CORRUPT;
             if (n > left) return UNC_ERR_TRUNCATED;
             break;
         }
-        n = unc_get_u16le(h + 5);
-        if (n < 7) return UNC_ERR_CORRUPT;
-        if (n > left) return UNC_ERR_TRUNCATED;
-        if (h[2] == 0x7B) return UNC_ERR_FORMAT;
         add = 0;
-        if ((h[4] & 0x80u) || h[2] == 0x74) {
-            if (n < 11) return UNC_ERR_CORRUPT;
-            add = unc_get_u32le(h + 7);
-        }
-        if (h[2] == 0x74) {
-            uint32_t ck;
-            if (n < 32) return UNC_ERR_CORRUPT;
-            e->pack = add;
-            e->size = unc_get_u32le(h + 11);
-            e->host = h[15];
-            e->sum = unc_get_u32le(h + 16);
-            e->date = unc_get_u32le(h + 20);
-            e->ver = h[24];
-            e->method = (uint8_t)(h[25] - 0x30);
-            e->nlen = unc_get_u16le(h + 26);
-            e->attr = h[28];
-            e->flags = h[3];
-            e->dict = 0x10000u << ((h[3] >> 5) & 7u);
-            /* 2.0 has a dictionary size that says folder; 1.5 went by the
-             * DOS attribute. */
-            e->dir = (h[3] & 0xE0u) == 0xE0u ||
-                     (e->ver < 20 && e->host == 0 && (e->attr & 0x10u));
-            if (e->ver < 20) e->dict = 0x10000u;
-            r->name = h + 32;
-            if (32u + e->nlen > n) return UNC_ERR_CORRUPT;
-            if (32u + e->nlen > k) return UNC_ERR_UNSUPPORTED;
-            /* The header's own sum, 16 bits of a CRC-32, stops short of a
-             * comment. */
-            ck = (e->flags & RAR_COMMENT) || n > k ? 32u + e->nlen : n;
-            if (((unc_crc32(UNC_CRC32_INIT, h + 2, (int32_t)ck - 2) ^
-                  0xFFFFu) & 0xFFFFu) != unc_get_u16le(h))
-                return UNC_ERR_CORRUPT;
-            break;
-        }
-        /* MacRAR's: type and creator, low byte first; behind them, for the
-         * last member of a file, Finder flags and place among 19 bytes. */
-        if (h[2] == 0x77 && last && n >= 22 && unc_get_u16le(h + 11) == 0x0102) {
-            for (i = 0; i < 4; i++) {
-                last->type[i] = h[17 - i];
-                last->creator[i] = h[21 - i];
+        if (r->m.five) {
+            uint32_t type, flags, extra = 0;
+            RarSpan v;
+            v.p = h + 4;
+            v.end = h + k;
+            v.big = v.bad = 0;
+            (void)unc_rar_vint(&v);
+            type = unc_rar_vint(&v);
+            flags = unc_rar_vint(&v);
+            if (flags & 1) extra = unc_rar_vint(&v);
+            if (flags & 2) add = unc_rar_vint(&v);
+            if (v.bad) return UNC_ERR_CORRUPT;
+            if (type == 5) return UNC_ERR_FORMAT;
+            if (type == 2 || (type == 3 && cmt)) {
+                if (n > k) return UNC_ERR_UNSUPPORTED;
+                if ((unc_crc32(UNC_CRC32_INIT, h + 4, (int32_t)n - 4) ^
+                     0xFFFFFFFFu) != unc_get_u32le(h)) return UNC_ERR_CORRUPT;
+                err = unc_rar5_member(&v, flags, extra, e);
+                if (err != UNC_OK) return err;
+                e->pack = add;
+                if (add == 0xFFFFFFFFu) e->huge = 1;
+                if (type == 2 || (e->nlen == 3 && e->name[0] == 'C' &&
+                                  e->name[1] == 'M' && e->name[2] == 'T')) {
+                    n = disk;
+                    e->meta = (uint8_t)(type == 3);
+                    break;
+                }
             }
-            last->meta = 1;
-            if (add >= 8 && n + 8 <= k) {
-                for (i = 0; i < 6; i++) last->finfo[i] = h[n + 2 + (uint32_t)i];
-                last->meta = 2;
+        } else {
+            if (h[2] == 0x7B) return UNC_ERR_FORMAT;
+            if ((h[4] & 0x80u) || h[2] == 0x74) {
+                if (n < 11) return UNC_ERR_CORRUPT;
+                add = unc_get_u32le(h + 7);
+            }
+            if (h[2] == 0x74 || (h[2] == 0x7A && cmt && n >= 35 &&
+                                 h[32] == 'C' && h[33] == 'M' && h[34] == 'T')) {
+                if ((err = rar_member15(h, k, n, e)) != UNC_OK) return err;
+                e->meta = (uint8_t)(h[2] == 0x7A);
+                n = disk;
+                break;
+            }
+            /* MacRAR's: type and creator, low byte first; behind them, for the
+             * last member of a file, Finder flags and place among 19 bytes. */
+            if (h[2] == 0x77 && last && n >= 22 && k >= 22 &&
+                unc_get_u16le(h + 11) == 0x0102) {
+                for (i = 0; i < 4; i++) {
+                    last->type[i] = h[17 - i];
+                    last->creator[i] = h[21 - i];
+                }
+                last->meta = 1;
+                if (add >= 8 && n + 8 <= k) {
+                    for (i = 0; i < 6; i++) last->finfo[i] = h[n + 2 + (uint32_t)i];
+                    last->meta = 2;
+                }
             }
         }
-        if (add > left - n) return UNC_ERR_TRUNCATED;
-        at += n + add;
+        if (add > left - disk) return UNC_ERR_TRUNCATED;
+        at += disk + add;
     }
     e->at = at + n;
     *next = e->pack > left - n ? r->size : e->at + e->pack;
+    return UNC_OK;
+}
+
+static int rar_member(Rar *r, uint32_t at, RarMember *e, RarMember *last,
+                      uint32_t *next)
+{
+    return rar_find(r, at, e, last, next, 0);
+}
+
+/* The container of the file or part in hand. RAR 5's encrypted headers come
+ * behind a block that says so, and only then is the archive's own there. */
+static int rar_open(Rar *r)
+{
+    uint32_t k, n, disk, type, flags;
+    RarSpan v;
+    int err = unc_rar_main(rar_get, r, r->size, &r->m);
+
+    if (err != UNC_OK || !r->m.five || !r->m.sealed) return err;
+    r->m.sealed = 0;
+    if ((err = rar_load(r, r->m.next, &k, &n, &disk)) != UNC_OK) return err;
+    v.p = r->h + 4;
+    v.end = r->h + k;
+    v.big = v.bad = 0;
+    for (n = 0; n < 3; n++) (void)unc_rar_vint(&v);
+    if ((err = unc_rar_seal(&v, &r->seal, 0)) != UNC_OK) return err;
+    r->m.next += disk;
+    r->m.sealed = 1;
+    if ((err = rar_load(r, r->m.next, &k, &n, &disk)) != UNC_OK) return err;
+    v.p = r->h + 4;
+    v.end = r->h + k;
+    (void)unc_rar_vint(&v);
+    type = unc_rar_vint(&v);
+    flags = unc_rar_vint(&v);
+    if (type != 1) return UNC_ERR_CORRUPT;
+    if (flags & 1) (void)unc_rar_vint(&v);
+    if (flags & 2) (void)unc_rar_vint(&v);
+    r->m.flags = unc_rar5_flags(unc_rar_vint(&v));
+    if (v.bad) return UNC_ERR_CORRUPT;
+    r->m.next += disk;
     return UNC_OK;
 }
 
@@ -205,9 +443,9 @@ static int rar_turn(Rar *r)
 {
     const UncSegMap *m = r->seg;
     RarMain old = r->m;
-    RarMember e;
+    RarMember *e = &r->ahead;
     uint32_t next;
-    int err;
+    int err, i;
 
     r->more = 0;
     r->lost = UNC_ERR_SEGMENTED;
@@ -216,18 +454,20 @@ static int rar_turn(Rar *r)
         return r->lost = err;
     r->before += r->size;
     r->size = m->part_size(m->ctx, ++r->part);
-    err = unc_rar_main(rar_get, r, r->size, &r->m);
-    if (err == UNC_OK && r->m.old != old.old) err = UNC_ERR_CORRUPT;
-    if (err == UNC_OK) err = rar_member(r, r->m.next, &e, NULL, &next);
-    if (err == UNC_OK && !(e.flags & RAR_BEFORE)) err = UNC_ERR_CORRUPT;
+    err = rar_open(r);
+    if (err == UNC_OK && (r->m.old != old.old || r->m.five != old.five))
+        err = UNC_ERR_CORRUPT;
+    if (err == UNC_OK) err = rar_member(r, r->m.next, e, NULL, &next);
+    if (err == UNC_OK && !(e->flags & RAR_BEFORE)) err = UNC_ERR_CORRUPT;
     if (err != UNC_OK)
         return r->lost = err == UNC_ERR_IO ? err : UNC_ERR_CORRUPT;
-    r->left = e.pack;
-    r->more = e.flags & RAR_AFTER;
-    r->sum = e.sum;
+    r->left = e->pack;
+    r->more = e->flags & RAR_AFTER;
+    r->sum = e->sum;
+    for (i = 0; i < 32; i++) r->hash[i] = e->hash[i];
     r->at = next;
     r->lost = UNC_OK;
-    return rar_seek(r, e.at);
+    return rar_seek(r, e->at);
 }
 
 /* UncIO.read over the packed bytes. Fills what it is given, across parts,
@@ -252,7 +492,8 @@ static int32_t rar_pull(void *ctx, void *buf, int32_t len)
         got += n;
         r->left -= (uint32_t)n;
     }
-    if (r->crypt) unc_rar_decrypt(r->key, p, (uint32_t)got);
+    if (r->crypt == RARC_OLD) unc_rar_decrypt(r->key, p, (uint32_t)got);
+    else if (r->crypt) unc_rar_aes(r->aes, RAR_DATA, p, (uint32_t)got);
     return got;
 }
 
@@ -260,23 +501,37 @@ static int32_t rar_pull(void *ctx, void *buf, int32_t len)
 /* A member's bytes                                                    */
 /* ------------------------------------------------------------------ */
 
-/* A window of at least `need` bytes and the state `ver` decodes with. */
+static void rar_free3(RarLz *z)
+{
+    if (!z->m3) return;
+    unc_free(z->al, z->m3->arena);
+    unc_free(z->al, z->m3->model);
+    unc_free(z->al, z->m3);
+    z->m3 = NULL;
+}
+
+/* A window of at least `need` bytes and the state `e` is decoded with. */
 static int rar_room(Rar *r, const RarMember *e, uint32_t need)
 {
     RarLz *z = &r->z;
     UncAlloc *al = r->c->al;
+    int m = rar_method(e);
 
-    if (e->ver < 20 && !z->m15) {
-        unc_free(al, z->m20);
-        z->m20 = NULL;
-        if (!(z->m15 = (Rar15 *)unc_alloc(al, (uint32_t)sizeof *z->m15)))
-            return UNC_ERR_MEM;
-    } else if (e->ver >= 20 && !z->m20) {
-        unc_free(al, z->m15);
-        z->m15 = NULL;
-        if (!(z->m20 = (Rar20 *)unc_alloc(al, (uint32_t)sizeof *z->m20)))
-            return UNC_ERR_MEM;
+    if (m != 15) { unc_free(al, z->m15); z->m15 = NULL; }
+    if (m != 20) { unc_free(al, z->m20); z->m20 = NULL; }
+    if (m != 29) rar_free3(z);
+    if (m != 50) { unc_free(al, z->m5); z->m5 = NULL; }
+    if (m == 15 && !z->m15) z->m15 = (Rar15 *)unc_alloc(al, (uint32_t)sizeof *z->m15);
+    if (m == 20 && !z->m20) z->m20 = (Rar20 *)unc_alloc(al, (uint32_t)sizeof *z->m20);
+    if (m == 50 && !z->m5) z->m5 = (Rar5 *)unc_alloc(al, (uint32_t)sizeof *z->m5);
+    if (m == 29 && !z->m3) {
+        z->m3 = (Rar3 *)unc_alloc(al, (uint32_t)sizeof *z->m3);
+        if (z->m3) { z->m3->model = NULL; z->m3->arena = NULL; }
     }
+    if (m >= 29 && !z->f)
+        z->f = (RarFilter *)unc_alloc(al, RAR_FILTERS * (uint32_t)sizeof *z->f);
+    if (!(z->m15 || z->m20 || z->m3 || z->m5) || (m >= 29 && !z->f))
+        return UNC_ERR_MEM;
     if (z->cap < need) {
         unc_free(al, z->win);
         z->cap = 0;
@@ -298,14 +553,14 @@ static int rar_chained(const Rar *r, const RarMember *e)
 static uint32_t rar_window(Rar *r, const RarMember *e, uint32_t next)
 {
     uint32_t sum = e->size, need = RAR_WIN_MIN;
-    RarMember f;
+    RarMember *f = &r->ahead;
 
     if (r->m.flags & RAR_SOLID) {
         if (r->seg) sum = e->dict;
         while (sum < e->dict &&
-               rar_member(r, next, &f, NULL, &next) == UNC_OK) {
-            if (f.ver >= 20 && !(f.flags & RAR_CHAIN)) break;
-            sum = f.size > e->dict ? e->dict : sum + f.size;
+               rar_member(r, next, f, NULL, &next) == UNC_OK) {
+            if (f->ver >= 20 && !(f->flags & RAR_CHAIN)) break;
+            sum = f->size > e->dict ? e->dict : sum + f->size;
         }
     }
     if (sum > e->dict) sum = e->dict;
@@ -317,6 +572,7 @@ static uint32_t rar_window(Rar *r, const RarMember *e, uint32_t next)
 static int rar_start(Rar *r, const RarMember *e)
 {
     RarLz *z = &r->z;
+    int i;
 
     r->left = e->pack;
     r->more = e->flags & RAR_AFTER;
@@ -325,19 +581,28 @@ static int rar_start(Rar *r, const RarMember *e)
         r->left = r->size - e->at;      /* cut short, and in no other part */
         r->more = 0;
     }
-    r->crypt = e->flags & RAR_CRYPT;
-    if (r->crypt) unc_rar_key_member(r->key);
+    for (i = 0; i < 32; i++) r->hash[i] = e->hash[i];
+    r->crypt = !(e->flags & RAR_CRYPT) ? RARC_NONE
+               : rar_method(e) < 29 ? RARC_OLD : RARC_AES;
+    if (r->crypt == RARC_OLD) {
+        unc_rar_key_member(r->key);
+    } else if (r->crypt) {
+        RarSlot *s = &r->aes->s[RAR_DATA];
+        for (i = 0; i < 16; i++)
+            s->iv[i] = e->ver == 50 ? e->seal.iv[i] : s->iv0[i];
+    }
     unc_bufin_init(&z->in, &r->pio, &r->c->ps, r->iobuf, UNC_IOBUF);
     unc_bitin_init(&z->bi, &z->in);
     z->out = &r->out;
-    z->flushed = z->pos;
+    z->begin = z->flushed = z->pos;
     z->end = z->pos + e->size;
+    z->solid = r->m.flags & RAR_SOLID;
     if (e->ver < 20 && z->m15) unc_rar15_member(z->m15);
     return rar_seek(r, e->at);
 }
 
 /* A chain of its own begins. */
-static void rar_fresh(Rar *r, const RarMember *e)
+static void rar_fresh(Rar *r)
 {
     RarLz *z = &r->z;
     uint8_t *p;
@@ -347,9 +612,13 @@ static void rar_fresh(Rar *r, const RarMember *e)
     z->tables = 0;
     r->chain = 1;
     r->broken = UNC_OK;
-    if (e->ver < 20) {
+    if (z->m15) {
         unc_rar15_reset(z->m15);
-    } else {
+    } else if (z->m3) {
+        for (i = 0; i < sizeof z->m3->len; i++) z->m3->len[i] = 0;
+        z->m3->escape = 2;
+        z->m3->progs = z->m3->prog = z->m3->ppm = z->m3->begun = 0;
+    } else if (z->m20) {
         p = (uint8_t *)z->m20;
         for (i = 0; i < sizeof *z->m20; i++) p[i] = 0;
     }
@@ -357,8 +626,10 @@ static void rar_fresh(Rar *r, const RarMember *e)
 
 static int rar_run(Rar *r, const RarMember *e, uint32_t goal)
 {
-    int err = e->ver < 20 ? unc_rar15_run(&r->z, goal)
-                          : unc_rar20_run(&r->z, goal);
+    int m = rar_method(e);
+    int err = m == 15 ? unc_rar15_run(&r->z, goal)
+              : m == 20 ? unc_rar20_run(&r->z, goal)
+              : m == 29 ? unc_rar3_run(&r->z) : unc_rar5_run(&r->z);
     return r->lost != UNC_OK ? r->lost : err;
 }
 
@@ -382,17 +653,62 @@ static int rar_stored(Rar *r, uint32_t n)
 
 static uint32_t rar_sum0(const Rar *r) { return r->m.old ? 0 : UNC_CRC32_INIT; }
 
-static void rar_out(Rar *r, UncFork fork, int write)
+/* A sink that hashes what goes by: `write` in `out` is set whatever the
+ * caller wants, and `wanted` keeps that. */
+static int rar_hashed(void *ctx, UncFork fork, const void *p, int32_t n)
 {
-    unc_fork_out(&r->out, r->c, fork, write && !r->c->opt.test_only,
-                 r->m.old ? rar_sum13 : UNC_CK_CRC32, r->stage, UNC_STAGE);
-    r->out.crc32 = rar_sum0(r);
+    Rar *r = (Rar *)ctx;
+    const UncSink *s = r->c->sink;
+    unc_rar_blake_add(&r->hash2->b, (const uint8_t *)p, (uint32_t)n);
+    return r->hash2->wanted ? s->write(s->ctx, fork, p, n) : 0;
 }
 
-static int rar_checks(const Rar *r)
+static int rar_out(Rar *r, const RarMember *e, UncFork fork, int write)
 {
-    return r->m.old ? r->out.crc32 == r->sum
-                    : (r->out.crc32 ^ 0xFFFFFFFFu) == r->sum;
+    UncCtx *c = r->c;
+    write = write && !c->opt.test_only;
+    if (e->sums == RAR_BLAKE) {
+        RarHash *h = r->hash2;
+        if (!h) h = r->hash2 = (RarHash *)unc_alloc(c->al, (uint32_t)sizeof *h);
+        if (!h) return UNC_ERR_MEM;
+        unc_rar_blake_init(&h->b);
+        h->c = *c;
+        h->s = *c->sink;
+        h->s.ctx = r;
+        h->s.write = rar_hashed;
+        h->c.sink = &h->s;
+        h->wanted = (uint8_t)write;
+        c = &h->c;
+        write = 1;
+    }
+    unc_fork_out(&r->out, c, fork, write,
+                 r->m.old ? rar_sum13 : UNC_CK_CRC32, r->stage, UNC_STAGE);
+    r->out.crc32 = rar_sum0(r);
+    return UNC_OK;
+}
+
+static int rar_checks(Rar *r, const RarMember *e)
+{
+    uint8_t sum[32];
+    uint32_t v = r->out.crc32 ^ 0xFFFFFFFFu;
+    int i, tweak = r->crypt == RARC_AES && e->ver == 50 &&
+                   (e->seal.how & RAR_TWEAKED);
+
+    if (r->m.old) return r->out.crc32 == r->sum;
+    if (e->sums & RAR_CRC) {
+        if (tweak) {
+            for (i = 0; i < 4; i++) sum[i] = (uint8_t)(v >> (8 * i));
+            unc_rar5_sum(r->aes, RAR_DATA, sum, 4);
+            v = unc_get_u32le(sum);
+        }
+        return v == r->sum;
+    }
+    /* None at all: a folder's or an empty file's. */
+    if (!(e->sums & RAR_BLAKE)) return e->size == 0;
+    unc_rar_blake_end(&r->hash2->b, sum);
+    if (tweak) unc_rar5_sum(r->aes, RAR_DATA, sum, 32);
+    for (i = 0; i < 32 && sum[i] == r->hash[i]; i++) ;
+    return i == 32;
 }
 
 /* A key that has never been right is what is wrong first. */
@@ -410,11 +726,12 @@ static int rar_finish(Rar *r, const RarMember *e)
     if (e->method == 0) {
         err = rar_stored(r, e->size);
     } else {
-        err = rar_run(r, e, r->z.end);
-        if (err == UNC_OK) err = unc_rar_flush(&r->z);
+        int m = rar_method(e);
+        err = e->size || (m >= 29 && e->pack) ? rar_run(r, e, r->z.end) : UNC_OK;
+        if (err == UNC_OK && m < 29) err = unc_rar_flush(&r->z);
         /* A 2.0 chain's codes may be renewed after a member's last byte.
          * Seven bytes at least say there is more than the end's padding. */
-        if (err == UNC_OK && e->ver >= 20 && (r->m.flags & RAR_SOLID) &&
+        if (err == UNC_OK && m == 20 && (r->m.flags & RAR_SOLID) &&
             !r->crypt && r->z.in.len - r->z.in.pos >= 7) {
             Rar20 *s = r->z.m20;
             int32_t v = unc_canon_decode(&s->code[s->sound ? s->ch : 0],
@@ -427,7 +744,7 @@ static int rar_finish(Rar *r, const RarMember *e)
     if (err != UNC_OK) return err;
     /* The last piece's header is where the sum is. */
     while (r->more) if ((err = rar_turn(r)) != UNC_OK) return err;
-    if (rar_checks(r)) {
+    if (rar_checks(r, e)) {
         if (r->crypt) r->keyed = 2;
         return UNC_OK;
     }
@@ -443,28 +760,40 @@ static int rar_finish(Rar *r, const RarMember *e)
 static int rar_password(Rar *r, const RarMember *e)
 {
     UncCtx *c = r->c;
-    uint32_t hold = c->ps.done;
     int kind = e->ver < 15 ? 13 : e->ver < 20 ? 15 : 20, err, again = 0;
+    int m = rar_method(e);
 
-    if (!r->key && !(r->key = (RarKey *)unc_alloc(c->al, (uint32_t)sizeof *r->key)))
+    /* 5.0 nearly always says itself whether a password is right. */
+    if (m == 50) {
+        err = rar_unlock(r, RAR_DATA, &e->seal, 1, 1, 0);
+        if (err != UNC_OK || r->keyed == 2) return err;
+    }
+    if (m < 29 && !r->key && !(r->key = (RarKey *)unc_alloc(c->al, (uint32_t)sizeof *r->key)))
         return UNC_ERR_MEM;
     for (;;) {
-        if ((err = unc_password(c, again)) != UNC_OK) return err;
+        if (m >= 29) {
+            err = rar_unlock(r, RAR_DATA, &e->seal, m == 50, e->salted, again);
+            if (err != UNC_OK || r->keyed == 2) return err;
+        } else {
+            if ((err = unc_password(c, again)) != UNC_OK) return err;
+            unc_rar_key(r->key, kind, c->pw, c->pwlen);
+        }
         again = 1;
-        unc_rar_key(r->key, kind, c->pw, c->pwlen);
         r->keyed = 1;
         if ((e->flags & (RAR_BEFORE | RAR_AFTER)) || rar_chained(r, e) ||
             e->pack > r->size - e->at)
             return UNC_OK;
         if (e->pack > 0x8000u && (e->method == 0 || e->ver < 20))
             return UNC_OK;
-        rar_out(r, UNC_FORK_DATA, 0);
-        if (e->method) rar_fresh(r, e);
+        if (e->sums == RAR_BLAKE) return UNC_OK;
+        if ((err = rar_out(r, e, UNC_FORK_DATA, 0)) != UNC_OK) return err;
+        if (e->method) rar_fresh(r);
         if ((err = rar_start(r, e)) != UNC_OK) return err;
-        c->ps.hold++;
-        err = e->pack > 0x8000u ? unc_rar20_tables(&r->z) : rar_finish(r, e);
-        c->ps.hold--;
-        c->ps.done = hold;
+        unc_trial(&c->ps, e->pack);
+        err = e->pack <= 0x8000u ? rar_finish(r, e)
+              : m == 20 ? unc_rar20_tables(&r->z)
+              : m == 29 ? unc_rar3_tables(&r->z) : UNC_OK;
+        unc_trial_end(&c->ps);
         r->chain = 0;
         if (err == UNC_OK) return UNC_OK;
         if (unc_fatal(err) || err == UNC_ERR_MEM) return err;
@@ -476,7 +805,8 @@ static int rar_ready(Rar *r, const RarMember *e, uint32_t next)
 {
     int err, chained = rar_chained(r, e);
 
-    if (e->method > 5 || (e->method && e->ver > 20 && e->ver != 26) ||
+    if (e->method > 5 || (e->method && !rar_method(e)) || e->huge || e->link ||
+        (!e->method && (e->flags & RAR_CRYPT) && !rar_method(e)) ||
         (e->flags & RAR_BEFORE))
         return e->flags & RAR_BEFORE ? UNC_ERR_SEGMENTED : UNC_ERR_UNSUPPORTED;
     if (e->method) {
@@ -487,16 +817,25 @@ static int rar_ready(Rar *r, const RarMember *e, uint32_t next)
                 r->chain = 1;           /* what leans on it fails with it */
                 return r->broken = err;
             }
-        } else if (e->ver < 20 ? !r->z.m15 : !r->z.m20) {
-            return UNC_ERR_CORRUPT;
+        } else {
+            const RarLz *z = &r->z;
+            int m = rar_method(e);
+            if (!(m == 15 ? z->m15 != NULL : m == 20 ? z->m20 != NULL
+                  : m == 29 ? z->m3 != NULL : z->m5 != NULL))
+                return UNC_ERR_CORRUPT;
         }
     }
-    if ((e->flags & RAR_CRYPT) && !r->keyed &&
-        (err = rar_password(r, e)) != UNC_OK) {
-        r->chain = 1;
-        return r->broken = err;
+    if (e->flags & RAR_CRYPT) {
+        err = !r->keyed ? rar_password(r, e)
+              : rar_method(e) >= 29
+              ? rar_unlock(r, RAR_DATA, &e->seal, e->ver == 50, e->salted, 0)
+              : UNC_OK;
+        if (err != UNC_OK) {
+            r->chain = 1;
+            return r->broken = err;
+        }
     }
-    if (e->method && !chained) rar_fresh(r, e);
+    if (e->method && !chained) rar_fresh(r);
     return rar_start(r, e);
 }
 
@@ -542,13 +881,14 @@ static void rar_path(const Rar *r, const RarMember *e, UncEntryInfo *info,
 
     for (i = 0; i <= e->nlen; i++) {
         uint8_t b = i < e->nlen ? r->keep[i] : 0;
-        if (i == e->nlen || b == '\\' || (b == '/' && e->host != 4)) {
+        if (i == e->nlen || (b == '\\' && e->ver != 50) ||
+            (b == '/' && e->host != 4)) {
             if (i == e->nlen && !leaf) return;
             if (n) unc_entry_path_append(info, part, n);
             n = 0;
             continue;
         }
-        if (b >= 0x80 && e->host < 3) b = rar_dos[b - 0x80];
+        if (b >= 0x80 && e->host < 3 && !e->utf8) b = rar_dos[b - 0x80];
         if (n < sizeof part) part[n++] = b;
     }
 }
@@ -558,7 +898,7 @@ static void rar_path(const Rar *r, const RarMember *e, UncEntryInfo *info,
 static int rar_is_fork(const Rar *r, const RarMember *h, uint32_t nlen)
 {
     static const char frk[14] = "Resource.FRK\\";
-    const uint8_t *p = r->name, *name = r->keep;
+    const uint8_t *p = h->name, *name = r->keep;
     uint32_t i, k, at;
     if (h->host != 4 || h->nlen != nlen + 13u) return 0;
     for (i = 0; i < nlen && p[i] == name[i]; i++) ;
@@ -578,13 +918,6 @@ static int rar_is_fork(const Rar *r, const RarMember *h, uint32_t nlen)
 /* ------------------------------------------------------------------ */
 /* The walk                                                            */
 /* ------------------------------------------------------------------ */
-
-typedef struct RarFile {        /* one file: a member or two */
-    RarMember a, b;
-    uint32_t  next;             /* what follows the last of them */
-    int       two;
-    uint8_t   mb[128];          /* a MacBinary member's first bytes */
-} RarFile;
 
 /* Is the member a MacBinary stream? Its first 128 bytes say, which are left
  * in the window, or in the reader's buffer, as if not looked at. */
@@ -606,6 +939,17 @@ static int rar_peek(Rar *r, const RarMember *e, RarFile *f)
     return UNC_OK;
 }
 
+/* 0 to 5 is 1.x's and 2.x's, and what is stored; 6 on, the images of
+ * RARMETH, in pairs: 6 and 7 RAR 3's, 8 and 9 encrypted; 10 to 13 RAR 5's.
+ * The odd one calls the method's image. */
+static uint8_t rar_images(const RarMember *a)
+{
+    int m = rar_method(a), crypt = (a->flags & RAR_CRYPT) != 0;
+    if (m < 29) return a->method;
+    return (uint8_t)((m == 50 ? 10 : 6) + (a->method || a->sums == RAR_BLAKE) +
+                     2 * crypt);
+}
+
 static void rar_info(Rar *r, const RarFile *f, UncEntryInfo *e)
 {
     const RarMember *a = &f->a, *m = f->two && f->b.meta ? &f->b : a;
@@ -614,10 +958,13 @@ static void rar_info(Rar *r, const RarFile *f, UncEntryInfo *e)
     unc_entry_clear(e);
     rar_path(r, a, e, 1);
     e->is_dir = a->dir;
-    e->mod_date = unc_dos_to_mac(a->date >> 16, a->date & 0xFFFFu);
+    e->name_utf8 = a->utf8;
+    e->mod_date = a->date;
     if (a->host < 3)
         e->locked = (a->attr & 1u) ? UNC_LOCK_YES : UNC_LOCK_NO;
-    e->method_data = a->method;
+    /* What the release reads to keep the images an archive needs
+     * (src/unc_images.h, RARMETH). */
+    e->method_data = rar_images(a);
     if (a->dir) return;
     e->data_size = a->size;
     e->comp_data_size = a->flags & (RAR_BEFORE | RAR_AFTER)
@@ -688,7 +1035,7 @@ static int rar_file(Rar *r, RarFile *f)
     if (look) {
         est = rar_ready(r, a, f->next);
         begun = a;
-        rar_out(r, UNC_FORK_DATA, 1);
+        if (est == UNC_OK) est = rar_out(r, a, UNC_FORK_DATA, 1);
         if (est == UNC_OK && bin && (est = rar_peek(r, a, f)) == UNC_OK)
             (void)rar_macbinary(r, f, &e);
     }
@@ -696,13 +1043,16 @@ static int rar_file(Rar *r, RarFile *f)
     ret = c->sink->begin_entry(c->sink->ctx, &e);
     if (ret < 0) return UNC_ERR_SINK;
     want = ret == 0 && !c->opt.list_only;
-    if (!want) r->out.write = 0;
+    if (!want) {
+        if (a->sums == RAR_BLAKE && r->hash2) r->hash2->wanted = 0;
+        else r->out.write = 0;
+    }
     if (look && est == UNC_OK && (want || (r->m.flags & RAR_SOLID))) {
         est = rar_finish(r, a);
         if (f->two && est == UNC_OK) {
             begun = &f->b;
             est = rar_ready(r, &f->b, f->next);
-            rar_out(r, UNC_FORK_RSRC, want);
+            if (est == UNC_OK) est = rar_out(r, &f->b, UNC_FORK_RSRC, want);
             if (est == UNC_OK) est = rar_finish(r, &f->b);
         }
     }
@@ -727,12 +1077,23 @@ static int rar_comment(Rar *r)
     uint8_t *h = r->h;
     uint32_t at = r->m.base + (r->m.old ? 7u : 20u), n, need = RAR_WIN_MIN;
     RarMember e;
-    int err;
+    int err, late = 0;
 
-    if (!s->comment || !(r->m.flags & 0x02u) || (r->m.old && (r->m.flags & 0x10u)))
+    if (!s->comment) return UNC_OK;
+    rar_blank(&e);
+    if (!r->m.old && !(r->m.flags & 0x02u)) {
+        /* Since RAR 3 it is a block of its own before the first member. */
+        uint32_t next;
+        err = rar_find(r, r->m.next, &e, NULL, &next, 1);
+        if (err != UNC_OK || !e.meta || e.huge || e.size > 0xFFFFu)
+            return err == UNC_ERR_PASSWORD || unc_fatal(err) ? err : UNC_OK;
+        late = 1;
+        n = e.sum;
+        goto ready;
+    }
+    if (!(r->m.flags & 0x02u) || (r->m.old && (r->m.flags & 0x10u)))
         return UNC_OK;
     if (at + 13 > r->m.next || rar_get(r, at, h, 13) != UNC_OK) return UNC_OK;
-    e.flags = 0;
     e.ver = 20;
     if (r->m.old) {
         e.at = at + 2;
@@ -751,10 +1112,14 @@ static int rar_comment(Rar *r)
         e.pack > r->m.next - e.at || (e.method == 0 && e.pack != e.size))
         return UNC_OK;
     n = unc_get_u16le(h + 11);
+ready:
+    if (e.size == 0 || e.method > 5 || !rar_method(&e) || (e.flags & RAR_CRYPT) ||
+        (e.method == 0 && e.pack != e.size))
+        return UNC_OK;
     while (need < e.size) need <<= 1;
     if (rar_room(r, &e, need) != UNC_OK) return UNC_OK;
-    rar_out(r, UNC_FORK_DATA, 0);
-    rar_fresh(r, &e);
+    if (rar_out(r, &e, UNC_FORK_DATA, 0) != UNC_OK) return UNC_OK;
+    rar_fresh(r);
     err = rar_start(r, &e);
     if (err == UNC_OK) {
         if (e.method == 0) {
@@ -767,9 +1132,8 @@ static int rar_comment(Rar *r)
     r->lost = UNC_OK;
     if (err != UNC_OK)
         return unc_fatal(err) ? err : UNC_OK;
-    if (!r->m.old && ((unc_crc32(UNC_CRC32_INIT, z->win, (int32_t)e.size) ^
-                       0xFFFFu) & 0xFFFFu) != n)
-        return UNC_OK;
+    at = unc_crc32(UNC_CRC32_INIT, z->win, (int32_t)e.size) ^ 0xFFFFFFFFu;
+    if (!r->m.old && (late ? at : at & 0xFFFFu) != n) return UNC_OK;
     return s->comment(s->ctx, z->win, (uint16_t)e.size) < 0 ? UNC_ERR_SINK
                                                             : UNC_OK;
 }
@@ -777,35 +1141,56 @@ static int rar_comment(Rar *r)
 static int rar_walk(Rar *r)
 {
     UncCtx *c = r->c;
-    RarFile f;
+    RarFile *f = &r->file;
     uint32_t i, next;
     int err;
 
     r->size = r->seg ? r->seg->part_size(r->seg->ctx, 1) : unc_io_size32(c->io);
     if (r->size == UNC_SIZE_UNKNOWN) return UNC_ERR_IO;
-    err = unc_rar_main(rar_get, r, r->size, &r->m);
+    err = rar_open(r);
     if (err != UNC_OK) return err;
     r->at = r->m.next;
     if ((err = rar_comment(r)) != UNC_OK) return err;
     for (;;) {
-        err = rar_member(r, r->at, &f.a, NULL, &f.next);
+        err = rar_member(r, r->at, &f->a, NULL, &f->next);
         if (err == UNC_ERR_FORMAT) return UNC_OK;
         if (err != UNC_OK) return err;
-        for (i = 0; i < f.a.nlen; i++) r->keep[i] = r->name[i];
-        f.two = 0;
-        if (f.a.host == 4 && !f.a.dir && !(f.a.flags & RAR_AFTER)) {
-            err = rar_member(r, f.next, &f.b, &f.a, &next);
-            if (err == UNC_OK && !(f.b.flags & RAR_BEFORE) &&
-                rar_is_fork(r, &f.b, f.a.nlen)) {
-                RarMember t;
-                f.two = 1;
-                f.next = next;
-                if (!(f.b.flags & RAR_AFTER))
-                    (void)rar_member(r, next, &t, &f.b, &next);
+        i = 0;
+        if (f->a.wide) {
+            /* The plain name, a zero, and what makes it Unicode. */
+            uint32_t n;
+            for (n = 0; f->a.name[n]; n++) ;
+            i = unc_rar_wide(f->a.name, n, f->a.nlen, r->keep, sizeof r->keep);
+            f->a.nlen = (uint16_t)(i ? i : n);
+            f->a.utf8 = i != 0;
+        }
+        /* RAR 3 for Unix wrote UTF-8 and did not say so. */
+        if (!f->a.utf8 && f->a.host == 3 && rar_method(&f->a) >= 29)
+            f->a.utf8 = unc_rar_utf8_is(f->a.name, f->a.nlen);
+        if (f->a.nlen > sizeof r->keep) return UNC_ERR_UNSUPPORTED;
+        if (!i) for (; i < f->a.nlen; i++) r->keep[i] = f->a.name[i];
+        /* A Unix link is a name in place of a file: passed over, as tar's
+         * are. */
+        if ((f->a.host == 3 && (f->a.mode & 0xF000u) == 0xA000u) ||
+            (f->a.link && f->a.link < 4)) {
+            r->at = f->next;
+            r->more = f->a.flags & RAR_AFTER;
+            if ((err = rar_past(r)) != UNC_OK) return err;
+            continue;
+        }
+        f->two = 0;
+        if (f->a.host == 4 && !f->a.dir && !(f->a.flags & RAR_AFTER)) {
+            err = rar_member(r, f->next, &f->b, &f->a, &next);
+            if (err == UNC_OK && !(f->b.flags & RAR_BEFORE) &&
+                rar_is_fork(r, &f->b, f->a.nlen)) {
+                f->two = 1;
+                f->next = next;
+                if (!(f->b.flags & RAR_AFTER))
+                    (void)rar_member(r, next, &r->ahead, &f->b, &next);
             }
         }
-        r->at = f.next;
-        err = rar_file(r, &f);
+        r->at = f->next;
+        err = rar_file(r, f);
         if (err != UNC_OK) return err;
         /* A listed or refused member's bytes count too, a buffer at a time
          * as if read: the host is promised no longer step. */
@@ -836,8 +1221,13 @@ int unc_rar_extract(UncCtx *c)
     err = r->iobuf ? rar_walk(r) : UNC_ERR_MEM;
     unc_free(c->al, r->z.m15);
     unc_free(c->al, r->z.m20);
+    unc_free(c->al, r->z.m5);
+    rar_free3(&r->z);
+    unc_free(c->al, r->z.f);
     unc_free(c->al, r->z.win);
     unc_free(c->al, r->key);
+    unc_free(c->al, r->aes);
+    unc_free(c->al, r->hash2);
     unc_free(c->al, r->iobuf);
     unc_free(c->al, r);
     return err;

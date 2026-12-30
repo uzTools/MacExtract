@@ -26,6 +26,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "macextract.h"
 
 typedef struct { FILE *f; uint32_t size; } ProbeIO;
@@ -58,10 +59,18 @@ static void *p_alloc(void *ctx, uint32_t n) { (void)ctx; return malloc(n); }
 static void  p_free(void *ctx, void *ptr)   { (void)ctx; free(ptr); }
 
 static uint32_t ticks, last_done, max_gap, overrun;
+/* Under -p: ticks that said how far a password is, and whether one went back
+ * within a try (a new one starts at under what the last ended at). */
+static uint32_t keys, key_last, key_tries;
 
 static int p_tick(void *ctx, uint32_t done, uint32_t total)
 {
     (void)ctx;
+    if (total == UNC_PROGRESS_KEY) {            /* no bytes: a key's share */
+        if (!keys++ || done < key_last) key_tries++;
+        key_last = done;
+        return done <= 100;
+    }
     /* How far `done` ever ran past `total`: a pass that reads input the
      * decode proper reads again must not count it twice, or the bar
      * fills early and sits at 100 % (DECISIONS.md 2026-10-09, *the bar
@@ -80,6 +89,13 @@ static int p_tick(void *ctx, uint32_t done, uint32_t total)
 int main(int argc, char **argv)
 {
     int i;
+    static UncOptions opt;      /* zeroed */
+    if (argc > 2 && strcmp(argv[1], "-p") == 0) {
+        opt.password = (const uint8_t *)argv[2];
+        opt.password_len = (uint16_t)strlen(argv[2]);
+        argv += 2;
+        argc -= 2;
+    }
     for (i = 1; i < argc; i++) {
         ProbeIO pio;
         UncIO io;
@@ -104,10 +120,14 @@ int main(int argc, char **argv)
         prog.ctx = NULL; prog.tick = p_tick;
 
         ticks = 0; last_done = 0; max_gap = 0; overrun = 0;
-        ret = unc_extract(&io, &sink, &al, &prog, NULL);
+        keys = key_last = key_tries = 0;
+        ret = unc_extract(&io, &sink, &al, &prog, opt.password ? &opt : NULL);
         printf("%s ret=%d ticks=%lu max_gap=%lu overrun=%lu size=%ld last=%lu\n",
                argv[i], ret, (unsigned long)ticks, (unsigned long)max_gap,
                (unsigned long)overrun, len, (unsigned long)last_done);
+        if (opt.password)
+            printf("  password: %lu ticks, %lu tries\n", (unsigned long)keys,
+                   (unsigned long)key_tries);
         fclose(pio.f);
     }
     return 0;

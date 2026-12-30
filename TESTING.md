@@ -4002,7 +4002,7 @@ The writers are the graders: eleven archives MacRAR 2.5.1 (Mac OS 9 under QEMU,
 `synth_rar.subjects()`, whose bytes are the oracle. Two are sets of four parts,
 opened at each part, short of each, and beside a program of the same name. Then
 ten synthetic archives, RAR 1.3's cipher, every kind of cut, 600 changed bits of
-three archives, wrong passwords, and RAR 3's marker, which must not be claimed.
+three archives, and wrong passwords.
 
 **Shown to fail** (2026-12-30): the prototype's distance table, wrong from
 128 KB up, passed 24 found archives under 100 KB and failed the first large
@@ -4012,6 +4012,20 @@ fault. On the Mac, `interactive.py --named rar` (a set, one floppy or two) and
 `--password-kind rar` (a wrong password, then the right one).
 
 **What it cannot see**: its header says.
+
+## RAR 3 to 7 (`tests/harness/run_rar3.py`, in `ci.sh`)
+
+RAR itself is the grader: 58 archives its Linux programs 3.93, 5.40, 6.24 and
+7.11 packed from the files `tools/rar_subjects.py` makes, a switch for each part
+of the format. Thirteen (seventeen files) are fixtures; the rest are read from
+the specimen cache where it is, and the last line says how many were. BLAKE2sp is
+built a second time from `hashlib`. PPMd is run in eight memories from 120 KB to
+3 MB: every run is right or says it is short.
+
+**Shown to fail** (2026-12-30): XADMaster passes over a solid archive's empty
+members, and so would this reader have, but `r5-solid.rar` failed at the second;
+a mutant resumed the PPMd model a failed member had left, under ASan; a wrong
+password whose garbage header said it was over 1 KB came back as *truncated*.
 
 ## The Parer (`tests/harness/run_parer.py`, in `ci.sh`)
 
@@ -5043,7 +5057,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,113 files, and the
+- **Any file it is not handed**: the corpus is 1,130 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

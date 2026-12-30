@@ -89,7 +89,7 @@ IMPLEMENTED = {
     # Nor The Parer: files it pared itself, whose bytes are known
     # (tests/harness/run_parer.py).
     "The Parer": "The Parer",
-    # RAR 1.3 to 2.x: files RAR and MacRAR packed themselves
+    # RAR 1.3 to 7: files RAR and MacRAR packed themselves
     # (tests/harness/run_rar.py), and unar's reading of two found.
     "RAR": "RAR", "Embedded RAR": "RAR",
 }

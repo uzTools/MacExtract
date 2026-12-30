@@ -5,8 +5,8 @@ and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,036 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,360 robustness variants clean. The Macintosh tiers and
+**The suite is 1,041 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,410 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -99,3 +99,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M86 The Parer | Micro Technologies' packer (1986), version 1.5's files and libraries, read from the program's own code and graded on files it wrote on a Macintosh 512K, the machine it needs; its own image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*The Parer*), FORMATS.md (*The Parer*) |
 | M87 SplitsVille | A third splitter's pieces, opened at any of them; read from the program's own code and graded on pieces it cut, among them a set it cannot join itself; in the sniffer's image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*the splitter that cannot count*), FORMATS.md (*SplitsVille*) |
 | M88 RAR 1.3 to 2.x | The PC's archive, asked back by the maintainer: solid, split, self-extracting, encrypted, and the three ways MacRAR stores a Macintosh file; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here; its own image, 80 B resident with the fix it led to; a helper | DECISIONS.md 2026-12-30 (*RAR is back*, *RAR read*), FORMATS.md (*RAR*) |
+| M89 RAR 3 to 7 | Every later RAR: two methods with PPMd and nine filters, both AES ciphers and encrypted names, sets by their new names, Windows self-extractors; graded on 58 archives RAR 3.93 to 7.11 packed here from known files; five images, 0 B resident | DECISIONS.md 2026-12-30 (*RAR 3 to 7 read*), FORMATS.md (*RAR*) |

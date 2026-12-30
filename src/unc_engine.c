@@ -186,7 +186,7 @@ int unc_extract_as(UncFormat f, UncIO *io, UncSink *sink, UncAlloc *al,
     c.ps.total = unc_io_size32(io);
     c.ps.done = 0;
     c.ps.since_tick = 0;
-    c.ps.hold = 0;
+    c.ps.hold = c.ps.part = 0;
     if (opt) {
         c.opt = *opt;
     } else {

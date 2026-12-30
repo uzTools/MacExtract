@@ -683,6 +683,7 @@ static int arc_retryable(int err)
 static int arc_entry_data_pw(const ArcJob *j, int write)
 {
     UncCtx *c = j->c;
+    uint32_t hold;
     int est, attempt = 0;
 
     if (!c->opt.password && !c->opt.ask)
@@ -691,7 +692,10 @@ static int arc_entry_data_pw(const ArcJob *j, int write)
     /* Not garbled at all is the usual case, and the one to establish
      * first: a password given for an archive that does not need one
      * must not break it. */
+    hold = c->ps.done;
     est = arc_run(j, 0, NULL, 0);
+    /* Read again below, so not counted, or the bar is full halfway. */
+    if (write || est != UNC_OK) c->ps.done = hold;
     if (est == UNC_OK) return write ? arc_run(j, write, NULL, 0) : UNC_OK;
     if (!arc_retryable(est)) return est;
 
@@ -718,7 +722,9 @@ static int arc_entry_data_pw(const ArcJob *j, int write)
                 if (pw[i] != c->pw[i]) same = 0;
             }
             if (upper && same) break;
+            unc_trial(&c->ps, j->compsize);
             est = arc_run(j, 0, pw, n);
+            unc_trial_end(&c->ps);
             if (est == UNC_OK) return write ? arc_run(j, write, pw, n) : UNC_OK;
             if (!arc_retryable(est)) return est;
         }

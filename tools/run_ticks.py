@@ -47,6 +47,7 @@ gap in a layer that is never extracted here.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,44 @@ def measure(probe, paths):
             out.append((path, vals["ret"], vals["ticks"],
                         vals["max_gap"], vals["size"], vals["overrun"]))
     return out
+
+
+def passwords(probe, fixtures):
+    """A password being checked says how far it is (UNC_PROGRESS_KEY), in
+    every format whose check a 68000 takes a second or more over: a key made
+    of it, or an entry decoded to judge it. `tries` is how many such checks
+    there should be: one an entry, one an archive, or one a key.
+    Those not here read a few bytes: StuffIt's, zip's own cipher, PackIt's
+    and Private File's. RAR 5 with its names encrypted is read as a set, which
+    the probe does not open; its key is the same code."""
+    import synth_cpt
+    import synth_crypt
+    big = bytes(i * i >> 7 & 0xFF for i in range(40000))
+    synth_cpt.CASES = [("Big", b"BINA", b"CPCT", big, b"")]
+    synth_crypt.ARC_CASES = [("big.bin", 2, big)]
+    rows, bad = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        for kind, tries in (("zip-aes", 3), ("zip-aes128", 3), ("cpt", 1),
+                            ("arc-garble", 1)):
+            p = os.path.join(tmp, kind)
+            with open(p, "wb") as f:
+                f.write(synth_crypt.build(kind, b"secret")[0])
+            rows.append((kind, p, "secret", tries))
+        for name, pw, tries in (("made-rar151-crypt.rar", "hushnow", 1),
+                                ("made-r3-hp.rar", "hushnow", 2),
+                                ("made-diamond-password.dia", "abcd", 1)):
+            p = os.path.join(fixtures, name)
+            if os.path.exists(p):
+                rows.append((name, p, pw, tries))
+        for name, p, pw, tries in rows:
+            out = subprocess.run([probe, "-p", pw, p], capture_output=True,
+                                 text=True).stdout
+            m = re.search(r"ret=(-?\d+) .*overrun=(\d+).*\n  password: "
+                          r"(\d+) ticks, (\d+) tries", out)
+            if not m or m.group(1) != "0" or m.group(2) != "0" or \
+                    int(m.group(4)) != tries:
+                bad.append(f"{name}: wanted {tries} checks to show, got {out!r}")
+    return len(rows), bad
 
 
 def bound(row):
@@ -205,11 +244,16 @@ def main():
         print(f"run_ticks: FAIL {os.path.basename(path)}: progress ran "
               f"{o} B past the archive's {size} B — the bar reads 100 % "
               f"with work left")
+    checked, bad = passwords(args.probe, args.fixtures)
+    for b in bad:
+        print("run_ticks: FAIL password, " + b)
+    print(f"run_ticks: a password being checked shows in {checked - len(bad)} "
+          f"of {checked} archives")
     print(f"run_ticks: {len(rows)} archives ({peeled} of them peeled out of "
           f"an envelope), {sum(1 for r in rows if r[2])} of them ticking, "
           f"widest gap {worst} B (bound {DEFAULT_GAP} B, "
           f"{', '.join('%s %d B' % kv for kv in sorted(GAP_BOUND.items()))})")
-    return 1 if silent or wide or over else 0
+    return 1 if silent or wide or over or bad else 0
 
 
 if __name__ == "__main__":

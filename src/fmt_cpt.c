@@ -682,9 +682,11 @@ static int cpt_encrypted_entry(UncCtx *c, uint32_t vol,
         crc = UNC_CRC32_INIT;
         est = unc_crypt_cpt(cr, c->al, c->pw, c->pwlen);
         if (est != UNC_OK) return est;      /* no room for the cipher */
+        unc_trial(&c->ps, rcomp + dcomp);
         est = cpt_entry_forks(c, vol, at, rcomp, dcomp, rsrclen, datalen,
                               flags, &crc, iobuf, iocap, obuf, ocap,
                               hz, window, cr, 1);
+        unc_trial_end(&c->ps);
         if (est == UNC_ERR_ABORTED || est == UNC_ERR_IO) return est;
         if (est == UNC_OK && crc == filecrc) break;
         /* Wrong key, or a damaged entry: indistinguishable here, and

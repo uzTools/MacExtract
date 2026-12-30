@@ -488,14 +488,22 @@ transcribed any more:
     under emulation. No code was copied; the fixed prefix code is a table of
     facts about the format. The application is fetched, never committed.
 
-  * RAR (Eugene Roshal, 1993 to 2002). The container is described in RAR's own
+  * RAR (Eugene Roshal, from 1993). The container is described in RAR's own
     TECHNOTE; the methods and ciphers are published nowhere. They were read in
     XADMaster's XADRAR15Handle.m, XADRAR20Handle.m, RARAudioDecoder.c and its
     three cipher handles, set down as facts in `docs/formats/rar.md`, and
     `src/fmt_rar.c`, `src/fmt_rar_lz.c`, `src/fmt_rar_crypt.c` and
     `src/fmt_rar_probe.c` were written from that description and graded on
-    archives RAR 1.51 and MacRAR 2.5.1 wrote under emulation. No code was
-    copied; the fixed code lengths and the cipher's table of 256 are facts
+    archives RAR 1.51 and MacRAR 2.5.1 wrote under emulation. RAR 3 and later the
+    same way: RARLAB's technotes for the containers; XADMaster's
+    XADRAR30Handle.m, XADRAR50Handle.m, XADRAR5Parser.m, XADRARFilters.m,
+    XADRARVirtualMachine.m, XADRARAESHandle.m, RARBug.c and PPMd/ (variant H,
+    after Dmitry Shkarin's, which is in the public domain) for the rest, and
+    the filter programs RAR's own archives carry; `src/fmt_rar_head.c`,
+    `src/fmt_rar_win.c`, `src/fmt_rar3.c`, `src/fmt_rar_ppm.c`,
+    `src/fmt_rar5.c`, `src/fmt_rar_aes.c`, `src/fmt_rar_key3.c`,
+    `src/fmt_rar_key5.c` and `src/fmt_rar_blake.c`, graded on archives RAR
+    3.93, 5.40, 6.24 and 7.11 wrote. No code was copied; the fixed code lengths and the cipher's table of 256 are facts
     about the format. No part of UnRAR's source was used. The applications are
     fetched, never committed.
 

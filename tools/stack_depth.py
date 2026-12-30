@@ -206,7 +206,9 @@ CLASSES = {
              "fmt_exo.c:unc_len_size", "fmt_rar.c:unc_len_size"],
     # UncSink
     "begin_entry": ["unc_peek.c:ph_begin", SH + "macextract_mac.c:sink_begin"],
-    "write": ["unc_peek.c:ph_write", SH + "macextract_mac.c:sink_write"],
+    "write": ["unc_peek.c:ph_write",
+              # a RAR 5 member hashed on its way to the caller's sink
+              "fmt_rar.c:rar_hashed", SH + "macextract_mac.c:sink_write"],
     "end_entry": ["unc_peek.c:ph_end", SH + "macextract_mac.c:sink_end"],
     "comment": [SH + "macextract_mac.c:sink_comment"],
     "set_info": [SH + "macextract_mac.c:sink_set_info"],
@@ -272,7 +274,7 @@ for _op in ("read", "seek", "tell", "size"):
 WRAPPERS = {"unc_segment.c": 1, "unc_peek.c": 2, "fmt_mime.c": 4,
             "fmt_rar.c": 4096}
 WRAPPED = ("read", "seek", "tell", "size", "tick", "seek_part", "skip",
-           "part_size")
+           "part_size", "write")
 # Which callbacks a path can meet depends on how it got there, and these
 # rules say so (src/unc_segment.c's seg_schemes[] and unc_extract_segments;
 # src/unc_peek.c's unc_envelope_peek). A joined set's stream (seg_read...)
@@ -311,6 +313,7 @@ EDGE_RULES = [
     # marker reads through the caller's own
     (None, None, None, None, r"^unc_rar_extract$", RARSET, 0, 0),
     ("read", None, None, "fmt_rar.c", r"^rar_pull$", 0, RARSET, 0),
+    ("write", None, None, "fmt_rar.c", r"^rar_hashed$", 0, RARSET, 0),
     ("rd", None, None, "fmt_rar.c", r"^rar_get$", 0, RARSET, 0),
     ("rd", None, None, "fmt_rar_probe.c", r"^rar_probe_read$", 0, 0, RARSET),
     ("", "unc_segment.c", r"^unc_extract_segments$", None,

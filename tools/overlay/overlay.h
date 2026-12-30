@@ -212,6 +212,19 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
                                     * parts: a = its scheme (mac/ovl_part_plan.inc.c) */
 #define OVL_PARER_EXTRACT     118
 #define OVL_RAR_EXTRACT       119
+/* RAR's other images: a = RarArgs* (ovl_rarcall.h) */
+#define OVL_RAR3_RUN          120
+#define OVL_RAR3_TABLES       121
+#define OVL_RARPPM_OPEN       122
+#define OVL_RARPPM_RUN        123
+#define OVL_RARPPM_BYTE       124
+#define OVL_RAR5_RUN          125
+#define OVL_RAR5_HASH0        126  /* BLAKE2sp: begin, add, end */
+#define OVL_RAR5_HASH         127
+#define OVL_RAR5_HASHED       128
+#define OVL_RARC_KEY          129  /* RARC3's and RARC5's, which share the numbers */
+#define OVL_RARC_AES          130
+#define OVL_RARC_SUM          131
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

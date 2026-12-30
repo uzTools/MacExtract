@@ -215,14 +215,14 @@
     FORMAT(UNC_FORMAT_DIASEG, "Diamond set", PART, 0, \
            RUN(OVL_ID_DIAMOND, OVL_DIAMOND_EXTRACT, RUN_MATCH), KEEP(KEEP_CRYPT_XOR), \
            JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_diamond_extract)) \
-    /* RAR 1.3 to 2.x: its own three ciphers, so of the ciphers' images only \
-     * the one that asks, as for Diamond. A part of a split one is matched by \
+    /* RAR: its own ciphers, so of the ciphers' images only the one that \
+     * asks, as for Diamond. A part of a split one is matched by \
      * its name alone (unc_segment_name_part), and the reader knows from a \
      * member's flags whether there is another. */ \
     FORMAT(UNC_FORMAT_RAR, "RAR", FILE, unc_rar_extract, \
-           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEP(KEEP_CRYPT_XOR), NOJOIN) \
+           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEPG(KEEP_CRYPT_XOR, RARMETH), NOJOIN) \
     FORMAT(UNC_FORMAT_RARSEG, "RAR part", PART, 0, \
-           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEP(KEEP_CRYPT_XOR), \
+           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEPG(KEEP_CRYPT_XOR, RARMETH), \
            JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_rar_extract)) \
     /* Three splitters' pieces, joined into the file they were cut from: no \
      * reader of their own, and the whole bundle kept for what that file \

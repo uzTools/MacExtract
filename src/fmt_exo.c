@@ -1721,6 +1721,7 @@ int unc_zip_extract(UncCtx *c)
                                 est = UNC_ERR_TRUNCATED;
                                 goto entry_done;
                             }
+                            cr->ps = &c->ps;
                             est = unc_crypt_winzip_aes(cr, c->pw, c->pwlen,
                                     hdrbuf, aeskeybytes,
                                     hdrbuf + aeskeybytes / 2);
@@ -1728,6 +1729,7 @@ int unc_zip_extract(UncCtx *c)
                                 attempt++;
                                 goto retry_entry;
                             }
+                            if (est != UNC_OK) goto entry_done;
                             unc_bufin_init(&in, c->io, &c->ps, iobuf, iocap);
                             in.limit = csize - overhead;
                             in.crypt = cr;

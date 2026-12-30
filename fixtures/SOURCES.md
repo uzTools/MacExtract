@@ -63,6 +63,15 @@ info, and the program is Macintosh Garden's `diamond-5x.sit`; a
 `derived:cache:` URL takes them from `~/.cache/macextract/` (DECISIONS.md
 2026-12-27, *the archiver that hid its codec*).
 
+**Seventeen files (`made-r3-*`, `made-r5-*`) were packed here by RARLAB's RAR
+for Linux**, 3.93 and 6.24 (2026-12-30), in `tools/sandbox.py`, from files
+`tools/rar_subjects.py` makes the same each time; the salts and so the encrypted
+bytes differ from run to run. The programs are at
+`https://www.rarlab.com/rar/rarlinux-3.9.3.tar.gz`, `rarlinux-x64-5.4.0.tar.gz`,
+`rarlinux-x64-624.tar.gz` and `rarlinux-x64-711.tar.gz`; a `derived:cache:` URL
+takes the archives from `~/.cache/macextract/` (DECISIONS.md 2026-12-30, *RAR 3
+to 7 read*).
+
 **Five fixtures were packed here by The Parer 1.5** on a Macintosh 512K,
 System 1.1 (Mini vMac, 2026-12-29) from files `tools/synth_parer.py` makes:
 three files, a library of them, and a library with an older-style file
@@ -886,6 +895,23 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-rar151-vol.r01 | 414a5c4f517d84f8efd9488bc548cb04021e02218ed14165df396a872c79178d | 20000 | derived:cache:specimens/rar/fixtures/made-rar151-vol.r01 |
 | made-rar151-vol.r02 | 9023796ffd6040a35438b67d20c94f50fdaea46a7f08a8388ff191d6231af06b | 12385 | derived:cache:specimens/rar/fixtures/made-rar151-vol.r02 |
 | made-rar151-vol.rar | 266b3adc42a29c007319ef84c0f5b1f0ce136e44b09b4d259e814803f3502e0e | 20000 | derived:cache:specimens/rar/fixtures/made-rar151-vol.rar |
+| made-r3-small.rar | 5ba905bebe955f0a04de046a0880e3b32208c0ed2afb4f184c1d598b98dbc6ad | 7925 | derived:cache:specimens/rar3/fixtures/made-r3-small.rar |
+| made-r3-text.rar | 5370a91ba9c595480a81ecb797c3a0a2b4eb1c9f4cdd04a2f7bc1b37ff7fb211 | 1848 | derived:cache:specimens/rar3/fixtures/made-r3-text.rar |
+| made-r3-two.rar | 5cbe6bab591f381bb431fbfa49c7a67745e715e91041faa1fd500af944e55917 | 82651 | derived:cache:specimens/rar3/fixtures/made-r3-two.rar |
+| made-r3-ia64.rar | 5ae4c32986c67787a44bfd2c07a9daf430168f3bf6f96481edec7bf35fe96c34 | 90516 | derived:cache:specimens/rar3/fixtures/made-r3-ia64.rar |
+| made-r3-rgb.rar | 24cfe5c76989e38ea8d6a472062a10eb4e8a5362440e6b4616f3b09421cbfd6a | 109580 | derived:cache:specimens/rar3/fixtures/made-r3-rgb.rar |
+| made-r3-ppm.rar | 45f4136f0122bd7f1bade246ab4b51d6df91243182693a842076f9cc163abe8c | 82561 | derived:cache:specimens/rar3/fixtures/made-r3-ppm.rar |
+| made-r3-hp.rar | 71b0ce504f70311156503f5d0f8fc769affeb9f3e7946c074d992fabf21bf16d | 51892 | derived:cache:specimens/rar3/fixtures/made-r3-hp.rar |
+| made-r3-vol.part1.rar | 19a0b4eb5196cf037f72c1f55e1a6d0e23ea9e54548ca110a21470865793591e | 61440 | derived:cache:specimens/rar3/fixtures/made-r3-vol.part1.rar |
+| made-r3-vol.part2.rar | 45b09a14d2b12d039db8fc9589525d2d0d98e3751d75929b22cd9e94632e5404 | 61440 | derived:cache:specimens/rar3/fixtures/made-r3-vol.part2.rar |
+| made-r3-vol.part3.rar | 8e078e437428d4f5617471bf5cad40a9467fc609cae33cec074bab7984df5036 | 20274 | derived:cache:specimens/rar3/fixtures/made-r3-vol.part3.rar |
+| made-r5-small.rar | 9068440392e781b5d1a5a1742369ad76affde1f78c3e184be4039295fa10c087 | 7596 | derived:cache:specimens/rar3/fixtures/made-r5-small.rar |
+| made-r5-solid.rar | 40ef1b8ab3a42247084224659ee6b2a40cbc8e351d4210d2a59e9e5e487a649a | 137667 | derived:cache:specimens/rar3/fixtures/made-r5-solid.rar |
+| made-r5-blake.rar | 6261c4f4a8e153eacea7bfcf101cccee5bb4848ef2a36175b75175214955791c | 91439 | derived:cache:specimens/rar3/fixtures/made-r5-blake.rar |
+| made-r5-hp.rar | 2675d1496ba83528ba514b8196a7ecba12a8a20c0fc2f6f0171145134f94ca26 | 46718 | derived:cache:specimens/rar3/fixtures/made-r5-hp.rar |
+| made-r5-vol.part1.rar | b41a2d48f8beb4ede5cf6affa8b0ca179c494f002bcc12eb7bfbfc738c54b3ad | 61440 | derived:cache:specimens/rar3/fixtures/made-r5-vol.part1.rar |
+| made-r5-vol.part2.rar | 11955ea63ce1e6bcb342c276229563aaca8b32f0ef371e6e853868fa2b9968a3 | 61440 | derived:cache:specimens/rar3/fixtures/made-r5-vol.part2.rar |
+| made-r5-vol.part3.rar | 9435643c403613767f32184a2e027bc4d3377dba9ff479b397bf829fa6382f18 | 13829 | derived:cache:specimens/rar3/fixtures/made-r5-vol.part3.rar |
 | made-parer-both.mti | 178622013e7dedf881664adcaec4b108916c93bda0fff6d6624b7f51714edd89 | 2147 | derived:cache:specimens/the-parer/fixtures/made-parer-both.mti |
 | made-parer-codes.mti | c67100bade88c588c0d993c32628e81ba55c014f720f3eb45e459049d43b35a1 | 12595 | derived:cache:specimens/the-parer/fixtures/made-parer-codes.mti |
 | made-parer-library.mtl | 0b782c495d34da802cca0b5c534ea759b09386b4525bc94afa7c903fe4cb2b5f | 15461 | derived:cache:specimens/the-parer/fixtures/made-parer-library.mtl |

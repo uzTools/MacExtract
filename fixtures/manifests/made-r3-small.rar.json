@@ -1,0 +1,59 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "12c34fb798a6c371e0c03dbe8a4c97b01247aaad12928087cec24b19a2ff4c26",
+   "data_size": 4000,
+   "finder_flags": 0,
+   "name": "Box/Deep/er.bin",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "ac4496beb7eb45a1598b277854e43fc9ee6fa309284d562bfe542cf3c7cce0e5",
+   "data_size": 5000,
+   "finder_flags": 0,
+   "name": "Box/in.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "50bd510600cfb8826be178be63e1dff3bbecb6ecc3f256c8064f6361c6ee1a5e",
+   "data_size": 3000,
+   "finder_flags": 0,
+   "name": "small.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "05e93e7fdf94a8a2ae84a5371586d4e4b02524ce02e6bac56d26d7d3e26d994c",
+   "data_size": 48000,
+   "finder_flags": 0,
+   "name": "table.dat",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "d35ef2b8a892a48a4e8a525cbc1185a29cc96035131a26916794b96a4eeddda1",
+   "data_size": 4,
+   "finder_flags": 0,
+   "name": "tiny.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "made-r3-small.rar",
+ "format": "RAR",
+ "oracle": "the files RAR packed (tests/harness/run_rar3.py)",
+ "sha256": "5ba905bebe955f0a04de046a0880e3b32208c0ed2afb4f184c1d598b98dbc6ad",
+ "size": 7925
+}

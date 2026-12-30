@@ -2168,14 +2168,1084 @@ SVSEG plain nosniff => 0
 SVSEG plain unk => 0
 SVSEG plain no => 0
 SVSEG plain yes => 0
-RAR plain nosniff => 5 | 00 3e 3e 00 26 29 2b
-RAR plain unk => 5 | 00 3e 3e 00 26 29 2b
-RAR plain no => 5 | 00 3e 3e 00 26 29 2b
-RAR plain yes => 5 | 00 3e 3e 00 26 29 2b
-RARSEG plain nosniff => 8 | 00 3e 3e 00 13 26 27 28 29 2b
-RARSEG plain unk => 8 | 00 3e 3e 00 13 26 27 28 29 2b
-RARSEG plain no => 8 | 00 3e 3e 00 13 26 27 28 29 2b
-RARSEG plain yes => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RAR nosniff m=3b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=3900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=3880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=3880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=3800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=3800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=3380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=3100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=3100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=3080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=3080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=3000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=3000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=2b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=2900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=2880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=2880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=2800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=2800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=2380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=2100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=2100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=2080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=2080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=2000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=2000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=1b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff m=1900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=1900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR nosniff m=1880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=1880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR nosniff m=1800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=1800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff m=1380 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1380+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1300 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1300+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1280 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1280+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1200 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1200+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1180 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1180+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR nosniff m=1100 => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR nosniff m=1100+noise => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR nosniff m=1080 => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR nosniff m=1080+noise => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR nosniff m=1000 => 6 | 00 3e 3e 43 00 26 29 2b
+RAR nosniff m=1000+noise => 6 | 00 3e 3e 43 00 26 29 2b
+RAR nosniff m=b80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=b80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=b00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=b00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=a80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=a80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=a00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=a00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=980 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=980+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR nosniff m=900 => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR nosniff m=900+noise => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR nosniff m=880 => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR nosniff m=880+noise => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR nosniff m=800 => 6 | 00 3e 3e 41 00 26 29 2b
+RAR nosniff m=800+noise => 6 | 00 3e 3e 41 00 26 29 2b
+RAR nosniff m=380 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=380+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=300 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=300+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=280 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=280+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=200 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=200+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=180 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=180+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff m=100 => 6 | 00 3e 3e 42 00 26 29 2b
+RAR nosniff m=100+noise => 6 | 00 3e 3e 42 00 26 29 2b
+RAR nosniff m=80 => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR nosniff m=80+noise => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR nosniff m=0 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff m=0+noise => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff m=-1 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR nosniff listing 0 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 1 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 2 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 3 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 4 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 5 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 6 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 7 => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR nosniff listing 8 => 6 | 00 3e 3e 42 00 26 29 2b
+RAR nosniff listing 9 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff listing 10 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 11 => 6 | 00 3e 3e 41 00 26 29 2b
+RAR nosniff listing 12 => 6 | 00 3e 3e 43 00 26 29 2b
+RAR nosniff listing 13 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff listing 14 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 15 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 16 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR nosniff listing 17 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 18 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 19 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 20 => 5 | 00 3e 3e 00 26 29 2b
+RAR nosniff listing 21 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR nosniff listing 22 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=3b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=3900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=3880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=3880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=3800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=3800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=3380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=3100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=3100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=3080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=3080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=3000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=3000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=2b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=2900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=2880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=2880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=2800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=2800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=2380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=2100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=2100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=2080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=2080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=2000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=2000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=1b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR unk m=1900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=1900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR unk m=1880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=1880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR unk m=1800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=1800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR unk m=1380 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1380+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1300 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1300+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1280 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1280+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1200 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1200+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1180 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1180+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR unk m=1100 => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR unk m=1100+noise => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR unk m=1080 => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR unk m=1080+noise => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR unk m=1000 => 6 | 00 3e 3e 43 00 26 29 2b
+RAR unk m=1000+noise => 6 | 00 3e 3e 43 00 26 29 2b
+RAR unk m=b80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=b80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=b00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=b00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=a80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=a80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=a00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=a00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=980 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=980+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR unk m=900 => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR unk m=900+noise => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR unk m=880 => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR unk m=880+noise => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR unk m=800 => 6 | 00 3e 3e 41 00 26 29 2b
+RAR unk m=800+noise => 6 | 00 3e 3e 41 00 26 29 2b
+RAR unk m=380 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=380+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=300 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=300+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=280 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=280+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=200 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=200+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=180 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=180+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR unk m=100 => 6 | 00 3e 3e 42 00 26 29 2b
+RAR unk m=100+noise => 6 | 00 3e 3e 42 00 26 29 2b
+RAR unk m=80 => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR unk m=80+noise => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR unk m=0 => 5 | 00 3e 3e 00 26 29 2b
+RAR unk m=0+noise => 5 | 00 3e 3e 00 26 29 2b
+RAR unk m=-1 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=3900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=3880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=3880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=3800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=3800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=3380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=3100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=3100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=3080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=3080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=3000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=3000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=2b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=2900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=2880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=2880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=2800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=2800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=2380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=2100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=2100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=2080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=2080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=2000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=2000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=1b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR no m=1900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=1900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR no m=1880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=1880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR no m=1800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=1800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR no m=1380 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1380+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1300 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1300+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1280 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1280+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1200 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1200+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1180 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1180+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR no m=1100 => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR no m=1100+noise => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR no m=1080 => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR no m=1080+noise => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR no m=1000 => 6 | 00 3e 3e 43 00 26 29 2b
+RAR no m=1000+noise => 6 | 00 3e 3e 43 00 26 29 2b
+RAR no m=b80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=b80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=b00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=b00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=a80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=a80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=a00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=a00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=980 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=980+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR no m=900 => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR no m=900+noise => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR no m=880 => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR no m=880+noise => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR no m=800 => 6 | 00 3e 3e 41 00 26 29 2b
+RAR no m=800+noise => 6 | 00 3e 3e 41 00 26 29 2b
+RAR no m=380 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=380+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=300 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=300+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=280 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=280+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=200 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=200+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=180 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=180+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR no m=100 => 6 | 00 3e 3e 42 00 26 29 2b
+RAR no m=100+noise => 6 | 00 3e 3e 42 00 26 29 2b
+RAR no m=80 => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR no m=80+noise => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR no m=0 => 5 | 00 3e 3e 00 26 29 2b
+RAR no m=0+noise => 5 | 00 3e 3e 00 26 29 2b
+RAR no m=-1 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=3900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=3880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=3880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=3800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=3800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=3380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=3100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=3100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=3080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=3080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=3000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=3000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=2b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=2900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=2880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=2880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=2800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=2800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=2380 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2380+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2300 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2300+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2280 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2280+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2200 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2200+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2180 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2180+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=2100 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=2100+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=2080 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=2080+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=2000 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=2000+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=1b80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1b80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1b00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1b00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1a80 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1a80+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1a00 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1a00+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1980 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1980+noise => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RAR yes m=1900 => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=1900+noise => 8 | 00 3e 3e 41 42 43 00 26 29 2b
+RAR yes m=1880 => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=1880+noise => 9 | 00 3e 3e 3f 40 41 43 00 26 29 2b
+RAR yes m=1800 => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=1800+noise => 7 | 00 3e 3e 41 43 00 26 29 2b
+RAR yes m=1380 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1380+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1300 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1300+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1280 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1280+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1200 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1200+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1180 => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1180+noise => 9 | 00 3e 3e 3f 40 42 43 00 26 29 2b
+RAR yes m=1100 => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR yes m=1100+noise => 7 | 00 3e 3e 42 43 00 26 29 2b
+RAR yes m=1080 => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR yes m=1080+noise => 8 | 00 3e 3e 3f 40 43 00 26 29 2b
+RAR yes m=1000 => 6 | 00 3e 3e 43 00 26 29 2b
+RAR yes m=1000+noise => 6 | 00 3e 3e 43 00 26 29 2b
+RAR yes m=b80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=b80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=b00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=b00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=a80 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=a80+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=a00 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=a00+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=980 => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=980+noise => 9 | 00 3e 3e 3f 40 41 42 00 26 29 2b
+RAR yes m=900 => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR yes m=900+noise => 7 | 00 3e 3e 41 42 00 26 29 2b
+RAR yes m=880 => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR yes m=880+noise => 8 | 00 3e 3e 3f 40 41 00 26 29 2b
+RAR yes m=800 => 6 | 00 3e 3e 41 00 26 29 2b
+RAR yes m=800+noise => 6 | 00 3e 3e 41 00 26 29 2b
+RAR yes m=380 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=380+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=300 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=300+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=280 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=280+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=200 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=200+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=180 => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=180+noise => 8 | 00 3e 3e 3f 40 42 00 26 29 2b
+RAR yes m=100 => 6 | 00 3e 3e 42 00 26 29 2b
+RAR yes m=100+noise => 6 | 00 3e 3e 42 00 26 29 2b
+RAR yes m=80 => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR yes m=80+noise => 7 | 00 3e 3e 3f 40 00 26 29 2b
+RAR yes m=0 => 5 | 00 3e 3e 00 26 29 2b
+RAR yes m=0+noise => 5 | 00 3e 3e 00 26 29 2b
+RAR yes m=-1 => 10 | 00 3e 3e 3f 40 41 42 43 00 26 29 2b
+RARSEG nosniff m=3b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=3000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=2000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1380 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1380+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1300 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1300+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1280 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1280+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1200 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1200+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1180 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1180+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1100 => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1100+noise => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1080 => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1080+noise => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1000 => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=1000+noise => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG nosniff m=b80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=b80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=b00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=b00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=a80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=a80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=a00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=a00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=980 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=980+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=900 => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=900+noise => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=880 => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG nosniff m=880+noise => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG nosniff m=800 => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG nosniff m=800+noise => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG nosniff m=380 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=380+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=300 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=300+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=280 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=280+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=200 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=200+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=180 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=180+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=100 => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=100+noise => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG nosniff m=80 => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG nosniff m=80+noise => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG nosniff m=0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff m=0+noise => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff m=-1 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG nosniff listing 0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 1 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 2 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 3 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 4 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 5 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 6 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 7 => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG nosniff listing 8 => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG nosniff listing 9 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff listing 10 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 11 => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG nosniff listing 12 => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG nosniff listing 13 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff listing 14 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 15 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 16 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG nosniff listing 17 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 18 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 19 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 20 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG nosniff listing 21 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG nosniff listing 22 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=3080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=3000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=2080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=2000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=1b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=1880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=1800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=1800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG unk m=1380 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1380+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1300 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1300+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1280 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1280+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1200 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1200+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1180 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1180+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1100 => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1100+noise => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG unk m=1080 => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG unk m=1080+noise => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG unk m=1000 => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG unk m=1000+noise => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG unk m=b80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=b80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=b00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=b00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=a80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=a80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=a00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=a00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=980 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=980+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=900 => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=900+noise => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG unk m=880 => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG unk m=880+noise => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG unk m=800 => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG unk m=800+noise => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG unk m=380 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=380+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=300 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=300+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=280 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=280+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=200 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=200+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=180 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=180+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG unk m=100 => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG unk m=100+noise => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG unk m=80 => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG unk m=80+noise => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG unk m=0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG unk m=0+noise => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG unk m=-1 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=3080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=3000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=2080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=2000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=1b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=1880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG no m=1800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=1800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG no m=1380 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1380+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1300 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1300+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1280 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1280+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1200 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1200+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1180 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1180+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1100 => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1100+noise => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG no m=1080 => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG no m=1080+noise => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG no m=1000 => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG no m=1000+noise => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG no m=b80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=b80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=b00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=b00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=a80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=a80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=a00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=a00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=980 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=980+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG no m=900 => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG no m=900+noise => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG no m=880 => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG no m=880+noise => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG no m=800 => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG no m=800+noise => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG no m=380 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=380+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=300 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=300+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=280 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=280+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=200 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=200+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=180 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=180+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG no m=100 => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG no m=100+noise => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG no m=80 => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG no m=80+noise => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG no m=0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG no m=0+noise => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG no m=-1 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=3080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=3000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2380 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2380+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2300 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2300+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2280 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2280+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2200 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2200+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2180 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2180+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2100 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2100+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=2080 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2080+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2000 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=2000+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=1b80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1b80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1b00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1b00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1a80 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1a80+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1a00 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1a00+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1980 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1980+noise => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1900 => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1900+noise => 11 | 00 3e 3e 41 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1880 => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=1880+noise => 12 | 00 3e 3e 3f 40 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=1800 => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=1800+noise => 10 | 00 3e 3e 41 43 00 13 26 27 28 29 2b
+RARSEG yes m=1380 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1380+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1300 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1300+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1280 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1280+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1200 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1200+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1180 => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1180+noise => 12 | 00 3e 3e 3f 40 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1100 => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1100+noise => 10 | 00 3e 3e 42 43 00 13 26 27 28 29 2b
+RARSEG yes m=1080 => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG yes m=1080+noise => 11 | 00 3e 3e 3f 40 43 00 13 26 27 28 29 2b
+RARSEG yes m=1000 => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG yes m=1000+noise => 9 | 00 3e 3e 43 00 13 26 27 28 29 2b
+RARSEG yes m=b80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=b80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=b00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=b00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=a80 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=a80+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=a00 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=a00+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=980 => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=980+noise => 12 | 00 3e 3e 3f 40 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=900 => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=900+noise => 10 | 00 3e 3e 41 42 00 13 26 27 28 29 2b
+RARSEG yes m=880 => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG yes m=880+noise => 11 | 00 3e 3e 3f 40 41 00 13 26 27 28 29 2b
+RARSEG yes m=800 => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG yes m=800+noise => 9 | 00 3e 3e 41 00 13 26 27 28 29 2b
+RARSEG yes m=380 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=380+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=300 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=300+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=280 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=280+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=200 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=200+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=180 => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=180+noise => 11 | 00 3e 3e 3f 40 42 00 13 26 27 28 29 2b
+RARSEG yes m=100 => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG yes m=100+noise => 9 | 00 3e 3e 42 00 13 26 27 28 29 2b
+RARSEG yes m=80 => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG yes m=80+noise => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
+RARSEG yes m=0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG yes m=0+noise => 8 | 00 3e 3e 00 13 26 27 28 29 2b
+RARSEG yes m=-1 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
 ZIP zipscan unk zc=0 zm=7e => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7e+noise => 8 | 00 1d 1d 0a 22 00 36 37 26 29
 ZIP zipscan unk zc=0 zm=7c => 8 | 00 1d 1d 0a 22 00 36 37 26 29
@@ -5410,12 +6480,12 @@ MACBINARY peek PARER yes => 7 | 3e 1e 1e 3d 10 3c 26 27 28
 MACBINARY peek SVSEG unk => 0
 MACBINARY peek SVSEG no => 0
 MACBINARY peek SVSEG yes => 0
-MACBINARY peek RAR unk => 10 | 40 1e 1e 3e 10 3c 00 26 27 28 29 2b
-MACBINARY peek RAR no => 10 | 40 1e 1e 3e 10 3c 00 26 27 28 29 2b
-MACBINARY peek RAR yes => 10 | 40 1e 1e 3e 10 3c 00 26 27 28 29 2b
-MACBINARY peek RARSEG unk => 12 | 41 1e 1e 3e 10 3c 00 13 12 26 27 28 29 2b
-MACBINARY peek RARSEG no => 12 | 41 1e 1e 3e 10 3c 00 13 12 26 27 28 29 2b
-MACBINARY peek RARSEG yes => 12 | 41 1e 1e 3e 10 3c 00 13 12 26 27 28 29 2b
+MACBINARY peek RAR unk => 15 | 40 1e 1e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+MACBINARY peek RAR no => 15 | 40 1e 1e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+MACBINARY peek RAR yes => 15 | 40 1e 1e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+MACBINARY peek RARSEG unk => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+MACBINARY peek RARSEG no => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+MACBINARY peek RARSEG yes => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
@@ -5561,12 +6631,12 @@ APPLESINGLE peek PARER yes => 7 | 3e 38 38 3d 10 3c 26 27 28
 APPLESINGLE peek SVSEG unk => 0
 APPLESINGLE peek SVSEG no => 0
 APPLESINGLE peek SVSEG yes => 0
-APPLESINGLE peek RAR unk => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLESINGLE peek RAR no => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLESINGLE peek RAR yes => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLESINGLE peek RARSEG unk => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
-APPLESINGLE peek RARSEG no => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
-APPLESINGLE peek RARSEG yes => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
+APPLESINGLE peek RAR unk => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLESINGLE peek RAR no => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLESINGLE peek RAR yes => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLESINGLE peek RARSEG unk => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLESINGLE peek RARSEG no => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLESINGLE peek RARSEG yes => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
@@ -5712,12 +6782,12 @@ APPLEDOUBLE peek PARER yes => 7 | 3e 38 38 3d 10 3c 26 27 28
 APPLEDOUBLE peek SVSEG unk => 0
 APPLEDOUBLE peek SVSEG no => 0
 APPLEDOUBLE peek SVSEG yes => 0
-APPLEDOUBLE peek RAR unk => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLEDOUBLE peek RAR no => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLEDOUBLE peek RAR yes => 10 | 40 38 38 3e 10 3c 00 26 27 28 29 2b
-APPLEDOUBLE peek RARSEG unk => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
-APPLEDOUBLE peek RARSEG no => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
-APPLEDOUBLE peek RARSEG yes => 12 | 41 38 38 3e 10 3c 00 13 12 26 27 28 29 2b
+APPLEDOUBLE peek RAR unk => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLEDOUBLE peek RAR no => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLEDOUBLE peek RAR yes => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+APPLEDOUBLE peek RARSEG unk => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLEDOUBLE peek RARSEG no => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLEDOUBLE peek RARSEG yes => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
@@ -5863,12 +6933,12 @@ BINHEX peek PARER yes => 7 | 3e 0c 0c 3d 10 3c 26 27 28
 BINHEX peek SVSEG unk => 0
 BINHEX peek SVSEG no => 0
 BINHEX peek SVSEG yes => 0
-BINHEX peek RAR unk => 10 | 40 0c 0c 3e 10 3c 00 26 27 28 29 2b
-BINHEX peek RAR no => 10 | 40 0c 0c 3e 10 3c 00 26 27 28 29 2b
-BINHEX peek RAR yes => 10 | 40 0c 0c 3e 10 3c 00 26 27 28 29 2b
-BINHEX peek RARSEG unk => 12 | 41 0c 0c 3e 10 3c 00 13 12 26 27 28 29 2b
-BINHEX peek RARSEG no => 12 | 41 0c 0c 3e 10 3c 00 13 12 26 27 28 29 2b
-BINHEX peek RARSEG yes => 12 | 41 0c 0c 3e 10 3c 00 13 12 26 27 28 29 2b
+BINHEX peek RAR unk => 15 | 40 0c 0c 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX peek RAR no => 15 | 40 0c 0c 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX peek RAR yes => 15 | 40 0c 0c 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX peek RARSEG unk => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX peek RARSEG no => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX peek RARSEG yes => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
@@ -6014,12 +7084,12 @@ GZIP peek PARER yes => 7 | 3e 0a 0a 3d 10 3c 26 27 28
 GZIP peek SVSEG unk => 0
 GZIP peek SVSEG no => 0
 GZIP peek SVSEG yes => 0
-GZIP peek RAR unk => 10 | 40 0a 0a 3e 10 3c 00 26 27 28 29 2b
-GZIP peek RAR no => 10 | 40 0a 0a 3e 10 3c 00 26 27 28 29 2b
-GZIP peek RAR yes => 10 | 40 0a 0a 3e 10 3c 00 26 27 28 29 2b
-GZIP peek RARSEG unk => 12 | 41 0a 0a 3e 10 3c 00 13 12 26 27 28 29 2b
-GZIP peek RARSEG no => 12 | 41 0a 0a 3e 10 3c 00 13 12 26 27 28 29 2b
-GZIP peek RARSEG yes => 12 | 41 0a 0a 3e 10 3c 00 13 12 26 27 28 29 2b
+GZIP peek RAR unk => 15 | 40 0a 0a 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+GZIP peek RAR no => 15 | 40 0a 0a 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+GZIP peek RAR yes => 15 | 40 0a 0a 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+GZIP peek RARSEG unk => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+GZIP peek RARSEG no => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+GZIP peek RARSEG yes => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
@@ -6165,12 +7235,12 @@ COMPRESS_Z peek PARER yes => 8 | 3e 16 16 3d 10 3c 26 27 28 2c
 COMPRESS_Z peek SVSEG unk => 0
 COMPRESS_Z peek SVSEG no => 0
 COMPRESS_Z peek SVSEG yes => 0
-COMPRESS_Z peek RAR unk => 11 | 40 16 16 3e 10 3c 00 26 27 28 29 2b 2c
-COMPRESS_Z peek RAR no => 11 | 40 16 16 3e 10 3c 00 26 27 28 29 2b 2c
-COMPRESS_Z peek RAR yes => 11 | 40 16 16 3e 10 3c 00 26 27 28 29 2b 2c
-COMPRESS_Z peek RARSEG unk => 13 | 41 16 16 3e 10 3c 00 13 12 26 27 28 29 2b 2c
-COMPRESS_Z peek RARSEG no => 13 | 41 16 16 3e 10 3c 00 13 12 26 27 28 29 2b 2c
-COMPRESS_Z peek RARSEG yes => 13 | 41 16 16 3e 10 3c 00 13 12 26 27 28 29 2b 2c
+COMPRESS_Z peek RAR unk => 16 | 40 16 16 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b 2c
+COMPRESS_Z peek RAR no => 16 | 40 16 16 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b 2c
+COMPRESS_Z peek RAR yes => 16 | 40 16 16 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b 2c
+COMPRESS_Z peek RARSEG unk => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
+COMPRESS_Z peek RARSEG no => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
+COMPRESS_Z peek RARSEG yes => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
 COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
@@ -6316,12 +7386,12 @@ UU peek PARER yes => 7 | 3e 1f 1f 3d 10 3c 26 27 28
 UU peek SVSEG unk => 0
 UU peek SVSEG no => 0
 UU peek SVSEG yes => 0
-UU peek RAR unk => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-UU peek RAR no => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-UU peek RAR yes => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-UU peek RARSEG unk => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
-UU peek RARSEG no => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
-UU peek RARSEG yes => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
+UU peek RAR unk => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+UU peek RAR no => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+UU peek RAR yes => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+UU peek RARSEG unk => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+UU peek RARSEG no => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+UU peek RARSEG yes => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
@@ -6467,12 +7537,12 @@ BTOA peek PARER yes => 7 | 3e 0d 0d 3d 10 3c 26 27 28
 BTOA peek SVSEG unk => 0
 BTOA peek SVSEG no => 0
 BTOA peek SVSEG yes => 0
-BTOA peek RAR unk => 10 | 40 0d 0d 3e 10 3c 00 26 27 28 29 2b
-BTOA peek RAR no => 10 | 40 0d 0d 3e 10 3c 00 26 27 28 29 2b
-BTOA peek RAR yes => 10 | 40 0d 0d 3e 10 3c 00 26 27 28 29 2b
-BTOA peek RARSEG unk => 12 | 41 0d 0d 3e 10 3c 00 13 12 26 27 28 29 2b
-BTOA peek RARSEG no => 12 | 41 0d 0d 3e 10 3c 00 13 12 26 27 28 29 2b
-BTOA peek RARSEG yes => 12 | 41 0d 0d 3e 10 3c 00 13 12 26 27 28 29 2b
+BTOA peek RAR unk => 15 | 40 0d 0d 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BTOA peek RAR no => 15 | 40 0d 0d 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BTOA peek RAR yes => 15 | 40 0d 0d 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BTOA peek RARSEG unk => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BTOA peek RARSEG no => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BTOA peek RARSEG yes => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
@@ -6618,12 +7688,12 @@ BASE64 peek PARER yes => 7 | 3e 1f 1f 3d 10 3c 26 27 28
 BASE64 peek SVSEG unk => 0
 BASE64 peek SVSEG no => 0
 BASE64 peek SVSEG yes => 0
-BASE64 peek RAR unk => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-BASE64 peek RAR no => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-BASE64 peek RAR yes => 10 | 40 1f 1f 3e 10 3c 00 26 27 28 29 2b
-BASE64 peek RARSEG unk => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
-BASE64 peek RARSEG no => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
-BASE64 peek RARSEG yes => 12 | 41 1f 1f 3e 10 3c 00 13 12 26 27 28 29 2b
+BASE64 peek RAR unk => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BASE64 peek RAR no => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BASE64 peek RAR yes => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BASE64 peek RARSEG unk => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BASE64 peek RARSEG no => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BASE64 peek RARSEG yes => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BASE64 peek NOROW unk => 0
 BASE64 peek NOROW no => 0
 BASE64 peek NOROW yes => 0
@@ -6920,12 +7990,12 @@ BINHEX_OLD peek PARER yes => 7 | 3e 39 39 3d 10 3c 26 27 28
 BINHEX_OLD peek SVSEG unk => 0
 BINHEX_OLD peek SVSEG no => 0
 BINHEX_OLD peek SVSEG yes => 0
-BINHEX_OLD peek RAR unk => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-BINHEX_OLD peek RAR no => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-BINHEX_OLD peek RAR yes => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-BINHEX_OLD peek RARSEG unk => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
-BINHEX_OLD peek RARSEG no => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
-BINHEX_OLD peek RARSEG yes => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
+BINHEX_OLD peek RAR unk => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX_OLD peek RAR no => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX_OLD peek RAR yes => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+BINHEX_OLD peek RARSEG unk => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX_OLD peek RARSEG no => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX_OLD peek RARSEG yes => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
@@ -7071,12 +8141,12 @@ DL peek PARER yes => 7 | 3e 39 39 3d 10 3c 26 27 28
 DL peek SVSEG unk => 0
 DL peek SVSEG no => 0
 DL peek SVSEG yes => 0
-DL peek RAR unk => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-DL peek RAR no => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-DL peek RAR yes => 10 | 40 39 39 3e 10 3c 00 26 27 28 29 2b
-DL peek RARSEG unk => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
-DL peek RARSEG no => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
-DL peek RARSEG yes => 12 | 41 39 39 3e 10 3c 00 13 12 26 27 28 29 2b
+DL peek RAR unk => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+DL peek RAR no => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+DL peek RAR yes => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+DL peek RARSEG unk => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+DL peek RARSEG no => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+DL peek RARSEG yes => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
@@ -7222,12 +8292,12 @@ LZ4 peek PARER yes => 7 | 3e 2e 2e 3d 10 3c 26 27 28
 LZ4 peek SVSEG unk => 0
 LZ4 peek SVSEG no => 0
 LZ4 peek SVSEG yes => 0
-LZ4 peek RAR unk => 10 | 40 2e 2e 3e 10 3c 00 26 27 28 29 2b
-LZ4 peek RAR no => 10 | 40 2e 2e 3e 10 3c 00 26 27 28 29 2b
-LZ4 peek RAR yes => 10 | 40 2e 2e 3e 10 3c 00 26 27 28 29 2b
-LZ4 peek RARSEG unk => 12 | 41 2e 2e 3e 10 3c 00 13 12 26 27 28 29 2b
-LZ4 peek RARSEG no => 12 | 41 2e 2e 3e 10 3c 00 13 12 26 27 28 29 2b
-LZ4 peek RARSEG yes => 12 | 41 2e 2e 3e 10 3c 00 13 12 26 27 28 29 2b
+LZ4 peek RAR unk => 15 | 40 2e 2e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+LZ4 peek RAR no => 15 | 40 2e 2e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+LZ4 peek RAR yes => 15 | 40 2e 2e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+LZ4 peek RARSEG unk => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+LZ4 peek RARSEG no => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+LZ4 peek RARSEG yes => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
@@ -7373,12 +8443,12 @@ YENC peek PARER yes => 7 | 3e 14 14 3d 10 3c 26 27 28
 YENC peek SVSEG unk => 0
 YENC peek SVSEG no => 0
 YENC peek SVSEG yes => 0
-YENC peek RAR unk => 10 | 40 14 14 3e 10 3c 00 26 27 28 29 2b
-YENC peek RAR no => 10 | 40 14 14 3e 10 3c 00 26 27 28 29 2b
-YENC peek RAR yes => 10 | 40 14 14 3e 10 3c 00 26 27 28 29 2b
-YENC peek RARSEG unk => 12 | 41 14 14 3e 10 3c 00 13 12 26 27 28 29 2b
-YENC peek RARSEG no => 12 | 41 14 14 3e 10 3c 00 13 12 26 27 28 29 2b
-YENC peek RARSEG yes => 12 | 41 14 14 3e 10 3c 00 13 12 26 27 28 29 2b
+YENC peek RAR unk => 15 | 40 14 14 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+YENC peek RAR no => 15 | 40 14 14 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+YENC peek RAR yes => 15 | 40 14 14 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
+YENC peek RARSEG unk => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+YENC peek RARSEG no => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+YENC peek RARSEG yes => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 YENC peek NOROW unk => 0
 YENC peek NOROW no => 0
 YENC peek NOROW yes => 0
@@ -7879,8 +8949,8 @@ layer2 MACBINARY as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:
 layer2 MACBINARY as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 MACBINARY as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 MACBINARY as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 MACBINARY as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 MACBINARY as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 MACBINARY as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 MACBINARY as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 APPLESINGLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLESINGLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLESINGLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7912,8 +8982,8 @@ layer2 APPLESINGLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 16
 layer2 APPLESINGLE as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 APPLESINGLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 APPLESINGLE as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 APPLESINGLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 APPLESINGLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 APPLESINGLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 APPLESINGLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 APPLEDOUBLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLEDOUBLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLEDOUBLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7945,8 +9015,8 @@ layer2 APPLEDOUBLE as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 16
 layer2 APPLEDOUBLE as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 APPLEDOUBLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 APPLEDOUBLE as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 APPLEDOUBLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 APPLEDOUBLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 APPLEDOUBLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 APPLEDOUBLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BINHEX as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BINHEX as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BINHEX as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -7978,8 +9048,8 @@ layer2 BINHEX as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 1
 layer2 BINHEX as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 BINHEX as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BINHEX as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 BINHEX as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 BINHEX as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 BINHEX as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BINHEX as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 GZIP as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 GZIP as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 GZIP as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8011,8 +9081,8 @@ layer2 GZIP as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171
 layer2 GZIP as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 GZIP as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 GZIP as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 GZIP as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 GZIP as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 GZIP as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 GZIP as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 COMPRESS_Z as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 COMPRESS_Z as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 COMPRESS_Z as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8044,8 +9114,8 @@ layer2 COMPRESS_Z as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169
 layer2 COMPRESS_Z as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 COMPRESS_Z as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 COMPRESS_Z as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 COMPRESS_Z as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 COMPRESS_Z as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 COMPRESS_Z as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 COMPRESS_Z as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 UU as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 UU as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 UU as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8077,8 +9147,8 @@ layer2 UU as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1
 layer2 UU as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 UU as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 UU as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 UU as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 UU as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 UU as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 UU as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BTOA as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BTOA as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BTOA as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8110,8 +9180,8 @@ layer2 BTOA as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171
 layer2 BTOA as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 BTOA as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BTOA as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 BTOA as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 BTOA as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 BTOA as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BTOA as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BASE64 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BASE64 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BASE64 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8143,8 +9213,8 @@ layer2 BASE64 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 1
 layer2 BASE64 as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 BASE64 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BASE64 as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 BASE64 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 BASE64 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 BASE64 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BASE64 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 PRIVATEFILE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1 179:1 180:1
 layer2 PRIVATEFILE as=SIT track=0 now=7 => 137:1 167:1
 layer2 PRIVATEFILE as=SIT track=2000 now=7 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
@@ -8181,8 +9251,8 @@ layer2 BINHEX_OLD as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169
 layer2 BINHEX_OLD as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 BINHEX_OLD as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 BINHEX_OLD as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 BINHEX_OLD as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 BINHEX_OLD as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 BINHEX_OLD as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BINHEX_OLD as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 DL as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 DL as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 DL as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8214,8 +9284,8 @@ layer2 DL as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:1
 layer2 DL as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 DL as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 DL as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 DL as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 DL as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 DL as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 DL as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 LZ4 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 LZ4 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 LZ4 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8247,8 +9317,8 @@ layer2 LZ4 as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171:
 layer2 LZ4 as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 LZ4 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 LZ4 as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 LZ4 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 LZ4 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 LZ4 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 LZ4 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 YENC as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 YENC as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 YENC as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -8280,5 +9350,5 @@ layer2 YENC as=NUFX track=ffffffffffffffff now=57 => 149:1 165:1 168:1 169:1 171
 layer2 YENC as=DIAMOND track=ffffffffffffffff now=58 => 128:1 186:1
 layer2 YENC as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186:1
 layer2 YENC as=PARER track=ffffffffffffffff now=62 => 189:1
-layer2 YENC as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1
-layer2 YENC as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1
+layer2 YENC as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 YENC as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1

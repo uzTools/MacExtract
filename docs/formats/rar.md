@@ -1,7 +1,7 @@
-# RAR 1.3 to 2.x — the containers, two methods, three ciphers
+# RAR — the containers, the methods, the ciphers
 
-Eugene Roshal's archiver, 1993 to 2002. RAR 3 (2002) kept the 1.5 container
-and brought methods of its own; it is not described here.
+Eugene Roshal's archiver, from 1993. RAR 3 (2002) kept the 1.5 container and
+brought a method of its own; RAR 5 (2013) changed both, and RAR 7 writes 5's.
 
 **Where each fact was read.** The 1.5 container: RAR 2.02's own `TECHNOTE`
 (`reference/libxad/support/formats/RAR202.txt`). The 1.3 container: deark's
@@ -10,9 +10,20 @@ published nowhere: read in XADMaster (`XADRAR15Handle.m`, `XADRAR20Handle.m`,
 `RARAudioDecoder.c`, `XADRAR13/15/20CryptHandle.m`) as facts, set down here,
 and written from here. MacRAR's block and its ways with forks: measured.
 
+For RAR 3 and later: RAR 3.93's own `technote.txt`; RARLAB's *RAR 5.0 archive
+format* (https://www.rarlab.com/technote.htm). Neither describes a method or a
+key: those were read, as facts, in XADMaster (`XADRAR30Handle.m`,
+`XADRAR50Handle.m`, `XADRARFilters.m`, `XADRARVirtualMachine.m`,
+`XADRARAESHandle.m`, `RARBug.c`, `XADRAR5Parser.m`, `PPMd/VariantH.c`). Two of
+the six filters are not there: their programs were taken out of archives RAR
+3.93 made and disassembled. That an empty member can carry the next one's codes,
+and where a Windows self-extractor's archive lies: measured.
+
 **What grades them.** Archives MacRAR 2.5.1 and RAR 1.51 wrote from files at
 hand (`tests/harness/run_rar.py`), and 463 members of archives found, each
 against the checksum its header holds (DECISIONS.md 2026-12-30, *RAR is back*).
+RAR 3 to 7: archives RAR 3.93, 5.40, 6.24 and 7.11 wrote from known files
+(`tools/rar_subjects.py`), a switch for each part of the format.
 
 All numbers are low byte first. Bits are taken from a byte's top.
 
@@ -29,8 +40,8 @@ nine DOS and OS/2 ones, 71,000 in MacRAR's Windows one. A block:
 | 3 | 2 | flags; `8000`: a long at 7 says how much follows the header |
 | 5 | 2 | the header's length |
 
-The archive's flags: 1 a part of a set, 8 solid. (`80`, encrypted headers, is
-RAR 3's.) A member's header goes on:
+The archive's flags: 1 a part of a set, 8 solid, `80` encrypted headers (RAR 3
+on). A member's header goes on:
 
 | at | size | what |
 |---|---|---|
@@ -39,7 +50,7 @@ RAR 3's.) A member's header goes on:
 | 15 | 1 | host: 0 DOS, 1 OS/2, 2 Windows, 3 Unix, 4 Macintosh |
 | 16 | 4 | CRC-32 |
 | 20 | 4 | DOS time and date |
-| 24 | 1 | the version that can unpack it: 15, 20, or 26 for a file past 2 GB; 29 and up are RAR 3's |
+| 24 | 1 | the version that can unpack it: 15, 20, or 26 for a file past 2 GB; 29 is RAR 3's method; 36 the same with a cipher mended |
 | 25 | 1 | `30` stored, `31` to `35` packed, all one method |
 | 26 | 2 | the name's length |
 | 28 | 4 | attributes |
@@ -47,7 +58,14 @@ RAR 3's.) A member's header goes on:
 
 A member's flags: 1 goes on from the part before, 2 goes on in the next, 4
 encrypted, 8 has a comment, 10 (2.0) needs the members before it; bits 5 to 7
-(2.0) the dictionary, 64 KB shifted left by them, 7 a folder.
+(2.0) the dictionary, 64 KB shifted left by them, 7 a folder. RAR 3's: 100 four
+more bytes of each length, before the name; 200 a Unicode name; 400 eight bytes
+of salt behind the name; 1000 finer times behind that.
+
+**Since RAR 3** the archive's comment is a `7A` block named `CMT`, laid out as a
+member, before the first one; `7B` ends the archive. With encrypted headers each
+header after the archive's is eight bytes of salt and the header under the
+cipher, filled to sixteen.
 
 **1.3 and 1.4.** `52 45 7E 5E`, the header's length (2), flags (1) as above.
 Members follow with no block structure:
@@ -68,6 +86,34 @@ Members follow with no block structure:
 
 **Solid** before 2.0 is the archive's flag alone: every member packed after the
 first leans on those before it.
+
+**The 5.0 container.** `52 61 72 21 1A 07 01 00`, then blocks. Lengths, types and
+flags are numbers of seven bits a byte, low first, the top bit set on all but
+the last. A block: a CRC-32 of what follows of the header; its length from the
+type on; type; flags; with flag 1 the length of the extra records at its end;
+with flag 2 the length of the data behind it. Flag 8, the data go on from the
+part before; 10, in the next.
+
+- **1, the archive's**: flags: 1 a part, 2 its number follows, 4 solid.
+- **2, a file, and 3, a service**: flags (1 folder, 2 a time, 4 a CRC-32, 8 the
+  length is not known), length, attributes, the time (Unix, four bytes), the
+  CRC-32, how it is packed, host (0 Windows, 1 Unix), the name's length and the
+  name, UTF-8, `/` between folders. How it is packed: six bits a version (0; 1 is
+  7.0's for dictionaries past 4 GB, or with bit 100000 version 0 after all), 40
+  solid, three bits the method (0 stored), then the dictionary, 128 KB shifted
+  left. Extra records: 1 encryption, 2 a hash (0: BLAKE2sp, 32 bytes, in the
+  place of a CRC-32), 5 a link. The service `CMT` is the comment.
+- **4, encryption**: every header after it is sixteen bytes of vector and the
+  header under the cipher, filled to sixteen. The archive's own comes after it,
+  so nothing in clear says whether this is a part of a set.
+- **5, the end.**
+
+**Behind a program.** RAR 3's self-extractor for Windows and later ones are
+longer than the older: the marker lay at 91,648 to 504,832 in seven of RARLAB's
+own, each time exactly where the program's last section ends.
+
+**A set since RAR 3** is NAME.part1.rar, NAME.part2.rar and on, as many digits as
+it needs, or as before.
 
 **A set.** NAME.rar, or NAME.exe where the first part extracts itself, then
 NAME.r00 to NAME.r99 (RAR.DOC). Nothing in a part names the set or the part.
@@ -170,6 +216,121 @@ last change of whichever channel came before; an eighth of it. Eleven sums of
 errors, with no weight changed and with each one up or down, say every 32
 samples which weight moves by one, between -17 and 16.
 
+## Names
+
+A 1.5 container's name with flag 200 is the plain name, a zero, and what makes
+the Unicode one of it: a byte that is the high half of what follows, then
+groups of two bits from the top of a byte read as they run out. 0: a byte, a
+character; 1: a byte, with that high half; 2: two bytes, low first; 3: a count,
+2 more, of characters taken from the same place in the plain name, and if its
+top bit is set, a byte to add to each, with the high half. With no zero, the name is
+UTF-8. RAR 3.93 for Unix writes UTF-8 and sets no flag.
+
+## Method 3.0
+
+An LZ over up to 4 MB or PPMd, block by block. A block starts at a byte: a bit,
+1 for PPMd.
+
+**An LZ block**: a bit, keep the lengths of the last. Twenty lengths of four bits
+(15 is followed by four more: 0 a length of 15, else that many and 2 zeros) for
+the code of the lengths: 0 to 15 added to the last block's, modulo 16; 16 and 17
+the one before 3 to 10 or 11 to 138 times (three bits, seven); 18 and 19 the
+same of zeros. They are for 299 symbols, 60 distances, 17 low distances, 28
+lengths.
+
+| symbol | |
+|---|---|
+| 0–255 | a literal |
+| 256 | the block's end: a bit, 1 another block; else the member's end, and a bit, 1 if the next member of the chain begins with a block |
+| 257 | a filter |
+| 258 | the last match again |
+| 259–262 | one of the last four distances, which moves to the front, and a length symbol, 2 more |
+| 263–270 | two bytes from close by, as 2.0's |
+| 271–298 | a length symbol, 3 more, and a distance; one more from 2000 and from 40000 |
+
+A distance symbol: as 2.0's to 35, then one for each 64 KB, sixteen bits, to 47,
+then one for each 256 KB, eighteen. From 10 on the low four bits are a symbol of
+their own code: 0 to 15, or 16, the last one now and fifteen times more.
+
+**A PPMd block**: seven bits of flags. 20: a new model, a byte its memory in MB
+less one, the low five bits its order less one, past 16 three for one. 40: a
+byte, the escape, else what it was (2 at first). Then the coder. A byte that is
+the escape is followed by another: 0 a new block, 2 the member's end, 3 a
+filter, 4 a match (three bytes a distance, high first, 2 more; a byte the length,
+32 more), 5 the last byte again (a byte, 4 more); anything else was the escape
+itself.
+
+## PPMd
+
+Variant H of Dmitry Shkarin's PPMd (2001), over a range coder of 32 bits with no
+carry (low, range; renewed a byte at a time while the top byte is settled, or the
+range under 8000 is cut to the next such boundary).
+
+**The arena** is the memory the block names: an eighth for text, the rest units
+of twelve bytes. Contexts come from its top down, states from its bottom up, in
+38 sizes from 1 to 128 units with a list of free ones each. When neither is
+to be had, free neighbours are joined, once in 255 times, and a larger one cut; then
+the text's room is taken; then the model starts afresh. **So the size decides
+when that is, and an arena smaller than named decodes the same up to there.**
+
+**A context** is up to 256 states, each a byte, a frequency and where it leads: a
+longer context, or a place in the text for one not made yet. A single state is
+kept in the context itself and coded by a table of 128 by 64 probabilities; the
+escape out of several by 25 by 16 adaptive ones. `src/fmt_rar_ppm.c` has the
+rest in the order it happens; every constant in it is XADMaster's, which has
+Shkarin's.
+
+## Method 5.0
+
+An LZ over the dictionary the archive names. A block starts at a byte: flags (the
+low three bits, less one, how many bits of its last byte count; the next two,
+less one, how many bytes its length is; 40 the member's last; 80 it has codes),
+a check byte (5A and all the others, exclusive or), its length. The codes as
+3.0's, but not added to the last: 306 symbols, 64 distances, 16 low distances, 44
+lengths.
+
+| symbol | |
+|---|---|
+| 0–255 | a literal |
+| 256 | a filter: where, from here, and how long (two bits, the bytes less one, low first); three bits its kind; for delta five bits, the channels less one |
+| 257 | the last match again |
+| 258–261 | one of the last four distances and a length symbol |
+| 262–305 | a length symbol and a distance; one more past 100, 2000, 40000 each |
+
+Length symbols: 2 more than themselves to 7, then four of each number of extra
+bits. Distance symbols: 0 to 3 themselves, then two of each number of bits; from
+four bits on the low four are the low code's.
+
+**In a solid archive a member may be empty and still hold a block**, whose codes
+the next one goes on with.
+
+## Filters
+
+They change a stretch of the output and never the window.
+
+- **Delta** (kind 0): a byte of each channel in turn, stored channel after
+  channel, each less than the one before it by what is stored.
+- **x86** (1 with E8; 2 with E8 and E9): the four bytes behind one were made a
+  place in 16 MB, and become a distance again; 5.0 counts the place modulo 16 MB.
+- **ARM** (3, 5.0's): of every four bytes whose last is EB, the other three less
+  their place in fours.
+
+In 3.0 a filter is a program for a virtual machine of RAR's with 256 KB of
+memory: a number for the program, new ones with their code; where; how long;
+registers; bytes of its own. RAR wrote six, told by length and CRC-32: x86 (53,
+AD576887), x86 with E9 (57, 3CD7E57E), delta (29, 0E06077D), and
+
+- **Sound** (216, BC85E701): 2.0's forecast with three weights, each channel by
+  itself.
+- **Pictures** (149, 1C2C5DC8): three colours one after another, each byte less
+  the nearest of its left, upper and upper left neighbours to left and upper less
+  upper left; then green taken from red and blue. Register 0 is a row and three
+  bytes, register 1 where red is.
+- **Itanium** (120, 3769893F): in each sixteen bytes whose low five bits, less 10
+  (hex), name in a table which of three instructions of 41 bits may be a branch,
+  one with a 5 in its top four bits has twenty bits at 13 less its place in
+  sixteens.
+
 ## The ciphers
 
 Each member starts afresh from the password. The key bytes are the password's
@@ -185,7 +346,24 @@ as typed. Nothing says whether it is right but the member's checksum.
   of 256 stirred by the password; the key takes in each block's ciphertext. The
   packed length is padded to sixteen.
 
+- **3.0**: AES-128, chained. SHA-1 over the password as 16-bit characters, the
+  salt and a count of three bytes, 262,144 times in a row; the last byte of the
+  hash so far at every 16,384th is the vector, the hash the key, each four bytes
+  turned round. **From 29 characters on RAR hashed its own scratch**: a block taken
+  whole out of the password and salt comes back as the last sixteen words of
+  SHA-1's schedule, low byte first, and is hashed so the next time.
+- **5.0**: AES-256, chained, the vector in the header. The key is PBKDF2 with
+  HMAC-SHA256, two to a power the header names (15, so 32,768) rounds; sixteen
+  more key the checksums, and sixteen more, folded to eight bytes, are in the
+  header to check the password by. With flag 2 a checksum is an HMAC of itself,
+  a CRC-32's folded to four bytes.
+
+RAR gives one salt to all the files of an archive, so the key is made once. RAR 3
+gives its encrypted headers another: two keys. RAR 5 gives both the same.
+
 ## Not known
+
+What a password past ASCII becomes: its bytes are taken as characters.
 
 Whether RAR 1.3 packs as 1.4 does (no 1.3 archive was found). What the `78` and
 `79` blocks hold beyond their length. Whether a set's part can end at a member's

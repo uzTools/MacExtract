@@ -65,6 +65,8 @@
 /* "<N>%   about <N> minutes left", "<N>%   estimating time left" */
 #define S_PROG_PERCENT      "%"
 #define S_PROG_ESTIMATING   "   estimating time left"
+/* "<N>%   verifying the password": a RAR's key, minutes of a 68000 */
+#define S_PROG_PASSWORD     "   verifying the password"
 #define S_PROG_ABOUT        "   about "
 #define S_PROG_SECONDS      " seconds left"
 #define S_PROG_MINUTE       " minute left"
