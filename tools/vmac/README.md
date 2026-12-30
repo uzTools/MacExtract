@@ -778,6 +778,20 @@ there**; the harness reads the bytes. Mini vMac writes the floppy as the guest
 does, so nothing has to be ejected. Its library command's YES (an entire
 volume) ends in the bomb, ID 28.
 
+## MacRAR 2.5.1 writes `.rar` — `macrar.py`
+
+    tools/vmac/macrar.py --setup     the volume: MacRAR and four subjects
+    tools/vmac/macrar.py --serve     boot Mac OS 9 and stay, until `os9/stop` exists
+    tools/vmac/macrar.py --list      what the volume holds, once put away
+
+It is driven by hand, through `os9_paths().Mac(attach=True)`: Cmd-N, Cmd-G to
+add, Cmd-K for solid, multimedia and the volume size, Cmd-S. *Preferences* and
+*Set Password* have no key; a held press with one `step(18, 128)` from the
+title picks either. After a boot both file dialogs start on the desktop, where
+typing a subject's name selects the startup disk: open `RAR` first. **It cannot
+see** what a 68K Macintosh does with it: on the 4 MB Plus with System 7.0.1 it
+stops on an unimplemented trap at launch. Results: DECISIONS.md 2026-12-30.
+
 ## BinHex 2.0 writes `.hex` and `.hcx` — `binhex2.py`
 
     tools/vmac/binhex2.py --make     boot System 6.0.8, encode four times

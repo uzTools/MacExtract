@@ -31985,5 +31985,18 @@ and none was written by MacRAR.
 archives, whose CRC the prototype matches; p7zip here has no RAR method. The
 archive's own CRC grades, and MacRAR where it can be run.
 
+**What MacRAR 2.5.1 writes, on Mac OS 9 (`tools/vmac/macrar.py`).** Measured:
+eight archives, every member not under a password matching its CRC and its
+subject in the prototype; the password one read by `unar`, both forks right.
+
+- **As installed it drops the resource fork** (*Use MacBinary*, *Never*).
+  *When necessary*, tried once on a file with one, dropped it too.
+- *Always* writes MacBinary III, `NAME.bin`. *Split files forks* writes the
+  resource fork as a member, `Resource.FRK\NAME`.
+- After each member a `0x77` block, subtype `0x0102`, has its type and creator.
+- *Multimedia compression* gives the audio blocks no other sample has, and they
+  decode: 48,000 B of sound in 29,743 B, against 46,612 B without.
+- The volume size was ignored, in bytes and in kilobytes: one file each time.
+
 **The first bug says what a small sample hides.** A distance table wrong from
 128 KB up passed all 24 archives under 100 KB, and failed the first large ones.

@@ -249,10 +249,10 @@ DECISIONS.md 2026-12-30, *RAR is back*. Until it is read it sniffs `unknown`.
 
 | what | what closes it |
 |---|---|
-| archives MacRAR wrote | none found; MacRAR 2.5.1 run in an emulator: both ways of storing forks, multimedia, solid, volumes |
+| the eight archives MacRAR 2.5.1 wrote (`tools/vmac/macrar.py`) | not fixtures yet; multimedia, solid, MacBinary, split forks and a password are in them |
 | the decoders, in 0BSD | written from a description, not from XADMaster's source, which the prototype followed |
-| multimedia blocks | the prototype has them, no sample does |
-| volumes and passwords | not written |
+| the Macintosh side | `Resource.FRK\NAME` joined to `NAME`, a MacBinary member split, type and creator from the `0x77` block |
+| volumes and passwords | not written; MacRAR 2.5.1 ignored the volume size given it, so volumes need a PC's set |
 
 ## yEnc: what is left
 
