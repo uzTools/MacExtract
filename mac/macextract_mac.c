@@ -878,6 +878,13 @@ static void mal_take_budget(MacAlloc *a)
 #endif
 }
 
+/* From here up a block is a locked handle. NewPtr takes the lowest place there
+ * is, and to have it moves what is relocatable below the free space out of the
+ * way of all it was asked for: 5 s a megabyte on a Mac Plus for eight blocks of
+ * some hundred bytes (measured; DECISIONS.md 2026-12-30, *the megabyte that
+ * took six seconds*). NewHandle takes the free space as it lies. */
+#define kBigBlock (256UL * 1024)
+
 static void *mal_alloc(void *ctx, uint32_t size)
 {
     StackSample();
@@ -917,7 +924,12 @@ static void *mal_alloc(void *ctx, uint32_t size)
         }
     }
 #else
-    p = NewPtr((long)size + 16);
+    Handle big = size >= kBigBlock ? NewHandle((long)size + 16) : NULL;
+    if (big != NULL) {
+        p = *big;
+        HLock(big);
+    } else
+        p = NewPtr((long)size + 16);
     if (p == NULL && gCache) {      /* the decoder's need comes first */
         cache_drop();
         p = NewPtr((long)size + 16);
@@ -935,6 +947,9 @@ static void *mal_alloc(void *ctx, uint32_t size)
         return NULL;
     }
     *(long *)p = (long)size;
+#ifndef UNC_AT_HANDLES
+    *(Handle *)(p + 8) = big;
+#endif
     ReserveSample();
     a->budget -= (long)size + 16;
     if (a->budget < a->lowmark) a->lowmark = a->budget;  /* track peak usage */
@@ -955,7 +970,8 @@ static void mal_free(void *ctx, void *ptr)
 #ifdef UNC_AT_HANDLES
     { Handle h = *(Handle *)(p + 8); HUnlock(h); DisposeHandle(h); }
 #else
-    DisposePtr(p);
+    if (*(Handle *)(p + 8) != NULL) DisposeHandle(*(Handle *)(p + 8));
+    else DisposePtr(p);
 #endif
 }
 
@@ -3008,11 +3024,20 @@ static Progress *gPr;
  * writes both, past the first callback; and how many writes there were. */
 static long gOppLast, gOppMax, gOppWrites;
 static long gGapCount;
-static void GapOpp(void)
+/* Where that gap is: writes and callbacks before it, and what is either side,
+ * 1 a write and 2 a callback, the one before in the tens. */
+static long gOppAt[3], gOppKind;
+static void GapOpp(int kind)
 {
     long now = TickCount();
-    if (gGapCount && now - gOppLast > gOppMax) gOppMax = now - gOppLast;
+    if (gGapCount && now - gOppLast > gOppMax) {
+        gOppMax = now - gOppLast;
+        gOppAt[0] = gOppWrites;
+        gOppAt[1] = gGapCount;
+        gOppAt[2] = gOppKind * 10 + kind;
+    }
     gOppLast = now;
+    gOppKind = kind;
 }
 #endif
 
@@ -3028,7 +3053,7 @@ static int sink_write(void *ctx, UncFork fork, const void *buf, int32_t len)
         long now = TickCount();
         gPr->wrote += (uint32_t)len;
 #ifdef UNC_AT_TICKGAP
-        GapOpp();
+        GapOpp(1);
         gOppWrites++;
 #endif
         if (now - gPr->pumpTicks >= 6) {
@@ -5313,7 +5338,7 @@ static int at_gap_tick(void *ctx, uint32_t done, uint32_t total)
     StackSample();     /* with UNC_AT_STACK: how deep the pump would sit */
     long now = TickCount();
     (void)ctx; (void)total;
-    GapOpp();
+    GapOpp(2);
     if (gGapCount == 0) gGapHead = now - gGapLast;
     else if (now - gGapLast > gGapMax) {
         gGapMax = now - gGapLast;
@@ -5888,7 +5913,7 @@ int main(void)
         /* The grid is left alone, so the run still grades its bytes; the
          * gaps go in the FILE, which run.py prints. Ticks, 60 Hz. */
         {
-            uint32_t gv[21];
+            uint32_t gv[24];
             int k;
             for (k = 0; k < 8; k++) gv[k] = vals[k];
             gv[8]  = (uint32_t)gGapMax;    /* widest gap between two ticks */
@@ -5902,7 +5927,8 @@ int main(void)
                 gv[15 + k] = (uint32_t)gGapMark[k]; /* release, from start */
             gv[19] = (uint32_t)gOppMax;    /* ... counting writes as well */
             gv[20] = (uint32_t)gOppWrites;
-            at_report_file(gv, 21);        /* file, eject, grid: see above */
+            for (k = 0; k < 3; k++) gv[21 + k] = (uint32_t)gOppAt[k];
+            at_report_file(gv, 24);        /* file, eject, grid: see above */
             (void)Eject(NULL, gATreportVol);
             at_report(vals, 8);
         }

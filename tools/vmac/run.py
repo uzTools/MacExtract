@@ -532,7 +532,8 @@ def tickgap_probe(indsk):
     callbacks and the input positions either side of it, the wait before
     the first and after the last, the callback count, and the extraction's
     own duration in ticks (60 Hz). Gaps are printed in seconds."""
-    v = (read_report(indsk, 21) or read_report(indsk, 19)
+    v = (read_report(indsk, 24) or read_report(indsk, 21)
+         or read_report(indsk, 19)
          or read_report(indsk, 15))
     if v is None:
         return None
@@ -550,6 +551,11 @@ def tickgap_probe(indsk):
         # The widest gap between two places a click is looked at, the
         # shell's writes counted as well as the callbacks, and the writes.
         out += f" with-writes={s(v[19])} writes={v[20]}"
+    if len(v) >= 24:
+        side = {1: "a write", 2: "a callback"}
+        out += (f" (after {v[21]} writes and {v[22]} callbacks, between "
+                f"{side.get(v[23] // 10, 'the start')} and "
+                f"{side.get(v[23] % 10, '?')})")
     return out
 
 

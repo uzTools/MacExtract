@@ -776,6 +776,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the bar that could not move) — a split set with every part at hand gets a percentage, one still arriving on floppies says "Part N   NK extracted" over a barber pole, and a StuffIt 5 fork's bar moves while a block is decoded
 - 2026-12-30 (the input handed out in slices) — a decoder gets its 4 KB buffer 512 bytes at a time, with progress at each, so a click waits and the bar stands still a quarter as long on the slow formats, for 1 to 3 % of time; BinHex's and the stored copies' go whole
 - 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
+- 2026-12-30 (the megabyte that took six seconds) — a request of 256 KB or more is a locked handle, not a `NewPtr` block: claiming RAR 3's PPMd model held a Mac Plus still for 5 s a megabyte
 
 ---
 
@@ -32239,8 +32240,9 @@ changed: a position in the buffer is what it was.
 - 256 B was not measured to the end: it can only double what the slices cost.
 
 **RAR 3's PPMd** can take nine seconds over 512 B, so it tells of progress every 64
-symbols as well: 27 s at the worst became 6 s, once in seven minutes. What those six
-seconds are is not known; the window's writes, 512 B each, are not it.
+symbols as well: 27 s at the worst became 6 s, once in seven minutes. Those six are
+two things: 64 KB of window written, which looks at a click every 512 B, and the
+model's memory being claimed, which did not (*the megabyte that took six seconds*).
 
 ## 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
 
@@ -32263,3 +32265,25 @@ reading the third layer's images, which on one floppy drive is two swaps.
 bytes" was caught only where a format's images happened to lie so, and 460 B undid
 that; `ovl_load_test.c` settles the bundle's first two images, first three and so on
 now, and holds an envelope's reader to its memory over 8 to 256 KB of room.
+
+## 2026-12-30 (the megabyte that took six seconds) — a request of 256 KB or more is a locked handle, not a `NewPtr` block: claiming RAR 3's PPMd model held a Mac Plus still for 5 s a megabyte
+
+**Claim (measured, Mac Plus, System 6.0.8, 4 MB).** One `NewPtr` of 3,276,824 B took
+1,115 to 2,319 ticks and a second of the same size one tick. The heap dumped either side
+of it: eight relocatable blocks of 12 to 212 bytes lay just under 3.8 MB of free space.
+`NewPtr` takes the lowest place there is, and what is relocatable goes out of the way
+first. That the ROM does it at a cost by the byte asked for is *inferred* from two
+sizes, not read in the ROM. `NewHandle` leaves them where they are: 0.4 s for the whole
+step.
+
+| | silent | extraction |
+|---|---|---|
+| `made-r3-ppm.rar`, 1 MB asked for | 5.8 → **0.6 s** | 26,233 → 25,925 ticks |
+| `made-r3-text.rar`, 3.3 MB | 16.2 → **0.6 s** | 1,612 → **640** |
+
+**Only from 256 KB.** At 32 KB no other format's time moved by 1 %, and a locked block
+in a small heap divides it, so a 512 KB Macintosh is left as it was.
+
+**Three explanations were wrong first**: the window's writes, a counter that began again
+at each call, and the archive's read-ahead block. Each was settled by a run; the probe
+says now where its widest gap lies (`UNC_AT_TICKGAP`).
