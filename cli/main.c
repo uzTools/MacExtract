@@ -2705,6 +2705,37 @@ static void seg_scan_zip_family(SegHost *h, const char *anchor, int nparts,
 /*     exactly like a complete one.                                    */
 /* ------------------------------------------------------------------ */
 
+/* A split RAR: by name too, .rar or .exe and then .r00, but every part has
+ * a header that says it is one, so a program that merely shares the name is
+ * passed over. */
+static void fio_bind(UncIO *io, FileIO *f);
+
+static int rar_part_is(const char *path)
+{
+    FileIO cf;
+    UncIO cio;
+    UncSegmentDesc d;
+    struct stat st;
+    int ok;
+
+    if (stat(path, &st) != 0) return 0;
+    memset(&cf, 0, sizeof cf);
+    cf.f = fopen(path, "rb");
+    if (!cf.f) return 0;
+    cf.size = st_off(&st);
+    fio_bind(&cio, &cf);
+    ok = unc_segment_describe(&cio, &d) == UNC_OK &&
+         d.scheme == UNC_FORMAT_RARSEG;
+    fclose(cf.f);
+    return ok;
+}
+
+static int rar_visit(void *ctx, int part, const char *path)
+{
+    if (rar_part_is(path)) seg_record((SegHost *)ctx, part, path);
+    return 0;
+}
+
 /* What makes this file a segment rather than a file whose name happens
  * to end in three digits: another member of its family is there.
  *
@@ -2825,9 +2856,11 @@ static int seg_ask(SegHost *h, int part)
          * even that check: there, only the file it joins back into can
          * object. */
         if (h->desc.scheme == UNC_FORMAT_ZIPSEG ||
+            h->desc.scheme == UNC_FORMAT_RARSEG ||
             h->desc.scheme == UNC_FORMAT_SPLIT) {
             struct stat st;
-            if (stat(line, &st) == 0 && S_ISREG(st.st_mode)) {
+            if (stat(line, &st) == 0 && S_ISREG(st.st_mode) &&
+                (h->desc.scheme != UNC_FORMAT_RARSEG || rar_part_is(line))) {
                 seg_record(h, part, line);
                 return 1;
             }
@@ -3505,6 +3538,7 @@ static int layer_format(const CliArgs *a, const LayerState *st, Layer *L)
      * names its pieces NAME.001 too, and SplitIt! says NAME.1. */
     if (!a->no_parts && L->fmt != UNC_FORMAT_DDSEG &&
         L->fmt != UNC_FORMAT_ASDGSEG && L->fmt != UNC_FORMAT_FRAGSEG &&
+        L->fmt != UNC_FORMAT_RARSEG &&
         (split_family_present(file) ||
          split_part_offered(file, a->partargs, a->nparts) ||
          /* --ask: a NAME.001 alone is the first of a set whose
@@ -3859,6 +3893,36 @@ static int seg_setup_zip(const CliArgs *a, Layer *L, SegHost *seg)
     return 0;
 }
 
+/* A split RAR. How many parts there are is in none of them: the reader
+ * asks for the next while a member goes on in it. */
+static int seg_setup_rar(const CliArgs *a, Layer *L, SegHost *seg)
+{
+    Family fam;
+    int i, self = family_of(&fam, L->file, UNC_FORMAT_RARSEG);
+
+    if (unc_segment_describe(&L->io, &seg->desc) != UNC_OK) {
+        fprintf(stderr, "macextract: %s: not a readable segment header\n",
+                L->file);
+        return 1;
+    }
+    /* A name RAR gives no part: taken for the first. */
+    seg_record(seg, self ? self : 1, L->file);
+    for (i = 0; i < a->nparts; i++) {
+        int p = own_part(UNC_FORMAT_RARSEG, a->partargs[i]);
+        if (p) seg_record(seg, p, a->partargs[i]);
+        else fprintf(stderr, "macextract: %s: no .rar, .exe or .rNN "
+                     "extension to place it by, ignored\n", a->partargs[i]);
+    }
+    if (self) {
+        size_t n = fam.stemlen > UNC_NAME_MAX ? UNC_NAME_MAX : fam.stemlen;
+        family_scan(&fam, rar_visit, seg);
+        memcpy(seg->desc.name, fam.stem, n);
+        seg->desc.name[n] = 0;
+        seg->desc.name_len = (uint16_t)n;
+    }
+    return 0;
+}
+
 /* A set whose parts identify themselves: StuffIt, DiskDoubler `SPLT`,
  * MIME message/partial, a yEnc post saved a part to a file. */
 static int seg_setup_content(const CliArgs *a, const LayerState *st,
@@ -3974,6 +4038,7 @@ static int layer_join(const CliArgs *a, LayerState *st, Layer *L)
     if (L->fmt == UNC_FORMAT_SPLIT) code = seg_setup_split(a, L, &seg);
     else if (L->fmt == UNC_FORMAT_CPTSEG) code = seg_setup_cpt(a, L, &seg);
     else if (L->fmt == UNC_FORMAT_ZIPSEG) code = seg_setup_zip(a, L, &seg);
+    else if (L->fmt == UNC_FORMAT_RARSEG) code = seg_setup_rar(a, L, &seg);
     else code = seg_setup_content(a, st, L, &seg);
 
     for (i = 1; code == 0 && i <= UNC_SEG_MAX_PARTS; i++)

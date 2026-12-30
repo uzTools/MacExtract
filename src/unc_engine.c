@@ -97,32 +97,39 @@ int unc_format_is_envelope(UncFormat f)
  * UncCtx.fmt (mac/ovl_shim.c, unc_run_file), so only whether a row has
  * one is kept. What is left of a row is a bit in each of three maps,
  * constants the compiler folds: a new format costs nothing here until
- * there are 64. */
-typedef char unc_formats_fit_in_64[UNC_FORMAT__COUNT <= 64 ? 1 : -1];
+ * there are 72, when a map takes another byte of each. Each is folded in
+ * two halves, the formats below 64 and those from there on, because no
+ * integer type here is wider than 64 bits. */
+typedef char unc_formats_fit_in_72[UNC_FORMAT__COUNT <= 72 ? 1 : -1];
 
 #define UNC_KIND_FILE_FILE       1ULL
 #define UNC_KIND_FILE_ENVELOPE   1ULL
 #define UNC_KIND_FILE_PART       0ULL
-#define UNC_MAP(m) \
+#define UNC_MAP(m, high) \
     (uint8_t)(m),         (uint8_t)((m) >> 8),  (uint8_t)((m) >> 16), \
     (uint8_t)((m) >> 24), (uint8_t)((m) >> 32), (uint8_t)((m) >> 40), \
-    (uint8_t)((m) >> 48), (uint8_t)((m) >> 56)
+    (uint8_t)((m) >> 48), (uint8_t)((m) >> 56), (uint8_t)(high)
 
-enum { UNC_MAP_ROW = 0, UNC_MAP_FILE = 8, UNC_MAP_ENV = 16 };
-#define UNC_ROW(f, n, k, x, run, keep, join)  | (1ULL << (f))
-#define UNC_FILE(f, n, k, x, run, keep, join) | (UNC_KIND_FILE_##k << (f))
-#define UNC_ENV(f, n, k, x, run, keep, join) \
-    | ((unsigned long long)UNC_KIND_ENV_##k << (f))
-static const uint8_t unc_maps[24] = {
-    UNC_MAP(0ULL UNC_FORMATS(UNC_ROW)),
-    UNC_MAP(0ULL UNC_FORMATS(UNC_FILE)),
-    UNC_MAP(0ULL UNC_FORMATS(UNC_ENV))
+enum { UNC_MAP_SIZE = 9, UNC_MAP_ROW = 0, UNC_MAP_FILE = UNC_MAP_SIZE,
+       UNC_MAP_ENV = 2 * UNC_MAP_SIZE };
+#define UNC_LO(f, v) | ((f) < 64 ? (unsigned long long)(v) << ((f) & 63) : 0)
+#define UNC_HI(f, v) | ((f) < 64 ? 0 : (unsigned long long)(v) << ((f) & 63))
+#define UNC_ROW_LO(f, n, k, x, run, keep, join)  UNC_LO(f, 1)
+#define UNC_ROW_HI(f, n, k, x, run, keep, join)  UNC_HI(f, 1)
+#define UNC_FILE_LO(f, n, k, x, run, keep, join) UNC_LO(f, UNC_KIND_FILE_##k)
+#define UNC_FILE_HI(f, n, k, x, run, keep, join) UNC_HI(f, UNC_KIND_FILE_##k)
+#define UNC_ENV_LO(f, n, k, x, run, keep, join)  UNC_LO(f, UNC_KIND_ENV_##k)
+#define UNC_ENV_HI(f, n, k, x, run, keep, join)  UNC_HI(f, UNC_KIND_ENV_##k)
+static const uint8_t unc_maps[3 * UNC_MAP_SIZE] = {
+    UNC_MAP(0ULL UNC_FORMATS(UNC_ROW_LO), 0ULL UNC_FORMATS(UNC_ROW_HI)),
+    UNC_MAP(0ULL UNC_FORMATS(UNC_FILE_LO), 0ULL UNC_FORMATS(UNC_FILE_HI)),
+    UNC_MAP(0ULL UNC_FORMATS(UNC_ENV_LO), 0ULL UNC_FORMATS(UNC_ENV_HI))
 };
 
 static int unc_has(unsigned map, UncFormat f)
 {
     unsigned v = (unsigned)f;
-    return v < 64 && (unc_maps[map + (v >> 3)] >> (v & 7)) & 1;
+    return v < 8 * UNC_MAP_SIZE && (unc_maps[map + (v >> 3)] >> (v & 7)) & 1;
 }
 
 int unc_format_extractable(UncFormat f)

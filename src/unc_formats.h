@@ -215,6 +215,15 @@
     FORMAT(UNC_FORMAT_DIASEG, "Diamond set", PART, 0, \
            RUN(OVL_ID_DIAMOND, OVL_DIAMOND_EXTRACT, RUN_MATCH), KEEP(KEEP_CRYPT_XOR), \
            JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_diamond_extract)) \
+    /* RAR 1.3 to 2.x: its own three ciphers, so of the ciphers' images only \
+     * the one that asks, as for Diamond. A part of a split one is matched by \
+     * its name alone (unc_segment_name_part), and the reader knows from a \
+     * member's flags whether there is another. */ \
+    FORMAT(UNC_FORMAT_RAR, "RAR", FILE, unc_rar_extract, \
+           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEP(KEEP_CRYPT_XOR), NOJOIN) \
+    FORMAT(UNC_FORMAT_RARSEG, "RAR part", PART, 0, \
+           RUN(OVL_ID_RAR, OVL_RAR_EXTRACT, 0), KEEP(KEEP_CRYPT_XOR), \
+           JOIN_READ(SEG_ADDRESSED | SEG_OPEN_ENDED, unc_rar_extract)) \
     /* Three splitters' pieces, joined into the file they were cut from: no \
      * reader of their own, and the whole bundle kept for what that file \
      * is, as for the other joined sets. */ \
@@ -326,6 +335,8 @@
      * II, GS/OS self-extractor) puts it later, and is told by its own \
      * first bytes. */ \
     PROBE(unc_nufx_probe, ARCHIVE) \
+    /* RAR's two markers at the file's start (fmt_rar_probe.c). */ \
+    PROBE(unc_rar_probe, ARCHIVE) \
     PROBE(unc_gzip_probe, ENVELOPE) \
     PROBE(unc_compressz_probe, ENVELOPE) \
     /* A 4-byte magic and a descriptor's version and reserved bits \
@@ -408,6 +419,10 @@
      * claims, and what it costs*). */ \
     PROBE(unc_zipseg_probe, ARCHIVE) \
     PROBE(unc_zip_probe, ARCHIVE) \
+    /* The same markers behind a PC program. Only a file that opens "MZ" is \
+     * looked through, 128 KB of it at most, and after the zip pair: a zip \
+     * behind a program is found in one read at its end. */ \
+    PROBE(unc_rarsfx_probe, ARCHIVE) \
     /* SuperDisk!'s own mark is a module signature or a record tag at \
      * byte 8, either way confirmed by the 0x27 record that must end \
      * the file — weak on its own, so it sits after the magics. */ \
@@ -509,6 +524,7 @@
     SEGID(UNC_FORMAT_ASDGSEG, unc_asdgseg_describe, 0) \
     SEGID(UNC_FORMAT_FRAGSEG, unc_fragseg_describe, unc_fragseg_match) \
     SEGID(UNC_FORMAT_SVSEG,   unc_svseg_describe,   unc_svseg_match) \
+    SEGID(UNC_FORMAT_RARSEG,  unc_rar_describe,     0) \
     /* message/partial, whose describe() reads a mail header block and is \
      * therefore the dearest of them: it goes after every scheme that decides \
      * on a magic at offset 0. */ \
@@ -557,6 +573,7 @@
     DECODER(unc_abk_extract) \
     DECODER(unc_tome_extract) \
     DECODER(unc_diamond_extract) \
-    DECODER(unc_parer_extract)
+    DECODER(unc_parer_extract) \
+    DECODER(unc_rar_extract)
 
 #endif /* UNC_FORMATS_H */

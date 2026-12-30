@@ -4289,6 +4289,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
          * folding 94-byte headers into a file would be silent and
          * wrong. Split & Join's pieces are NAME.001 too. The Linux CLI makes the same choice. */
         if (segOK && (desc.scheme == UNC_FORMAT_DDSEG ||
+                      desc.scheme == UNC_FORMAT_RARSEG ||
                       desc.scheme == UNC_FORMAT_ASDGSEG)) {
             famSplit = 0;
             famZip = 0;

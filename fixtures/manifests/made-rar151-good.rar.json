@@ -1,0 +1,49 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "b6a28982dbb92e30071b8c87bc6225fc629cf964d1c7ff53c92e20e22c044eff",
+   "data_size": 130000,
+   "finder_flags": 0,
+   "name": "LONG.DAT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "8699e6ffe8f150a543dfbb5c48e784e25fc8e0402910d51c5ba23ed8f0bfe209",
+   "data_size": 3000,
+   "finder_flags": 0,
+   "name": "SHORT.DAT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "0583fd0d90a61963a82e24aa335a265ac12f5f5e6e8ce326ff90be8a9f433aa3",
+   "data_size": 48000,
+   "finder_flags": 0,
+   "name": "SOUND.DAT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "7b6e6ca0f8231b1fc6d9320f87e96d38de09c9a04690992ffe803d23897f2e95",
+   "data_size": 2100,
+   "finder_flags": 0,
+   "name": "TWOFORKS.DAT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "made-rar151-good.rar",
+ "format": "RAR",
+ "oracle": "the files MacRAR or RAR 1.51 packed (tests/harness/run_rar.py)",
+ "sha256": "8129ad12b85ed362b7bce0aac96b361e792f4e88ffa67c2ae1c13d2736a8d354",
+ "size": 72225
+}

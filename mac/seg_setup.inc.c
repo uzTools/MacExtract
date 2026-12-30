@@ -445,6 +445,16 @@ static int SegSetupSet(const SegSetupArgs *A)
                 sh->desc.name[n] = 0;
                 sh->desc.name_len = (uint16_t)n;
             }
+            /* A split RAR's parts are numbered by their names, which share a
+             * stem: the folder's scan files the opened one too. */
+            if (A->desc->scheme == UNC_FORMAT_RARSEG && famStemLen > 0) {
+                short i;
+                for (i = 0; i < famStemLen; i++)
+                    sh->desc.name[i] = sh->stem[i] = famStem[i];
+                sh->desc.name[i] = 0;
+                sh->desc.name_len = (uint16_t)i;
+                sh->stemlen = famStemLen;
+            }
             sh->tmpVol = outVol;
             sh->tmpDir = outDir;
             /* The file we were opened on is a part, at the number its
@@ -458,7 +468,11 @@ static int SegSetupSet(const SegSetupArgs *A)
                 if (SX(SegGrow)(sh, sh->desc.part))
                     SegRow(sh, sh->desc.part)->plen = (uint32_t)A->size;
             } else {
-                SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
+                /* NAME.r00 is not the first, whatever its folder lacks; any
+                 * other name is, and wins it over a NAME.exe beside it. */
+                if (sh->desc.scheme != UNC_FORMAT_RARSEG ||
+                    name[name[0]] < '0' || name[name[0]] > '9')
+                    SX(SegRemember)(sh, (int)sh->desc.part, inVol, inDir, name);
                 SX(SegScanDir)(sh, inVol, inDir);
             }
             /* A part that arrived wrapped was unwrapped into the OUTPUT

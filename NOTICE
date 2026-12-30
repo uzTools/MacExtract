@@ -488,6 +488,17 @@ transcribed any more:
     under emulation. No code was copied; the fixed prefix code is a table of
     facts about the format. The application is fetched, never committed.
 
+  * RAR (Eugene Roshal, 1993 to 2002). The container is described in RAR's own
+    TECHNOTE; the methods and ciphers are published nowhere. They were read in
+    XADMaster's XADRAR15Handle.m, XADRAR20Handle.m, RARAudioDecoder.c and its
+    three cipher handles, set down as facts in `docs/formats/rar.md`, and
+    `src/fmt_rar.c`, `src/fmt_rar_lz.c`, `src/fmt_rar_crypt.c` and
+    `src/fmt_rar_probe.c` were written from that description and graded on
+    archives RAR 1.51 and MacRAR 2.5.1 wrote under emulation. No code was
+    copied; the fixed code lengths and the cipher's table of 256 are facts
+    about the format. No part of UnRAR's source was used. The applications are
+    fetched, never committed.
+
   * Split & Join 1.2.1 (ASDG, 1992; file format by Joe Porkka) and
     SplitIt! 2.0 (Kirk Hedden, 1998). `src/fmt_asdgseg_probe.c` and
     `src/fmt_fragseg_probe.c` were written from the programs' own 68k code

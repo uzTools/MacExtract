@@ -89,6 +89,9 @@ IMPLEMENTED = {
     # Nor The Parer: files it pared itself, whose bytes are known
     # (tests/harness/run_parer.py).
     "The Parer": "The Parer",
+    # RAR 1.3 to 2.x: files RAR and MacRAR packed themselves
+    # (tests/harness/run_rar.py), and unar's reading of two found.
+    "RAR": "RAR", "Embedded RAR": "RAR",
 }
 
 # A fixture whose oracle names a format this engine does not have. Until

@@ -279,7 +279,7 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   export-hc.hqx synth-uu-mac.uu derived-SD__Utilities.x
                   synth-os9-btoa.btoa synth-os9-yenc.yenc synth-os9-mime.mim
                   made-nulib2-deflate.shk made-diamond-compact.dia
-                  made-parer-library.mtl
+                  made-parer-library.mtl made-macrar-split.rar amish.rar
                   synth-sqp-forks.pkg"
 
 # `pieces` is the eager build with no room for the bundle: what fits at launch,

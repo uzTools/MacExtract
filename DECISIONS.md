@@ -769,6 +769,8 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (The Parer) — The Parer 1.5's pared files and libraries are read, from the program's own code; graded on files it wrote on a Macintosh 512K, since it writes nothing on an HFS disk; files from before 1.5 refused; its own image, 0 B resident; a helper
 - 2026-12-29 (the splitter that cannot count) — SplitsVille's pieces join, read from the program's own code; it miscounts the pieces of some files and cannot join those sets itself, so the count in the header is not used; in the sniffer's image, 0 B resident
 - 2026-12-30 (RAR is back) — RAR 1.5 to 2.x is in scope, which 2026-10-18 had dropped as not a Macintosh format: it was common for exchanging documents over the internet
+- 2026-12-30 (RAR read) — RAR 1.3 to 2.x is extracted, with passwords, split sets and PC self-extracting archives; MacRAR's forks come back; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here
+- 2026-12-30 (the set in an envelope) — a set whose first part is in BinHex or MacBinary failed again since e1077ecb, for want of its setup's code; and one whose envelope could not say it held a set never worked
 
 ---
 
@@ -32016,3 +32018,64 @@ member of 5,532,688 B across four parts.
   are not**: no encrypted archive that old found. RAR 1.51 itself is here, in a
   self-extracting archive, and could write one under DOSBox.
 - PC archives do have multimedia blocks: `fhn120.exe`'s has one.
+
+## 2026-12-30 (RAR read) — RAR 1.3 to 2.x is extracted, with passwords, split sets and PC self-extracting archives; MacRAR's forks come back; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here
+
+**The window follows the files, not the dictionary.** WinRAR's archives name
+1 MB for a file of 16 KB. The window is what the member unpacks to, or the solid
+chain does, up to the dictionary: 13 archives of one small file each asked for
+1 MB or 256 KB and need 64 KB or less.
+
+**RAR 3 keeps the marker**, so a sniff on it alone would claim archives nothing
+here reads. The probe goes on to the first member and asks which version can
+unpack it; encrypted headers are 3's too.
+
+**The program in front is searched after the zip pair**, and only a file that
+opens "MZ", 128 KB of it: a zip behind a program is found in one read.
+
+**A set goes by its names**, as RAR's own does. A part is still asked whether it
+is one, because NAME.exe is as often the program that came in NAME.rar.
+
+**Facts from XADMaster, code from the description.** `docs/formats/rar.md` was
+written first and the reader from it (NOTICE). What it says is graded by the
+programs, not by XADMaster.
+
+**The last cipher had no archive.** RAR 1.51 reads 1.4's container, so one was
+written from the description and RAR 1.51 was the judge: right under the
+password, "password incorrect ?" under another.
+
+**A key is taken when a member's checksum says so.** Nothing else in the format
+can. Up to 32 KB packed, the member at hand is decoded before the password is
+asked for again; past that, 2.0's code tables are tried, which a wrong key all
+but never makes.
+
+**The 65th format.** The Macintosh build kept three maps of 64 bits. A map now
+has nine bytes: +4 B of CODE, +12 B of A5. RAR's naming rule went where only the
+part scan has it, or it would have been 200 B resident.
+
+**A mutation lived because the bundle grew.** `run_overlay_host.sh --mutate`
+broke the block's aligned end (mac/ovl_part.inc.c, `part_take`) and nothing saw
+it: a scenario had caught it by its sizes, which RAR's image moved. The loader
+test now asks for an image in every room up to its own, two bytes at a time.
+
+**A build that knew nothing passed the fuzzing.** The first 4,000 mutants ran
+against a sanitizer build older than the reader, which refused them all as
+unknown. `sniff` on one good archive first is what showed it.
+
+## 2026-12-30 (the set in an envelope) — a set whose first part is in BinHex or MacBinary failed again since e1077ecb, for want of its setup's code; and one whose envelope could not say it held a set never worked
+
+**Found by `segcheck.py`, run for RAR.** `wrapped-cpt` and `wrapped-zip`, which
+2026-12-24 had fixed, ended in "Memory is too broken up". Bisected over the
+committed `dist/`: e1077ecb (2026-12-29, in no release). The release plan had
+been in the set's setup image, which every plan therefore kept; that commit gave
+the plan an image of its own, and nothing kept the setup for a set under an
+envelope, whose setup runs after the release. The plan names it now, and gives
+it back once it has run. **A sweep of the sets goes with a change to the plan or
+the loader**, as the 64K ROM's does: none was run.
+
+**And one that had never worked.** The plan goes by the first 512 bytes of what
+the envelope holds. A RAR behind its DOS program shows the program there, so the
+set's code went back with the bundle and the set asked for it: the same alert.
+A layer that is not what was planned has the bundle read again; a set gets there
+first, so `ovl_image` reads it again when the set's code is what is missing.
++40 B of CODE, +24 B of A5. New in `segcheck.py`: `wrapped-rar`, `rar-named`.

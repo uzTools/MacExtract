@@ -19,10 +19,8 @@ for a solid archive to follow with.
 """
 import argparse
 import hashlib
-import math
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
@@ -33,6 +31,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import arcmac as A                                  # noqa: E402
+from synth_rar import subjects                      # noqa: E402
 
 HOME = os.environ.get("UNC_VMAC_HOME",
                       os.path.expanduser("~/.cache/macextract/vmac"))
@@ -40,29 +39,6 @@ SPECIMENS = os.path.join(HOME, "specimens", "macrar")
 SIT = os.path.join(SPECIMENS, "MacRAR_2.5.1.sit")
 SIT_SHA = "65872f82dd4db8b733810a11e75445cdc79d9566f52fb33f1b85f18d33b4d6e7"
 VOLUME = os.path.join(SPECIMENS, "volume.img")
-
-
-def sound():
-    """Two channels of 16-bit samples: what the multimedia method is for."""
-    out = bytearray()
-    for i in range(12000):
-        a = int(9000 * math.sin(i / 17.0) + 5000 * math.sin(i / 5.3))
-        b = int(8000 * math.sin(i / 23.0) + 3000 * math.sin(i / 3.1))
-        out += struct.pack("<hh", a, b)
-    return bytes(out)
-
-
-def subjects():
-    """(name, type, creator, data fork, resource fork)"""
-    text = b"".join(b"Line %05d of a text longer than 64 KB: %08x.\r"
-                    % (i, (i * 2654435761) & 0xffffffff) for i in range(2600))
-    return [
-        ("TwoForks", "TEXT", "ttxt", b"The data fork of a MacRAR subject.\r"
-         * 60, A.make_rsrc(b"\x16MacRAR fork-split test")),
-        ("Sound", "BINA", "????", sound(), b""),
-        ("Long", "TEXT", "ttxt", text, b""),
-        ("Short", "TEXT", "ttxt", text[:3000], b""),
-    ]
 
 
 def setup():

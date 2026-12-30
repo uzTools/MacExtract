@@ -2469,6 +2469,15 @@ def build_named_set(kind, workdir, fixture):
         os.remove(os.path.join(d, "payload.bin"))
         parts = sorted(glob.glob(os.path.join(d, "Aset.z*")))
         return parts, b"payload.bin", blob
+    if kind == "rar":
+        # RAR 1.51's own set of four, the first part a DOS program, whatever
+        # `fixture` is.
+        fx = os.path.join(R.REPO, "fixtures", "made-rar151-sfxvol.")
+        parts = []
+        for ext in ("exe", "r00", "r01", "r02"):
+            parts.append(os.path.join(d, "Aset." + ext))
+            shutil.copyfile(fx + ext, parts[-1])
+        return parts, None, None
     cut = (len(blob) + 2) // 3
     parts = []
     for i in range(3):
@@ -2636,6 +2645,13 @@ def phase_wrapped_set(args, appbin, workdir, shot):
             shutil.copy(p, os.path.join(d, os.path.basename(p)))
         W.wrap_file(parts[0], d, "hqx")
         cli_arg = parts[-1]
+    elif kind == "rar":
+        # RAR 1.51's set of four, its first part a DOS program.
+        parts = build_named_set("rar", workdir, args.fixture)[0]
+        for p in parts[1:]:
+            shutil.copy(p, os.path.join(d, os.path.basename(p)))
+        W.wrap_file(parts[0], d, "hqx")
+        cli_arg = parts[0]
     else:
         import synth_cptsplit as C                           # noqa: E402
         parts = C.write_set(args.fixture, raw, 24576, base="Set.cpt")
@@ -2680,6 +2696,12 @@ def phase_wrapped_set(args, appbin, workdir, shot):
     cli = subprocess.run([CD.CLI, "x", "-o", ref, cli_arg],
                          capture_output=True)
     want = set(os.listdir(ref))
+    if kind == "rar":
+        # Several files: in a folder of the set's name, their bytes compared.
+        got = {n for n in want
+               if (read_forks(os.path.join(workdir, "boot.hfv"),
+                              b"Aset:" + n.encode(), workdir) or (None,))[0]
+               == open(os.path.join(ref, n), "rb").read()}
     print(f"interactive: the volume holds {sorted(got)}")
     print(f"interactive: the Linux CLI gives {sorted(want)}")
     ok = got == want and bool(want) and cli.returncode == 0
@@ -2913,6 +2935,12 @@ def phase_named(args, appbin, workdir, shot):
     # (first seen 2026-11-08, the split of derived-xmasbeeps.sit).
     R.sh(CD.CLI, "x", "--forks", "hidden", "-o", ref, parts[0])
     want = {n for n in os.listdir(ref) if not n.startswith("._")}
+    if args.named == "rar":
+        # Several files: in a folder of the set's name, their bytes compared.
+        got = {n for n in want
+               if (read_forks(os.path.join(workdir, "boot.hfv"),
+                              b"Aset:" + n.encode(), workdir) or (None,))[0]
+               == open(os.path.join(ref, n), "rb").read()}
     ok = got == want
     print(f"interactive: the volume holds {sorted(got)}")
     print(f"interactive: the Linux CLI gives {sorted(want)}")
@@ -3144,6 +3172,15 @@ def phase_password(args, appbin, workdir, shot):
             cases = [("Read Me", b"not a secret\n", b""),
                      ("Trailer", b"after the secret\n", b"")]
             cases += list(SC.PIT_CASES)
+        elif kind == "rar":
+            # MacRAR's own, each file's two forks under the 2.0 cipher. Only
+            # a member's checksum judges the key, so the reader decodes the
+            # first to its end before it takes one.
+            import synth_rar                                # noqa: E402
+            blob = open(os.path.join(R.REPO, "fixtures",
+                                     "made-macrar-crypt.rar"), "rb").read()
+            cases = [(n, d, r) for n, _t, _c, d, r in synth_rar.subjects()
+                     if n in ("Short", "TwoForks")]
         elif kind == "arc":
             blob, _ = SC.build_arc_garble(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ARC_CASES]
@@ -3188,6 +3225,14 @@ def phase_password(args, appbin, workdir, shot):
             shot(mac, "pw-4-typed-wrong.png")
             mac.key("Return")
             time.sleep(4.0)
+            shot(mac, "pw-5-asked-again.png")
+        if kind == "rar":
+            for ch in "wrongone":
+                mac.key(ch)
+            mac.key("Return")
+            # The key is stirred and a member decoded before it is refused:
+            # some seconds of a Mac Plus, and a key typed sooner is lost.
+            time.sleep(15.0)
             shot(mac, "pw-5-asked-again.png")
         for ch in password:
             mac.key(ch)
@@ -4002,7 +4047,7 @@ def main():
     ap.add_argument("--wrapped", action="store_true",
                     help="drive a set whose parts are each inside an "
                          "envelope (Archive.sit.1.hqx)")
-    ap.add_argument("--wrapped-set", choices=("cpt", "zip"),
+    ap.add_argument("--wrapped-set", choices=("cpt", "zip", "rar"),
                     help="a Compact Pro set (fixture: a single-volume .cpt) "
                          "or a spanned zip whose first part is in a BinHex "
                          "envelope, the rest plain: the layer the envelope's "
@@ -4010,9 +4055,10 @@ def main():
     ap.add_argument("--chain", action="store_true",
                     help="drive a chained file (.sit.hqx) and check that "
                          "every envelope layer comes off")
-    ap.add_argument("--named", choices=("zip", "split"),
+    ap.add_argument("--named", choices=("zip", "split", "rar"),
                     help="drive a set placed by FILENAME: a spanned zip "
-                         "or a plain .NNN split, through Standard File")
+                         "a plain .NNN split, or a split RAR whose first "
+                         "part is a DOS program, through Standard File")
     ap.add_argument("--named-floppy", action="store_true",
                     help="with --named: the later parts on a second floppy, "
                          "found through the part dialog")
@@ -4026,7 +4072,7 @@ def main():
                          "fixture, so this phase can fail on its own.")
     ap.add_argument("--password-kind",
                     choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
-                             "pit-des", "arc", "sit5", "zip-gz"),
+                             "pit-des", "arc", "sit5", "zip-gz", "rar"),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "

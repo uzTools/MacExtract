@@ -1,0 +1,49 @@
+{
+ "entries": [
+  {
+   "data_sha256": "b4d41f3a85a9149b933f07dc9d589c71d65204c7260f9f2070958cc6d635f2bf",
+   "data_size": 1362,
+   "name": "CONTENTS.TXT",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "36b7b1baf1f7c366033a0e8586e0892d805756f72c255144d3116c6f3d185871",
+   "data_size": 222720,
+   "name": "FHOSTNT.EXE",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "6bbf4832cdf7e754b512f1469b5cede384f16ec2c5211470f4d8852c72f79cf7",
+   "data_size": 152,
+   "name": "FHOSTNT.SIG",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "9b5dafc8a5c35b74b144110cb6988fae55adb6bdb28b1807e725e9a9763bdca1",
+   "data_size": 44,
+   "name": "FILE_ID.DIZ",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "fhn120.exe",
+ "format": "Embedded RAR",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "cd9cb5d38185871939c55d55d7ee1cf3ae5bd50e091ddc54464bc586f4744dbd",
+ "size": 107872
+}

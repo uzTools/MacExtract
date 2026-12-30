@@ -150,6 +150,10 @@ typedef enum UncFormat {
     /* Brought in scope 2026-12-29; appended for the same ABI reason. */
     UNC_FORMAT_PARER,         /* The Parer 1.5, a pared file or library */
     UNC_FORMAT_SVSEG,         /* one piece SplitsVille cut              */
+    /* Brought in scope 2026-12-30; appended for the same ABI reason. */
+    UNC_FORMAT_RAR,           /* .rar - RAR 1.3 to 2.x, or a DOS, OS/2 or
+                               * Windows program that carries one        */
+    UNC_FORMAT_RARSEG,        /* one part of a split RAR                */
 
     UNC_FORMAT__COUNT
 } UncFormat;
@@ -531,7 +535,7 @@ typedef struct UncSink {
      * Pro's is still read and checksummed as part of the index, zip's
      * is not read at all), which is what every host did before
      * 2026-08-23.
-     * Compact Pro and zip are the v1 formats that carry one.
+     * Compact Pro, zip, StuffIt 5 and RAR are the formats that carry one.
      * A comment the engine cannot buffer or read is DROPPED, not
      * turned into an error: it is worth less than the entries. */
     int (*comment)(void *ctx, const uint8_t *buf, uint16_t len);

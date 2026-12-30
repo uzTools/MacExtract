@@ -1,0 +1,40 @@
+{
+ "comment": "\r\n⁄ƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒø\r\n≥                                                                             ≥\r\n≥   This file GIFINFO.ZIP was passed by SuperBBS Upload Analyzer v0.99‚-6     ≥\r\n≥   in Place of Glory on 26.11.1996 at 11:35:59                               ≥\r\n≥                                                                             ≥\r\n≥   ˛ Archive contains no integrity errors.                                   ≥\r\n≥   ˛ No viruses were found using FPROT Version 2.24.                         ≥\r\n≥   ˛ Files are dated 04.01.92 thru 27.12.92.                                 ≥\r\n≥                                                                             ≥\r\n¿ƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒƒŸ\r\n",
+ "entries": [
+  {
+   "data_sha256": "56224e8010f7c07f9fdd75e28f4d6f2b9fa06e2c97cf00022dc16c33afb34c96",
+   "data_size": 31783,
+   "name": "GIF87.DOC",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "baaf45edd810db3dce140591e8d676bc4cbf705d56cc644c4be836758594dbdc",
+   "data_size": 85476,
+   "name": "GIF89.DOC",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "8509c66f63796391b95238b03bf42e9ced03eb6850a589e7f105186b754f61d9",
+   "data_size": 31796,
+   "name": "GIFSTD.TXT",
+   "oracle_methods": [
+    "Best v2.0"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "gifinfo.rar",
+ "format": "RAR",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "938fb65372bbf991a3f5087bcf3409aa8765220193825d5925968b2ee9fd0e59",
+ "size": 27796
+}

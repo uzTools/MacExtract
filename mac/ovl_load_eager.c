@@ -134,7 +134,16 @@ OverlayEntry ovl_image_q(short id, int expected)
     return (OverlayEntry)(void *)(*gBundle + ovl_be32(e + 4));
 }
 
-OverlayEntry ovl_image(short id) { return ovl_image_q(id, 0); }
+OverlayEntry ovl_image(short id)
+{
+    /* A set's part in an envelope whose first bytes did not say so, a RAR's
+     * behind its DOS program: what was kept has no set code, and the bundle
+     * is read again, as for any layer that is not what was planned
+     * (ovl_release_if_unwanted, which this runs before). */
+    if (id == OVL_ID_SEGRUN && gPacked && ovl_entry(id) == NULL)
+        (void)ovl_reload();
+    return ovl_image_q(id, 0);
+}
 
 /* Keep what this format can want; release the rest. Called after the sniff.
  *

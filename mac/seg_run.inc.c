@@ -64,9 +64,11 @@ static int SegPartOf(SegHost *h, short vol, long dir, ConstStr255Param name)
      * Linux CLI does the same (macextract.h, UNC_FORMAT_MIMESEG). A yEnc
      * part is described for the same reason: its name is a line longer
      * than 100 bytes can promise; and a Split & Join piece, whose cutting
-     * time is at 106. */
+     * time is at 106. A RAR's, only to be told from any other program or
+     * file of the set's name (SegScanFamily). */
     if (h->desc.scheme == UNC_FORMAT_MIMESEG ||
         h->desc.scheme == UNC_FORMAT_YENCSEG ||
+        h->desc.scheme == UNC_FORMAT_RARSEG ||
         h->desc.scheme == UNC_FORMAT_ASDGSEG) {
         UncSegmentDesc cand;
         FileIO probe;
@@ -151,7 +153,10 @@ static void SegScanFamily(SegHost *h, short vol, long dir, int split,
         if (PBGetCatInfoSync(&pb) != noErr) break;
         if (pb.hFileInfo.ioFlAttrib & 0x10) continue;         /* a folder */
         {
-            int part = unc_segment_name_part(
+            int part = h->desc.scheme == UNC_FORMAT_RARSEG
+                ? unc_rar_name_part(h->stem, (uint32_t)h->stemlen, nm + 1,
+                                    nm[0])
+                : unc_segment_name_part(
                 split ? UNC_FORMAT_SPLIT : UNC_FORMAT_ZIPSEG,
                 h->stem, (uint32_t)h->stemlen, nm + 1, nm[0]);
             if (part == UNC_SEG_NAME_LAST) {
@@ -163,6 +168,11 @@ static void SegScanFamily(SegHost *h, short vol, long dir, int split,
                     SegRemember(h, (int)h->desc.nparts, vol, dir, nm);
                 continue;
             }
+            /* NAME.exe may be the first part of NAME.r00's set, or the
+             * program that came in it. */
+            if (part == 1 && h->desc.scheme == UNC_FORMAT_RARSEG &&
+                !SegPartOf(h, vol, dir, nm))
+                continue;
             if (part >= 1) {
                 SegRemember(h, part, vol, dir, nm);
                 if (part > h->highest) h->highest = part;
@@ -268,6 +278,7 @@ static void SegRemember(SegHost *h, int part, short vol, long dir,
 static int SegByName(SegHost *h)
 {
     return h->desc.scheme == UNC_FORMAT_ZIPSEG ||
+           h->desc.scheme == UNC_FORMAT_RARSEG ||
            h->desc.scheme == UNC_FORMAT_SPLIT;
 }
 
@@ -287,9 +298,13 @@ static void SegScanDir(SegHost *h, short vol, long dir)
     short idx;
     long z;
 
-    /* By name, the folder's names are what is read (SegScanFamily);
-     * opening each file would find nothing, at a file open apiece. */
-    if (SegByName(h)) return;
+    /* By name, the folder's names are what is read; opening each file
+     * would find nothing, at a file open apiece. */
+    if (SegByName(h)) {
+        Str63 last;
+        SegScanFamily(h, vol, dir, h->desc.scheme == UNC_FORMAT_SPLIT, last);
+        return;
+    }
     for (idx = 1; idx < 512; idx++) {
         for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
         pb.hFileInfo.ioNamePtr = nm;
@@ -559,7 +574,7 @@ static void SegHoldDest(SegHost *h, short vol, long dir)
  * disk in drive; $FC-$FF if disk was ejected within last 1.5 seconds;
  * $48 if disk in drive is nonejectable but driver wants a call". */
 static void SegCopyIn(SegHost *h, int part);
-static void SegScanHere(SegHost *h, short v, long d);
+static void SegScanDir(SegHost *h, short v, long d);
 /* Set by SegAskUser: the part dialog's hook answers Standard File's
  * Eject on its first call, as if clicked, and clears it. */
 static SEG_DATA Boolean gSegEjectNow;
@@ -606,7 +621,7 @@ static int SegLookInDrives(SegHost *h, int part, short *out)
         if (f != 1 && f != 2) continue;
         if (v == SegFileVol(LMGetCurApRefNum()) ||
             v == SegFileVol(LMGetSysMap())) continue;
-        SegScanHere(h, v, kSegRootDirID);
+        SegScanDir(h, v, kSegRootDirID);
         if (SegWanted(h)) return 1;
         if (*out == 0 && !SegVolBusy(v)) *out = v;
     }
@@ -756,16 +771,6 @@ static void SegKnowVolumes(SegHost *h)
     while (SegNextNewVolume(h, &drive) != 0) ;
 }
 
-/* A folder, then its family by name for a name scheme. */
-static void SegScanHere(SegHost *h, short v, long d)
-{
-    SegScanDir(h, v, d);
-    if (SegByName(h)) {
-        Str63 last;
-        SegScanFamily(h, v, d, h->desc.scheme == UNC_FORMAT_SPLIT, last);
-    }
-}
-
 /* The disks put in since the last look, each scanned; one without the
  * wanted part goes back out, whatever the scheme. A part renamed on a
  * floppy is then found only once copied off it (the maintainer's call,
@@ -776,7 +781,7 @@ static Boolean SegTakeNewDisks(SegHost *h)
     short v, drive;
     Boolean out = false;
     while ((v = SegNextNewVolume(h, &drive)) != 0) {
-        SegScanHere(h, v, kSegRootDirID);
+        SegScanDir(h, v, kSegRootDirID);
         if (SegWanted(h)) break;
         SegEjectInserted(h, drive);
         out = true;
@@ -834,7 +839,7 @@ static pascal Boolean SegPartFilter(DialogPtr dlg, EventRecord *evt,
         if (v != h->shownVol || d != h->shownDir) {
             h->shownVol = v;
             h->shownDir = d;
-            SegScanHere(h, v, d);
+            SegScanDir(h, v, d);
         }
     }
     (void)SegTakeNewDisks(h);      /* a disk whose event another took */
@@ -963,7 +968,7 @@ static int SegAskUser(SegHost *h, int part)
             break;
         }
         if (!part) {               /* the last part: its folder, looked at */
-            SegScanHere(h, reply.vRefNum, 0);
+            SegScanDir(h, reply.vRefNum, 0);
             if (SegWanted(h)) break;
             ShowNote(kErrorALRT, "\p" S_SEG_NOT_PART);
             continue;

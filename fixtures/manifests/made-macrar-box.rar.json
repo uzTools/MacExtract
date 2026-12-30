@@ -1,0 +1,29 @@
+{
+ "entries": [
+  {
+   "creator": "ttxt",
+   "data_sha256": "7b6e6ca0f8231b1fc6d9320f87e96d38de09c9a04690992ffe803d23897f2e95",
+   "data_size": 2100,
+   "finder_flags": 0,
+   "name": "Box/Inner/Deep",
+   "rsrc_sha256": "b1fd43095411ac2c21e2d257c73b5612735a286b2486465b8d9447cdfd506b31",
+   "rsrc_size": 333,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "7b6e6ca0f8231b1fc6d9320f87e96d38de09c9a04690992ffe803d23897f2e95",
+   "data_size": 2100,
+   "finder_flags": 0,
+   "name": "Box/Outer1",
+   "rsrc_sha256": "b1fd43095411ac2c21e2d257c73b5612735a286b2486465b8d9447cdfd506b31",
+   "rsrc_size": 333,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-macrar-box.rar",
+ "format": "RAR",
+ "oracle": "the files MacRAR or RAR 1.51 packed (tests/harness/run_rar.py)",
+ "sha256": "db5ad8760da7bcba0c27a3d5731b17fd9e1011c9075853394fd282f537e2b6fb",
+ "size": 816
+}

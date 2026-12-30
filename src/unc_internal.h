@@ -1625,6 +1625,10 @@ int unc_inflate_raw(UncBufIn *in, UncAlloc *al,
                     void *ectx);
 /* Apple Backup (fmt_abk.c): a set of disks, read in addressed mode. */
 int unc_diamond_describe(UncIO *io, UncSegmentDesc *desc);
+/* Which part of a split RAR a name makes a file (unc_segment.c), as
+ * unc_segment_name_part answers for the others. */
+int unc_rar_name_part(const uint8_t *stem, uint32_t stemlen,
+                      const uint8_t *name, uint32_t namelen);
 int unc_diamond_match(const UncSegmentDesc *desc, const uint8_t *head,
                       int32_t len);
 UncFormat unc_abk_probe(const uint8_t *head, int32_t len, UncIO *io);

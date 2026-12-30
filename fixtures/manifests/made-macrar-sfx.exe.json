@@ -1,0 +1,29 @@
+{
+ "entries": [
+  {
+   "creator": "ttxt",
+   "data_sha256": "8699e6ffe8f150a543dfbb5c48e784e25fc8e0402910d51c5ba23ed8f0bfe209",
+   "data_size": 3000,
+   "finder_flags": 256,
+   "name": "Short",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "TEXT"
+  },
+  {
+   "creator": "ttxt",
+   "data_sha256": "7b6e6ca0f8231b1fc6d9320f87e96d38de09c9a04690992ffe803d23897f2e95",
+   "data_size": 2100,
+   "finder_flags": 256,
+   "name": "TwoForks",
+   "rsrc_sha256": "b1fd43095411ac2c21e2d257c73b5612735a286b2486465b8d9447cdfd506b31",
+   "rsrc_size": 333,
+   "type": "TEXT"
+  }
+ ],
+ "fixture": "made-macrar-sfx.exe",
+ "format": "RAR",
+ "oracle": "the files MacRAR or RAR 1.51 packed (tests/harness/run_rar.py)",
+ "sha256": "0499f0c4c3b26bcd31c024bdcb96c66509d1cae16fed2300f87efc001d04a8d0",
+ "size": 72093
+}

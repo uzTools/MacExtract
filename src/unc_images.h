@@ -237,7 +237,7 @@
                              "fmt_sitseg_probe.c !fmt_sitseg_end.c !unc_encinfo.c " \
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
                              "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c fmt_diamond_probe.c " \
-                             "fmt_parer_probe.c " \
+                             "fmt_parer_probe.c fmt_rar_probe.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
                              "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c fmt_diamond_set.c !fmt_pf.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
@@ -296,7 +296,9 @@
     IMAGE(PIECES, 187, SHELL, "ovl_pieces.c mac/ovl_reloc.c +mac/ovl_load.h +mac/ovl_part.inc.c") \
     IMAGE(PLAN, 188, SHELL, "ovl_plan.c +mac/ovl_load.h +mac/ovl_part_plan.inc.c " \
                             "+mac/release_plan.inc.c +unc_images.h +unc_formats.h") \
-    IMAGE(PARER, 189, CONTAINER, "ovl_parer.c $B/ovl_forwards_gen.c !fmt_parer.c fmt_parer_probe.c")
+    IMAGE(PARER, 189, CONTAINER, "ovl_parer.c $B/ovl_forwards_gen.c !fmt_parer.c fmt_parer_probe.c") \
+    IMAGE(RAR, 190, CONTAINER, "ovl_rar.c $B/ovl_forwards_gen.c !fmt_rar.c !fmt_rar_lz.c " \
+                               "!fmt_rar_crypt.c fmt_rar_probe.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),
@@ -314,6 +316,7 @@
     USES(LZH, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
     USES(ARC, UNC_SHARED(BITIN) | UNC_SHARED(LZW) | UNC_SHARED(LZAH) | UNC_SHARED(CRCARC)) \
     USES(NOW, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(RAR, UNC_SHARED(BITIN) | UNC_SHARED(CANON) | UNC_SHARED(CRC32)) \
     USES(PACKIT, UNC_SHARED(BITIN) | UNC_SHARED(HUFF) | UNC_SHARED(CRCXM)) \
     USES(STUFFIT, UNC_SHARED(CRCARC)) \
     USES(SIT5, UNC_SHARED(CRCARC)) \

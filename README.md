@@ -46,7 +46,7 @@ Each floppy is a raw `.img` and a Disk Copy 4.2 `.dsk`, and holds a short "Read 
 ## What it opens
 
 StuffIt (classic and 5.x), Compact Pro, BinHex (and the older `.hex`/`.hcx` and `.dl`),
-MacBinary, PackIt, Diamond, The Parer, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
+MacBinary, RAR (`.rar`, up to version 2, and PC self-extracting `.exe`), PackIt, Diamond, The Parer, AppleLink packages, DiskDoubler and MacCompress, Now Compress, StuffIt
 SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc, ShrinkIt (`.shk`, `.bxy`),
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
@@ -72,9 +72,9 @@ and `.Z`.
   Text keeps the list. A `.sit.hqx` is decoded on the way and the `.sit`
   deleted afterwards, so the disk needs room for it.
 - **Passwords:** StuffIt, StuffIt 5, Compact Pro, PackIt, Private File, zip
-  (including AES) and ARC. An encrypted StuffIt keeps half its key in the
+  (including AES), RAR and ARC. An encrypted StuffIt keeps half its key in the
   resource fork, so a copy that lost the fork cannot be opened by anything.
-- **Split archives:** StuffIt, Compact Pro, DiskDoubler, Diamond, spanned zip,
+- **Split archives:** StuffIt, Compact Pro, DiskDoubler, Diamond, RAR, spanned zip,
   `.001` splits, multi-part mail, and files cut by Split & Join, SplitIt!
   or SplitsVille. Open the first part; you are asked for any that are
   elsewhere. Extract to a different disk from the parts.
@@ -82,7 +82,7 @@ and `.Z`.
   Copied straight onto a USB stick or card, each file splits into `NAME`
   and `._NAME`, and the two are not put back together. A Finder zip comes
   out whole.
-- **Not opened:** StuffIt X, RAR, 7-Zip, bzip2, xz and other PC or modern
+- **Not opened:** StuffIt X, RAR 3 and later (WinRAR since 2002), 7-Zip, bzip2, xz and other PC or modern
   formats, and files made by The Parer before version 1.5. The Mac says
   *"Unknown format."*
 
@@ -108,7 +108,8 @@ PowerPC only.
 | `.lzh` / `.lha` | 🔴 | ✅ | ✅ | ✅ |
 | DiskDoubler (`.dd`) | 🔴 | ✅ | 🔴 | ✅ |
 | Now Compress and Alysis SuperDisk! | 🔴 | 🔴 | 🔴 | ✅ |
-| RAR, ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
+| RAR up to version 2 | 🔴 | 🔴 | ✅ | ✅ |
+| RAR 3, ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
 | Private File (`.pf`) | 🔴 | ✅ | ✅ | ✅ |
 | Diamond | 🔴 | 🔴 | 🔴 | ✅ |
 | Self-mounting disk images | 🔴 | ✅ | ✅ | 🔴 |

@@ -251,7 +251,7 @@ python3 tools/make_sit.py dist/MacExtract.sit "$SIT_DIR" --flags MacExtract=0x04
 # A 400K MFS floppy for a Macintosh 512K with a Hard Disk 20: a 64K ROM reads
 # only MFS floppies, and MFS has no folders, so the helpers go as one gzipped
 # tar, typed 'Gzip' with MacExtract's creator to open in it: one stream of
-# the thirty helpers compresses to about a tenth of the zip's bytes, on
+# the thirty-one helpers compresses to about a tenth of the zip's bytes, on
 # a floppy with 2 KB free (DECISIONS.md 2026-12-18, *the helpers as a tar on
 # the 400K*). The zip stays the download. Written to HFS_TMP, not dist/: the
 # floppy is its only copy, and tools/check_helpers.py rebuilds it the same way.

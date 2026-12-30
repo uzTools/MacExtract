@@ -509,6 +509,40 @@ int main(int argc, char **argv)
         free(raw);
     }
 
+    /* The block grows to its last image's aligned end or not at all, whatever
+     * is free: the settling takes the block's end for that. Asked with two
+     * bytes more free each time, because a block two short is only made where
+     * two are missing. Until 2026-12-30 what saw one was a scenario above or
+     * below that happened on the size, and RAR's image moved them all. */
+    printf("an image unpacked in every room up to its own\n");
+    {
+        long full, used, room;
+        OverlayEntry e = NULL;
+        ovlbox_above = 64L * 1024;
+        ovlbox_free = 1L << 20;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        ovlbox_above = 0;
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        used = (1L << 20) - ovlbox_freemem();   /* no room is held */
+        ovlbox_above = 64L * 1024;
+        ovlbox_free = used + 40L * 1024;        /* PART_LEAST: nor now */
+        CHECK(ovl_reload() != 0, "the reload did not bring the bundle back");
+        full = ovlbox_resource_len(OVL_ID_BUNDLE);
+        CHECK(ovlbox_free - ovlbox_freemem() == used, "room was held");
+        for (room = 0; room < 16384 && e == NULL; room += 2) {
+            long now = ovlbox_free - ovlbox_freemem(), end;
+            ovlbox_free = used + room > now ? used + room : now;
+            e = ovl_image_q(OVL_ID_SIT13, 0);
+            end = full + ovlbox_free - ovlbox_freemem() - used;
+            if (end != full && (end & 3) != 0) {
+                CHECK(0, "with %ld free the block ends at %ld", room, end);
+                break;
+            }
+        }
+        CHECK(e != NULL, "method 13's image never fitted");
+        ovlbox_free = 1L << 20;
+    }
+
     /* The bundle lent to a dialog (ovl_lend): each time the Memory Manager
      * asks, the last image goes and the others stay whole where they are,
      * down to the destination dialog's or the first; ovl_back reads the

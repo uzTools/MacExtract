@@ -191,6 +191,8 @@ SH = "SHELL:"
 CLASSES = {
     # UncIO (include/macextract.h): the engine's own streams, then the shell's
     "read": ["unc_segment.c:seg_read", "unc_peek.c:pw_read",
+             # RAR's packed bytes, one stream across a set's parts
+             "fmt_rar.c:rar_pull",
              "unc_peek.c:ph_read", SH + "macextract_mac.c:fio_read"],
     "seek": ["unc_segment.c:seg_seek", "unc_peek.c:pw_seek",
              "unc_peek.c:ph_seek", SH + "macextract_mac.c:fio_seek"],
@@ -200,7 +202,8 @@ CLASSES = {
              "unc_peek.c:ph_size", SH + "macextract_mac.c:fio_size",
              # a MacBinary header inside a ZipIt entry: the entry's length
              # (unc_internal.h, unc_len_io)
-             "fmt_exo.c:unc_len_size"],
+             # and inside a MacRAR one
+             "fmt_exo.c:unc_len_size", "fmt_rar.c:unc_len_size"],
     # UncSink
     "begin_entry": ["unc_peek.c:ph_begin", SH + "macextract_mac.c:sink_begin"],
     "write": ["unc_peek.c:ph_write", SH + "macextract_mac.c:sink_write"],
@@ -226,7 +229,7 @@ CLASSES = {
     "reopen": [SH + "ovl_segrun.c:SegReopen"],
     "SegShowSetName": [SH + "ovl_segrun.c:SegShowSetName"],
     # UncForkOut's checksum, named by the caller (UNC_CK_*, unc_internal.h)
-    "ck": ["unc_ck_arc", "unc_crc32"],
+    "ck": ["unc_ck_arc", "unc_crc32", "fmt_rar.c:rar_sum13"],
     # the segment map a joined set hands its decoder (src/unc_internal.h)
     "seek_part": ["unc_segment.c:seg_seek_part"],
     "skip": ["unc_segment.c:seg_skip_fwd"],
@@ -256,7 +259,8 @@ CLASSES = {
     "put": ["fmt_lzh.c:lzh_put_run", "fmt_sitdec.c:sit_put_run",
             "fmt_arc.c:arc_trim_put"],
     "rd": ["fmt_exo.c:zip_scan_read", "zs_io_read_at",
-           "unc_encinfo.c:zip_read_at"],
+           "unc_encinfo.c:zip_read_at", "fmt_rar.c:rar_get",
+           "fmt_rar_probe.c:rar_probe_read"],
 }
 for _op in ("read", "seek", "tell", "size"):
     # what a wrapping stream (PeekWin, a joined set's current part) wraps:
@@ -265,7 +269,8 @@ for _op in ("read", "seek", "tell", "size"):
 # Callbacks that wrap another of their own kind: a joined set's stream and
 # the envelope peek's window wrap an UncIO, MIME's relay wraps the
 # progress callback. A path never has one under itself (bit per file).
-WRAPPERS = {"unc_segment.c": 1, "unc_peek.c": 2, "fmt_mime.c": 4}
+WRAPPERS = {"unc_segment.c": 1, "unc_peek.c": 2, "fmt_mime.c": 4,
+            "fmt_rar.c": 4096}
 WRAPPED = ("read", "seek", "tell", "size", "tick", "seek_part", "skip",
            "part_size")
 # Which callbacks a path can meet depends on how it got there, and these
@@ -295,12 +300,19 @@ CIPHERED = sorted(CIPHER_FILES.values())
 JOINSET, MIMESET, ADDRSET, PEEKSET, CRYPTSET, MIMEWALK, REOPEN, PROBE = \
     8, 16, 32, 64, 128, 256, 512, 1024
 ENVSET = 2048
+RARSET = 8192
 ANYSET = JOINSET | MIMESET | ADDRSET
 EDGE_RULES = [
     ("scheme.extract", None, None, None, r"^unc_mime_extract$",
      MIMESET, 0, 0),
-    ("scheme.extract", None, None, None, r"^unc_(cpt|zip)_extract$",
+    ("scheme.extract", None, None, None, r"^unc_(cpt|zip|rar)_extract$",
      ADDRSET, 0, 0),
+    # RAR's packed stream exists only under its reader, and its search for a
+    # marker reads through the caller's own
+    (None, None, None, None, r"^unc_rar_extract$", RARSET, 0, 0),
+    ("read", None, None, "fmt_rar.c", r"^rar_pull$", 0, RARSET, 0),
+    ("rd", None, None, "fmt_rar.c", r"^rar_get$", 0, RARSET, 0),
+    ("rd", None, None, "fmt_rar_probe.c", r"^rar_probe_read$", 0, 0, RARSET),
     ("", "unc_segment.c", r"^unc_extract_segments$", None,
      r"^unc_sitseg_emit$", JOINSET, 0, 0),
     ("hdr", None, None, None, None, 0, MIMESET, 0),

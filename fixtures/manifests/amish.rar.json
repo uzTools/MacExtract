@@ -1,0 +1,119 @@
+{
+ "entries": [
+  {
+   "creator": "",
+   "data_sha256": "11e3dde7c80171b92783f32999338e66ab545673ce3ef200f0abc7a11732531f",
+   "data_size": 3264,
+   "finder_flags": 0,
+   "name": "ADESKLIB.DLL",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "97b6fe2738466d88a3500cc2d4a43c3d795ebe6292f1ca2289fde42503f1b11c",
+   "data_size": 84464,
+   "finder_flags": 0,
+   "name": "AMDESK.EXE",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "25e82a289526eaecf1666dbe29d576fbcc87f4b4dc89a24af8b2f8fc77272742",
+   "data_size": 58096,
+   "finder_flags": 0,
+   "name": "AMISH.DLL",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "b51d771d0ecb7ed1e0a5a475eed2b5fb43c34268bab9b2b0ef4d0384a5c856c6",
+   "data_size": 123136,
+   "finder_flags": 0,
+   "name": "BWCC.DLL",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "5dc56a1366c2d2779ea9281d04d2307055bfacefad9f1901fe884eefcd7e7218",
+   "data_size": 36576,
+   "finder_flags": 0,
+   "name": "INSTALL.EXE",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "b0dbd6afd1301623566570745111a31ccb7c4e8a50ea73e9f8622d6b2648db70",
+   "data_size": 1235,
+   "finder_flags": 0,
+   "name": "INSTALL.INF",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "965d93d9fd8c07950ec20a00873768d934f4b22af10364f31c734a726b7f3d88",
+   "data_size": 9304,
+   "finder_flags": 0,
+   "name": "LAUNCH.EXE",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "d17c7ade3deaa65f6fea8c373c1203bb5e0e93a6fea4bf23aaeb5ab7879b2ba4",
+   "data_size": 833,
+   "finder_flags": 0,
+   "name": "LAUNCH.INI",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "d60af40c8fc8c9e1fc410c3906f1b7098e23ba7f3ba698971cbbb10181c2a0cd",
+   "data_size": 12556,
+   "finder_flags": 0,
+   "name": "LSETUP.EXE",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "efbf35a3ff126c067f18b8037891a1f8b7fc82dd42b30afc852b7108cf6204a7",
+   "data_size": 4322,
+   "finder_flags": 0,
+   "name": "PRODUCTS.TXT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  },
+  {
+   "creator": "",
+   "data_sha256": "11581e83225c05631ff4ae5ee5888340d2e621a6715e6933564a14b72ae9a317",
+   "data_size": 22974,
+   "finder_flags": 0,
+   "name": "README.TXT",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": ""
+  }
+ ],
+ "fixture": "amish.rar",
+ "format": "RAR",
+ "oracle": "RAR 1.51 for DOS under DOSBox, `RAR x`, 2026-12-30 (unar 1.10.8 does not open RAR 1.4)",
+ "sha256": "9e8b4fb7c74ffcda12bde5672688ef0f0ea8f04cd2d4551416f098124aeded91",
+ "size": 116943
+}

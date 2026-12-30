@@ -186,7 +186,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_PARER - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_RAR - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -488,6 +488,7 @@ static int32_t release_layer(const OverlayHost *host, unsigned char *bundle,
         }
     }
     dir_drop(bundle, OVL_ID_PLAN);
+    dir_drop(bundle, OVL_ID_SEGSETUP);      /* a set's: it has run */
     shared_resync(bundle);
     return as;
 }
@@ -701,8 +702,13 @@ static int release_plan(const OverlayHost *host, int sniff,
      * part (an Apple Backup disk's 'RLDW' is at 0x600, past the head) is a
      * set the shell opens next, and the shell without its code gives the
      * layer "memory" before it asks for a part. */
-    if (as < UNC_FORMAT__COUNT && gIsSet[as])
+    if (as < UNC_FORMAT__COUNT && gIsSet[as]) {
         *k++ = OVL_ID_SEGRUN - OVL_ID_CRYPT;
+        /* And its setup, which a set opened by itself has behind it here.
+         * It was kept unnamed while the plan was in that image, until
+         * 2026-12-29. */
+        if (as != fmt) *k++ = OVL_ID_SEGSETUP - OVL_ID_CRYPT;
+    }
     /* And the shared images, because every image calls into them: the CRCs,
      * the bit reader, the Huffman and canonical coders, LZW and LZAH live
      * there and are reached through pointers in the host vector. Releasing

@@ -1,12 +1,12 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M87, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M88, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,027 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,270 robustness variants clean. The Macintosh tiers and
+**The suite is 1,036 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,360 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -98,3 +98,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M85 Split & Join and SplitIt! | Two splitters' pieces, joined to the file that was cut, floppy by floppy on the Mac; read from the programs' own code and graded on pieces they cut; in the sniffer's image, 0 B resident; helpers for both and for Diamond | DECISIONS.md 2026-12-28 (*the two splitters*), FORMATS.md (*Split & Join and SplitIt!*) |
 | M86 The Parer | Micro Technologies' packer (1986), version 1.5's files and libraries, read from the program's own code and graded on files it wrote on a Macintosh 512K, the machine it needs; its own image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*The Parer*), FORMATS.md (*The Parer*) |
 | M87 SplitsVille | A third splitter's pieces, opened at any of them; read from the program's own code and graded on pieces it cut, among them a set it cannot join itself; in the sniffer's image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*the splitter that cannot count*), FORMATS.md (*SplitsVille*) |
+| M88 RAR 1.3 to 2.x | The PC's archive, asked back by the maintainer: solid, split, self-extracting, encrypted, and the three ways MacRAR stores a Macintosh file; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here; its own image, 80 B resident with the fix it led to; a helper | DECISIONS.md 2026-12-30 (*RAR is back*, *RAR read*), FORMATS.md (*RAR*) |

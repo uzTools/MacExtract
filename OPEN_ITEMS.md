@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,027 fixtures in `./ci.sh`.
+oracle across 1,036 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -243,22 +243,18 @@ program's name and description; none has been held against a file.**
 Closing a row: a specimen written by the program, then a second reader to
 grade against.
 
-## RAR 1.x and 2.x: in scope since 2026-12-30, nothing in the engine yet
-
-DECISIONS.md 2026-12-30, *RAR is back*. Until it is read it sniffs `unknown`.
-
-| what | what closes it |
-|---|---|
-| the eight archives MacRAR 2.5.1 wrote (`tools/vmac/macrar.py`) | not fixtures yet; multimedia, solid, MacBinary, split forks and a password are in them |
-| the decoders, in 0BSD | written from a description, not from XADMaster's source, which the prototype followed |
-| the Macintosh side | `Resource.FRK\NAME` joined to `NAME`, a MacBinary member split, type and creator from the `0x77` block |
-| passwords, split sets, PC self-extracting archives, RAR 1.3 and 1.4 | in scope (the maintainer, 2026-12-30), done in the prototype, not in the engine |
-| the ciphers of RAR 1.3 and 1.5 | no archive grades them: write one with RAR 1.51 under DOSBox, and with a 1.3 or 1.4 if one is found |
+## RAR: 3 and later, and what is left of 1.x and 2.x
 
 **RAR 3 and later: to be decided** (the maintainer, 2026-12-30). Not
 recognised until then. RAR 3 adds a window of up to 4 MB, filters run by a
 virtual machine with 256 KB of memory, and PPMd, whose memory the archive sets,
 1 MB at least; how many real archives use which is not measured.
+
+| what of 1.x and 2.x | what closes it |
+|---|---|
+| a 1.4 archive's comment, where it is packed, is dropped | how it is packed and disguised: RAR 1.4x's code, or an archive to grade by |
+| RAR 1.3 itself: read as 1.4 | an archive 1.3 wrote; none found |
+| the 2.0 codes renewed after a member's last byte are read, unseen | an archive that does it: none of 463 members |
 
 ## yEnc: what is left
 

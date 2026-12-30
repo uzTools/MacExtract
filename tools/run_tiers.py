@@ -305,7 +305,8 @@ def keep_sets(path=PLAN):
     # The plan's keeps, one `*k++ =` each: the format's own image, the two a
     # peeked envelope adds (peek_keep()'s), zip's old methods, the ciphers
     # and a set scheme's shell code (gIsSet[as]: the rows with a join, a
-    # layer under a peeked envelope as well), and beside them the shared
+    # layer under a peeked envelope as well, which keeps the set's setup too
+    # until it has run: not charged here, no sample is one), and beside them the shared
     # images those use (shared_images(), which held() adds). A keep of another shape would be an image the model
     # under-charges, so anything else is refused rather than skipped.
     keeps = re.findall(r"(?:if\s*\(([^;{}]*?)\)\s*)?\*k\+\+\s*=\s*([^;]+);",
@@ -325,13 +326,14 @@ def keep_sets(path=PLAN):
             ("row & KEEP_ZLIB", "OVL_ID_EXO - OVL_ID_CRYPT"),
             ("row & KEEP_UUB64", "OVL_ID_UUB64 - OVL_ID_CRYPT"),
             ("under", "OVL_ID_SIT5 - OVL_ID_CRYPT"),
-            ("as < UNC_FORMAT__COUNT && gIsSet[as]",
-             "OVL_ID_SEGRUN - OVL_ID_CRYPT")]
+            ("", "OVL_ID_SEGRUN - OVL_ID_CRYPT"),
+            ("as != fmt", "OVL_ID_SEGSETUP - OVL_ID_CRYPT")]
     if [(c.strip(), v.strip()) for c, v in keeps] != want or \
             "if (row & KEEP_CRYPT) k = cipher_images(cs, k);" not in text or \
+            "if (as < UNC_FORMAT__COUNT && gIsSet[as]) {" not in text or \
             "k = shared_images(out + 2, k);" not in text:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads the method loop and twelve keeps, "
+                         "— this model reads the method loop and thirteen keeps, "
                          "and the shared images beside them: %r" % keeps)
     # The cipher images a code keeps beside CRYPT, read from the plan's own
     # table: gCipherSet's entries, bits CS_* by the images the plan lists

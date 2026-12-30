@@ -3995,6 +3995,24 @@ had Finder fields that were not zero.
 **What it cannot see**: its header says. In short, a set of more than two
 disks Diamond itself wrote, and the two silences of a format without a checksum (FORMATS.md, *Diamond*).
 
+## RAR (`tests/harness/run_rar.py`, in `ci.sh`)
+
+The writers are the graders: eleven archives MacRAR 2.5.1 (Mac OS 9 under QEMU,
+`tools/vmac/macrar.py`) and RAR 1.51 (DOSBox, in `tools/sandbox.py`) packed from
+`synth_rar.subjects()`, whose bytes are the oracle. Two are sets of four parts,
+opened at each part, short of each, and beside a program of the same name. Then
+ten synthetic archives, RAR 1.3's cipher, every kind of cut, 600 changed bits of
+three archives, wrong passwords, and RAR 3's marker, which must not be claimed.
+
+**Shown to fail** (2026-12-30): the prototype's distance table, wrong from
+128 KB up, passed 24 found archives under 100 KB and failed the first large
+ones; `made-macrar-solidmm.rar` has such distances. A changed expectation is
+refused on every run. 6,000 mutants of twelve archives under ASan and UBSan, no
+fault. On the Mac, `interactive.py --named rar` (a set, one floppy or two) and
+`--password-kind rar` (a wrong password, then the right one).
+
+**What it cannot see**: its header says.
+
 ## The Parer (`tests/harness/run_parer.py`, in `ci.sh`)
 
 Nothing else reads the format, so the writer is the grader: three files and a
@@ -5025,7 +5043,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,093 files, and the
+- **Any file it is not handed**: the corpus is 1,113 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

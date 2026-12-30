@@ -273,6 +273,9 @@ uint32_t unc_segment_scratch_size(void)
 /*   wrote Set.z01 ... Set.z04 and Set.zip.                            */
 /* Source: 7-Zip 25.01, measured 2026-11-22: a -v64k set is S7.7z.001, */
 /*   S7.7z.002, S7.7z.003 (the stem keeps its own extension).          */
+/* Source: RAR.DOC of RAR 1.51 and 2.00: "extension .RAR, following      */
+/*   volumes are numbered from .R00 to .R99"; and two sets whose first    */
+/*   part extracts itself, game.exe and INSTALL.EXE (docs/formats/rar.md).*/
 /* XADMaster's two +volumesForHandle: patterns agree; compared, not    */
 /* borrowed.                                                           */
 /* A member is the stem, a '.' and the extension: three bytes, or four */
@@ -289,6 +292,29 @@ uint32_t unc_segment_scratch_size(void)
 
 #define SEG_LOWER(c) ((c) >= 'A' && (c) <= 'Z' ? (c) + ('a' - 'A') : (c))
 
+/* RAR's own: .rar, or .exe where it extracts itself; then .r00 to .r99. A
+ * function of its own because only the scan for a set's parts asks it: on the
+ * Macintosh that is an image, which has this copy, and the application's one
+ * of the function below goes without (it is resident). */
+int unc_rar_name_part(const uint8_t *stem, uint32_t stemlen,
+                      const uint8_t *name, uint32_t namelen)
+{
+    uint32_t i;
+    int a, b, c;
+
+    if (stemlen == 0 || namelen != stemlen + 4 || name[stemlen] != '.')
+        return 0;
+    for (i = 0; i < stemlen; i++)
+        if (SEG_LOWER(name[i]) != SEG_LOWER(stem[i])) return 0;
+    a = SEG_LOWER(name[i + 1]);
+    b = SEG_LOWER(name[i + 2]);
+    c = SEG_LOWER(name[i + 3]);
+    if ((a == 'r' && b == 'a' && c == 'r') ||
+        (a == 'e' && b == 'x' && c == 'e')) return 1;
+    if (a != 'r' || b < '0' || b > '9' || c < '0' || c > '9') return 0;
+    return (b - '0') * 10 + c - '0' + 2;
+}
+
 int unc_segment_name_part(UncFormat scheme,
                           const uint8_t *stem, uint32_t stemlen,
                           const uint8_t *name, uint32_t namelen)
@@ -298,6 +324,10 @@ int unc_segment_name_part(UncFormat scheme,
     int n = 0;
     uint32_t x = namelen - stemlen - 1;      /* the extension's length */
 
+#ifndef UNC_AT_OVERLAY
+    if (scheme == UNC_FORMAT_RARSEG)
+        return unc_rar_name_part(stem, stemlen, name, namelen);
+#endif
     if (stemlen == 0 || namelen < stemlen + 4 || name[stemlen] != '.')
         return 0;
     for (i = 0; i < stemlen; i++)

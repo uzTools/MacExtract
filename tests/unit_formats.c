@@ -9650,6 +9650,147 @@ static void test_parer(void)
 #undef PARER_LEN
 
 /* ------------------------------------------------------------------ */
+/* RAR (src/fmt_rar.c)                                                 */
+/*                                                                    */
+/* Two members packed by the programs themselves, one line of text     */
+/* sixty times over: `m20` by MacRAR 2.5.1, `m15` by RAR 1.51, out of  */
+/* the archives tests/harness/run_rar.py grades whole.                 */
+/* ------------------------------------------------------------------ */
+
+static void rar_put16le(uint8_t *p, uint32_t v)
+{
+    p[0] = (uint8_t)v;
+    p[1] = (uint8_t)(v >> 8);
+}
+
+static void rar_put32le(uint8_t *p, uint32_t v)
+{
+    rar_put16le(p, v);
+    rar_put16le(p + 2, v >> 16);
+}
+
+/* A 1.5 member at p -> its length. */
+static uint32_t rar_member_at(uint8_t *p, const char *name, int ver, int method,
+                              int flags, int host, const uint8_t *b,
+                              uint32_t n, uint32_t size, uint32_t crc)
+{
+    uint32_t nl = (uint32_t)strlen(name);
+    memset(p, 0, 32);
+    p[2] = 0x74;
+    p[3] = (uint8_t)flags;
+    p[4] = 0x80;
+    rar_put16le(p + 5, 32 + nl);
+    rar_put32le(p + 7, n);
+    rar_put32le(p + 11, size);
+    p[15] = (uint8_t)host;
+    rar_put32le(p + 16, crc);
+    p[24] = (uint8_t)ver;
+    p[25] = (uint8_t)method;
+    rar_put16le(p + 26, nl);
+    memcpy(p + 32, name, nl);
+    memcpy(p + 32 + nl, b, n);
+    rar_put16le(p, unc_crc32(UNC_CRC32_INIT, p + 2, (int32_t)(30 + nl)) ^ 0xFFFFu);
+    return 32 + nl + n;
+}
+
+static uint32_t rar_head_at(uint8_t *p, int flags)
+{
+    static const uint8_t h[20] = { 'R', 'a', 'r', '!', 0x1A, 7, 0,
+                                   0, 0, 0x73, 0, 0, 13 };
+    memcpy(p, h, 20);
+    p[10] = (uint8_t)flags;
+    return 20;
+}
+
+static void test_rar(void)
+{
+    static const uint8_t m20[66] = {
+        0x0D, 0x41, 0x50, 0x8C, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC9, 0x05, 0x50,
+        0xFF, 0x41, 0x08, 0x7A, 0x80, 0xB8, 0x93, 0x90, 0x3D, 0x78, 0x08, 0x42,
+        0xE0, 0x49, 0x6F, 0x57, 0xFF, 0xF0, 0x24, 0x32, 0x12, 0x07, 0xB6, 0xF2,
+        0x6B, 0xD9, 0x79, 0x14, 0x95, 0x98, 0x92, 0xBA, 0x8A, 0x5F, 0xDF, 0x05,
+        0xE8, 0x32, 0x7A, 0x56, 0x8F, 0x31, 0x1F, 0x7F, 0xDD, 0xA6, 0xCF, 0x0E,
+        0x13, 0x7E, 0x91, 0x24, 0x92, 0x71,
+    };
+    static const uint8_t m15[54] = {
+        0x0F, 0x94, 0xF5, 0x1E, 0x96, 0x4F, 0x49, 0xE8, 0x7D, 0xA0, 0xE0, 0x1F,
+        0xA6, 0xF5, 0xF7, 0xB6, 0xC1, 0x26, 0x4A, 0xB0, 0x02, 0x9E, 0x10, 0xFA,
+        0x3F, 0x25, 0xCA, 0x04, 0x41, 0xEC, 0xFD, 0xAD, 0x6D, 0xA9, 0x32, 0xE8,
+        0xCB, 0xE2, 0xF2, 0x40, 0x1E, 0x60, 0x8F, 0x2B, 0x33, 0xFF, 0x1A, 0x3C,
+        0x22, 0x4A, 0x2E, 0x2D, 0x76, 0x18,
+    };
+    static const char line[] = "The data fork of a MacRAR subject.\r";
+    uint8_t text[2100], f[700];
+    uint32_t i, n, crc, two;
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncSegmentDesc desc;
+
+    CHECK(UNC_FORMAT_RAR == 64 && UNC_FORMAT_RARSEG == 65);
+    CHECK(unc_format_extractable(UNC_FORMAT_RAR));
+    CHECK(!unc_format_is_envelope(UNC_FORMAT_RAR));
+    test_make_alloc(&al);
+    for (i = 0; i < sizeof text; i++) text[i] = (uint8_t)line[i % 35];
+    crc = unc_crc32(UNC_CRC32_INIT, text, sizeof text) ^ 0xFFFFFFFFu;
+
+    /* Both methods, and a resource fork beside its file. */
+    n = rar_head_at(f, 0);
+    n += rar_member_at(f + n, "A.TXT", 15, 0x34, 0, 0, m15, sizeof m15, 2100, crc);
+    n += rar_member_at(f + n, "d\\b", 20, 0x33, 0x40, 4, m20, sizeof m20, 2100, crc);
+    two = n;
+    n += rar_member_at(f + n, "d\\Resource.FRK\\b", 20, 0x30, 0, 4,
+                       (const uint8_t *)"RSRC", 4, 4,
+                       unc_crc32(UNC_CRC32_INIT, (const uint8_t *)"RSRC", 4) ^
+                       0xFFFFFFFFu);
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_RAR);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_RAR, &io, &sk, &al, NULL, NULL) == UNC_OK);
+    CHECK(cap.count == 2 && cap.status[0] == UNC_OK && cap.status[1] == UNC_OK);
+    CHECK(cap.dlen[0] == 2100 && memcmp(cap.data[0], text, 2100) == 0);
+    CHECK(cap.dlen[1] == 2100 && memcmp(cap.data[1], text, 2100) == 0);
+    CHECK(strcmp((char *)cap.info[1].name, "d/b") == 0);
+    CHECK(cap.rlen[1] == 4 && memcmp(cap.rsrc[1], "RSRC", 4) == 0);
+
+    /* Cut anywhere in the last two members, something is missing or says so. */
+    for (i = two - 1; i > 20; i--) {
+        test_make_memio(&io, &m, f, i);
+        cap_make(&sk, &cap);
+        CHECK(unc_extract_as(UNC_FORMAT_RAR, &io, &sk, &al, NULL, NULL) != UNC_OK ||
+              cap.count < 2 || cap.status[cap.count - 1] != UNC_OK);
+    }
+
+    /* One part of a set is described, and never read alone. */
+    f[10] = 1;
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_RARSEG);
+    CHECK(unc_segment_describe(&io, &desc) == UNC_OK);
+    CHECK(desc.scheme == UNC_FORMAT_RARSEG && desc.nparts == 0 &&
+          desc.total == UNC_SIZE_UNKNOWN);
+    cap_make(&sk, &cap);
+    CHECK(unc_extract_as(UNC_FORMAT_RARSEG, &io, &sk, &al, NULL, NULL) ==
+          UNC_ERR_UNSUPPORTED);
+
+    /* RAR 3's keep the marker: the version its first member asks for. */
+    n = rar_head_at(f, 0);
+    n += rar_member_at(f + n, "A", 29, 0x33, 0, 0, m20, sizeof m20, 2100, crc);
+    test_make_memio(&io, &m, f, n);
+    CHECK(unc_sniff(&io) == UNC_FORMAT_UNKNOWN);
+
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "ARC.RAR") == 1);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "arc.exe") == 1);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.r00") == 2);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.R99") == 101);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.s00") == 0);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.r0") == 0);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.r000") == 0);
+    CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.rtf") == 0);
+}
+
+/* ------------------------------------------------------------------ */
 /* Diamond (src/fmt_diamond.c)                                        */
 /*                                                                    */
 /* A folder "In" holding `a`, one packed block of three matches and a  */
@@ -10346,6 +10487,7 @@ void run_format_tests(void)
     test_tome();
     test_diamond();
     test_parer();
+    test_rar();
     test_splitters();
     test_splitsville();
     test_tome_parts();
