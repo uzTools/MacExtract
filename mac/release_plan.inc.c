@@ -504,7 +504,7 @@ static int layer_fits(const OverlayHost *host, unsigned char *bundle,
     return as == (int32_t)fmt ||
            (as == OVL_PEEK_UNNAMED &&
             (fmt == UNC_FORMAT_COMPACTPRO || fmt == UNC_FORMAT_CPTSEG ||
-             fmt == UNC_FORMAT_DISKDOUBLER || fmt == UNC_FORMAT_SUPERDISK));
+             fmt == UNC_FORMAT_SUPERDISK));
 }
 
 /* The row for `fmt`, or 0. A peek answers in a byte, so the bound is

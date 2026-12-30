@@ -777,6 +777,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the input handed out in slices) — a decoder gets its 4 KB buffer 512 bytes at a time, with progress at each, so a click waits and the bar stands still a quarter as long on the slow formats, for 1 to 3 % of time; BinHex's and the stored copies' go whole
 - 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
 - 2026-12-30 (the megabyte that took six seconds) — a request of 256 KB or more is a locked handle, not a `NewPtr` block: claiming RAR 3's PPMd model held a Mac Plus still for 5 s a megabyte
+- 2026-12-30 (the small DiskDoubler file) — a DiskDoubler file under 512 bytes in an envelope extracts on the Macintosh: the layer reads the decoders again, where it was taken for one whose decoder had been kept
 
 ---
 
@@ -32287,3 +32288,17 @@ in a small heap divides it, so a 512 KB Macintosh is left as it was.
 **Three explanations were wrong first**: the window's writes, a counter that began again
 at each call, and the archive's read-ahead block. Each was settled by a run; the probe
 says now where its widest gap lies (`UNC_AT_TICKGAP`).
+
+## 2026-12-30 (the small DiskDoubler file) — a DiskDoubler file under 512 bytes in an envelope extracts on the Macintosh: the layer reads the decoders again, where it was taken for one whose decoder had been kept
+
+**Claim (measured).** A 250 B DiskDoubler file in BinHex or gzip was "Memory is too
+broken up" at 4 MB and on a 512Ke, before RAR 3 to 7 as after; the Linux CLI read it.
+
+**Why.** An envelope's peek judges 512 bytes, so a smaller file names nothing, and the
+plan keeps what only an end can name (`gUnnamed`): Compact Pro and SuperDisk!.
+`layer_fits` took DiskDoubler for one of those too. It was, while one image read it
+and Compact Pro; its own image, since, is not in the list.
+
+**Taken.** It is out of `layer_fits`, so the bundle is read again, once, as for any
+layer not planned for. Keeping its image instead would cost every unnamed layer its
+size for a file that names itself from 84 bytes on. `ovl_load_test.c` holds it.

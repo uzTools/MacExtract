@@ -785,6 +785,17 @@ int main(int argc, char **argv)
               "named nothing re-read the bundle %ld time(s)",
               ovlbox_reads - reads0);
         CHECK(gPeeked == 0, "that layer left gPeeked at %d", gPeeked);
+        /* DiskDoubler's, whose image the plan does not keep there: a file too
+         * small for the head to be judged was "Memory is too broken up" until
+         * 2026-12-30. */
+        reads0 = ovlbox_reads;
+        gPeeked = OVL_PEEK_UNNAMED;
+        ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_UNKNOWN);
+        ovl_release_if_unwanted(UNC_FORMAT_DISKDOUBLER, &io);
+        CHECK(ovlbox_reads == reads0 + 1 && ovl_image_q(OVL_ID_DD, 1) != NULL,
+              "a DiskDoubler layer under a head that named nothing took %ld "
+              "read(s), its image %s", ovlbox_reads - reads0,
+              ovl_image_q(OVL_ID_DD, 1) ? "there" : "not there");
         reads0 = ovlbox_reads;
         gPeeked = OVL_PEEK_UNNAMED;
         ovlbox_layer_set((short)(OVL_ID_CRYPT + 255), UNC_FORMAT_UNKNOWN);
