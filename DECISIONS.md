@@ -768,6 +768,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-29 (the decoders packed in the bundle) — the 51 decoders' images are packed in the 'OVLY' bundle and unpacked as an archive wants them: 275,412 B are 206,448, a 512Ke has 77,212 B for the destination dialog where it had 8,120, resident −128 B, and an extraction starts 0.2 to 0.9 s later on a Plus
 - 2026-12-29 (The Parer) — The Parer 1.5's pared files and libraries are read, from the program's own code; graded on files it wrote on a Macintosh 512K, since it writes nothing on an HFS disk; files from before 1.5 refused; its own image, 0 B resident; a helper
 - 2026-12-29 (the splitter that cannot count) — SplitsVille's pieces join, read from the program's own code; it miscounts the pieces of some files and cannot join those sets itself, so the count in the header is not used; in the sniffer's image, 0 B resident
+- 2026-12-30 (RAR is back) — RAR 1.5 to 2.x is in scope, which 2026-10-18 had dropped as not a Macintosh format: it was common for exchanging documents over the internet
 
 ---
 
@@ -31959,3 +31960,30 @@ special case** (the maintainer, that day; CLAUDE.md, *Rules*).
 
 **Price.** Resident CODE +4 B and A5 -4 B; `ovl_sniff` +728 B, `ovl_segrun` +48,
 `ovl_plan` +6, the packed bundle +784 B. No tier's tally moves.
+
+## 2026-12-30 (RAR is back) — RAR 1.5 to 2.x is in scope, which 2026-10-18 had dropped as not a Macintosh format: it was common for exchanging documents over the internet
+
+**The maintainer's call, 2026-12-30.** RAR was a common enough format for
+exchanging documents over the internet. It reverses that one format of
+2026-10-18 (*the formats it only named*); the others it dropped stay out.
+Nothing here extracts a RAR yet.
+
+**Why these versions.** MacRAR 2.0 to 2.5.1 (1999 to 2000) wrote RAR on Mac OS
+(its own help, read). It stores a Mac file as MacBinary III or as two entries,
+one a fork, with a dictionary of 64 KB to 1 MB. RAR 3's methods (PPMd, a
+virtual machine) are later than it, and stay out until asked for.
+
+**Measured, by a prototype outside the tree.** 31 archives from Discmaster, PC
+and Amiga discs: 281 of 281 whole members match the CRC-32 the archive holds
+(44 stored or packed for version 1.5, the rest for 2.0). The window, the
+smaller of the dictionary and the member rounded up, is 64 KB for 110, 128 KB
+for 3 and 256 KB for 168; a solid archive needs the whole dictionary. The
+code, unoptimised, is 5,337 B for a 68000. No sample has a multimedia block,
+and none was written by MacRAR.
+
+**`unar` is not enough of an oracle.** 1.10.8 stops short on 8 members, in five
+archives, whose CRC the prototype matches; p7zip here has no RAR method. The
+archive's own CRC grades, and MacRAR where it can be run.
+
+**The first bug says what a small sample hides.** A distance table wrong from
+128 KB up passed all 24 archives under 100 KB, and failed the first large ones.
