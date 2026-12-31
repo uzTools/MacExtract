@@ -13,7 +13,7 @@
 # ---- MEASURED: the application's resident CODE and A5 (data + bss), the
 # ratchets tools/build_mac.sh holds the build to, and what tools/run_tiers.py
 # takes from each machine's figure
-UNC_MAC_CODE=31684
+UNC_MAC_CODE=31716
 UNC_MAC_A5=3644
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from

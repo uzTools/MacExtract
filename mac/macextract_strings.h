@@ -182,7 +182,7 @@
 #define S_REP_LINK          ": hard link replaced by a copy"
 #define S_REP_FINFO_REFUSED ": Finder info refused"
 #define S_REP_CMT_CUT       ": comment shortened"
-#define S_REP_CMT_LOST      ": comment could not be read"
+#define S_REP_CMT_LOST      ": comment could not be saved"
 /* After the lines above, once a run: the File Manager took the file and
  * both its forks, and only the Finder info was refused, which is what a
  * guard does (GateKeeper 1.3, measured; DECISIONS.md 2026-10-25, *the two

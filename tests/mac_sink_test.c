@@ -325,6 +325,7 @@ OSErr PBDTSetCommentSync(DTPBRec *pb)
     CatRec *r;
     gDTSetCalls++;
     if (pb->ioDTRefNum != 99) return paramErr;
+    if (gHasDT == 2) return ioErr;              /* it is there, and will not */
     if (pb->ioDirID == 0) return fnfErr;       /* the root: not the output */
     full_path(pb->ioDirID, pb->ioNamePtr, 0, path, sizeof path);
     r = cat_rec(path, 0);
@@ -1197,7 +1198,8 @@ int main(int argc, char **argv)
                         "no working directory\n");
         }
         /* No Desktop Manager on the volume — a System 6 disk: the comment
-         * is not written, nothing else changes, nothing is reported. */
+         * is not written, nothing else changes, and one line says so (the
+         * maintainer, 2026-12-31; until then nothing did). */
         {
             MacSink sk2; UncEntryInfo info;
             char dir[600];
@@ -1214,14 +1216,15 @@ int main(int argc, char **argv)
             info.comment = (const uint8_t *)cmt;
             info.comment_len = (uint16_t)strlen(cmt);
             if (sink_begin(&sk2, &info) == 0) sink_end(&sk2, UNC_OK);
-            if (gDTSetCalls || gRepN || sk2.errors) {
+            if (gDTSetCalls || gRepN != 1 || sk2.errors ||
+                strcmp(RepFirstLine(), "Doc" S_REP_CMT_LOST) != 0) {
                 fprintf(stderr, "meta [no Desktop Manager]: %d SetComment "
                         "call(s), %d report line(s), %d error(s)\n",
                         gDTSetCalls, (int)gRepN, sk2.errors);
                 ok = 0;
             } else
                 fprintf(stderr, "meta [no Desktop Manager]: no comment "
-                        "written, nothing reported\n");
+                        "written, and the report says so\n");
             gHasDT = 1;
         }
         /* PBSetCatInfo refused, as GateKeeper 1.3 vetoes it: the file is
@@ -1370,9 +1373,12 @@ int main(int argc, char **argv)
          * DECISIONS.md 2026-11-07, *the comment the Desktop Manager
          * cut*): a longer one is handed over cut to 199, and the report
          * says so; one the engine marks as cut (UNC_META_CMT_CUT) is
-         * reported at any length. 199 bytes and an unmarked short comment
-         * are the controls, which must say nothing, as must a volume
-         * without a Desktop Manager, where no comment is written. This
+         * reported at any length. One that does not reach the disk is
+         * reported whatever the reason: no Desktop Manager on the volume,
+         * one that refuses, or none of it read (marked, and no bytes).
+         * 199 bytes, an unmarked short comment and no comment at all are
+         * the controls, which must say nothing. `line` is 1 for "comment
+         * shortened", 2 for "could not be saved". This
          * mock keeps up to 255 bytes, so it sees what the shell hands
          * over, not what a Desktop Manager keeps. */
         {
@@ -1381,7 +1387,13 @@ int main(int argc, char **argv)
                 { 199, 0, 1, 199, 0 },
                 {  40, UNC_META_CMT_UTF8 | UNC_META_CMT_CUT, 1, 40, 1 },
                 {  40, UNC_META_CMT_UTF8, 1, 40, 0 },
-                { 255, 0, 0, 0, 0 },
+                { 255, 0, 0, 0, 2 },
+                {  40, 0, 0, 0, 2 },
+                {  40, 0, 2, 0, 2 },
+                {   0, UNC_META_CMT_CUT, 1, 0, 2 },
+                {   0, UNC_META_CMT_CUT, 0, 0, 2 },
+                {   0, 0, 0, 0, 0 },
+                {   0, 0, 1, 0, 0 },
             };
             int i, hadDT = gHasDT;
             for (i = 0; i < (int)(sizeof cs / sizeof cs[0]); i++) {
@@ -1409,10 +1421,12 @@ int main(int argc, char **argv)
                 snprintf(path, sizeof path, "%s/Doc", dir);
                 r = cat_rec(path, 0);
                 got = r ? r->clen : -1;
-                line = gRepN == 1 &&
-                       strcmp(RepFirstLine(), "Doc" S_REP_CMT_CUT) == 0;
+                line = gRepN != 1 ? 0
+                       : strcmp(RepFirstLine(), "Doc" S_REP_CMT_CUT) == 0 ? 1
+                       : strcmp(RepFirstLine(), "Doc" S_REP_CMT_LOST) == 0 ? 2
+                       : -1;
                 if (got != cs[i].want || line != cs[i].line ||
-                    (int)gRepN != cs[i].line) {
+                    (int)gRepN != (cs[i].line != 0)) {
                     fprintf(stderr, "meta [comment cut, %d B, case %d]: the "
                             "Desktop Manager got %d byte(s), wanted %d; %d "
                             "report line(s), wanted %d (\"%.*s\")\n", cs[i].len,
@@ -1423,7 +1437,7 @@ int main(int argc, char **argv)
                 } else
                     fprintf(stderr, "meta [comment cut, %d B, case %d]: %d "
                             "byte(s), %s\n", cs[i].len, i, got,
-                            line ? "\"Doc: comment shortened\"" : "no line");
+                            line ? RepFirstLine() : "no line");
             }
             gHasDT = hadDT;
         }

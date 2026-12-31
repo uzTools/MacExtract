@@ -164,7 +164,7 @@ def short(cli, path, pw, tmp):
     to be lost: (budgets where one was lost, a failure or None)."""
     lost = 0
     names = set(WANT[os.path.basename(path)][1])
-    said = b"its comment could not be read"
+    said = b"comment could not be saved"
     full = None
     for kb in [512] + list(range(8, 96)):
         out = tempfile.mkdtemp(dir=tmp)
@@ -190,7 +190,7 @@ def crowded(cli, path, tmp):
         r = subprocess.run([cli, "x", "--budget", str(kb * 1024), "-o", out, path],
                            capture_output=True, timeout=120)
         whole += r.returncode == 0
-        if r.returncode == 0 and b"comment could not be read" in r.stderr:
+        if r.returncode == 0 and b"comment could not be saved" in r.stderr:
             return "%d KB" % kb
     return None if whole > 20 else "only %d sizes were enough" % whole
 
@@ -265,7 +265,7 @@ def damaged(cli, path, tmp):
         f.write(b)
     out = tempfile.mkdtemp(dir=tmp)
     r = subprocess.run([cli, "x", "-o", out, p], capture_output=True, timeout=120)
-    if r.returncode or r.stderr.count(b"its comment could not be read") != 1:
+    if r.returncode or r.stderr.count(b"comment could not be saved") != 1:
         return "exit %d, %r" % (r.returncode, r.stderr[:200])
     return None
 

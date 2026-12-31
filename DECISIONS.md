@@ -780,6 +780,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the small DiskDoubler file) — a DiskDoubler file under 512 bytes in an envelope extracts on the Macintosh: the layer reads the decoders again, where it was taken for one whose decoder had been kept
 - 2026-12-31 (what RAR kept beside the bytes) — a file's comment goes to its Get Info from every RAR that had them, RAR 1.4's packed archive comment is read, MacRAR's folders come back with their windows, and RAR 7's files have a date again
 - 2026-12-31 (the file RAR kept once) — a hard link or a duplicate in a RAR 5 or 7 archive is a copy of the file it names, taken from the disk and checked first; a password past ASCII opens every RAR
+- 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
 
 ---
 
@@ -32336,7 +32337,7 @@ measured, by packing one text both ways and taking the difference
 
 **A solid archive's comments** each need a decoder of their own while the chain's
 waits: 4 KB of window and the method's tables. **One that cannot be read is told of at
-the end** (the maintainer), "TWO.TXT: comment could not be read", for want of memory
+the end** (the maintainer), "TWO.TXT: comment could not be saved", for want of memory
 or damage alike, and the file comes out. **PPMd leaves them room** (the maintainer):
 short of the memory an archive names it takes the most it can, and in a solid archive
 with comments still to come gives back what one needs, 17 KB, if that is not left.
@@ -32378,3 +32379,18 @@ hashes is 16-bit characters (3, 4), UTF-8 (5 on) or the DOS code page's bytes. R
 were refused from either; RAR 5's from a Macintosh; the old ones from both.
 `unc_rar_pass` makes one of the other. Resident +416 B, nearly all of it the reading
 back.
+
+## 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
+
+**The maintainer**: "we need a warning when a comment cannot be written for any
+reason", and one line for this and for a RAR comment there was no memory to read.
+
+**Reverses** 2026-10-17's silence on a volume without a Desktop Manager, kept because a
+line only some Systems print differs by machine. The rule is one: a comment the archive
+has and the disk has not is told of. The machines differ in what they can keep.
+
+**Said for**: a volume with no Desktop Manager (System 6, 3.0, a System 7 floppy); one
+that refuses; a comment the engine could not read. Once a file, in place of "comment
+shortened" and never beside it. Not for the comment AppleShare's Desktop Manager takes
+on System 6 and its Finder never shows: it was written (OPEN_ITEMS.md, *Get Info
+comments where there is no Desktop Manager*).

@@ -918,7 +918,7 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
     s->entries++;
 
     if (!s->list_only && !info->comment_len && (info->meta & UNC_META_CMT_CUT))
-        fprintf(stderr, "macextract: %s: its comment could not be read\n", name);
+        fprintf(stderr, "macextract: %s: comment could not be saved\n", name);
     if (s->list_only) name_show(name, s->tty, listed);
     if (s->list_only && s->show_meta) {
         print_meta(info, listed);
@@ -1859,7 +1859,7 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
 
     if (s->no_comment) return 0;
     if (len == 0) {
-        fprintf(stderr, "macextract: the archive comment could not be read\n");
+        fprintf(stderr, "macextract: this archive's comment could not be saved\n");
         return 0;
     }
     if (utf8) { buf += 3; len = (uint16_t)(len - 3); }  /* the engine's mark */

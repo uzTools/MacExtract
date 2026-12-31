@@ -3336,8 +3336,8 @@ static void DTBundle(DTPBRec *d, OSType creator, OSType self, long dir)
  * Finder keeps comments as `FCMT` resources in its own Desktop file, keyed
  * by the id in FXInfo (measured, DECISIONS.md 2026-10-17), a file that
  * Finder holds open and that System 7 does not read. There the comment is
- * not written, and nothing says so: a line only some Systems print is
- * behaviour that differs by machine. AppleShare's 1988 "Desktop Mgr" INIT
+ * not written, and the report says so (DECISIONS.md 2026-12-31, *the comment
+ * that did not reach the disk*). AppleShare's 1988 "Desktop Mgr" INIT
  * gives System 6 one, and PBDTGetPath then answers noErr there: so every
  * call under it must be one System 6 has (DECISIONS.md 2026-10-21, *the
  * Desktop Manager System 6 can have*).
@@ -3385,6 +3385,7 @@ static void StampCat(MacSink *s)
     Str63 name;
     long z, par = s->curDirID;
     OSType bndl = 0, self = 0;
+    const char *said = NULL;
     BlockMoveData(s->curName, name, s->curName[0] + 1);
     pb.hFileInfo.ioNamePtr = name;
     pb.hFileInfo.ioVRefNum = s->vRefNum;
@@ -3524,7 +3525,12 @@ static void StampCat(MacSink *s)
 #ifdef UNC_AT_NODTREG
     bndl = 0;
 #endif
-    if (bndl || s->cur.comment_len || (s->cur.meta & UNC_META_CMT_CUT)) {
+    /* A comment that does not reach the disk is told of, whatever the reason:
+     * the engine could not read it, or the volume has nowhere to keep it (the
+     * maintainer, 2026-12-31). */
+    if (s->cur.comment_len || (s->cur.meta & UNC_META_CMT_CUT))
+        said = S_REP_CMT_LOST;
+    if (bndl || s->cur.comment_len) {
         for (z = 0; z < (long)sizeof u; z++) ((char *)&u)[z] = 0;
         u.d.ioVRefNum = s->vRefNum;
         if (PBDTGetPath(&u.d) == noErr) {
@@ -3537,9 +3543,8 @@ static void StampCat(MacSink *s)
              * root kept*). */
             u.d.ioDirID = par;
             if (bndl) DTBundle(&u.d, bndl, self, s->curDirID);
-            if (s->cur.comment_len == 0) {
-                if (s->cur.meta & UNC_META_CMT_CUT) RepEntry(s, S_REP_CMT_LOST);
-            } else {
+            if (s->cur.comment_len) {
+                const char *cut = NULL;
                 /* The Desktop Manager keeps the first 199 bytes of a
                  * longer comment: measured on System 6.0.8 with
                  * AppleShare's INIT, 7.0.1 and Mac OS 9.2 (DECISIONS.md
@@ -3550,15 +3555,16 @@ static void StampCat(MacSink *s)
                     (s->cur.meta & UNC_META_CMT_CUT)) {
                     if (s->cur.comment_len > DT_COMMENT_MAX)
                         s->cur.comment_len = DT_COMMENT_MAX;
-                    RepEntry(s, S_REP_CMT_CUT);
+                    cut = S_REP_CMT_CUT;
                 }
                 u.d.ioDTBuffer = (Ptr)s->cur.comment;
                 u.d.ioDTReqCount = s->cur.comment_len;
-                PBDTSetCommentSync(&u.d);
+                if (PBDTSetCommentSync(&u.d) == noErr) said = cut;
             }
             PBDTFlushSync(&u.d);
         }
     }
+    if (said) RepEntry(s, said);
     if (s->cur.locked == UNC_LOCK_YES && !s->cur.is_dir) {
         for (z = 0; z < (long)sizeof u; z++) ((char *)&u)[z] = 0;
         u.h.ioParam.ioNamePtr = name;
