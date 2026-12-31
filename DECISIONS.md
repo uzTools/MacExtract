@@ -32334,8 +32334,11 @@ measured, by packing one text both ways and taking the difference
 (`docs/formats/rar.md`, *Comments*).
 
 **A solid archive's comments** each need a decoder of their own while the chain's
-waits: 4 KB of window and the method's tables, and a comment there is no memory for is
-dropped. **Where the headers are encrypted** a comment added later has a key of its
+waits: 4 KB of window and the method's tables. **One that cannot be read is told of at
+the end** (the maintainer), "TWO.TXT: comment could not be read", for want of memory
+or damage alike, and the file comes out. Not taken: PPMd leaving 16 KB of its arena
+for them, which a file short of memory may need. The archive's own is "This
+archive's comment could not be saved". Resident +96 B. **Where the headers are encrypted** a comment added later has a key of its
 own, eight minutes more of a Mac Plus.
 
 **A file cut across parts** has its comment behind the first piece, in the first

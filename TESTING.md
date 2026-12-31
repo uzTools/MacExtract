@@ -4031,7 +4031,7 @@ password whose garbage header said it was over 1 KB came back as *truncated*.
 
 Seventeen archives RAR 1.40.2 to 7.11 and MacRAR wrote here, held to what was put in:
 the archive's and the files' comments, the dates, a folder's window, flags, place and
-view. The docstring says how each was made and what the harness cannot see.
+view; and a comment lost to a small memory or a changed byte said to be. The docstring says how each was made and what the harness cannot see.
 
 ## The Parer (`tests/harness/run_parer.py`, in `ci.sh`)
 

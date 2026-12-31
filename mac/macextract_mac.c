@@ -3524,7 +3524,7 @@ static void StampCat(MacSink *s)
 #ifdef UNC_AT_NODTREG
     bndl = 0;
 #endif
-    if (bndl || s->cur.comment_len) {
+    if (bndl || s->cur.comment_len || (s->cur.meta & UNC_META_CMT_CUT)) {
         for (z = 0; z < (long)sizeof u; z++) ((char *)&u)[z] = 0;
         u.d.ioVRefNum = s->vRefNum;
         if (PBDTGetPath(&u.d) == noErr) {
@@ -3537,7 +3537,9 @@ static void StampCat(MacSink *s)
              * root kept*). */
             u.d.ioDirID = par;
             if (bndl) DTBundle(&u.d, bndl, self, s->curDirID);
-            if (s->cur.comment_len) {
+            if (s->cur.comment_len == 0) {
+                if (s->cur.meta & UNC_META_CMT_CUT) RepEntry(s, S_REP_CMT_LOST);
+            } else {
                 /* The Desktop Manager keeps the first 199 bytes of a
                  * longer comment: measured on System 6.0.8 with
                  * AppleShare's INIT, 7.0.1 and Mac OS 9.2 (DECISIONS.md
@@ -3721,6 +3723,10 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     OSErr err;
 
     if (gLstOnly) return 0;      /* a Read writes nothing, this either */
+    if (len == 0) {              /* there is one, and it was not read */
+        RepCommentLost(s);
+        return 0;
+    }
     if (len >= 3 && buf[0] == 0xEF && buf[1] == 0xBB && buf[2] == 0xBF) {
         uint32_t lost = 0;
         buf += 3;                /* the engine's mark: UTF-8 */

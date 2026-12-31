@@ -876,7 +876,7 @@ static void print_meta(const UncEntryInfo *e, const char *name)
     if (e->comment && e->comment_len) {
         print_hex(e->comment, e->comment_len);
         if (e->meta & UNC_META_CMT_UTF8) printf("U");
-    } else printf("-");
+    } else printf(e->meta & UNC_META_CMT_CUT ? "lost" : "-");
     printf(" %s\n", name);
     /* And the two dates every entry has, which no other listing shows:
      * a 't' row, created then modified, '-' where the engine says 0
@@ -917,6 +917,8 @@ static int sink_begin(void *ctx, const UncEntryInfo *info)
     s->open_failed = 0;
     s->entries++;
 
+    if (!s->list_only && !info->comment_len && (info->meta & UNC_META_CMT_CUT))
+        fprintf(stderr, "macextract: %s: its comment could not be read\n", name);
     if (s->list_only) name_show(name, s->tty, listed);
     if (s->list_only && s->show_meta) {
         print_meta(info, listed);
@@ -1826,6 +1828,10 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     int utf8 = len >= 3 && buf[0] == 0xEF && buf[1] == 0xBB && buf[2] == 0xBF;
 
     if (s->no_comment) return 0;
+    if (len == 0) {
+        fprintf(stderr, "macextract: the archive comment could not be read\n");
+        return 0;
+    }
     if (utf8) { buf += 3; len = (uint16_t)(len - 3); }  /* the engine's mark */
 
     if (s->list_only || s->test_only) {

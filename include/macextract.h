@@ -491,7 +491,9 @@ typedef struct UncEntryInfo {
  * holds. Set where a UTF-8 comment is cut, because its MacRoman fold
  * can come out shorter than a host's own limit; a comment in the
  * archive's 8-bit encoding that was cut is UNC_ENTRY_COMMENT_MAX bytes
- * long, and is not marked. */
+ * long, and is not marked. With a `comment_len` of 0: the entry has a
+ * comment, and it could not be read (a RAR's: no memory to unpack it, or
+ * it is damaged). */
 #define UNC_META_CMT_CUT  0x80
 
 #define UNC_LOCK_UNKNOWN 0
@@ -529,7 +531,8 @@ typedef struct UncSink {
      * begin_entry, and only when the archive carries a non-empty one.
      * `buf` holds `len` raw bytes (MacRoman for the Mac formats; UTF-8
      * where the first three are EF BB BF, which a RAR's can be), not
-     * NUL-terminated, 1..UNC_COMMENT_MAX; it is the engine's, may be
+     * NUL-terminated, 1..UNC_COMMENT_MAX, or 0 where a RAR has a comment
+     * and there was no memory to unpack it; it is the engine's, may be
      * rewritten in place to the same length or shorter, and is not
      * valid after the call returns. Return 0 to continue, <0 to
      * abort the archive (UNC_ERR_SINK).

@@ -1028,10 +1028,11 @@ static void rar_info(Rar *r, const RarFile *f, UncEntryInfo *e)
 /* The comment read for the member in hand, if its own stream has none. */
 static void rar_noted(const Rar *r, UncEntryInfo *e)
 {
-    if (!r->noted || e->comment_len) return;
+    if (e->comment_len) return;
+    e->meta |= r->nmeta;                /* cut to nothing: it was not read */
+    if (!r->noted) return;
     e->comment = r->note;
     e->comment_len = r->noted;
-    e->meta |= r->nmeta;
 }
 
 /* What a MacBinary member's own header says over what the archive did. */
@@ -1120,7 +1121,7 @@ static int rar_file(Rar *r, RarFile *f)
 /* Comments                                                            */
 /* ------------------------------------------------------------------ */
 
-/* A comment that cannot be read is dropped, as every format's is. */
+/* A comment that cannot be read costs its file nothing, and is told of. */
 #define RAR_DROPPED 1
 
 /* The block a comment is in up to 2.x, at `at` inside a header that ends at
@@ -1194,7 +1195,8 @@ static void rar_empty(RarLz *z)
 /* The comment of the member in hand, for its Get Info: bare text behind the
  * name (1.4), a block there (up to 2.x), or a member of its own behind it (3
  * and 4). A solid chain's decoder is put aside for it, and memory for a
- * second one that is not there costs the comment. */
+ * second one that is not there costs the comment: `nmeta` then says it was
+ * cut, and there is none of it. */
 static int rar_note(Rar *r, const RarFile *f)
 {
     const RarMember *a = &f->a;
@@ -1206,6 +1208,7 @@ static int rar_note(Rar *r, const RarFile *f)
 
     r->noted = r->nmeta = 0;
     if (r->m.five || (a->flags & RAR_BEFORE)) return UNC_OK;
+    if (a->note) r->nmeta = UNC_META_CMT_CUT;
     if (a->note && r->m.old) {
         if (a->note < 2 || rar_get(r, a->at - a->note, r->h, 2) != UNC_OK)
             return UNC_OK;
@@ -1216,6 +1219,7 @@ static int rar_note(Rar *r, const RarFile *f)
             return UNC_OK;
         p = r->h;
         rar_blank(e);
+        r->nmeta = 0;
         goto copy;
     }
     if (a->note) {
@@ -1229,8 +1233,10 @@ static int rar_note(Rar *r, const RarFile *f)
         if (err != UNC_OK || !e->meta || e->huge)
             return err != UNC_OK && unc_fatal(err) ? err : UNC_OK;
         rar_also(r, e);
+        r->nmeta = UNC_META_CMT_CUT;
         bits = 0xFFFFFFFFu;
     }
+    if (e->size == 0) { r->nmeta = 0; return UNC_OK; }
     if (chain && (r->m.flags & RAR_SOLID)) {
         was = (RarLz *)unc_alloc(z->al, (uint32_t)sizeof *was);
         if (!was) return UNC_OK;
@@ -1246,6 +1252,7 @@ static int rar_note(Rar *r, const RarFile *f)
     err = rar_text(r, e, bits);
     p = z->win;
     n = err == UNC_OK ? e->size : 0;
+    if (n) r->nmeta = 0;
     if (n && e->meta && (e->attr & 1u)) {
         r->noted = (uint16_t)unc_rar_utf16(p, n, r->note, sizeof r->note, &cut);
         r->nmeta = (uint8_t)(UNC_META_CMT_UTF8 | (cut ? UNC_META_CMT_CUT : 0));
@@ -1325,9 +1332,11 @@ static int rar_comment(Rar *r)
     } else if (rar_block75(r, at, r->m.next, &e) != UNC_OK) {
         return UNC_OK;
     }
-    if (!s->comment) return UNC_OK;
+    if (!s->comment || e.size == 0) return UNC_OK;
     err = rar_text(r, &e, bits);
-    if (err != UNC_OK) return err == RAR_DROPPED ? UNC_OK : err;
+    if (err == RAR_DROPPED)             /* there is one, and it is lost */
+        return s->comment(s->ctx, h, 0) < 0 ? UNC_ERR_SINK : UNC_OK;
+    if (err != UNC_OK) return err;
     /* RAR 7's encrypted one counts the zeros that fill its last block. */
     if (r->m.five) while (e.size && z->win[e.size - 1] == 0) e.size--;
     if (e.size == 0) return UNC_OK;

@@ -136,6 +136,44 @@ def fold(cli, path):
     return None
 
 
+def short(cli, path, pw, tmp):
+    """At every memory the files come out in, a comment comes out or is said
+    to be lost: (budgets where one was lost, a failure or None)."""
+    lost = 0
+    names = set(WANT[os.path.basename(path)][1])
+    said = b"its comment could not be read"
+    full = None
+    for kb in [512] + list(range(8, 96)):
+        out = tempfile.mkdtemp(dir=tmp)
+        r = subprocess.run([cli, "x", "--budget", str(kb * 1024), "-o", out, path],
+                           capture_output=True, timeout=120)
+        if r.returncode != 0:
+            continue
+        if not names <= set(os.listdir(out)):
+            return 0, "%d KB: %r" % (kb, os.listdir(out))
+        if full is None:
+            full = r.stderr.count(said)
+            if full:
+                return 0, "a comment is lost with memory enough"
+        lost += r.stderr.count(said) > 0
+    return lost, None
+
+
+def damaged(cli, path, tmp):
+    """The first file's comment with a byte changed: the file, and a word."""
+    b = bytearray(open(path, "rb").read())
+    at = b.rindex(b"CMT")                       # the last file's, its data next
+    b[at + 6] ^= 0x55
+    p = os.path.join(tmp, "damaged.rar")
+    with open(p, "wb") as f:
+        f.write(b)
+    out = tempfile.mkdtemp(dir=tmp)
+    r = subprocess.run([cli, "x", "-o", out, p], capture_output=True, timeout=120)
+    if r.returncode or r.stderr.count(b"its comment could not be read") != 1:
+        return "exit %d, %r" % (r.returncode, r.stderr[:200])
+    return None
+
+
 def windows(name, b):
     """The archive as Windows would have written it: the host, and the sums."""
     b = bytearray(b)
@@ -196,6 +234,14 @@ def main():
         each("made-macrar-fold.rar", lambda p: fold(cli, p))
         for name in ("made-r3-times.rar", "made-r5-times.rar", "made-r7-times.rar"):
             each(name, lambda p: times(cli, p, tmp))
+        path = os.path.join(FIX, "made-r3-notessolid.rar")
+        if os.path.exists(path):
+            lost, bad = short(cli, path, None, tmp)
+            if bad or not lost:
+                fail("short of memory: %s" % (bad or "no comment was ever lost"))
+            bad = damaged(cli, path, tmp)
+            if bad:
+                fail("a damaged comment: %s" % bad)
         if not have:
             print("run_rarmeta: SKIP, none of its archives here")
             return 77
