@@ -506,6 +506,20 @@ static int fio_seek(void *ctx, unc_off_t pos)
 static unc_off_t fio_tell(void *ctx) { return ((FileIO *)ctx)->pos; }
 static unc_off_t fio_size(void *ctx) { return ((FileIO *)ctx)->size; }
 
+/* An open file, from its start, for the engine. */
+__attribute__((noinline)) static void FioSet(UncIO *io, FileIO *f, short ref,
+                                             long size)
+{
+    f->refNum = ref;
+    f->size = (uint32_t)size;
+    f->pos = 0;
+    io->ctx = f;
+    io->read = fio_read;
+    io->seek = fio_seek;
+    io->tell = fio_tell;
+    io->size = fio_size;
+}
+
 /* ------------------------------------------------------------------ */
 /* UncAlloc over NewPtr with a budget                                 */
 /* ------------------------------------------------------------------ */
@@ -1359,11 +1373,12 @@ static void unc_at_record(short vol, long dir, ConstStr255Param name)
  * path, which every fixture's common folders fit. */
 enum { kMemoComps = 8, kMemoPath = 96 };
 
-typedef struct {
+typedef struct MacSink {
     short        vRefNum;      /* destination volume */
     long         rootDirID;    /* destination folder */
     long         curDirID;     /* directory of the current entry */
     Str63        curName;      /* sanitized current file name */
+    FileIO       again;        /* a file of before, being read (sink_reopen) */
     UncEntryInfo cur;
     int          entries, errors, unsupported;
     int          vetoed;         /* PBSetCatInfo refusals (StampCat) */
@@ -1828,13 +1843,7 @@ static void RepLostChars(const char *what, const unsigned char *now)
  *
  * Shifts and adds: the 68000 has no 32x32 multiply. The length goes in
  * at the end so that a name and the same name repeated cannot agree. */
-static uint32_t DirHash(const uint8_t *b, int len)
-{
-    uint32_t h = 5381u;
-    int i;
-    for (i = 0; i < len; i++) h = ((h << 5) + h) + (uint32_t)b[i];
-    return ((h << 5) + h) + (uint32_t)len;
-}
+#include "dir_hash.inc.c"         /* DirHash, which ovl_twin.c has too */
 
 static void RepDirMemo(long dir, uint32_t hash)
 {
@@ -3706,48 +3715,6 @@ static int sink_set_info(void *ctx, const UncEntryInfo *info)
     return 0;
 }
 
-/* A file written before this one, read back (UncSink.reopen): its path taken
- * as sink_begin takes one. One that was numbered is another's bytes there, or
- * nobody's, which the engine finds out. */
-static int sink_reopen(void *ctx, const UncEntryInfo *of, UncIO *io)
-{
-    static FileIO again;
-    MacSink *s = (MacSink *)ctx;
-    const uint8_t *nm;
-    long dir = s->rootDirID, size;
-    uint32_t lost;
-    int i, start = 0, len, a, b, c;
-    Str63 comp;
-
-    if (of == NULL) {
-        FSClose(again.refNum);
-        return 0;
-    }
-    nm = of->name;
-    len = of->name_len;
-    if (of->name_utf8) len = Utf8ToMacRoman((uint8_t *)nm, len, &lost);
-    for (i = 0; i < len; i++)
-        if (nm[i] == '/') {
-            ComponentToStr63(nm + start, i - start, comp);
-            if (EnsureDir(s, dir, comp, DirHash(nm + start, i - start),
-                          dir == s->rootDirID, &dir, &a, &b, &c) != noErr)
-                return -1;
-            start = i + 1;
-        }
-    ComponentToStr63(nm + start, len - start, comp);
-    if (MyOpenFork(s->vRefNum, dir, comp, fsRdPerm, 0, &again.refNum) != noErr)
-        return -1;
-    (void)GetEOF(again.refNum, &size);
-    again.size = (uint32_t)size;
-    again.pos = 0;
-    io->ctx = &again;
-    io->read = fio_read;
-    io->seek = fio_seek;
-    io->tell = fio_tell;
-    io->size = fio_size;
-    return 0;
-}
-
 /* The archive's own note is not an entry, so nothing counted it and
  * nothing said so when it could not be written: it was dropped in
  * silence, which is the one thing this report exists to stop. It still
@@ -3943,8 +3910,25 @@ static const SegSetupFns gSegSetupFns = {
     MyOpenFork, MyHDelete,
     unc_sniff_envelope, unc_format_is_envelope, unc_extract_as,
     unc_segment_describe, unc_segment_match,
-    fio_read, fio_seek, fio_tell, fio_size
+    fio_read, fio_seek, fio_tell, fio_size,
+    Utf8ToMacRoman, ComponentToStr63, EnsureDir
 };
+
+/* A file written before this one, read back (UncSink.reopen): for RAR 5's
+ * links, and in its method's image (tools/overlay/ovl_twin.c), which their
+ * listing keeps. */
+static int sink_reopen(void *ctx, const UncEntryInfo *of, UncIO *io)
+{
+    OvlTwinArgs t;
+    t.sink = (MacSink *)ctx;
+    t.f = &t.sink->again;
+    t.vol = t.sink->vRefNum;
+    t.root = t.sink->rootDirID;
+    t.of = of;
+    t.io = io;
+    return (int)ovl_call(OVL_ID_RAR5, OVL_RAR5_REOPEN, &t,
+                         (void *)&gSegSetupFns);
+}
 #else
 #include "seg_run.inc.c"
 #define SS(f) f
@@ -4365,14 +4349,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
         UncIO pio;
         UncSegmentDesc desc;
         int segOK;
-        probe.refNum = refNum;
-        probe.size = (uint32_t)fileSize;
-        probe.pos = 0;
-        pio.ctx = &probe;
-        pio.read = fio_read;
-        pio.seek = fio_seek;
-        pio.tell = fio_tell;
-        pio.size = fio_size;
+        FioSet(&pio, &probe, refNum, fileSize);
         /* This runs on EVERY archive the app opens, so it looks once:
          * the name, then one sniff, then the set check as the scheme the
          * sniff names (below). */
@@ -4607,14 +4584,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     io.size = xio_size;
 #else
     archiveBuf = NULL;
-    fio.refNum = refNum;
-    fio.size = (uint32_t)fileSize;
-    fio.pos = 0;
-    io.ctx = &fio;
-    io.read = fio_read;
-    io.seek = fio_seek;
-    io.tell = fio_tell;
-    io.size = fio_size;
+    FioSet(&io, &fio, refNum, fileSize);
     gCacheIO = &fio;
     gCacheOn = 0;
     gCacheOfs = 0;      /* a set's last held part left its offset here */
@@ -4664,7 +4634,11 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     sk.end_entry = sink_end;
     sk.comment = sink_comment;
     sk.set_info = sink_set_info;
+#ifdef UNC_SHELL_IMAGES
     sk.reopen = sink_reopen;
+#else
+    sk.reopen = NULL;
+#endif
 
     /* Zero the WHOLE struct first, and only then say what this host has
      * to say. Until 2026-09-04 it was filled field by field, and two
@@ -6768,14 +6742,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                 gFork = 0;
                 if (OpenArchiveFork(outVol, shape.dirID, shape.name, &ref,
                                     &eof) != noErr) break;
-                fio2.refNum = ref;
-                fio2.size = (uint32_t)eof;
-                fio2.pos = 0;
-                io2.ctx = &fio2;
-                io2.read = fio_read;
-                io2.seek = fio_seek;
-                io2.tell = fio_tell;
-                io2.size = fio_size;
+                FioSet(&io2, &fio2, ref, eof);
                 inner = unc_sniff(&io2);
                 FSClose(ref);
                 if (!unc_format_extractable(inner)) break;

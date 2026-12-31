@@ -308,7 +308,7 @@
                              "+ovl_rarcall.h") \
     IMAGE(RARPPM, 192, METHOD, "ovl_rarppm.c $B/ovl_forwards_gen.c !fmt_rar_ppm.c !fmt_rar_win.c " \
                                "+ovl_rarcall.h") \
-    IMAGE(RAR5, 193, METHOD, "ovl_rar5.c $B/ovl_forwards_gen.c !fmt_rar5.c !fmt_rar_blake.c " \
+    IMAGE(RAR5, 193, METHOD, "ovl_rar5.c ovl_twin.c +ovl_twin.h +mac/dir_hash.inc.c +mac/seg_types.h +mac/fm_inline.h $B/ovl_forwards_gen.c !fmt_rar5.c !fmt_rar_blake.c " \
                              "!fmt_rar_win.c +ovl_rarcall.h") \
     IMAGE(RARC3, 194, METHOD, "ovl_rarc3.c $B/ovl_forwards_gen.c !fmt_rar_key3.c !fmt_rar_aes.c " \
                               "+unc_sha1.h +ovl_rarcall.h") \

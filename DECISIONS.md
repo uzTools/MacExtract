@@ -781,6 +781,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (what RAR kept beside the bytes) — a file's comment goes to its Get Info from every RAR that had them, RAR 1.4's packed archive comment is read, MacRAR's folders come back with their windows, and RAR 7's files have a date again
 - 2026-12-31 (the file RAR kept once) — a hard link or a duplicate in a RAR 5 or 7 archive is a copy of the file it names, taken from the disk and checked first; a password past ASCII opens every RAR
 - 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
+- 2026-12-31 (the 416 bytes every Macintosh paid for a link) — finding and reopening the file a RAR link names is in RAR 5's image, not the resident application: 352 of the 416 bytes back
 
 ---
 
@@ -32380,7 +32381,8 @@ were refused from either; RAR 5's from a Macintosh; the old ones from both.
 `unc_rar_pass` makes one of the other. Typed on an emulated Mac Plus with Option and
 its dead keys, each opened its archive after a wrong one was refused
 (`interactive.py --password-kind rar151-accents`, `rar3-` and `rar7-accents`). Resident +416 B, nearly all of it the reading
-back.
+back; 352 B of it given back the same day (*the 416 bytes every Macintosh paid for a
+link*).
 
 ## 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
 
@@ -32396,3 +32398,28 @@ that refuses; a comment the engine could not read. Once a file, in place of "com
 shortened" and never beside it. Not for the comment AppleShare's Desktop Manager takes
 on System 6 and its Finder never shows: it was written (OPEN_ITEMS.md, *Get Info
 comments where there is no Desktop Manager*).
+
+## 2026-12-31 (the 416 bytes every Macintosh paid for a link) — finding and reopening the file a RAR link names is in RAR 5's image, not the resident application: 352 of the 416 bytes back
+
+**The maintainer**: "Claim those 416b back." *The file RAR kept once* added them to the
+resident application, on every Macintosh and for every archive, for what only a RAR 5
+or 7 archive holding a link runs.
+
+**How.** The walk down the path, the opening and the closing are `ovl_twin.c`, in RAR 5's
+image; `sink_reopen` is the call to it. The folders are found by the application's own
+`EnsureDir`, handed over in `SegSetupFns`, so an archive extracted beside its first copy
+reads from its own numbered folder. `DirHash` must agree on both sides and is one file,
+`mac/dir_hash.inc.c`. A link counts as needing its method's image even where it is
+stored (`rar_images`), or a Macintosh short of memory would have dropped it.
+
+**Measured.** `CODE` + `A5` 34,912 B before links, 35,360 B with them, 35,008 B now. What
+is left is the report's ": hard link replaced by a copy", the call and three entries in
+the table. RAR 5's image grows by about as much as the application lost, and only an
+archive that uses it loads it.
+
+**Tried**: `made-r5-hard.rar`, `made-r7-twins.rar` and a solid RAR 7 archive with a
+folder, a name past 31 characters and an accented one, at 4 MB and on a 512Ke; the solid
+one twice onto one disk.
+
+**Found on the way.** `tools/stack_depth.py --shell` had refused to run since the links:
+`sink_reopen` was in no class. It is now; 7,722 B of the 12,220 B stack.

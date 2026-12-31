@@ -364,7 +364,10 @@ SITE_CLASS = {
     ("unc_segment.c", "sc->reader"): "scheme.extract",
     ("unc_segment.c", "j->cur.read"): "base.read",
     ("unc_segment.c", "j->cur.seek"): "base.seek",
+    ("fmt_rar.c", "s->reopen"): "sink.reopen",
 }
+# UncSink.reopen, not SegHost's
+CLASSES["sink.reopen"] = [SH + "macextract_mac.c:sink_reopen"]
 CLASSES["peekhead.seek"] = ["unc_peek.c:ph_seek"]
 # The sniffer's watch on an envelope layer's sink (tools/overlay/
 # ovl_sittrack.c): its five wrappers stand in the sink's place, and each
@@ -381,6 +384,10 @@ for _op, _ph, _sh in (("begin_entry", "ph_begin", "sink_begin"),
         [SH + "macextract_mac.c:" + _sh]
     SITE_CLASS[("ovl_sittrack.c", "T.orig->" + _op)] = "wrapped." + _op
 for _n in SEGRUN_CALLS:
+    CLASSES[_n] = [SH + "macextract_mac.c:" + _n]
+# RAR 5's reading back of a file it wrote (tools/overlay/ovl_twin.c), by the
+# application's own functions
+for _n in ("Utf8ToMacRoman", "ComponentToStr63", "EnsureDir"):
     CLASSES[_n] = [SH + "macextract_mac.c:" + _n]
 CLASSES["seg_release"] = CLASSES["release"]
 CLASSES["SegPeelClean"] = [SH + "ovl_segrun.c:SegPeelClean"]

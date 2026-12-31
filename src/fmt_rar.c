@@ -981,7 +981,9 @@ static uint8_t rar_images(const RarMember *a)
 {
     int m = rar_method(a), crypt = (a->flags & RAR_CRYPT) != 0;
     if (m < 29) return a->method;
-    return (uint8_t)((m == 50 ? 10 : 6) + (a->method || a->sums == RAR_BLAKE) +
+    /* What reads a link's file back is in the method's image too. */
+    return (uint8_t)((m == 50 ? 10 : 6) +
+                     (a->method || a->sums == RAR_BLAKE || a->link) +
                      2 * crypt);
 }
 

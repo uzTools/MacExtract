@@ -161,6 +161,7 @@ typedef struct {
  * (mac/fm_inline.h). Not in the Linux sink tests, whose mocks have no
  * `pascal` and which never run the image. */
 #ifndef UNC_SINK_TEST
+struct MacSink;
 typedef struct {
     OSErr (*MyOpenFork)(short, long, ConstStr255Param, SignedByte, int, short *);
     OSErr (*MyHDelete)(short, long, ConstStr255Param);
@@ -174,7 +175,22 @@ typedef struct {
     int       (*fio_seek)(void *, unc_off_t);
     unc_off_t (*fio_tell)(void *);
     unc_off_t (*fio_size)(void *);
+    /* and for ovl_twin.c */
+    int  (*Utf8ToMacRoman)(uint8_t *, int, uint32_t *);
+    int  (*ComponentToStr63)(const uint8_t *, int, Str63);
+    OSErr (*EnsureDir)(struct MacSink *, long, Str63, uint32_t, int, long *,
+                       int *, int *, int *);
 } SegSetupFns;
+
+/* ovl_twin.c's: a file of the archive's written before, `of` NULL to close it. */
+typedef struct OvlTwinArgs {
+    struct MacSink *sink;
+    FileIO *f;
+    short   vol;
+    long    root;
+    const UncEntryInfo *of;
+    UncIO  *io;
+} OvlTwinArgs;
 /* What the run-time image (ovl_segrun.c) calls back, and what it gives
  * the application and the setup image: mac/seg_run.inc.c's functions. */
 struct OvlArgs;

@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: 0BSD
  */
 #include "ovl_rarcall.h"
+#include "ovl_twin.h"
 
 /* Initialised non-zero: a zero initialiser lands in .bss, which objcopy
  * leaves out of the image and mkoverlay.sh refuses. */
@@ -16,7 +17,6 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b);
 int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
 {
     const RarArgs *g = (const RarArgs *)a;
-    (void)b;
     g_ovl_fns = (const OverlayHostFns *)host->fns;
     switch (which) {
     case OVL_SELFTEST:
@@ -32,6 +32,8 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
     case OVL_RAR5_HASHED:
         unc_rar_blake_end((RarBlake *)g->obj, (uint8_t *)g->out);
         return 0;
+    case OVL_RAR5_REOPEN:
+        return ovl_twin(a, b);
     default:
         return -1;
     }
