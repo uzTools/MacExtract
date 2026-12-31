@@ -230,6 +230,28 @@ class Mac:
         self._xdo("keyup", "alt")
         time.sleep(0.5)
 
+    def accent(self, ch):
+        """Type a character as a US keyboard does: Option and a dead key, then
+        the letter; the euro sign is Option-Shift-2 (a general currency sign
+        before Mac OS 8.5, the same byte)."""
+        dead = {"\u00e9": ("e", "e"), "\u00f6": ("u", "o"), "\u00f1": ("n", "n"),
+                "\u20ac": ("2", None)}
+        if ch not in dead:
+            self.key({" ": "space"}.get(ch, ch))
+            return
+        with_option, then = dead[ch]
+        held = ["super"] + ([] if then else ["shift"])
+        for k in held:
+            self._xdo("keydown", k)
+            time.sleep(0.3)
+        self._xdo("key", "--delay", "60", with_option)
+        time.sleep(0.3)
+        for k in reversed(held):
+            self._xdo("keyup", k)
+            time.sleep(0.3)
+        if then:
+            self.key(then)
+
     def park(self):
         """Move the pointer off the Mac screen entirely, so the arrow cursor
         does not sit on top of whatever is being photographed."""
@@ -3114,6 +3136,14 @@ def phase_segments(args, appbin, workdir, shot):
 SURROUND = b"Secret:"
 
 
+# --password-kind: the archive, and the password its RAR was given.
+ACCENTED = {
+    "rar151-accents": ("made-rar151-pwdos.rar", "h\u00e9ll\u00f6"),
+    "rar3-accents": ("made-r3-pwuni.rar", "h\u00e9llo"),
+    "rar7-accents": ("made-r5-pwuni.rar", "\u20acuro \u00f1"),
+}
+
+
 def phase_password(args, appbin, workdir, shot):
     """Does the application ask for a password, and take one?
 
@@ -3137,6 +3167,7 @@ def phase_password(args, appbin, workdir, shot):
     import synth_wrapped as W                               # noqa: E402
 
     password = "hushnow"
+    surround = SURROUND
     kind = args.password_kind
     stock = os.path.join(R.VMAC_HOME, args.system)
     bootimg = os.path.join(workdir, "boot-password.hfv")
@@ -3217,6 +3248,13 @@ def phase_password(args, appbin, workdir, shot):
                                      "made-macrar-crypt.rar"), "rb").read()
             cases = [(n, d, r) for n, _t, _c, d, r in synth_rar.subjects()
                      if n in ("Short", "TwoForks")]
+        elif kind in ACCENTED:
+            # A password no US key has, in an archive RAR itself wrote for DOS
+            # or Linux: what the keys give here is MacRoman.
+            name, password = ACCENTED[kind]
+            blob = open(os.path.join(R.REPO, "fixtures", name), "rb").read()
+            cases = [("ONE.TXT", b"The first file.\r\n" * 20, b"")]
+            surround = b""
         elif kind in ("rar3", "rar5"):
             # The headers are encrypted too: the password is asked for before
             # there is a name to show.
@@ -3233,7 +3271,7 @@ def phase_password(args, appbin, workdir, shot):
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
         ext = {"pit-xor": "pit", "pit-des": "pit", "zip-aes": "zip",
                "sit5": "sit", "zip-gz": "zip.gz", "rar3": "rar",
-               "rar5": "rar"}.get(kind, kind)
+               "rar5": "rar", **{k: "rar" for k in ACCENTED}}.get(kind, kind)
         apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
         R.sh(sys.executable, os.path.join(HERE, "mkboot.py"), stock, appbin,
@@ -3275,14 +3313,14 @@ def phase_password(args, appbin, workdir, shot):
             for ch in "wrongone":
                 mac.key(ch)
             mac.key("Return")
-            if kind != "rar":       # a key is eight or nine minutes of a Plus
+            if kind != "rar" and args.emu.endswith("-1x"):  # a key is eight or nine minutes of a Plus
                 time.sleep(620.0)
             # The key is stirred and a member decoded before it is refused:
             # some seconds of a Mac Plus, and a key typed sooner is lost.
             time.sleep(15.0)
             shot(mac, "pw-5-asked-again.png")
         for ch in password:
-            mac.key(ch)
+            mac.accent(ch)
         shot(mac, "pw-6-typed.png")
         mac.key("Return")
         if kind in ("rar3", "rar5", "zip-aes"): # "<N>%   verifying the password"
@@ -3331,7 +3369,7 @@ def phase_password(args, appbin, workdir, shot):
         sys.path.insert(0, os.path.join(R.REPO, "tools"))
         from vmac_check import mask_reserved                # noqa: E402
         for name, data, rsrcfork in cases:
-            got = read_forks(written, SURROUND + name.encode("mac_roman"),
+            got = read_forks(written, surround + name.encode("mac_roman"),
                              workdir)
             if got is not None:
                 got = (got[0], mask_reserved(got[1]))
@@ -4125,7 +4163,7 @@ def main():
     ap.add_argument("--password-kind",
                     choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
                              "pit-des", "arc", "sit5", "zip-gz", "rar",
-                             "rar3", "rar5"),
+                             "rar3", "rar5", *ACCENTED),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "
                          "cpt are the two whose ciphers the shipped build "

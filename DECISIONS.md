@@ -32377,7 +32377,9 @@ restores one as a plain file too.
 **Passwords.** What is typed is UTF-8 on Linux and MacRoman on a Macintosh; what RAR
 hashes is 16-bit characters (3, 4), UTF-8 (5 on) or the DOS code page's bytes. RAR 3's
 were refused from either; RAR 5's from a Macintosh; the old ones from both.
-`unc_rar_pass` makes one of the other. Resident +416 B, nearly all of it the reading
+`unc_rar_pass` makes one of the other. Typed on an emulated Mac Plus with Option and
+its dead keys, each opened its archive after a wrong one was refused
+(`interactive.py --password-kind rar151-accents`, `rar3-` and `rar7-accents`). Resident +416 B, nearly all of it the reading
 back.
 
 ## 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
