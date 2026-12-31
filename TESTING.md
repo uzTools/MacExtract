@@ -4029,7 +4029,7 @@ password whose garbage header said it was over 1 KB came back as *truncated*.
 
 ## What RAR keeps beside the bytes (`tests/harness/run_rarmeta.py`, in `ci.sh`)
 
-Fifteen archives RAR 1.40.2 to 7.11 and MacRAR wrote here, held to what was put in:
+Sixteen archives RAR 1.40.2 to 7.11 and MacRAR wrote here, held to what was put in:
 the archive's and the files' comments, the dates, a folder's window, flags, place and
 view. The docstring says how each was made and what the harness cannot see.
 
@@ -5063,7 +5063,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,145 files, and the
+- **Any file it is not handed**: the corpus is 1,148 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

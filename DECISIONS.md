@@ -32338,5 +32338,10 @@ waits: 4 KB of window and the method's tables, and a comment there is no memory 
 dropped. **Where the headers are encrypted** a comment added later has a key of its
 own, eight minutes more of a Mac Plus.
 
+**A file cut across parts** has its comment behind the first piece, in the first
+part, so none is read ahead for it: measured, after it had been filed here as behind
+the last piece. **A stored file** says version 2.0 in a RAR 3 archive, and its comment
+was passed over until the same day.
+
 **58 archives had not shown the lost date**: they were all made with a set date, which
 RAR 7 then writes where 5 does. `run_rarmeta.py` has one made as RAR 7 comes.

@@ -1211,7 +1211,9 @@ static int rar_note(Rar *r, const RarFile *f)
         rar_blank(e);
         if (rar_block75(r, a->at - a->note, a->at, e) != UNC_OK) return UNC_OK;
     } else {
-        if (r->m.old || a->ver < 29 || (a->flags & RAR_AFTER)) return UNC_OK;
+        /* Of a file cut across parts, behind the first piece. A stored one
+         * says version 20 in a RAR 3 archive too. */
+        if (r->m.old || (a->ver < 29 && a->method)) return UNC_OK;
         err = rar_find(r, f->next, e, NULL, &next, 1);
         if (err != UNC_OK || !e->meta || e->huge)
             return err != UNC_OK && unc_fatal(err) ? err : UNC_OK;

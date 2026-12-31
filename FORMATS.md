@@ -2352,9 +2352,9 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,145 corpus files that are
+*AppleLink package* for **exactly the 7 of 1,148 corpus files that are
 packages and for nothing else** (re-measured 2026-12-31 with RAR's
-probes in the sniffer; no file's answer changed but its own 52), a sweep
+probes in the sniffer; no file's answer changed but its own 55), a sweep
 that can fail both ways (BLOCKERS.md).
 
 **The reference is `AppleLink Package Translator` 3.0.3, "Copyright ©
@@ -2766,7 +2766,7 @@ resource fork. No copy of that version or of a file it wrote is known.
 bytes in one small file, 91 go unnoticed. A cut is always refused.
 
 **The probe** is a sentence of 54 bytes, at 0 or behind a library's first
-eight. It claims the five files above and no other of 1,145 corpus files or
+eight. It claims the five files above and no other of 1,148 corpus files or
 17,699 others (`reference/`, the specimen cache, this tree, `/usr/share/doc`;
 2026-12-29). MacStamp's census of 143,723 files holds none of either type.
 
@@ -2811,7 +2811,7 @@ two whose window is 256 KB, which it refuses entry by entry.
 437 where 850 has no such letter. RAR's own `/` is a separator but in a name a
 Macintosh gave.
 
-**The probes** claim the 52 RAR files among 1,145 and, of 87,461 others
+**The probes** claim the 55 RAR files among 1,148 and, of 87,461 others
 (`reference/`, the specimen cache, this tree, `/usr`), only the RARs kept there
 (2026-12-30).
 
@@ -3019,7 +3019,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,145 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,148 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -3267,7 +3267,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,145 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,148 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).

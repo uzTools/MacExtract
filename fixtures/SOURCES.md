@@ -72,7 +72,7 @@ bytes differ from run to run. The programs are at
 takes the archives from `~/.cache/macextract/` (DECISIONS.md 2026-12-30, *RAR 3
 to 7 read*).
 
-**Fifteen more hold comments, dates and Finder information** (2026-12-31). RAR
+**Eighteen files more hold comments, dates and Finder information** (2026-12-31). RAR
 1.40.2 (`http://cd.textfiles.com/nfbfiles/compress/RAR1_402.EXE`), 1.51 and 2.04
 (`https://files.mpoli.fi/software/DOS/COMPRESS/RAR204.EXE`) wrote
 `made-rar14-*`, `-rar151-notes` and `-rar204-notes` in DOSBox, in the sandbox, a
@@ -911,6 +911,9 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-macrar-fold.rar | 86148f9d4900db78d2909392eba238ae6e39eb528cb896c5e4a5f962cccb8a76 | 923 | derived:cache:specimens/rar/fixtures/made-macrar-fold.rar |
 | made-r3-notes.rar | 6e9aac09eec07ec615ee8c38d589efa1cc949d30312aa15f4be3279a7cef3771 | 364 | derived:cache:specimens/rar3/fixtures/made-r3-notes.rar |
 | made-r3-notessolid.rar | 10bbde310750e03605d9cd2f3f169432246bd478ea6cba3cef90b90aa482ae6b | 339 | derived:cache:specimens/rar3/fixtures/made-r3-notessolid.rar |
+| made-r3-notesvol.part1.rar | 7a661fb3deaebaa54263ff5d061e4a70b3c17f32cb36e3d828a357cdcb72069d | 2580 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part1.rar |
+| made-r3-notesvol.part2.rar | df93af9b0ee7b8c43f6323ecd8b7f6a066911d02406f14705e9d8543ba8d925c | 2500 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part2.rar |
+| made-r3-notesvol.part3.rar | 4745e7513bbf2e0354ec25e5eda4bebb20c0e9058c05073776ca219f6b3370d7 | 1618 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part3.rar |
 | made-r3-notesuni.rar | 6f66684f47d6a91e2cfe689502b7ea8576e879e59937f773f24f99ef1649aeb0 | 240 | derived:cache:specimens/rar3/fixtures/made-r3-notesuni.rar |
 | made-r3-noteshp.rar | ee5251b231d0b8ff9f1d01cbdb0f16008495b4f6c41b4d627c6ccd4602ee25e2 | 420 | derived:cache:specimens/rar3/fixtures/made-r3-noteshp.rar |
 | made-r3-cmthp.rar | 5ace1fd58c816ddf2e9f145497c259e622a596398546014d9471a1b618c9c366 | 252 | derived:cache:specimens/rar3/fixtures/made-r3-cmthp.rar |

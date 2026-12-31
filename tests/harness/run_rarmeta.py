@@ -12,7 +12,7 @@ in, in archives RAR itself wrote here (docs/formats/rar.md, *Comments* and
                   RAR 1.4's own `cw` gave it back the same; the files' were
                   typed into `cf`
   made-r3-*       RAR 3.93's `cf` and `c`: solid, 16 bits a character, headers
-                  encrypted
+                  encrypted, a stored file cut across three parts
   made-r5-*, r7   RAR 5.40 and 7.11: a UTF-8 comment; the times where 7 puts
                   them, which is not where 5 does
   made-macrar-fold.rar   a folder and four files whose every catalog field was
@@ -24,8 +24,7 @@ changed and the header summed again: no Windows here.
 
 **What it cannot see**: the comment in the Finder's own window, or a folder's
 window drawn (the shell writes both as it does for any format); a comment longer
-than Get Info holds, but for its cut; the comment of a file cut across parts
-before RAR 3's (read from the first), and since, which is not read.
+than Get Info holds, but for its cut.
 """
 import argparse
 import os
@@ -55,6 +54,7 @@ WANT = {
     "made-r3-notessolid.rar": (None, READ, None),
     "made-r3-notesuni.rar": (UNI.encode(), {"ONE.TXT": UNI.replace("\n", "\r")}, None),
     "made-r3-noteshp.rar": (None, {"ONE.TXT": HELLO + "\r", "TWO.TXT": ""}, PW),
+    "made-r3-notesvol.part1.rar": (None, {"BIG.BIN": HELLO + "\r", "ONE.TXT": ""}, None),
     "made-r3-cmthp.rar": (b"plain secret note\n", {"ONE.TXT": ""}, PW),
     "made-r5-cmtuni.rar": (UNI.encode(), {"ONE.TXT": ""}, None),
     "made-r5-cmthp.rar": (UNI.encode(), {"ONE.TXT": ""}, PW),

@@ -151,7 +151,8 @@ its attributes says 16-bit characters. 5.0's is UTF-8.
 (2) first, behind the name (its TECHNOTE.DOC puts it before). In 1.5 to 2.x the
 `75` block there. Since RAR 3 a `CMT` member behind the file's, which leans on
 nothing before it though the archive is solid, and is encrypted only where the
-headers are.
+headers are. In a set it is behind the first piece, in the first part: RAR adds
+one there and says "Cannot modify volume" of a later part (3.93).
 
 ## Times
 
