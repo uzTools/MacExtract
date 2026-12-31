@@ -257,7 +257,7 @@ RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 | RAR 7's method for dictionaries past 4 GB: refused | nothing here: no classic Macintosh holds one |
 | a password past ASCII for RAR 3 or later | an archive with one, and what each host's bytes stand for |
 | a hard link, or a file kept as a reference to one like it (RAR 5's `-oi`): refused | a second pass over the archive, or the first file read back |
-| a 1.4 archive's comment, where it is packed, is dropped | how it is packed and disguised: RAR 1.4x's code, or an archive to grade by |
+| the comment of a file cut across the parts of a RAR 3 or 4 set is dropped | the last part's headers, read before the first part's data |
 | RAR 1.3 itself: read as 1.4 | an archive 1.3 wrote; none found |
 | the 2.0 codes renewed after a member's last byte are read, unseen | an archive that does it: none of 463 members |
 

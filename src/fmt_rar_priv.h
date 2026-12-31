@@ -48,13 +48,15 @@ typedef struct RarSeal {
 typedef struct RarMember {
     uint32_t at;                /* its first packed byte, in its part */
     uint32_t pack, size, sum;
-    uint32_t date;              /* a Mac's */
+    uint32_t date, made;        /* a Mac's: changed, and created */
     uint32_t dict;
     const uint8_t *name;        /* in the header last read */
     uint16_t nlen, mode;
     uint8_t  flags, ver, method, host, attr, dir;
-    uint8_t  type[4], creator[4], finfo[6];
+    uint8_t  type[4], creator[4], finfo[8];
     uint8_t  meta;              /* 1: type and creator; 2: flags, place too */
+    uint8_t  utc;               /* the dates are instants */
+    uint16_t note;              /* its comment, so far before `at` */
     uint8_t  utf8, wide;        /* the name: UTF-8; with a Unicode one behind */
     uint8_t  sums;              /* which checksums it has */
     uint8_t  huge;              /* past 4 GB, or of a length not said */
@@ -72,6 +74,9 @@ int  unc_rar5_member(RarSpan *s, uint32_t flags, uint32_t extra, RarMember *e);
 uint8_t unc_rar_utf8_is(const uint8_t *p, uint32_t n);
 uint32_t unc_rar_wide(const uint8_t *p, uint32_t plain, uint32_t n,
                       uint8_t *to, uint32_t cap);
+uint32_t unc_rar_utf16(const uint8_t *p, uint32_t n, uint8_t *to, uint32_t cap,
+                       int *cut);
+void unc_rar3_times(const uint8_t *p, uint32_t n, RarMember *e);
 
 typedef int (*RarRead)(void *ctx, uint32_t at, void *buf, int32_t len);
 

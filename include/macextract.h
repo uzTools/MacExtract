@@ -527,9 +527,11 @@ typedef struct UncSink {
     /* The archive's OWN comment — text that belongs to the archive
      * rather than to any entry. Called once, before the first
      * begin_entry, and only when the archive carries a non-empty one.
-     * `buf` holds `len` raw bytes (MacRoman for the Mac formats), not
-     * NUL-terminated, 1..UNC_COMMENT_MAX; it is the engine's and is
-     * not valid after the call returns. Return 0 to continue, <0 to
+     * `buf` holds `len` raw bytes (MacRoman for the Mac formats; UTF-8
+     * where the first three are EF BB BF, which a RAR's can be), not
+     * NUL-terminated, 1..UNC_COMMENT_MAX; it is the engine's, may be
+     * rewritten in place to the same length or shorter, and is not
+     * valid after the call returns. Return 0 to continue, <0 to
      * abort the archive (UNC_ERR_SINK).
      * MAY BE NULL: nothing else then happens to the comment (Compact
      * Pro's is still read and checksummed as part of the index, zip's

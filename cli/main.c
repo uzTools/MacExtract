@@ -1823,7 +1823,10 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     struct stat st;
     FILE *f;
 
+    int utf8 = len >= 3 && buf[0] == 0xEF && buf[1] == 0xBB && buf[2] == 0xBF;
+
     if (s->no_comment) return 0;
+    if (utf8) { buf += 3; len = (uint16_t)(len - 3); }  /* the engine's mark */
 
     if (s->list_only || s->test_only) {
         fputs("comment: ", stdout);
@@ -1846,7 +1849,8 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
              * and a line break. A newline stays one: a comment has lines,
              * and the corpus's are multi-line. */
             else if (b == 0xC2 && i + 1 < len && buf[i + 1] >= 0x80 &&
-                     buf[i + 1] <= 0x9F && (s->raw_names || !s->mac_encoding)) {
+                     buf[i + 1] <= 0x9F &&
+                     (utf8 || s->raw_names || !s->mac_encoding)) {
                 o += (size_t)snprintf(text + o, sizeof text - o,
                                       "\\xc2\\x%02x", buf[i + 1]);
                 i++;
@@ -1854,7 +1858,7 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
             else if (b == 0x1B || (s->tty && b != '\t' && b != '\n' &&
                                    (b < 0x20 || b == 0x7F)))
                 o += (size_t)snprintf(text + o, sizeof text - o, "\\x%02x", b);
-            else if (b < 0x80 || s->raw_names || !s->mac_encoding)
+            else if (b < 0x80 || utf8 || s->raw_names || !s->mac_encoding)
                 text[o++] = (char)b;
             else o += (size_t)utf8_put(text + o, macroman_high[b - 0x80]);
         }

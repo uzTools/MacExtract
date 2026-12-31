@@ -3721,6 +3721,12 @@ static int sink_comment(void *ctx, const uint8_t *buf, uint16_t len)
     OSErr err;
 
     if (gLstOnly) return 0;      /* a Read writes nothing, this either */
+    if (len >= 3 && buf[0] == 0xEF && buf[1] == 0xBB && buf[2] == 0xBF) {
+        uint32_t lost = 0;
+        buf += 3;                /* the engine's mark: UTF-8 */
+        count = Utf8ToMacRoman((uint8_t *)buf, (int)len - 3, &lost);
+        len = (uint16_t)count;
+    }
     for (i = 0; kName[i]; i++) name[i + 1] = (unsigned char)kName[i];
     name[0] = (unsigned char)i;
     BlockMoveData(name, base, name[0] + 1);

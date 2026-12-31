@@ -127,8 +127,41 @@ file as MacBinary III, named NAME.bin, or a resource fork as a second member
 whose path has a folder `Resource.FRK` before the last name. Behind each file's
 member comes a `77` block: at 11 the word `0102`, at 14 the type and at 18 the
 creator, each low byte first. Its data, where it has any, are 19 bytes: at 2 the
-Finder flags, at 4 the icon's place, high byte first. It is behind the last
-member of a file only.
+Finder flags, at 4 the icon's place, high byte first, at 8 a folder's view, at 12
+the date it was made and at 16 the first three bytes of the one it was changed. It
+is behind the last member of a file only. **A folder's block** has its window where
+a file has type and creator: top and left, then bottom and right, each pair as one
+long, low byte first. Measured on a volume whose every catalog field was set by
+hand; the locked bit, comments, a backup date and the scroll position are in no
+byte of it.
+
+## Comments
+
+**The archive's.** Before 1.4 bare text behind the archive header's flags (2),
+after its length (2). RAR 1.4 packs it (flag 10): the length, two more than what
+follows; the length unpacked; a member of 1.3's method under 1.3's cipher, with a
+state of 0, 7, 77 where a password would make one; no checksum. The state was
+measured, not read: RAR 1.40.2 packed one text as a member and as a comment, and
+2,355 bytes of the difference step by it. In 1.5 to 2.x a `75` block inside the
+header (flag 2): its length with the 7 of a block, then the length unpacked (2),
+version, method, and 16 bits of a CRC-32. Since RAR 3 the `CMT` member; bit 1 of
+its attributes says 16-bit characters. 5.0's is UTF-8.
+
+**A file's** (`cf`, to RAR 4). Flag 8 of the member. In 1.4 bare text, its length
+(2) first, behind the name (its TECHNOTE.DOC puts it before). In 1.5 to 2.x the
+`75` block there. Since RAR 3 a `CMT` member behind the file's, which leans on
+nothing before it though the archive is solid, and is encrypted only where the
+headers are.
+
+## Times
+
+MS-DOS's in the header to RAR 4, a wall clock's. RAR 3 adds, behind the name and
+the salt (flag 1000), a word of four bits each for changed, made, read and
+archived: 8 it is there, 4 a second more, and how many bytes of fraction follow;
+all but the first have the MS-DOS time before them. In 5.0 a Unix time in the
+header (flag 2) or a record of type 3, which is where RAR 7 puts it: flags (1
+Unix's four bytes, else Windows' eight; 2 changed, 4 made, 8 read), then those.
+All of 5.0's are UTC. What a Unix RAR calls made is when the inode changed.
 
 ## Method 1.5
 

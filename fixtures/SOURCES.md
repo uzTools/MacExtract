@@ -72,6 +72,15 @@ bytes differ from run to run. The programs are at
 takes the archives from `~/.cache/macextract/` (DECISIONS.md 2026-12-30, *RAR 3
 to 7 read*).
 
+**Fifteen more hold comments, dates and Finder information** (2026-12-31). RAR
+1.40.2 (`http://cd.textfiles.com/nfbfiles/compress/RAR1_402.EXE`), 1.51 and 2.04
+(`https://files.mpoli.fi/software/DOS/COMPRESS/RAR204.EXE`) wrote
+`made-rar14-*`, `-rar151-notes` and `-rar204-notes` in DOSBox, in the sandbox, a
+small resident program typing the files' comments; RAR 3.93, 5.40 and 7.11 the
+`made-r3-*`, `-r5-*` and `-r7-*` ones; MacRAR 2.5.1 on Mac OS 9
+`made-macrar-fold.rar`, from a folder whose catalog records were set by hand. The
+programs and scripts are in `~/.cache/macextract/specimens/rar/r14/`.
+
 **Five fixtures were packed here by The Parer 1.5** on a Macintosh 512K,
 System 1.1 (Mini vMac, 2026-12-29) from files `tools/synth_parer.py` makes:
 three files, a library of them, and a library with an older-style file
@@ -895,6 +904,21 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-rar151-vol.r01 | 414a5c4f517d84f8efd9488bc548cb04021e02218ed14165df396a872c79178d | 20000 | derived:cache:specimens/rar/fixtures/made-rar151-vol.r01 |
 | made-rar151-vol.r02 | 9023796ffd6040a35438b67d20c94f50fdaea46a7f08a8388ff191d6231af06b | 12385 | derived:cache:specimens/rar/fixtures/made-rar151-vol.r02 |
 | made-rar151-vol.rar | 266b3adc42a29c007319ef84c0f5b1f0ce136e44b09b4d259e814803f3502e0e | 20000 | derived:cache:specimens/rar/fixtures/made-rar151-vol.rar |
+| made-rar14-cmt.rar | 82f229788359b38461094ced6a2fa36902a77b14842638760ae73f387e234b35 | 314 | derived:cache:specimens/rar/fixtures/made-rar14-cmt.rar |
+| made-rar14-notes.rar | 15ff82c9a7c11fbda04f20f0cae2794d6997d663142f5fa458b47268491d2f51 | 211 | derived:cache:specimens/rar/fixtures/made-rar14-notes.rar |
+| made-rar151-notes.rar | f3c94b0f5b1925cda75883dcd404b9232f19e5cad1cbf19bd81e1bd437af42a2 | 439 | derived:cache:specimens/rar/fixtures/made-rar151-notes.rar |
+| made-rar204-notes.rar | fb99a0938a5dcb238d58048ae89d5774ae707fdd88cdadfdb19d1d44189a6218 | 460 | derived:cache:specimens/rar/fixtures/made-rar204-notes.rar |
+| made-macrar-fold.rar | 86148f9d4900db78d2909392eba238ae6e39eb528cb896c5e4a5f962cccb8a76 | 923 | derived:cache:specimens/rar/fixtures/made-macrar-fold.rar |
+| made-r3-notes.rar | 6e9aac09eec07ec615ee8c38d589efa1cc949d30312aa15f4be3279a7cef3771 | 364 | derived:cache:specimens/rar3/fixtures/made-r3-notes.rar |
+| made-r3-notessolid.rar | 10bbde310750e03605d9cd2f3f169432246bd478ea6cba3cef90b90aa482ae6b | 339 | derived:cache:specimens/rar3/fixtures/made-r3-notessolid.rar |
+| made-r3-notesuni.rar | 6f66684f47d6a91e2cfe689502b7ea8576e879e59937f773f24f99ef1649aeb0 | 240 | derived:cache:specimens/rar3/fixtures/made-r3-notesuni.rar |
+| made-r3-noteshp.rar | ee5251b231d0b8ff9f1d01cbdb0f16008495b4f6c41b4d627c6ccd4602ee25e2 | 420 | derived:cache:specimens/rar3/fixtures/made-r3-noteshp.rar |
+| made-r3-cmthp.rar | 5ace1fd58c816ddf2e9f145497c259e622a596398546014d9471a1b618c9c366 | 252 | derived:cache:specimens/rar3/fixtures/made-r3-cmthp.rar |
+| made-r5-cmtuni.rar | 469063b64c8b471dd83ac45c46594d26a1e49b50b48688b19c09d6b8601dea50 | 146 | derived:cache:specimens/rar3/fixtures/made-r5-cmtuni.rar |
+| made-r5-cmthp.rar | 526812b45c1ddb6baa5fffd998779752e87482623289ed811de8f247be5436f9 | 382 | derived:cache:specimens/rar3/fixtures/made-r5-cmthp.rar |
+| made-r3-times.rar | b979ddb1e5d25d5c7d270c19d68aa2db73fb2a81814ec1bf3c024121668e0c80 | 116 | derived:cache:specimens/rar3/fixtures/made-r3-times.rar |
+| made-r7-times.rar | 78efcce2f69f84fac6db6c2079af9c69c8c6a91ad95f1467c6af3ca527682302 | 108 | derived:cache:specimens/rar3/fixtures/made-r7-times.rar |
+| made-r5-times.rar | abf36d6946227b374b8c8145f685a8aa8cd632e29c94c256dfbc91ef61a4ea24 | 124 | derived:cache:specimens/rar3/fixtures/made-r5-times.rar |
 | made-r3-small.rar | 5ba905bebe955f0a04de046a0880e3b32208c0ed2afb4f184c1d598b98dbc6ad | 7925 | derived:cache:specimens/rar3/fixtures/made-r3-small.rar |
 | made-r3-text.rar | 5370a91ba9c595480a81ecb797c3a0a2b4eb1c9f4cdd04a2f7bc1b37ff7fb211 | 1848 | derived:cache:specimens/rar3/fixtures/made-r3-text.rar |
 | made-r3-two.rar | 5cbe6bab591f381bb431fbfa49c7a67745e715e91041faa1fd500af944e55917 | 82651 | derived:cache:specimens/rar3/fixtures/made-r3-two.rar |

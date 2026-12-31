@@ -89,31 +89,6 @@ typedef struct LzhEnt {
     uint8_t *cmt;           /* the walk's comment buffer, or NULL      */
 } LzhEnt;
 
-/* A Windows FILETIME — 100 ns since 1601-01-01 UTC, little-endian u64 —
- * as a Mac date, by the UTC rule of unc_date.h. Long division a byte at
- * a time keeps every step inside 32 bits: the remainder is below 10^7,
- * so remainder * 256 + byte is below 2^32. 1601 to 1904 is 9,561,628,800
- * s (11,644,473,600 to 1970 less unc_date.h's 2,082,844,800).
- * Source: reference/lhasa/lib/lha_arch_win32.c, lha_arch_utime — "ts *
- * 10000000 + unix_epoch_offset", the offset being 1970-01-01 as a
- * FILETIME. */
-static uint32_t lzh_filetime(const uint8_t *p)
-{
-    uint32_t r = 0, qhi = 0, qlo = 0;
-    int i;
-    for (i = 7; i >= 0; i--) {
-        uint32_t cur = (r << 8) | p[i], d = cur / 10000000u;
-        r = cur - d * 10000000u;
-        qhi = (qhi << 8) | (qlo >> 24);
-        qlo = (qlo << 8) | d;
-    }
-    /* q - 9,561,628,800, which is 2:0x39EAE080, must leave a high word
-     * of 0 and be non-zero. */
-    if (qlo < 0x39EAE080u) qhi--;
-    qlo -= 0x39EAE080u;
-    return qhi == 2u ? qlo : 0;
-}
-
 /* ------------------------------------------------------------------ */
 /* Output side: CRC, the sink, and MacLHA's MacBinary payload          */
 /*                                                                     */
@@ -762,8 +737,8 @@ static int lzh_ext(UncCtx *c, uint32_t at, uint32_t size, uint8_t *name,
         } else if (type == 0x41 && n >= 16) {
             if (unc_read_at(c->io, at + 1, b, 16) != UNC_OK)
                 return UNC_ERR_TRUNCATED;
-            le->xctime = lzh_filetime(b);
-            le->xmtime = lzh_filetime(b + 8);
+            le->xctime = unc_filetime_to_mac(b);
+            le->xmtime = unc_filetime_to_mac(b + 8);
         } else if (type == 0x7f && n >= 16) {
             /* OS/2's attribute header: DOS attribute u16, UNIX permission
              * u16, GID u16, UID u16, then the creation time and the last

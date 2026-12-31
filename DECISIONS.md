@@ -778,6 +778,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the envelope in an envelope) — gzip, `.Z` or LZ4 around another envelope extracts on a 512 KB Macintosh: the bundle is kept whole only where the outer reader has its memory beside it
 - 2026-12-30 (the megabyte that took six seconds) — a request of 256 KB or more is a locked handle, not a `NewPtr` block: claiming RAR 3's PPMd model held a Mac Plus still for 5 s a megabyte
 - 2026-12-30 (the small DiskDoubler file) — a DiskDoubler file under 512 bytes in an envelope extracts on the Macintosh: the layer reads the decoders again, where it was taken for one whose decoder had been kept
+- 2026-12-31 (what RAR kept beside the bytes) — a file's comment goes to its Get Info from every RAR that had them, RAR 1.4's packed archive comment is read, MacRAR's folders come back with their windows, and RAR 7's files have a date again
 
 ---
 
@@ -32302,3 +32303,40 @@ and Compact Pro; its own image, since, is not in the list.
 **Taken.** It is out of `layer_fits`, so the bundle is read again, once, as for any
 layer not planned for. Keeping its image instead would cost every unnamed layer its
 size for a file that names itself from 84 bytes on. `ovl_load_test.c` holds it.
+
+## 2026-12-31 (what RAR kept beside the bytes) — a file's comment goes to its Get Info from every RAR that had them, RAR 1.4's packed archive comment is read, MacRAR's folders come back with their windows, and RAR 7's files have a date again
+
+**The maintainer**, told that a comment could be restored but was rare: "Rarity is
+never a reason not to do stuff. If we can restore comments, we do." And: what else of
+a Macintosh does RAR store?
+
+**What was dropped, found by making archives with each attribute set:**
+
+| what | by whom | now |
+|---|---|---|
+| a file's comment | RAR 1.4 to 4 (`cf`) | Get Info |
+| the archive's comment, packed | RAR 1.4 | `Comments`; the same bytes as RAR's own `cw` |
+| ... with encrypted headers | RAR 3 on | the same |
+| ... in 16-bit characters | RAR 3 and 4 | was written as it lay; UTF-8 now, marked with EF BB BF for the host |
+| **the date a file was changed** | **RAR 7, as it comes** | was none at all |
+| dates in UTC not said to be | RAR 5 on | off by the Macintosh's zone until now |
+| the date a file was made | Windows' RAR 3 on, MacRAR | restored |
+| a folder's window, flags, place, view, date | MacRAR | restored |
+| a Unix file its owner cannot write | RAR for Unix | locked, as tar's |
+
+**MacRAR does not store** the locked bit, a Get Info comment, the backup date or the
+scroll position: planted on the volume, in no byte of the archive. It does not restore
+all it stores either: its own extraction lost the folder's record and the flags of a
+file with two forks.
+
+**RAR 1.4's comment** is under its password cipher with a fixed state, 0, 7, 77:
+measured, by packing one text both ways and taking the difference
+(`docs/formats/rar.md`, *Comments*).
+
+**A solid archive's comments** each need a decoder of their own while the chain's
+waits: 4 KB of window and the method's tables, and a comment there is no memory for is
+dropped. **Where the headers are encrypted** a comment added later has a key of its
+own, eight minutes more of a Mac Plus.
+
+**58 archives had not shown the lost date**: they were all made with a set date, which
+RAR 7 then writes where 5 does. `run_rarmeta.py` has one made as RAR 7 comes.

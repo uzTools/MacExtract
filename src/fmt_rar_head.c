@@ -71,6 +71,7 @@ int unc_rar5_member(RarSpan *s, uint32_t flags, uint32_t extra, RarMember *e)
     e->date = 0;
     if ((has & 2) && (p = rar_span(s, 4)) != NULL)
         e->date = unc_unix_to_mac(unc_get_u32le(p));
+    e->utc = 1;
     e->sums = 0;
     e->sum = 0;
     if ((has & 4) && (p = rar_span(s, 4)) != NULL) {
@@ -119,6 +120,18 @@ int unc_rar5_member(RarSpan *s, uint32_t flags, uint32_t extra, RarMember *e)
             if (unc_rar_vint(&x) == 0) {
                 rar_bytes(&x, e->hash, 32);
                 if (!x.bad) e->sums |= RAR_BLAKE;
+            }
+            break;
+        case 3:                 /* changed, created, read: as Unix has a time,
+                                 * or Windows; RAR 7 states one only here */
+            v = unc_rar_vint(&x);
+            for (n = 2; n <= 4; n <<= 1) {
+                uint32_t t;
+                if (!(v & n) || !(p = rar_span(&x, v & 1 ? 4 : 8))) continue;
+                t = v & 1 ? unc_unix_to_mac(unc_get_u32le(p))
+                          : unc_filetime_to_mac(p);
+                if (n == 2) e->date = t;
+                else if (e->host == 2) e->made = t;     /* Unix has none */
             }
             break;
         case 5:
@@ -222,4 +235,54 @@ uint32_t unc_rar_wide(const uint8_t *p, uint32_t plain, uint32_t n,
         }
     }
     return at;
+}
+
+/* 16-bit characters, low byte first, as UTF-8, up to a zero; `*cut` where
+ * `cap` ended it. */
+uint32_t unc_rar_utf16(const uint8_t *p, uint32_t n, uint8_t *to, uint32_t cap,
+                       int *cut)
+{
+    uint32_t at = 0, pair = 0;
+    *cut = 0;
+    for (; n >= 2; n -= 2, p += 2) {
+        uint32_t c = unc_get_u16le(p), was = at;
+        if (c == 0) break;
+        if (c >= 0xD800 && c < 0xDC00) { pair = c; continue; }
+        if (c >= 0xDC00 && c < 0xE000 && pair)
+            c = 0x10000u + ((pair & 0x3FFu) << 10) + (c & 0x3FFu);
+        pair = 0;
+        at = rar_utf8(to, at, cap, c);
+        if (at == was) { *cut = 1; break; }
+    }
+    return at;
+}
+
+/* RAR 3's finer times, behind a member's name: four bits each for changed,
+ * created, read and archived. 8: there; 4: a second more than MS-DOS's two
+ * can say; and how many bytes of fraction. All but the first have the MS-DOS
+ * time too. */
+void unc_rar3_times(const uint8_t *p, uint32_t n, RarMember *e)
+{
+    uint32_t bits, t, more;
+    int i;
+    if (n < 2) return;
+    bits = unc_get_u16le(p);
+    p += 2;
+    n -= 2;
+    for (i = 0; i < 2; i++) {
+        uint32_t b = (bits >> (12 - 4 * i)) & 15u;
+        if (!(b & 8)) continue;
+        more = (b & 3) + (i ? 4 : 0);
+        if (n < more) return;
+        t = e->date;
+        if (i) {
+            t = unc_get_u32le(p);
+            t = unc_dos_to_mac(t >> 16, t & 0xFFFFu);
+        }
+        if (t && (b & 4)) t++;
+        if (i == 0) e->date = t;
+        else if (e->host == 2) e->made = t;     /* a Unix one has none */
+        p += more;
+        n -= more;
+    }
 }
