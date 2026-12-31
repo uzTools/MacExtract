@@ -458,6 +458,10 @@ typedef struct UncEntryInfo {
      * foreign permission that HFS can only hold this way counts: a POSIX
      * mode without owner write, a DOS read-only attribute. */
     uint8_t  locked;
+    /* The archive has this as a hard link to a file before it, one file
+     * under two names, which HFS has not: it comes out as a copy, and a host
+     * says so. */
+    uint8_t  linked;
 } UncEntryInfo;
 
 #define UNC_META_FINFO   0x01  /* finder_info holds 16 archive bytes  */
@@ -556,6 +560,14 @@ typedef struct UncSink {
      * last); a listing still has it, at begin_entry. Set it NULL
      * explicitly in a sink built field by field. */
     int (*set_info)(void *ctx, const UncEntryInfo *info);
+    /* The data fork of a file this sink has written, to be read: `of` names
+     * it as its begin_entry did, and may be rewritten in place. For an entry the archive keeps as "the same
+     * as that one" (RAR 5 on), which is copied then and not unpacked again.
+     * Return 0 with `io` filled in, or <0 where it cannot be had; called
+     * again with both NULL when it is done with. It may be another file of
+     * that name: the engine checks it against the archive's checksum first.
+     * MAY BE NULL. Set it NULL explicitly in a sink built field by field. */
+    int (*reopen)(void *ctx, const UncEntryInfo *of, UncIO *io);
 } UncSink;
 
 /* ------------------------------------------------------------------ */

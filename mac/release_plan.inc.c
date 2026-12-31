@@ -282,6 +282,7 @@ static int32_t at_count(const OverlayHost *host, UncFormat fmt, UncIO *io)
     sk.end_entry = at_end;
     sk.comment = NULL;
     sk.set_info = NULL;
+    sk.reopen = NULL;
     pg.ctx = NULL;
     pg.tick = at_tick;
     al.ctx = NULL;

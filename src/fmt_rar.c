@@ -49,8 +49,17 @@ typedef struct RarHash {
     uint8_t  wanted;            /* what it unpacks to is written */
 } RarHash;
 
+/* The file a link is the same as. */
+typedef struct RarTwin {
+    RarMember    was;
+    UncEntryInfo of;
+    uint16_t     len;
+    uint8_t      name[RAR_HDR_MAX - 32u];
+} RarTwin;
+
 typedef struct Rar {
     UncCtx  *c;
+    RarTwin *twin;
     const UncSegMap *seg;
     int      part;
     uint32_t before;            /* bytes in the parts before it */
@@ -81,6 +90,7 @@ typedef struct Rar {
     uint8_t  h[RAR_HDR_MAX];    /* the header last read; its name at `name` */
     uint8_t  keep[RAR_HDR_MAX - 32u];   /* the name of the member in hand */
     uint8_t  stage[UNC_STAGE];
+    uint8_t  pass[RAR_PASS_MAX];
     uint8_t  note[UNC_ENTRY_COMMENT_MAX];       /* its comment */
     uint16_t noted;             /* ...how long, and UNC_META_CMT_* */
     uint8_t  nmeta;
@@ -135,6 +145,8 @@ static uint32_t rar_sum13(uint32_t sum, const uint8_t *p, int32_t n)
     return v;
 }
 
+static const uint8_t rar_dos[128];
+
 /* A password for an AES key, asked for again while the archive can tell it is
  * wrong. */
 static int rar_unlock(Rar *r, int slot, const RarSeal *seal, int five,
@@ -152,8 +164,10 @@ static int rar_unlock(Rar *r, int slot, const RarSeal *seal, int five,
     for (;;) {
         if ((err = unc_password(c, again)) != UNC_OK) return err;
         if (again) r->aes->s[0].set = r->aes->s[1].set = 0;
-        err = five ? unc_rar5_key(r->aes, slot, c->pw, c->pwlen, seal, &c->ps)
-                   : unc_rar3_key(r->aes, slot, c->pw, c->pwlen, seal, salted,
+        i = unc_rar_pass(c->pw, c->pwlen, five ? RAR_PASS_UTF8 : RAR_PASS_WIDE,
+                         rar_dos, r->pass);
+        err = five ? unc_rar5_key(r->aes, slot, r->pass, i, seal, &c->ps)
+                   : unc_rar3_key(r->aes, slot, r->pass, i, seal, salted,
                                   &c->ps);
         if (err == UNC_OK && r->keyed == 0) r->keyed = 1;
         if (err == UNC_OK && five && (seal->how & RAR_CHECKED)) r->keyed = 2;
@@ -794,7 +808,10 @@ static int rar_password(Rar *r, const RarMember *e)
             if (err != UNC_OK || r->keyed == 2) return err;
         } else {
             if ((err = unc_password(c, again)) != UNC_OK) return err;
-            unc_rar_key(r->key, kind, c->pw, c->pwlen);
+            unc_rar_key(r->key, kind, r->pass,
+                        unc_rar_pass(c->pw, c->pwlen, e->host == 4 ? RAR_PASS_MAC
+                                                                   : RAR_PASS_DOS,
+                                     rar_dos, r->pass));
         }
         again = 1;
         r->keyed = 1;
@@ -1066,6 +1083,94 @@ static int rar_macbinary(Rar *r, RarFile *f, UncEntryInfo *e)
     return 1;
 }
 
+/* Copy what the host reads back, `write` or only sum it. */
+static int rar_copy(Rar *r, const RarMember *e, UncIO *io, int write)
+{
+    UncProgressState *ps = &r->c->ps;
+    uint32_t left = e->size, n;
+    int err = rar_out(r, e, UNC_FORK_DATA, write);
+    if (err == UNC_OK && io->seek(io->ctx, 0) < 0) err = UNC_ERR_IO;
+    while (err == UNC_OK && left) {
+        n = left < UNC_IOBUF ? left : UNC_IOBUF;
+        err = unc_read_full(io, r->iobuf, (int32_t)n);
+        if (err == UNC_OK) err = unc_fork_write(&r->out, r->iobuf, n);
+        left -= n;
+        ps->since_tick = UNC_PROGRESS_STEP;     /* a click, and no progress */
+        if (err == UNC_OK) err = unc_progress_add(ps, 0);
+    }
+    return err == UNC_OK ? unc_fork_flush(&r->out) : err;
+}
+
+/* A hard link, or a file kept once for two: a copy of the one it names, which
+ * is always before it. The host's own, where it is still what the archive's
+ * checksum says; or unpacked again, but not out of a solid chain, which would
+ * have to begin again. */
+static int rar_twin(Rar *r)
+{
+    const UncSink *s = r->c->sink;
+    RarTwin *w = r->twin;
+    RarMember *e = &w->was;
+    RarMain m = r->m;
+    uint32_t at, next, i, size = r->size, before = r->before;
+    int part = r->part, p, err = UNC_ERR_FORMAT, found = 0;
+    UncIO io;
+
+    if (r->c->opt.test_only) return UNC_OK;     /* tested as itself */
+    for (p = 1; p <= part && !found; p++) {
+        if (r->seg) {
+            r->part = p;
+            r->size = r->seg->part_size(r->seg->ctx, p);
+            if (r->size == UNC_SIZE_UNKNOWN || (err = rar_open(r)) != UNC_OK) break;
+        }
+        for (at = r->m.next; !found; at = next) {
+            if ((err = rar_member(r, at, e, NULL, &next)) != UNC_OK) break;
+            if (e->nlen != w->len || e->link || (e->flags & RAR_AFTER)) continue;
+            for (i = 0; i < w->len && e->name[i] == w->name[i]; i++) ;
+            found = i == w->len;
+        }
+        if (err != UNC_OK && err != UNC_ERR_FORMAT) break;
+    }
+    if (found) {
+        err = UNC_OK;
+        r->crypt = RARC_NONE;
+        if (e->flags & RAR_CRYPT) {     /* its checksum may go through the key */
+            err = rar_unlock(r, RAR_DATA, &e->seal, 1, 1, 0);
+            r->crypt = RARC_AES;
+        }
+        r->sum = e->sum;
+        for (i = 0; i < 32; i++) r->hash[i] = e->hash[i];
+        found = 0;
+        if (err == UNC_OK && s->reopen && s->reopen(s->ctx, &w->of, &io) == 0) {
+            if (io.size(io.ctx) == (unc_off_t)e->size) {
+                err = rar_copy(r, e, &io, 0);
+                if (err == UNC_OK && rar_checks(r, e)) {
+                    err = rar_copy(r, e, &io, 1);
+                    found = 1;
+                }
+            }
+            (void)s->reopen(s->ctx, NULL, NULL);
+            if (!found && !unc_fatal(err)) err = UNC_OK;
+        }
+        if (err == UNC_OK && !found) {
+            if ((r->m.flags & RAR_SOLID) || (e->flags & RAR_BEFORE)) {
+                err = UNC_ERR_UNSUPPORTED;
+            } else {
+                err = rar_ready(r, e, next);
+                if (err == UNC_OK) err = rar_out(r, e, UNC_FORK_DATA, 1);
+                if (err == UNC_OK) err = rar_finish(r, e);
+            }
+        }
+    } else if (err == UNC_ERR_FORMAT) {
+        err = UNC_ERR_UNSUPPORTED;
+    }
+    r->part = part;
+    r->size = size;
+    r->before = before;
+    r->m = m;
+    r->more = 0;
+    return err;
+}
+
 static int rar_file(Rar *r, RarFile *f)
 {
     UncCtx *c = r->c;
@@ -1087,7 +1192,18 @@ static int rar_file(Rar *r, RarFile *f)
            ? (bin || ((r->m.flags & RAR_SOLID) && a->host == 4)) &&
              !(a->flags & (RAR_CRYPT | RAR_AFTER))
            : 1;
-    if (a->dir) look = 0;
+    if (a->dir || a->link) look = 0;
+    if (a->link) {
+        e.linked = a->link == 4;
+        for (est = 0; est < r->twin->len; est++) r->keep[est] = r->twin->name[est];
+        est = UNC_OK;
+        unc_entry_clear(&r->twin->of);
+        r->twin->was = *a;
+        r->twin->was.nlen = r->twin->len;
+        rar_path(r, &r->twin->was, &r->twin->of, 1);
+        r->twin->of.name_utf8 = a->utf8;
+        r->twin->of.data_size = a->size;
+    }
     if (look) {
         est = rar_ready(r, a, f->next);
         begun = a;
@@ -1112,6 +1228,7 @@ static int rar_file(Rar *r, RarFile *f)
             if (est == UNC_OK) est = rar_finish(r, &f->b);
         }
     }
+    if (a->link && want) est = rar_twin(r);
     /* What was not read of a member that goes on is still passed over. */
     if (begun != last) r->more = last->flags & RAR_AFTER;
     if (!unc_fatal(est)) (void)rar_past(r);
@@ -1434,6 +1551,14 @@ static int rar_walk(Rar *r)
             if ((err = rar_past(r)) != UNC_OK) return err;
             continue;
         }
+        if (f->a.link) {
+            if (!r->twin)
+                r->twin = (RarTwin *)unc_alloc(c->al, (uint32_t)sizeof *r->twin);
+            if (!r->twin) return UNC_ERR_MEM;
+            if (f->a.tolen > sizeof r->twin->name) return UNC_ERR_UNSUPPORTED;
+            r->twin->len = f->a.tolen;
+            for (i = 0; i < f->a.tolen; i++) r->twin->name[i] = f->a.to[i];
+        }
         f->two = 0;
         if (f->a.host == 4 && !(f->a.flags & RAR_AFTER)) {
             err = rar_member(r, f->next, &f->b, &f->a, &next);
@@ -1482,6 +1607,7 @@ int unc_rar_extract(UncCtx *c)
     unc_free(c->al, r->key);
     unc_free(c->al, r->aes);
     unc_free(c->al, r->hash2);
+    unc_free(c->al, r->twin);
     unc_free(c->al, r->iobuf);
     unc_free(c->al, r);
     return err;

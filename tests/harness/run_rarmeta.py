@@ -19,6 +19,10 @@ in, in archives RAR itself wrote here (docs/formats/rar.md, *Comments* and
                   set by hand on the volume MacRAR 2.5.1 read. What it does not
                   keep (the lock, comments, a backup date) is not asked for.
 
+  made-r5-hard, -r7-twins*   hard links and files kept once (`-oh`, `-oi`)
+  made-*-pw*      a password past ASCII: 16-bit characters for RAR 3, UTF-8 for
+                  5 and 7, the DOS code page's bytes before
+
 The creation dates of Windows are graded on the Linux archives with the host
 changed and the header summed again: no Windows here.
 
@@ -30,7 +34,9 @@ System 7.0.1 PBDTGetComment gave seven of these archives' comments back
 than Get Info holds, but for its cut.
 """
 import argparse
+import hashlib
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -76,6 +82,21 @@ FOLD = {
 }
 # ONE.TXT was changed at 2026-12-30 23:31:09 UTC, as `stat` had it.
 CHANGED = 1798673469 + 2082844800
+# Files kept once for two or more: name, a password, which are hard links.
+ONE, BIG, TWO = "c2501fd3acd84fc0", "c73a391d7ba87725", "2e85dc12e30c6725"          # SHA-256, the first 16
+SAME = {"a.txt": ONE, "h.txt": ONE, "s.txt": ONE, "sub/b.txt": ONE,
+        "sub/h2.txt": ONE, "big1.txt": BIG, "sub/big2.txt": BIG, "z.txt": TWO}
+TWINS = {
+    "made-r5-hard.rar": (None, {"a.txt", "h.txt", "sub/h2.txt"}, False),
+    "made-r7-twins.rar": (None, {"h.txt", "s.txt", "sub/h2.txt"}, True),
+    "made-r7-twinshp.rar": ("secret", {"h.txt", "a.txt", "sub/h2.txt"}, False),
+}
+# Passwords past ASCII, as a terminal has them and as a Macintosh does.
+WORDS = {
+    "made-rar14-pwdos.rar": "h\u00e9ll\u00f6", "made-rar151-pwdos.rar": "h\u00e9ll\u00f6",
+    "made-rar204-pwdos.rar": "h\u00e9ll\u00f6", "made-r3-pwuni.rar": "h\u00e9llo",
+    "made-r5-pwuni.rar": "\u20acuro \u00f1",
+}
 FAILS = []
 
 
@@ -174,6 +195,66 @@ def crowded(cli, path, tmp):
     return None if whole > 20 else "only %d sizes were enough" % whole
 
 
+def digests(out):
+    got = {}
+    for d, _, names in os.walk(out):
+        for n in names:
+            p = os.path.join(d, n)
+            got[os.path.relpath(p, out)] = (
+                hashlib.sha256(open(p, "rb").read()).hexdigest()[:16],
+                os.stat(p).st_nlink)
+    return got
+
+
+def twins(cli, path, want, tmp):
+    pw, hard, solid = want
+    first = {"made-r5-hard.rar": "s.txt", "made-r7-twins.rar": "a.txt",
+             "made-r7-twinshp.rar": "s.txt"}[os.path.basename(path)]
+    for trap in (False, True):
+        # Another file has the first one's name already: it must not be copied.
+        out = tempfile.mkdtemp(dir=tmp)
+        if trap:
+            with open(os.path.join(out, first), "wb") as f:
+                f.write(b"x" * 340)
+        r = subprocess.run([cli, "x", *(["-p", pw] if pw else []), "-o", out, path],
+                           capture_output=True, timeout=120)
+        said = {ln.split(": ")[1] for ln in r.stderr.decode().split("\n")
+                if "hard link replaced" in ln}
+        got = digests(out)
+        if any(n != 1 for _, n in got.values()):
+            return "a link was made"
+        if not trap:
+            if r.returncode or {k: v[0] for k, v in got.items()} != SAME:
+                return "exit %d, %r" % (r.returncode, got)
+            if said != hard:
+                return "hard links said of %r" % said
+        elif any(v[0] != SAME[k] for k, v in got.items() if k != first):
+            return "another file was copied: %r" % got
+        elif not solid and len(got) != len(SAME):
+            return "not unpacked again: %r" % sorted(got)
+    r = subprocess.run([cli, "t", *(["-p", pw] if pw else []), path],
+                       capture_output=True, timeout=120)
+    return "test says %d" % r.returncode if r.returncode else None
+
+
+def words(cli, path, word):
+    for enc in ("utf-8", "mac_roman"):
+        r = subprocess.run([cli, "t", "-p", word.encode(enc), path],
+                           capture_output=True, timeout=120)
+        if r.returncode:
+            return "refused in %s" % enc
+    r = subprocess.run([cli, "t", "-p", "hello", path], capture_output=True, timeout=120)
+    return None if r.returncode else "opened by another"
+
+
+def roman():
+    """src/fmt_rar_head.c's MacRoman, against Python's."""
+    s = open(os.path.join(ROOT, "src", "fmt_rar_head.c")).read()
+    t = re.search(r"rar_roman\[128\] = \{(.*?)\};", s, re.S).group(1)
+    got = [int(x, 16) for x in re.findall(r"0x([0-9A-F]+)", t)]
+    return got == [ord(bytes([i]).decode("mac_roman")) for i in range(128, 256)]
+
+
 def damaged(cli, path, tmp):
     """The first file's comment with a byte changed: the file, and a word."""
     b = bytearray(open(path, "rb").read())
@@ -249,6 +330,12 @@ def main():
         each("made-macrar-fold.rar", lambda p: fold(cli, p))
         for name in ("made-r3-times.rar", "made-r5-times.rar", "made-r7-times.rar"):
             each(name, lambda p: times(cli, p, tmp))
+        for name, want in TWINS.items():
+            each(name, lambda p: twins(cli, p, want, tmp))
+        for name, word in WORDS.items():
+            each(name, lambda p: words(cli, p, word))
+        if not roman():
+            fail("the MacRoman table is not Python's")
         path = os.path.join(FIX, "made-r3-notessolid.rar")
         if os.path.exists(path):
             lost, bad = short(cli, path, None, tmp)
@@ -273,8 +360,8 @@ def main():
     if FAILS:
         print("run_rarmeta: %d FAILED" % len(FAILS))
         return 1
-    print("run_rarmeta: %d archives give back their comments, dates and Finder "
-          "information" % have)
+    print("run_rarmeta: %d archives give back their comments, dates, Finder "
+          "information and twins, and open by their passwords" % have)
     return 0
 
 

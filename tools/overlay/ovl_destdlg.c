@@ -451,6 +451,7 @@ static void CountMain(void)
     sk.end_entry = cs_end;
     sk.comment = NULL;
     sk.set_info = NULL;
+    sk.reopen = NULL;
     pg.ctx = NULL;
     pg.tick = cs_tick;
     z = CountList(&sk, &pg);

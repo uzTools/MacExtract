@@ -255,8 +255,7 @@ RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 |---|---|
 | a RAR 3 filter that is none of the six known programs, or two over one stretch: refused with its member | an archive that has one; none of 58 made here nor of seven of RARLAB's own |
 | RAR 7's method for dictionaries past 4 GB: refused | nothing here: no classic Macintosh holds one |
-| a password past ASCII for RAR 3 or later | an archive with one, and what each host's bytes stand for |
-| a hard link, or a file kept as a reference to one like it (RAR 5's `-oi`): refused | a second pass over the archive, or the first file read back |
+| a hard link or a duplicate in a SOLID archive whose first file could not be written, or was not asked for (`--only`): refused | the chain unpacked again from its start |
 | RAR 1.3 itself: read as 1.4 | an archive 1.3 wrote; none found |
 | the 2.0 codes renewed after a member's last byte are read, unseen | an archive that does it: none of 463 members |
 

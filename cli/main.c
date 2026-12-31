@@ -1746,6 +1746,8 @@ static int sink_end(void *ctx, int status)
          * time, whether or not anybody asked for -v. An entry restored
          * EXACTLY (module_restored 1) says nothing: its own CRC
          * verified it. README.md, *Compared with what Aladdin sold*. */
+        if (s->cur.linked && !s->test_only)
+            fprintf(stderr, "macextract: %s: hard link replaced by a copy\n", name);
         if (s->cur.module_restored == 2 && !s->list_only) {
             const char *mn = module_name(s->cur.module_kind,
                                          s->cur.module_id);
@@ -1794,6 +1796,34 @@ static int sink_set_info(void *ctx, const UncEntryInfo *info)
     memcpy(s->cur.finder_info, info->finder_info, 16);
     s->cur.meta |= (uint8_t)(info->meta & UNC_META_FINFO);
     s->cur.locked = info->locked;
+    return 0;
+}
+
+/* A file written before this one, read back (UncSink.reopen). One that was
+ * numbered or shortened is not found, and is unpacked again. */
+static int sink_reopen(void *ctx, const UncEntryInfo *of, UncIO *io)
+{
+    DiskSink *s = (DiskSink *)ctx;
+    static FileIO again;
+    char name[FS_NAME_MAX], path[PATHBUF];
+    struct stat st;
+
+    if (!of) {
+        fclose(again.f);
+        return 0;
+    }
+    name_to_fs(of->name, of->name_len, NAME_IS_MACROMAN(s, of), s->raw_names,
+               name, sizeof name);
+    if ((size_t)snprintf(path, sizeof path, "%s/%s", s->outdir, name) >= sizeof path ||
+        lstat(path, &st) != 0 || !S_ISREG(st.st_mode) ||
+        !(again.f = fopen(path, "rb")))
+        return -1;
+    again.size = st_off(&st);
+    io->ctx = &again;
+    io->read = fio_read;
+    io->seek = fio_seek;
+    io->tell = fio_tell;
+    io->size = fio_size;
     return 0;
 }
 
@@ -2045,6 +2075,7 @@ static int env_run(const char *path, EnvSink *es)
     sk.write = env_write;
     sk.end_entry = env_end;
     sk.comment = NULL;    /* an envelope layer carries none */
+    sk.reopen = NULL;
     prog.ctx = NULL;
     prog.tick = prog_tick;
 
@@ -3437,6 +3468,7 @@ static void layer_sink(const CliArgs *a, LayerState *st, Layer *L)
     L->sk.end_entry = sink_end;
     L->sk.comment = sink_comment;
     L->sk.set_info = sink_set_info;
+    L->sk.reopen = sink_reopen;
     L->prog.ctx = NULL;
     L->prog.tick = prog_tick;
 }

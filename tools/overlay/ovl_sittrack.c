@@ -280,6 +280,7 @@ static void track_wrap(UncCtx *c)
     T.sink.end_entry = w_end;
     T.sink.comment = c->sink->comment ? w_comment : NULL;
     T.sink.set_info = c->sink->set_info ? w_info : NULL;
+    T.sink.reopen = NULL;           /* a RAR's, and no envelope's */
     c->sink = &T.sink;
 }
 

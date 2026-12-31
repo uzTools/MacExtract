@@ -42,10 +42,7 @@ int unc_rar3_key(RarAes *a, int slot, const uint8_t *pw, uint32_t len,
             }
         }
     s = &a->s[slot];
-    for (i = 0; i < len; i++) {         /* as 16-bit characters */
-        text[n++] = pw[i];
-        text[n++] = 0;
-    }
+    for (i = 0; i < len; i++) text[n++] = pw[i];    /* 16-bit characters */
     if (salted) for (i = 0; i < 8; i++) text[n++] = seal->salt[i];
     sha1_init(&h);
     for (i = 0; i < 0x40000u; i++) {

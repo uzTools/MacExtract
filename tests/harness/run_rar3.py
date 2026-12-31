@@ -233,6 +233,13 @@ def synthetic(cli, tmp):
         if bad:
             fail("%s: %s" % (what, bad))
     good = member5(b"b", text)
+    # To the member behind it, which RAR does not write, and before it.
+    link = member5(b"a", b"", extra=record(5, vint(4) + vint(0) + vint(1) + b"b"))
+    for ms in ([link, good], [good, link]):
+        open(p, "wb").write(archive5(ms))
+        r, got = extract(cli, p, tmp)
+        if r.returncode or got.get("a") != text or got.get("b") != text:
+            fail("a hard link: exit %d %r" % (r.returncode, r.stderr[-120:]))
     bad = record(2, vint(0) + blake2sp(text)[:-1] + b"\0")
     for what, m, why in (
             ("a BLAKE2sp that is another's",
@@ -241,8 +248,10 @@ def synthetic(cli, tmp):
             ("RAR 7's method", member5(b"a", text, how=1 | 3 << 7), b"not"),
             ("a length of 5 GB", member5(b"a", text, size=5 << 30), b"not"),
             ("a length not known", member5(b"a", text, has=8), b"not"),
-            ("a hard link", member5(b"a", b"", extra=record(
-                5, vint(4) + vint(0) + vint(1) + b"b")), b"not")):
+            ("a hard link to no file here", member5(b"a", b"", extra=record(
+                5, vint(4) + vint(0) + vint(1) + b"c")), b"not"),
+            ("a hard link to itself", member5(b"a", b"", extra=record(
+                5, vint(4) + vint(0) + vint(1) + b"a")), b"not")):
         open(p, "wb").write(archive5([m, good]))
         r, got = extract(cli, p, tmp)
         if r.returncode == 0 or got.get("b") != text or why not in r.stderr:

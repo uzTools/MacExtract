@@ -779,6 +779,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-30 (the megabyte that took six seconds) — a request of 256 KB or more is a locked handle, not a `NewPtr` block: claiming RAR 3's PPMd model held a Mac Plus still for 5 s a megabyte
 - 2026-12-30 (the small DiskDoubler file) — a DiskDoubler file under 512 bytes in an envelope extracts on the Macintosh: the layer reads the decoders again, where it was taken for one whose decoder had been kept
 - 2026-12-31 (what RAR kept beside the bytes) — a file's comment goes to its Get Info from every RAR that had them, RAR 1.4's packed archive comment is read, MacRAR's folders come back with their windows, and RAR 7's files have a date again
+- 2026-12-31 (the file RAR kept once) — a hard link or a duplicate in a RAR 5 or 7 archive is a copy of the file it names, taken from the disk and checked first; a password past ASCII opens every RAR
 
 ---
 
@@ -5540,7 +5541,7 @@ A sweep for limits applied by CLAMPING rather than refusing found the biggest
 in `UncEntryInfo`: `name` is `UNC_NAME_MAX` (255) bytes, and a 457-byte zip path
 extracted as 255 bytes and **exited 0** while `unzip` showed all 457.
 
-**Why not just carry the name.** `UncEntryInfo` is 346 bytes on the
+**Why not just carry the name.** `UncEntryInfo` is 348 bytes on the
 68000 target (302 until the Finder metadata joined it, 2026-10-17;
 measured, and re-measured every time the struct grew — the
 "280 bytes" that stood in `fmt_lzh.c` was never right, and the "296"
@@ -32357,3 +32358,23 @@ comment is another overlay, found it). The listing names it now (`rar_also`).
 
 **58 archives had not shown the lost date**: they were all made with a set date, which
 RAR 7 then writes where 5 does. `run_rarmeta.py` has one made as RAR 7 comes.
+
+## 2026-12-31 (the file RAR kept once) — a hard link or a duplicate in a RAR 5 or 7 archive is a copy of the file it names, taken from the disk and checked first; a password past ASCII opens every RAR
+
+**The maintainer**: copy the first file, from the extracted one rather than unpacking it
+again, and report a hard link that a copy replaced.
+
+**How.** The name in the link is of a file before it. `UncSink.reopen` gives the engine
+that file as the host wrote it; it is summed against the first one's checksum and only
+then copied, because a file of that name may be another's, there before and the
+archive's numbered past it. Where it cannot be had it is unpacked again. In a solid
+archive that would be the whole chain again, so there it is refused.
+
+**Reported**: "h.txt: hard link replaced by a copy". A duplicate (`-oi`) is not: RAR
+restores one as a plain file too.
+
+**Passwords.** What is typed is UTF-8 on Linux and MacRoman on a Macintosh; what RAR
+hashes is 16-bit characters (3, 4), UTF-8 (5 on) or the DOS code page's bytes. RAR 3's
+were refused from either; RAR 5's from a Macintosh; the old ones from both.
+`unc_rar_pass` makes one of the other. Resident +416 B, nearly all of it the reading
+back.

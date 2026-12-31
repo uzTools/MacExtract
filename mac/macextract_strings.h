@@ -179,6 +179,7 @@
 #define S_REP_NO_NAME       ": no free name"
 #define S_REP_NOT_CREATED   ": could not be created"
 #define S_REP_INEXACT       ": not identical to the original"
+#define S_REP_LINK          ": hard link replaced by a copy"
 #define S_REP_FINFO_REFUSED ": Finder info refused"
 #define S_REP_CMT_CUT       ": comment shortened"
 #define S_REP_CMT_LOST      ": comment could not be read"

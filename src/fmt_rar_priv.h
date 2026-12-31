@@ -60,7 +60,10 @@ typedef struct RarMember {
     uint8_t  utf8, wide;        /* the name: UTF-8; with a Unicode one behind */
     uint8_t  sums;              /* which checksums it has */
     uint8_t  huge;              /* past 4 GB, or of a length not said */
-    uint8_t  link;              /* 5.0: a link of this kind, and no data */
+    uint8_t  link;              /* 5.0: a link of this kind, and no data: 4 a
+                                 * hard one, 5 a file kept once for two */
+    uint16_t tolen;             /* ...to this name */
+    const uint8_t *to;
     uint8_t  salted;            /* 3.0: `seal` has a salt */
     RarSeal  seal;
     uint8_t  hash[32];
@@ -76,6 +79,10 @@ uint32_t unc_rar_wide(const uint8_t *p, uint32_t plain, uint32_t n,
                       uint8_t *to, uint32_t cap);
 uint32_t unc_rar_utf16(const uint8_t *p, uint32_t n, uint8_t *to, uint32_t cap,
                        int *cut);
+#define RAR_PASS_MAX (2 * UNC_PASSWORD_MAX)
+enum { RAR_PASS_UTF8, RAR_PASS_WIDE, RAR_PASS_DOS, RAR_PASS_MAC };
+uint32_t unc_rar_pass(const uint8_t *pw, uint32_t len, int as,
+                      const uint8_t *dos, uint8_t *to);
 void unc_rar3_times(const uint8_t *p, uint32_t n, RarMember *e);
 
 typedef int (*RarRead)(void *ctx, uint32_t at, void *buf, int32_t len);

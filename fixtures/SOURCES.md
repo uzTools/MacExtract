@@ -72,7 +72,8 @@ bytes differ from run to run. The programs are at
 takes the archives from `~/.cache/macextract/` (DECISIONS.md 2026-12-30, *RAR 3
 to 7 read*).
 
-**Twenty files more hold comments, dates and Finder information** (2026-12-31). RAR
+**Twenty-eight files more hold comments, dates, Finder information, links and
+passwords past ASCII** (2026-12-31). RAR
 1.40.2 (`http://cd.textfiles.com/nfbfiles/compress/RAR1_402.EXE`), 1.51 and 2.04
 (`https://files.mpoli.fi/software/DOS/COMPRESS/RAR204.EXE`) wrote
 `made-rar14-*`, `-rar151-notes` and `-rar204-notes` in DOSBox, in the sandbox, a
@@ -911,6 +912,14 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-macrar-fold.rar | 86148f9d4900db78d2909392eba238ae6e39eb528cb896c5e4a5f962cccb8a76 | 923 | derived:cache:specimens/rar/fixtures/made-macrar-fold.rar |
 | made-r3-notes.rar | 6e9aac09eec07ec615ee8c38d589efa1cc949d30312aa15f4be3279a7cef3771 | 364 | derived:cache:specimens/rar3/fixtures/made-r3-notes.rar |
 | made-r3-notesppm.rar | f6c43bdc466464483044ae8a54cbaf49d48475b37c5da1c2876570fb3a536775 | 13442 | derived:cache:specimens/rar3/fixtures/made-r3-notesppm.rar |
+| made-r3-pwuni.rar | 1240074eb5b73c958f883dbcf35eec1ea799afa6ca77d8f1f253a02def0b8281 | 124 | derived:cache:specimens/rar3/fixtures/made-r3-pwuni.rar |
+| made-r5-hard.rar | 192f368a3b2857c8023cb1da2ab89f503795d4ed81274e192b8ecc760ea889e5 | 20308 | derived:cache:specimens/rar3/fixtures/made-r5-hard.rar |
+| made-r5-pwuni.rar | d8cf754e6ab893321630bdf45135495e35210f95c9026d8c069c025738054869 | 270 | derived:cache:specimens/rar3/fixtures/made-r5-pwuni.rar |
+| made-r7-twins.rar | a49972f887695b4f01e136d066f3d6a87f5b734d1817494c3aa5e2b32e8637b5 | 10405 | derived:cache:specimens/rar3/fixtures/made-r7-twins.rar |
+| made-r7-twinshp.rar | 5552be85195ccad606d54af223fa972dea04c156c69d6693beaca6bdf111584c | 11326 | derived:cache:specimens/rar3/fixtures/made-r7-twinshp.rar |
+| made-rar14-pwdos.rar | 3ba5eb3f895ad04f0c6e56ae764cc954a7d0977bda65f894627673413a2f930a | 65 | derived:cache:specimens/rar/fixtures/made-rar14-pwdos.rar |
+| made-rar151-pwdos.rar | d8b4a34979d9145e137409c263b52fdb9a1b2130d4c3874ae83a3a8cbf3379a0 | 89 | derived:cache:specimens/rar/fixtures/made-rar151-pwdos.rar |
+| made-rar204-pwdos.rar | 9fd89946df2b54bfb6e7a0c9105ed0e23a0ea04c890a4abe23b45cf823ffe505 | 107 | derived:cache:specimens/rar/fixtures/made-rar204-pwdos.rar |
 | made-r3-notessolid.rar | 10bbde310750e03605d9cd2f3f169432246bd478ea6cba3cef90b90aa482ae6b | 339 | derived:cache:specimens/rar3/fixtures/made-r3-notessolid.rar |
 | made-r3-notesvol.part1.rar | 7a661fb3deaebaa54263ff5d061e4a70b3c17f32cb36e3d828a357cdcb72069d | 2580 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part1.rar |
 | made-r3-notesvol.part2.rar | df93af9b0ee7b8c43f6323ecd8b7f6a066911d02406f14705e9d8543ba8d925c | 2500 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part2.rar |

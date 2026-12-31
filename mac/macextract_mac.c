@@ -3663,6 +3663,7 @@ static int SINK_END(void *ctx, int status)
         RepEntry(s, S_REP_INEXACT);
         s->inexact++;
     }
+    if (status == UNC_OK && s->cur.linked) RepEntry(s, S_REP_LINK);
     s->fileCount++;
     return 0;
 }
@@ -3696,6 +3697,48 @@ static int sink_set_info(void *ctx, const UncEntryInfo *info)
     BlockMoveData(info->finder_info, s->cur.finder_info, 16);
     s->cur.meta |= (uint8_t)(info->meta & UNC_META_FINFO);
     s->cur.locked = info->locked;
+    return 0;
+}
+
+/* A file written before this one, read back (UncSink.reopen): its path taken
+ * as sink_begin takes one. One that was numbered is another's bytes there, or
+ * nobody's, which the engine finds out. */
+static int sink_reopen(void *ctx, const UncEntryInfo *of, UncIO *io)
+{
+    static FileIO again;
+    MacSink *s = (MacSink *)ctx;
+    const uint8_t *nm;
+    long dir = s->rootDirID, size;
+    uint32_t lost;
+    int i, start = 0, len, a, b, c;
+    Str63 comp;
+
+    if (of == NULL) {
+        FSClose(again.refNum);
+        return 0;
+    }
+    nm = of->name;
+    len = of->name_len;
+    if (of->name_utf8) len = Utf8ToMacRoman((uint8_t *)nm, len, &lost);
+    for (i = 0; i < len; i++)
+        if (nm[i] == '/') {
+            ComponentToStr63(nm + start, i - start, comp);
+            if (EnsureDir(s, dir, comp, DirHash(nm + start, i - start),
+                          dir == s->rootDirID, &dir, &a, &b, &c) != noErr)
+                return -1;
+            start = i + 1;
+        }
+    ComponentToStr63(nm + start, len - start, comp);
+    if (MyOpenFork(s->vRefNum, dir, comp, fsRdPerm, 0, &again.refNum) != noErr)
+        return -1;
+    (void)GetEOF(again.refNum, &size);
+    again.size = (uint32_t)size;
+    again.pos = 0;
+    io->ctx = &again;
+    io->read = fio_read;
+    io->seek = fio_seek;
+    io->tell = fio_tell;
+    io->size = fio_size;
     return 0;
 }
 
@@ -4615,6 +4658,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     sk.end_entry = sink_end;
     sk.comment = sink_comment;
     sk.set_info = sink_set_info;
+    sk.reopen = sink_reopen;
 
     /* Zero the WHOLE struct first, and only then say what this host has
      * to say. Until 2026-09-04 it was filled field by field, and two

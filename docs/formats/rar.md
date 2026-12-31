@@ -154,6 +154,20 @@ nothing before it though the archive is solid, and is encrypted only where the
 headers are. In a set it is behind the first piece, in the first part: RAR adds
 one there and says "Cannot modify volume" of a later part (3.93).
 
+## Links
+
+A record of type 5 in 5.0's file header: the kind, flags (1 a folder), the length
+of a name, the name. 1 to 3 are links by name (Unix, Windows, a junction); 4 a hard
+link and 5 a file kept once (`-oi`), whose name is that of a file before it, whole,
+`/` between folders. The header has the length and a checksum of 0, no data, and
+method 0.
+
+## Passwords
+
+RAR 3 and 4 hash 16-bit characters, low byte first; 5.0 UTF-8; what came before
+the bytes it was given, which for the DOS programs are the code page's (measured:
+1.40.2, 1.51 and 2.04 under a password with 82 and 94 in it).
+
 ## Times
 
 MS-DOS's in the header to RAR 4, a wall clock's. RAR 3 adds, behind the name and
