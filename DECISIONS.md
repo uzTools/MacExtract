@@ -32343,5 +32343,10 @@ part, so none is read ahead for it: measured, after it had been filed here as be
 the last piece. **A stored file** says version 2.0 in a RAR 3 archive, and its comment
 was passed over until the same day.
 
+**The image a comment needs** was nobody's to name: the release keeps what the
+files' methods ask for, so where every file is stored RAR 3's went back and the
+packed comments with it, on any Macintosh (the maintainer's question, whether a
+comment is another overlay, found it). The listing names it now (`rar_also`).
+
 **58 archives had not shown the lost date**: they were all made with a set date, which
 RAR 7 then writes where 5 does. `run_rarmeta.py` has one made as RAR 7 comes.

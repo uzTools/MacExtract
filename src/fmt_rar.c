@@ -81,6 +81,8 @@ typedef struct Rar {
     uint8_t  note[UNC_ENTRY_COMMENT_MAX];       /* its comment */
     uint16_t noted;             /* ...how long, and UNC_META_CMT_* */
     uint8_t  nmeta;
+    uint8_t  also;              /* what a comment met so far needs, as
+                                 * rar_images says it */
     RarFile  file;              /* the one in hand, off a 68000's stack */
     RarMember ahead;            /* looked at past it */
 } Rar;
@@ -961,6 +963,13 @@ static uint8_t rar_images(const RarMember *a)
                      2 * crypt);
 }
 
+/* And a comment's: packed though every file is stored, it needs an image
+ * none of them names. */
+static void rar_also(Rar *r, const RarMember *e)
+{
+    if (e->method && rar_method(e) >= 29) r->also = rar_images(e);
+}
+
 static void rar_info(Rar *r, const RarFile *f, UncEntryInfo *e)
 {
     const RarMember *a = &f->a;
@@ -983,6 +992,8 @@ static void rar_info(Rar *r, const RarFile *f, UncEntryInfo *e)
     /* What the release reads to keep the images an archive needs
      * (src/unc_images.h, RARMETH). */
     e->method_data = rar_images(a);
+    if (r->also) e->method_data = e->method_data < 6 ? r->also
+                                  : (uint8_t)(e->method_data | 1u);
     if (a->dir) {
         if (m->meta < 2) return;
         for (i = 0; i < 4; i++) {       /* the window: top, left; bottom... */
@@ -1217,6 +1228,7 @@ static int rar_note(Rar *r, const RarFile *f)
         err = rar_find(r, f->next, e, NULL, &next, 1);
         if (err != UNC_OK || !e->meta || e->huge)
             return err != UNC_OK && unc_fatal(err) ? err : UNC_OK;
+        rar_also(r, e);
         bits = 0xFFFFFFFFu;
     }
     if (chain && (r->m.flags & RAR_SOLID)) {
@@ -1280,14 +1292,14 @@ static int rar_comment(Rar *r)
     uint32_t at = r->m.base + (r->m.old ? 7u : 20u), n, bits = 0xFFFFu, next;
     int err, cut;
 
-    if (!s->comment) return UNC_OK;
     rar_blank(&e);
     if (!r->m.old && !(r->m.flags & 0x02u)) {
         err = rar_find(r, r->m.next, &e, NULL, &next, 1);
         if (err != UNC_OK || !e.meta || e.huge)
             return err == UNC_ERR_PASSWORD || unc_fatal(err) ? err : UNC_OK;
+        rar_also(r, &e);            /* for a host that only lists, too */
         bits = 0xFFFFFFFFu;
-    } else if (!(r->m.flags & 0x02u)) {
+    } else if (!(r->m.flags & 0x02u) || !s->comment) {
         return UNC_OK;
     } else if (r->m.old) {
         if (at + 4 > r->m.next || rar_get(r, at, h, 4) != UNC_OK) return UNC_OK;
@@ -1313,6 +1325,7 @@ static int rar_comment(Rar *r)
     } else if (rar_block75(r, at, r->m.next, &e) != UNC_OK) {
         return UNC_OK;
     }
+    if (!s->comment) return UNC_OK;
     err = rar_text(r, &e, bits);
     if (err != UNC_OK) return err == RAR_DROPPED ? UNC_OK : err;
     /* RAR 7's encrypted one counts the zeros that fill its last block. */

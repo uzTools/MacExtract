@@ -72,7 +72,7 @@ bytes differ from run to run. The programs are at
 takes the archives from `~/.cache/macextract/` (DECISIONS.md 2026-12-30, *RAR 3
 to 7 read*).
 
-**Eighteen files more hold comments, dates and Finder information** (2026-12-31). RAR
+**Nineteen files more hold comments, dates and Finder information** (2026-12-31). RAR
 1.40.2 (`http://cd.textfiles.com/nfbfiles/compress/RAR1_402.EXE`), 1.51 and 2.04
 (`https://files.mpoli.fi/software/DOS/COMPRESS/RAR204.EXE`) wrote
 `made-rar14-*`, `-rar151-notes` and `-rar204-notes` in DOSBox, in the sandbox, a
@@ -914,6 +914,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-r3-notesvol.part1.rar | 7a661fb3deaebaa54263ff5d061e4a70b3c17f32cb36e3d828a357cdcb72069d | 2580 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part1.rar |
 | made-r3-notesvol.part2.rar | df93af9b0ee7b8c43f6323ecd8b7f6a066911d02406f14705e9d8543ba8d925c | 2500 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part2.rar |
 | made-r3-notesvol.part3.rar | 4745e7513bbf2e0354ec25e5eda4bebb20c0e9058c05073776ca219f6b3370d7 | 1618 | derived:cache:specimens/rar3/fixtures/made-r3-notesvol.part3.rar |
+| made-r3-notesstored.rar | 24c2a131354e6dcd1ff953be41afbbb765e3f9b3a83ea873574f791879e98ddf | 1104 | derived:cache:specimens/rar3/fixtures/made-r3-notesstored.rar |
 | made-r3-notesuni.rar | 6f66684f47d6a91e2cfe689502b7ea8576e879e59937f773f24f99ef1649aeb0 | 240 | derived:cache:specimens/rar3/fixtures/made-r3-notesuni.rar |
 | made-r3-noteshp.rar | ee5251b231d0b8ff9f1d01cbdb0f16008495b4f6c41b4d627c6ccd4602ee25e2 | 420 | derived:cache:specimens/rar3/fixtures/made-r3-noteshp.rar |
 | made-r3-cmthp.rar | 5ace1fd58c816ddf2e9f145497c259e622a596398546014d9471a1b618c9c366 | 252 | derived:cache:specimens/rar3/fixtures/made-r3-cmthp.rar |

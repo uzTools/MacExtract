@@ -22,8 +22,11 @@ in, in archives RAR itself wrote here (docs/formats/rar.md, *Comments* and
 The creation dates of Windows are graded on the Linux archives with the host
 changed and the header summed again: no Windows here.
 
-**What it cannot see**: the comment in the Finder's own window, or a folder's
-window drawn (the shell writes both as it does for any format); a comment longer
+**What it cannot see**: whether the Macintosh keeps the image a comment needs
+(tests/unit_formats.c, test_rar), the comment in the Finder's own window, or a
+folder's window drawn (the shell writes both as it does for any format). On
+System 7.0.1 PBDTGetComment gave seven of these archives' comments back
+(2026-12-31, `run.py -D UNC_AT_DTCOMMENT --out-kb 4096`); a comment longer
 than Get Info holds, but for its cut.
 """
 import argparse
@@ -54,6 +57,7 @@ WANT = {
     "made-r3-notessolid.rar": (None, READ, None),
     "made-r3-notesuni.rar": (UNI.encode(), {"ONE.TXT": UNI.replace("\n", "\r")}, None),
     "made-r3-noteshp.rar": (None, {"ONE.TXT": HELLO + "\r", "TWO.TXT": ""}, PW),
+    "made-r3-notesstored.rar": ((HELLO + "\r").replace("\r", "\n").encode(), READ, None),
     "made-r3-notesvol.part1.rar": (None, {"BIG.BIN": HELLO + "\r", "ONE.TXT": ""}, None),
     "made-r3-cmthp.rar": (b"plain secret note\n", {"ONE.TXT": ""}, PW),
     "made-r5-cmtuni.rar": (UNI.encode(), {"ONE.TXT": ""}, None),

@@ -10059,6 +10059,41 @@ static void test_rar(void)
     CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.r0") == 0);
     CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.r000") == 0);
     CHECK(seg_np(UNC_FORMAT_RARSEG, "Arc", "Arc.rtf") == 0);
+
+    /* A comment RAR 3 packed, behind a stored file or before them all: the
+     * listing names the method's image though no file needs it, or the
+     * Macintosh gives it back and the comment is lost (2026-12-31). */
+    {
+        uint32_t k, t, at;
+        UncOptions lo;
+        memset(&lo, 0, sizeof lo);
+        lo.list_only = 1;
+        for (k = 0; k < 3; k++) {
+            n = rar_head_at(f, 0);
+            at = 0;
+            for (t = 0; t < 2; t++) {
+                if (t == (k == 0 ? 1u : 0u) && k < 2) {
+                    at = n;
+                    n += rar_member_at(f + n, "CMT", 29, 0x33, 0, 3, m29,
+                                       sizeof m29, (uint32_t)sizeof text, crc);
+                    f[at + 2] = 0x7A;
+                    rar_put16le(f + at, unc_crc32(UNC_CRC32_INIT, f + at + 2, 33)
+                                          ^ 0xFFFFu);
+                }
+                if (t == 0)
+                    n += rar_member_at(f + n, "A", 20, 0x30, 0, 3, text, 9, 9,
+                                       unc_crc32(UNC_CRC32_INIT, text, 9) ^ 0xFFFFFFFFu);
+            }
+            test_make_memio(&io, &m, f, n);
+            cap_make(&sk, &cap);
+            if (k == 1) sk.comment = NULL;      /* as the release plan lists */
+            CHECK(unc_extract_as(UNC_FORMAT_RAR, &io, &sk, &al, NULL, &lo) == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(cap.info[0].method_data == (k < 2 ? 7 : 0));
+            CHECK(cap.info[0].comment_len == (k == 0 ? 255 : 0));
+        }
+    }
+
 }
 
 /* ------------------------------------------------------------------ */

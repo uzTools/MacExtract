@@ -2352,9 +2352,9 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,148 corpus files that are
+*AppleLink package* for **exactly the 7 of 1,149 corpus files that are
 packages and for nothing else** (re-measured 2026-12-31 with RAR's
-probes in the sniffer; no file's answer changed but its own 55), a sweep
+probes in the sniffer; no file's answer changed but its own 56), a sweep
 that can fail both ways (BLOCKERS.md).
 
 **The reference is `AppleLink Package Translator` 3.0.3, "Copyright ©
@@ -2766,7 +2766,7 @@ resource fork. No copy of that version or of a file it wrote is known.
 bytes in one small file, 91 go unnoticed. A cut is always refused.
 
 **The probe** is a sentence of 54 bytes, at 0 or behind a library's first
-eight. It claims the five files above and no other of 1,148 corpus files or
+eight. It claims the five files above and no other of 1,149 corpus files or
 17,699 others (`reference/`, the specimen cache, this tree, `/usr/share/doc`;
 2026-12-29). MacStamp's census of 143,723 files holds none of either type.
 
@@ -2811,7 +2811,7 @@ two whose window is 256 KB, which it refuses entry by entry.
 437 where 850 has no such letter. RAR's own `/` is a separator but in a name a
 Macintosh gave.
 
-**The probes** claim the 55 RAR files among 1,148 and, of 87,461 others
+**The probes** claim the 56 RAR files among 1,149 and, of 87,461 others
 (`reference/`, the specimen cache, this tree, `/usr`), only the RARs kept there
 (2026-12-30).
 
@@ -3019,7 +3019,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,148 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,149 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -3267,7 +3267,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,148 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,149 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).
@@ -4798,8 +4798,8 @@ one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
 2026-09-27.
 
-The bundle is **251,084 B** — the 67 images sum to 338,709 B, so
-packing saves **87,625 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
+The bundle is **251,144 B** — the 67 images sum to 338,833 B, so
+packing saves **87,689 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
 directory (4 B and 12 an image) paid. The decoders are packed one by one, what
 runs before the format is known is not (`tools/overlay/mkbundle.py`; DECISIONS.md
 2026-12-29, *the decoders packed in the bundle*). The
@@ -4906,7 +4906,7 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Tar | tar | <!-- grant: sys6-512K tar -->**274,630 B** (measured) |
 | Diamond | diamond and crypt (it asks for the password; the XOR is the reader's own) | <!-- grant: sys6-512K diamond crypt -->274,266 B (arithmetic: no Diamond archive is in the Mac sample) |
 | The Parer | parer | <!-- grant: sys6-512K parer -->279,406 B (arithmetic: no Parer file is in the Mac sample) |
-| RAR | rar and crypt (it asks for the password; the ciphers are the reader's own) | <!-- grant: sys6-512K rar crypt -->251,494 B (arithmetic: no RAR is in the Mac sample) |
+| RAR | rar and crypt (it asks for the password; the ciphers are the reader's own) | <!-- grant: sys6-512K rar crypt -->251,370 B (arithmetic: no RAR is in the Mac sample) |
 | MAR | mar | <!-- grant: sys6-512K mar -->279,650 B (arithmetic: no MAR fixture is in the Mac sample) |
 | Apple Backup | abk | <!-- grant: sys6-512K abk -->278,850 B (arithmetic: no Apple Backup set is in the Mac sample) |
 | Installer Tome | tome | <!-- grant: sys6-512K tome -->273,982 B (arithmetic: no Tome is in the Mac sample) |
@@ -4918,7 +4918,7 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->200,690 B (arithmetic) |
 | message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->253,182 B (arithmetic) |
 | `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->241,502 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-2,326 B** (below 0: read in pieces there, never held whole) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-2,386 B** (below 0: read in pieces there, never held whole) |
 
 A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
@@ -4934,7 +4934,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->229,726 B there instead of <!-- grant: sys6-512K bundle -->-2,326 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->229,726 B there instead of <!-- grant: sys6-512K bundle -->-2,386 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
