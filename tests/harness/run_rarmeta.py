@@ -58,6 +58,8 @@ WANT = {
     "made-r3-notesuni.rar": (UNI.encode(), {"ONE.TXT": UNI.replace("\n", "\r")}, None),
     "made-r3-noteshp.rar": (None, {"ONE.TXT": HELLO + "\r", "TWO.TXT": ""}, PW),
     "made-r3-notesstored.rar": ((HELLO + "\r").replace("\r", "\n").encode(), READ, None),
+    "made-r3-notesppm.rar": (None, {"P1.TXT": "", "P2.TXT": HELLO + "\r",
+                                    "P3.TXT": "plain secret note\r"}, None),
     "made-r3-notesvol.part1.rar": (None, {"BIG.BIN": HELLO + "\r", "ONE.TXT": ""}, None),
     "made-r3-cmthp.rar": (b"plain secret note\n", {"ONE.TXT": ""}, PW),
     "made-r5-cmtuni.rar": (UNI.encode(), {"ONE.TXT": ""}, None),
@@ -159,6 +161,19 @@ def short(cli, path, pw, tmp):
     return lost, None
 
 
+def crowded(cli, path, tmp):
+    """PPMd short of its memory leaves a comment's: none is lost at any."""
+    whole = 0
+    for kb in range(600, 1200, 12):
+        out = tempfile.mkdtemp(dir=tmp)
+        r = subprocess.run([cli, "x", "--budget", str(kb * 1024), "-o", out, path],
+                           capture_output=True, timeout=120)
+        whole += r.returncode == 0
+        if r.returncode == 0 and b"comment could not be read" in r.stderr:
+            return "%d KB" % kb
+    return None if whole > 20 else "only %d sizes were enough" % whole
+
+
 def damaged(cli, path, tmp):
     """The first file's comment with a byte changed: the file, and a word."""
     b = bytearray(open(path, "rb").read())
@@ -242,6 +257,11 @@ def main():
             bad = damaged(cli, path, tmp)
             if bad:
                 fail("a damaged comment: %s" % bad)
+        path = os.path.join(FIX, "made-r3-notesppm.rar")
+        if os.path.exists(path):
+            bad = crowded(cli, path, tmp)
+            if bad:
+                fail("PPMd leaves a comment no room: %s" % bad)
         if not have:
             print("run_rarmeta: SKIP, none of its archives here")
             return 77

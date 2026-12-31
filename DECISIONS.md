@@ -32336,8 +32336,12 @@ measured, by packing one text both ways and taking the difference
 **A solid archive's comments** each need a decoder of their own while the chain's
 waits: 4 KB of window and the method's tables. **One that cannot be read is told of at
 the end** (the maintainer), "TWO.TXT: comment could not be read", for want of memory
-or damage alike, and the file comes out. Not taken: PPMd leaving 16 KB of its arena
-for them, which a file short of memory may need. The archive's own is "This
+or damage alike, and the file comes out. **PPMd leaves them room** (the maintainer):
+short of the memory an archive names it takes the most it can, and in a solid archive
+with comments still to come gives back what one needs, 17 KB, if that is not left.
+`made-r3-notesppm.rar` lost a comment at 40 of the 207 memory sizes its files came
+out in, and at none now; its files need 692 KB where 672 did. The headers ahead are
+read for it only there, and an archive without comments is as it was. The archive's own is "This
 archive's comment could not be saved". Resident +96 B. **Where the headers are encrypted** a comment added later has a key of its
 own, eight minutes more of a Mac Plus.
 

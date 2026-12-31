@@ -728,17 +728,37 @@ static int pp_next(RarPpm *p, UncBitIn *bi)
 
 /* The arena: what is named, or the most there is of it. Its links are longs
  * from its start and its blocks 12 bytes from its end, so both are whole
- * longs; behind it the end's mark and the joined list's head. */
+ * longs; behind it the end's mark and the joined list's head. Where it is less
+ * than named and there are comments to come, a comment's decoder has to fit
+ * beside it (the maintainer, 2026-12-31): if it does not, the arena gives up
+ * that much and no more, since a file may fail for want of it. */
+static uint8_t *pp_most(RarLz *z, uint32_t n)
+{
+    return (uint8_t *)unc_alloc(z->al, n + 2 * PP_UNIT);
+}
+
 static int pp_arena(RarLz *z, RarPpm *p, uint32_t mb)
 {
-    uint32_t want = mb << 20;
+    uint32_t want = mb << 20, spare;
+    uint8_t *q;
     if (p->mem && p->named == want && !p->tight) return UNC_OK;
     unc_free(z->al, p->mem);
     p->mem = z->m3->arena = NULL;
     p->named = want;
     for (p->size = want; p->size >= PP_LEAST; ) {
-        p->mem = (uint8_t *)unc_alloc(z->al, p->size + 2 * PP_UNIT);
+        p->mem = pp_most(z, p->size);
         if (p->mem) {
+            if (p->size != want && z->spare && (spare = z->spare(z->host)) != 0) {
+                q = (uint8_t *)unc_alloc(z->al, spare);
+                unc_free(z->al, q);
+                if (!q && p->size >= PP_LEAST + spare) {
+                    unc_free(z->al, p->mem);
+                    q = pp_most(z, p->size - spare);
+                    if (q) p->size -= spare;
+                    p->mem = q ? q : pp_most(z, p->size);
+                    if (!p->mem) break;
+                }
+            }
             z->m3->arena = p->mem;
             p->tight = p->size != want;
             return UNC_OK;

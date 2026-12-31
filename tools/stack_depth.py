@@ -196,6 +196,8 @@ CLASSES = {
              "unc_peek.c:ph_read", SH + "macextract_mac.c:fio_read"],
     "seek": ["unc_segment.c:seg_seek", "unc_peek.c:pw_seek",
              "unc_peek.c:ph_seek", SH + "macextract_mac.c:fio_seek"],
+    # what RAR's comments need, asked by its PPMd
+    "spare": ["fmt_rar.c:rar_spare"],
     "tell": ["unc_segment.c:seg_tell", "unc_peek.c:pw_tell",
              "unc_peek.c:ph_tell", SH + "macextract_mac.c:fio_tell"],
     "size": ["unc_segment.c:seg_size", "unc_peek.c:pw_size",

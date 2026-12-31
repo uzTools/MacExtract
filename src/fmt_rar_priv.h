@@ -183,6 +183,10 @@ typedef struct RarLz {
     Rar3     *m3;
     Rar5     *m5;
     RarFilter *f;               /* RAR_FILTERS of them */
+    /* What a comment further on needs beside a solid chain's decoder, 0 with
+     * none: asked only where memory is short (fmt_rar_ppm.c, pp_arena). */
+    uint32_t (*spare)(void *host);
+    void     *host;
 } RarLz;
 
 /* Decode until at least `goal` of the chain's bytes are out (never past

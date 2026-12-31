@@ -59,6 +59,9 @@ typedef struct Rar {
     RarMain  m;
     UncIO    pio;               /* the packed bytes, whole and in clear */
     uint32_t left;              /* ...of this piece, not read yet */
+    uint32_t stop;              /* ...and where it ends */
+    uint32_t spared;            /* rar_spare's answer, and that it was asked */
+    uint8_t  asked;
     uint8_t  more;              /* ...and the next part has another */
     uint8_t  keyed;             /* 1: a password; 2: and it was right */
     uint8_t  chain;             /* a solid chain has begun */
@@ -475,6 +478,7 @@ static int rar_turn(Rar *r)
     if (err != UNC_OK)
         return r->lost = err == UNC_ERR_IO ? err : UNC_ERR_CORRUPT;
     r->left = e->pack;
+    r->stop = e->at + e->pack;
     r->more = e->flags & RAR_AFTER;
     r->sum = e->sum;
     for (i = 0; i < 32; i++) r->hash[i] = e->hash[i];
@@ -594,6 +598,7 @@ static int rar_start(Rar *r, const RarMember *e)
         r->left = r->size - e->at;      /* cut short, and in no other part */
         r->more = 0;
     }
+    r->stop = e->at + r->left;
     for (i = 0; i < 32; i++) r->hash[i] = e->hash[i];
     r->crypt = !(e->flags & RAR_CRYPT) ? RARC_NONE
                : rar_method(e) < 29 ? RARC_OLD : RARC_AES;
@@ -1192,6 +1197,32 @@ static void rar_empty(RarLz *z)
     z->cap = 0;
 }
 
+/* What the comments behind the member in hand need of memory, one at a time:
+ * the largest one's window and RAR 3's tables. Called in the middle of a
+ * member, whose place is taken again. Only a solid chain is held meanwhile. */
+static uint32_t rar_spare(void *host)
+{
+    Rar *r = (Rar *)host;
+    RarMember *e = &r->ahead;
+    uint32_t at = r->at, next, need = RAR_WIN_MIN, any = 0;
+
+    if (r->asked || !(r->m.flags & RAR_SOLID))
+        return r->spared;
+    r->asked = 1;
+    while (rar_find(r, at, e, NULL, &next, 1) == UNC_OK) {
+        if (e->meta && !e->huge && e->size && e->size <= 0xFFFFu) {
+            any = 1;
+            while (need < e->size) need <<= 1;
+        }
+        at = next;
+    }
+    if (any)
+        r->spared = need + (uint32_t)(sizeof(RarLz) + sizeof(Rar3)) +
+                    RAR_FILTERS * (uint32_t)sizeof(RarFilter) + 256u;
+    (void)rar_seek(r, r->stop - r->left);
+    return r->spared;
+}
+
 /* The comment of the member in hand, for its Get Info: bare text behind the
  * name (1.4), a block there (up to 2.x), or a member of its own behind it (3
  * and 4). A solid chain's decoder is put aside for it, and memory for a
@@ -1443,6 +1474,8 @@ int unc_rar_extract(UncCtx *c)
     r->pio.ctx = r;
     r->pio.read = rar_pull;
     r->z.al = c->al;
+    r->z.spare = rar_spare;
+    r->z.host = r;
     r->iobuf = (uint8_t *)unc_alloc(c->al, UNC_IOBUF);
     err = r->iobuf ? rar_walk(r) : UNC_ERR_MEM;
     rar_empty(&r->z);
