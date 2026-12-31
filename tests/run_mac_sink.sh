@@ -37,7 +37,8 @@ FIXTURES="derived-ASCbeep.sit derived-apple.art.sit alpha401.cpt \
           derived-BootTime.cpt derived-DigSim_RAM_Circuit.cpt \
           derived-MUSFMT10.ZIP ddtf-dd377ad.dd derived-800saywhat301j.sit \
           synth-sit14.sit synth-sqp-forks.pkg \
-          synth-exo-zip-implode.zip mar-wild-mar020.mar \
+          synth-exo-zip-implode.zip synth-exo-zip-deflate64.zip \
+          synth-exo-zip-bzip2.zip mar-wild-mar020.mar \
           synth-mar-single.mac tome-wild-install7 synth-as-meta.as"
 
 # `synth-as-meta.as` was added 2026-12-24: a bundle-bit file whose resource

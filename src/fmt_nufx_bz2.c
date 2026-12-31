@@ -23,7 +23,8 @@
  * them; nothing since does, and rNums is a table of 512 numbers) is
  * UNC_ERR_UNSUPPORTED; the whole inverse-BWT vector is held (4 bytes a
  * symbol, up to 3,600,000 B at level 9), where libbz2's "small" mode
- * needs less, and an allocation that fails is the entry's UNC_ERR_MEM.
+ * needs less, but never more than the entry's own bytes can fill, and an
+ * allocation that fails is the entry's UNC_ERR_MEM.
  *
  * Harness: tests/harness/run_shrinkit.py
  *
@@ -77,6 +78,15 @@ static int32_t bz_bits(BzState *s, int n)
     }
     s->nbits -= n;
     return (int32_t)((s->bits >> s->nbits) & ((1u << n) - 1u));
+}
+
+/* The two walks of a block read no input, and one of 900,000 symbols is the
+ * better part of a minute on a 68000: progress is told every 1,024. */
+static int bz_tick(BzState *s, uint32_t i)
+{
+    if ((i & 1023u) || !s->in->ps) return UNC_OK;
+    s->in->ps->since_tick = UNC_PROGRESS_STEP;
+    return unc_progress_add(s->in->ps, 0);
 }
 
 static uint32_t bz_crc(const BzState *s, uint32_t crc, uint8_t b)
@@ -168,6 +178,10 @@ int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
     level = bz_bits(s, 8) - '0';
     if (level < 1 || level > 9) { err = UNC_ERR_CORRUPT; goto out; }
     nmax = 100000u * (uint32_t)level;
+    /* A block holds at most five symbols for four bytes out (the first
+     * run-length pass: four equal bytes and a count of none). */
+    if (total < 720000u && total + total / 4u + 16u < nmax)
+        nmax = total + total / 4u + 16u;
     tt = (uint32_t *)unc_alloc(al, nmax * 4u);
     if (!tt) { err = UNC_ERR_MEM; goto out; }
 
@@ -321,6 +335,7 @@ int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
         for (i = 1; i <= 256; i++) s->cftab[i] += s->cftab[i - 1];
         for (i = 0; i < (int)nblock; i++) {
             uint8_t uc = (uint8_t)(tt[i] & 0xff);
+            if ((err = bz_tick(s, (uint32_t)i)) != UNC_OK) goto out;
             tt[s->cftab[uc]] |= (uint32_t)i << 8;
             s->cftab[uc]++;
         }
@@ -337,6 +352,7 @@ int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
             while (left > 0) {
                 uint32_t b8;
                 uint32_t reps = 1;
+                if ((err = bz_tick(s, left)) != UNC_OK) goto out;
                 if (tpos >= nmax) { err = UNC_ERR_CORRUPT; goto out; }
                 tpos = tt[tpos];
                 b8 = tpos & 0xff;

@@ -9,7 +9,8 @@ or fixed input mtime, tar --sort=name --mtime/--owner/--group pinned,
 zip -X with a sorted file list.
 
 Usage: synth_exo.py --kind <name> -o <output>
-Kinds: zip-deflate, zip-store, tar, gz, gz-named, Z, tar-Z
+Kinds: zip-deflate, zip-store, zip-deflate64, zip-bzip2 (7-Zip),
+        tar, gz, gz-named, Z, tar-Z
 Provenance in SOURCES.md: synthetic:tools/synth_exo.py --kind K
 """
 import argparse, os, random, shutil, subprocess, sys, tempfile
@@ -60,6 +61,20 @@ def main():
         if args.kind in ("zip-deflate", "zip-store"):
             level = "-9" if args.kind == "zip-deflate" else "-0"
             run(["zip", "-r", "-X", "-q", level, arc + ".zip"] + paths, tree)
+            shutil.move(arc + ".zip", out)
+        elif args.kind in ("zip-deflate64", "zip-bzip2"):
+            # Info-ZIP writes no Deflate64; 7-Zip writes both. What makes a
+            # Deflate64 stream more than a deflate one is a match longer
+            # than 258 bytes and one from past 32 KB: far.dat has each.
+            if args.kind == "zip-deflate64":
+                far = bytes(rng.randrange(256) for _ in range(50000))
+                with open(os.path.join(tree, "bin", "far.dat"), "wb") as f:
+                    f.write(far + b"q" * 40000 + far[:12000])
+                for p in ("bin/far.dat", "bin"):
+                    run(["touch", "-t", MTIME, os.path.join(tree, p)], tmp)
+            m = "Deflate64" if args.kind == "zip-deflate64" else "BZip2"
+            run(["7z", "a", "-tzip", "-mm=" + m, "-mx=9", "-mtc=off",
+                 "-mta=off", "-mtm=off", "-mmt=1", arc + ".zip"] + paths, tree)
             shutil.move(arc + ".zip", out)
         elif args.kind == "tar":
             run(["tar", "--format=ustar", "--sort=name", "--owner=0",

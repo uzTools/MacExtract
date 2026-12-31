@@ -323,7 +323,9 @@ def check_zip_methods(probe, problems, tmp):
     import zipfile
     n = 0
     seen = 0
-    for path in sorted(glob.glob(os.path.join(ROOT, "fixtures", "*"))):
+    aes = os.path.join(tmp, "methods-aes.zip")
+    synth("zip-aes", aes, "secret")
+    for path in [aes] + sorted(glob.glob(os.path.join(ROOT, "fixtures", "*"))):
         if not os.path.isfile(path):
             continue
         with open(path, "rb") as f:
@@ -333,7 +335,9 @@ def check_zip_methods(probe, problems, tmp):
             with zipfile.ZipFile(path) as z:
                 want = 0
                 for i in z.infolist():
-                    want |= 1 << (i.compress_type & 15)
+                    # An AES record (99) hides its method: every one.
+                    want |= (0x7FFF if i.compress_type == 99
+                             else 1 << (i.compress_type & 15))
         except Exception:
             continue
         out = subprocess.run([probe, "--methods", path], capture_output=True,
@@ -352,11 +356,11 @@ def check_zip_methods(probe, problems, tmp):
             problems.append("zip methods: %s says %s, unc_archive_encrypted "
                             "%s" % (os.path.basename(path), out[1:2],
                                     enc[:1]))
-    # The corpus must name Shrink, Reduce and Implode, or this cannot fail
-    # on the three bits the release acts on.
-    if seen & 0x7E != 0x7E:
+    # The corpus must name every method the release keeps an image for, or
+    # this cannot fail on their bits.
+    if seen & 0x127E != 0x127E:
         problems.append("zip methods: the corpus names methods %x, which "
-                        "leaves Shrink, Reduce or Implode unchecked" % seen)
+                        "leaves one of 1 to 6, 9 and 12 unchecked" % seen)
     span = os.path.join(tmp, "methods-span.zip")
     payload = os.path.join(tmp, "methods-payload.bin")
     with open(payload, "wb") as f:

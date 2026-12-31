@@ -43,6 +43,7 @@ below it. Per-format detail is under *Table notes*.
 - Implode: zip method 6, PKZIP 1.x
 - Shrink: zip method 1, PKZIP 0.9x and 1.x
 - Reduce: zip methods 2–5, PKZIP 0.9x
+- Deflate64 and bzip2: zip methods 9 and 12
 - What the zip pair claims, and what it costs
 - Overlays: what the application ships, and what it costs
 - Resident memory, stack and launch (Mac target)
@@ -79,7 +80,7 @@ below it. Per-format detail is under *Table notes*.
 | Compact Pro (.cpt) | extract | RLE, LZH+RLE; **encrypted entries decrypted** (*Compact Pro's cipher*, below); the archive **comment** saved | 108 fixtures | 24 KB | full |
 | StuffIt classic (.sit) | extract | 0 store, 1 RLE90*, 2 LZW, 3 Huffman, 5 LZAH, 6 fixed Huffman‡, 8 MW, 13 LZSS+Huffman, 14 (*Method 14*, below: Aladdin's installer payloads, `ST65`, 7.0.3's a fixture, 5.5's outside the corpus); **encrypted forks decrypted** (StuffItDES, 'MKey' — *Encryption*, below); **all five 2.0 Optimizers undone** — `Sound 1`, `Photoshop 1`, `Text 1` exactly, `MacPaint 1` and `JPEG Lossy` as valid documents, the latter byte-exact against 2.0.1's own restore (*What an Optimizer did to the fork*, below) | 229 fixtures‡‡ | 8–76 KB‖ | full |
 | StuffIt 5 (.sit) | extract | 0, 13, **14** (*Method 14*, below), 15 Arsenic; **encrypted forks decrypted** (RC4 under MD5(password)) | 32 fixtures + 1 synthetic (`synth-sit14.sit`, the only method 14 in a StuffIt 5 archive here) | 0.13–2.03 MB† | 24 of 32 fixtures extract FULLY; the rest refuse per entry |
-| Zip | extract | store, **Shrink** (1), **Reduce** (2–5), **Implode** (6, PKZIP 1.x), deflate (*Shrink*, *Reduce*, *Implode*, below); **PKWARE's cipher and WinZip's AES** (128/192/256); other methods and PKWARE strong encryption are per-entry errors; the archive **comment** saved (*The archive comment*, below); the **Macintosh extra fields** — type, creator, Finder flags, dates off Info-ZIP's `0x334d` and ZipIt's `0x2705`/`0x2805`, both forks and the leaf name out of a ZipIt `0x2605` entry (*Zip's Macintosh extra fields*, below); **Mac OS X's `__MACOSX/…/._name` sidecars** put back on their files, no `__MACOSX` folder (DECISIONS.md 2026-10-17, *the sidecars Mac OS X left beside the file*), Spotlight comment included, as UTF-8 (DECISIONS.md 2026-10-18, *the comment Spotlight kept*); **a zip behind a self-extractor** recognised from the end-of-central-directory scan (*What the zip pair claims, and what it costs*, below) | 17 fixtures: 4 wild Reduce (5 entries, deark's — *Reduce*); 3 wild Shrink (42 entries, `unar` 29, deark 13 — *Shrink*); 3 PKZIP 1.x, 19 Implode entries (`unar` 11, deark 8), one of them **`pkz101.exe`**, PKZIP 1.01's own distribution (*Implode*); 3 synthetic; and 3 carrying the Macintosh extra fields — `rexnebular_1_0_0.zip` (MacZip, 29.7 MB, type/creator and Finder flags graded on all 22 entries, dates on none), `MrTs_Paint_Folder.zip` and `NPWritersKit.zip` (ZipIt), with seven more as specimens (*Zip's Macintosh extra fields*, *ZipIt's own archives*) | 12–54 KB¶ | full |
+| Zip | extract | store, **Shrink** (1), **Reduce** (2–5), **Implode** (6, PKZIP 1.x), deflate, **Deflate64** (9) and **bzip2** (12) (*Shrink*, *Reduce*, *Implode*, *Deflate64 and bzip2*, below); **PKWARE's cipher and WinZip's AES** (128/192/256); other methods and PKWARE strong encryption are per-entry errors; the archive **comment** saved (*The archive comment*, below); the **Macintosh extra fields** — type, creator, Finder flags, dates off Info-ZIP's `0x334d` and ZipIt's `0x2705`/`0x2805`, both forks and the leaf name out of a ZipIt `0x2605` entry (*Zip's Macintosh extra fields*, below); **Mac OS X's `__MACOSX/…/._name` sidecars** put back on their files, no `__MACOSX` folder (DECISIONS.md 2026-10-17, *the sidecars Mac OS X left beside the file*), Spotlight comment included, as UTF-8 (DECISIONS.md 2026-10-18, *the comment Spotlight kept*); **a zip behind a self-extractor** recognised from the end-of-central-directory scan (*What the zip pair claims, and what it costs*, below) | 19 fixtures: 2 written by 7-Zip (*Deflate64 and bzip2*); 4 wild Reduce (5 entries, deark's — *Reduce*); 3 wild Shrink (42 entries, `unar` 29, deark 13 — *Shrink*); 3 PKZIP 1.x, 19 Implode entries (`unar` 11, deark 8), one of them **`pkz101.exe`**, PKZIP 1.01's own distribution (*Implode*); 3 synthetic; and 3 carrying the Macintosh extra fields — `rexnebular_1_0_0.zip` (MacZip, 29.7 MB, type/creator and Finder flags graded on all 22 entries, dates on none), `MrTs_Paint_Folder.zip` and `NPWritersKit.zip` (ZipIt), with seven more as specimens (*Zip's Macintosh extra fields*, *ZipIt's own archives*) | 12–54 KB¶ | full |
 | Gzip | extract | deflate | 3 fixtures, + 11 MacGzip 1.1.3 specimens, both forks through MacBinary (TESTING.md, *MacGzip's own output*) | 51 KB | full |
 | Unix compress (.Z) | extract | LZW ≤16 bit | 4 fixtures | 219 KB§ | full |
 | Tar (ustar/v7) | extract | — (links reported unsupported); a pax `path` record or GNU tar's 'L' member names the member after it in full (*Name limits*); bsdtar's `._name` sidecar put on the member after it, Spotlight comment included; a pax `comment` marked UTF-8; a pax `g` header's mtime and comment on every member after it | 3 fixtures (2 real 1990 v7 tars) + unit tests | 8 KB | full |
@@ -2352,7 +2353,7 @@ decoder, `src/fmt_sqp_probe.c` the sniffer, `tests/harness/run_sqp.py` the suite
 (TESTING.md, *AppleLink packages: SqueezePlay*). Every LZW fork is a Unix
 `compress` code stream, decoded identically by **`gzip`** (*The codec*).
 The sniffer answers
-*AppleLink package* for **exactly the 7 of 1,158 corpus files that are
+*AppleLink package* for **exactly the 7 of 1,160 corpus files that are
 packages and for nothing else** (re-measured 2026-12-31 with RAR's
 probes in the sniffer; no file's answer changed but its own 65), a sweep
 that can fail both ways (BLOCKERS.md).
@@ -2766,7 +2767,7 @@ resource fork. No copy of that version or of a file it wrote is known.
 bytes in one small file, 91 go unnoticed. A cut is always refused.
 
 **The probe** is a sentence of 54 bytes, at 0 or behind a library's first
-eight. It claims the five files above and no other of 1,158 corpus files or
+eight. It claims the five files above and no other of 1,160 corpus files or
 17,699 others (`reference/`, the specimen cache, this tree, `/usr/share/doc`;
 2026-12-29). MacStamp's census of 143,723 files holds none of either type.
 
@@ -2811,7 +2812,7 @@ two whose window is 256 KB, which it refuses entry by entry.
 437 where 850 has no such letter. RAR's own `/` is a separator but in a name a
 Macintosh gave.
 
-**The probes** claim the 65 RAR files among 1,158 and, of 87,461 others
+**The probes** claim the 65 RAR files among 1,160 and, of 87,461 others
 (`reference/`, the specimen cache, this tree, `/usr`), only the RARs kept there
 (2026-12-30).
 
@@ -2928,7 +2929,7 @@ that grows with the output*): the ring starts at 4 KB and doubles to the
 ~8,392 B (was 69,816), a 9.9 KB payload 28,872 B, and a 191 KB one 102,600 B
 (both buffers live across the last grow). A `.mar.lz4` is named by the
 envelope peek and its layer keeps only `ovl_lz4`, `ovl_mar`, the sniffer and the
-shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->243,498 B at System 6.0.8 /
+shared images they call (*What each format is granted*), granted <!-- grant: sys6-512K lz4 mar sniff -->243,486 B at System 6.0.8 /
 512 KB — room to spare; an LZ4 frame the peek cannot name keeps the whole
 bundle, leaving 65,712 B there, which now fits any payload under ~32 KB and
 refuses a larger one per entry (it was a flat 69,816 B, refused for all).
@@ -3019,7 +3020,7 @@ every stream ends with its output complete and no bit left; 1,030 forks
 equal deark's, 3 differ where deark's distance widens one position early,
 168 deark cannot decode; 161 installed files equal resource for resource,
 6 installed from another release, 2 differ in `sysz` and MacTCP's `DRVR` 22
-and `ctrp` 130 (not looked at). No other of the 1,158 corpus files sniffs
+and `ctrp` 130 (not looked at). No other of the 1,160 corpus files sniffs
 differently, nor any of 6,009 other files (`reference/`, this tree, the
 specimen cache); none of 5,639 non-archives is a Tome.
 
@@ -3267,7 +3268,7 @@ Archives written and read back by libNeoAppleArchive; StuffIt X, the three
 RAR signatures, Cabinet, Zoo, ARJ and lzip headers identified by deark;
 Zstandard and lrzip on their published magics; and `synth-os9-rar.rar`.
 **No fixture changes format in
-1,158 corpus files**: each manifest's fixture sniffs as its oracle names it,
+1,160 corpus files**: each manifest's fixture sniffs as its oracle names it,
 and the only one that went to `unknown` is that RAR. The CLI before the
 change fails 52 of the 97 checks (TESTING.md, *Archives this engine does
 not have*).
@@ -3644,7 +3645,7 @@ other piece.
 
 ## Hardening
 
-- Differential: 1,041 fixtures byte-exact against `unar` manifests (both
+- Differential: 1,043 fixtures byte-exact against `unar` manifests (both
   forks + type/creator + Finder flags), `./ci.sh`; the DiskDoubler corpus's
   manifests are built from the files it was made from rather than from a
   decoder (TESTING.md). `run_diff.py` prints the number it ran, plus two
@@ -4000,6 +4001,37 @@ Apple's update is installed by the guest (`sitzip.py --carbonlib`).
 | all three ZipIt fields | **nine archives ZipIt itself wrote** (*ZipIt's own archives*, below): 119 entries, type, creator, Finder flags and fork lengths agreeing with `lsar`, 113 forks byte-identical to `unar`; two are fixtures (`MrTs_Paint_Folder.zip`, `NPWritersKit.zip`) graded by `run_diff.py`, seven specimens by `tests/harness/run_zipit.py` |
 | `0x2605` both forks | `NPWritersKit.zip`'s entry, 150,016 B of data fork and 323 B of resource fork, byte-identical to `unar` every `ci.sh` run; and extracting the same MacBinary FIXTURE standalone — byte-identical — with `unar` agreeing on the wrapper (`cdev/altw`, 31,714 B) |
 | `0x334d`'s three dates | **nothing, and nothing here can**: the two reference implementations disagree on `CrGMTOffs`'s sign (above), so a second implementation is not an oracle for this field. Declared ungraded in the fixture's manifest and printed by `run_diff.py` every run |
+
+### MacZip's two records a file
+
+**Claim (Info-ZIP's Zip 3.0 source; measured on `dd37.zip`, which MacZip
+wrote).** MacZip writes a file's resource fork as a second record,
+`XtraStuf.mac/` + the path, after the data fork's; a file with a resource
+fork alone, a folder's `Icon\r` among them, has only that one
+(`macos/source/pathname.c`, `recurse.c`). Until 2026-12-31 each came out as a
+file of its own in an `XtraStuf.mac` folder, and the file had no resource fork.
+
+**Now** they are one file, encrypted ones too, in any order
+(`src/unc_sidecar.c`). Where the directory does not fit in memory they still
+come out apart, as Mac OS X's sidecars do.
+
+**The attribute record is read at any length** since the same day. It holds
+the file's whole path and its comment; past 256 bytes of extra fields, all of
+it was lost: flags, position, comment and dates.
+
+| what a zip keeps | MacZip | ZipIt | Mac OS X's Finder |
+|---|---|---|---|
+| both forks, type, creator, Finder flags | ✅ | ✅ | ✅ |
+| a file's icon position | ✅ | MacBinary entries only | ✅ |
+| the lock | ✅ | not measured | not measured |
+| a folder's flags | ✅ | ZipIt 2 | ✅ |
+| a folder's window, view and scroll | ✅ | not in the format | ✅ |
+| a custom icon (`Icon\r` and the folder's flag) | ✅ | ✅ | ✅ |
+| Get Info comment | ✅ | ZipIt 1.4 writes none | the Spotlight one |
+
+Everything marked is put back. Read off the volume for MacZip's
+(`metarun.py`, System 6.0.8 and 7.0.1: 0 values wrong; the comments on
+7.0.1, where the volume keeps them, a folder's among them).
 
 ### ZipIt's own archives
 
@@ -4548,6 +4580,23 @@ figure (current ones: *Three configurations, one tree*).
 | peak heap per Reduce ENTRY | **8,448 B** of follower sets (256 sets of up to 32 bytes plus a count each), a constant kept on purpose: the window is the zip reader's own output buffer, and the entry peaks at **21.8–21.9 KB**, under deflate's and Shrink's. The sets use a median of 359 of their 8,192 value slots over the 2,379 entries, at most 7,936 (DECISIONS.md 2026-10-11, *Reduce comes in*) |
 | stack | `unc_reduce_decode` an **88 B** frame; the chain `unc_zip_extract` (1,464) → `zip_decode` (56) → `unc_reduce_decode` → `zip_put` (0) → `exo_emit` (32) **1,640 B**, under Shrink's 1,672 and the Implode probe's 1,896 (*Stack*) |
 
+## Deflate64 and bzip2: zip methods 9 and 12
+
+**Read since 2026-12-31** by the two decoders ShrinkIt's threads had
+(`src/fmt_nufx_defl.c`, `src/fmt_nufx_bz2.c`), in ShrinkIt's image
+(DECISIONS.md, *two zip methods ShrinkIt had already paid for*).
+
+| | |
+|---|---|
+| Deflate64 beside deflate | a 64 KB window, two more distances, and the last length code read as 3 + 16 bits (source: `reference/deark/src/fmtutil-lzh.c`) |
+| peak RAM, Deflate64 | the entry's size rounded up to a power of two, 64 KB at most: 83,400 B on the emulated 1 MB Mac Plus (`synth-exo-zip-deflate64.zip`) |
+| peak RAM, bzip2 | 5 B a byte of the entry up to 720,000, then 3.6 MB; a 170,000 B file needs about 873 KB (measured in qemu-m68k), 55,201 B for `synth-exo-zip-bzip2.zip` |
+| 68000 instructions, one 170,000 B text | deflate 4.7 million, Deflate64 13.3, bzip2 31.7. Not cycles, and not timed |
+| graded by | 7-Zip, whose archives of known files they are, and `unar` (`tests/harness/run_zipnew.py`) |
+
+**No archive from PKZIP, WinZip or Windows is here**, and none made for a
+Macintosh is known to use either.
+
 ## What the zip pair claims, and what it costs
 
 **Measured 2026-10-05.** A zip behind a self-extracting stub is recognised
@@ -4798,8 +4847,8 @@ one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
 2026-09-27.
 
-The bundle is **253,208 B** — the 67 images sum to 341,701 B, so
-packing saves **88,493 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
+The bundle is **253,900 B** — the 67 images sum to 342,815 B, so
+packing saves **88,915 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
 directory (4 B and 12 an image) paid. The decoders are packed one by one, what
 runs before the format is known is not (`tools/overlay/mkbundle.py`; DECISIONS.md
 2026-12-29, *the decoders packed in the bundle*). The
@@ -4911,14 +4960,14 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Apple Backup | abk | <!-- grant: sys6-512K abk -->278,658 B (arithmetic: no Apple Backup set is in the Mac sample) |
 | Installer Tome | tome | <!-- grant: sys6-512K tome -->273,790 B (arithmetic: no Tome is in the Mac sample) |
 | StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- grant: sys6-512K stuffit sitdec crypt cryptdes -->**261,618 B** (measured), and <!-- grant: sys6-512K sit5 sitdec -->**266,590 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->243,858 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**248,990 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->253,890 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**229,522 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**243,498 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**226,950 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->228,418 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**219,050 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->228,006 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->228,398 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->229,866 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->225,190 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->228,298 B for btoa (arithmetic) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip and/or cryptaes as the directory says, and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->242,930 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**248,062 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->252,962 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**229,510 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**243,486 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**226,938 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->228,406 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**219,038 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->227,994 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->228,386 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->229,854 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->225,178 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->228,286 B for btoa (arithmetic) |
 | MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- grant: sys6-512K text uub64 -->266,586 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->200,482 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->200,462 B (arithmetic) |
 | message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->252,990 B (arithmetic) |
-| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->241,294 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-4,642 B** (below 0: read in pieces there, never held whole) |
+| `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->241,274 B (arithmetic) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-5,334 B** (below 0: read in pieces there, never held whole) |
 
 A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
@@ -4934,7 +4983,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->229,522 B there instead of <!-- grant: sys6-512K bundle -->-4,642 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->229,510 B there instead of <!-- grant: sys6-512K bundle -->-5,334 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
@@ -7003,7 +7052,7 @@ StuffIt Engine to work with this archive."*
 | System 7 conveniences | drag-and-drop of files, folders and whole disks; watch folders; background expansion; Apple events | an archive dropped on the application's icon opens it, whatever its type (System 7 and later, measured: DECISIONS.md 2026-08-31, *the drop the Finder does not make*); otherwise Standard File, one archive at a time; no watch folders, background expansion or Apple events |
 | Self-mounting disk images (`.img`, `.smi`) | **no, read from its own files 2026-10-11**: the `open` 128 resource lists the 21 types it accepts (`SIT!`, `SITD`, `PACT`, `HBSF`, `TEXT`, five segment types, `SPSV`, `mArc`, `m@rc`, `ZIVU`, `ZIVM`, `Gzip`, `pZIP`, `ZIP `, `fold`, `disk`, `****`) and none is a disk image; no disk-image string occurs in the application or its documents. Not run on a `.img` | no — disk images are out of scope (OPEN_ITEMS.md, Part 1) |
 | StuffIt Deluxe 2.0's Optimizers and ciphers | **measured 2026-10-11**: `Text 1` extracts, byte-identical to this engine's; the other four Optimizers and all five ciphers are refused with *"Unable to decompress some items due to use of optimizers."* | all ten (*StuffIt 2.0's pluggable modules*, above) |
-| Verification | none published | 1,041 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
+| Verification | none published | 1,043 fixtures byte-exact against `unar`/`macunpack` — bar the three uuencode fixtures, which `unar` cannot read at all: one is its generator's input with `hexbin` agreeing, and the two wild ones are graded by `hexbin` and by the CRCs of the archive one of them decodes to |
 | Licence | free, closed | free, 0BSD; zlib's inflate and the few files NOTICE lists are their owners' |
 | Memory partition | **512 KB preferred, 384 KB minimum** (`SIZE` (-1), measured 2026-08-29; BLOCKERS.md) | 2,048 KB preferred, 400 KB minimum (`SIZE` (-1) of `dist/MacExtract.bin`, re-read 2026-10-25); engine peak heap per format in the matrix above |
 

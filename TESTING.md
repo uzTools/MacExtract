@@ -2006,6 +2006,31 @@ WIDENED and the probe ORDER inverted are caught only by lane 5
 - **No Macintosh**: the decoder reaches it through `ovl_exo`, checked by
   `run_tiers.py --check-images` and the tier sweeps.
 
+## Deflate64 and bzip2 in a zip (`tests/harness/run_zipnew.py`, in `ci.sh`)
+
+7-Zip packs seven files whose bytes are known, each there for a shape (its
+docstring); the grade is those bytes, and `unar` reads the same archives. At
+several levels, under ZipCrypto and both AES lengths, in parts, and with a bit
+turned at forty places a method: 80 of 80 refused, no other file lost.
+`--selfcheck` must hear a wrong byte.
+
+**What it cannot see**: another writer's Deflate64; the Macintosh, whose
+release plan is `tests/run_overlay_host.sh`'s (a mutation drops method 9 from
+the mask and must be caught) and `tools/run_crypt.py`'s; speed.
+
+## MacZip's archives (`tests/harness/run_maczip.py`, in `ci.sh`)
+
+`tools/synth_maczip.py` writes one from Info-ZIP's source, and what comes out
+is held to its input: both forks, FInfo or DInfo, FXInfo or DXInfo, lock,
+comment, dates; in clear, encrypted, reversed, and with one resource fork
+damaged. `dd37.zip`, MacZip's own, is read where the cache has it.
+`--selfcheck` changes seven properties and must hear each; the CLI before
+2026-12-31 fails 9 checks. `tools/vmac/metarun.py` runs the same archive
+through the application and reads the volume.
+
+**What it cannot see**: what MacZip writes beyond that one archive and what
+its source says; an archive whose directory does not fit in memory.
+
 ## Large zips (`tests/harness/run_ziplarge.py`, in `ci.sh`)
 
 A zip counts its entries in 16 bits; past 65,535 the count lives in a
@@ -5063,7 +5088,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,158 files, and the
+- **Any file it is not handed**: the corpus is 1,160 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

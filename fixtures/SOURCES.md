@@ -1150,7 +1150,9 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | synth-exo-gz.gz | 78773b077a911bfe6f73f2c83aab4062f9691d411f9b7a011a7be5bdab6d1498 | 81 | synthetic:tools/synth_exo.py --kind gz |
 | synth-exo-tar-Z.tar.Z | ef13c8a0dc3d1ffb378c33d7acce5272547ea3d5875b4b8289a10a96eb5cb9f9 | 5476 | synthetic:tools/synth_exo.py --kind tar-Z |
 | synth-exo-tar.tar | 5dc48193652cd26ca6920a3154e9a83c6f62ea13ca00df8bccda905e722b4abe | 20480 | synthetic:tools/synth_exo.py --kind tar |
+| synth-exo-zip-bzip2.zip | 067dc83fb82e03fd9074260f1df6bf4a27cf7d3e1258b780f799ba70883322e6 | 3852 | synthetic:tools/synth_exo.py --kind zip-bzip2 |
 | synth-exo-zip-deflate.zip | 7764dab45911f96a647ad0f250393f4648fefb21eb311013028d39845398e219 | 3713 | synthetic:tools/synth_exo.py --kind zip-deflate |
+| synth-exo-zip-deflate64.zip | 45d7a31c53a3577f4f758c39887e77681bcb2f6513b90321157921f246cac129 | 66080 | synthetic:tools/synth_exo.py --kind zip-deflate64 |
 | synth-exo-zip-implode.zip | cf7fae26f4fc84a10ddda54e82000d1223a9987b792175d31e0134395d0adcf0 | 34799 | synthetic:tools/synth_implode.py |
 | synth-exo-zip-reduce.zip | c6bbaed32158f95e211903c4f08428652aaab749627dfa45fed4158e622624c6 | 6516 | synthetic:tools/synth_reduce.py |
 | synth-exo-zip-store.zip | 41013301e866c46e0c63b5915ac0098d9fbc045f64edaeaf6bf4ac37da16df04 | 8404 | synthetic:tools/synth_exo.py --kind zip-store |

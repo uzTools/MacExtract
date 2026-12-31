@@ -22,6 +22,8 @@ zipshrink	dest	shrink-wild-BBA.zip	zip Shrink (and Implode)
 zipreduce	dest	synth-exo-zip-reduce.zip	zip Reduce 1-4 (four entries)
 zipimplode	dest	4acalc.zip	zip Implode
 zipdeflate	dest	libarchive-zip-mac-metadata.zip	zip Deflate with a Mac metadata entry
+zipdeflate64	dest	synth-exo-zip-deflate64.zip	zip Deflate64, a 64 KB window
+zipbzip2	dest	synth-exo-zip-bzip2.zip	zip bzip2
 zipsfx	dest	pkz101.exe	self-extracting zip (DOS PKZIP 1.01), Implode and Store
 lh0	dest	lhasa-maclha-l1_subdir.lzh	LZH -lh0- (stored), subfolders
 lh1	dest	lhasa-maclha-l2_lh1.lzh	LZH -lh1-

@@ -498,6 +498,36 @@ int unc_side_of(const uint8_t *s, uint32_t sn, const uint8_t *p, uint32_t pn)
 /* zip: pairing over the central directory                            */
 /* ------------------------------------------------------------------ */
 
+/* MacZip's second record for a file: "XtraStuf.mac/" and the file's whole
+ * path, holding the resource fork itself, after the one with the data fork;
+ * a file with no data fork has this one alone. Source: Info-ZIP's Zip 3.0,
+ * macos/source/pathname.c, ResourceMark and Real2RfDfFilen, and recurse.c,
+ * ProcessFiles; its UnZip pairs by the name alone (RfDfFilen2Real) and
+ * builds no folder of that name (macos.c). Zip's only: tar has no such
+ * writer. */
+static const uint8_t k_xtra[] = "XtraStuf.mac/";
+
+int unc_side_xtra(const uint8_t *p, uint32_t n)
+{
+    return n > UNC_SIDE_XTRA && side_eq(p, k_xtra, UNC_SIDE_XTRA);
+}
+
+int unc_side_zip_kind(const uint8_t *p, uint32_t n, int isdir)
+{
+    if (unc_side_xtra(p, n) ||
+        (isdir && n == UNC_SIDE_XTRA - 1 && side_eq(p, k_xtra, n)))
+        return isdir ? UNC_SIDE_DIR : UNC_SIDE_FILE;
+    return unc_side_kind(p, n, isdir);
+}
+
+static int side_zip_of(const uint8_t *s, uint32_t sn, const uint8_t *p,
+                       uint32_t pn)
+{
+    if (unc_side_xtra(s, sn))
+        return pn == sn - UNC_SIDE_XTRA && side_eq(s + UNC_SIDE_XTRA, p, pn);
+    return unc_side_of(s, sn, p, pn);
+}
+
 /* The name of the record at `r`, its trailing '/' gone, and where the
  * next record starts — or SIDE_NONE if no record is there. Source:
  * reference/notes/zip_appnote.txt 4.3.12 — 46 fixed bytes, the name's
@@ -523,7 +553,7 @@ static uint32_t side_rec_at(const uint8_t *cd, uint32_t cdsize, uint32_t r,
 
 /* A 1,024-bit filter over the leaves, so that a file nothing names a
  * sidecar for costs one test rather than a walk of the directory. A
- * sidecar's key is the leaf it names, less "._". */
+ * sidecar's key is the leaf it names, less "._" (`skip`, side_skip). */
 static uint32_t side_hash(const uint8_t *p, uint32_t n, uint32_t skip)
 {
     uint32_t h = 0, k = n;
@@ -531,6 +561,8 @@ static uint32_t side_hash(const uint8_t *p, uint32_t n, uint32_t skip)
     for (k += skip; k < n; k++) h = h * 31u + p[k];
     return h & 1023u;
 }
+
+#define side_skip(p, n) (unc_side_xtra(p, n) ? 0u : 2u)
 
 #define SIDE_SET(m, h)  ((m)[(h) >> 3] |= (uint8_t)(1u << ((h) & 7u)))
 #define SIDE_HAS(m, h)  ((m)[(h) >> 3] & (1u << ((h) & 7u)))
@@ -552,11 +584,11 @@ UncSideZip *unc_side_zip_open(UncAlloc *al, const uint8_t *cd,
             int dir, kind;
             uint32_t nx = side_rec_at(cd, cdsize, r, &p, &len, &dir);
             if (nx == SIDE_NONE) break;
-            kind = unc_side_kind(p, len, dir);
+            kind = unc_side_zip_kind(p, len, dir);
             if (kind == UNC_SIDE_FILE) {
                 found = 1;
                 if (!z) break;
-                SIDE_SET(z->sides, side_hash(p, len, 2));
+                SIDE_SET(z->sides, side_hash(p, len, side_skip(p, len)));
             } else if (kind == UNC_SIDE_NO && z) {
                 SIDE_SET(z->files, side_hash(p, len, 0));
             }
@@ -605,9 +637,9 @@ static uint32_t side_scan(UncSideZip *z, uint32_t from,
             continue;
         }
         if (r == from) break;
-        if (want ? unc_side_kind(p, n, dir) == UNC_SIDE_NO &&
-                   unc_side_of(key, kn, p, n)
-                 : !dir && unc_side_of(p, n, key, kn))
+        if (want ? unc_side_zip_kind(p, n, dir) == UNC_SIDE_NO &&
+                   side_zip_of(key, kn, p, n)
+                 : !dir && side_zip_of(p, n, key, kn))
             return r;
         acc += nx - r;
         if (acc >= UNC_PROGRESS_STEP) {
@@ -634,7 +666,7 @@ uint32_t unc_side_zip_pair(UncSideZip *z, uint32_t rel, int *isside)
 
     *isside = 0;
     if (side_rec(z, rel, &p, &n, &dir) == SIDE_NONE) return SIDE_NONE;
-    kind = unc_side_kind(p, n, dir);
+    kind = unc_side_zip_kind(p, n, dir);
     if (kind == UNC_SIDE_DIR) return SIDE_NONE;
     if (kind == UNC_SIDE_NO) {
         z->lastfile = rel;
@@ -642,12 +674,12 @@ uint32_t unc_side_zip_pair(UncSideZip *z, uint32_t rel, int *isside)
         return side_scan(z, rel, p, n, 0);
     }
     *isside = 1;
-    if (!SIDE_HAS(z->files, side_hash(p, n, 2))) return SIDE_NONE;
+    if (!SIDE_HAS(z->files, side_hash(p, n, side_skip(p, n)))) return SIDE_NONE;
     /* Its file is most often the last one walked (the Finder's order),
      * which is one comparison; otherwise the directory is searched. */
     t = z->lastfile;
     if (t == SIDE_NONE || side_rec(z, t, &tp, &tn, &tdir) == SIDE_NONE ||
-        !unc_side_of(p, n, tp, tn))
+        !side_zip_of(p, n, tp, tn))
         t = side_scan(z, rel, p, n, 1);
     if (t == SIDE_NONE) return SIDE_NONE;
     (void)side_rec(z, t, &tp, &tn, &tdir);

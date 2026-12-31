@@ -24,6 +24,8 @@
  *
  * Harness: tests/harness/run_ziplarge.py
  * Harness: tests/harness/run_zipit.py
+ * Harness: tests/harness/run_zipnew.py
+ * Harness: tests/harness/run_maczip.py
  * Harness: tests/harness/run_macgzip.py
  *
  * SPDX-License-Identifier: 0BSD
@@ -345,6 +347,16 @@ static int zip_put(void *ctx, const uint8_t *p, uint32_t n)
     return exo_emit(ctx, p, (int32_t)n);
 }
 
+/* Deflate64 (9) and bzip2 (12), ShrinkIt's two decoders: those leave the
+ * entry's CRC-32 to the caller. */
+typedef struct ZipNew { ExoSink *es; uint32_t *crc; } ZipNew;
+static int zip_new_emit(void *ctx, const uint8_t *p, int32_t n)
+{
+    ZipNew *z = (ZipNew *)ctx;
+    *z->crc = unc_crc32(*z->crc, p, n);
+    return exo_emit(z->es, p, n);
+}
+
 /* Decode one entry's data from a reader already positioned at it (and,
  * for an encrypted entry, already past the twelve-byte encryption
  * header and reading through a cipher). Accumulates the CRC-32 the
@@ -408,6 +420,13 @@ static int zip_decode(UncCtx *c, UncBufIn *in, ExoSink *es, uint32_t method,
         return est;
     }
 
+    if (method == 9 || method == 12) {
+        ZipNew zn;
+        zn.es = es; zn.crc = crc;
+        return method == 9
+            ? unc_nufx_inflate(in, c->al, NULL, usize, zip_new_emit, &zn, obuf, ocap)
+            : unc_bz2_decode(in, c->al, usize, zip_new_emit, &zn, obuf, ocap);
+    }
     est = unc_inflate_raw(in, c->al, obuf, ocap, usize, &produced, crc,
                           zip_emit, es);
     if (est == UNC_OK && produced != usize) est = UNC_ERR_TRUNCATED;
@@ -584,9 +603,13 @@ static int zip_imp_dry(UncCtx *c, uint32_t part, uint32_t lhoffs,
  * the sidecar may come after it. Its fields are the central record's own
  * — flags +8, method +10, CRC-32 +16, sizes +20 and +24, start disk +34,
  * local header +42 (APPNOTE.TXT 4.3.12) — and an encrypted one, or one
- * whose sizes need Zip64, is not paired: it comes out as itself. */
+ * whose sizes need Zip64, is not paired: it comes out as itself.
+ *
+ * MacZip's record (unc_sidecar.c, k_xtra) is the fork and nothing else, so
+ * its first pass reads nothing, and an encrypted one is taken where its
+ * file's own record was: with the password that opened that. */
 static int zip_side(UncCtx *c, UncSideZip *z, uint32_t srel, int rsrc,
-                    uint8_t *iobuf, uint32_t iocap,
+                    UncCrypt *cr, uint8_t *iobuf, uint32_t iocap,
                     uint8_t *obuf, uint32_t ocap)
 {
     const uint8_t *cd = z->cd + srel;
@@ -602,6 +625,15 @@ static int zip_side(UncCtx *c, UncSideZip *z, uint32_t srel, int rsrc,
         z->caprel = srel;
         unc_ad_free(&z->cap);
         unc_ad_init(&z->cap, usize, c->al);
+        if (unc_side_xtra(cd + 46, unc_get_u16le(cd + 28))) {
+            if (csize == ZIP64_ESC32 || usize == ZIP64_ESC32 ||
+                unc_get_u16le(cd + 10) == 99)
+                goto peeked;
+            z->cap.rlen = usize;        /* all of it is the fork */
+            z->cap.buf = NULL;          /* and it states nothing else */
+            z->cap.state = UNC_AD_YES;
+            return 1;
+        }
         if ((flags & 0x0001) || csize == ZIP64_ESC32 || usize == ZIP64_ESC32)
             goto peeked;
     }
@@ -619,6 +651,13 @@ static int zip_side(UncCtx *c, UncSideZip *z, uint32_t srel, int rsrc,
     }
     unc_bufin_init(&in, c->io, &c->ps, iobuf, iocap);
     in.limit = csize;
+    if (flags & 0x0001) {               /* the traditional cipher (below) */
+        int k;
+        if (csize < 12) return UNC_ERR_CORRUPT;
+        unc_crypt_zip(cr, c->pw, c->pwlen);
+        in.crypt = cr;
+        for (k = 0; k < 12; k++) if (unc_bufin_next(&in) < 0) return in.err;
+    }
     err = zip_decode(c, &in, &es, unc_get_u16le(cd + 10), flags, usize,
                      &crc, 0, obuf, ocap);
     if (rsrc)
@@ -738,34 +777,40 @@ static uint32_t zip_mac_attrs(UncCtx *c, uint32_t part, uint32_t lhoffs,
                               UncEntryInfo *e, uint8_t *cmt)
 {
     uint8_t lh[30];
-    uint8_t ex[256];
-    uint32_t lnamelen, lextralen, exlen, q;
+    uint8_t d[20];
+    uint32_t pos, end;
 
     if (zip_seek(c, part, lhoffs) != UNC_OK ||
         unc_read_full(c->io, lh, 30) != UNC_OK)
         return 0;
     if (!(lh[0] == 'P' && lh[1] == 'K' && lh[2] == 3 && lh[3] == 4)) return 0;
-    lnamelen  = unc_get_u16le(lh + 26);
-    lextralen = unc_get_u16le(lh + 28);
-    if (!lextralen) return 0;
-    exlen = lextralen < sizeof ex ? lextralen : (uint32_t)sizeof ex;
-    if (zip_seek(c, part, lhoffs + 30 + lnamelen) != UNC_OK ||
-        unc_read_full(c->io, ex, (int32_t)exlen) != UNC_OK)
-        return 0;
+    pos = lhoffs + 30 + unc_get_u16le(lh + 26);
+    end = pos + unc_get_u16le(lh + 28);
 
-    for (q = 0; q + 4 <= exlen; ) {
-        uint32_t id = unc_get_u16le(ex + q);
-        uint32_t sz = unc_get_u16le(ex + q + 2);
-        const uint8_t *d = ex + q + 4;
-        if (sz + 4u > exlen - q) break;
-        if (id != 0x334d || sz < 14) { q += 4 + sz; continue; }
+    /* A field at a time, whatever its length: the record holds the file's
+     * whole path and its comment, so it can pass any small buffer (Info-ZIP
+     * allows 1,300 bytes, macos.c, EB_MAX_OF_VARDATA). */
+    while (end - pos >= 4) {
+        uint32_t id, sz;
+        if (zip_seek(c, part, pos) != UNC_OK ||
+            unc_read_full(c->io, lh, 4) != UNC_OK)
+            return 0;
+        id = unc_get_u16le(lh);
+        sz = unc_get_u16le(lh + 2);
+        pos += 4;
+        if (sz > end - pos) return 0;
+        if (id != 0x334d || sz < 14) { pos += sz; continue; }
+        if (unc_read_full(c->io, d, sz < 20 ? 14 : 20) != UNC_OK) return 0;
         {
             uint32_t ulen = unc_get_u32le(d);
             uint32_t fl   = unc_get_u16le(d + 4);
             ZipAttrSink a;
+            uint8_t iobuf[128], obuf[64];
+            UncBufIn in;
             uint32_t k;
             int ok = 0;
 
+            unc_bufin_init(&in, c->io, NULL, iobuf, (uint32_t)sizeof iobuf);
             if (fl & 0x0008) return 0;   /* 64-bit dates: not read */
             a.got = 0;
             a.fixed = ZIP_MACATTR_WANT + ((fl & 0x0010) ? 0u : 12u) + 2u;
@@ -775,7 +820,13 @@ static uint32_t zip_mac_attrs(UncCtx *c, uint32_t part, uint32_t lhoffs,
             if (fl & 0x0004) {
                 /* Stored in the field itself, right after type and
                  * creator — no compression method and no CRC. */
-                (void)zip_attr_emit(&a, d + 14, (int32_t)(sz - 14));
+                int b;
+                if (zip_seek(c, part, pos + 14) != UNC_OK) return 0;
+                in.limit = sz - 14;
+                while ((b = unc_bufin_next(&in)) >= 0) {
+                    uint8_t ch = (uint8_t)b;
+                    (void)zip_attr_emit(&a, &ch, 1);
+                }
                 ok = 1;
             } else if (sz >= 20 && unc_get_u16le(d + 14) == 8 &&
                        ulen >= ZIP_MACATTR_WANT && ulen <= 1000000u) {
@@ -783,13 +834,9 @@ static uint32_t zip_mac_attrs(UncCtx *c, uint32_t part, uint32_t lhoffs,
                  * stream. Anything else — Info-ZIP could in principle
                  * write method 6 there, which deark declines too — is
                  * left unread rather than guessed at. */
-                uint8_t iobuf[128], obuf[64];
-                UncBufIn in;
                 uint32_t produced = 0;
-                unc_bufin_init(&in, c->io, NULL, iobuf, (uint32_t)sizeof iobuf);
                 in.limit = sz - 20;
-                ok = zip_seek(c, part, lhoffs + 30 + lnamelen + q + 4 + 20)
-                         == UNC_OK &&
+                ok = zip_seek(c, part, pos + 20) == UNC_OK &&
                      unc_inflate_raw(&in, c->al, obuf, (uint32_t)sizeof obuf,
                                      ulen, &produced, NULL,
                                      zip_attr_emit, &a) == UNC_OK;
@@ -1317,7 +1364,7 @@ int unc_zip_extract(UncCtx *c)
         namesub = 0;
         /* The folders Mac OS X keeps its sidecars in are not the user's:
          * never emitted (XADMacArchiveParser.m, -addEntryWithDictionary:). */
-        if (isdir && unc_side_kind(namep, plen, 1) == UNC_SIDE_DIR)
+        if (isdir && unc_side_zip_kind(namep, plen, 1) == UNC_SIDE_DIR)
             goto next_rec;
 
         /* The extra fields, for AES and for Zip64. Where the directory
@@ -1579,7 +1626,7 @@ int unc_zip_extract(UncCtx *c)
             uint32_t t = unc_side_zip_pair(sd, cdrel, &side);
             if (sd->abort) { err = UNC_ERR_ABORTED; break; }
             if (t != UNC_SIZE_UNKNOWN) {
-                sret = zip_side(c, sd, side ? cdrel : t, 0,
+                sret = zip_side(c, sd, side ? cdrel : t, 0, cr,
                                 iobuf, iocap, obuf, ocap);
                 if (sret < 0) { err = sret; break; }
                 if (sret && side) goto next_rec;
@@ -1588,6 +1635,15 @@ int unc_zip_extract(UncCtx *c)
                     unc_ad_apply(&sd->cap, &e);
                     if (!e.is_dir) e.rsrc_size = sd->cap.rlen;
                 }
+            } else if (side && mattrs && unc_side_xtra(namep, plen)) {
+                /* MacZip's file with no data fork, a folder's Icon\r or a
+                 * font suitcase: this record is all there is of it. */
+                unc_entry_set_path(&e, namep + UNC_SIDE_XTRA,
+                                   plen - UNC_SIDE_XTRA);
+                e.data_size = 0;
+                e.rsrc_size = usize;
+                mbre = usize;
+                mbok = 1;
             }
         }
 
@@ -1614,15 +1670,18 @@ int unc_zip_extract(UncCtx *c)
                      * there is not one (or it is a version or a key
                      * length this does not read). */
                     est = UNC_ERR_ENCRYPTED;
-                } else if (aesmethod > 6 && aesmethod != 8) {
+                } else if (aesmethod > 6 && aesmethod != 8 &&
+                           aesmethod != 9 && aesmethod != 12) {
                     /* Stored, Shrink, the four Reduces, Implode and
                      * deflate. Method 6 joined on 2026-10-07
                      * (DECISIONS.md, *the method that was out for a
                      * premise with no halves left*), method 1 on
                      * 2026-10-08 (*the method a Macintosh wrote once*)
-                     * and 2 to 5 on 2026-10-11 (*Reduce comes in*);
+                     * and 2 to 5 on 2026-10-11 (*Reduce comes in*), 9 and
+                     * 12 on 2026-12-31 (*two zip methods ShrinkIt had
+                     * already paid for*);
                      * every other method the format has ever had —
-                     * DCL Implode, bzip2, LZMA, PPMd, Zstandard — is a
+                     * DCL Implode, LZMA, PPMd, Zstandard — is a
                      * per-entry refusal, and so is a method number
                      * nothing has defined. */
                     est = UNC_ERR_UNSUPPORTED;
@@ -1856,7 +1915,7 @@ int unc_zip_extract(UncCtx *c)
           entry_done:
             if (est == UNC_OK && srel != UNC_SIZE_UNKNOWN &&
                 sd->cap.rlen && !c->opt.list_only)
-                est = zip_side(c, sd, srel, 1, iobuf, iocap, obuf, ocap);
+                est = zip_side(c, sd, srel, 1, cr, iobuf, iocap, obuf, ocap);
             if (c->sink->end_entry(c->sink->ctx, est) < 0) {
                 err = UNC_ERR_SINK;
                 break;

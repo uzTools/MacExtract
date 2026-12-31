@@ -167,7 +167,10 @@ static int zip_walk(UncIO *io, int32_t *meth, int32_t *ciph)
              * same read. */
             if (ciph) *ciph |= unc_get_u16le(rec + 10) == 99 ? 2 : 1;
         }
-        bits |= (int32_t)1 << (unc_get_u16le(rec + 10) & 15);
+        /* An AES record's own method is in its extra field, not read here:
+         * whichever it is, its image is kept (src/unc_images.h, ZIPOLD). */
+        bits |= unc_get_u16le(rec + 10) == 99 ? 0x7FFFL
+              : (int32_t)1 << (unc_get_u16le(rec + 10) & 15);
         namelen    = unc_get_u16le(rec + 28);
         extralen   = unc_get_u16le(rec + 30);
         commentlen = unc_get_u16le(rec + 32);

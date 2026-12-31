@@ -1,12 +1,12 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M88, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M90, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,041 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,410 robustness variants clean. The Macintosh tiers and
+**The suite is 1,043 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,430 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -100,3 +100,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M87 SplitsVille | A third splitter's pieces, opened at any of them; read from the program's own code and graded on pieces it cut, among them a set it cannot join itself; in the sniffer's image, 0 B resident; a helper | DECISIONS.md 2026-12-29 (*the splitter that cannot count*), FORMATS.md (*SplitsVille*) |
 | M88 RAR 1.3 to 2.x | The PC's archive, asked back by the maintainer: solid, split, self-extracting, encrypted, and the three ways MacRAR stores a Macintosh file; graded on archives RAR 1.51 and MacRAR 2.5.1 wrote here; its own image, 80 B resident with the fix it led to; a helper | DECISIONS.md 2026-12-30 (*RAR is back*, *RAR read*), FORMATS.md (*RAR*) |
 | M89 RAR 3 to 7 | Every later RAR: two methods with PPMd and nine filters, both AES ciphers and encrypted names, sets by their new names, Windows self-extractors; graded on 58 archives RAR 3.93 to 7.11 packed here from known files; five images, 0 B resident | DECISIONS.md 2026-12-30 (*RAR 3 to 7 read*), FORMATS.md (*RAR*) |
+| M90 zip, the rest a Macintosh meets | Deflate64 and bzip2 entries, by ShrinkIt's two decoders; and a MacZip archive's resource forks, custom icons and long attribute records, put back on their files; 0 B resident | DECISIONS.md 2026-12-31 (*two zip methods ShrinkIt had already paid for*, *the fork MacZip filed apart*), FORMATS.md (*Deflate64 and bzip2*, *MacZip's two records a file*) |

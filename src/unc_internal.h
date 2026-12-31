@@ -1402,6 +1402,12 @@ int unc_side_kind(const uint8_t *p, uint32_t n, int isdir);
 int unc_side_of(const uint8_t *s, uint32_t sn, const uint8_t *p,
                 uint32_t pn);
 
+/* MacZip's name for a resource fork's record, "XtraStuf.mac/" + the file's
+ * path, and what a zip's record is with those counted as sidecars. */
+#define UNC_SIDE_XTRA 13u
+int unc_side_xtra(const uint8_t *p, uint32_t n);
+int unc_side_zip_kind(const uint8_t *p, uint32_t n, int isdir);
+
 /* zip's pairing over its central directory, held in memory. */
 typedef struct UncSideZip {
     UncAdCap cap;             /* the sidecar at `caprel`, captured      */
@@ -1692,6 +1698,12 @@ int unc_yenc_begin(const uint8_t *ln);
 UncFormat unc_nufx_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_nufx_extract(UncCtx *c);
 
+/* `h` is a ShrinkIt thread's zlib header, or NULL for a zip's Deflate64
+ * stream (src/fmt_nufx_defl.c). Neither reads the entry's own checksum. */
+int unc_nufx_inflate(UncBufIn *in, UncAlloc *al, const uint8_t h[2],
+                     uint32_t total,
+                     int (*emit)(void *ctx, const uint8_t *p, int32_t n),
+                     void *ctx, uint8_t *stage, uint32_t cap);
 int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
                    int (*emit)(void *ctx, const uint8_t *p, int32_t n),
                    void *ctx, uint8_t *stage, uint32_t stagecap);

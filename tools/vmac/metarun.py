@@ -8,7 +8,8 @@
 Extracts `synth-as-meta.as`, `synth-sqp-meta.pkg`, `nested.pkg` (made
 per run: A/x, A/B/y, A/z with a date on each folder), `synth-macosx.zip`
 (Mac OS X's sidecars, tools/synth_macosx.py) and `synth-macosx-spot.zip`
-(their Spotlight comments, folded into MacRoman) with the autotest
+(their Spotlight comments, folded into MacRoman) and a MacZip archive
+(tools/synth_maczip.py, made per run) with the autotest
 build and `-D UNC_AT_DTCOMMENT` (tools/vmac/run.py, or sys30.py for the
 System 3.0 tier), keeps the disks, and reads back what the shell wrote:
 
@@ -59,10 +60,11 @@ import hfscat                                                   # noqa: E402
 import synth_as                                                 # noqa: E402
 import synth_sqp                                                # noqa: E402
 import synth_macosx                                             # noqa: E402
+import synth_maczip                                             # noqa: E402
 
 EPOCH_2000 = 0xB492F400
 FIX = ("synth-as-meta.as", "synth-sqp-meta.pkg", "nested.pkg",
-       "synth-macosx.zip", "synth-macosx-spot.zip")
+       "synth-macosx.zip", "synth-macosx-spot.zip", "maczip.zip")
 # `nested.pkg` is generated per run into .tmp/ (nested_items): files
 # written into a folder after one of its subfolders, A/x, A/B/y, A/z, with
 # a date on each folder (DECISIONS.md 2026-10-17, *the date held once per
@@ -83,6 +85,10 @@ def fixture_path(f):
     if f == "nested.pkg":
         p = os.path.join(REPO, ".tmp", "nested.pkg")
         open(p, "wb").write(synth_sqp.build(nested_items(), 1))
+        return p
+    if f == "maczip.zip":
+        p = os.path.join(REPO, ".tmp", "maczip.zip")
+        open(p, "wb").write(synth_maczip.build())
         return p
     return os.path.join(REPO, "fixtures", f)
 
@@ -179,6 +185,20 @@ def expected(seven=False):
                 g["comment"] = bytes.fromhex(c)
         e[path.replace("/", ":")] = g
     exp["synth-macosx-spot.zip"] = e
+    # MacZip's records (tools/synth_maczip.py), made per run: a folder with
+    # a window, a scroll and a custom icon, its Icon\r, a locked file with
+    # both forks and a label, comments on a file and on the folder.
+    e = {}
+    for i in synth_maczip.SUBJECT:
+        g = dict(finfo=shell_finfo(i.info).hex(),
+                 fxinfo=shell_fxinfo(i.xinfo, i.folder).hex(),
+                 cr=synth_maczip.MADE - synth_maczip.ZONE,
+                 md=synth_maczip.CHANGED - synth_maczip.ZONE,
+                 comment=i.comment)
+        if not i.folder:
+            g["locked"] = int(i.locked)
+        e[i.name.decode("ascii").rstrip("/").replace("/", ":")] = g
+    exp["maczip.zip"] = e
     exp["nested.pkg"] = {"A": dict(cr=0xB0000000, md=0xB0000001),
                          "A:B": dict(cr=0xB0000010, md=0xB0000002),
                          "A:x": dict(locked=0), "A:B:y": dict(locked=0),

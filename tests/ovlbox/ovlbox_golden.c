@@ -206,7 +206,7 @@ int main(int argc, char **argv)
     /* Zip's directory walk, the sniffer's answer: its method bits shifted
      * past two bits of encryption answer, or "no methods read". */
     for (f = 0; f < UNC_FORMAT__COUNT; f++) {
-        int32_t zmask = 0x7EL, zm;
+        int32_t zmask = 0x127EL, zm;
         int zc;
         if (f != fmt_by_name("ZIP") && f != fmt_by_name("ZIPSEG")) continue;
         /* The ciphers the encrypted records need (UNC_ZIP_SCAN_CIPHER): none,
@@ -216,6 +216,10 @@ int main(int argc, char **argv)
                 for (zm = zmask;; zm = (zm - 1) & zmask) {
                     int32_t zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
                                  (zm << 2) | (encs[en] + 1);
+                    /* Deflate64 and bzip2 (9, 12) are another image's:
+                     * with none of ZIPOLD's methods and with all of them. */
+                    if ((zm & 0x1200L) && (zm & 0x7EL) && (zm & 0x7EL) != 0x7EL)
+                        continue;
                     sprintf(line, "%s zipscan %s zc=%d zm=%lx", fname(f),
                             encn[en], zc, (long)zm);
                     one(line, f, 1, 0, -1, -1, zr, -1, -1);

@@ -259,7 +259,8 @@ CLASSES = {
     "order": [],
     # callbacks a decoder hands a codec
     "emit": ["fmt_exo.c:exo_emit", "fmt_exo.c:zip_emit", "fmt_exo.c:zip_put",
-             "fmt_exo.c:zip_attr_emit", "fmt_nufx.c:nf_emit"],
+             "fmt_exo.c:zip_attr_emit", "fmt_exo.c:zip_new_emit",
+             "fmt_nufx.c:nf_emit"],
     "put": ["fmt_lzh.c:lzh_put_run", "fmt_sitdec.c:sit_put_run",
             "fmt_arc.c:arc_trim_put"],
     "rd": ["fmt_exo.c:zip_scan_read", "zs_io_read_at",

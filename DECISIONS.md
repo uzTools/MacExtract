@@ -782,6 +782,8 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (the file RAR kept once) — a hard link or a duplicate in a RAR 5 or 7 archive is a copy of the file it names, taken from the disk and checked first; a password past ASCII opens every RAR
 - 2026-12-31 (the comment that did not reach the disk) — a file whose Get Info comment could not be written says so in the report, whatever the reason and on every System: "TWO.TXT: comment could not be saved"
 - 2026-12-31 (the 416 bytes every Macintosh paid for a link) — finding and reopening the file a RAR link names is in RAR 5's image, not the resident application: 352 of the 416 bytes back
+- 2026-12-31 (two zip methods ShrinkIt had already paid for) — zip's Deflate64 and bzip2 entries are read by the two decoders ShrinkIt's image holds; an AES entry keeps that image too
+- 2026-12-31 (the fork MacZip filed apart) — a MacZip archive's resource forks go back on their files, with custom icons; its attribute record is read at any length
 
 ---
 
@@ -32423,3 +32425,39 @@ one twice onto one disk.
 
 **Found on the way.** `tools/stack_depth.py --shell` had refused to run since the links:
 `sink_reopen` was in no class. It is now; 7,722 B of the 12,220 B stack.
+
+## 2026-12-31 (two zip methods ShrinkIt had already paid for) — zip's Deflate64 and bzip2 entries are read by the two decoders ShrinkIt's image holds; an AES entry keeps that image too
+
+**The maintainer** asked what zip methods are missing, then for a price, then for
+the work. LZMA, xz, PPMd, Zstandard and WinZip's media methods stay out: each is a
+new decoder, most with a dictionary of megabytes, and no Macintosh archive is known
+to use one.
+
+**How.** Deflate64 is `fmt_nufx_defl.c` with a wider window and three table entries;
+bzip2 is `fmt_nufx_bz2.c` as it was. Not zlib's `infback9`: a second inflate of its
+own size for a method nobody here has met.
+
+**Two things found on the way.** bzip2 took 3.6 MB for any level 9 stream; it now
+takes what the entry can fill, ShrinkIt's threads included. And its two walks of a
+block told no progress: they do, every 1,024 symbols, so Cancel is heard.
+
+**An AES record hides its method** in an extra field the release plan does not read:
+99 was taken for method 3, and an AES entry in bzip2 would have found its decoder
+given back. It keeps every method's image now, some 5 KB more on an AES zip alone.
+
+## 2026-12-31 (the fork MacZip filed apart) — a MacZip archive's resource forks go back on their files, with custom icons; its attribute record is read at any length
+
+**The maintainer** asked whether zipped files and folders come back with all their
+properties. ZipIt's and Mac OS X's did. MacZip's did not, in two ways.
+
+**Its resource forks.** Each is a record of its own under `XtraStuf.mac/`; this
+engine gave the folder and lost the pairing, which `dd37.zip` had shown since it was
+first fetched. `tools/vmac/diskdoubler.py` even skips the name: a harness that steps
+round a file is a finding nobody wrote down. Paired by name as Info-ZIP's own UnZip
+does, by the code that pairs `__MACOSX`.
+
+**Its attribute record**, read through a 256-byte buffer. A long comment and a deep
+folder pass that, and then the whole record was dropped in silence, icon position,
+comment and dates with it. It is read field by field now.
+
+**Cost of both entries' work**, together: the bundle +692 B, 0 resident.

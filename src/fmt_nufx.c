@@ -592,18 +592,7 @@ static int nf_emit(void *ctx, const uint8_t *p, int32_t n)
 
 /* Deflate is fmt_nufx_defl.c's, and bzip2 fmt_nufx_bz2.c's: one image of
  * their own on the Macintosh (tools/overlay/ovl_nufxz.c, called through
- * ovl_nufxcall.c), and this translation unit's for deflate everywhere else. */
-/* The deflate thread's reader (fmt_nufx_defl.c): the zlib header's two bytes
- * read by the caller, then `total` bytes out through `emit`. */
-#ifndef OVL_IMAGE
-#define NF_DEFL_LINKAGE static
-#include "fmt_nufx_defl.c"
-#else
-int unc_nufx_inflate(UncBufIn *in, UncAlloc *al, const uint8_t h[2],
-                     uint32_t total,
-                     int (*emit)(void *ctx, const uint8_t *p, int32_t n),
-                     void *ctx, uint8_t *stage, uint32_t cap);
-#endif
+ * ovl_nufxcall.c), shared with zip's methods 9 and 12. */
 static int nf_deflate(NfRun *r, UncFork fork, uint32_t total)
 {
     uint8_t h[2];

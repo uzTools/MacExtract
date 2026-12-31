@@ -114,6 +114,12 @@ def image_ids(img_text):
     return {"OVL_ID_" + n: i for n, i in unc_images.images(img_text).items()}
 
 
+# The images two method groups may both name. A plan asks one group, its
+# format's (mac/release_plan.inc.c, meth_images), so a shared image is kept
+# once; one shared by mistake is still refused.
+SHARED_METHODS = {"NUFXZ": {"NUFXZ", "ZIPOLD"}}     # ShrinkIt's, and zip 9, 12
+
+
 def table_problems(img_text, fmts):
     """src/unc_images.h itself (tools/overlay/images.py: its roles, files and
     calls), and against the format rows: every group and image a row names
@@ -132,7 +138,7 @@ def table_problems(img_text, fmts):
     if len(names) != len(set(names)) or len(names) > 15:
         out.append("src/unc_images.h: %d method groups, which a keep word's "
                    "four bits number from 1 to 15 once each" % len(names))
-    seen = set()
+    seen = {}
     for g, i, m in methods:
         if g not in names:
             out.append("src/unc_images.h: a method row names group %s, "
@@ -142,10 +148,11 @@ def table_problems(img_text, fmts):
                        "which is not listed" % i)
         if m <= 0 or m >= 1 << 31:
             out.append("src/unc_images.h: %s/%s has mask %#x" % (g, i, m))
-        if i in seen:
+        had = seen.setdefault(i, set())
+        if g in had or (had and not had | {g} <= SHARED_METHODS.get(i, set())):
             out.append("src/unc_images.h: image %s is a method of two "
                        "groups" % i)
-        seen.add(i)
+        had.add(g)
     for f in fmts:
         if f.group is not None and f.group not in names:
             out.append("src/unc_formats.h: %s keeps group %s, which "

@@ -262,7 +262,7 @@
     IMAGE(CCUBE, 154, METHOD, "ovl_ccube.c $B/ovl_forwards_gen.c !sit_ccube.c") \
     IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c") \
     IMAGE(MAR, 156, CONTAINER, "ovl_mar.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c") \
-    IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c " \
+    IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c $B/ovl_nufxcall.c " \
                                "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
     IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c") \
     IMAGE(UUB64, 159, CONTAINER, "ovl_uub64.c $B/ovl_forwards_gen.c !fmt_uu.c fmt_uu_probe.c " \
@@ -516,7 +516,8 @@
  *   NUFXZ     ShrinkIt's thread formats 6 (deflate) and 7 (bzip2).
  *   SSALG     SpaceSaver's methods 3 and 4 (a method byte's low seven bits).
  *   LZHDYN    LZH's method digit, which its listing reports: 2 and 3.
- *   ZIPOLD    zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), the
+ *   ZIPOLD    zip's methods 1 (Shrink), 2 to 5 (Reduce) and 6 (Implode), and
+ *             in ShrinkIt's image 9 (Deflate64) and 12 (bzip2): the
  *             low four bits of the method its directory names; a method
  *             above 15 reads as one below it, and keeps the image it need
  *             not, which is the safe side.
@@ -543,6 +544,7 @@
     METHOD(SSALG, SSALG, 0x18L) \
     METHOD(LZHDYN, LZHDYN, 0x0CL) \
     METHOD(ZIPOLD, ZIPOLD, 0x7EL) \
+    METHOD(ZIPOLD, NUFXZ, 0x1200L) \
     METHOD(SDLZ, SDLZ, 0xFC00L) \
     METHOD(ARCPAK, ARCPAK, 0x0C00L) \
     METHOD(RARMETH, RAR3, 0x0280L) \

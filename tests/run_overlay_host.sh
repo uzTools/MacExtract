@@ -274,6 +274,7 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   derived-keyAhead.cpt ddtf-dd377dda-testfile.png
                   lhasa-maclha-l1_subdir.lzh arc2pak1.pak synth-now-mixed.now
                   synth-packit-2.pit synth-exo-zip-deflate.zip
+                  synth-exo-zip-deflate64.zip synth-exo-zip-bzip2.zip
                   shrink-wild-BBA.zip reduce-wild-fractlan.zip
                   synth-exo-tar.tar synth-exo-gz.gz synth-exo-Z.Z
                   export-hc.hqx synth-uu-mac.uu derived-SD__Utilities.x
@@ -533,6 +534,7 @@ if [ "$1" = "--mutate" ]; then
     fi
     echo "  caught: the loader's plan buffer shorter than the longest plan"
     gmut "the zip mask cut by a bit" "METHOD(ZIPOLD, ZIPOLD, 0x7EL)" "METHOD(ZIPOLD, ZIPOLD, 0x7CL)"
+    gmut "zip's Deflate64 left out of the mask" "METHOD(ZIPOLD, NUFXZ, 0x1200L)" "METHOD(ZIPOLD, NUFXZ, 0x1000L)"
     gmut "StuffIt's module bit moved" "METHOD(SITMETH, CCUBE, 0x10000L)" "METHOD(SITMETH, CCUBE, 0x20000L)"
     gmut "SuperDisk!'s mask short of 15" "METHOD(SDLZ, SDLZ, 0xFC00L)" "METHOD(SDLZ, SDLZ, 0x7C00L)"
     gmut "ARC's mask taking Trimmed's 12" "METHOD(ARCPAK, ARCPAK, 0x0C00L)" "METHOD(ARCPAK, ARCPAK, 0x1C00L)"
