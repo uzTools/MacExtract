@@ -17,6 +17,10 @@ asks the program itself.
     maccompress.py --setup   the application and a two-fork subject on a volume
     maccompress.py --make    boot System 6, compress the subject, read it back
     maccompress.py --check   extract what MacCompress wrote with our CLI
+    maccompress.py --whole   two subjects with everything a file has (dates,
+                             Finder flags, a place, resources with names), in
+                             both formats, compressed by MacCompress and then
+                             decompressed by it: whole/{mac,unix}/{packed,back}
 
 The subject's DATA fork is incompressible on purpose (bytes from a fixed
 SHA-256 chain), so MacCompress copies it, and its RESOURCE fork is a small
@@ -28,15 +32,18 @@ when the dialog opens: File ▸ Compress File… is ⌘K, and Return takes it.
 Specimens land in `$UNC_VMAC_HOME/specimens/maccompress/`. The application
 is freeware and is not committed (CLAUDE.md, *Rules*).
 
-What it cannot see: MacCompress's other format (*Unix compress*, a data
-fork plus a `ZIVH` resource), which is an ordinary `.Z` this engine reads
-already; the Bits setting other than the default 16; and folder
-compression.
+Unix format is asked for where the program's own help says it may be, the
+first string of its 'STR#' 0; that copy stays in the cache and goes nowhere
+(Lloyd Chambers forbids distributing an altered one).
+
+What it cannot see: the Bits setting other than the default 16, the CR/LF
+mapping turned off, and folder compression.
 """
 import argparse
 import hashlib
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -195,10 +202,144 @@ def check():
         shutil.rmtree(out, ignore_errors=True)
 
 
+def fork(resources):
+    """A resource fork of [(type, id, name or None, data)], in that order."""
+    types = []
+    for t, *_ in resources:
+        if t not in types:
+            types.append(t)
+    data, refs, names, at = b"", {t: b"" for t in types}, b"", 0
+    for t, rid, name, d in resources:
+        no = -1
+        if name is not None:
+            no = len(names)
+            names += bytes([len(name)]) + name
+        refs[t] += struct.pack(">hhII", rid, no, len(data), 0)
+        data += struct.pack(">I", len(d)) + d
+    tl, off = struct.pack(">H", len(types) - 1), 2 + 8 * len(types)
+    for t in types:
+        tl += t + struct.pack(">HH", len(refs[t]) // 12 - 1, off)
+        off += len(refs[t])
+    tl += b"".join(refs[t] for t in types)
+    head = struct.pack(">IIII", 256, 256 + len(data), len(data),
+                       28 + len(tl) + len(names))
+    return (head + bytes(240) + data + head + bytes(8) +
+            struct.pack(">HH", 28, 28 + len(tl)) + tl + names)
+
+
+MADE, CHANGED = 2650000000, 2660000000          # 1987 and 1988, both plain
+WHOLE = {
+    # name: type, creator, Finder flags, place (v, h), data, resources
+    "Alpha": ("TEXT", "ttxt", 0x0100, (70, 90),
+              b"".join(b"Line %d of a Macintosh text.\r" % i for i in range(200)),
+              [(b"STR ", 128, None, b"\x05hello"),
+               (b"PICT", 200, b"A picture", bytes(range(256)) * 3),
+               (b"STR ", 129, b"Second", b"\x05world")]),
+    "Beta": ("DATA", "Test", 0x290A, (130, 210),
+             bytes((i * 7 + (i >> 5)) & 0xFF for i in range(6000)),
+             [(b"CODE", 1, b"Main", b"NuNq" * 300)]),
+    "Gamma": ("TEXT", "MSWD", 0x0100, (20, 30), b"No resources here.\r" * 90, []),
+}
+
+
+def whole_bin(name):
+    t, c, flags, (v, h), data, res = WHOLE[name]
+    rsrc = fork(res) if res else b""
+    b = bytearray(A.macbinary(name, t, c, data, rsrc, flags))
+    struct.pack_into(">HH", b, 75, v, h)
+    struct.pack_into(">II", b, 91, MADE, CHANGED)
+    struct.pack_into(">H", b, 124, A.crc16(bytes(b[:124])))
+    return bytes(b)
+
+
+def whole_read(img, out):
+    """Every file of the volume, as MacBinary: what a Finder would copy."""
+    os.makedirs(out, exist_ok=True)
+    env = dict(os.environ, HOME=tempfile.mkdtemp(prefix="hfs-"))
+    try:
+        A.hfs(env, "hmount", img)
+        for n in A.hfs(env, "hls", "-a", "-1").stdout.decode("mac-roman").split("\n"):
+            if n.split(".Z")[0] in WHOLE:
+                A.hfs(env, "hcopy", "-m", ":" + n, os.path.join(out, n + ".bin"))
+        A.hfs(env, "humount")
+    finally:
+        shutil.rmtree(env["HOME"], ignore_errors=True)
+    for n in sorted(os.listdir(out)):
+        b = open(os.path.join(out, n), "rb").read()
+        d, r = struct.unpack(">II", b[83:91])
+        print("  %-13s %s flags %02x%02x place %s dates %d %d  data %d rsrc %d" % (
+            n, b[65:73].decode("mac-roman"), b[73], b[101],
+            struct.unpack(">HH", b[75:79]), *struct.unpack(">II", b[91:99]), d, r))
+
+
+def whole(system="System6.hfv", mem="mv-4M"):
+    top = os.path.join(SPECIMENS, "whole")
+    shutil.rmtree(top, ignore_errors=True)
+    os.makedirs(top)
+    fetch()
+    with tempfile.TemporaryDirectory(prefix="maccompress-") as work:
+        subprocess.run([A.cli(), "x", "--forks", "hidden", "-o", work, HQX],
+                       check=True, capture_output=True)
+        name = "MacCompress3.2"
+        rsrc = open(os.path.join(work, "._" + name), "rb").read()
+        if rsrc[:4] == b"\0\5\x16\7":               # AppleDouble: its fork
+            n = struct.unpack(">H", rsrc[24:26])[0]
+            for k in range(n):
+                i, o, z = struct.unpack(">III", rsrc[26 + 12 * k:38 + 12 * k])
+                if i == 2:
+                    rsrc = rsrc[o:o + z]
+                    break
+        for kind in ("mac", "unix"):
+            fk = rsrc
+            if kind == "unix":                         # STR# 0, string 1
+                old = b"\x00\x08\x0bmaccompress\x03map"
+                new = b"\x00\x08\x04unix\x03map"
+                at = rsrc.index(old)
+                size = struct.unpack(">I", rsrc[at - 4:at])[0]
+                body = rsrc[at:at + size].replace(old, new)
+                body += bytes(size - len(body))        # the same length
+                fk = rsrc[:at] + body + rsrc[at + size:]
+            bins = []
+            for n, b in [(name, A.macbinary(name, "APPL", "LZIV", b"", fk))] + \
+                    [(n, whole_bin(n)) for n in WHOLE]:
+                bins.append(os.path.join(work, kind + n + ".bin"))
+                open(bins[-1], "wb").write(b)
+            img = os.path.join(top, kind + ".img")
+            A.make_volume(img, "Comp", bins)
+            print("maccompress: %s format" % kind)
+            whole_read(img, os.path.join(top, kind, "in"))
+            for step, key in (("packed", "k"), ("back", "d")):
+                s = A.Session(os.path.join(HOME, system), [img],
+                              os.path.join(top, kind, "shots-" + step), mem=mem)
+                try:
+                    s.boot()
+                    s.mac.click(470, 110, double=True)
+                    s.shot("volume", wait=8.0)
+                    # Alpha, Beta, Gamma and then it: the fourth icon.
+                    s.mac.click(301, 105, double=True)
+                    s.shot("launched", wait=25.0)
+                    for n in WHOLE:
+                        s.mac.command_key(key)
+                        time.sleep(6)
+                        s.mac.key(n[0].lower())
+                        s.shot("choose-" + n, wait=3.0)
+                        s.mac.key("Return")
+                        s.shot("done-" + n, wait=20.0)
+                    s.mac.command_key("q")
+                    time.sleep(12)
+                    s.shutdown()
+                    s.shot("off", wait=25.0)
+                finally:
+                    time.sleep(5)
+                    s.close()
+                print("maccompress: %s, %s" % (kind, step))
+                whole_read(img, os.path.join(top, kind, step))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = p.add_mutually_exclusive_group(required=True)
-    for f in ("fetch", "setup", "make", "check"):
+    for f in ("fetch", "setup", "make", "check", "whole"):
         g.add_argument("--" + f, action="store_true")
     a = p.parse_args()
     if a.fetch:
@@ -207,6 +348,8 @@ def main():
         setup()
     elif a.make:
         make()
+    elif a.whole:
+        whole()
     else:
         sys.exit(check())
 

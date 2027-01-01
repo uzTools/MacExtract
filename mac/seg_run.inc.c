@@ -157,7 +157,8 @@ static void SegScanFamily(SegHost *h, short vol, long dir, int split,
                 ? unc_rar_name_part(h->stem, (uint32_t)h->stemlen, nm + 1,
                                     nm[0])
                 : unc_segment_name_part(
-                split ? UNC_FORMAT_SPLIT : UNC_FORMAT_ZIPSEG,
+                split ? h->stem[63] ? UNC_FORMAT_SHIP : UNC_FORMAT_SPLIT
+                      : UNC_FORMAT_ZIPSEG,
                 h->stem, (uint32_t)h->stemlen, nm + 1, nm[0]);
             if (part == UNC_SEG_NAME_LAST) {
                 for (z = 0; z <= (long)nm[0]; z++) lastName[z] = nm[z];

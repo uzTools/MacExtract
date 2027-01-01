@@ -1805,6 +1805,15 @@ in joined parts; and 605 found ones. Refused: a wrong size, no end word, a live
   the probe over every file on the machine found what that had not: a read one
   byte before a line that starts `1<<`.
 
+## MacCompress's `.Z` (`tests/harness/run_zivh.py`, in `ci.sh`)
+
+Resource forks written there as Inside Macintosh lays one out, with a `ZIVH`
+among the resources in every place, and read back by the harness's own parser;
+forks bent at every byte of the header and the map; and, where they are on this
+machine, the three files MacCompress 3.2 wrote (`tools/vmac/maccompress.py
+--whole`) against what went into it. Shown to fail: `--selfcheck`. Fuzzed by hand,
+not in `ci.sh`: 6,000 damaged pairs of forks under the sanitizers, none failing.
+
 ## ship (`tests/harness/run_ship.py`, in `ci.sh`)
 
 The grader is ship 1.1 (`reference/ship/ship.c`), compiled there and run in
@@ -5152,7 +5161,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,167 files, and the
+- **Any file it is not handed**: the corpus is 1,170 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

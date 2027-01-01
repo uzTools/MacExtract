@@ -788,6 +788,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-01 (the archive that is a program) — shell archives are read, and never run; a run row names its image in seven bits
 - 2027-01-01 (unship) — ship files are read, parts in any order, and the sets ship itself refuses; no helper
 - 2027-01-01 (bzip2) — `.bz2` is read, 2026-10-18 reversed for it; the decoder takes what memory there is; randomised blocks; helpers for Easy-BZ and MacBzip2
+- 2027-01-01 (the fork beside the stream) — a `.Z` MacCompress wrote gives its file back whole; everything a Macintosh can use is restored, by rule; `foo~1` is `foo` again; ship's `part0001` sets
 
 ---
 
@@ -32581,3 +32582,34 @@ been here for ShrinkIt, and the Macintosh did have it: Easy-BZ and MacBzip2, bot
   from it, its own bundle owns `Bzp2`, and the samples in its source have both.
 - **The bar for the others is unmoved**: 7z, xz and the rest have no Macintosh
   program behind them and no decoder here.
+
+## 2027-01-01 (the fork beside the stream) — a `.Z` MacCompress wrote gives its file back whole; everything a Macintosh can use is restored, by rule; `foo~1` is `foo` again; ship's `part0001` sets
+
+**The maintainer asked** whether MacCompress's files come back whole. Its own
+format's did, but for the place. Its Unix format's did not: an application came
+out without its resource fork. FORMATS.md, *Finder info in the archive*.
+
+- **Why it was missed.** The reader was graded by `uncompress`, which knows of no
+  second fork, and `tools/vmac/maccompress.py` said the other format "is an
+  ordinary `.Z` this engine reads already". The dates of the one specimen were
+  zero because this project's own MacBinary writer wrote zeros: a field nobody
+  put a value in cannot be seen to be lost.
+- **`UncOptions.rsrc`**: the host hands the engine the archive's own resource
+  fork, whole. `mkey` was eight bytes of the same idea. Only the `.Z` reader looks.
+- **The line ends follow the program.** MacCompress exchanges CR and LF in every
+  file unless told not to, and records nothing. Its own expander exchanges them
+  back unless told not to, so this does; a text whose first line end is a CR
+  shows that it was off, and nothing shows it in any other file.
+- **The rule** (CLAUDE.md, *Rules*): a format is done when what its archive keeps
+  and a Macintosh can use is restored, graded field by field against a file the
+  program packed, every field with a value in it.
+- **`foo~1`.** The folder around `foo.tgz`'s files found the intermediate `foo`
+  in its way. 2026-12-13 left it at +104 B. Once the intermediate is gone the
+  folder takes the first name that is free. And where the user's own `foo` was
+  there, the intermediate's folder was left behind, empty: it goes, by its ID, and
+  only if this program made it.
+- **A ship set by name.** A part states the bytes before it, not its number: its
+  files are a plain split whose joined stream is one ship file. The rule asks for
+  ship's own content first, since four digits at a name's end are any file's.
+- **Price**, all three: CODE +428, A5 -12 resident; the `.Z` image 682 -> 2,614 B;
+  the bundle +1.3 KB. No tier moves.

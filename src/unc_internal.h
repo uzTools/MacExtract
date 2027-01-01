@@ -29,6 +29,11 @@ static inline uint32_t unc_get_u32be(const uint8_t *p)
 /* The one writer: the fork ciphers work on whole 32-bit halves, and a
  * byte-wise store is the only way to put one back without an unaligned
  * dereference. */
+static inline void unc_put_u16be(uint8_t *p, uint16_t v)
+{
+    p[0] = (uint8_t)(v >> 8);
+    p[1] = (uint8_t)v;
+}
 static inline void unc_put_u32be(uint8_t *p, uint32_t v)
 {
     p[0] = (uint8_t)(v >> 24);

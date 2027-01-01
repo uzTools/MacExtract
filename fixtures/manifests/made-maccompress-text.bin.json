@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "LZIV",
+   "data_sha256": "63bc32b54019907a1fe21dad6d78bc96c5f1c1e9de12daaac2c36dd1dd4b54c7",
+   "data_size": 959,
+   "finder_flags": 256,
+   "name": "Alpha.Z",
+   "rsrc_sha256": "03cac4e8591b3050e3c2b7f50f0fb2705f8a337d5633941f490a81997bb909c9",
+   "rsrc_size": 1219,
+   "type": "ZIVU"
+  }
+ ],
+ "fixture": "made-maccompress-text.bin",
+ "format": "MacBinary",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "b758d5261f049af9e5232b8b56bc81612fede35fd5b9c51c694b80776359b5be",
+ "size": 2432
+}

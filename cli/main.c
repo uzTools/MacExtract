@@ -2494,9 +2494,11 @@ static int family_member(const Family *f, const char *name)
 /* A member's stem: its name up to the last '.', as the Mac shell's
  * PStemLen takes it (an extension is three bytes, or four for a zip
  * part past 99). 0 when there is no '.'. */
-static size_t stem_len(const char *base)
+static size_t stem_len(const char *base, UncFormat scheme)
 {
     const char *dot = strrchr(base, '.');
+    if (scheme == UNC_FORMAT_SHIP)      /* part0001: no '.', four digits */
+        return strlen(base) > 4 ? strlen(base) - 4 : 0;
     return dot ? (size_t)(dot - base) : 0;
 }
 
@@ -2508,7 +2510,7 @@ static int own_part(UncFormat scheme, const char *path)
     const char *base = slash ? slash + 1 : path;
 
     return unc_segment_name_part(scheme, (const uint8_t *)base,
-                                 (uint32_t)stem_len(base),
+                                 (uint32_t)stem_len(base, scheme),
                                  (const uint8_t *)base,
                                  (uint32_t)strlen(base));
 }
@@ -2530,7 +2532,7 @@ static int family_of(Family *f, const char *path, UncFormat scheme)
     if (scheme != UNC_FORMAT_UNKNOWN) {
         self = own_part(scheme, base);
         if (!self) return 0;
-        f->stemlen = stem_len(base);
+        f->stemlen = stem_len(base, scheme);
     }
     if (n + 2 >= sizeof f->dir) return 0;     /* "." and "/" take two */
     if (!slash) { f->dir[0] = '.'; f->dir[1] = 0; }
@@ -2788,6 +2790,14 @@ static int rar_visit(void *ctx, int part, const char *path)
  * checks below and is reported as the missing part it is. */
 typedef struct { int self, found; } SplitPresent;
 
+/* By what rule a split's part is named: NAME.001, or, where the files are
+ * ship's, part0001. Its caller has seen that they are. */
+static UncFormat split_names(const char *path)
+{
+    return own_part(UNC_FORMAT_SPLIT, path) >= 1 ? UNC_FORMAT_SPLIT
+                                                 : UNC_FORMAT_SHIP;
+}
+
 static int present_visit(void *ctx, int part, const char *path)
 {
     SplitPresent *s = (SplitPresent *)ctx;
@@ -2797,12 +2807,12 @@ static int present_visit(void *ctx, int part, const char *path)
     return 1;
 }
 
-static int split_family_present(const char *path)
+static int split_family_present(const char *path, UncFormat names)
 {
     Family f;
     SplitPresent s;
 
-    s.self = family_of(&f, path, UNC_FORMAT_SPLIT);
+    s.self = family_of(&f, path, names);
     s.found = 0;
     if (s.self < 1) return 0;
     family_scan(&f, present_visit, &s);
@@ -2812,11 +2822,11 @@ static int split_family_present(const char *path)
 /* Was another member of this family handed over with --part? That is
  * the second way a set proves it is one, and the only way when the
  * parts were collected from different directories. */
-static int split_part_offered(const char *path, const char *const *args,
-                              int n)
+static int split_part_offered(const char *path, UncFormat names,
+                              const char *const *args, int n)
 {
     Family f;
-    int self = family_of(&f, path, UNC_FORMAT_SPLIT), i;
+    int self = family_of(&f, path, names), i;
 
     if (self < 1) return 0;
     for (i = 0; i < n; i++) {
@@ -2845,7 +2855,7 @@ static int seg_scan_split_family(SegHost *h, const char *anchor)
     Family f;
     SplitScan s;
 
-    if (family_of(&f, anchor, UNC_FORMAT_SPLIT) < 1) return 0;
+    if (family_of(&f, anchor, split_names(anchor)) < 1) return 0;
     s.h = h;
     s.highest = 0;
     family_scan(&f, split_visit, &s);
@@ -3554,6 +3564,7 @@ static int layer_format(const CliArgs *a, const LayerState *st, Layer *L)
 {
     const char *force = st_forced(a, st);
     const char *file = L->file;
+    UncFormat names;
 
     if (force) {
         L->fmt = format_by_name(force);
@@ -3564,6 +3575,9 @@ static int layer_format(const CliArgs *a, const LayerState *st, Layer *L)
         return 0;
     }
     L->fmt = unc_sniff(&L->io);
+    /* ship's own parts, part0001 and on, say they are ship's and not which
+     * they are: a split by name, whose joined file is one ship file. */
+    names = L->fmt == UNC_FORMAT_SHIP ? split_names(file) : UNC_FORMAT_SPLIT;
 
     /* A plain split is decided by NAME, and deliberately BEFORE the
      * sniff has a say: part 1 of a split .sit begins with "SIT!" and
@@ -3581,12 +3595,12 @@ static int layer_format(const CliArgs *a, const LayerState *st, Layer *L)
     if (!a->no_parts && L->fmt != UNC_FORMAT_DDSEG &&
         L->fmt != UNC_FORMAT_ASDGSEG && L->fmt != UNC_FORMAT_FRAGSEG &&
         L->fmt != UNC_FORMAT_RARSEG &&
-        (split_family_present(file) ||
-         split_part_offered(file, a->partargs, a->nparts) ||
+        (split_family_present(file, names) ||
+         split_part_offered(file, names, a->partargs, a->nparts) ||
          /* --ask: a NAME.001 alone is the first of a set whose
           * other parts the user is standing by to produce, as when
           * each part is on a floppy of its own. */
-         (a->ask && own_part(UNC_FORMAT_SPLIT, file) == 1)))
+         (a->ask && own_part(names, file) == 1)))
         L->fmt = UNC_FORMAT_SPLIT;
     /* A spanned zip's middle part has nothing to recognise it by but
      * its name, NAME.zNN (the first carries the spanning signature,
@@ -3684,7 +3698,7 @@ static int seg_setup_split(const CliArgs *a, Layer *L, SegHost *seg)
     size_t stemlen;
     int i, self, highest, beyond = 0, run;
 
-    self = family_of(&fam, file, UNC_FORMAT_SPLIT);
+    self = family_of(&fam, file, split_names(file));
     stem = fam.stem;
     stemlen = fam.stemlen;
     if (self < 1) {
@@ -3706,7 +3720,7 @@ static int seg_setup_split(const CliArgs *a, Layer *L, SegHost *seg)
      * anchor's, as in the content schemes, which record it first. */
     highest = 0;
     for (i = 0; i < a->nparts; i++) {
-        int p = own_part(UNC_FORMAT_SPLIT, a->partargs[i]);
+        int p = own_part(split_names(file), a->partargs[i]);
         if (p >= 1) {
             if (p > highest) highest = p;
             if (p != self) seg_record(seg, p, a->partargs[i]);
@@ -4188,8 +4202,29 @@ static int layer_extract(const CliArgs *a, LayerState *st, Layer *L)
     if (is_segmented(L->fmt) && !a->no_parts) {
         if ((code = layer_join(a, st, L)) != 0) return code;
     } else {
+        /* A `.Z`'s own resource fork, if it is beside it: MacCompress keeps
+         * the file's there (macextract.h, UncOptions.rsrc). */
+        char rp[PATHBUF];
+        struct stat st2;
+        FileIO rf;
+        UncIO rio;
+        int which;
+        memset(&rf, 0, sizeof rf);
+        for (which = 0; L->fmt == UNC_FORMAT_COMPRESS_Z && which < 2 &&
+                        !rf.f; which++) {
+            if (rsrc_path(L->file, which == 0 ? a->hidden_forks
+                                              : !a->hidden_forks,
+                          rp, sizeof rp) ||
+                stat(rp, &st2) != 0 || !S_ISREG(st2.st_mode) ||
+                !(rf.f = fopen(rp, "rb"))) continue;
+            rf.size = st_off(&st2);
+            fio_bind(&rio, &rf);
+            L->opt.rsrc = &rio;
+        }
         L->ret = unc_extract_as(L->fmt, &L->io, &L->sk, &L->al, &L->prog,
                                 &L->opt);
+        L->opt.rsrc = NULL;
+        if (rf.f) fclose(rf.f);
     }
     return LAYER_NEXT;
 }

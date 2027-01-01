@@ -16,6 +16,8 @@ codings, whole and cut in parts, and then decodes its own parts.
   - Lengths swept so that a part ends at every place round the file's end.
     ship refuses some of its own sets (fmt_ship.c, COUNT): they must be read
     here, and the sweep must find some in each coding.
+  - A file a part, part0001 and on, opened from the first, a middle one and the
+    last, and with one gone.
   - Damage: a part missing at each place, a character changed, the end cut
     off: the file fails, and the one after it is read.
   - libxad's three sample files, from its own test set.
@@ -281,6 +283,38 @@ def main():
                 if r.returncode == 0 or (got.get("n3") == subjects["n3"]) != n3:
                     bad.append("%s%s: exit %d, %s" % (what, f, r.returncode,
                                                       sorted(got)))
+        # A file a part, as ship -nnn names them: a set by name, opened from
+        # any of them; and files of that kind of name that are not ship's.
+        for fast in (False, True):
+            files = [(x.encode(), subjects[x]) for x in ("text", "noise", "n3")]
+            parts = encode(files, fast, 8)
+            d = os.path.join(tmp, "set%d" % fast)
+            os.makedirs(d)
+            for i, x in enumerate(parts, 1):
+                open(os.path.join(d, "part%04d" % i), "wb").write(x)
+            for i in (1, 2, len(parts), 0):
+                cases += 1
+                if not i:                          # and one of them gone
+                    os.rename(os.path.join(d, "part0002"), os.path.join(d, "gone"))
+                o = os.path.join(d, "o%d" % i)
+                r = cliexit.guard(subprocess.run(
+                    [ours.exe, "x", "-o", o, os.path.join(d, "part%04d" % (i or 1))],
+                    capture_output=True), "run_ship")
+                got = {x: open(os.path.join(o, x), "rb").read()
+                       for x in os.listdir(o)} if os.path.isdir(o) else {}
+                if i and (r.returncode or got != {n.decode(): b for n, b in files}):
+                    bad.append("the set from part %d: exit %d, %s" % (
+                        i, r.returncode, r.stderr[-120:]))
+                if not i and (r.returncode == 0 or b"part 2" not in r.stderr):
+                    bad.append("a set without part 2: exit %d, %s" % (
+                        r.returncode, r.stderr[-120:]))
+        cases += 1
+        for x in ("Photo1994", "Photo1995"):
+            open(os.path.join(tmp, x), "wb").write(TEXT)
+        r = subprocess.run([ours.exe, "x", "-o", os.path.join(tmp, "ph"),
+                            os.path.join(tmp, "Photo1994")], capture_output=True)
+        if r.returncode == 0:
+            bad.append("two files called by years are joined")
         cases += 1
         r, got = ours(encode([(b"-", TEXT)])[0], "letter.ship")
         if r.returncode or list(got.values()) != [TEXT] or "-" in got:

@@ -1844,15 +1844,16 @@ int unc_dd_extract(UncCtx *c)
          * out as it went in (DECISIONS.md 2026-10-17, *the window
          * Expander puts back*). fdFldr is left 0: +46..47 is 0 in every
          * header measured and what it holds is a hypothesis. The 1990
-         * 48-byte header is not measured, so it states nothing more.
+         * 48-byte header holds the same: MacCompress 3.2 has the File
+         * Manager put the file's FInfo there (its CODE 2 @0x2320), place
+         * and all in the files it wrote (tools/vmac/maccompress.py
+         * --whole).
          * Source: FORMATS.md, *Finder info in the archive*, table
          * *DiskDoubler's single-file header (3.7)*; DECISIONS.md
          * 2026-10-17, *the window StuffIt kept in the name*
          * (tools/vmac/ddmeta.py). */
-        if (hsize == 84) {
-            for (i = 0; i < 14; i++) e.finder_info[i] = hdr[28 + i];
-            e.meta = UNC_META_FINFO;
-        }
+        for (i = 0; i < 14; i++) e.finder_info[i] = hdr[28 + i];
+        e.meta = UNC_META_FINFO;
         return dd_emit(c, &e, &f, hsize);
     }
 }

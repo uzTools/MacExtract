@@ -715,6 +715,11 @@ typedef struct UncOptions {
      * fork; a Mac may as well ask the Resource Manager). NULL if the
      * host has no resource fork for the archive. */
     const uint8_t *mkey;
+    /* The ARCHIVE's own resource fork, whole, or NULL where the host has
+     * none. Read for one format: a `.Z` MacCompress wrote keeps the file's
+     * resource fork there, as it was, with a 'ZIVH' resource beside what was
+     * in it that says the rest (src/fmt_compressz.c). */
+    UncIO *rsrc;
 } UncOptions;
 
 /* Locate one resource in a raw resource fork. Returns UNC_OK and sets
@@ -973,7 +978,8 @@ int unc_segment_match(const UncSegmentDesc *desc,
  * count). SPLIT: NNN for NAME.NNN. Anything else answers 0, as does
  * part zero. Case-insensitive in A-Z only. Lengths, not terminators, so
  * a C string and a Pascal string's body both fit; nothing past
- * `namelen` is read. */
+ * `namelen` is read. UNC_FORMAT_SHIP asks for ship's own names, NAME0001
+ * with no '.'; such a set is then joined as a SPLIT. */
 #define UNC_SEG_NAME_LAST (-1)
 int unc_segment_name_part(UncFormat scheme,
                           const uint8_t *stem, uint32_t stemlen,

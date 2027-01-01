@@ -338,6 +338,7 @@ static int SegSetupSet(const SegSetupArgs *A)
                 short i;
                 Str63 lastName;
                 for (i = 0; i < famStemLen; i++) sh->stem[i] = famStem[i];
+                sh->stem[63] = famStem[63];
                 sh->stemlen = famStemLen;
                 /* A zip's part other than the last, on a disk ejected
                  * for the destination: nothing on that disk is read now

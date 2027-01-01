@@ -2349,6 +2349,7 @@ static OSErr MyHDelete(short vol, long dir, ConstStr255Param name)
  * 2) is a new sink whose parts go in the same folder. */
 static ConstStr255Param gArcName;   /* what the user opened (layer 0) */
 static long gSurDir;
+static short gSurLen;               /* of it, its suffixes off */
 
 __attribute__((noinline)) static void SurMake(MacSink *s)
 {
@@ -2358,6 +2359,7 @@ __attribute__((noinline)) static void SurMake(MacSink *s)
     OSErr err;
 
     gSurState = 2;
+    gSurDir = 0;                   /* until this layer has one */
     /* An HFS name already: its suffixes come off, ".sit.hqx" as two, a
      * suffix being 1 to 3 characters after the last '.' that do not start
      * with a digit ("Foo 1.2" keeps its ".2"; a part's ".#1" goes). */
@@ -2368,6 +2370,7 @@ __attribute__((noinline)) static void SurMake(MacSink *s)
             (gArcName[i + 1] >= '0' && gArcName[i + 1] <= '9')) break;
         n = i - 1;
     }
+    gSurLen = (short)n;
     for (attempt = 0; ; attempt++) {
         BlockMoveData(gArcName, nm, n + 1);
         nm[0] = (unsigned char)n;
@@ -4317,10 +4320,13 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     const SegRunExports *x = NULL;  /* and its code, in an image */
 #endif
     Ptr segScratch = NULL;
-    unsigned char famStem[64];
+    unsigned char famStem[64];      /* the last byte: its parts are ship's */
     short famStemLen = 0;
     int famSplit = 0, famZip = 0;
     UncFormat extractedAs = UNC_FORMAT_UNKNOWN;
+    FileIO rsrcFio;
+    UncIO rsrcIO;
+    short rsrcRef;
 #ifndef UNC_MAC_AUTOTEST
     UncPasswordSource passSrc;
     PassHost passHost;
@@ -4362,6 +4368,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
              * so a lone Archive.001 falls through to the ordinary
              * reader. */
             short stemlen = PStemLen(name);
+            famStem[63] = 0;
             if (stemlen > 0 && stemlen <= 63) {
                 short i;
                 for (i = 0; i < stemlen; i++) famStem[i] = name[i + 1];
@@ -4391,6 +4398,16 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
             famSplit = famZip = 0;
         } else {
             extractedAs = unc_sniff(&pio);
+            /* ship's own parts, part0001 and on, say they are ship's and
+             * not which they are: a split by name, whose joined file is one
+             * ship file. */
+            if (extractedAs == UNC_FORMAT_SHIP && !famSplit && name[0] > 4 &&
+                unc_segment_name_part(UNC_FORMAT_SHIP, name + 1,
+                        (uint32_t)(name[0] - 4), name + 1, name[0]) >= 1) {
+                famStemLen = (short)(name[0] - 4);
+                BlockMoveData(name + 1, famStem, famStemLen);
+                famStem[63] = famSplit = 1;
+            }
             segOK = unc_segment_describe_as(&pio, extractedAs, &desc) ==
                     UNC_OK;
         }
@@ -4684,6 +4701,16 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.password_len = 0;
     opt.ask = NULL;
     opt.mkey = NULL;
+    /* A `.Z` MacCompress wrote has the file's resource fork for its own. */
+    opt.rsrc = NULL;
+    rsrcRef = 0;
+    if (extractedAs == UNC_FORMAT_COMPRESS_Z && !sh &&
+        MyOpenFork(inVol, inDir, name, fsRdPerm, 1, &rsrcRef) == noErr) {
+        long n = 0;
+        GetEOF(rsrcRef, &n);
+        FioSet(&rsrcIO, &rsrcFio, rsrcRef, n);
+        opt.rsrc = &rsrcIO;
+    }
 #if defined(UNC_MAC_AUTOTEST) && defined(UNC_AT_PASSWORD)
     opt.password = (const uint8_t *)"secret";
     opt.password_len = 6;
@@ -4829,6 +4856,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
 #else
     if (refNum) FSClose(refNum);   /* held open for the whole extraction */
 #endif
+    if (rsrcRef) FSClose(rsrcRef);
     FlushVol(NULL, outVol);    /* persist all output before returning */
     FlushVol(NULL, outVol);
     *entries = sink.entries;
@@ -6569,8 +6597,23 @@ static void SurEnd(short vol, ExtractShape *sh)
     pb.dirInfo.ioVRefNum = vol;
     pb.dirInfo.ioFDirIndex = -1;           /* the folder itself */
     pb.dirInfo.ioDrDirID = gSurDir;
-    if (PBGetCatInfoSync(&pb) != noErr || pb.dirInfo.ioDrNmFls > 1) return;
+    if (PBGetCatInfoSync(&pb) != noErr) return;
     parent = pb.dirInfo.ioDrParID;
+    if (pb.dirInfo.ioDrNmFls > 1) {
+        /* It stays, under the first name that is free now: numbered because
+         * the layer before had its name, it has it once that layer is
+         * deleted; numbered for the user's own folder, it stays so. */
+        pb.dirInfo.ioDrDirID = parent;
+        ((HParmBlkPtr)&pb)->ioParam.ioMisc = (Ptr)nm;
+        for (z = 0; z < 99; z++) {
+            BlockMoveData(gArcName, nm, gSurLen + 1);
+            nm[0] = (unsigned char)gSurLen;
+            if (z) BumpName(nm, (int)z);
+            if (EqualString(nm, fn, false, true) ||
+                PBHRenameSync((HParmBlkPtr)&pb) == noErr) break;
+        }
+        return;
+    }
     if (pb.dirInfo.ioDrNmFls) {
         pb.hFileInfo.ioNamePtr = nm;
         pb.hFileInfo.ioFDirIndex = 1;
@@ -6644,6 +6687,7 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
         Str63 curName;
         short delVol = 0;
         long delDir = 0;
+        Boolean delSur = false;
         Str63 delName;
         int depth;
 
@@ -6709,6 +6753,10 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
                  * refuses to be deleted until it is unlocked. */
                 MyHUnlock(delVol, delDir, delName);
                 MyHDelete(delVol, delDir, delName);
+                /* And the folder this program made for it, where it could
+                 * not leave that (SurEnd), a name of the user's being in its
+                 * way. No other folder: an empty one may be the user's. */
+                if (delSur) MyHDelete(delVol, delDir, NULL);
                 delName[0] = 0;
                 /* RunExtract flushed the volume before it returned, so
                  * this delete is on the far side of the last flush and
@@ -6751,6 +6799,9 @@ static void ExtractOne(short vRefNum, long dirID, ConstStr255Param name,
              * layer to delete once the next one succeeds. */
             delVol = outVol;
             delDir = shape.dirID;
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+            delSur = gSurDir && shape.dirID == gSurDir;
+#endif
             BlockMoveData(shape.name, delName, shape.name[0] + 1);
             curVol = outVol;
             curDir = shape.dirID;

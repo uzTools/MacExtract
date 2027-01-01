@@ -359,12 +359,19 @@ int unc_segment_name_part(UncFormat scheme,
     if (scheme == UNC_FORMAT_RARSEG)
         return unc_rar_name_part(stem, stemlen, name, namelen);
 #endif
-    if (stemlen == 0 || namelen < stemlen + 4 || name[stemlen] != '.')
+    /* ship's parts are part0001 and on: four digits and no '.'. */
+    if (stemlen == 0 || namelen < stemlen + 4 ||
+        (scheme != UNC_FORMAT_SHIP && name[stemlen] != '.'))
         return 0;
     for (i = 0; i < stemlen; i++)
         if (SEG_LOWER(name[i]) != SEG_LOWER(stem[i])) return 0;
     e = name + stemlen + 1;
     i = 0;
+    if (scheme == UNC_FORMAT_SHIP) {
+        if (x != 3) return 0;
+        e--;
+        x = 4;
+    } else
     if (scheme == UNC_FORMAT_ZIPSEG) {
         if (SEG_LOWER(e[0]) != 'z') return 0;
         if (x == 3 && SEG_LOWER(e[1]) == 'i' && SEG_LOWER(e[2]) == 'p')

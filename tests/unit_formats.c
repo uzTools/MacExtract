@@ -3973,6 +3973,16 @@ static void test_segment_names(void)
     CHECK(bad == 0);
     CHECK(seg_np(S, "\x83", "\x8E.001") == 0);
     CHECK(seg_np(S, "\x8E", "\x8E.001") == 1);
+
+    /* ship's, asked for by that scheme alone: four digits and no '.'. */
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part0001") == 1);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "PART0255") == 255);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part0256") == 0);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part0000") == 0);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part001") == 0);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part.001") == 0);
+    CHECK(seg_np(UNC_FORMAT_SHIP, "part", "part00010") == 0);
+    CHECK(seg_np(S, "part", "part0001") == 0);
 }
 
 static void split_desc(UncSegmentDesc *d, int nparts, uint32_t total)

@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,050 fixtures in `./ci.sh`.
+oracle across 1,053 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -112,6 +112,9 @@ or measurement before it is read.**
 |---|---|---|
 | LZH | 0x71 (a comment, as XADMaster reads it), 0xcc (`lha_os9_211c`: 12 bytes; lhasa reads only a u16 of permissions at +7, `ext_header.c:356-372`, "not clear what it's all for"), a level 0/1 name's bytes after a NUL | no writer known for 0x71 or the NUL name; not in UNLHA32's list; none in 155 LZH/LHA files; OS-9 LHa 2.11c's source not found (osk-freeware has its manual and an LHarc 1.x port only) |
 | AppleSingle entry 11, in a MIME `multipart/appledouble` part or a Mac OS X sidecar | ProDOS file info, read in an AppleSingle or AppleDouble file (DECISIONS.md 2026-12-11, *the ProDOS file info*) but not through the resident record reader these two share, which every extraction's budget pays for | no writer known: Mac OS X's `copyfile` writes entries 9 and 2 only; no `applefile` part with 11 seen |
+
+| StuffIt SpaceSaver | no date, place, lock or label: it compresses a file where it is, and they are the packed file's own, in the catalog | the shell, from the file it opened (2026-10-17 measured the formats that hold them) |
+| Easy-BZ 1.0 and Easy-GZ (`.bz2`, `.gz`) | the original's type and creator, in the packed file's Get Info comment (its Read Me; its code calls `PBDTSetComment`) | the comment's text not seen yet: Easy-BZ needs Mac OS 8's Appearance Manager |
 
 Closing a row: the reader delivers the field with a `Source:` and a grade,
 and `tools/run_meta.py` holds it.
@@ -257,7 +260,7 @@ program's name and description; none has been held against a file.**
 |---|---|---|
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit | named nowhere |
 | splitters that may add a header | MacHacha, Split&Concat | plain `.001`, DiskDoubler's, Split & Join's, SplitIt!'s and SplitsVille's |
-| unidentified | GIF Blast, MacSQZ!, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
+| unidentified | GIF Blast, MacSQZ!, RadicalSqueeze, FileCrypt, Big Hairy Installer, MacToVax | format not known |
 
 Closing a row: a specimen written by the program, then a second reader to
 grade against.
@@ -287,12 +290,6 @@ RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 | a file GNU shar compressed (`-z`, `-Z`) comes out as `F.gz` or `F.Z`, to be opened in turn; 1 of 605 found archives has any | the gzip and compress readers fed from the uuencoded text, in the Macintosh's other image |
 | parts a script joins itself (`cat F.aa F.ab > F`) stay apart, and a set in several files is opened a part at a time; joined in one file, a GNU set reads | nobody has asked |
 | the MD5 a GNU archive states is not checked, its size is | MD5 kept in the reader's image |
-
-## ship: what is left
-
-| what | what closes it |
-|---|---|
-| a set saved a file a part (`part0001`, `part0002`) is opened a part at a time, and each fails as cut; joined in one file, in any order, it reads | a set scheme: a part states the bytes before it and not its number or the count, so only the file names order the set |
 
 ## BinHex before 4.0: what is not graded
 

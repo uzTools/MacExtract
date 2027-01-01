@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "creator": "LZIV",
+   "data_sha256": "9ebb49af2dc562b626e2c59bb491f710d6c31c2beea569c5c57eade668d29c0b",
+   "data_size": 2491,
+   "finder_flags": 256,
+   "name": "Beta",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0,
+   "type": "ZIVM"
+  }
+ ],
+ "fixture": "made-maccompress-own.bin",
+ "format": "MacBinary",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "da03ae68a27a88a4c1f585ea9eff1f1157aa138ee8b2b2697306a60717f58462",
+ "size": 2688
+}

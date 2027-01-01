@@ -76,6 +76,11 @@
  *                          runs every one of, each named by a `Harness:`
  *                          line in its source's header
  *                          (tools/check_harnesses.py)
+ *   its metadata           everything a Macintosh can use that the archive
+ *                          keeps: forks, type and creator, Finder flags,
+ *                          icon position, lock, dates, comments, and a
+ *                          folder's window and custom icon (CLAUDE.md,
+ *                          *Rules*; tools/run_meta.py)
  *   its docs               FORMATS.md, README.md and the list in
  *                          tools/make_dist.sh, DECISIONS.md
  *

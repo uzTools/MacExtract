@@ -891,6 +891,9 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | amish.rar | 9e8b4fb7c74ffcda12bde5672688ef0f0ea8f04cd2d4551416f098124aeded91 | 116943 | http://discmaster.textfiles.com/file/5699/BBS%231.iso/for-win/amish.rar |
 | fhn120.exe | cd9cb5d38185871939c55d55d7ee1cf3ae5bd50e091ddc54464bc586f4744dbd | 107872 | http://discmaster.textfiles.com/file/2455/Shareware%20Extravaganza%208%20%28Most%20Significant%20Bits%29%20%28Disc%201%29.iso/bbsdoor/fhn120.zip/FHN120.EXE |
 | gifinfo.rar | 938fb65372bbf991a3f5087bcf3409aa8765220193825d5925968b2ee9fd0e59 | 27796 | http://discmaster.textfiles.com/file/1513/ratsnest1.iso/prgmming/stuff/gifinfo.rar |
+| made-maccompress-own.bin | da03ae68a27a88a4c1f585ea9eff1f1157aa138ee8b2b2697306a60717f58462 | 2688 | derived:cache:specimens/maccompress/made-maccompress-own.bin |
+| made-maccompress-text.bin | b758d5261f049af9e5232b8b56bc81612fede35fd5b9c51c694b80776359b5be | 2432 | derived:cache:specimens/maccompress/made-maccompress-text.bin |
+| made-maccompress-unix.bin | 042d21ffc7cc55cf3764b85a00330ae62132dd33cc672257298034c747ddcf4c | 4096 | derived:cache:specimens/maccompress/made-maccompress-unix.bin |
 | made-macrar-box.rar | db5ad8760da7bcba0c27a3d5731b17fd9e1011c9075853394fd282f537e2b6fb | 816 | derived:cache:specimens/rar/fixtures/made-macrar-box.rar |
 | made-macrar-crypt.rar | 064c0a50b5a2e8e8095075af72256a103c26e467c28e0e33d9116a1e38b2b4f4 | 958 | derived:cache:specimens/rar/fixtures/made-macrar-crypt.rar |
 | made-macrar-macbin.rar | bbade3c81af82ea5622498837de7422e75e1a10fd0258bb8d93c2531b55bad87 | 968 | derived:cache:specimens/rar/fixtures/made-macrar-macbin.rar |
