@@ -1,0 +1,51 @@
+{
+ "entries": [
+  {
+   "data_sha256": "881eb60fff0089db192388c3642c575fec2d62024d16ce8fa9afa1c8b104767c",
+   "data_size": 942,
+   "name": "8to6.c",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "080e74bed373cdc426d464e5ea1acbf4c6c546c9cee7d3ee1038efb1d84a0e90",
+   "data_size": 1181,
+   "name": "README",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "da8da6c71e658b3008c1dff0385679c28a21729db3864145631a463b3e5d9cf6",
+   "data_size": 446,
+   "name": "crc.c",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "49008c15e429377d86374993300a7c600f3a74d65ce4c4ee01b8c6118cc2b97f",
+   "data_size": 385,
+   "name": "gethead.c",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "3a42aa4145568b89dcc48ca702341af855e230a31d242fe75f515dddaf2100a0",
+   "data_size": 169,
+   "name": "unrun.c",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "03c803311ad7685ecaed41a6a36c18233b7ee0aa538bb96e9b404c23e7b84017",
+   "data_size": 403,
+   "name": "unxbin",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "unxbin-unix.shar",
+ "format": "shell archive",
+ "oracle": "/bin/sh run on it in tools/sandbox.py, the files it left (tests/harness/run_shar.py)",
+ "sha256": "94e6d65f8df266a818e8c6e42d07ba2226c926f1993d60cbb978c1ade5378798",
+ "size": 7877
+}

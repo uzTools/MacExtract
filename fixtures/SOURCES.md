@@ -882,6 +882,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | made-diamond-exact.dia | 8398c103dbcac88f6bd6c060b5c7bf043e0c84c0f2eaceb0e6a1bac4f6d43ba9 | 13949 | derived:cache:specimens/diamond/fixtures/made-diamond-exact.dia |
 | made-diamond-fast.dia | 5e65477f338a108d7fb1ead9cfb42289a7b9add6e11ab082bbb65c137b447525 | 64327 | derived:cache:specimens/diamond/fixtures/made-diamond-fast.dia |
 | made-diamond-lone.dia | 41ac9e27ded128765f61d5e0f8f9e18ae763a04565e9e3d67da057f13662914b | 756 | derived:cache:specimens/diamond/fixtures/made-diamond-lone.dia |
+| made-diamond-medium.dia | 40264eebb4fe1438fff4d37368a887354fc738e3115200fe6ccc10c2813caef9 | 62989 | derived:cache:specimens/diamond/fixtures/made-diamond-medium.dia |
 | made-diamond-nested.dia | a584ca51a0bad27dc06bd2a5d1f0305549e570d9202ba242d2c658c536aca673 | 47045 | derived:cache:specimens/diamond/fixtures/made-diamond-nested.dia |
 | made-diamond-password.dia | 01dbbe7d0b422ef752cb124e174a48776e5dd88d2d9d30edd763a092bd684d80 | 62502 | derived:cache:specimens/diamond/fixtures/made-diamond-password.dia |
 | made-diamond-stored.dia | 9ffdf19124185e103d33d27955320a5de1b0ed8eaadc725bcf33dd81c724d0e3 | 138875 | derived:cache:specimens/diamond/fixtures/made-diamond-stored.dia |
@@ -1166,6 +1167,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | synth-os9-btoa.btoa | 084b016918298e544fe23e403799cf44979bf87f7d1d2dd88cba5496eb5cc24c | 731 | synthetic:tools/synth_os9.py --kind btoa |
 | synth-os9-mime.mim | 394ebaa16ef4a21a972f69bfdde73ef3a44038b72041c6742413b2d12ffcefd6 | 1248 | synthetic:tools/synth_os9.py --kind mime |
 | synth-os9-rar.rar | 0f3a316838cf548420de828977df1bfa5fe20a667a05446aaab7d0251c8401ad | 71 | synthetic:tools/synth_os9.py --kind rar |
+| synth-os9-shar.shar | c22657e8e165a99a388b47ae52d9b65230bb90207c17356fb7e6d0a9213354f8 | 2186 | synthetic:tools/synth_os9.py --kind shar |
 | synth-os9-yenc.yenc | 4ca78471d22e49e299c5127cd41f1b21f66a64168540430314ff52f311964a6a | 1382 | synthetic:tools/synth_os9.py --kind yenc |
 | synth-packit-1.pit | 97e30f742867f12346937fae54cb9b274328602a5a9ee6801810e5e004183879 | 3385 | synthetic:tools/synth_pit.py --seed 1 |
 | synth-packit-2.pit | 8c9fbb2e5a777c11937624ed5ed6885c59b730d27d8092a9dc7a9c0f6d877f7a | 3367 | synthetic:tools/synth_pit.py --seed 2 |
@@ -1213,6 +1215,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | unshar-111.hqx | e5a06a9a11bcdb6d8c9389340265f3e32a7405d3d59d4c2413bff4c8a98ecceb | 115223 | http://www.nic.funet.fi/index/info-mac/cmp/unshar-111.hqx |
 | unstuff-msdos.hqx | 0b1b2193684ee5c797a33eaaa4feb173bd9613a22c5c9ca3cbff95863496ecff | 132737 | http://www.nic.funet.fi/index/info-mac/cmp/unstuff-msdos.hqx |
 | unstuffit-307.hqx | 3b4239294fb26c70f3f8ed5f1495d5e58f02650ba900d83ab464d38a74764022 | 120846 | http://www.nic.funet.fi/index/info-mac/cmp/unstuffit-307.hqx |
+| unxbin-unix.shar | 94e6d65f8df266a818e8c6e42d07ba2226c926f1993d60cbb978c1ade5378798 | 7877 | https://discmaster.textfiles.com/file/4612/alles%20voor%20internet.iso/MacInternet%E2%84%A2/Archive-tools/shar/unxbin-unix.shar |
 | unzip101.sit | ceba1c3f655af025169a7dec22043ab9e7a0b64bf75d54ab0e60faa0c923e150 | 72946 | http://www.nic.funet.fi/pub/mac/arcers/unzip101.sit |
 | utp.shk | 8614f41c0916291ae4c5afae239779b48fe2a940ed4c5df9d68340b986913dd8 | 14471 | http://mirrors.apple2.org.za/ftp.apple.asimov.net/images/gs/os/gsos/gno/utp.shk |
 | uu-cat-10.hqx | a5d444729031b392a1bb948fb157af0f58729cfb48e20fe12772bbd6c6d32626 | 46179 | http://www.nic.funet.fi/index/info-mac/cmp/uu-cat-10.hqx |

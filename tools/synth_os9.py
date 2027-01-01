@@ -13,6 +13,7 @@ into `fixtures/`.
     tools/synth_os9.py --kind rar  -o fixtures/synth-os9-rar.rar
     tools/synth_os9.py --kind btoa -o fixtures/synth-os9-btoa.btoa
     tools/synth_os9.py --kind yenc -o fixtures/synth-os9-yenc.yenc
+    tools/synth_os9.py --kind shar -o fixtures/synth-os9-shar.shar
 
 Deterministic, because `fixtures/SOURCES.md` records the SHA-256 and
 `tools/check_docs.py` regenerates every `synthetic:` row in `ci.sh`.
@@ -110,8 +111,17 @@ def kind_yenc():
     return p[1] + p[0] + p[2] + run_yenc.single(DATA, b"os9-yenc.txt")
 
 
+def kind_shar():
+    """tests/harness/run_shar.py's archive of each common writer's way of
+    giving a file: cshar's, the classic one with its folders, GNU's with a
+    date and a lock, a uuencoded file and an empty one."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "harness"))
+    import run_shar
+    return run_shar.sample()[0]
+
+
 KINDS = {"mime": kind_mime, "rar": kind_rar, "btoa": kind_btoa,
-         "yenc": kind_yenc}
+         "yenc": kind_yenc, "shar": kind_shar}
 
 
 def main():

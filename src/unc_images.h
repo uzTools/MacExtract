@@ -24,7 +24,7 @@
  *   UNC_IMAGE_USES(USES)        USES(image, shared): the shared images
  *                               (VECTOR role) an image calls, as bits
  *
- * ids are the bundle's ABI: a run row names its image in six bits
+ * ids are the bundle's ABI: a run row names its image in seven bits
  * (tools/check_ovl_rows.py checks that), the bundle's directory names each by
  * it, and a number given to an image is never given to another, nor is one
  * ever renumbered. overlay.h's OVL_ID_* are these numbers (an enum made from
@@ -188,6 +188,8 @@
  *   YENC      yEnc, which nothing calls into and which calls nothing: its
  *             own image, as btoa has, for the reader of the code
  *             (DECISIONS.md 2026-12-14, *the encoding Usenet took up*).
+ *   SHAR      shell archives, the same (DECISIONS.md 2027-01-01, *the
+ *             archive that is a program*).
  *   NUFX      ShrinkIt / NuFX, which nothing calls into and which calls
  *             nothing (DECISIONS.md 2026-12-15, *the Apple II's archive*).
  *   COMPRESSZ Unix compress, which calls only the shared LZW image and was kept
@@ -243,7 +245,7 @@
                              "fmt_sitseg_probe.c !fmt_sitseg_end.c !unc_encinfo.c " \
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
                              "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c fmt_diamond_probe.c " \
-                             "fmt_parer_probe.c fmt_rar_probe.c " \
+                             "fmt_parer_probe.c fmt_rar_probe.c fmt_shar_probe.c fmt_shar_cmd.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
                              "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c fmt_diamond_set.c !fmt_pf.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
@@ -317,7 +319,8 @@
     IMAGE(RARC5, 195, METHOD, "ovl_rarc5.c $B/ovl_forwards_gen.c !fmt_rar_key5.c !fmt_rar_aes.c " \
                               "+ovl_rarcall.h") \
     IMAGE(CRYPTSES, 196, INFRA, "ovl_cryptses.c $B/ovl_forwards_gen.c !unc_crypt_ses.c " \
-                                "!fmt_rar_aes.c +unc_sha1.h")
+                                "!fmt_rar_aes.c +unc_sha1.h") \
+    IMAGE(SHAR, 197, CONTAINER, "ovl_shar.c $B/ovl_forwards_gen.c !fmt_shar.c fmt_shar_cmd.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),

@@ -57,6 +57,7 @@ hcx	dest	derived-bh2-XF.hcx	BinHex 5 .hcx
 dl	dest	dl-wild-xlispold.dl	SUMacC .dl
 macbinary	dest	stuffit151mstr.bin	MacBinary
 uu	dest	synth-uu-mac.uu	uuencode
+shar	dest	synth-os9-shar.shar	shell archive: text, uuencoded, a folder, a date and a lock
 btoa	dest	synth-os9-btoa.btoa	btoa
 mime	dest	synth-os9-mime.mim	MIME message (base64 and quoted-printable parts)
 as	dest	synth-as-meta.as	AppleSingle

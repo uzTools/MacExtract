@@ -3246,6 +3246,10 @@ RARSEG yes m=80+noise => 10 | 00 3e 3e 3f 40 00 13 26 27 28 29 2b
 RARSEG yes m=0 => 8 | 00 3e 3e 00 13 26 27 28 29 2b
 RARSEG yes m=0+noise => 8 | 00 3e 3e 00 13 26 27 28 29 2b
 RARSEG yes m=-1 => 13 | 00 3e 3e 3f 40 41 42 43 00 13 26 27 28 29 2b
+SHAR plain nosniff => 1 | 00 45 45
+SHAR plain unk => 1 | 00 45 45
+SHAR plain no => 1 | 00 45 45
+SHAR plain yes => 1 | 00 45 45
 ZIP zipscan unk zc=0 zm=127e => 11 | 00 1d 1d 0a 22 25 00 36 37 44 26 29 2b
 ZIP zipscan unk zc=0 zm=127e+noise => 11 | 00 1d 1d 0a 22 25 00 36 37 44 26 29 2b
 ZIP zipscan unk zc=0 zm=1200 => 10 | 00 1d 1d 0a 25 00 36 37 44 26 29 2b
@@ -10158,6 +10162,9 @@ MACBINARY peek RAR yes => 15 | 40 1e 1e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2
 MACBINARY peek RARSEG unk => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 MACBINARY peek RARSEG no => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 MACBINARY peek RARSEG yes => 17 | 41 1e 1e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+MACBINARY peek SHAR unk => 7 | 42 1e 1e 45 10 3c 26 27 28
+MACBINARY peek SHAR no => 7 | 42 1e 1e 45 10 3c 26 27 28
+MACBINARY peek SHAR yes => 7 | 42 1e 1e 45 10 3c 26 27 28
 MACBINARY peek NOROW unk => 0
 MACBINARY peek NOROW no => 0
 MACBINARY peek NOROW yes => 0
@@ -10309,6 +10316,9 @@ APPLESINGLE peek RAR yes => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29
 APPLESINGLE peek RARSEG unk => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLESINGLE peek RARSEG no => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLESINGLE peek RARSEG yes => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLESINGLE peek SHAR unk => 7 | 42 38 38 45 10 3c 26 27 28
+APPLESINGLE peek SHAR no => 7 | 42 38 38 45 10 3c 26 27 28
+APPLESINGLE peek SHAR yes => 7 | 42 38 38 45 10 3c 26 27 28
 APPLESINGLE peek NOROW unk => 0
 APPLESINGLE peek NOROW no => 0
 APPLESINGLE peek NOROW yes => 0
@@ -10460,6 +10470,9 @@ APPLEDOUBLE peek RAR yes => 15 | 40 38 38 3e 10 3c 3f 40 41 42 43 00 26 27 28 29
 APPLEDOUBLE peek RARSEG unk => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLEDOUBLE peek RARSEG no => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 APPLEDOUBLE peek RARSEG yes => 17 | 41 38 38 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+APPLEDOUBLE peek SHAR unk => 7 | 42 38 38 45 10 3c 26 27 28
+APPLEDOUBLE peek SHAR no => 7 | 42 38 38 45 10 3c 26 27 28
+APPLEDOUBLE peek SHAR yes => 7 | 42 38 38 45 10 3c 26 27 28
 APPLEDOUBLE peek NOROW unk => 0
 APPLEDOUBLE peek NOROW no => 0
 APPLEDOUBLE peek NOROW yes => 0
@@ -10611,6 +10624,9 @@ BINHEX peek RAR yes => 15 | 40 0c 0c 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 BINHEX peek RARSEG unk => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX peek RARSEG no => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX peek RARSEG yes => 17 | 41 0c 0c 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX peek SHAR unk => 7 | 42 0c 0c 45 10 3c 26 27 28
+BINHEX peek SHAR no => 7 | 42 0c 0c 45 10 3c 26 27 28
+BINHEX peek SHAR yes => 7 | 42 0c 0c 45 10 3c 26 27 28
 BINHEX peek NOROW unk => 0
 BINHEX peek NOROW no => 0
 BINHEX peek NOROW yes => 0
@@ -10762,6 +10778,9 @@ GZIP peek RAR yes => 15 | 40 0a 0a 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 GZIP peek RARSEG unk => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 GZIP peek RARSEG no => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 GZIP peek RARSEG yes => 17 | 41 0a 0a 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+GZIP peek SHAR unk => 7 | 42 0a 0a 45 10 3c 26 27 28
+GZIP peek SHAR no => 7 | 42 0a 0a 45 10 3c 26 27 28
+GZIP peek SHAR yes => 7 | 42 0a 0a 45 10 3c 26 27 28
 GZIP peek NOROW unk => 0
 GZIP peek NOROW no => 0
 GZIP peek NOROW yes => 0
@@ -10913,6 +10932,9 @@ COMPRESS_Z peek RAR yes => 16 | 40 16 16 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 
 COMPRESS_Z peek RARSEG unk => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
 COMPRESS_Z peek RARSEG no => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
 COMPRESS_Z peek RARSEG yes => 18 | 41 16 16 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b 2c
+COMPRESS_Z peek SHAR unk => 8 | 42 16 16 45 10 3c 26 27 28 2c
+COMPRESS_Z peek SHAR no => 8 | 42 16 16 45 10 3c 26 27 28 2c
+COMPRESS_Z peek SHAR yes => 8 | 42 16 16 45 10 3c 26 27 28 2c
 COMPRESS_Z peek NOROW unk => 0
 COMPRESS_Z peek NOROW no => 0
 COMPRESS_Z peek NOROW yes => 0
@@ -11064,6 +11086,9 @@ UU peek RAR yes => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 UU peek RARSEG unk => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 UU peek RARSEG no => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 UU peek RARSEG yes => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+UU peek SHAR unk => 7 | 42 1f 1f 45 10 3c 26 27 28
+UU peek SHAR no => 7 | 42 1f 1f 45 10 3c 26 27 28
+UU peek SHAR yes => 7 | 42 1f 1f 45 10 3c 26 27 28
 UU peek NOROW unk => 0
 UU peek NOROW no => 0
 UU peek NOROW yes => 0
@@ -11215,6 +11240,9 @@ BTOA peek RAR yes => 15 | 40 0d 0d 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 BTOA peek RARSEG unk => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BTOA peek RARSEG no => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BTOA peek RARSEG yes => 17 | 41 0d 0d 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BTOA peek SHAR unk => 7 | 42 0d 0d 45 10 3c 26 27 28
+BTOA peek SHAR no => 7 | 42 0d 0d 45 10 3c 26 27 28
+BTOA peek SHAR yes => 7 | 42 0d 0d 45 10 3c 26 27 28
 BTOA peek NOROW unk => 0
 BTOA peek NOROW no => 0
 BTOA peek NOROW yes => 0
@@ -11366,6 +11394,9 @@ BASE64 peek RAR yes => 15 | 40 1f 1f 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 BASE64 peek RARSEG unk => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BASE64 peek RARSEG no => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BASE64 peek RARSEG yes => 17 | 41 1f 1f 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BASE64 peek SHAR unk => 7 | 42 1f 1f 45 10 3c 26 27 28
+BASE64 peek SHAR no => 7 | 42 1f 1f 45 10 3c 26 27 28
+BASE64 peek SHAR yes => 7 | 42 1f 1f 45 10 3c 26 27 28
 BASE64 peek NOROW unk => 0
 BASE64 peek NOROW no => 0
 BASE64 peek NOROW yes => 0
@@ -11517,6 +11548,9 @@ PRIVATEFILE peek RAR yes => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26
 PRIVATEFILE peek RARSEG unk => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek RARSEG no => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek RARSEG yes => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek SHAR unk => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek SHAR no => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
+PRIVATEFILE peek SHAR yes => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW unk => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW no => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
 PRIVATEFILE peek NOROW yes => 21 | 07 10 10 09 10 3c 31 32 17 18 19 1a 00 33 34 26 27 28 29 2a 2b 2c 2d
@@ -11668,6 +11702,9 @@ BINHEX_OLD peek RAR yes => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 
 BINHEX_OLD peek RARSEG unk => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX_OLD peek RARSEG no => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 BINHEX_OLD peek RARSEG yes => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+BINHEX_OLD peek SHAR unk => 7 | 42 39 39 45 10 3c 26 27 28
+BINHEX_OLD peek SHAR no => 7 | 42 39 39 45 10 3c 26 27 28
+BINHEX_OLD peek SHAR yes => 7 | 42 39 39 45 10 3c 26 27 28
 BINHEX_OLD peek NOROW unk => 0
 BINHEX_OLD peek NOROW no => 0
 BINHEX_OLD peek NOROW yes => 0
@@ -11819,6 +11856,9 @@ DL peek RAR yes => 15 | 40 39 39 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 DL peek RARSEG unk => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 DL peek RARSEG no => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 DL peek RARSEG yes => 17 | 41 39 39 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+DL peek SHAR unk => 7 | 42 39 39 45 10 3c 26 27 28
+DL peek SHAR no => 7 | 42 39 39 45 10 3c 26 27 28
+DL peek SHAR yes => 7 | 42 39 39 45 10 3c 26 27 28
 DL peek NOROW unk => 0
 DL peek NOROW no => 0
 DL peek NOROW yes => 0
@@ -11970,6 +12010,9 @@ LZ4 peek RAR yes => 15 | 40 2e 2e 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 LZ4 peek RARSEG unk => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 LZ4 peek RARSEG no => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 LZ4 peek RARSEG yes => 17 | 41 2e 2e 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+LZ4 peek SHAR unk => 7 | 42 2e 2e 45 10 3c 26 27 28
+LZ4 peek SHAR no => 7 | 42 2e 2e 45 10 3c 26 27 28
+LZ4 peek SHAR yes => 7 | 42 2e 2e 45 10 3c 26 27 28
 LZ4 peek NOROW unk => 0
 LZ4 peek NOROW no => 0
 LZ4 peek NOROW yes => 0
@@ -12121,6 +12164,9 @@ YENC peek RAR yes => 15 | 40 14 14 3e 10 3c 3f 40 41 42 43 00 26 27 28 29 2b
 YENC peek RARSEG unk => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 YENC peek RARSEG no => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
 YENC peek RARSEG yes => 17 | 41 14 14 3e 10 3c 3f 40 41 42 43 00 13 12 26 27 28 29 2b
+YENC peek SHAR unk => 7 | 42 14 14 45 10 3c 26 27 28
+YENC peek SHAR no => 7 | 42 14 14 45 10 3c 26 27 28
+YENC peek SHAR yes => 7 | 42 14 14 45 10 3c 26 27 28
 YENC peek NOROW unk => 0
 YENC peek NOROW no => 0
 YENC peek NOROW yes => 0
@@ -12584,12 +12630,18 @@ layer RARSEG track=2000 as=65 => 140:1 144:1 146:1 188:1
 layer RARSEG track=20000 as=65 => 140:1 144:1 146:1 188:1
 layer RARSEG track=10000 as=65 => 140:1 144:1 146:1 188:1
 layer RARSEG track=1e000 as=65 => 140:1 144:1 146:1 188:1
-layer NOROW track=ffffffffffffffff as=66 => 140:1 144:1 146:1 188:1
-layer NOROW track=0 as=66 => 140:1 144:1 146:1 188:1
-layer NOROW track=2000 as=66 => 140:1 144:1 146:1 188:1
-layer NOROW track=20000 as=66 => 140:1 144:1 146:1 188:1
-layer NOROW track=10000 as=66 => 140:1 144:1 146:1 188:1
-layer NOROW track=1e000 as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=ffffffffffffffff as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=0 as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=2000 as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=20000 as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=10000 as=66 => 140:1 144:1 146:1 188:1
+layer SHAR track=1e000 as=66 => 140:1 144:1 146:1 188:1
+layer NOROW track=ffffffffffffffff as=67 => 140:1 144:1 146:1 188:1
+layer NOROW track=0 as=67 => 140:1 144:1 146:1 188:1
+layer NOROW track=2000 as=67 => 140:1 144:1 146:1 188:1
+layer NOROW track=20000 as=67 => 140:1 144:1 146:1 188:1
+layer NOROW track=10000 as=67 => 140:1 144:1 146:1 188:1
+layer NOROW track=1e000 as=67 => 140:1 144:1 146:1 188:1
 layer2 MACBINARY as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 MACBINARY as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 MACBINARY as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12623,6 +12675,7 @@ layer2 MACBINARY as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 16
 layer2 MACBINARY as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 MACBINARY as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 MACBINARY as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 MACBINARY as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 APPLESINGLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLESINGLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLESINGLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12656,6 +12709,7 @@ layer2 APPLESINGLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 
 layer2 APPLESINGLE as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 APPLESINGLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 APPLESINGLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 APPLESINGLE as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 APPLEDOUBLE as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 APPLEDOUBLE as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 APPLEDOUBLE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12689,6 +12743,7 @@ layer2 APPLEDOUBLE as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 
 layer2 APPLEDOUBLE as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 APPLEDOUBLE as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 APPLEDOUBLE as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 APPLEDOUBLE as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 BINHEX as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BINHEX as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BINHEX as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12722,6 +12777,7 @@ layer2 BINHEX as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1
 layer2 BINHEX as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 BINHEX as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BINHEX as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BINHEX as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 GZIP as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 GZIP as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 GZIP as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12755,6 +12811,7 @@ layer2 GZIP as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 1
 layer2 GZIP as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 GZIP as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 GZIP as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 GZIP as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 COMPRESS_Z as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 COMPRESS_Z as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 COMPRESS_Z as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12788,6 +12845,7 @@ layer2 COMPRESS_Z as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 1
 layer2 COMPRESS_Z as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 COMPRESS_Z as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 COMPRESS_Z as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 COMPRESS_Z as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 UU as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 UU as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 UU as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12821,6 +12879,7 @@ layer2 UU as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186
 layer2 UU as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 UU as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 UU as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 UU as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 BTOA as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BTOA as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BTOA as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12854,6 +12913,7 @@ layer2 BTOA as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 1
 layer2 BTOA as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 BTOA as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BTOA as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BTOA as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 BASE64 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 BASE64 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 BASE64 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12887,6 +12947,7 @@ layer2 BASE64 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1
 layer2 BASE64 as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 BASE64 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BASE64 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BASE64 as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 PRIVATEFILE as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 177:1 178:1 179:1 180:1
 layer2 PRIVATEFILE as=SIT track=0 now=7 => 137:1 167:1
 layer2 PRIVATEFILE as=SIT track=2000 now=7 => 137:1 151:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1
@@ -12925,6 +12986,7 @@ layer2 BINHEX_OLD as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 1
 layer2 BINHEX_OLD as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 BINHEX_OLD as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 BINHEX_OLD as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 BINHEX_OLD as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 DL as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 DL as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 DL as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12958,6 +13020,7 @@ layer2 DL as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 186
 layer2 DL as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 DL as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 DL as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 DL as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 LZ4 as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 LZ4 as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 LZ4 as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -12991,6 +13054,7 @@ layer2 LZ4 as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 18
 layer2 LZ4 as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 LZ4 as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 LZ4 as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 LZ4 as=SHAR track=ffffffffffffffff now=66 => 197:1
 layer2 YENC as=PACKIT track=ffffffffffffffff now=5 => 128:1 135:1 168:1 169:1 170:1 179:1
 layer2 YENC as=COMPACTPRO track=ffffffffffffffff now=6 => 128:1 130:1 166:1 169:1 171:1 181:1
 layer2 YENC as=SIT track=ffffffffffffffff now=7 => 128:1 137:1 151:1 152:1 153:1 154:1 166:1 167:1 169:1 170:1 171:1 172:1 173:1 178:1 179:1
@@ -13024,3 +13088,4 @@ layer2 YENC as=DIASEG track=ffffffffffffffff now=59 => 128:1 147:1 167:1 168:1 1
 layer2 YENC as=PARER track=ffffffffffffffff now=62 => 189:1
 layer2 YENC as=RAR track=ffffffffffffffff now=64 => 128:1 166:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
 layer2 YENC as=RARSEG track=ffffffffffffffff now=65 => 128:1 147:1 166:1 167:1 168:1 169:1 171:1 190:1 191:1 192:1 193:1 194:1 195:1
+layer2 YENC as=SHAR track=ffffffffffffffff now=66 => 197:1

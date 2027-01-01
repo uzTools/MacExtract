@@ -154,6 +154,8 @@ typedef enum UncFormat {
     UNC_FORMAT_RAR,           /* .rar - RAR 1.3 to 7, or a DOS, OS/2 or
                                * Windows program that carries one        */
     UNC_FORMAT_RARSEG,        /* one part of a split RAR                */
+    /* Brought in scope 2027-01-01; appended for the same ABI reason. */
+    UNC_FORMAT_SHAR,          /* .shar - a Unix shell archive           */
 
     UNC_FORMAT__COUNT
 } UncFormat;

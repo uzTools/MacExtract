@@ -544,6 +544,17 @@ fi
     curl -sL -o reference/notes/7zip_ZipStrong.cpp \
         "https://raw.githubusercontent.com/ip7z/7zip/main/CPP/7zip/Crypto/ZipStrong.cpp"
 
+# GNU sharutils 4.15.2 (GPL), Debian's build, unpacked and not installed:
+# tests/harness/run_shar.py runs its `shar` in the sandbox as a writer.
+if [ ! -d "$HOME/.cache/macextract/sharutils-deb/bin" ] && command -v dpkg >/dev/null; then
+    d=$(mktemp -d)
+    (cd "$d" && apt-get download sharutils >/dev/null 2>&1 && dpkg -x sharutils_*.deb x &&
+        mkdir -p "$HOME/.cache/macextract/sharutils-deb" &&
+        cp -r x/usr/bin "$HOME/.cache/macextract/sharutils-deb/bin") ||
+        echo "fetch_references: no sharutils package; run_shar.py does without"
+    rm -rf "$d"
+fi
+
 # WinZip's AES specification, which APPENDIX E of APPNOTE.TXT names as
 # the published layout of the 0x9901 extra field: the vendor version,
 # the two-character vendor ID "AE", the strength byte (1, 2, 3 for 128,

@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,043 fixtures in `./ci.sh`.
+oracle across 1,046 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -255,7 +255,6 @@ program's name and description; none has been held against a file.**
 
 | format | programs there | here |
 |---|---|---|
-| shell archives (`shar`) | unshar | named nowhere |
 | backup sets | Retrospect 1.x/2.1, Fastback, HFS Backup, MacBack, Network DiskFit | named nowhere |
 | splitters that may add a header | MacHacha, Split&Concat | plain `.001`, DiskDoubler's, Split & Join's, SplitIt!'s and SplitsVille's |
 | unidentified | GIF Blast, MacSQZ!, RadicalSqueeze, BKOS Compress, FileCrypt, Big Hairy Installer, MacToVax | format not known |
@@ -280,6 +279,14 @@ RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 - **No yEnc file from the wild**: every input is written here from the
   draft. Closes with one, decoded by yEnc TZ (tools/vmac/README.md, *yEnc
   TZ 1.13*).
+
+## Shell archives: what is left
+
+| what | what closes it |
+|---|---|
+| a file GNU shar compressed (`-z`, `-Z`) comes out as `F.gz` or `F.Z`, to be opened in turn; 1 of 605 found archives has any | the gzip and compress readers fed from the uuencoded text, in the Macintosh's other image |
+| parts a script joins itself (`cat F.aa F.ab > F`) stay apart, and a set in several files is opened a part at a time; joined in one file, a GNU set reads | nobody has asked |
+| the MD5 a GNU archive states is not checked, its size is | MD5 kept in the reader's image |
 
 ## BinHex before 4.0: what is not graded
 

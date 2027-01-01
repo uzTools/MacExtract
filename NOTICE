@@ -688,6 +688,14 @@ transcribed any more:
     compiles it and decodes what it encodes). The names are mentioned,
     here and in the source. DECISIONS.md 2026-08-23 (btoa's licence).
 
+  * Shell archives. `src/fmt_shar.c`, `src/fmt_shar_cmd.c` and
+    `src/fmt_shar_probe.c` were written here from POSIX's Shell Command
+    Language and from what archives hold. unshar 1.11 (Amanda Walker, Sak
+    Wathanasin; public domain) was read for which lines a Macintosh reader
+    looks for. GNU sharutils 4.2.1 and 4.15.2 (GPL) — a REFERENCE ONLY: their
+    `shar` was read and run for what it writes; none of their code is here,
+    and the program is fetched, never committed.
+
   * yEnc TZ 1.13, by David Phillip Oster and Tony Nelson (2002-2004) —
     a REFERENCE ONLY: its decoder, `YEncDecode.c`, is GNU sharutils'
     uudecode by way of yydecode, under the GNU General Public License.

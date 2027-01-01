@@ -72,12 +72,11 @@
 #include "unc_images.h"
 
 /* A format's keep word: its decoder's image as an offset from 128, plus one
- * so that 0 can mean "not here", in the low six bits; KEEP_PEEK, KEEP_CRYPT
+ * so that 0 can mean "not here", in the low seven bits; KEEP_PEEK, KEEP_CRYPT
  * if an entry might be encrypted (the eligibility rule the mechanism has
  * always had) and KEEP_ZLIB, which zip's reader calls into from its own
  * image (tools/overlay/ovl_zlibcall.h): it stays in gzip's; and above them
  * the number of its method group, 0 for none. */
-#define KEEP_PEEK   0x40
 #define KEEP_CRYPT  0x80
 #define KEEP_ZLIB   0x100
 #define KEEP_GROUP_SHIFT 9
@@ -87,6 +86,8 @@
  * everything for (release_plan). */
 #define KEEP_UUB64      0x10000UL
 #define KEEP_UNDER_SIT  0x20000UL
+#define KEEP_PEEK       0x40000UL   /* 0x40 until the image took the bit,
+                                     * 2027-01-01 */
 /* Which ciphers a format that may be encrypted can have, in the top three
  * bits of the word (with KEEP_CRYPT, which says it may be): CRYPT, which
  * every one keeps for the password and for ARC's and PackIt PMa5's XOR, and
@@ -103,7 +104,7 @@
 #define KEEP_CRYPT_CPT    (KEEP_CRYPT | KEEP_CIPHER(4))
 #define KEEP_CRYPT_ZIP    (KEEP_CRYPT | KEEP_CIPHER(5))
 #define KEEP_GROUP(row) (((row) >> KEEP_GROUP_SHIFT) & 0xf)
-#define KEEP_IMAGE_MASK 0x3f
+#define KEEP_IMAGE_MASK 0x7f
 /* Group numbers, from 1, in src/unc_images.h's order. */
 #define MG_ENUM(g, listed) MG_##g,
 enum { MG_NONE, UNC_METHOD_GROUPS(MG_ENUM) MG__COUNT };
@@ -186,7 +187,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_CRYPTSES - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_SHAR - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 

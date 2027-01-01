@@ -101,11 +101,11 @@ def block(text, opener, where, closer="};"):
 
 
 # The image field of a run row: the id's offset from OVL_ID_CRYPT, in the
-# six bits under the flags (mac/ovl_shim.c, RUN; the `& 0x3f` of its
+# seven bits under the flags (mac/ovl_shim.c, RUN; the `& 0x7f` of its
 # readers; five until 2026-12-22, when MAR, the LZ4 frame, Apple Backup and
-# the Tome needed ids past 159). The shared images (VECTOR) are named by no
-# run row and keep ids past it.
-RUN_ID_BITS = 6
+# the Tome needed ids past 159, and six until 2027-01-01, when shell
+# archives' was 197).
+RUN_ID_BITS = 7
 
 
 def image_ids(img_text):
@@ -383,14 +383,14 @@ def main():
         print("check_ovl_rows: selftest — each of %d run rows, %d RUN_MATCH "
               "flags, %d aliases and %d resident readers removed, each "
               "caught; each of %d images a run row names, moved past the "
-              "six-bit field, caught; each of %d image-table, method and "
+              "seven-bit field, caught; each of %d image-table, method and "
               "uses rows changed, caught"
               % (len(hcuts), len(flags), len(decs), len(here), len(named),
                  len(cuts)))
     print("check_ovl_rows: every format and set sent to ovl_run has a run "
           "row and an alias, every alias a format, and every set matched "
           "outside the sniffer its RUN_MATCH, every image a run row names an "
-          "id inside its six-bit field")
+          "id inside its seven-bit field")
     return 0
 
 

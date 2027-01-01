@@ -227,6 +227,7 @@ enum { OVL_IMAGE_MAX = 0 UNC_IMAGES(OVL_ID_COUNT) };
 #define OVL_RARC_SUM          131
 #define OVL_RAR5_REOPEN       132  /* ovl_twin: a = OvlTwinArgs*, b = SegSetupFns* */
 #define OVL_CRYPT_SES         133  /* zip's strong encryption: a = ZipSesArgs* */
+#define OVL_SHAR_EXTRACT      134
 #define OVL_ZIP_SCAN           95  /* unc_zip_scan, in the sniffer's image: a = UncIO* */
 #define OVL_TRACK_RESULT       84  /* what it saw: a bit per method, 0x10000 for a
                                     * module, 0x20000 for an encrypted fork,

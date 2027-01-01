@@ -703,7 +703,8 @@ int main(int argc, char **argv)
         ovlbox_above = full;
         /* Room for the sniffer, or for LZH's images, and not for both. */
         ovlbox_no_room = 2;
-        ovlbox_free = 40000;
+        ovlbox_free = 42000;     /* 40000 until the sniffer grew by shell
+                                  * archives' probe; both take 46,226 B */
         CHECK(ovl_reload() != 0 && ovl_image_q(OVL_ID_SNIFF, 1) != NULL,
               "no sniffer in room for it");
         ovl_release_if_unwanted(UNC_FORMAT_LZH, &io);

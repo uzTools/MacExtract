@@ -78,6 +78,9 @@ IMPLEMENTED = {
     # yDecoder and yEnc TZ's output agreeing on the shapes they read
     # (tests/harness/run_yenc.py).
     "yEnc": "yEnc",
+    # Nor shell archives: what /bin/sh makes of each, run in
+    # tools/sandbox.py (tests/harness/run_shar.py).
+    "shell archive": "shell archive",
     # Nor ShrinkIt / NuFX: `unar` has never read it. Its manifests are
     # NufxLib's own reading (nulib2 -xe in a box), and NufxLib's own
     # rewrites of one archive in every thread format it writes

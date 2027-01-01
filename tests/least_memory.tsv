@@ -97,6 +97,7 @@
 102600	synth-mar020.mar.lz4
 8448	synth-os9-btoa.btoa
 8714	synth-os9-mime.mim
+15256	synth-os9-shar.shar
 9133	synth-os9-yenc.yenc
 12510	synth-packit-1.pit
 12510	synth-packit-2.pit
@@ -105,3 +106,4 @@
 41256	synth-sqp-clear.pkg
 8192	synth-uu-mac.uu
 71712	tome-wild-install3
+15256	unxbin-unix.shar

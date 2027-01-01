@@ -2873,7 +2873,11 @@ CLI and can share the machine with `./ci.sh`. Results: DECISIONS.md
 2026-10-12, *the stub beside StuffIt*; 2026-11-13, *the database that lists
 nothing*. **What it cannot see:** System 7's
 `Desktop DB`, which it neither reads nor writes (which application registered
-is read off the icons); and whether StuffIt OPENED an archive beyond the frame
+is read off the icons); the last catalog writes of a System 7
+run, which the image lacks when the emulator is stopped (a one-item archive's
+file reads back inside the folder it was moved out of, `archive`, and fails the
+run, where the Finder's window in `claim-5-finder.png` has it at the root;
+2027-01-01); and whether StuffIt OPENED an archive beyond the frame
 showing its window.
 
 ### A floppy as a write-protected drive reads it — `lockedfloppy.py`

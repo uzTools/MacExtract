@@ -1,0 +1,44 @@
+{
+ "entries": [
+  {
+   "data_sha256": "45514094fe0b5dba35e87c2551ee182fd9b6217d02afcfa42c82a06f9bec7426",
+   "data_size": 69,
+   "name": "READ ME",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "45514094fe0b5dba35e87c2551ee182fd9b6217d02afcfa42c82a06f9bec7426",
+   "data_size": 69,
+   "name": "dated",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "data_size": 0,
+   "name": "empty",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "f3a25aa93aa2fbba28d79260535bbd6a5eb0fc1c24a8b0f04e12b484c1dfe363",
+   "data_size": 768,
+   "name": "picture",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "45514094fe0b5dba35e87c2551ee182fd9b6217d02afcfa42c82a06f9bec7426",
+   "data_size": 69,
+   "name": "src/main.c",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "synth-os9-shar.shar",
+ "format": "shell archive",
+ "oracle": "/bin/sh run on it in tools/sandbox.py, the files it left, which are the bytes that went in (tests/harness/run_shar.py)",
+ "sha256": "c22657e8e165a99a388b47ae52d9b65230bb90207c17356fb7e6d0a9213354f8",
+ "size": 2186
+}

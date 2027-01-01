@@ -785,6 +785,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (two zip methods ShrinkIt had already paid for) — zip's Deflate64 and bzip2 entries are read by the two decoders ShrinkIt's image holds; an AES entry keeps that image too
 - 2026-12-31 (the fork MacZip filed apart) — a MacZip archive's resource forks go back on their files, with custom icons; its attribute record is read at any length
 - 2026-12-31 (the encryption 7-Zip could grade) — PKWARE's strong encryption is read, AES with a password; the other algorithms and certificates stay refused
+- 2027-01-01 (the archive that is a program) — shell archives are read, and never run; a run row names its image in seven bits
 
 ---
 
@@ -32489,3 +32490,40 @@ may retry. And one more byte in CRYPT's table made that image odd, which the pac
 refuses: `overlay.ld` now ends every image on an even byte.
 
 **Not proved**: that PKZIP or SecureZIP writes what 7-Zip and this expect.
+
+## 2027-01-01 (the archive that is a program) — shell archives are read, and never run; a run row names its image in seven bits
+
+**Asked** by the maintainer, from OPEN_ITEMS' leads. 104 of the archives
+Discmaster calls `shar` are in a Macintosh place, some named `.sit` and `.hqx`
+by whoever pressed the disc.
+
+- **Recognised, not interpreted.** A shell would be right about every archive
+  and would do whatever a stranger's script says. unshar 1.11, the Macintosh's
+  own reader, recognises lines; so does this, with a real tokenizer in place of
+  its `sscanf`, because names are quoted in every way there is. What the reader
+  cannot know (a live `$`, a sed script that does more than strip) is refused
+  by name rather than guessed.
+- **The grader is the shell itself**, in the sandbox: the only reading of a
+  program that cannot be wrong about it. It found the forms nobody would think
+  to write: `mv` after `uudecode`, a work file decoded two lines later, a
+  size kept in `$Wc_c`.
+- **Damage is the archive's own word.** Most state a size; it is checked, and a
+  file that fails is an error, where the shell prints a line and goes on.
+- **Text keeps its line ends**, as tar's and zip's does here. unshar turns LF
+  into CR; an archive's files are as often for another machine.
+- **A probe that reads on costs every other text file.** The first one added
+  0.75 million 68000 instructions to opening a large BinHex file. It stops now
+  at four long lines with no space or at a `begin`, which no script has above
+  its first file: 1.92 million against 2.66 in all.
+- **Seven bits for an image's number.** The new image is 197, and a run row had
+  six bits from 128. 139 is free and is not reused (src/unc_images.h: a number
+  given to an image is never given to another). `gRun` had a bit spare;
+  `gKeepSet`'s KEEP_PEEK moved above its sixteen to give one up.
+- **TEXT/UnSh** is the pair, and the helper's: unshar's bundle owns `UnSh` and
+  claims `TEXT`. No archive was found with it, and unshar writes none; the
+  maintainer: it is the one users will expect to open their archive. Measured on
+  System 7.0.1 (Mini vMac): the file wears unshar's document icon, a double-click
+  hands it to unshar, which asks for a folder where the lines end in CR and finds
+  no archive where they end in LF; with the helper there and not unshar, it opens
+  in MacExtract. Both on one disk: not tried.
+- **Left**: OPEN_ITEMS, *Shell archives*.
