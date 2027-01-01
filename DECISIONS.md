@@ -789,6 +789,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-01 (unship) — ship files are read, parts in any order, and the sets ship itself refuses; no helper
 - 2027-01-01 (bzip2) — `.bz2` is read, 2026-10-18 reversed for it; the decoder takes what memory there is; randomised blocks; helpers for Easy-BZ and MacBzip2
 - 2027-01-01 (the fork beside the stream) — a `.Z` MacCompress wrote gives its file back whole; everything a Macintosh can use is restored, by rule; `foo~1` is `foo` again; ship's `part0001` sets
+- 2027-01-01 (the places inside the folder) — loose items keep their stored positions in the folder made around them, and a single file never does; what SpaceSaver leaves on the file is read there; ShrinkIt's and The Parer's fields
 
 ---
 
@@ -32613,3 +32614,35 @@ out without its resource fork. FORMATS.md, *Finder info in the archive*.
   ship's own content first, since four digits at a name's end are any file's.
 - **Price**, all three: CODE +428, A5 -12 resident; the `.Z` image 682 -> 2,614 B;
   the bundle +1.3 KB. No tier moves.
+
+## 2027-01-01 (the places inside the folder) — loose items keep their stored positions in the folder made around them, and a single file never does; what SpaceSaver leaves on the file is read there; ShrinkIt's and The Parer's fields
+
+**The maintainer's rule**: several loose items get a folder, of the Finder's
+default size and place unless the archive states one, and keep their positions in
+it; a file that comes out alone has no window of its own, and its position is
+acknowledged and not used. It narrows 2026-10-19 (*the place outside the
+archive*), which wrote (-1, -1) on every item at the top: that stands for what
+lands in the user's own folder, not for what lands in the one made here.
+
+- **(0, 0) counts as none**: a field nobody filled, which would pile the icons in
+  the corner. Of 268 corpus archives with several loose items, 24 store positions,
+  and 4 have items at (0, 0) marked placed.
+- **No format here stores a window for its root**: a folder's window is that of a
+  folder in the archive.
+- **SpaceSaver**: the packed file is the original, in its place, so its dates,
+  lock and label are in its own catalog record, which the application reads for
+  this one format (`OwnDates`). The label is the record's and not the header's: it
+  may have been changed since.
+- **ShrinkIt**: the lock, the whole Finder record and the comment. Files from an HFS
+  disk had lost their type and creator too: NufxLib.h numbers HFS 5 and MFS 6, GS/OS
+  and CiderPress II HFS 6, and the reader had followed NufxLib.h. Both are taken.
+- **The Parer**: the whole `FInfo` is stored and its own program puts back ten bytes
+  of it. The position is stated, by the rule.
+- **Price**: resident CODE +192 B, A5 0; the ShrinkIt image +316 B, SpaceSaver's
+  +42; the bundle +328. No tier moves.
+
+**Checked** on the emulated Mac: `ddtf-dd377ddb.dd`, seven loose files, seven
+positions as stored, the folder's record all zero; `made-parer-library.mtl`, its
+three too; `NPWritersKit.zip` and `made-parer-both.mti`, one file each with a
+position, (-1, -1) and no folder; a SpaceSaver file,
+locked, labelled, with 1987's and 1988's dates, whole.

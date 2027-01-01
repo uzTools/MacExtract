@@ -177,6 +177,16 @@ def main():
         same("a cut stream after", two + one[:20], None)
         same("no stream", b"BZh0" + two[4:], None)
 
+        # A disk image whose first chunk is one: 512 bytes of 'koly' at its end.
+        for what, end, known in (("a disk image", b"koly" + bytes(508), False),
+                                 ("not quite one", b"koly" + bytes(507), True)):
+            p = os.path.join(tmp, "d.dmg")
+            open(p, "wb").write(two + b"<plist/>" + end)
+            n += 1
+            r = subprocess.run([exe, "l", p], capture_output=True)
+            if (r.returncode == 0) != known:
+                bad.append("%s: exit %d %s" % (what, r.returncode, r.stdout[-80:]))
+
         # A tar in one, in the same go, by the suffix and the sniff alone.
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w") as t:

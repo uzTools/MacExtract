@@ -31,6 +31,7 @@ import json
 import os
 import random
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -42,7 +43,9 @@ import synth_parer as P  # noqa: E402
 
 FIX = os.path.join(ROOT, "fixtures")
 MAN = os.path.join(FIX, "manifests")
-FI = b"TEXTttxt\x01\x00" + b"\0" * 6
+FI = b"TEXTttxt\x01\x00\0\x30\0\x50\0\0"
+# Where the three files lay in the window The Parer pared them in: v, h.
+AT = {"Both": (0x14, 0x154), "Codes": (0x5A, 0x28), "Rsrc": (0x5A, 0xBE)}
 FAILS = []
 
 
@@ -56,12 +59,12 @@ def run(cli, *args):
 
 
 def fixtures():
-    """{fixture: [(name, finfo's first ten bytes, data, rsrc)]}"""
+    """{fixture: [(name, finfo's first fourteen bytes, data, rsrc)]}"""
     s = P.subjects()
 
     def want(n):
         t, c, d, r = s[n]
-        return n, (t + c).encode() + b"\0\0", d, r
+        return n, (t + c).encode() + b"\0\0" + struct.pack(">hh", *AT[n]), d, r
     out = {"made-parer-%s.mti" % n.lower(): [want(n)] for n in s}
     out["made-parer-library.mtl"] = [want(n) for n in s]
     return out
@@ -122,7 +125,7 @@ def synthetic(cli, tmp):
             fail("%s: the second reader cannot read its own" % name)
         p = os.path.join(tmp, "s.mti")
         open(p, "wb").write(blob)
-        item = (name, FI[:10], d, r)
+        item = (name, FI[:14], d, r)
         bad = check(cli, p, tmp, [item])
         if bad:
             fail("synthetic %s: %s" % (name, bad))
@@ -218,7 +221,7 @@ def main():
                 fail("%s: %s" % (name, bad))
             for f, (n, fi, d, r) in zip(P.unlibrary(blob) if name.endswith(".mtl")
                                         else [blob], items):
-                if P.unpare(f)[2:] != (d, r) or f[128:138] != fi:
+                if P.unpare(f)[2:] != (d, r) or f[128:142] != fi:
                     fail("%s: the second reader differs on %s" % (name, n))
             # The control: an expectation changed has to fail.
             n, fi, d, r = items[0]

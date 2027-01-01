@@ -9,7 +9,7 @@ A PARED FILE of version 1.5 (type MTIS, creator MTI1), all in its data fork:
 
     64   "This file must be converted with The Parer Version 1.5", padded
     64   the original name, a Pascal string (the writer copies 64 bytes)
-    16   the original FInfo; the reader restores its first ten bytes
+    16   the original FInfo; the reader restores its first ten bytes, the position after them kept
     512  256 big-endian words, indexed by byte value: that byte's rank by
          frequency, from 1, or 0 for a byte that does not occur
     4    how many symbols the code stream holds

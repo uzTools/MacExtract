@@ -3481,7 +3481,11 @@ static void StampCat(MacSink *s)
          *   window this run does not restore, and kept on the desktop it
          *   landed anywhere (Mac OS 9.2.2), so the Finder gives it the
          *   next free one. Not by clearing inited: a folder then lost its
-         *   window's scroll too (System 7.6.1).
+         *   window's scroll too (System 7.6.1). In the folder made around
+         *   an archive's loose items they keep their places, as they were
+         *   beside each other (the maintainer, 2027-01-01); one alone moves
+         *   out of it and loses its own then (SurEnd). (0, 0) is a header
+         *   nobody filled, and would pile them up.
          * - A top folder whose window rectangle is not empty is inited
          *   whatever its flags say, so the Finder keeps its window. Not
          *   one whose rectangle is empty — a folder with no DInfo stated,
@@ -3489,8 +3493,11 @@ static void StampCat(MacSink *s)
          *   zero. */
         pb.hFileInfo.ioFlFndrInfo.fdFlags &= ~0x0001;
         if (s->curDirID == s->rootDirID) {
-            pb.hFileInfo.ioFlFndrInfo.fdLocation.h =
-                pb.hFileInfo.ioFlFndrInfo.fdLocation.v = -1;
+            Point *at = &pb.hFileInfo.ioFlFndrInfo.fdLocation;
+#if !defined(UNC_MAC_AUTOTEST) && !defined(UNC_SINK_TEST)
+            if (gSurState != 1 || !(at->h | at->v))
+#endif
+                at->h = at->v = -1;
             if (s->cur.is_dir) {
                 /* frRect, top, left, bottom, right: read as bytes, as the
                  * flags above are. */
@@ -4141,6 +4148,23 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
 
 #endif /* !UNC_MAC_AUTOTEST */
 
+/* What the catalog says of the archive's own file (UncOptions.made). */
+__attribute__((noinline)) static void OwnDates(UncOptions *opt, short vol,
+                                               long dir, ConstStr255Param name)
+{
+    CInfoPBRec pb;
+    long z;
+    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
+    pb.hFileInfo.ioNamePtr = (StringPtr)name;
+    pb.hFileInfo.ioVRefNum = vol;
+    pb.hFileInfo.ioDirID = dir;
+    if (PBGetCatInfoSync(&pb) != noErr) return;
+    opt->made = pb.hFileInfo.ioFlCrDat;
+    opt->changed = pb.hFileInfo.ioFlMdDat;
+    opt->flags = pb.hFileInfo.ioFlFndrInfo.fdFlags;
+    opt->locked = pb.hFileInfo.ioFlAttrib & 1 ? UNC_LOCK_YES : UNC_LOCK_NO;
+}
+
 /* `origVol`/`origDir` is the folder the USER's file came from, which is
  * not where this layer's file is once an envelope has been taken off —
  * and it is where the other parts of a wrapped set are still sitting.
@@ -4701,6 +4725,9 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.password_len = 0;
     opt.ask = NULL;
     opt.mkey = NULL;
+    opt.made = opt.changed = 0;
+    opt.locked = UNC_LOCK_UNKNOWN;
+    if (extractedAs == UNC_FORMAT_SPACESAVER) OwnDates(&opt, inVol, inDir, name);
     /* A `.Z` MacCompress wrote has the file's resource fork for its own. */
     opt.rsrc = NULL;
     rsrcRef = 0;
@@ -6619,6 +6646,12 @@ static void SurEnd(short vol, ExtractShape *sh)
         pb.hFileInfo.ioFDirIndex = 1;
         pb.hFileInfo.ioDirID = gSurDir;
         if (PBGetCatInfoSync(&pb) != noErr) return;
+        /* Alone, it has no place: that was in a window, and this is the
+         * user's own folder. */
+        pb.hFileInfo.ioDirID = gSurDir;
+        pb.hFileInfo.ioFlFndrInfo.fdLocation.h =
+            pb.hFileInfo.ioFlFndrInfo.fdLocation.v = -1;
+        PBSetCatInfoSync(&pb);
         if (EqualString(nm, fn, false, true)) {
             /* pb still names nm on vol; nm is the folder's name too. */
             BumpName(fn, 99);

@@ -1873,6 +1873,13 @@ both, and a Binary II block that says it has a second file (refused).
 Finally one byte of an archive is flipped at forty places, in each format,
 and both readers must refuse it or read it alike.
 
+**The metadata** (`metadata()`, 15 cases) is a record written by the harness
+from NuFX-notes.md and CiderPress II's sources, a value in every field: the
+option list on ProDOS and on HFS under both numbers, 16 and 32 bytes of it, the
+access word locked, unlocked and unfilled, both kinds of comment; and one
+comment nulib2 wrote. It cannot see what GS/OS's ShrinkIt itself puts in an
+option list: no real archive here carries one.
+
 The fifteen archives that carry a manifest (`fixtures/manifests`, oracle
 nulib2 `-xe`) are in the differential suite, and one of them,
 `made-nulib2-deflate.shk`, in the overlay lane's control set.

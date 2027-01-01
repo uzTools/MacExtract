@@ -93,6 +93,7 @@
 #define NF_STAGE       512
 
 /* NufxLib.h: thread classes, kinds and formats. */
+#define NF_C_NOTE      0
 #define NF_C_CONTROL   1
 #define NF_C_DATA      2
 #define NF_C_NAME      3
@@ -747,14 +748,14 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
     NfWork *w = r->w;
     uint8_t *h = w->hdr;
     NfThread th[NF_MAXTHREADS];
-    const NfThread *data = NULL, *disk = NULL, *rsrc = NULL, *nm = NULL;
+    const NfThread *data = NULL, *disk = NULL, *rsrc = NULL, *nm = NULL,
+                   *note = NULL;
     UncEntryInfo e;
     uint32_t attr, nthreads, hlen, fnlen, off, i, nlen = 0, ver, opt;
-    uint32_t ptype, paux, access_unused;
+    uint32_t ptype, paux, access, fs;
     int err, sret, eerr = UNC_OK;
     uint8_t sep;
 
-    (void)access_unused;
     err = nf_goto(r, at);
     if (err != UNC_OK) return err;
     err = nf_raw(r, h, NF_RECFIX);
@@ -763,6 +764,8 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
     if (h[0] != 0x4e || h[1] != 0xf5 || h[2] != 0x46 || h[3] != 0xd8)
         return UNC_ERR_CORRUPT;
     attr = unc_get_u16le(h + 6);
+    fs = unc_get_u16le(h + 14);
+    access = unc_get_u32le(h + 18);
     ver = unc_get_u16le(h + 8);
     nthreads = unc_get_u32le(h + 10);
     if (attr < NF_RECFIX || attr > NF_MAXATTR || ver > NF_MAXVERSION ||
@@ -809,6 +812,11 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
             t->out = blocks * bs;
             disk = t;
         } else if (t->cls == NF_C_NAME && t->kind == 0 && !nm) nm = t;
+        /* Source: NuFX-notes.md, thread kinds: 1 a comment, 0 its older
+         * form; stored, its length the EOF in a field made larger. */
+        else if (t->cls == NF_C_NOTE && t->kind < 2 && t->eof &&
+                 t->eof <= t->comp && (!note || note->kind < t->kind))
+            note = t;
     }
     *len = off;
     if (!data) data = disk;           /* a disk image is the data fork */
@@ -847,13 +855,43 @@ static int nf_record(NfRun *r, uint32_t at, uint32_t *len)
     paux = unc_get_u32le(h + 26);
     if (disk && data == disk) {
         e.type = e.creator = 0;       /* a disk image: not a ProDOS file */
-    } else if ((unc_get_u16le(h + 14) == 1 || unc_get_u16le(h + 14) == 5) &&
-               opt >= 16 && (unc_get_u32be(h + 58) | unc_get_u32be(h + 62))) {
-        /* Source: CiderPress II, NuFX_FileEntry.cs, HFSFileType. */
+    } else if ((fs == 1 || fs == 5 || fs == 6) && opt >= 16 &&
+               (unc_get_u32be(h + 58) | unc_get_u32be(h + 62))) {
+        /* Source: CiderPress II, NuFX_FileEntry.cs, HFSFileType and
+         * CreateOptionList: GS/OS's option list is the file's 32 bytes of
+         * Finder information, on ProDOS (1) and on HFS, which is 6 (GS/OS's
+         * own numbers, DiskArc/Defs.cs). NufxLib.h calls 5 HFS and 6 MFS,
+         * and this read no HFS file's until 2027-01-01; 5 is taken still. */
         e.type = unc_get_u32be(h + 58);
         e.creator = unc_get_u32be(h + 62);
+        e.finder_flags = unc_get_u16be(h + 66);
+        for (i = 0; i < 16; i++) e.finder_info[i] = h[58 + i];
+        e.meta = UNC_META_FINFO;
+        if (opt >= 32) {
+            for (; i < 32; i++) e.finder_info[i] = h[58 + i];
+            e.meta |= UNC_META_FXINFO;
+        }
     } else {
         nf_types(&e, ptype, paux);
+    }
+    /* The access word is ProDOS's: bit 1 is write-enable, as in AppleSingle's
+     * entry 11; a word without read-enable is one nobody filled (the four
+     * disk images here). */
+    if (access & 0x01)
+        e.locked = access & 0x02 ? UNC_LOCK_NO : UNC_LOCK_YES;
+    if (note) {
+        /* Before the forks: the stage is theirs after this. */
+        uint32_t n = note->eof > UNC_ENTRY_COMMENT_MAX ? UNC_ENTRY_COMMENT_MAX
+                                                       : note->eof;
+        if (n > NF_STAGE) n = NF_STAGE;
+        err = nf_goto(r, note->at);
+        if (err == UNC_OK) { r->left = n; err = nf_read(r, w->stage, n); }
+        if (err == UNC_OK) {
+            e.comment = w->stage;
+            e.comment_len = (uint16_t)n;
+        } else if (unc_fatal(err)) {
+            return err;
+        }
     }
     e.create_date = nf_date(h + 32);
     e.mod_date = nf_date(h + 40);

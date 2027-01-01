@@ -47,6 +47,7 @@ import os
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
@@ -358,6 +359,96 @@ def make_fixtures(box, outdir):
             os.remove(path)
 
 
+def crc16(b, seed=0):
+    for x in b:
+        seed ^= x << 8
+        for _ in range(8):
+            seed = (seed << 1 ^ (0x1021 if seed & 0x8000 else 0)) & 0xFFFF
+    return seed
+
+
+def one_record(data, fs=1, access=0xE3, option=b"", notes=(), ptype=4, aux=0):
+    """An archive of one stored file, NuFX-notes.md's layout, `notes` its
+    comment threads: (kind, text, the field's size)."""
+    threads = [(0, 0, kind, 0, len(t), size, t + bytes(size - len(t)))
+               for kind, t, size in notes]
+    threads += [(3, 0, 0, 0, 4, 32, b"FILE" + bytes(28)),
+                (2, 0, 0, crc16(data, 0xFFFF), len(data), len(data), data)]
+    when = bytes([0, 30, 12, 99, 4, 5, 0, 2])
+    attr = b"" if option is None else struct.pack("<H", len(option)) + option + \
+        bytes(len(option) & 1)
+    body = struct.pack("<HIHBBIIIH", 3, len(threads), fs, 0x3A if fs == 6 else 0x2F,
+                       0, access, ptype, aux, 1) + when * 3 + attr + struct.pack("<H", 0)
+    body = struct.pack("<H", len(body) + 8) + body
+    for c, f, k, crc, eof, comp, _ in threads:
+        body += struct.pack("<HHHHII", c, f, k, crc, eof, comp)
+    rec = b"N\xf5F\xd8" + struct.pack("<H", crc16(body)) + body
+    rec += b"".join(t[6] for t in threads)
+    head = struct.pack("<I", 1) + when * 2 + struct.pack("<H", 2) + bytes(8) + \
+        struct.pack("<I", 48 + len(rec)) + bytes(6)
+    return b"N\xf5F\xe9l\xe5" + struct.pack("<H", crc16(head)) + head + rec
+
+
+def metadata(box, cli, tmp, problems):
+    """The lock, the Finder's information and the comment, which nulib2 does not
+    extract: built here, each archive one nulib2 reads, and a comment nulib2
+    itself wrote."""
+    fi = b"TEXTttxt" + struct.pack(">HhhH", 0x2100, 40, 90, 0) + bytes(range(1, 17))
+    dash = ["-"] * 5
+    cases = [
+        ("unlocked", dict(), ["-", "-", "-", "n", "-"]),
+        ("locked", dict(access=0x21), ["-", "-", "-", "L", "-"]),
+        ("no access word", dict(access=0), dash),
+        ("HFS, 36 bytes", dict(fs=6, option=fi + b"\2\0\0\0"),
+         [fi[:16].hex(), fi[16:].hex(), "-", "n", "-"]),
+        ("ProDOS, 32", dict(option=fi), [fi[:16].hex(), fi[16:].hex(), "-", "n", "-"]),
+        ("HFS, 16", dict(fs=6, option=fi[:16]), [fi[:16].hex(), "-", "-", "n", "-"]),
+        ("HFS by NufxLib's number", dict(fs=5, option=fi),
+         [fi[:16].hex(), fi[16:].hex(), "-", "n", "-"]),
+        ("empty list", dict(fs=6, option=bytes(36)), ["-", "-", "-", "n", "-"]),
+        ("another system's list", dict(fs=10, option=fi), ["-", "-", "-", "n", "-"]),
+        ("a comment", dict(notes=[(1, b"Hello there", 200)]),
+         ["-", "-", "-", "n", b"Hello there".hex()]),
+        ("its older kind", dict(notes=[(0, b"Old", 3)]), ["-", "-", "-", "n", b"Old".hex()]),
+        ("both kinds", dict(notes=[(0, b"Old", 3), (1, b"New", 9)]),
+         ["-", "-", "-", "n", b"New".hex()]),
+        ("a long comment", dict(notes=[(1, b"x" * 700, 900)]),
+         ["-", "-", "-", "n", b"x".hex() * 255]),
+        ("an empty one", dict(notes=[(1, b"", 200)]), ["-", "-", "-", "n", "-"]),
+    ]
+    data = b"Apple II to Macintosh\r" * 5
+
+    def row(p):
+        r = subprocess.run([cli, "l", "-nr", "--meta", p], capture_output=True, text=True,
+                           errors="replace")
+        return [x.split(" ")[1:6] for x in r.stdout.splitlines() if x.startswith("m ")]
+
+    for what, kw, want in cases:
+        p = os.path.join(tmp, "meta.shk")
+        with open(p, "wb") as f:
+            f.write(one_record(data, **kw))
+        orc, ogot = oracle_extract(box, p)
+        if orc or [v[0] for v in ogot.values()] != [data]:
+            problems.append("metadata, %s: nulib2 does not read it" % what)
+        got = row(p)
+        if got != [want]:
+            problems.append("metadata, %s: %s, not %s" % (what, got, want))
+    # And nulib2's own comment.
+    src, out = os.path.join(tmp, "cin"), os.path.join(tmp, "cout")
+    os.makedirs(src, exist_ok=True)
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(src, "f"), "wb") as f:
+        f.write(data)
+    sandbox.run(["sh", "-c", "cp /in/f . && /b/nulib2 -ac c.shk f"],
+                ro=[(box, "/b"), (src, "/in")], rw=(out, "/out"), cwd="/out",
+                timeout=60, capture_output=True, input=b"Written by nulib2\n")
+    p = os.path.join(out, "c.shk")
+    got = row(p) if os.path.exists(p) else "no archive"
+    if got == "no archive" or [x[4] for x in got] != [b"Written by nulib2".hex()]:
+        problems.append("nulib2's comment: %s" % got)
+    return len(cases) + 1
+
+
 def main():
     if "--make-fixtures" in sys.argv:
         os.makedirs(WORK, exist_ok=True)
@@ -452,6 +543,7 @@ def main():
                 problems.append("selfcheck: a changed byte was not heard")
             else:
                 print("run_shrinkit: selfcheck heard it: %s" % probs[0])
+        print("run_shrinkit: %d cases of metadata" % metadata(box, cli, tmp, problems))
         # One byte changed, where either reader may refuse: where both take
         # it, the same bytes.
         rnd = random.Random(7)

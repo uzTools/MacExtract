@@ -7,7 +7,8 @@
  *   +0    64   the banner, "This file must be converted with ..."
  *   +64   Str63 the original's name
  *   +128  16   its FInfo, of which the program restores the first ten
- *              bytes: type, creator, flags
+ *              bytes: type, creator, flags; the position after them
+ *              is kept all the same, and stated here
  *   +144  512  256 words, one a byte value: its rank by frequency from 1,
  *              or 0 where the byte does not occur
  *   +656  u32  how many symbols the code stream holds
@@ -230,7 +231,7 @@ static int par_open(UncCtx *c, ParWork *w, unc_off_t pos, uint32_t len,
     e->type = unc_get_u32be(h + 128);
     e->creator = unc_get_u32be(h + 132);
     e->finder_flags = unc_get_u16be(h + 136);
-    for (k = 0; k < 10; k++) e->finder_info[k] = h[128 + k];
+    for (k = 0; k < 14; k++) e->finder_info[k] = h[128 + k];
     e->meta = UNC_META_FINFO;
     if (old) return UNC_ERR_UNSUPPORTED;
 

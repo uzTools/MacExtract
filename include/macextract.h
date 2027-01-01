@@ -720,6 +720,13 @@ typedef struct UncOptions {
      * resource fork there, as it was, with a 'ZIVH' resource beside what was
      * in it that says the rest (src/fmt_compressz.c). */
     UncIO *rsrc;
+    /* The ARCHIVE's own dates (Mac epoch, wall clock), Finder flags and lock
+     * (UNC_LOCK_*) in the catalog of the disk it is on; `made` 0 where the
+     * host does not know. Read for one format: SpaceSaver compresses a file
+     * where it is, so these are still the file's (src/fmt_spacesaver.c). */
+    uint32_t made, changed;
+    uint16_t flags;
+    uint8_t  locked;
 } UncOptions;
 
 /* Locate one resource in a raw resource fork. Returns UNC_OK and sets

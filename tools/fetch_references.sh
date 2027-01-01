@@ -765,6 +765,9 @@ if [ ! -d reference/ciderpress2 ]; then
         curl -sSfL -o "reference/ciderpress2/$(basename "$f")" \
             "https://raw.githubusercontent.com/fadden/CiderPress2/v1.2.0/$f"
     done
+    # The thread kinds, comments among them (src/fmt_nufx.c).
+    curl -sSfL -o reference/ciderpress2/NuFX-notes.md \
+        "https://raw.githubusercontent.com/fadden/CiderPress2/v1.2.0/DiskArc/Arc/NuFX-notes.md"
 fi
 if [ ! -d reference/bzip2 ]; then
     mkdir -p reference/bzip2
