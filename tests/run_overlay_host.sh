@@ -356,7 +356,7 @@ echo "overlay-host: $perimage fixture(s) identical to the resident build, whole 
 ENC=$B/enc
 mkdir -p $ENC
 for k in sit5-rc4 packit-xor packit-des cpt arc-garble zip-crypt zip-aes \
-         zip-aes128; do
+         zip-aes128 zip-ses zip-ses128; do
     python3 tools/synth_crypt.py --kind $k --password hushnow \
         -o $ENC/$k.bin >/dev/null || fail "synth_crypt $k"
 done
@@ -569,7 +569,7 @@ if [ "$1" = "--mutate" ]; then
         "    CS_DES,                                         /* XOR: CRYPT's own */"
     pmut "a zip's AES kept for the traditional cipher" \
         "(((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_AES)" "(((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_ZIPCRYPT)"
-    for k in packit-des:CS_DES packit-xor:CS_DES zip-aes:CS_AES zip-crypt:CS_AES \
+    for k in packit-des:CS_DES packit-xor:CS_DES zip-aes:CS_AES zip-crypt:CS_AES zip-ses:CS_SES zip-aes:CS_SES \
              cpt:CS_CPT sit5-rc4:CS_RC4 arc-garble:CS_DES; do
         arc=${k%%:*}; img=${k##*:}
         rm -rf $MUT; mkdir -p $MUT
@@ -589,7 +589,7 @@ if [ "$1" = "--mutate" ]; then
         # The archive that needs the image must come out differently, the
         # one that does not (a cipher of another image) the same.
         case "$k" in
-        packit-des:*|zip-aes:*|cpt:*|sit5-rc4:*)
+        packit-des:*|zip-aes:CS_AES|zip-ses:*|cpt:*|sit5-rc4:*)
             [ $same = 0 ] || fail "$arc extracted with $img not kept" ;;
         *)  [ $same = 1 ] || fail "$arc failed with $img not kept, which it does not need" ;;
         esac

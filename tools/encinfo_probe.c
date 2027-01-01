@@ -87,7 +87,7 @@ int main(int argc, char **argv)
             else printf("%lx ", (unsigned long)m);
             printf("%s %d %s\n",
                    e == UNC_ENC_YES ? "yes" : e == UNC_ENC_NO ? "no" : "unknown",
-                   (int)((r >> UNC_ZIP_SCAN_CIPHER) & 3), argv[i]);
+                   (int)((r >> UNC_ZIP_SCAN_CIPHER) & 7), argv[i]);
             fclose(fio.f);
             continue;
         }

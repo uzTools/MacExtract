@@ -104,7 +104,9 @@
  *             Compact Pro's, zip's traditional cipher (with the four-bit
  *             CRC-32) and WinZip's AES. A format keeps CRYPT and the one
  *             beside it that its entries can need (mac/release_plan.inc.c,
- *             gCipherSet); a zip's directory tells its two apart. CRYPT is
+ *             gCipherSet); a zip's directory tells its own apart, and
+ *             CRYPTSES, its strong encryption, which its reader calls
+ *             without CRYPT (ovl_cryptses.c). CRYPT is
  *             also the image ovl_call answers a format with no run row
  *             from, whose self-test it keeps (id 128).
  *   TEXT      MIME. uuencode and base64 left it 2026-12-20 (UUB64): a MIME
@@ -263,7 +265,7 @@
     IMAGE(DD, 155, CONTAINER, "ovl_dd.c $B/ovl_forwards_gen.c !fmt_dd.c !fmt_cpt.c") \
     IMAGE(MAR, 156, CONTAINER, "ovl_mar.c $B/ovl_forwards_gen.c !fmt_mar.c fmt_mar_probe.c") \
     IMAGE(ZIP, 157, CONTAINER, "ovl_zip.c $B/ovl_zlibcall.c $B/ovl_zipoldcall.c $B/ovl_nufxcall.c " \
-                               "$B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
+                               "$B/ovl_zipsescall.c $B/ovl_forwards_gen.c !fmt_exo.c !unc_sidecar.c") \
     IMAGE(MACBIN, 158, CONTAINER, "ovl_macbin.c $B/ovl_forwards_gen.c !fmt_macbinary.c") \
     IMAGE(UUB64, 159, CONTAINER, "ovl_uub64.c $B/ovl_forwards_gen.c !fmt_uu.c fmt_uu_probe.c " \
                                  "!fmt_b64.c fmt_b64_probe.c") \
@@ -313,7 +315,9 @@
     IMAGE(RARC3, 194, METHOD, "ovl_rarc3.c $B/ovl_forwards_gen.c !fmt_rar_key3.c !fmt_rar_aes.c " \
                               "+unc_sha1.h +ovl_rarcall.h") \
     IMAGE(RARC5, 195, METHOD, "ovl_rarc5.c $B/ovl_forwards_gen.c !fmt_rar_key5.c !fmt_rar_aes.c " \
-                              "+ovl_rarcall.h")
+                              "+ovl_rarcall.h") \
+    IMAGE(CRYPTSES, 196, INFRA, "ovl_cryptses.c $B/ovl_forwards_gen.c !unc_crypt_ses.c " \
+                                "!fmt_rar_aes.c +unc_sha1.h")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
  * name: the release keeps those beside the image (mac/release_plan.inc.c),
@@ -355,6 +359,7 @@
     USES(ZIP, UNC_SHARED(CRC32)) \
     USES(SSALG, UNC_SHARED(BITIN)) \
     USES(LZHDYN, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
+    USES(CRYPTSES, UNC_SHARED(CRC32)) \
     USES(ZIPOLD, UNC_SHARED(BITIN) | UNC_SHARED(CRC32)) \
     USES(ARCPAK, UNC_SHARED(BITIN)) \
     USES(NUFXZ, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
@@ -374,6 +379,15 @@
     ARG(ZlibArgs, "uint32_t *crc") \
     ARG(ZlibArgs, "int (*emit)(void *ctx, const uint8_t *p, int32_t n)") \
     ARG(ZlibArgs, "void *ectx") \
+    ARG(ZipSesArgs, "UncCrypt *cr") \
+    ARG(ZipSesArgs, "UncAlloc *al") \
+    ARG(ZipSesArgs, "UncIO *io") \
+    ARG(ZipSesArgs, "const uint8_t *pw") \
+    ARG(ZipSesArgs, "uint32_t pwlen") \
+    ARG(ZipSesArgs, "uint32_t crc") \
+    ARG(ZipSesArgs, "uint32_t usize") \
+    ARG(ZipSesArgs, "uint32_t csize") \
+    ARG(ZipSesArgs, "uint32_t *used") \
     ARG(ZipOldArgs, "UncAlloc *al") \
     ARG(ZipOldArgs, "UncBufIn *in") \
     ARG(ZipOldArgs, "uint32_t p") \
@@ -418,6 +432,12 @@
          "int32_t n), void *ectx)", \
          "in=in al=al obuf=obuf ocap=ocap maxout=maxout " \
          "produced=produced crc=crc emit=emit ectx=ectx") \
+    CALL(zipsescall, CRYPTSES, unc_crypt_ses, OVL_CRYPT_SES, ZipSesArgs, \
+         "int unc_crypt_ses(UncCrypt *cr, UncAlloc *al, UncIO *io, " \
+         "const uint8_t *pw, uint32_t pwlen, uint32_t crc, " \
+         "uint32_t usize, uint32_t csize, uint32_t *used)", \
+         "cr=cr al=al io=io pw=pw pwlen=pwlen crc=crc usize=usize " \
+         "csize=csize used=used") \
     CALL(zipoldcall, ZIPOLD, unc_shrink_decode, OVL_ZIPOLD_SHRINK, \
          ZipOldArgs, \
          "int unc_shrink_decode(UncAlloc *al, UncBufIn *in, " \

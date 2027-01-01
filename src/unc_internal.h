@@ -174,7 +174,8 @@ enum {
     UNC_CRYPT_RC4,        /* StuffIt 5                                 */
     UNC_CRYPT_ZIP,        /* PKWARE's zip stream cipher                */
     UNC_CRYPT_CPT,        /* Compact Pro's 64-bit CRC keystream        */
-    UNC_CRYPT_AES         /* WinZip's AES, in counter mode             */
+    UNC_CRYPT_AES,        /* WinZip's AES, in counter mode             */
+    UNC_CRYPT_SES         /* zip's strong encryption: AES in CBC       */
 };
 
 /* HMAC-SHA1: two saved SHA-1 states, so the outer hash never re-keys.
@@ -276,6 +277,13 @@ int  unc_crypt_sit(UncCrypt *cr, UncAlloc *al, const uint8_t *pw,
 int  unc_crypt_winzip_aes(UncCrypt *cr, const uint8_t *pw, uint16_t pwlen,
                           const uint8_t *salt, int keybytes,
                           const uint8_t verifier[2]);
+/* Zip's strong encryption (src/unc_crypt_ses.c), from `io` at an entry's
+ * data: reads the header there, whose length goes into `*used`, and tries the
+ * password. Its tables are `cr->tab`, the caller's to free. */
+int  unc_crypt_ses(UncCrypt *cr, UncAlloc *al, UncIO *io, const uint8_t *pw,
+                   uint32_t pwlen, uint32_t crc, uint32_t usize,
+                   uint32_t csize, uint32_t *used);
+void unc_crypt_ses_run(UncCrypt *cr, uint8_t *buf, uint32_t len);
 void unc_hmac_update(UncHmac *m, const uint8_t *p, uint32_t n);
 /* Test hooks; nothing in the engine calls these. */
 void unc_hmac_init_test(UncHmac *m, const uint8_t *key, uint32_t keylen);
@@ -1510,10 +1518,12 @@ int unc_archive_encrypted(UncFormat fmt, UncIO *io);
 #define UNC_ZIP_SCAN_NONE   (UNC_ZIP_SCAN_NOMETH << 2)
 /* And above those, from bit UNC_ZIP_SCAN_CIPHER, which ciphers the
  * encrypted records need: bit 0 the traditional one, bit 1 WinZip's AES (a
- * record whose method is 99). Meaningful where the answer is YES. */
+ * record whose method is 99), bit 2 the strong encryption of flag bit 6.
+ * Meaningful where the answer is YES. */
 #define UNC_ZIP_SCAN_CIPHER 19
 #define UNC_ZIP_SCAN_ZIPCRYPT 1
 #define UNC_ZIP_SCAN_AES      2
+#define UNC_ZIP_SCAN_SES      4
 int32_t unc_zip_scan(UncIO *io);
 
 /* What the envelope `io` holds, sniffed from the first bytes of its payload

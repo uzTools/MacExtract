@@ -186,7 +186,7 @@ static const unsigned char gUnnamed[] = {
  * an image, by its offset from 128. What a plan keeps is the images it lists
  * and these. */
 #define USES_ROW(img, bits) [OVL_ID_##img - OVL_ID_CRYPT] = (bits),
-static const unsigned char gUses[OVL_ID_RARC5 - OVL_ID_CRYPT + 1] = {
+static const unsigned char gUses[OVL_ID_CRYPTSES - OVL_ID_CRYPT + 1] = {
     UNC_IMAGE_USES(USES_ROW)
 };
 
@@ -382,17 +382,19 @@ static unsigned char *meth_images(int32_t m, unsigned grp, unsigned char *k)
 
 /* The cipher images a format keeps beside CRYPT (src/unc_images.h, the
  * CRYPT* rows), a bit each, by the code in its keep word (KEEP_CIPHER): 0
- * is every one, for a row that names none. A zip's two are told apart by
+ * is every one, for a row that names none. A zip's three are told apart by
  * its directory (unc_zip_scan, `zc` in release_plan). */
 #define CS_DES 1
 #define CS_RC4 2
 #define CS_CPT 4
 #define CS_ZIP 8
 #define CS_AES 16
+#define CS_SES 32
+#define CS_ZIPS (CS_ZIP | CS_AES | CS_SES)
 static const unsigned char gCipherSet[8] = {
-    CS_DES | CS_RC4 | CS_CPT | CS_ZIP | CS_AES,     /* none named: every one */
+    CS_DES | CS_RC4 | CS_CPT | CS_ZIPS,             /* none named: every one */
     0,                                              /* XOR: CRYPT's own */
-    CS_DES, CS_RC4, CS_CPT, CS_ZIP | CS_AES, 0, 0
+    CS_DES, CS_RC4, CS_CPT, CS_ZIPS, 0, 0
 };
 
 static unsigned char *cipher_images(unsigned cs, unsigned char *k)
@@ -403,6 +405,7 @@ static unsigned char *cipher_images(unsigned cs, unsigned char *k)
     if (cs & CS_CPT) *k++ = OVL_ID_CRYPTCPT - OVL_ID_CRYPT;
     if (cs & CS_ZIP) *k++ = OVL_ID_CRYPTZIP - OVL_ID_CRYPT;
     if (cs & CS_AES) *k++ = OVL_ID_CRYPTAES - OVL_ID_CRYPT;
+    if (cs & CS_SES) *k++ = OVL_ID_CRYPTSES - OVL_ID_CRYPT;
     return k;
 }
 
@@ -534,7 +537,7 @@ static int release_plan(const OverlayHost *host, int sniff,
     int under = 0;          /* ... whose payload is a StuffIt archive */
     int enc = UNC_ENC_UNKNOWN;
     int32_t zm = -1;        /* a zip's methods, from its directory's walk */
-    unsigned zc = CS_ZIP | CS_AES;  /* and the ciphers its directory names */
+    unsigned zc = CS_ZIPS;  /* and the ciphers its directory names */
     unsigned cs;            /* the cipher images beside CRYPT */
     int32_t m = -1;         /* what a count or a listing of it names */
     UncFormat as = fmt;     /* whose rules the ciphers and zipold follow */
@@ -633,11 +636,13 @@ static int release_plan(const OverlayHost *host, int sniff,
         zm = (zr >> 2) & (2 * UNC_ZIP_SCAN_NOMETH - 1);
         if (zm >= UNC_ZIP_SCAN_NOMETH) zm = -1;
         /* An encrypted record's method says which: 99 is WinZip's AES. */
-        if (enc == UNC_ENC_YES && ((zr >> UNC_ZIP_SCAN_CIPHER) & 3))
+        if (enc == UNC_ENC_YES && ((zr >> UNC_ZIP_SCAN_CIPHER) & 7))
             zc = (((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_ZIPCRYPT)
                       ? CS_ZIP : 0) |
                  (((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_AES)
-                      ? CS_AES : 0);
+                      ? CS_AES : 0) |
+                 (((zr >> UNC_ZIP_SCAN_CIPHER) & UNC_ZIP_SCAN_SES)
+                      ? CS_SES : 0);
     }
 
     /* Compact Pro and zip keep a per-entry encryption flag in a directory
@@ -695,7 +700,7 @@ static int release_plan(const OverlayHost *host, int sniff,
     if (under) *k++ = OVL_ID_SIT5 - OVL_ID_CRYPT;
     if (grp) k = meth_images(m, grp, k);
     cs = gCipherSet[(row & KEEP_CIPHERS) >> KEEP_CIPHER_SHIFT];
-    cs &= (unsigned)~(CS_ZIP | CS_AES) | zc;    /* a zip's directory */
+    cs &= (unsigned)~CS_ZIPS | zc;    /* a zip's directory */
     cs |= pfc;
     if (row & KEEP_CRYPT) k = cipher_images(cs, k);
     /* And a set its own shell code, which asks for and opens each part as

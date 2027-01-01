@@ -3225,6 +3225,9 @@ def phase_password(args, appbin, workdir, shot):
         elif kind == "zip-aes":
             blob, _ = SC.build_zip_aes(password.encode("mac_roman"))
             cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
+        elif kind == "zip-ses":
+            blob, _ = SC.build_zip_ses(password.encode("mac_roman"))
+            cases = [(n, plain, b"") for n, _m, plain in SC.ZIP_CASES]
         elif kind == "sit5":
             blob, _ = SC.build_sit5_rc4(password.encode("mac_roman"))
             cases = list(SC.SIT5_CASES)
@@ -3270,7 +3273,7 @@ def phase_password(args, appbin, workdir, shot):
             blob, _ = SC.build_cpt(password.encode("mac_roman"))
             cases = [(n, d, r) for n, _t, _c, d, r in CPT.CASES]
         ext = {"pit-xor": "pit", "pit-des": "pit", "zip-aes": "zip",
-               "sit5": "sit", "zip-gz": "zip.gz", "rar3": "rar",
+               "zip-ses": "zip", "sit5": "sit", "zip-gz": "zip.gz", "rar3": "rar",
                "rar5": "rar", **{k: "rar" for k in ACCENTED}}.get(kind, kind)
         apath = os.path.join(workdir, "secret." + ext)
         open(apath, "wb").write(blob)
@@ -3309,7 +3312,7 @@ def phase_password(args, appbin, workdir, shot):
             mac.key("Return")
             time.sleep(4.0)
             shot(mac, "pw-5-asked-again.png")
-        if kind.startswith("rar"):
+        if kind.startswith("rar") or kind == "zip-ses":
             for ch in "wrongone":
                 mac.key(ch)
             mac.key("Return")
@@ -4161,8 +4164,8 @@ def main():
                          "back off the boot volume and comparing it to the "
                          "fixture, so this phase can fail on its own.")
     ap.add_argument("--password-kind",
-                    choices=("sit", "sit-bin", "zip", "zip-aes", "cpt", "pit-xor",
-                             "pit-des", "arc", "sit5", "zip-gz", "rar",
+                    choices=("sit", "sit-bin", "zip", "zip-aes", "zip-ses", "cpt",
+                             "pit-xor", "pit-des", "arc", "sit5", "zip-gz", "rar",
                              "rar3", "rar5", *ACCENTED),
                     default="sit",
                     help="with --password: which encrypted archive. zip and "

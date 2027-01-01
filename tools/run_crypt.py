@@ -278,7 +278,7 @@ def check_zip_ciphers(probe, problems, tmp):
     with open(other, "wb") as f:
         f.write(b"x" * 3000)
     cases = []
-    for kind in ("zip-crypt", "zip-aes", "zip-aes128"):
+    for kind in ("zip-crypt", "zip-aes", "zip-aes128", "zip-ses"):
         z = os.path.join(tmp, "cipher-" + kind + ".zip")
         synth(kind, z, "secret")
         cases.append((kind, z))
@@ -297,7 +297,8 @@ def check_zip_ciphers(probe, problems, tmp):
         with zipfile.ZipFile(path) as z:
             for i in z.infolist():
                 if i.flag_bits & 1:
-                    want |= 2 if i.compress_type == 99 else 1
+                    want |= (4 if i.flag_bits & 0x40 else
+                             2 if i.compress_type == 99 else 1)
         out = subprocess.run([probe, "--methods", path], capture_output=True,
                              text=True).stdout.split()
         got = out[2] if len(out) > 2 else "(nothing)"
@@ -305,7 +306,7 @@ def check_zip_ciphers(probe, problems, tmp):
         if got != str(want):
             problems.append("zip ciphers: %s answered %s, zipfile says %d"
                             % (label, got, want))
-    if not {0, 1, 2} <= seen:
+    if not {0, 1, 2, 4} <= seen:
         problems.append("zip ciphers: the cases name %s, which leaves a "
                         "cipher or none unchecked" % sorted(seen))
     print("zip ciphers: %d zip(s) graded against zipfile" % len(cases))
@@ -933,7 +934,8 @@ def main():
         # traditional cipher, 7-Zip for AES, which is the only thing here
         # that reads one at all.
         want = {n: pl for n, _m, pl in SC.ZIP_CASES}
-        for kind in ("zip-crypt", "zip-aes", "zip-aes128"):
+        for kind in ("zip-crypt", "zip-aes", "zip-aes128", "zip-ses",
+                     "zip-ses128"):
             z = os.path.join(tmp, "synth-" + kind + ".zip")
             synth(kind, z, LONG_PW)
             check_one("synthetic " + kind, z, want, LONG_PW, macextract,
@@ -952,6 +954,50 @@ def main():
                                               .decode("utf-8", "replace")
                                               .strip()[-160:]))
                 ran += 1
+
+        # ---- zip's strong encryption, the shapes the two kinds above leave --
+        # A 192-bit key, and no IV, where the entry's CRC-32 and size stand
+        # for one: 7-Zip verifies each, and must refuse another password.
+        # Then what is refused without a password being asked for: another
+        # algorithm, and a certificate's key. And one bit of an entry's data.
+        for label, args in (("192", dict(keybytes=24)),
+                            ("no IV", dict(iv=False)),
+                            ("no IV, 128", dict(keybytes=16, iv=False))):
+            z = os.path.join(tmp, "ses.zip")
+            blob, _ = SC.build_zip_ses(LONG_PW.encode(), **args)
+            open(z, "wb").write(blob)
+            check_one("strong " + label, z, want, LONG_PW, macextract,
+                      problems, oracle=False)
+            check_refusal("strong %s wrong password" % label, z, macextract,
+                          problems, ["-p", "nope"])
+            ran += 2
+            if shutil.which("7z"):
+                if run(["7z", "t", "-p" + LONG_PW, z]).returncode != 0 or \
+                        run(["7z", "t", "-pnope", z]).returncode == 0:
+                    problems.append("strong %s: 7z does not read it as this "
+                                    "does" % label)
+                ran += 1
+        for label, args in (("3DES", dict(algid=0x6603)),
+                            ("a certificate's", dict(flags=2))):
+            z = os.path.join(tmp, "ses-no.zip")
+            blob, _ = SC.build_zip_ses(LONG_PW.encode(), **args)
+            open(z, "wb").write(blob)
+            r = run([macextract, "t", "-p", LONG_PW, z])
+            if r.returncode == 0 or b"scheme we cannot read" not in r.stderr:
+                problems.append("strong, %s: not refused by its scheme (%s)"
+                                % (label, r.stderr[-120:]))
+            ran += 1
+        blob, ranges = SC.build_zip_ses(LONG_PW.encode())
+        for n, (lo, hi) in enumerate(ranges):
+            bent = bytearray(blob)
+            bent[(lo + hi) // 2 - 16] ^= 4
+            z = os.path.join(tmp, "ses-bent.zip")
+            open(z, "wb").write(bent)
+            r = run([macextract, "t", "-p", LONG_PW, z])
+            if r.returncode == 0 or b"1 of 3" not in r.stderr:
+                problems.append("strong, entry %d bent: %s"
+                                % (n, r.stderr[-120:]))
+            ran += 1
 
         # ---- ARC's garble, as SYNTH_CRYPT writes it -------------------
         # `arc g<password>` above is the oracle-grade encoder and reaches

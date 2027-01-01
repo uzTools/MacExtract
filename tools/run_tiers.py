@@ -261,7 +261,8 @@ CIPHER_FLAGS = {"KEEP_CRYPT_XOR": 1, "KEEP_CRYPT_DES": 2,
 # And every image that holds a cipher, which a definite NO from the archive
 # gives back together.
 CIPHER_IMAGES = frozenset("OVL_ID_" + n for n in (
-    "CRYPT", "CRYPTDES", "CRYPTRC4", "CRYPTCPT", "CRYPTZIP", "CRYPTAES"))
+    "CRYPT", "CRYPTDES", "CRYPTRC4", "CRYPTCPT", "CRYPTZIP", "CRYPTAES",
+    "CRYPTSES"))
 
 
 def plan_rows(text):
@@ -319,6 +320,7 @@ def keep_sets(path=PLAN):
             ("cs & CS_CPT", "OVL_ID_CRYPTCPT - OVL_ID_CRYPT"),
             ("cs & CS_ZIP", "OVL_ID_CRYPTZIP - OVL_ID_CRYPT"),
             ("cs & CS_AES", "OVL_ID_CRYPTAES - OVL_ID_CRYPT"),
+            ("cs & CS_SES", "OVL_ID_CRYPTSES - OVL_ID_CRYPT"),
             ("", "(unsigned char)want"),
             ("", "(unsigned char)inner"),
             ("", "OVL_ID_SNIFF - OVL_ID_CRYPT"),
@@ -333,19 +335,20 @@ def keep_sets(path=PLAN):
             "if (as < UNC_FORMAT__COUNT && gIsSet[as]) {" not in text or \
             "k = shared_images(out + 2, k);" not in text:
         raise SystemExit("run_tiers: the release plan's keeps changed shape "
-                         "— this model reads the method loop and thirteen keeps, "
+                         "— this model reads the method loop and fourteen keeps, "
                          "and the shared images beside them: %r" % keeps)
     # The cipher images a code keeps beside CRYPT, read from the plan's own
     # table: gCipherSet's entries, bits CS_* by the images the plan lists
-    # them for. A zip's two are both charged (its directory tells them
+    # them for. A zip's three are all charged (its directory tells them
     # apart, which this model does not read).
     bits = {n: int(v) for n, v in re.findall(r"#define\s+(CS_\w+)\s+(\d+)",
                                              text)}
+    text = re.sub(r"\bCS_ZIPS\b", "CS_ZIP | CS_AES | CS_SES", text)
     ci = dict(("CS_" + n, "OVL_ID_" + i) for n, i in
               re.findall(r"cs\s*&\s*CS_(\w+)\)\s*\*k\+\+\s*=\s*"
                          r"OVL_ID_(\w+)\s*-\s*OVL_ID_CRYPT;", text))
     m = re.search(r"gCipherSet\[8\]\s*=\s*\{([^}]*)\}", text)
-    if not m or not bits or len(ci) != 5:
+    if not m or not bits or len(ci) != 6:
         raise SystemExit("run_tiers: the plan's gCipherSet changed shape")
     cset = []
     for e in m.group(1).split(","):

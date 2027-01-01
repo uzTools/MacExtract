@@ -784,6 +784,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (the 416 bytes every Macintosh paid for a link) — finding and reopening the file a RAR link names is in RAR 5's image, not the resident application: 352 of the 416 bytes back
 - 2026-12-31 (two zip methods ShrinkIt had already paid for) — zip's Deflate64 and bzip2 entries are read by the two decoders ShrinkIt's image holds; an AES entry keeps that image too
 - 2026-12-31 (the fork MacZip filed apart) — a MacZip archive's resource forks go back on their files, with custom icons; its attribute record is read at any length
+- 2026-12-31 (the encryption 7-Zip could grade) — PKWARE's strong encryption is read, AES with a password; the other algorithms and certificates stay refused
 
 ---
 
@@ -32461,3 +32462,30 @@ folder pass that, and then the whole record was dropped in silence, icon positio
 comment and dates with it. It is read field by field now.
 
 **Cost of both entries' work**, together: the bundle +692 B, 0 resident.
+
+## 2026-12-31 (the encryption 7-Zip could grade) — PKWARE's strong encryption is read, AES with a password; the other algorithms and certificates stay refused
+
+**The maintainer** asked for it, after checking that PKWARE's patents have expired:
+APPNOTE.TXT 10.1 asks for a licence to implement it. The code is ours, 0BSD.
+
+**Sources.** APPNOTE.TXT 7.2 has the header and the order of the steps and leaves out
+three things: how a digest becomes a key, that the random data's padding is not hashed,
+and that an absent IV is hashed as 12 bytes. 7-Zip's `ZipStrong.cpp` (LGPL) states all
+three; it was read and not copied, as NOTICE's rule is for a reference.
+
+**AES alone**, because a claim nobody checks is a guess: 7-Zip reads no other
+algorithm, refused a 3DES archive written here, and is the only other reader. The
+entry's record 0x0017 names the algorithm, so one we have not is refused before a
+password is asked for.
+
+**Where it lives.** An image, `ovl_cryptses`, with RAR's AES (`fmt_rar_aes.c`). The zip
+image calls its key setup itself, so the application gains no shim: 0 B resident. The
+directory walk tells it from the other two (flag bit 6), and a zip without it gives it
+back. Bundle +3,272 B; every zip's reader +436 B.
+
+**Two faults the tests found first.** A refused password was tried again for ever:
+`unc_password`'s "no more" and the cipher's "wrong" are one code, and only the second
+may retry. And one more byte in CRYPT's table made that image odd, which the packer
+refuses: `overlay.ld` now ends every image on an even byte.
+
+**Not proved**: that PKZIP or SecureZIP writes what 7-Zip and this expect.

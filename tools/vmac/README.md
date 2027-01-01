@@ -3504,7 +3504,7 @@ MacBinary file: the layer's plan, from the tracker), `pit-xor`, `pit-des` and
 `arc` (2026-12-19) are the other formats whose ciphers the release decides;
 all decrypt on System 6.0.8; `sit`, `sit-bin` and `pit-xor` each fail with
 their release forced to drop the ciphers (ARC always keeps them) (DECISIONS.md 2026-12-19, *the ciphers a listing could
-release*). `zip-aes` and `sit5` (2026-12-22) are the two ciphers that had no walk: WinZip's AES and StuffIt 5's RC4, each in an image of its own beside CRYPT (DECISIONS.md 2026-12-22, *the ciphers an archive's format names*). The entries are read from the `Secret` folder the application
+release*). `zip-aes` and `sit5` (2026-12-22) are the two ciphers that had no walk: WinZip's AES and StuffIt 5's RC4, each in an image of its own beside CRYPT (DECISIONS.md 2026-12-22, *the ciphers an archive's format names*); `zip-ses` (2026-12-31) is zip's strong encryption, a wrong password first. The entries are read from the `Secret` folder the application
 writes around them; until 2026-12-19 the phase read the root and failed
 every kind.
 

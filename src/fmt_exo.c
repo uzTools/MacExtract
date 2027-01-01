@@ -627,7 +627,7 @@ static int zip_side(UncCtx *c, UncSideZip *z, uint32_t srel, int rsrc,
         unc_ad_init(&z->cap, usize, c->al);
         if (unc_side_xtra(cd + 46, unc_get_u16le(cd + 28))) {
             if (csize == ZIP64_ESC32 || usize == ZIP64_ESC32 ||
-                unc_get_u16le(cd + 10) == 99)
+                unc_get_u16le(cd + 10) == 99 || (flags & 0x0040))
                 goto peeked;
             z->cap.rlen = usize;        /* all of it is the fork */
             z->cap.buf = NULL;          /* and it states nothing else */
@@ -890,8 +890,8 @@ static uint32_t zip_mac_attrs(UncCtx *c, uint32_t part, uint32_t lhoffs,
     return 0;
 }
 
-/* One central-directory record's extra fields. Four matter here:
- * WinZip's AES (0x9901), Zip64 (0x0001), and the two Macintosh writers'
+/* One central-directory record's extra fields. Five matter here:
+ * WinZip's AES (0x9901), strong encryption's (0x0017), Zip64 (0x0001), and the two Macintosh writers'
  * fields that carry Finder metadata — Info-ZIP's 0x334d and ZipIt's
  * 0x2705/0x2805.
  *
@@ -932,6 +932,8 @@ typedef struct {
      * absent, empty, or longer than the record it sits in. */
     uint32_t mbnameoff;
     uint32_t mbnamelen;
+    uint8_t  noses;              /* 0x0017 names a strong encryption
+                                  * this engine has not                 */
     uint8_t  mattrs;             /* 0x334d seen: the attribute record
                                   * is in the LOCAL header, so Finder
                                   * flags and the dates need a second
@@ -969,6 +971,13 @@ static void zip_extra_scan(const uint8_t *ex, uint32_t exlen,
             }
             if (z->startdisk == 0xFFFFu && at + 4u <= sz + 4u)
                 z->startdisk = unc_get_u32le(ex + at);
+        } else if (id == 0x0017 && sz >= 8) {
+            /* Strong encryption's record: format 2, the algorithm, its key
+             * length, and the flags, bit 0 a password and bit 1 only a
+             * certificate. Source: APPNOTE.TXT 7.2.3. */
+            uint32_t alg = unc_get_u16le(ex + 6);
+            z->noses = alg < 0x660E || alg > 0x6610 ||
+                       !(unc_get_u16le(ex + 10) & 1);
         } else if (id == 0x9901 && sz >= 7 && method == 99 &&
                    (flags & 0x0001)) {
             /* WinZip's AES puts the real compression method, the key
@@ -1297,7 +1306,7 @@ int unc_zip_extract(UncCtx *c)
         uint32_t namelen, extralen, commentlen, lhoffs, startdisk;
         uint32_t mtype, mcreator;
         uint16_t mflags;
-        uint8_t mattrs, mbin, mbok;
+        uint8_t mattrs, mbin, mbok, noses;
         uint8_t mb[128];
         uint32_t mbds, mbde, mbrs, mbre;
         int aeskeybytes, aesversion;
@@ -1391,6 +1400,7 @@ int unc_zip_extract(UncCtx *c)
             z.mflags = 0;
             z.mhave = 0;
             z.mattrs = 0;
+            z.noses = 0;
             z.mbin = 0;
             z.mbnameoff = 0;
             z.mbnamelen = 0;
@@ -1426,6 +1436,7 @@ int unc_zip_extract(UncCtx *c)
             mcreator = z.mcreator;
             mflags = z.mflags;
             mattrs = z.mattrs;
+            noses = z.noses;
             mbin = z.mbin;
 
             /* ZipIt's 0x2605 FileName becomes the leaf this entry comes
@@ -1658,11 +1669,12 @@ int unc_zip_extract(UncCtx *c)
         } else if (sret == 0) {
             est = UNC_OK;
             if (!c->opt.list_only) {
-                if ((flags & 0x0001) && (flags & 0x0040)) {
-                    /* PKWARE's "strong encryption": general purpose
-                     * bit 6, which APPNOTE.TXT 4.4.4 says "MUST also
-                     * set bit 0". Its key material is in a record
-                     * nothing here parses. OPEN_ITEMS.md. */
+                if ((flags & 0x0041) == 0x0041 && noses) {
+                    /* PKWARE's "strong encryption", general purpose bit
+                     * 6 (APPNOTE.TXT 4.4.4: "MUST also set bit 0"), by
+                     * an algorithm or a key src/unc_crypt_ses.c does not
+                     * have, its record 0x0017 says: no password is asked
+                     * for. OPEN_ITEMS.md. */
                     est = UNC_ERR_ENCRYPTED;
                 } else if (method == 99 && (flags & 0x0001) &&
                            !aeskeybytes) {
@@ -1761,6 +1773,31 @@ int unc_zip_extract(UncCtx *c)
                          * part and continue in the next. */
                         est = zip_skip(c, (uint32_t)unc_get_u16le(lh + 26) +
                                           unc_get_u16le(lh + 28));
+                        if (est == UNC_OK && (flags & 0x0041) == 0x0041) {
+                            /* Strong encryption: its header, then the
+                             * data in the same chain of blocks, padded. */
+                            uint32_t used = 0;
+                            est = unc_password(c, attempt > 0);
+                            if (est != UNC_OK) goto entry_done;
+                            est = unc_crypt_ses(cr, c->al, c->io, c->pw,
+                                                c->pwlen, wantcrc, usize,
+                                                csize, &used);
+                            if (est == UNC_ERR_PASSWORD) {
+                                attempt++;
+                                goto retry_entry;
+                            }
+                            if (est == UNC_OK) {
+                                unc_bufin_init(&in, c->io, &c->ps,
+                                               iobuf, iocap);
+                                in.limit = csize - used;
+                                in.crypt = cr;
+                                est = zip_decode(c, &in, &es, method, flags,
+                                                 usize, &crc, 0, obuf, ocap);
+                            }
+                            if (est == UNC_OK && ~crc != wantcrc)
+                                est = UNC_ERR_CRC;
+                            goto entry_done;
+                        }
                         if (est == UNC_OK && aeskeybytes) {
                             /* WinZip's AES: a salt, a two-byte password
                              * verifier, the data, and ten bytes of
@@ -1934,6 +1971,7 @@ int unc_zip_extract(UncCtx *c)
     unc_free(c->al, sd);
     unc_free(c->al, fcmt);
     unc_free(c->al, cmt);
+    unc_free(c->al, cr->tab);           /* strong encryption's, or NULL */
     unc_free(c->al, cdbuf);
     unc_free(c->al, iobuf);
     return err;

@@ -32,11 +32,12 @@ static const unsigned char kHeld[OVL_CRYPT_PF - OVL_CRYPT_APPLY + 1] = {
     /* XOR, ZIP, HMAC_FINAL, PASSWORD, RESFORK_FIND, FREE, PF */
     0, HELD(CRYPTZIP), HELD(CRYPTAES), 0, HELD(CRYPTDES), 0, HELD(CRYPTRC4)
 };
-static const unsigned char kKindHeld[UNC_CRYPT_AES + 1] = {
+static const unsigned char kKindHeld[UNC_CRYPT_SES + 1] = {
     /* NONE, XOR, PIT_XOR, PIT_DES, SIT_DES, SIT_CBC, SIT_NEWDE, RC4, ZIP,
-     * CPT, AES */
+     * CPT, AES, SES */
     0, 0, 0, HELD(CRYPTDES), HELD(CRYPTDES), HELD(CRYPTDES), HELD(CRYPTDES),
-    HELD(CRYPTRC4), HELD(CRYPTZIP), HELD(CRYPTCPT), HELD(CRYPTAES)
+    HELD(CRYPTRC4), HELD(CRYPTZIP), HELD(CRYPTCPT), HELD(CRYPTAES),
+    HELD(CRYPTSES)
 };
 #endif
 
@@ -50,7 +51,7 @@ int32_t ovl_main(const OverlayHost *host, int32_t which, void *a, void *b)
         unsigned img = kHeld[which - OVL_CRYPT_APPLY];
         if (which == OVL_CRYPT_APPLY) {
             unsigned k = (unsigned)((UncCrypt *)g->obj)->kind;
-            img = k <= UNC_CRYPT_AES ? kKindHeld[k] : 0;
+            img = k <= UNC_CRYPT_SES ? kKindHeld[k] : 0;
         }
         if (img) return host->call(OVL_ID_CRYPT + (int32_t)img, which, a, b);
     }

@@ -143,13 +143,14 @@ def akscan_bin():
     srcs = [os.path.join(ROOT, f) for f in
             ("tools/sit_akscan.c", "src/unc_crypt.c", "src/unc_util.c",
              "src/unc_crc_32.c", "src/unc_crypt_zip.c",
+             "src/unc_crypt_ses.c", "src/fmt_rar_aes.c",
              "src/crypt_tables.h")]
     if os.path.exists(AKSCAN) and all(os.path.getmtime(AKSCAN) >=
                                       os.path.getmtime(f) for f in srcs):
         return AKSCAN
     os.makedirs(os.path.dirname(AKSCAN), exist_ok=True)
     r = subprocess.run(["cc", "-std=c99", "-O2", "-I" + os.path.join(ROOT,
-                        "include"), srcs[0], srcs[2], srcs[3], srcs[4], "-o", AKSCAN],
+                        "include"), srcs[0], *srcs[2:-1], "-o", AKSCAN],
                        capture_output=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr.decode("utf-8", "replace"))

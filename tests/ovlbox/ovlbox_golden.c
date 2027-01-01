@@ -210,9 +210,9 @@ int main(int argc, char **argv)
         int zc;
         if (f != fmt_by_name("ZIP") && f != fmt_by_name("ZIPSEG")) continue;
         /* The ciphers the encrypted records need (UNC_ZIP_SCAN_CIPHER): none,
-         * the traditional one, AES, both. */
+         * the traditional one, AES, strong, and their sums. */
         for (en = 0; en < 3; en++)
-            for (zc = 0; zc < 4; zc++)
+            for (zc = 0; zc < 8; zc++)
                 for (zm = zmask;; zm = (zm - 1) & zmask) {
                     int32_t zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
                                  (zm << 2) | (encs[en] + 1);
@@ -231,7 +231,7 @@ int main(int argc, char **argv)
                     if (zm == 0) break;
                 }
         for (en = 0; en < 3; en++)
-            for (zc = 0; zc < 4; zc++) {
+            for (zc = 0; zc < 8; zc++) {
                 /* no methods read */
                 int32_t zr = ((int32_t)zc << UNC_ZIP_SCAN_CIPHER) |
                              (0x10000L << 2) | (encs[en] + 1);

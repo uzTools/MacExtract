@@ -12,8 +12,10 @@ SECTIONS
      * byte heap for the format that keeps the image. */
     /DISCARD/ : { *(.text.*.macsbug) }
     . = 0;
-    .text : { KEEP(*(.text.ovlhdr)) *(.text.ovl_main) *(.text*) *(.rodata*) }
-    .data : { *(.data*) }
+    /* An even length, whichever section is last: what unpacks an image needs
+     * one (tools/overlay/mkbundle.py). */
+    .text : { KEEP(*(.text.ovlhdr)) *(.text.ovl_main) *(.text*) *(.rodata*) . = ALIGN(2); }
+    .data : { *(.data*) . = ALIGN(2); }
     .bss  : { *(.bss*) *(COMMON) }
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

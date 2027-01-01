@@ -538,6 +538,12 @@ fi
     curl -sL -o reference/notes/zip_extrafld_infozip.txt \
         "https://raw.githubusercontent.com/LuaDist/zip/master/proginfo/extrafld.txt"
 
+# 7-Zip's reader of zip's strong encryption (LGPL): read for what APPNOTE.TXT
+# 7.2 leaves out, never copied (src/unc_crypt_ses.c).
+[ -f reference/notes/7zip_ZipStrong.cpp ] || \
+    curl -sL -o reference/notes/7zip_ZipStrong.cpp \
+        "https://raw.githubusercontent.com/ip7z/7zip/main/CPP/7zip/Crypto/ZipStrong.cpp"
+
 # WinZip's AES specification, which APPENDIX E of APPNOTE.TXT names as
 # the published layout of the 0x9901 extra field: the vendor version,
 # the two-character vendor ID "AE", the strength byte (1, 2, 3 for 128,

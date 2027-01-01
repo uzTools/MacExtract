@@ -193,7 +193,13 @@ def build(source, tag=""):
            '-DUNC_CRYPT_C="%s"' % os.path.abspath(source), "-o", ours,
            os.path.join(HERE, "sitdes_ours.c"),
            os.path.join(REPO, "src", "unc_util.c"),
-           os.path.join(REPO, "src", "unc_crc_32.c"), env=env)
+           os.path.join(REPO, "src", "unc_crc_32.c"),
+           # Ciphers unc_crypt.c calls and this never runs. An --old source
+           # may still define them itself; the first definition is kept.
+           "-Wl,--allow-multiple-definition",
+           os.path.join(REPO, "src", "unc_crypt_zip.c"),
+           os.path.join(REPO, "src", "unc_crypt_ses.c"),
+           os.path.join(REPO, "src", "fmt_rar_aes.c"), env=env)
     if r.returncode:
         raise SystemExit("run-sitdes: building sitdes_ours failed:\n" + r.stderr)
     return theirs, ours

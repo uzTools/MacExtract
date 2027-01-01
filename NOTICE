@@ -821,6 +821,11 @@ transcribed any more:
     `reference/notes/sit5_specs_theunarchiver.md`, alongside the other
     pages of the same wiki this project reads.
 
+  * PKWARE's APPNOTE.TXT, section 7.2, for zip's strong encryption
+    (src/unc_crypt_ses.c), and Igor Pavlov's 7-Zip, ZipStrong.cpp (LGPL),
+    for the three facts it leaves out: how a digest becomes a key, that
+    the random data's padding is not hashed, and that an absent IV is
+    hashed as 12 bytes. Facts, no code: it was read, not transcribed.
   * RFC 1951 (DEFLATE, L. Peter Deutsch, 1996) and puff.c (Mark Adler,
     zlib licence) — REFERENCES ONLY, for the canonical code-length
     Huffman codes in `src/unc_canon.inc`. Section 3.2.2 defines the

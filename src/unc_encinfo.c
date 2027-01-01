@@ -163,9 +163,12 @@ static int zip_walk(UncIO *io, int32_t *meth, int32_t *ciph)
             /* Which cipher: a method of 99 is WinZip's AES (src/fmt_exo.c,
              * which reads its key length from the entry's extra field and
              * takes it for the traditional cipher where that is not valid),
-             * any other method the traditional one. The same record, the
+             * any other method the traditional one; but flag bit 6 is
+             * strong encryption whatever the method. The same record, the
              * same read. */
-            if (ciph) *ciph |= unc_get_u16le(rec + 10) == 99 ? 2 : 1;
+            if (ciph) *ciph |= unc_get_u16le(rec + 8) & 0x40 ? UNC_ZIP_SCAN_SES
+                           : unc_get_u16le(rec + 10) == 99 ? UNC_ZIP_SCAN_AES
+                                                    : UNC_ZIP_SCAN_ZIPCRYPT;
         }
         /* An AES record's own method is in its extra field, not read here:
          * whichever it is, its image is kept (src/unc_images.h, ZIPOLD). */

@@ -419,7 +419,7 @@ CRYPT_SHIMS = frozenset((
 CRYPT_FWD = {
     "unc_crypt_apply": [(i, "unc_crypt_apply") for i in
                         ("cryptdes", "cryptrc4", "cryptcpt", "cryptzip",
-                         "cryptaes")],
+                         "cryptaes")] + [("cryptses", "unc_crypt_ses_run")],
     "unc_crypt_sit": [("cryptdes", "unc_crypt_sit")],
     "unc_crypt_packit_des": [("cryptdes", "unc_crypt_packit_des")],
     "unc_resfork_find": [("cryptdes", "unc_resfork_find")],
@@ -438,7 +438,7 @@ CALL_SHIMS["ovl_crypt.c"] = [
     ("cryptcpt", "unc_crypt_apply"), ("cryptcpt", "unc_crypt_cpt"),
     ("cryptzip", "unc_crypt_apply"), ("cryptzip", "unc_crypt_zip"),
     ("cryptaes", "unc_crypt_apply"), ("cryptaes", "unc_crypt_winzip_aes"),
-    ("cryptaes", "unc_hmac_final")]
+    ("cryptaes", "unc_hmac_final"), ("cryptses", "unc_crypt_ses_run")]
 SHARED_READER = {"unc_gzip_extract": "exo", "unc_zip_extract": "zip",
                  "unc_cpt_extract": "cpt", "unc_dd_extract": "dd"}
 # A reader no image defines any more, whose run row (src/unc_formats.h) still

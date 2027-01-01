@@ -69,7 +69,8 @@ MAGICS = [
 # nothing copyrighted and nothing installed is needed: the coverage is the
 # same wherever this runs. TESTING.md, *Decryption*.
 CRYPT_KINDS = ["sit-des", "sit5-rc4", "packit-xor", "packit-des", "cpt",
-               "arc-garble", "zip-crypt", "zip-aes", "zip-aes128", "pf"]
+               "arc-garble", "zip-crypt", "zip-aes", "zip-aes128", "pf",
+               "zip-ses"]
 CRYPT_PW = "swordfish"
 
 

@@ -643,7 +643,7 @@ class ZipCipher:
         return bytes(out)
 
 
-def _zip(entries, clear=0):
+def _zip(entries, clear=0, flag=1):
     """entries: (name, method, crc, usize, extra, payload). Returns the
     archive and the byte range each payload occupies in it. The first
     `clear` entries are written without the encrypted flag."""
@@ -653,7 +653,7 @@ def _zip(entries, clear=0):
     for i, (name, method, crc, usize, extra, payload) in enumerate(entries):
         nb = name.encode("ascii")
         off = len(out)
-        flags = 0 if i < clear else 1
+        flags = 0 if i < clear else flag
         out += b"PK\x03\x04" + struct.pack("<HHHHHIIIHH", 20, flags, method,
                                            DOS_TIME, DOS_DATE, crc,
                                            len(payload), usize, len(nb),
@@ -679,6 +679,60 @@ ZIP_CASES = [
     ("deflated.txt", 8, b"the same line, over and over\n" * 40),
     ("random.bin", 8, bytes((i * 37 + 11) & 0xFF for i in range(3000))),
 ]
+
+
+def _ses_key(digest, keybytes):
+    """CryptDeriveKey, as 7-Zip's ZipStrong.cpp states it: the hash over 64
+    bytes of 0x36 with the digest XORed in, then of 0x5C, cut to the key."""
+    return b"".join(hashlib.sha1(bytes(c ^ (digest[i] if i < 20 else 0)
+                                       for i in range(64))).digest()
+                    for c in (0x36, 0x5C))[:keybytes]
+
+
+def build_zip_ses(password, keybytes=32, iv=True, algid=None, flags=1):
+    """PKWARE's strong encryption, AES in CBC. Source:
+    reference/notes/zip_appnote.txt 7.2.4 for the header and 7.2.5 for the
+    order, reference/notes/7zip_ZipStrong.cpp for what that leaves out.
+    Without `iv` the entry's CRC-32 and size stand for one. `algid` and
+    `flags` are written as given, for what must be refused.
+
+    The ranges are the data and not the header, which a flipped byte turns
+    into a wrong password or a refusal before the cipher has run far."""
+    def cbc(key, start, data):
+        aes, out, last = Aes(key), bytearray(), start
+        for i in range(0, len(data), 16):
+            last = bytes(aes.encrypt_block(
+                bytes(a ^ b for a, b in zip(data[i:i + 16], last))))
+            out += last
+        return bytes(out)
+
+    entries, ranges_in = [], []
+    algid = algid or {16: 0x660E, 24: 0x660F, 32: 0x6610}[keybytes]
+    extra = struct.pack("<HHHHHH", 0x0017, 8, 2, algid, 8 * keybytes, flags)
+    for n, (name, method, plain) in enumerate(ZIP_CASES):
+        comp = plain if method == 0 else _deflate(plain)
+        crc = zlib.crc32(plain) & 0xFFFFFFFF
+        given = bytes((i * 23 + n * 7 + 1) & 0xFF for i in range(16)) if iv \
+            else b""
+        start = given or struct.pack("<IQI", crc, len(plain), 0)
+        rd = bytes((i * 59 + n * 5 + 9) & 0xFF for i in range(32))
+        erd = cbc(_ses_key(hashlib.sha1(password).digest(), keybytes), start,
+                  rd + bytes([16]) * 16)
+        key = _ses_key(hashlib.sha1((given or start[:12]) + rd).digest(),
+                       keybytes)
+        check = bytes((i * 3 + n) & 0xFF for i in range(12))
+        check += struct.pack("<I", zlib.crc32(check) & 0xFFFFFFFF)
+        pad = 16 - len(comp) % 16
+        ct = cbc(key, start, check + comp + bytes([pad]) * pad)
+        rest = struct.pack("<HHHHH", 3, algid, 8 * keybytes, flags, len(erd))
+        rest += erd + struct.pack("<IH", 0, 16) + ct[:16]
+        head = struct.pack("<H", len(given)) + given + \
+            struct.pack("<I", len(rest)) + rest
+        ranges_in.append((len(head), len(head) + len(ct) - 16))
+        entries.append((name, method, crc, len(plain), extra, head + ct[16:]))
+    blob, ranges = _zip(entries, flag=0x41)
+    return blob, [(at + lo, at + hi)
+                  for (at, _), (lo, hi) in zip(ranges, ranges_in)]
 
 
 # An empty zip: an end record with no entries (zip_appnote.txt 4.3.16).
@@ -813,7 +867,8 @@ def build_pf(password):
 
 
 KINDS = ["sit-des", "sit5-rc4", "packit-xor", "packit-des", "cpt",
-         "arc-garble", "zip-crypt", "zip-aes", "zip-aes128", "pf"]
+         "arc-garble", "zip-crypt", "zip-aes", "zip-aes128", "pf",
+         "zip-ses", "zip-ses128"]
 
 
 def build(kind, password):
@@ -837,6 +892,9 @@ def build(kind, password):
         blob, ranges = build_zip_aes(password)
     elif kind == "zip-aes128":
         blob, ranges = build_zip_aes(password, 16)
+    elif kind in ("zip-ses", "zip-ses128"):
+        blob, ranges = build_zip_ses(password,
+                                     16 if kind == "zip-ses128" else 32)
     elif kind == "pf":
         blob, ranges = build_pf(password)
     else:

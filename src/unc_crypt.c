@@ -93,8 +93,9 @@
 #define UNC_CG_CPT 0x08     /* Compact Pro's */
 #define UNC_CG_ZIP 0x10     /* zip's traditional cipher */
 #define UNC_CG_AES 0x20     /* WinZip's AES */
+#define UNC_CG_SES 0x40     /* zip's strong encryption (unc_crypt_ses.c) */
 #ifndef UNC_CRYPT_GROUPS
-#define UNC_CRYPT_GROUPS 0x3f
+#define UNC_CRYPT_GROUPS 0x7f
 #endif
 
 /* ------------------------------------------------------------------ */
@@ -1115,6 +1116,11 @@ void unc_crypt_apply(UncCrypt *cr, uint8_t *buf, uint32_t len, uint32_t pos)
 #if UNC_CRYPT_GROUPS & UNC_CG_ZIP
     case UNC_CRYPT_ZIP:
         run_zip(cr, buf, len);
+        break;
+#endif
+#if UNC_CRYPT_GROUPS & UNC_CG_SES
+    case UNC_CRYPT_SES:
+        unc_crypt_ses_run(cr, buf, len);
         break;
 #endif
     default:
