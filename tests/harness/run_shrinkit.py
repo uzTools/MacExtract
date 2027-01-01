@@ -37,10 +37,9 @@ What it cannot see:
   - a Binary II wrapper with more than one file in it, and the junk skip
     (NufxLib reads past up to 1,024 bytes of leading bytes; this reader
     does not): neither is compared;
-  - bzip2's "randomised" blocks (bzip2 0.9.0 wrote them; libbz2 reads them
-    and this reader refuses), and a deflate stream's Adler-32 (not read);
-  - memory: a bzip2 level 9 stream asks for 3.6 MB, which a 1 MB Macintosh
-    refuses per entry; that refusal is not exercised here.
+  - a deflate stream's Adler-32 (not read);
+  - bzip2's "randomised" blocks and its memory, which
+    tests/harness/run_bzip2.py has.
 
 In ci.sh (tests/harness/, run by its one loop).
 """

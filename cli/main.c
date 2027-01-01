@@ -4151,6 +4151,7 @@ static int layer_extract(const CliArgs *a, LayerState *st, Layer *L)
     switch (L->fmt) {
     case UNC_FORMAT_ZIP: case UNC_FORMAT_ZIPSEG: case UNC_FORMAT_TAR:
     case UNC_FORMAT_GZIP: case UNC_FORMAT_COMPRESS_Z: case UNC_FORMAT_SPLIT:
+    case UNC_FORMAT_BZIP2:
         L->sink.mac_encoding = 0; break;
     default:
         L->sink.mac_encoding = 1; break;

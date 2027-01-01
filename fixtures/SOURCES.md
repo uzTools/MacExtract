@@ -791,6 +791,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | grepfile-rename-101.hqx | 96f048fa3e801f257cc05e90ec1633bede1b7e0d95ee7e31baece14064eacc9f | 33292 | http://www.nic.funet.fi/index/info-mac/disk/grepfile-rename-101.hqx |
 | guysmacconsultants.sea | 98741a984fb178c14505e9e2182362f8073d94c9b7a7f970729509c0b6aacf78 | 107904 | http://www.nic.funet.fi/pub/mac/demo/guysmacconsultants.sea |
 | guysmaccontacts.sea | cd9c56d6bba082c446fac737f0e644664657f5b158f94f910fda7c1a2b91dbab | 114772 | http://www.nic.funet.fi/pub/mac/demo/guysmaccontacts.sea |
+| gum-prepress.tar.bz2 | a33425209d9eaf01c3d3b2f6d5c921577871ac91a7781243a50c61dc2c22ee43 | 49109 | https://discmaster.textfiles.com/file/35113/PC%20Plus%20Super%20CD%20No55a%20%28PCP-147A-1-99%29%20%28Disc%201%29%20%281998%29.iso/linux/gimpmanual/GUM_Pre-Press_Calibration_Images.tar.bz2 |
 | helium10.sit | aa5c2e4def8a8aeb5b63183ca37b117078f384c41debf01ec0db57751474e898 | 27136 | http://www.nic.funet.fi/pub/mac/cp/helium10.sit |
 | hp48-ramosrpl.ship | 6f8926e7d15e18e2990b60848c36cf4290f8087a62f346f172d517a774df7925 | 69079 | derived:cache:specimens/ship/hp48-ramosrpl.ship |
 | hqxer-11.hqx | 990bd57e5a8eb156934c1409a0ec42442d95e1bb5b2169ae668398b0d8e59ccb | 50667 | http://www.nic.funet.fi/index/info-mac/cmp/hqxer-11.hqx |
@@ -1152,6 +1153,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | synth-exo-gz.gz | 78773b077a911bfe6f73f2c83aab4062f9691d411f9b7a011a7be5bdab6d1498 | 81 | synthetic:tools/synth_exo.py --kind gz |
 | synth-exo-tar-Z.tar.Z | ef13c8a0dc3d1ffb378c33d7acce5272547ea3d5875b4b8289a10a96eb5cb9f9 | 5476 | synthetic:tools/synth_exo.py --kind tar-Z |
 | synth-exo-tar.tar | 5dc48193652cd26ca6920a3154e9a83c6f62ea13ca00df8bccda905e722b4abe | 20480 | synthetic:tools/synth_exo.py --kind tar |
+| synth-exo-tarbz2.tar.bz2 | 029d60ff08ac10b17883c485efb3e3fdc8c6e41cce0e0159f914c76241f0209a | 3917 | synthetic:tools/synth_exo.py --kind tar-bz2 |
 | synth-exo-zip-bzip2.zip | 067dc83fb82e03fd9074260f1df6bf4a27cf7d3e1258b780f799ba70883322e6 | 3852 | synthetic:tools/synth_exo.py --kind zip-bzip2 |
 | synth-exo-zip-deflate.zip | 7764dab45911f96a647ad0f250393f4648fefb21eb311013028d39845398e219 | 3713 | synthetic:tools/synth_exo.py --kind zip-deflate |
 | synth-exo-zip-deflate64.zip | 45d7a31c53a3577f4f758c39887e77681bcb2f6513b90321157921f246cac129 | 66080 | synthetic:tools/synth_exo.py --kind zip-deflate64 |

@@ -20,7 +20,8 @@ What it CANNOT see:
     here, and no archive from the others is;
   - the Macintosh: that its images are there when the method needs them is
     tests/run_overlay_host.sh's and tools/run_crypt.py's to say;
-  - bzip2's "randomised" blocks, which 7-Zip does not write and this refuses;
+  - bzip2's "randomised" blocks, which 7-Zip does not write
+    (tests/harness/run_bzip2.py has them);
   - how long either takes.
 """
 import argparse

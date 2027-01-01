@@ -1822,6 +1822,24 @@ Shown to fail: `--selfcheck`.
   moved, cut and doubled, under the sanitizers, none failing.
 - **What no post shows**: the fast coding, all 103 being base 85.
 
+## bzip2 (`tests/harness/run_bzip2.py`, in `ci.sh`)
+
+libbz2, through Python, writes the cases and reads them, and its verdict on a
+damaged one is the one asked for: 400 of them, a bit turned over or the end cut
+off. Each way a block can end, levels 1 and 9, streams joined, bytes after the
+last, a tar inside. Shown to fail: `--selfcheck`.
+
+- **Randomised blocks**, which nothing has written since 1998: bzip2 1.0.8's own
+  encoder with its `compress.c` changed in two places, run in `tools/sandbox.py`'s
+  box; libbz2 has to read what it writes.
+- **Memory**: the same bytes at budgets down to the least, so through the table
+  and the sampled index both, and then a refusal that says memory.
+- **The found files** are `~/.cache/macextract/discmaster/bzip2/files`, by
+  SHA-256, with `manifest.tsv`: `format=bz2` sorted by date, the oldest 130 of
+  3 KB to 400 KB and 20 smaller, drawn by `get.py` beside them.
+- **Fuzzed by hand**, not in `ci.sh`: 12,000 damaged files, two in three at a
+  small budget, under the sanitizers, none failing.
+
 ## ShrinkIt / NuFX (`tests/harness/run_shrinkit.py`, in `ci.sh`)
 
 The oracle is NufxLib's own reader. `tests/harness/shrinkit_build.sh` builds
@@ -3417,7 +3435,7 @@ python3 tools/run_foreign.py --macextract build/macextract
 
 **The contract, per specimen:** `sniff` prints `unknown`, and `x` exits
 non-zero, says *"format not recognized"* and leaves its output directory
-empty. **The specimens must be real first**: bzip2, xz, 7z, WIM, cpio (three
+empty. **The specimens must be real first**: xz, 7z, WIM, cpio (three
 header shapes) and ar are written by their own tools and must be **opened by
 p7zip**; four Apple Archives are written and read back by libNeoAppleArchive
 (`tools/build_neoaa.sh`, `tools/neoaa_write.c`); StuffIt X, RAR 1.3, 1.5–4
@@ -5134,7 +5152,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,165 files, and the
+- **Any file it is not handed**: the corpus is 1,167 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

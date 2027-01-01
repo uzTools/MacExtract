@@ -70,10 +70,12 @@ static int part_nested(UncFormat fmt, unsigned char *out)
 }
 
 /* What an envelope's reader takes beside its images, in KB: `.Z` 121 at 16
- * bits and LZ4 a block, the rest gzip's 52 or less (tools/vmac/nestpairs.py;
+ * bits and LZ4 a block, bzip2 all there is (a level 9 block and its table are
+ * 3.6 MB, and it is slower with less), the rest gzip's 52 or less (tools/vmac/nestpairs.py;
  * DECISIONS.md 2026-12-30, *the envelope in an envelope*). */
 #define PLAN_READS(fmt) \
-    ((fmt) == UNC_FORMAT_COMPRESS_Z || (fmt) == UNC_FORMAT_LZ4 ? 128 : 56)
+    ((fmt) == UNC_FORMAT_BZIP2 ? 3700 : \
+     (fmt) == UNC_FORMAT_COMPRESS_Z || (fmt) == UNC_FORMAT_LZ4 ? 128 : 56)
 
 /* The plan where the bundle is whole and nothing it lists is unpacked yet
  * (part_settle does that, in the room of what it does not list). A plan of

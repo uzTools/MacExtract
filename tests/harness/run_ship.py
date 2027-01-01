@@ -254,6 +254,10 @@ def main():
             same("CR" + f, whole.replace(b"\n", b"\r"), want)
             same("CR LF" + f, whole.replace(b"\n", b"\r\n"), want)
             same("blanks" + f, whole.replace(b"\n", b"  \n  "), want)
+            # A line of blanks as long as the probe's buffer, where its first
+            # version read on past the end.
+            same("blank lines" + f, b"".join(b" " * k + b"\n" for k in
+                                             range(1, 60)) + whole, want)
             same("aliases" + f, re.sub(
                 rb"(?m)^(?!ship|cont|more|end|\$).*$",
                 lambda m: m[0].replace(b"{", b"!").replace(b"+", b"|"), whole), want)

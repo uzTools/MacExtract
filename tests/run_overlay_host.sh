@@ -277,6 +277,7 @@ CONTROL_FIXTURES="synth-sit-rle90.sit derived-KeyGraphics.sit
                   synth-exo-zip-deflate64.zip synth-exo-zip-bzip2.zip
                   shrink-wild-BBA.zip reduce-wild-fractlan.zip
                   synth-exo-tar.tar synth-exo-gz.gz synth-exo-Z.Z
+                  synth-exo-tarbz2.tar.bz2
                   export-hc.hqx synth-uu-mac.uu derived-SD__Utilities.x
                   synth-os9-btoa.btoa synth-os9-yenc.yenc synth-os9-mime.mim
                   synth-os9-shar.shar synth-os9-ship.ship

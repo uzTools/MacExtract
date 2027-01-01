@@ -36,6 +36,21 @@ def rows():
         yield f[0], f[1], f[2], f[3]
 
 
+def phase(mode):
+    """A mode's arguments. `dest-as:NAME` is `dest` with the archive staged as
+    NAME: staged as archive.sit, a tar in an envelope leaves a file `archive`
+    where its folder `archive` goes, which its own name does not.
+    `dest-big:NAME` is that onto a 10 MB disk, for what 800 KB cannot hold."""
+    if mode.startswith("dest-as:"):
+        return PHASE["dest"] + ["--stage-name", mode[8:]]
+    if mode.startswith("dest-big:"):
+        import run as vmacrun
+        disk = os.path.join(REPO, ".tmp", "methods-big.dsk")
+        vmacrun.make_floppy(disk, "Dest", size_kb=10240)
+        return PHASE["dest"] + ["--stage-name", mode[9:], "--dest-from", disk]
+    return PHASE[mode]
+
+
 def run(rid, mode, fx, emu, tag):
     p = fx if os.path.isabs(fx) else os.path.join(REPO, "fixtures", fx)
     if fx == "-":
@@ -46,7 +61,7 @@ def run(rid, mode, fx, emu, tag):
     cmd = [sys.executable, "-u", os.path.join(REPO, "tools/vmac/interactive.py"),
            p, "--emu", EMU.get(mode, emu), "--app",
            os.path.join(REPO, "dist/MacExtract.bin"),
-           "-o", os.path.join(REPO, ".tmp", "methods-shots", rid)] + PHASE[mode]
+           "-o", os.path.join(REPO, ".tmp", "methods-shots", rid)] + phase(mode)
     env = dict(os.environ)  # HOME stays real: the emulator cache is under it; interactive.py gives hfsutils its own HOME
     t = time.time()
     with open(log, "w") as lf:

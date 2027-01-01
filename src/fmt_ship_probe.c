@@ -24,8 +24,10 @@ UncFormat unc_ship_probe(const uint8_t *head, int32_t len, UncIO *io)
             if (unc_yenc_tag(p, "cont ") == p + 5 && p[5] >= '0' && p[5] <= '9')
                 return UNC_FORMAT_SHIP;
         }
-        mark = *p++ == '$';
-        if (mark && p[0] == ' ' && p[1] == 'f') p += 2;
+        mark = *p == '$';
+        if (!mark) continue;               /* and p may be at the line's end */
+        p++;
+        if (p[0] == ' ' && p[1] == 'f') p += 2;
         while (*p == ' ') p++;
         if (*p) mark = 0;
     }

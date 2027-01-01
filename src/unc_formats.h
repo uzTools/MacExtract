@@ -118,6 +118,10 @@
            RUN(OVL_ID_HECX, OVL_BINHEX_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_GZIP, "Gzip", ENVELOPE, unc_gzip_extract, \
            RUN(OVL_ID_EXO, OVL_GZIP_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
+    /* Its decoder is ShrinkIt's and zip's, in the image those keep by method; \
+     * the envelope's own reader is there beside it. */ \
+    FORMAT(UNC_FORMAT_BZIP2, "bzip2", ENVELOPE, unc_bzip2_extract, \
+           RUN(OVL_ID_NUFXZ, OVL_BZIP2_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_COMPRESS_Z, "Unix compress", ENVELOPE, unc_compressz_extract, \
            RUN(OVL_ID_COMPRESSZ, OVL_COMPRESSZ_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     /* One stream in a frame, as `.Z`: mar 0.2.0's other compressed form of a \
@@ -342,6 +346,7 @@
     /* RAR's two markers at the file's start (fmt_rar_probe.c). */ \
     PROBE(unc_rar_probe, ARCHIVE) \
     PROBE(unc_gzip_probe, ENVELOPE) \
+    PROBE(unc_bzip2_probe, ENVELOPE) \
     PROBE(unc_compressz_probe, ENVELOPE) \
     /* A 4-byte magic and a descriptor's version and reserved bits \
      * (fmt_lz4_probe.c). */ \
@@ -566,6 +571,7 @@
     DECODER(unc_yenc_extract) \
     DECODER(unc_shar_extract) \
     DECODER(unc_ship_extract) \
+    DECODER(unc_bzip2_extract) \
     DECODER(unc_nufx_extract) \
     DECODER(unc_b64_extract) \
     DECODER(unc_binhex_extract) \

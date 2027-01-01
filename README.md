@@ -51,7 +51,7 @@ SpaceSaver, Alysis SuperDisk!, Private File, ARC, LZH/LHA, uuencode, btoa, yEnc,
 base64 and MIME attachments, AppleSingle/AppleDouble, MAR (`.mar`, `.mac`, `.mar.lz4`),
 Apple Backup's floppies (a Performa's backup, even with disks missing),
 the Tomes on Apple's install disks (System 7.5 to Mac OS 9) and the fonts and
-network software its Installer keeps compressed, zip, gzip, tar
+network software its Installer keeps compressed, zip, gzip, bzip2, tar
 and `.Z`.
 
 - **Everything comes back as it was:** both forks, type and creator, dates,
@@ -86,7 +86,9 @@ and `.Z`.
   them, up to 4 MB for RAR 3 and 4, and up to 32 MB and more for RAR 5. Small ones
   open on a Mac Plus. For a big one, give MacExtract more in Get Info. A password
   on one takes eight or nine minutes to check on a Mac Plus.
-- **Not opened:** StuffIt X, 7-Zip, bzip2, xz and other PC or modern
+- **bzip2 files** (`.bz2`, `.tar.bz2`) of any size need about 1 MB free, and go
+  faster with more, up to 4 MB. Small ones open in less.
+- **Not opened:** StuffIt X, 7-Zip, xz and other PC or modern
   formats, and files made by The Parer before version 1.5. The Mac says
   *"Unknown format."*
 
@@ -113,7 +115,8 @@ PowerPC only.
 | DiskDoubler (`.dd`) | 🔴 | ✅ | 🔴 | ✅ |
 | Now Compress and Alysis SuperDisk! | 🔴 | 🔴 | 🔴 | ✅ |
 | RAR | 🔴 | 🔴 | ✅ | ✅ |
-| ARJ and bzip2 | 🔴 | ✅ bzip2 only | ✅ | 🔴 |
+| bzip2 (`.bz2`, `.tar.bz2`) | 🔴 | ✅ | ✅ | ✅ |
+| ARJ | 🔴 | 🔴 | ✅ | 🔴 |
 | Private File (`.pf`) | 🔴 | ✅ | ✅ | ✅ |
 | Diamond | 🔴 | 🔴 | 🔴 | ✅ |
 | Self-mounting disk images | 🔴 | ✅ | ✅ | 🔴 |

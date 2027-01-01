@@ -10,7 +10,7 @@ zip -X with a sorted file list.
 
 Usage: synth_exo.py --kind <name> -o <output>
 Kinds: zip-deflate, zip-store, zip-deflate64, zip-bzip2 (7-Zip),
-        tar, gz, gz-named, Z, tar-Z
+        tar, gz, gz-named, Z, tar-Z, tar-bz2
 Provenance in SOURCES.md: synthetic:tools/synth_exo.py --kind K
 """
 import argparse, os, random, shutil, subprocess, sys, tempfile
@@ -89,6 +89,13 @@ def main():
                  "-cf", arc + ".tar"] + paths, tree)
             run(["compress", "-f", arc + ".tar"], tmp)
             shutil.move(arc + ".tar.Z", out)
+        elif args.kind == "tar-bz2":
+            run(["tar", "--format=ustar", "--sort=name", "--owner=0",
+                 "--group=0", "--numeric-owner",
+                 "--mtime=1990-01-01 00:00:00 UTC",
+                 "-cf", arc + ".tar"] + paths, tree)
+            run(["bzip2", "-9", arc + ".tar"], tmp)
+            shutil.move(arc + ".tar.bz2", out)
         elif args.kind == "gz":
             shutil.copy(os.path.join(tree, "docs", "manual.txt"), arc)
             run(["gzip", "-n", "-9", arc], tmp)

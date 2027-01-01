@@ -2,7 +2,8 @@
 """run_foreign.py — archives this engine does not have are not archives.
 
 Until 2026-10-18 the engine NAMED sixteen formats it never extracted —
-StuffIt X, RAR, RAR 5, 7-Zip, xz, bzip2, Microsoft Cabinet, Zoo, ar,
+StuffIt X, RAR, RAR 5, 7-Zip, xz, bzip2 (read since 2027-01-01, as RAR
+is since 2026-12-30, and no longer here), Microsoft Cabinet, Zoo, ar,
 cpio, ARJ, Zstandard, lzip, lrzip, WIM and Apple Archive — and their
 probes ran ahead of MacBinary's CRC and every weaker test, so no other
 reader was ever asked about one. The recognition is gone (DECISIONS.md
@@ -16,7 +17,7 @@ it gave. Every specimen below must:
 A specimen is only worth something if it IS an archive of that family,
 so each one is graded by an implementation that is not ours first:
 
-1. **Real archives, written here** — bzip2, xz, 7z, WIM (p7zip writes
+1. **Real archives, written here** — xz, 7z, WIM (p7zip writes
    it), cpio in its three header shapes, ar — and each OPENED by p7zip.
 2. **Apple Archive**, in the four shapes libNeoAppleArchive writes and
    reads back.
@@ -114,10 +115,6 @@ def write_real(tmp):
         return r.returncode == 0 and os.path.exists(dest) and \
             os.path.getsize(dest) > 0
 
-    if shutil.which("bzip2"):
-        p = os.path.join(tmp, "t.bz2")
-        if run(["bzip2", "-kc", subject], p, stdout=True):
-            out[p] = "bzip2"
     if shutil.which("xz"):
         p = os.path.join(tmp, "t.xz")
         if run(["xz", "-kc", subject], p, stdout=True):
@@ -233,7 +230,7 @@ def main():
     try:
         # 1. Real archives, confirmed to be archives by p7zip.
         real = write_real(tmp)
-        for want in ("bzip2", "xz", "7-Zip", "WIM", "cpio", "ar"):
+        for want in ("xz", "7-Zip", "WIM", "cpio", "ar"):
             if want not in real.values():
                 skipped.append("%s (no writer here)" % want)
         for path, family in sorted(real.items()):

@@ -928,7 +928,7 @@ READ_ME_FORMATS = (
     ("BinHex 4", "BinHex"), ("SUMacC", "SUMacC .dl"),
     ("BinHex before 4.0", ".hcx"), ("PackIt", "PackIt"),
     ("Compact Pro (", "Compact Pro (.cpt)"), ("StuffIt classic", "StuffIt (.sit)"),
-    ("StuffIt 5", "5.x"), ("Zip |", "Zip (.zip)"), ("Gzip", "gzip"),
+    ("StuffIt 5", "5.x"), ("Zip |", "Zip (.zip)"), ("Gzip", "gzip"), ("bzip2 (", "bzip2"),
     ("Unix compress", "Unix compress"), ("Tar", "tar (.tar)"),
     ("MAR", "MAR (.mar"), ("LZ4", "LZ4"), ("Apple Backup", "Apple Backup"),
     ("Apple Installer Tome", "Tomes"),

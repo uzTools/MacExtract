@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "data_sha256": "5dc48193652cd26ca6920a3154e9a83c6f62ea13ca00df8bccda905e722b4abe",
+   "data_size": 20480,
+   "name": "synth-exo-tarbz2.tar",
+   "oracle_methods": [
+    "Bzip2"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "synth-exo-tarbz2.tar.bz2",
+ "format": "Bzip2",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "029d60ff08ac10b17883c485efb3e3fdc8c6e41cce0e0159f914c76241f0209a",
+ "size": 3917
+}

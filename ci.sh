@@ -240,9 +240,8 @@ rm -rf "$NOWTMP"
 # Skips cleanly without qemu-m68k or the cross-compiler.
 python3 tools/sdmodule/run_sdmodule.py --macextract build/san/macextract \
     || fail "SuperDisk! module differential"
-# The archives this engine NAMES and never extracts (RAR, 7z, xz, bzip2,
-# Cabinet, Zoo, ar, cpio, ARJ). Signatures only, so the suite writes real
-# archives with the tools that are here, grades the synthetic ones with
+# The archives this engine does not have (7z, xz, Cabinet, Zoo, ar, cpio,
+# ARJ). Signatures only, so the suite writes real archives with the tools that are here, grades the synthetic ones with
 # deark, spoils every corroborating field, and sweeps the corpus — a Mac
 # archive named as a PC one would be worse than no name at all.
 python3 tools/run_foreign.py --macextract build/san/macextract \

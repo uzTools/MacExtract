@@ -338,6 +338,9 @@ resource 'FREF' (186) { 'CHOP', 1, "" };
 /* And MacRAR 2.x's archives, creator uRAR (its bundle's FREF 129; read off
    the archives it wrote here). DECISIONS.md 2026-12-30, *RAR*. */
 resource 'FREF' (187) { 'RARf', 1, "" };
+/* And Easy-BZ 1.0's bzip2 files, creator EZbz (its bundle's FREF 129), and
+   MacBzip2's, creator Bzp2. DECISIONS.md 2027-01-01, *bzip2*. */
+resource 'FREF' (188) { 'Bzip', 1, "" };
 
 resource 'BNDL' (128) {
     'MExt', 0,
@@ -349,7 +352,7 @@ resource 'BNDL' (128) {
                 30, 157,
                 31, 171, 32, 172, 33, 173, 34, 174, 35, 175, 36, 176, 37, 177, 38, 178,
                 39, 179, 40, 180, 41, 181, 42, 182, 43, 183,
-                44, 184, 45, 185, 46, 186, 47, 187 } }
+                44, 184, 45, 185, 46, 186, 47, 187, 48, 188 } }
 };
 
 /* The SIGNATURE resource: type = the creator code, ID 0. The Finder wants

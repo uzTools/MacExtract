@@ -54,6 +54,7 @@
 8192	export-hc.hqx
 83104	fhn120.exe
 279712	gifinfo.rar
+1017256	gum-prepress.tar.bz2
 14765	hp48-ramosrpl.ship
 8192	kermitut9test.bin
 8192	lhasa-larc333-lz5.lzs
@@ -65,7 +66,7 @@
 8192	macpostmanager10b1.sit
 111345	made-diamond-fast.dia
 21664	made-macrar-split.rar
-201094	made-nulib2-bzip2.shk
+101688	made-nulib2-bzip2.shk
 68974	made-nulib2-deflate.shk
 86408	made-r3-small.rar
 117944	made-r3-text.rar
@@ -90,7 +91,8 @@
 52216	synth-exo-gz.gz
 28836	synth-exo-tar-Z.tar.Z
 8192	synth-exo-tar.tar
-55175	synth-exo-zip-bzip2.zip
+53226	synth-exo-tarbz2.tar.bz2
+48646	synth-exo-zip-bzip2.zip
 24863	synth-exo-zip-deflate.zip
 83416	synth-exo-zip-deflate64.zip
 13272	synth-exo-zip-store.zip

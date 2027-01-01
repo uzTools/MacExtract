@@ -40,6 +40,7 @@ IMPLEMENTED = {
     # self-extractor (FORMATS.md, *What the zip pair claims*, *Implode*).
     "Self-extracting Zip": "Zip",
     "Gzip": "Gzip",
+    "Bzip2": "bzip2",
     "Tar": "Tar",
     "Compress": "Unix compress",
     "DiskDoubler": "DiskDoubler",          # M12

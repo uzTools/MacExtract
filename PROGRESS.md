@@ -1,12 +1,12 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M93, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M94, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,048 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,480 robustness variants clean. The Macintosh tiers and
+**The suite is 1,050 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,500 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -104,3 +104,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M91 zip's strong encryption | PKWARE's, AES with a password, graded by 7-Zip on archives written here; its own image, kept only by a zip that names it, 0 B resident | DECISIONS.md 2026-12-31 (*the encryption 7-Zip could grade*), FORMATS.md (*Encryption*) |
 | M92 shell archives | The scripts Unix sources were posted as, read and never run: text, uuencoded and empty files, folders, dates, locks, and a file split over joined parts; graded by running 605 found archives with a real shell in a sandbox; its own image, 16 B resident; a helper | DECISIONS.md 2027-01-01 (*the archive that is a program*), FORMATS.md (*Shell archives*) |
 | M93 ship | Mark Adler's mail encoding, both codings, parts in any order, its CRC checked; graded by ship 1.1 itself on 632 streams and the 103 posts of comp.sources.hp48; its own image, 0 B resident; no helper, the Macintosh's `unship` having no creator | DECISIONS.md 2027-01-01 (*unship*), FORMATS.md (*ship*) |
+| M94 bzip2 | `.bz2` and `.tar.bz2`, by the decoder zip and ShrinkIt had, which now takes 1 MB where it took 3.6, slower the less it gets; the randomised blocks of 1997 and 1998; graded by libbz2 on 153 found files; 0 B resident; two helpers | DECISIONS.md 2027-01-01 (*bzip2*), FORMATS.md (*bzip2*) |

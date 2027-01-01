@@ -1717,6 +1717,9 @@ int unc_nufx_inflate(UncBufIn *in, UncAlloc *al, const uint8_t h[2],
 int unc_bz2_decode(UncBufIn *in, UncAlloc *al, uint32_t total,
                    int (*emit)(void *ctx, const uint8_t *p, int32_t n),
                    void *ctx, uint8_t *stage, uint32_t stagecap);
+int unc_bz2_stream(UncBufIn *in, UncAlloc *al, uint32_t total, uint32_t hint,
+                   int (*emit)(void *ctx, const uint8_t *p, int32_t n),
+                   void *ctx, uint8_t *stage, uint32_t stagecap);
 UncFormat unc_uu_probe(const uint8_t *head, int32_t len, UncIO *io);
 int unc_uu_extract(UncCtx *c);
 

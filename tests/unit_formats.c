@@ -6125,12 +6125,10 @@ static void test_foreign(void)
     fgn_sig("Rar!\x1a\x07\x00", 7);
     fgn_sig("Rar!\x1a\x07\x01\x00", 8);
     fgn_sig("RE~^", 4);
-    /* 7-Zip, xz, bzip2 (both stream magics). Source: deark's
+    /* 7-Zip and xz. Source: deark's
      * unsupported.c. "\xfd7..." would eat the 7 as a hex digit. */
     fgn_sig("7z\xbc\xaf\x27\x1c\x00", 7);
     fgn_sig("\xfd" "7zXZ\x00", 6);
-    fgn_sig("BZh9\x31\x41\x59\x26\x53\x59", 10);
-    fgn_sig("BZh1\x17\x72\x45\x38\x50\x90", 10);
     /* Cabinet, ar, cpio's five shapes. Source: deark's cab.c, ar.c,
      * cpio.c. */
     fgn_sig("MSCF", 4);

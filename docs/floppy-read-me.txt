@@ -72,7 +72,7 @@ two disks every few KB. Extract onto a hard disk if you have one.
 - Alysis SuperDisk! (.X)
 - AppleLink packages (.pkg)
 - Private File (.pf)
-- Zip (.zip), gzip (.gz), tar (.tar) and Unix compress (.Z)
+- Zip (.zip), gzip (.gz), bzip2 (.bz2), tar (.tar) and Unix compress (.Z)
 - ARC (.arc) and LZH/LHA (.lzh, .lha)
 - uuencode (.uu), btoa, yEnc, shell archives (.shar), ship, ShrinkIt (.shk, .bxy), base64 and mail with attachments (MIME)
 - MAR (.mar, .mac) and LZ4 (.lz4)

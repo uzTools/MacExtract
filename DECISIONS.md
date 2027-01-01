@@ -787,6 +787,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (the encryption 7-Zip could grade) — PKWARE's strong encryption is read, AES with a password; the other algorithms and certificates stay refused
 - 2027-01-01 (the archive that is a program) — shell archives are read, and never run; a run row names its image in seven bits
 - 2027-01-01 (unship) — ship files are read, parts in any order, and the sets ship itself refuses; no helper
+- 2027-01-01 (bzip2) — `.bz2` is read, 2026-10-18 reversed for it; the decoder takes what memory there is; randomised blocks; helpers for Easy-BZ and MacBzip2
 
 ---
 
@@ -32550,3 +32551,33 @@ is in it.
 - **No helper.** The Macintosh's `unship` is a THINK C console program with the
   creator `????` and no bundle: nothing opens in it by a double-click, so there
   is no pair to claim, and a post is a text file like another.
+
+## 2027-01-01 (bzip2) — `.bz2` is read, 2026-10-18 reversed for it; the decoder takes what memory there is; randomised blocks; helpers for Easy-BZ and MacBzip2
+
+**Asked** by the maintainer. 2026-10-18 (*the formats it only named*) put bzip2
+with the formats that are not a Macintosh's. Since 2026-12-19 its decoder has
+been here for ShrinkIt, and the Macintosh did have it: Easy-BZ and MacBzip2, both
+1999, and StuffIt Deluxe 5.5's translator.
+
+- **An envelope on gzip's terms**, in the image its decoder was in. A `.bz2`
+  holds one file, so a `.tar.bz2` opens in one go.
+- **3.6 MB was libbz2's figure, not the format's.** A level 9 block is 900,000
+  bytes, and what undoes it is a permutation that can be had in parts:
+  `src/sit_arsenic.c` has done it for StuffIt's method 15 since M9. The block a
+  byte each, the table if it fits, and the sampled index if not. bzip2's own
+  small mode, 2.5 B a byte, is between the two and was not written: the index
+  covers that range, 1.5 MB at twice the time.
+- **There is a floor on slowness.** With one sample a byte value the search is
+  the block, for every byte out: days on a Macintosh Plus. Past 4,096 bytes it is
+  refused as out of memory, which the user can do something about.
+- **Randomised blocks are read.** Nothing wrote them after 1998, and the decoder
+  refused them for ShrinkIt, whose bzip2 is newer. Of the 150 oldest files on
+  the discs, one has them. 1 KB of table.
+- **Nothing is peeked at.** The shell names what is under an envelope from its
+  first 8 KB, and a block says nothing until it is whole: the layer under a
+  `.bz2` is planned when it is there, its images read again.
+- **`Bzip`/`EZbz` and `Bzip`/`Bzp2`** are the pairs, each with a helper: Easy-BZ
+  1.0's bundle owns `EZbz` and its code sets both; MacBzip2 0.0b2 took the type
+  from it, its own bundle owns `Bzp2`, and the samples in its source have both.
+- **The bar for the others is unmoved**: 7z, xz and the rest have no Macintosh
+  program behind them and no decoder here.

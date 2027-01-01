@@ -246,7 +246,7 @@
                              "fmt_sitseg_probe.c !fmt_sitseg_end.c !unc_encinfo.c " \
                              "!unc_peek.c fmt_spacesaver_probe.c fmt_sqp_probe.c " \
                              "fmt_superdisk_probe.c fmt_tar_probe.c fmt_uu_probe.c fmt_diamond_probe.c " \
-                             "fmt_parer_probe.c fmt_rar_probe.c fmt_shar_probe.c fmt_shar_cmd.c fmt_ship_probe.c " \
+                             "fmt_parer_probe.c fmt_rar_probe.c fmt_shar_probe.c fmt_shar_cmd.c fmt_ship_probe.c fmt_bzip2_probe.c " \
                              "fmt_zipseg_probe.c !unc_segid.c fmt_cptseg.c fmt_ddseg.c " \
                              "fmt_mimeseg.c fmt_sitseg.c fmt_abkset.c fmt_diamond_set.c !fmt_pf.c") \
     IMAGE(DESTDLG, 145, SHELL, "ovl_destdlg.c +mac/macextract_strings.h +mac/seg_setup.inc.c " \
@@ -279,7 +279,7 @@
     IMAGE(SDLZ, 163, METHOD, "ovl_sdlz.c $B/ovl_forwards_gen.c !fmt_superdisk_lz.c") \
     IMAGE(ARCPAK, 164, METHOD, "ovl_arcpak.c $B/ovl_forwards_gen.c !fmt_arc_pak.c") \
     IMAGE(NUFXZ, 165, METHOD, "ovl_nufxz.c $B/ovl_forwards_gen.c !fmt_nufx_defl.c " \
-                              "!fmt_nufx_bz2.c") \
+                              "!fmt_nufx_bz2.c !fmt_bzip2.c") \
     IMAGE(CRC32, 166, VECTOR, "ovl_crc32.c $B/ovl_forwards_crc32_gen.c !unc_crc_32.c") \
     IMAGE(CRCARC, 167, VECTOR, "ovl_crcarc.c $B/ovl_forwards_crcarc_gen.c !unc_crc_arc.c") \
     IMAGE(CRCXM, 168, VECTOR, "ovl_crcxm.c $B/ovl_forwards_crcxm_gen.c !unc_crc_xmodem.c") \

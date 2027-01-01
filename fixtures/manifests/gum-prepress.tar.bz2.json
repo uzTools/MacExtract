@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "data_sha256": "e40256923a4f321569f0ab896a758ce7a3536fb315d5f4fe6bb301179e21b19d",
+   "data_size": 2119680,
+   "name": "gum-prepress.tar",
+   "oracle_methods": [
+    "Bzip2"
+   ],
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "gum-prepress.tar.bz2",
+ "format": "Bzip2",
+ "oracle": "unar -nr -D -f -q -k hidden -e macintosh (v1.10.8)",
+ "sha256": "a33425209d9eaf01c3d3b2f6d5c921577871ac91a7781243a50c61dc2c22ee43",
+ "size": 49109
+}
