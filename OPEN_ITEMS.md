@@ -7,7 +7,7 @@
    withdrawn claim to BLOCKERS.md, numbers to FORMATS.md).
 
 Nothing here stops the engine or the CLI, which are byte-exact against the
-oracle across 1,046 fixtures in `./ci.sh`.
+oracle across 1,048 fixtures in `./ci.sh`.
 
 **Filing something here is a decision to stop looking, so ask first.** Each
 of these questions has emptied a row at least once (BLOCKERS.md, *Withdrawn
@@ -287,6 +287,12 @@ RAR 3 to 7 is read since 2026-12-30 (DECISIONS.md, *RAR 3 to 7 read*).
 | a file GNU shar compressed (`-z`, `-Z`) comes out as `F.gz` or `F.Z`, to be opened in turn; 1 of 605 found archives has any | the gzip and compress readers fed from the uuencoded text, in the Macintosh's other image |
 | parts a script joins itself (`cat F.aa F.ab > F`) stay apart, and a set in several files is opened a part at a time; joined in one file, a GNU set reads | nobody has asked |
 | the MD5 a GNU archive states is not checked, its size is | MD5 kept in the reader's image |
+
+## ship: what is left
+
+| what | what closes it |
+|---|---|
+| a set saved a file a part (`part0001`, `part0002`) is opened a part at a time, and each fails as cut; joined in one file, in any order, it reads | a set scheme: a part states the bytes before it and not its number or the count, so only the file names order the set |
 
 ## BinHex before 4.0: what is not graded
 

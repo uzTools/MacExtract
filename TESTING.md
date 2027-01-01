@@ -1805,6 +1805,23 @@ in joined parts; and 605 found ones. Refused: a wrong size, no end word, a live
   the probe over every file on the machine found what that had not: a read one
   byte before a line that starts `1<<`.
 
+## ship (`tests/harness/run_ship.py`, in `ci.sh`)
+
+The grader is ship 1.1 (`reference/ship/ship.c`), compiled there and run in
+`tools/sandbox.py`'s box, its `ulg` made 32 bits. Every stream it writes has to
+equal the harness's own `encode()`, so that the cases go on without it; every
+file has to come back. Lengths are swept so that parts end at each place in the
+CRC. Refused: a part missing at each place, a wrong character, a cut end, prose.
+Shown to fail: `--selfcheck`.
+
+- **The posts** are `~/.cache/macextract/specimens/ship/posts`: the 103 messages
+  with a `ship` or `cont` section of `comp.sources.hp48.mbox.zip` in the Internet
+  Archive's item `usenet-comp`, one file each, by Message-ID. Their text is the
+  archive's, headers and all, and holds people's addresses: never committed.
+- **Fuzzed by hand**, not in `ci.sh`: 12,000 streams with lines and sections
+  moved, cut and doubled, under the sanitizers, none failing.
+- **What no post shows**: the fast coding, all 103 being base 85.
+
 ## ShrinkIt / NuFX (`tests/harness/run_shrinkit.py`, in `ci.sh`)
 
 The oracle is NufxLib's own reader. `tests/harness/shrinkit_build.sh` builds
@@ -5117,7 +5134,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,163 files, and the
+- **Any file it is not handed**: the corpus is 1,165 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

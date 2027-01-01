@@ -1,0 +1,30 @@
+{
+ "entries": [
+  {
+   "data_sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+   "data_size": 1024,
+   "name": "every.byte",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "9c3ca25658665aeae5d5d97933699b8b932f407e76a912d8c2506406718e3ac8",
+   "data_size": 3001,
+   "name": "ship.bin",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "4bbf998ba3a59e9ab3f66e1e17a00509a2ffa53646695025aabfd9280e18e2d0",
+   "data_size": 3060,
+   "name": "ship.txt",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "synth-os9-ship.ship",
+ "format": "ship",
+ "oracle": "the bytes that went in: tools/synth_os9.py --kind ship, the stream ship 1.1 writes of them (tests/harness/run_ship.py), its parts out of order",
+ "sha256": "20932db390c2d0a744daaaa581180e58df5c25937661581cf6b1b690b937eced",
+ "size": 9827
+}

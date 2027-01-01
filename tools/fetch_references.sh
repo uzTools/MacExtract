@@ -555,6 +555,17 @@ if [ ! -d "$HOME/.cache/macextract/sharutils-deb/bin" ] && command -v dpkg >/dev
     rm -rf "$d"
 fi
 
+# ship 1.1 (Mark Adler, November 1991; "Not copyrighted"), as Info-ZIP's
+# UnZip 4.2 carried it: the one description of the format src/fmt_ship.c
+# reads, and tests/harness/run_ship.py's encoder and decoder.
+if [ ! -f reference/ship/ship.c ]; then
+    mkdir -p reference/ship
+    curl -sL -o reference/ship/ship.c \
+        "https://discmaster.textfiles.com/file/1185/MEGACD_ROM2.cdr/utility/archive/unzip42.zip/ship.c"
+    echo "17eb919595be6fa762a6ccf50fd76a39e8234ddf896c6236745cae27e473accd  reference/ship/ship.c" |
+        sha256sum -c --quiet || rm -f reference/ship/ship.c
+fi
+
 # WinZip's AES specification, which APPENDIX E of APPNOTE.TXT names as
 # the published layout of the 0x9901 extra field: the vendor version,
 # the two-character vendor ID "AE", the strength byte (1, 2, 3 for 128,

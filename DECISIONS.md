@@ -786,6 +786,7 @@ which fails CI if it drifts from the headings below it.
 - 2026-12-31 (the fork MacZip filed apart) — a MacZip archive's resource forks go back on their files, with custom icons; its attribute record is read at any length
 - 2026-12-31 (the encryption 7-Zip could grade) — PKWARE's strong encryption is read, AES with a password; the other algorithms and certificates stay refused
 - 2027-01-01 (the archive that is a program) — shell archives are read, and never run; a run row names its image in seven bits
+- 2027-01-01 (unship) — ship files are read, parts in any order, and the sets ship itself refuses; no helper
 
 ---
 
@@ -32527,3 +32528,25 @@ by whoever pressed the disc.
   no archive where they end in LF; with the helper there and not unshar, it opens
   in MacExtract. Both on one disk: not tried.
 - **Left**: OPEN_ITEMS, *Shell archives*.
+
+## 2027-01-01 (unship) — ship files are read, parts in any order, and the sets ship itself refuses; no helper
+
+**Asked** by the maintainer, off the list of programs nothing here covers, where
+it stood as rare. It is not quite: every program comp.sources.hp48 posted in 1993
+is in it.
+
+- **The program is the specification.** ship.c is encoder and decoder both, and
+  says it is not copyrighted; nothing else describes the format. libxad carries
+  the same file and three samples.
+- **No index until it is needed.** In order, a file's parts are read as they come
+  and nothing is remembered. The first one out of order has the file's sections
+  listed, once: 512 of them, 6 KB. Past that, parts are read only in order.
+- **A COUNT up to four less is taken.** unship asks for what it decoded; ship
+  writes what it had read, and the CRC is not read. A second difference, in the
+  fast coding, was read out of the code and written down here as fact, then
+  looked for: 0 of 10,400 cuts, and the arithmetic forbids it. Taken out again.
+- **A part alone is refused, not guessed at**: its file fails as cut, and a later
+  part with no first one is named. Joining a set of files is OPEN_ITEMS, *ship*.
+- **No helper.** The Macintosh's `unship` is a THINK C console program with the
+  creator `????` and no bundle: nothing opens in it by a double-click, so there
+  is no pair to claim, and a post is a text file like another.

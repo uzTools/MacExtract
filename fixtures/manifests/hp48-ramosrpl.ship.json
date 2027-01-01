@@ -1,0 +1,16 @@
+{
+ "entries": [
+  {
+   "data_sha256": "4a1315ca07f78410980868c43f5efe226242ebbe059002ec10fd6fce998f57b2",
+   "data_size": 50776,
+   "name": "RamosRPL.zip",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "hp48-ramosrpl.ship",
+ "format": "ship",
+ "oracle": "ship 1.1 run on the two posts in their order (tests/harness/run_ship.py); the fixture has part 2 first",
+ "sha256": "6f8926e7d15e18e2990b60848c36cf4290f8087a62f346f172d517a774df7925",
+ "size": 69079
+}

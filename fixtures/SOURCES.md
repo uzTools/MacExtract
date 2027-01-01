@@ -792,6 +792,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | guysmacconsultants.sea | 98741a984fb178c14505e9e2182362f8073d94c9b7a7f970729509c0b6aacf78 | 107904 | http://www.nic.funet.fi/pub/mac/demo/guysmacconsultants.sea |
 | guysmaccontacts.sea | cd9c56d6bba082c446fac737f0e644664657f5b158f94f910fda7c1a2b91dbab | 114772 | http://www.nic.funet.fi/pub/mac/demo/guysmaccontacts.sea |
 | helium10.sit | aa5c2e4def8a8aeb5b63183ca37b117078f384c41debf01ec0db57751474e898 | 27136 | http://www.nic.funet.fi/pub/mac/cp/helium10.sit |
+| hp48-ramosrpl.ship | 6f8926e7d15e18e2990b60848c36cf4290f8087a62f346f172d517a774df7925 | 69079 | derived:cache:specimens/ship/hp48-ramosrpl.ship |
 | hqxer-11.hqx | 990bd57e5a8eb156934c1409a0ec42442d95e1bb5b2169ae668398b0d8e59ccb | 50667 | http://www.nic.funet.fi/index/info-mac/cmp/hqxer-11.hqx |
 | ibacom-security-10.hqx | a9b7bb3a6af0d2428b8124e10e2540b094ff786f9b96ccad3579b1ccf3ee5c3b | 88263 | http://www.nic.funet.fi/index/info-mac/data/ibacom-security-10.hqx |
 | ie111sep.zip | a50ff41a9f41caba6748d369bf0e24589f389077c3c9d0641c578ee79a1e55d0 | 440538 | http://cd.textfiles.com/nopv18/007A/IE111SEP.ZIP |
@@ -1168,6 +1169,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | synth-os9-mime.mim | 394ebaa16ef4a21a972f69bfdde73ef3a44038b72041c6742413b2d12ffcefd6 | 1248 | synthetic:tools/synth_os9.py --kind mime |
 | synth-os9-rar.rar | 0f3a316838cf548420de828977df1bfa5fe20a667a05446aaab7d0251c8401ad | 71 | synthetic:tools/synth_os9.py --kind rar |
 | synth-os9-shar.shar | c22657e8e165a99a388b47ae52d9b65230bb90207c17356fb7e6d0a9213354f8 | 2186 | synthetic:tools/synth_os9.py --kind shar |
+| synth-os9-ship.ship | 20932db390c2d0a744daaaa581180e58df5c25937661581cf6b1b690b937eced | 9827 | synthetic:tools/synth_os9.py --kind ship |
 | synth-os9-yenc.yenc | 4ca78471d22e49e299c5127cd41f1b21f66a64168540430314ff52f311964a6a | 1382 | synthetic:tools/synth_os9.py --kind yenc |
 | synth-packit-1.pit | 97e30f742867f12346937fae54cb9b274328602a5a9ee6801810e5e004183879 | 3385 | synthetic:tools/synth_pit.py --seed 1 |
 | synth-packit-2.pit | 8c9fbb2e5a777c11937624ed5ed6885c59b730d27d8092a9dc7a9c0f6d877f7a | 3367 | synthetic:tools/synth_pit.py --seed 2 |

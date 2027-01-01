@@ -81,6 +81,8 @@ IMPLEMENTED = {
     # Nor shell archives: what /bin/sh makes of each, run in
     # tools/sandbox.py (tests/harness/run_shar.py).
     "shell archive": "shell archive",
+    # Nor ship: ship 1.1 itself (tests/harness/run_ship.py).
+    "ship": "ship",
     # Nor ShrinkIt / NuFX: `unar` has never read it. Its manifests are
     # NufxLib's own reading (nulib2 -xe in a box), and NufxLib's own
     # rewrites of one archive in every thread format it writes

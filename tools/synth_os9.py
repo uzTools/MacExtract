@@ -14,6 +14,7 @@ into `fixtures/`.
     tools/synth_os9.py --kind btoa -o fixtures/synth-os9-btoa.btoa
     tools/synth_os9.py --kind yenc -o fixtures/synth-os9-yenc.yenc
     tools/synth_os9.py --kind shar -o fixtures/synth-os9-shar.shar
+    tools/synth_os9.py --kind ship -o fixtures/synth-os9-ship.ship
 
 Deterministic, because `fixtures/SOURCES.md` records the SHA-256 and
 `tools/check_docs.py` regenerates every `synthetic:` row in `ci.sh`.
@@ -120,8 +121,17 @@ def kind_shar():
     return run_shar.sample()[0]
 
 
+def kind_ship():
+    """tests/harness/run_ship.py's three files in both codings, in parts out
+    of order with mail around them, written as ship 1.1 writes them."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "harness"))
+    import run_ship
+    return run_ship.sample()[0]
+
+
 KINDS = {"mime": kind_mime, "rar": kind_rar, "btoa": kind_btoa,
-         "yenc": kind_yenc, "shar": kind_shar}
+         "yenc": kind_yenc, "shar": kind_shar,
+         "ship": kind_ship}
 
 
 def main():

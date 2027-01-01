@@ -696,6 +696,11 @@ transcribed any more:
     `shar` was read and run for what it writes; none of their code is here,
     and the program is fetched, never committed.
 
+  * ship 1.1, by Mark Adler (November 1991; "Not copyrighted") — a
+    REFERENCE: `src/fmt_ship.c` was written here from reading it, and takes
+    its alphabet and its constants. `tests/harness/run_ship.py` compiles it
+    and runs it. It is fetched, never committed.
+
   * yEnc TZ 1.13, by David Phillip Oster and Tony Nelson (2002-2004) —
     a REFERENCE ONLY: its decoder, `YEncDecode.c`, is GNU sharutils'
     uudecode by way of yydecode, under the GNU General Public License.

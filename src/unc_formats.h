@@ -132,6 +132,8 @@
            RUN(OVL_ID_YENC, OVL_YENC_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_SHAR, "shell archive", FILE, unc_shar_extract, \
            RUN(OVL_ID_SHAR, OVL_SHAR_EXTRACT, 0), KEEP(0), NOJOIN) \
+    FORMAT(UNC_FORMAT_SHIP, "ship", ENVELOPE, unc_ship_extract, \
+           RUN(OVL_ID_SHIP, OVL_SHIP_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BASE64, "base64", ENVELOPE, unc_b64_extract, \
            RUN(OVL_ID_UUB64, OVL_B64_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     \
@@ -476,6 +478,7 @@
      * a uuencoded or BinHex document whole, and each of those would take \
      * the archive for the one document. */ \
     PROBE(unc_shar_probe, ARCHIVE) \
+    PROBE(unc_ship_probe, ENVELOPE) \
     PROBE(unc_btoa_probe, ENVELOPE) \
     /* yEnc's "=ybegin " carries three keywords no prose has together, \
      * and its body is 8-bit, which no other text probe here reads. */ \
@@ -562,6 +565,7 @@
     DECODER(unc_btoa_extract) \
     DECODER(unc_yenc_extract) \
     DECODER(unc_shar_extract) \
+    DECODER(unc_ship_extract) \
     DECODER(unc_nufx_extract) \
     DECODER(unc_b64_extract) \
     DECODER(unc_binhex_extract) \

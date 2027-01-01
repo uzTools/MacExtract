@@ -10395,6 +10395,17 @@ static void test_text_walks_fatal(void)
         "#!/bin/sh\n# This is a shell archive.\n"
         "sed 's/^X//' > a.bin << 'E'\nXMac\nE\n"
         "sed 's/^X//' > b.bin << 'E'\nXMac\nE\nexit 0\n";
+    static const uint8_t ship2[] =
+        "$\n"
+        "ship a.bin\n"
+        "hO\"pKaZ%&\n"
+        "$\n"
+        "end\n"
+        "$\n"
+        "ship b.bin\n"
+        "hO\"pKaZ%&\n"
+        "$\n"
+        "end\n";
     uint8_t uu2[1024], big[9000];
     uint8_t payload[100];
     uint32_t i, o = 0;
@@ -10410,6 +10421,7 @@ static void test_text_walks_fatal(void)
     fatal_doc(UNC_FORMAT_BTOA, btoa5, (uint32_t)sizeof btoa5 - 1, 1);
     fatal_doc(UNC_FORMAT_YENC, yenc2, (uint32_t)sizeof yenc2 - 1, 2);
     fatal_doc(UNC_FORMAT_SHAR, shar2, (uint32_t)sizeof shar2 - 1, 2);
+    fatal_doc(UNC_FORMAT_SHIP, ship2, (uint32_t)sizeof ship2 - 1, 2);
 
     /* A Cancel, which needs a document longer than the interval the
      * progress call comes at: a first document of 6000 bytes, then a

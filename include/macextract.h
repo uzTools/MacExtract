@@ -156,6 +156,7 @@ typedef enum UncFormat {
     UNC_FORMAT_RARSEG,        /* one part of a split RAR                */
     /* Brought in scope 2027-01-01; appended for the same ABI reason. */
     UNC_FORMAT_SHAR,          /* .shar - a Unix shell archive           */
+    UNC_FORMAT_SHIP,          /* ship, Mark Adler's mailable encoding   */
 
     UNC_FORMAT__COUNT
 } UncFormat;

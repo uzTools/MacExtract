@@ -1,12 +1,12 @@
 # PROGRESS.md — milestone status
 
-Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M92, on main since, and nothing is in flight. One line each: what it delivered,
+Every milestone is **DONE**, released in v0.48.0 (2026-12-15) but M84 to M93, on main since, and nothing is in flight. One line each: what it delivered,
 and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,046 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,460 robustness variants clean. The Macintosh tiers and
+**The suite is 1,048 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,480 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |
@@ -103,3 +103,4 @@ their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 | M90 zip, the rest a Macintosh meets | Deflate64 and bzip2 entries, by ShrinkIt's two decoders; and a MacZip archive's resource forks, custom icons and long attribute records, put back on their files; 0 B resident | DECISIONS.md 2026-12-31 (*two zip methods ShrinkIt had already paid for*, *the fork MacZip filed apart*), FORMATS.md (*Deflate64 and bzip2*, *MacZip's two records a file*) |
 | M91 zip's strong encryption | PKWARE's, AES with a password, graded by 7-Zip on archives written here; its own image, kept only by a zip that names it, 0 B resident | DECISIONS.md 2026-12-31 (*the encryption 7-Zip could grade*), FORMATS.md (*Encryption*) |
 | M92 shell archives | The scripts Unix sources were posted as, read and never run: text, uuencoded and empty files, folders, dates, locks, and a file split over joined parts; graded by running 605 found archives with a real shell in a sandbox; its own image, 16 B resident; a helper | DECISIONS.md 2027-01-01 (*the archive that is a program*), FORMATS.md (*Shell archives*) |
+| M93 ship | Mark Adler's mail encoding, both codings, parts in any order, its CRC checked; graded by ship 1.1 itself on 632 streams and the 103 posts of comp.sources.hp48; its own image, 0 B resident; no helper, the Macintosh's `unship` having no creator | DECISIONS.md 2027-01-01 (*unship*), FORMATS.md (*ship*) |
