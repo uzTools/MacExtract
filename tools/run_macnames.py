@@ -40,13 +40,17 @@ this see the BOX: whether those lines are legible, scroll, and save as a
 document is a question for an emulated Macintosh (tools/vmac/README.md).
 """
 import argparse
+import io
 import os
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import synth_dd                                                # noqa: E402
@@ -542,6 +546,123 @@ def utf8_case(sink, tmp, problems):
     return 1
 
 
+def zip_of(names):
+    """A stored zip: (name bytes, flags, host, extra field) each, one byte of
+    data, and the names as given, which no library here will write."""
+    body, cd = b"", b""
+    for name, flags, host, extra in names:
+        crc = zlib.crc32(b"z")
+        rec = struct.pack("<HHHHIIIHH", flags, 0, 0, 0x5A21, crc, 1, 1,
+                          len(name), len(extra))
+        cd += (b"PK\1\2" + bytes([20, host]) + struct.pack("<H", 20) + rec +
+               struct.pack("<HHHII", 0, 0, 0, 0, len(body)) + name + extra)
+        body += b"PK\3\4" + struct.pack("<H", 20) + rec + name + extra + b"z"
+    return body + cd + b"PK\5\6" + struct.pack(
+        "<HHHHIIH", 0, 0, len(names), len(names), len(cd), len(body), 0)
+
+
+def zip_names_case(sink, tmp, problems):
+    """Names in UTF-8 in a zip: the ones that say so, by bit 11 or Info-ZIP's
+    Unicode Path field, and a Unix's that do not. And the ones that are not.
+
+    Cannot see: what Mac OS X's own archiver writes, which no specimen here
+    came from; its two-part accents are made by unicodedata instead."""
+    def up(name, real, crc=None):
+        b = struct.pack("<BI", 1, zlib.crc32(name) if crc is None else crc) + real
+        return struct.pack("<HH", 0x7075, len(b)) + b
+
+    def disk(what, blob, **env):
+        a = os.path.join(tmp, what + ".zip")
+        if blob is not None:
+            with open(a, "wb") as f:
+                f.write(blob)
+        out = os.path.join(tmp, what)
+        os.mkdir(out)
+        r = subprocess.run(sink + [a, out], capture_output=True,
+                           env=dict(os.environ, **env))
+        check(problems, r.returncode == 0, "%s: exit was %d" % (what, r.returncode))
+        return {os.path.relpath(os.path.join(d, f), os.fsencode(out))
+                for d, _, fs in os.walk(os.fsencode(out)) for f in fs}
+
+    def same(what, got, want):
+        check(problems, got == want, "%s: on disk %r, wanted %r" % (
+            what, sorted(got - want), sorted(want - got)))
+
+    e = "é".encode()
+    dos = b"\x82"                                     # the same in CP 437
+    same("zipnames", disk("zipnames", zip_of([
+        (b"bit " + e, 0x800, 0, b""),
+        (b"unix " + e, 0, 3, b""),
+        (b"osx " + e, 0, 19, b""),
+        (b"dos in utf8 " + e, 0, 0, b""),
+        (b"mac " + b"\x8e", 0, 7, b""),
+        (b"dos " + dos, 0, 0, b""),
+        (b"ntfs " + dos, 0, 11, b""),
+        (b"dos no letter \xb0", 0, 0, b""),
+        (b"unix latin1 \xe9", 0, 3, b""),
+        (b"bit but not \xe9", 0x800, 3, b""),
+        (b"field " + dos, 0, 11, up(b"field " + dos, b"field " + e)),
+        (b"field stale " + dos, 0, 11, up(b"", b"no " + e, 1)),
+        (b"D" + dos + b"/in", 0, 11, up(b"D" + dos + b"/in", b"D" + e + b"/in")),
+        (b"D" + e + b"/too", 0x800, 3, b"")])), {
+        b"bit \x8e", b"unix \x8e", b"osx \x8e", b"dos in utf8 \x8e",
+        b"mac \x8e", b"dos \x8e", b"ntfs \x8e", b"dos no letter _", b"unix latin1 \xe9", b"bit but not \xe9",
+        b"field \x8e", b"field stale \x8e", b"D\x8e/in", b"D\x8e/too"})
+
+    # On a Japanese System a DOS name is a Japanese PC's, and stays.
+    sjis = "テスト.txt".encode("cp932")
+    same("zipnames-japanese", disk("zipnames-japanese", zip_of(
+        [(sjis, 0, 0, b"")]), UNC_SINK_SCRIPT="2"), {sjis})
+
+    # Every accented letter MacRoman has, its accent apart.
+    names, want = [], set()
+    for c in range(0x80, 0x100):
+        u = unicodedata.normalize("NFD", bytes([c]).decode("mac_roman"))
+        if len(u) == 2 and u[0].isalpha():
+            names.append((b"%02x " % c + u.encode(), 0, 3, b""))
+            want.add(b"%02x " % c + bytes([c]))
+    check(problems, len(want) == 52, "zipnames: %d letters, not 52" % len(want))
+    # And what it has not: an accent on another letter, or on none.
+    names += [("no ń".replace("ń", "n\u0301").encode(), 0, 3, b""),
+              ("no \u0301".encode(), 0, 3, b"")]
+    want |= {b"no n_", b"no _"}
+    same("zipnames-apart", disk("zipnames-apart", zip_of(names)), want)
+
+    # The programs that are here.
+    src = os.path.join(tmp, "zipsrc")
+    os.makedirs(os.path.join(src, "Übung"))
+    for n in ("café", "Übung/ñ"):
+        with open(os.path.join(src, n), "wb") as f:
+            f.write(b"z")
+    want = {b"caf\x8e", b"\x86bung/\x96"}
+    with zipfile.ZipFile(os.path.join(tmp, "by-python.zip"), "w") as z:
+        for n in ("café", "Übung/ñ"):
+            z.write(os.path.join(src, n), n)
+    same("by-python", disk("by-python", None), want)
+    for what, cmd in (("by-zip", ["zip", "-qr"]), ("by-7z", ["7z", "a", "-bso0"])):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd + [os.path.join(tmp, what + ".zip"), "."], cwd=src,
+                           check=True, capture_output=True)
+            same(what, disk(what, None), want)
+
+    # A tar with no pax header: GNU tar's own, a long name among them, and a
+    # classic Macintosh's.
+    import tarfile
+    long = "é" * 30 + "/" + "x" * 90
+    for what, fmt, enc, given, out in (
+            ("tar-gnu", tarfile.GNU_FORMAT, "utf-8", ("café", long),
+             {b"caf\x8e", b"\x8e" * 30 + b"/" + b"x" * 31}),
+            ("tar-mac", tarfile.USTAR_FORMAT, "mac_roman", ("café",), {b"caf\x8e"})):
+        p = os.path.join(tmp, what + ".zip")          # the suffix is not read
+        with tarfile.open(p, "w", format=fmt, encoding=enc) as t:
+            for n in given:
+                i = tarfile.TarInfo(n)
+                i.size = 1
+                t.addfile(i, io.BytesIO(b"z"))
+        same(what, disk(what, None), out)
+    return 1
+
+
 CASES = [
     ("collision", lambda *a: collision_case(*a)),
     ("folder-collision", lambda *a: folder_collision_case(*a)),
@@ -558,6 +679,7 @@ CASES = [
     ("failure", lambda *a: failure_case(*a)),
     ("crowd", lambda *a: crowd_case(*a)),
     ("utf8", lambda *a: utf8_case(*a)),
+    ("zip-names", lambda *a: zip_names_case(*a)),
 ]
 
 

@@ -1978,6 +1978,8 @@ int main(int argc, char **argv)
     sk.comment = sink_comment;
 
     memset(&opt, 0, sizeof opt);
+    opt.script = getenv("UNC_SINK_SCRIPT") ? (uint8_t)atoi(getenv("UNC_SINK_SCRIPT"))
+                                           : UNC_SCRIPT_ROMAN;
     /* $MACSINK_PASSWORD answers every ask (an encrypted archive from
      * tools/synth_crypt.py: tests/run_overlay_host.sh, the ciphers' images). */
     if (getenv("MACSINK_PASSWORD")) {

@@ -793,6 +793,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-02 (the file its script unpacks) — a shell archive's gzip, compress and bzip2 files come out unpacked; two kinds of file had been left out with nothing said
 - 2027-01-02 (the index that starved) — bzip2 timed on a Macintosh Plus; short of memory, its index goes in the block buffer's unused end
 - 2027-01-02 (the bit the lock was in) — StuffIt 5 keeps a file's lock, and Easy-GZ and Easy-BZ its type and creator; both given back
+- 2027-01-02 (the é that was two characters) — a zip's and a tar's names come out with their accents: UTF-8 said or not, a DOS code page, an accent apart from its letter
 
 ---
 
@@ -32723,3 +32724,35 @@ had run StuffIt 5.5 since October, and has the Appearance Manager Easy-BZ asks f
   Mac OS 9.2 this application gave Easy-BZ's own file back with its type and creator.
 - **Where the comment is lost**, in any transfer that is not by a Macintosh, there is
   nothing to read, as their Read Me says.
+
+## 2027-01-02 (the é that was two characters) — a zip's and a tar's names come out with their accents: UTF-8 said or not, a DOS code page, an accent apart from its letter
+
+**Found answering a question** on Japanese names: no zip in the collection has a name
+in UTF-8, so nothing had shown that the reader never looked. `café` from 7-Zip, from
+Python and from Linux's `zip` came out `caf√©` on the Macintosh, from GNU tar too, and
+`cafÇ` from DOS.
+
+- **UTF-8 is what is valid UTF-8**, whoever wrote it. Bit 11 is not enough: Info-ZIP's
+  zip 3.0, which is Linux's `zip`, sets nothing, measured. Text in a DOS page, MacRoman,
+  Latin-1 or Shift-JIS is hardly ever valid; RAR 3's names go by the same rule.
+- **The Unicode Path field** (0x7075) is taken where its CRC is the header name's, as
+  its specification asks; ZipIt's own name field comes before it.
+- **The rest, from a DOS, OS/2 or Windows host**, is a DOS code page (APPNOTE.TXT, D.1),
+  and becomes MacRoman by the table RAR's reader had.
+- **But not on a Japanese System**, where a Japanese PC's bytes are the right ones,
+  measured 2026-12-06. No test of the bytes tells `dépôt` in page 437 from Shift-JIS,
+  so the Macintosh is asked: the first word of its `itlc` resource, 0 in System 6.0.8
+  and 7.0.1, 1 in KanjiTalk 6.0.7 and 7.5; System 3.0 has none. It asks for the script,
+  not for which System it is. RAR's names now ask it too.
+- **Mac OS X keeps an accent apart from its letter** (TN1150), and the conversion gave
+  `e_`, in every format that states UTF-8. The pairs are a list, 112 B; computed from
+  Latin-1's order they took 88 B more. All 52 letters graded.
+- **A Japanese name in UTF-8** is now `_` and a line in the report, where it was mojibake.
+- **The CLI** gives a DOS name as its bytes, as before: a file's name there has no one
+  code page to go to.
+- **Graded**: `tools/run_macnames.py --case zip-names`, the shell's own file code on
+  archives by four programs and by hand; the code before fails it five ways.
+  On Mini vMac, System 6.0.8: `café`, `Übung/ñ`, `dépôt` and a split `été`, as they
+  should be; on KanjiTalk 6.0.7 a Japanese PC's テスト.txt is テスト.txt.
+- **Price**: 304 B resident (168 CODE, 136 A5), zip's image +784 B, tar's +128, RAR's
+  +20, the bundle +728.

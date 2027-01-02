@@ -170,10 +170,10 @@ def sets(cli, tmp):
 
 
 def dos_table():
-    """src/fmt_rar.c's rar_dos, made again from Python's codecs."""
-    src = open(os.path.join(ROOT, "src", "fmt_rar.c")).read()
+    """src/unc_dos.h's unc_dos_mac, made again from Python's codecs."""
+    src = open(os.path.join(ROOT, "src", "unc_dos.h")).read()
     have = [int(x, 16) for x in re.findall(
-        r"0x([0-9A-F]{2})", re.search(r"rar_dos\[128\] = \{(.*?)\};", src,
+        r"0x([0-9A-F]{2})", re.search(r"unc_dos_mac\[128\] = \{(.*?)\};", src,
                                       re.S).group(1))]
     want = []
     for b in range(128, 256):
@@ -186,7 +186,7 @@ def dos_table():
                 pass
         want.append(v)
     if have != want:
-        fail("rar_dos is not what the codecs make")
+        fail("unc_dos_mac is not what the codecs make")
 
 
 def synthetic(cli, tmp):

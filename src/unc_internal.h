@@ -788,6 +788,24 @@ static inline void unc_entry_own(UncEntryInfo *e, const UncOwn *w)
     }
 }
 
+/* UTF-8, with a character past ASCII in it? 0 for neither.
+ * Here and not in unc_util.c, as unc_entry_own is: zip's image and tar's. */
+static inline int unc_utf8_is(const uint8_t *p, uint32_t n)
+{
+    int more = 0, any = 0;
+    for (; n; n--, p++) {
+        if (more) {
+            if ((*p & 0xC0u) != 0x80u) return 0;
+            more--;
+        } else if (*p >= 0x80) {
+            if (*p < 0xC2 || *p > 0xF4) return 0;
+            more = *p < 0xE0 ? 1 : *p < 0xF0 ? 2 : 3;
+            any = 1;
+        }
+    }
+    return any && !more;
+}
+
 /* Easy-GZ and Easy-BZ keep the type and creator in the packed file's Get Info
  * comment, `[TEXT/ttxt]`. Source: what Easy-GZ 1.1 and Easy-BZ 1.0 wrote on
  * Mac OS 9.2 (tools/vmac/os9doc.py). */

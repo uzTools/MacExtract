@@ -1993,6 +1993,38 @@ static const unsigned short kMacRomanHigh[128] = {
     0x00AF,0x02D8,0x02D9,0x02DA,0x00B8,0x02DD,0x02DB,0x02C7
 };
 
+/* Mac OS X names a file with a letter and its accent apart (Source: TN1150,
+ * *Unicode Subtleties*), and so do the archives it makes. Each accent MacRoman
+ * has, as its code point less U+0300, then the letters it has it on, each with
+ * the one byte for both. tools/run_macnames.py makes the list again. */
+static const char kAccents[] =
+    "\x00" "A\xCB" "E\xE9" "I\xED" "O\xF1" "U\xF4"
+           "a\x88" "e\x8F" "i\x93" "o\x98" "u\x9D"
+    "\x01" "A\xE7" "E\x83" "I\xEA" "O\xEE" "U\xF2"
+           "a\x87" "e\x8E" "i\x92" "o\x97" "u\x9C"
+    "\x02" "A\xE5" "E\xE6" "I\xEB" "O\xEF" "U\xF3"
+           "a\x89" "e\x90" "i\x94" "o\x99" "u\x9E"
+    "\x03" "A\xCC" "N\x84" "O\xCD" "a\x8B" "n\x96" "o\x9B"
+    "\x08" "A\x80" "E\xE8" "I\xEC" "O\x85" "U\x86" "Y\xD9"
+           "a\x8A" "e\x91" "i\x95" "o\x9A" "u\x9F" "y\xD8"
+    "\x0A" "A\x81" "a\x8C"
+    "\x27" "C\x82" "c\x8D";
+
+/* The byte for letter `c` with accent `m`, 0 for none. */
+static uint8_t WithAccent(uint8_t c, uint8_t m)
+{
+    const uint8_t *p = (const uint8_t *)kAccents;
+    const uint8_t *end = p + sizeof kAccents - 1;
+    uint8_t on = 0;
+
+    while (p < end) {
+        if (*p < 0x40) { on = (uint8_t)(*p++ == m); continue; }
+        if (on && *p == c) return p[1];
+        p += 2;
+    }
+    return 0;
+}
+
 /* One engine path, UTF-8 -> MacRoman, IN PLACE. Returns the new length
  * and sets one bit of *lost per path component that lost a character.
  * Nothing is written past the new length: a comment marked
@@ -2046,6 +2078,10 @@ static int Utf8ToMacRoman(uint8_t *p, int len, uint32_t *lost)
         for (k = 1; k <= n; k++)
             cp = (cp << 6) | (uint32_t)(p[i + k] & 0x3F);
         i += n + 1;
+        if (cp >= 0x300 && cp <= 0x327 && o) {
+            uint8_t one = WithAccent(p[o - 1], (uint8_t)(cp - 0x300));
+            if (one) { p[o - 1] = one; continue; }
+        }
         /* A sequence that codes a value below 0x80 is overlong, and an
          * overlong '/' would put a separator inside a component. It is
          * not a character this can write either way. */
@@ -4148,6 +4184,15 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
 
 #endif /* !UNC_MAC_AUTOTEST */
 
+/* The System's own script, the first word of its 'itlc' (Source: Inside
+ * Macintosh V, `itlcSystem`): read 0 in System 6.0.8 and 7.0.1, 1 in KanjiTalk
+ * 6.0.7 and 7.5, and System 3.0, which is Roman, has none. */
+static uint8_t MacScript(void)
+{
+    Handle h = GetResource('itlc', 0);
+    return h && *h && **(short **)h ? UNC_SCRIPT_OTHER : UNC_SCRIPT_ROMAN;
+}
+
 /* What the disk says of the archive's own file, or NULL: a block the run
  * gives back. */
 __attribute__((noinline)) static UncOwn *OwnInfo(short vol, long dir,
@@ -4746,6 +4791,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.password_len = 0;
     opt.ask = NULL;
     opt.mkey = NULL;
+    opt.script = MacScript();
     opt.own = NULL;
     if (!sh && (extractedAs == UNC_FORMAT_SPACESAVER ||
                 extractedAs == UNC_FORMAT_DISKDOUBLER ||

@@ -176,6 +176,37 @@ def main():
                     bad.append("%s bent at %d: wrong bytes, no error" % (m, at))
                 else:
                     same += 1
+    # A file's comment in UTF-8 is told as such (`U` after its hex), marked or
+    # not, whole characters only where it is cut; no other is.
+    acute = "é".encode()
+    for what, host, bit, text, want in (
+            ("bit 11", 0, 8, acute, acute.hex() + "U"),
+            ("a Unix's", 3, 0, acute, acute.hex() + "U"),
+            ("DOS's", 0, 0, acute, acute.hex() + "U"),
+            ("a Unix's Latin-1", 3, 0, b"\xe9", "e9"),
+            ("ASCII", 3, 8, b"plain", b"plain".hex()),
+            ("a long one", 3, 0, b"a" + acute * 200, None)):
+        n += 1
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "c.zip")
+            with zipfile.ZipFile(p, "w") as z:
+                i = zipfile.ZipInfo("a")
+                i.create_system, i.comment = host, text
+                z.writestr(i, b"x")
+            b = bytearray(open(p, "rb").read())
+            b[b.find(b"PK\1\2") + 9] = bit
+            open(p, "wb").write(b)
+            r = subprocess.run([a.macextract, "l", "--meta", p],
+                               capture_output=True, text=True)
+        row = [x.split()[5] for x in r.stdout.splitlines() if x.startswith("m ")]
+        if want is None:
+            good = len(row) == 1 and row[0].endswith("U") and \
+                bytes.fromhex(row[0][:-1]).decode("utf-8", "replace") in text.decode() \
+                and len(row[0]) > 300
+        else:
+            good = row == [want]
+        if not good:
+            bad.append("comment, %s: %r, exit %d" % (what, row, r.returncode))
     if a.selfcheck:
         print("run_zipnew: the wrong byte was %s" % ("heard" if bad else "NOT HEARD"))
         return 0 if bad else 1

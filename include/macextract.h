@@ -659,6 +659,10 @@ typedef struct UncOwn {
     uint8_t  comment[200];
 } UncOwn;
 
+/* UncOptions.script: what the host's own names are written in. */
+#define UNC_SCRIPT_ROMAN 1
+#define UNC_SCRIPT_OTHER 2
+
 typedef struct UncOptions {
     /* If nonzero: parse containers and report entries via
      * begin_entry/end_entry, but decode/write no data.
@@ -666,6 +670,12 @@ typedef struct UncOptions {
     uint8_t list_only;
     /* If nonzero: verify CRCs by decoding but discard output. */
     uint8_t test_only;
+    /* A name or comment in a DOS code page (a zip's from DOS or Windows with
+     * no UTF-8 mark, RAR's) is handed over in MacRoman where this is
+     * UNC_SCRIPT_ROMAN, and as its bytes where it is UNC_SCRIPT_OTHER: on a
+     * Japanese Macintosh a Japanese PC's are right as they are. 0, a host
+     * that does not say: RAR's in MacRoman, a zip's as its bytes. */
+    uint8_t script;
     /* Fallback entry name for formats that store none (gzip, .Z):
      * conventionally the archive filename minus its last extension
      * (what unar does). May be NULL; the engine then emits an empty

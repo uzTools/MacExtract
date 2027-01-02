@@ -28,6 +28,7 @@
  */
 #include "fmt_rar_priv.h"
 #include "unc_date.h"
+#include "unc_dos.h"
 
 #define RAR_HDR_MAX 1024u       /* a header's part that is read: its fields
                                  * and a name */
@@ -145,8 +146,6 @@ static uint32_t rar_sum13(uint32_t sum, const uint8_t *p, int32_t n)
     return v;
 }
 
-static const uint8_t rar_dos[128];
-
 /* A password for an AES key, asked for again while the archive can tell it is
  * wrong. */
 static int rar_unlock(Rar *r, int slot, const RarSeal *seal, int five,
@@ -165,7 +164,7 @@ static int rar_unlock(Rar *r, int slot, const RarSeal *seal, int five,
         if ((err = unc_password(c, again)) != UNC_OK) return err;
         if (again) r->aes->s[0].set = r->aes->s[1].set = 0;
         i = unc_rar_pass(c->pw, c->pwlen, five ? RAR_PASS_UTF8 : RAR_PASS_WIDE,
-                         rar_dos, r->pass);
+                         unc_dos_mac, r->pass);
         err = five ? unc_rar5_key(r->aes, slot, r->pass, i, seal, &c->ps)
                    : unc_rar3_key(r->aes, slot, r->pass, i, seal, salted,
                                   &c->ps);
@@ -811,7 +810,7 @@ static int rar_password(Rar *r, const RarMember *e)
             unc_rar_key(r->key, kind, r->pass,
                         unc_rar_pass(c->pw, c->pwlen, e->host == 4 ? RAR_PASS_MAC
                                                                    : RAR_PASS_DOS,
-                                     rar_dos, r->pass));
+                                     unc_dos_mac, r->pass));
         }
         again = 1;
         r->keyed = 1;
@@ -887,25 +886,6 @@ static int rar_past(Rar *r)
 /* Names                                                               */
 /* ------------------------------------------------------------------ */
 
-/* 0x80 up as a DOS code page has it, in MacRoman: page 850's character,
- * where 437's differs, because a letter is likelier in a name than a piece
- * of a box. '_' for what MacRoman has not.
- * Source: generated from Python's cp850, cp437 and mac_roman codecs
- * (tests/harness/run_rar.py builds it again and compares). */
-static const uint8_t rar_dos[128] = {
-    0x82, 0x9F, 0x8E, 0x89, 0x8A, 0x88, 0x8C, 0x8D, 0x90, 0x91, 0x8F, 0x95,
-    0x94, 0x93, 0x80, 0x81, 0x83, 0xBE, 0xAE, 0x99, 0x9A, 0x98, 0x9E, 0x9D,
-    0xD8, 0x85, 0x86, 0xBF, 0xA3, 0xAF, 0x5F, 0xC4, 0x87, 0x92, 0x97, 0x9C,
-    0x96, 0x84, 0xBB, 0xBC, 0xC0, 0xA8, 0xC2, 0x5F, 0x5F, 0xC1, 0xC7, 0xC8,
-    0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0xE7, 0xE5, 0xCB, 0xA9, 0x5F, 0x5F, 0x5F,
-    0x5F, 0xA2, 0xB4, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x8B, 0xCC,
-    0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0xE6, 0xE8,
-    0xE9, 0xF5, 0xEA, 0xEB, 0xEC, 0x5F, 0x5F, 0x5F, 0x5F, 0x5F, 0xED, 0x5F,
-    0xEE, 0xA7, 0xEF, 0xF1, 0x9B, 0xCD, 0xB5, 0x5F, 0x5F, 0xF2, 0xF3, 0xF4,
-    0xB0, 0x5F, 0xF8, 0xAB, 0x5F, 0xB1, 0xB3, 0xB2, 0xA6, 0xA4, 0xD6, 0xFC,
-    0xA1, 0xAC, 0xE1, 0xC3, 0x5F, 0x5F, 0x5F, 0xCA
-};
-
 /* The path of the member in hand, its last component only with `leaf`. A
  * '\' cuts it, and, in a name no Macintosh gave, a '/'. */
 static void rar_path(const Rar *r, const RarMember *e, UncEntryInfo *info,
@@ -923,7 +903,8 @@ static void rar_path(const Rar *r, const RarMember *e, UncEntryInfo *info,
             n = 0;
             continue;
         }
-        if (b >= 0x80 && e->host < 3 && !e->utf8) b = rar_dos[b - 0x80];
+        if (b >= 0x80 && e->host < 3 && !e->utf8 &&
+            r->c->opt.script != UNC_SCRIPT_OTHER) b = unc_dos_mac[b - 0x80];
         if (n < sizeof part) part[n++] = b;
     }
 }
@@ -1412,7 +1393,8 @@ copy:
     for (i = 0; i < n && r->noted < sizeof r->note; i++) {
         uint8_t b = p[i];
         if (b == 0) break;
-        if (b >= 0x80 && (r->m.old || a->host < 3)) b = rar_dos[b - 0x80];
+        if (b >= 0x80 && (r->m.old || a->host < 3) &&
+            r->c->opt.script != UNC_SCRIPT_OTHER) b = unc_dos_mac[b - 0x80];
         r->note[r->noted++] = b;
     }
     /* Lines end as a Macintosh's do. */

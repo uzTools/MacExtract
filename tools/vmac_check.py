@@ -176,7 +176,9 @@ def names_are_utf8(fixture, cli=None):
     """Does this fixture's format state its names in UTF-8?
 
     Asked of the engine rather than kept as a list here, so the two cannot
-    drift: `fmt_sit5.c` is the only file that sets the flag. The format is
+    drift: StuffIt 5 is the only one that always does. RAR, pax tar and zip
+    say so name by name, and no fixture of theirs in a Mac list has one (a new
+    one would FAIL here). The format is
     the OUTER one, which is what the autotest build walks — it calls
     RunExtract once and unwraps no envelope. A segmented StuffIt 5 set
     sniffs as a split and is not covered; none is in any Mac list.

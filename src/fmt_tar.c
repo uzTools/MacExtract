@@ -417,7 +417,10 @@ int unc_tar_extract(UncCtx *c)
         }
         /* A pax path is UTF-8 (macextract.h, name_utf8); the Linux CLI
          * passes it on, the Macintosh shell folds it into MacRoman. */
-        e.name_utf8 = (uint8_t)utf8;
+        /* GNU tar and a plain ustar say nothing, and on a Unix of today it is
+         * too: taken as it where the bytes are valid, as MacRoman's and
+         * Shift-JIS's hardly ever are. */
+        e.name_utf8 = (uint8_t)(utf8 || unc_utf8_is(nb, plen));
         /* The mode's owner-write bit, 00200 (S_IWUSR), is the lock, and
          * mtime the modification date, a Unix time; a pax mtime before
          * this header overrides it. Source: reference/notes/posix_ustar.txt,

@@ -32,6 +32,7 @@
  */
 #include "unc_internal.h"
 #include "unc_date.h"
+#include "unc_dos.h"
 
 /* Twice UNC_IOBUF. These readers move whole runs rather than bytes:
  * inflate hands back a block at a time. */
@@ -933,6 +934,7 @@ typedef struct {
      * absent, empty, or longer than the record it sits in. */
     uint32_t mbnameoff;
     uint32_t mbnamelen;
+    uint32_t upoff, uplen, upcrc;   /* 0x7075's name, and the CRC of the other */
     uint8_t  noses;              /* 0x0017 names a strong encryption
                                   * this engine has not                 */
     uint8_t  mattrs;             /* 0x334d seen: the attribute record
@@ -940,6 +942,12 @@ typedef struct {
                                   * flags and the dates need a second
                                   * read (zip_mac_attrs) */
 } ZipExtra;
+
+/* Bytes of a DOS code page made MacRoman's, where they are. */
+static void zip_dos(uint8_t *p, uint32_t n)
+{
+    for (; n; n--, p++) if (*p >= 0x80) *p = unc_dos_mac[*p - 0x80];
+}
 
 static void zip_extra_scan(const uint8_t *ex, uint32_t exlen,
                            uint32_t method, uint32_t flags, ZipExtra *z)
@@ -972,6 +980,12 @@ static void zip_extra_scan(const uint8_t *ex, uint32_t exlen,
             }
             if (z->startdisk == 0xFFFFu && at + 4u <= sz + 4u)
                 z->startdisk = unc_get_u32le(ex + at);
+        } else if (id == 0x7075 && sz > 5 && ex[4] == 1) {
+            /* Info-ZIP's Unicode Path: version 1, the CRC-32 of the name it
+             * stands for, the name in UTF-8. Source: APPNOTE.TXT 4.6.9. */
+            z->upcrc = unc_get_u32le(ex + 5);
+            z->upoff = at0 + 9;
+            z->uplen = sz - 5;
         } else if (id == 0x0017 && sz >= 8) {
             /* Strong encryption's record: format 2, the algorithm, its key
              * length, and the flags, bit 0 a password and bit 1 only a
@@ -1316,7 +1330,7 @@ int unc_zip_extract(UncCtx *c)
         const uint8_t *cd, *namep;
         uint8_t namebuf[256];
         uint32_t nread, plen, srel;
-        int isdir, namesub;
+        int isdir, namesub, utf8, dos, cdos;
         UncEntryInfo e;
         int sret, est;
 
@@ -1369,6 +1383,15 @@ int unc_zip_extract(UncCtx *c)
          * about being a folder has to be taken off the record's own
          * name. */
         plen = nread;
+        /* In UTF-8 where the bytes are, whoever wrote them: bit 11 should say
+         * so (APPNOTE.TXT 4.4.4), and Info-ZIP's zip 3.0 on Linux does not,
+         * measured 2027-01-02. Else in a DOS code page (D.1), from a DOS,
+         * OS/2 or Windows host, cd+5: 0, 6, 10 and 14 (4.4.2), and 11,
+         * Info-ZIP's NTFS. */
+        utf8 = unc_utf8_is(namep, nread);
+        cdos = !(flags & 0x0800) && cd[5] <= 14 && ((0x4C41u >> cd[5]) & 1u) &&
+               c->opt.script == UNC_SCRIPT_ROMAN;
+        dos = cdos && !utf8;
         isdir = plen > 0 && namep[plen - 1] == '/';
         while (plen > 0 && namep[plen - 1] == '/') plen--;
         namesub = 0;
@@ -1405,6 +1428,7 @@ int unc_zip_extract(UncCtx *c)
             z.mbin = 0;
             z.mbnameoff = 0;
             z.mbnamelen = 0;
+            z.uplen = 0;
             if (cdbuf) {
                 if (extralen && cdrel + 46 + namelen + extralen <= cdsize) {
                     ex = cdbuf + cdrel + 46 + namelen;
@@ -1466,7 +1490,18 @@ int unc_zip_extract(UncCtx *c)
              * the directory prefix would be measured from a cut path,
              * and such an entry is reported truncated instead. The
              * longest name in the corpus is 120 bytes. */
+            if (z.uplen && !utf8 && !z.mbnamelen && namelen <= nread &&
+                z.uplen <= sizeof namebuf &&
+                ~unc_crc32(UNC_CRC32_INIT, namep, (int32_t)namelen) == z.upcrc) {
+                for (plen = 0; plen < z.uplen; plen++)
+                    namebuf[plen] = ex[z.upoff + plen];
+                while (plen > 0 && namebuf[plen - 1] == '/') plen--;
+                namep = namebuf;
+                utf8 = 1;
+                dos = 0;
+            }
             if (z.mbnamelen && ex && namelen <= nread) {
+                dos = utf8 = 0;                    /* a Macintosh's own name */
                 uint32_t dir = plen, k;
                 while (dir > 0 && namep[dir - 1] != '/') dir--;
                 if (dir + z.mbnamelen <= sizeof namebuf) {
@@ -1495,6 +1530,7 @@ int unc_zip_extract(UncCtx *c)
         unc_entry_clear(&e);
         {
             unc_entry_set_path(&e, namep, plen);  /* '/' native, raw bytes */
+            if (dos) zip_dos(e.name, e.name_len);
             /* The record's name was cut to `namebuf` before the funnel
              * could see how long it really was. `namesub` cannot be set
              * here — a substitution is refused on a cut name — and the
@@ -1510,6 +1546,7 @@ int unc_zip_extract(UncCtx *c)
                     unc_entry_long_name(c, &e, cdbuf + cdrel + 46, namelen);
             }
             e.is_dir = (uint8_t)isdir;
+            e.name_utf8 = (uint8_t)utf8;
         }
         e.data_size = e.is_dir ? 0 : usize;
         e.comp_data_size = csize;
@@ -1582,6 +1619,16 @@ int unc_zip_extract(UncCtx *c)
                     e.comment_len = (uint16_t)cl;
                 }
             }
+            /* Cut on a character, where it was cut; then as the name. */
+            if (e.comment_len) {
+                uint32_t k = cl;
+                while (cl < commentlen && k && (e.comment[k - 1] & 0xC0) == 0x80) k--;
+                if (cl < commentlen && k && e.comment[k - 1] >= 0xC0) k--;
+                if (unc_utf8_is(e.comment, k)) {
+                    e.comment_len = (uint16_t)k;
+                    e.meta |= UNC_META_CMT_UTF8;
+                } else if (cdos) zip_dos((uint8_t *)e.comment, cl);
+            }
         }
         if (mattrs) {
             uint32_t fcl;
@@ -1591,6 +1638,7 @@ int unc_zip_extract(UncCtx *c)
             if (fcl) {
                 e.comment = fcmt;
                 e.comment_len = (uint16_t)fcl;
+                e.meta &= (uint8_t)~UNC_META_CMT_UTF8;
             }
         }
 
