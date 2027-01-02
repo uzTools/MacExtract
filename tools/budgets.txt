@@ -17,7 +17,7 @@ UNC_MAC_CODE=32132
 UNC_MAC_A5=3660
 
 # ---- MEASURED: what tools/run_tiers.py computes every budget from
-BUNDLE=273756                 # ovl_bundle.bin
+BUNDLE=273808                 # ovl_bundle.bin
 # Each image, ovl_<name>.bin
 IMAGE_ARC=5552
 IMAGE_BINHEX=2626
@@ -47,7 +47,7 @@ IMAGE_SIT14=2654
 IMAGE_CPT=6564
 IMAGE_DD=13770
 IMAGE_MACBIN=1160
-IMAGE_NUFXZ=8150
+IMAGE_NUFXZ=8214
 IMAGE_SSALG=13426
 IMAGE_ZIP=15516
 IMAGE_LZHDYN=2990
@@ -92,7 +92,7 @@ IMAGE_SHIP=2914
 
 # ---- MEASURED: what tools/check_app_size.py watches, within its tolerance
 APP_CODE_FILE=36992           # MacExtract.code.bin
-APP_BUNDLE_FILE=273756        # ovl_bundle.bin
+APP_BUNDLE_FILE=273808        # ovl_bundle.bin
 
 # ---- MACHINE: measured on the emulator, not from a build. A tier's figure is
 # the budget the engine was given with every decoder resident, on 2026-11-11,

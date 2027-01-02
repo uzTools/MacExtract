@@ -1375,8 +1375,8 @@ read as NufxLib reads it); dates before 1980 are "not stated".
 holds with 2 KB to spare (2,048 B free of 391 allocation blocks; 14,336 B before). Shipped resident CODE and A5, eager
 and lazy: 0. The all-resident control +10,808 B CODE and +280 B A5. Peak RAM, measured by `--budget` on the fixtures made here: 32,246 B
 for stored, SQ, LZW/1 and LZW/2; 48,601 B 12-bit compress; 73,500 B 16-bit;
-69,105 B deflate; bzip2 as under *bzip2* (the fixture's least is 101,688 B since
-2027-01-01, 201,094 before).
+69,105 B deflate; bzip2 as under *bzip2* (the fixture's least is 90,260 B since
+2027-01-02, 201,094 before 2027-01-01).
 
 **Graded** (TESTING.md, *ShrinkIt / NuFX*): nulib2 and NufxLib's `Launder`,
 built from source inside `tools/sandbox.py`'s box. Ten real archives (Asimov's
@@ -4801,15 +4801,28 @@ searched from the nearest sample:
 | 1.05 MB | 2.9 s |
 | under about 1 MB | refused, "out of memory" |
 
-Two samples more than 4,096 bytes apart are refused rather than waited for. A
-100,000 B file needs 400 KB for its full speed.
+Two samples 8,192 bytes apart or more are refused rather than waited for
+(corrected 2027-01-02: this said 4,096). A 100,000 B file needs 400 KB for its
+full speed.
+
+**On a Macintosh Plus**, measured 2027-01-02 (Mini vMac at 7 MHz, System 6.0.8,
+`UNC_AT_TIMING`): C source at level 9, and the same by gzip.
+
+| file | bzip2, 4 MB | bzip2, 1 MB | gzip, 4 MB |
+|---|---|---|---|
+| 100,000 B | 49 s | 49 s | 7 s |
+| 200,000 B | 89 s | 129 s | not timed |
+| 400,000 B | 164 s | **635 s** | 23 s |
+
+The 1 MB column's last two are by the index. Until 2027-01-02 the last was
+unfinished after 1,485 s (DECISIONS.md, *the index that starved*).
 
 **Measured 2027-01-01**: 150 files from CD-ROMs, the oldest `.bz2` Discmaster
 has, and bzip2's own three samples, as libbz2 reads them; one of the 150 holds
 randomised blocks (`gum-prepress.tar.bz2`, 1998). On Mini vMac, System 6 and
-4 MB, that one and a small `.tar.bz2`, extracted whole. Not timed on a Macintosh.
+4 MB, that one and a small `.tar.bz2`, extracted whole.
 
-**Cost**: in ShrinkIt's second image, 4,880 -> 8,150 B, 1 KB of it the
+**Cost**: in ShrinkIt's second image, 4,880 -> 8,214 B, 1 KB of it the
 randomisation's table; the sniffer's +160 B; the bundle +2.7 KB; 0 B resident.
 
 ## What the zip pair claims, and what it costs
@@ -5062,8 +5075,8 @@ one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
 2026-09-27.
 
-The bundle is **273,756 B** — the 70 images sum to 369,974 B, so
-packing saves **96,218 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
+The bundle is **273,808 B** — the 70 images sum to 370,038 B, so
+packing saves **96,230 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
 directory (4 B and 12 an image) paid. The decoders are packed one by one, what
 runs before the format is known is not (`tools/overlay/mkbundle.py`; DECISIONS.md
 2026-12-29, *the decoders packed in the bundle*). The
@@ -5182,7 +5195,7 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->196,966 B (arithmetic) |
 | message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->252,198 B (arithmetic) |
 | `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->237,782 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-25,974 B** (below 0: read in pieces there, never held whole) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-26,026 B** (below 0: read in pieces there, never held whole) |
 
 A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
@@ -5198,7 +5211,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->226,114 B there instead of <!-- grant: sys6-512K bundle -->-25,974 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->226,114 B there instead of <!-- grant: sys6-512K bundle -->-26,026 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.

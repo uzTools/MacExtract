@@ -15,7 +15,8 @@ The writer and the judge are Python's bz2, which is libbz2 itself.
     since does: bzip2 1.0.8's own encoder (reference/bzip2), its compress.c
     changed here to turn the bits over and say so; libbz2 has to read them too.
   - Less and less memory: the same bytes all the way down, by the table and by
-    the sampled index, and then a refusal that says memory.
+    the sampled index, and then a refusal that says memory. And no slower for
+    having more: a buffer that just fits must not starve the index beside it.
   - Damage: a bit turned over, the end cut off. libbz2's verdict is ours.
   - Files found on CD-ROMs, where they are on this machine
     (~/.cache/macextract/discmaster/bzip2; TESTING.md, *bzip2*), and the three
@@ -31,6 +32,7 @@ import glob
 import io
 import os
 import random
+import resource
 import subprocess
 import sys
 import tarfile
@@ -226,6 +228,25 @@ def main():
                      str(len(data) * 9 // 10 if size < 900000 else 890000))
             if b"memory" not in r.stderr:
                 bad.append("%s in too little: %s" % (name, r.stderr[-120:]))
+
+        # The buffer expected (src/fmt_bzip2.c: six times the file, and a
+        # quarter) just fits, and a tenth less does not. Until 2027-01-02 the
+        # first had what was left for its index, and took three times as long.
+        src = b"".join(open(p, "rb").read() for p in
+                       sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))))[:400000]
+        z = bz2.compress(src)
+        fits = len(z) * 6 * 5 // 4 + 16 + STATE + 16000
+        took = []
+        for b in (fits, fits * 9 // 10):
+            runs = []
+            for k in range(3):
+                t0 = resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
+                same("source in %d B" % b, z, src, "--budget", str(b))
+                runs.append(resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime - t0)
+            took.append(min(runs))
+        if took[0] > 1.5 * took[1] + 0.02:
+            bad.append("more memory is slower: %.2f s in %d B, %.2f s in a tenth less"
+                       % (took[0], fits, took[1]))
 
         z = bytearray(bz2.compress(text[:30000]))
         for k in range(400):

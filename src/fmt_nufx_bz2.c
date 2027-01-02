@@ -51,9 +51,10 @@
 #ifndef BZ_SAMPLES
 #define BZ_SAMPLES  16384u
 #endif
-#define BZ_SCAN     4096u      /* the farthest apart two samples may be:
-                                * an hour a megabyte on a Macintosh Plus
-                                * (ESTIMATE), and days not far past it   */
+#define BZ_SCAN     4096u      /* no more halving of the samples when they are
+                                * this far apart, so they may be twice it:
+                                * some four hours a megabyte on a Macintosh
+                                * Plus (ESTIMATE, from a timed file)     */
 
 /* The transform sampled: of the places byte c stands at, every 1 << shift[c]
  * th, from pos[base[c]], three bytes each. */
@@ -86,6 +87,7 @@ typedef struct BzState {
     uint8_t  *table;       /* 3 bytes a symbol, `tcap` of them, or 0      */
     uint32_t  tcap;
     BzIndex  *index;       /* when there is no table                      */
+    BzIndex  *ixmem;       /* the same, where it has memory of its own    */
     UncAlloc *al;
     uint8_t  *stage;
     uint32_t  stagecap, n, made, crc;
@@ -174,7 +176,7 @@ static int bz_index(BzState *s)
 {
     BzIndex *x = NULL;
     uint8_t shift[256];
-    uint32_t want, total, i, c, n = s->nblock;
+    uint32_t want, total, i, c, n = s->nblock, at = (n + 4u) & ~3u;
 
     for (want = BZ_SAMPLES; ; want >>= 1) {
         total = 0;
@@ -184,7 +186,14 @@ static int bz_index(BzState *s)
             while ((k >> shift[c]) > want) shift[c]++;
             if (k) total += ((k - 1u) >> shift[c]) + 1u;
         }
-        x = (BzIndex *)unc_alloc(s->al, (uint32_t)sizeof *x + total * 3u);
+        total = (uint32_t)sizeof *x + total * 3u;
+        /* The block's buffer may be far larger than the block, and have
+         * left little: then what it does not use is the better place. */
+        if (at < s->cap && total <= s->cap - at) {
+            x = (BzIndex *)(void *)(s->block + at);
+            break;
+        }
+        s->ixmem = x = (BzIndex *)unc_alloc(s->al, total);
         if (x) break;
         if (want == 1u || n / want >= BZ_SCAN) return UNC_ERR_MEM;
     }
@@ -241,8 +250,8 @@ static int bz_inverse(BzState *s)
 
     s->cum[0] = 0;
     for (i = 0; i < 256; i++) s->cum[i + 1] = s->cum[i] + s->unzftab[i];
-    unc_free(s->al, s->index);
-    s->index = NULL;
+    unc_free(s->al, s->ixmem);
+    s->index = s->ixmem = NULL;
     if (n > s->tcap) {
         unc_free(s->al, s->table);
         s->tcap = 0;
@@ -385,7 +394,7 @@ int unc_bz2_stream(UncBufIn *in, UncAlloc *al, uint32_t total, uint32_t hint,
     s->nbits = 0;
     s->al = al;
     s->block = s->table = NULL;
-    s->index = NULL;
+    s->index = s->ixmem = NULL;
     s->tcap = s->nblock = 0;
     for (i = 0; i < 256; i++) {
         uint32_t c = (uint32_t)i << 24;
@@ -623,7 +632,7 @@ int unc_bz2_stream(UncBufIn *in, UncAlloc *al, uint32_t total, uint32_t hint,
         combined = ((combined << 1) | (combined >> 31)) ^ calc;
     }
 out:
-    unc_free(al, s->index);
+    unc_free(al, s->ixmem);
     unc_free(al, s->table);
     unc_free(al, s->block);
     unc_free(al, s);

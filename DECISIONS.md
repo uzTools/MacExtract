@@ -791,6 +791,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-01 (the fork beside the stream) — a `.Z` MacCompress wrote gives its file back whole; everything a Macintosh can use is restored, by rule; `foo~1` is `foo` again; ship's `part0001` sets
 - 2027-01-01 (the places inside the folder) — loose items keep their stored positions in the folder made around them, and a single file never does; what SpaceSaver leaves on the file is read there; ShrinkIt's and The Parer's fields
 - 2027-01-02 (the file its script unpacks) — a shell archive's gzip, compress and bzip2 files come out unpacked; two kinds of file had been left out with nothing said
+- 2027-01-02 (the index that starved) — bzip2 timed on a Macintosh Plus; short of memory, its index goes in the block buffer's unused end
 
 ---
 
@@ -32678,3 +32679,26 @@ be opened in turn. 1 of the 605 found archives has any, by `compress`.
   `COUNT_ONLY`): a listing of its own would read the whole archive once more.
 - **Price**: resident 0; the shell archives' image 9,280 -> 10,788 B; the bundle
   about +1 KB. xz is not read: no decoder, and no found archive has one.
+
+## 2027-01-02 (the index that starved) — bzip2 timed on a Macintosh Plus; short of memory, its index goes in the block buffer's unused end
+
+**Asked** as a loose end: how long bzip2 takes at Mac Plus speed. The timing found
+a fault of 2027-01-01's.
+
+- **More memory was slower.** 400,000 B of source on a 1 MB Macintosh was unfinished
+  after 1,485 s. A file's size is not known before it is read, so the block buffer
+  is as large as expected, here 667,981 B for a block of 366,340. Where it just
+  fitted, the sampled index had the crumbs: on a PC, 5,502 samples and 1,433 million
+  bytes searched with 725,838 B, but 34,396 and 166 million with 708,000.
+- **The index goes in the buffer's unused end**, where that holds as many samples as
+  free memory does or more: 78 million bytes with either. On the Macintosh, 635 s.
+  Nothing else's time moved.
+- **Not taken**: a smaller buffer from the start, which would have to grow with the
+  old one and the new one in memory at once.
+- **Graded**: `run_bzip2.py` takes the processor time where the buffer just fits and
+  with a tenth less; the code before fails it, 0.82 s against 0.23. The Macintosh's
+  bytes are checked for all of the files timed.
+- **The least memory fell too**, for two of the four bzip2 fixtures:
+  `made-nulib2-bzip2.shk` 101,688 -> 90,260 B, `synth-exo-tarbz2.tar.bz2`
+  53,226 -> 50,247.
+- **Price**: 64 B in ShrinkIt's second image, 52 B of bundle, 0 B resident.
