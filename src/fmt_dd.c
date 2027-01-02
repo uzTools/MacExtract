@@ -1854,6 +1854,12 @@ int unc_dd_extract(UncCtx *c)
          * (tools/vmac/ddmeta.py). */
         for (i = 0; i < 14; i++) e.finder_info[i] = hdr[28 + i];
         e.meta = UNC_META_FINFO;
+        /* DiskDoubler packs a file where it lies, too (FORMATS.md, the same
+         * table: 3.7 leaves the FXInfo and the backup date on it). Not the
+         * lock: 3.7 neither packs a locked file nor expands one, so it was
+         * put on the packed file (tools/vmac/ddmeta.py --locked). */
+        unc_entry_own(&e, c->opt.own);
+        e.locked = UNC_LOCK_UNKNOWN;
         return dd_emit(c, &e, &f, hsize);
     }
 }

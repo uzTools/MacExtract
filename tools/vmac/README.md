@@ -1486,6 +1486,7 @@ grade is by fork contents.
     tools/vmac/sitmeta.py --writer351             StuffIt Deluxe 3.5.1 writes (System 7.0.1)
     tools/vmac/sitmeta.py --sit5 ARCHIVE [--plain|--info-only|--files-only]
     tools/vmac/ddmeta.py --writer ; ddmeta.py --reader
+    tools/vmac/ddmeta.py --locked       # a locked file, packed and expanded: refused both ways
     tools/vmac/nowmeta.py --run
     tools/vmac/sdmeta.py
 
@@ -2130,7 +2131,8 @@ bit, per folder the DInfo, DXInfo and dates; `--fcmt` lists a System
 A/B/y, A/z, folder dates held across a subfolder), `synth-macosx.zip` (Mac OS
 X's sidecars) and `synth-macosx-spot.zip` (their Spotlight comments, folded
 into MacRoman; the Desktop Manager keeps 199 bytes of a comment, and the
-shell cuts a longer one to that itself) with `-D UNC_AT_DTCOMMENT`, keeps the disks (`sys30.py
+shell cuts a longer one to that itself), a MacZip archive, and a SpaceSaver and
+a DiskDoubler file whose own record states every field, with `-D UNC_AT_DTCOMMENT`, keeps the disks (`sys30.py
 --keep-disks` too), and grades every value against the synthesizers' input,
 allowing the shell's one deliberate change (fdComment cleared; inited is kept
 where the Finder info is stated). Results: DECISIONS.md 2026-10-17, *the

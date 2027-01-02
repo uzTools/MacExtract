@@ -5,8 +5,8 @@ and where the detail lives. Numbers are in FORMATS.md, reasoning in
 DECISIONS.md, how a suite runs in TESTING.md, what is still missing in
 OPEN_ITEMS.md. A row is one sentence and a citation.
 
-**The suite is 1,053 fixtures**, byte-exact against `unar` and, where `unar`
-fails, `macunpack`; 10,530 robustness variants clean. The Macintosh tiers and
+**The suite is 1,054 fixtures**, byte-exact against `unar` and, where `unar`
+fails, `macunpack`; 10,540 robustness variants clean. The Macintosh tiers and
 their tallies are BLOCKERS.md's (*Status*); per-tier tables are FORMATS.md's.
 
 | Milestone | Delivered | Detail |

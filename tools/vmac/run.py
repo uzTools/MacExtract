@@ -313,7 +313,7 @@ class Display:
 
 def run_one(fixture, mem, timeout, poll, workdir, bootimg, keep_png=None,
             emu_dir=None, extras=(), out_kb=FLOPPY_KB, out_from=None,
-            in_kb=FLOPPY_KB, rsrc=None):
+            in_kb=FLOPPY_KB, rsrc=None, patch_in=()):
     """Boot the Mac on one fixture.
 
     Returns (values or None, seconds, png, emulator-exited). The last one
@@ -336,6 +336,11 @@ def run_one(fixture, mem, timeout, poll, workdir, bootimg, keep_png=None,
     sh("cp", "--sparse=always", bootimg, boot)
     make_floppy(indsk, "In", payload=fixture, extras=extras, size_kb=in_kb,
                 payload_rsrc=rsrc)
+    for spec in patch_in:
+        import hfscat
+        at, value = spec.split("=")
+        hfscat.patch(indsk, (b"In", ARCHIVE_NAME.encode()), int(at),
+                     bytes.fromhex(value))
     # `out_kb` exists to make the DESTINATION run out of room on purpose:
     # the full-disk path is otherwise unreachable, and a path nothing has
     # ever executed is not a path anyone should trust. See --out-kb.
@@ -670,6 +675,10 @@ def main():
     ap.add_argument("--in-kb", type=int, default=FLOPPY_KB,
                     help="size of the SOURCE volume in KB (default "
                          f"{FLOPPY_KB}), for a set that does not fit a floppy")
+    ap.add_argument("--patch-in", action="append", default=[],
+                    metavar="AT=HEX",
+                    help="write these bytes at this offset of the archive's "
+                         "own catalog record first (tools/vmac/hfscat.py)")
     ap.add_argument("--rsrc", metavar="HOSTPATH",
                     help="the fixture's resource fork: it goes on the In "
                          "volume with both forks (one fixture only)")
@@ -759,7 +768,8 @@ def sweep(args, fixtures, extras, appbin, rundir):
             vals, secs, png, died, boot, extract = run_one(
                 fixture, args.mem, args.timeout, args.poll, workdir, bootimg,
                 keep, args.emu, extras=extras, out_kb=args.out_kb,
-                out_from=args.out_from, in_kb=args.in_kb, rsrc=args.rsrc)
+                out_from=args.out_from, in_kb=args.in_kb, rsrc=args.rsrc,
+                patch_in=args.patch_in)
             status = AT_STATUS.get(signed32(vals[1])) if vals else None
             if vals is None and died:
                 verdict, detail = "EMUDIED", (

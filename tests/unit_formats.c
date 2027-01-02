@@ -299,6 +299,71 @@ static void test_macbinary_unpadded(void)
     mb_unpadded_run(arc, len, 0, 0);
 }
 
+/* What the disk says of a file packed where it lies (UncOwn): SpaceSaver takes
+ * all of it, DiskDoubler all but the dates, which its
+ * header has, and the lock, which it never packs. */
+static void test_own_record(void)
+{
+    static const uint8_t ss[] = "SIT!DFD3\0\0\0\3\0\0\0\x54\0\0\0\x41";
+    UncOwn own;
+    uint8_t arc[84];
+    MemIO m;
+    UncIO io;
+    UncAlloc al;
+    UncSink sk = {0};
+    CapSink cap;
+    UncOptions opt;
+    const UncEntryInfo *e = &cap.info[0];
+    int dd, k, with;
+
+    test_make_alloc(&al);
+    memset(&own, 0, sizeof own);
+    own.made = 1000; own.changed = 2000; own.backup = 3000;
+    own.flags = 0x400C;                       /* a label, and a bit not taken */
+    own.locked = UNC_LOCK_YES;
+    for (k = 0; k < 16; k++) own.fx[k] = (uint8_t)(0x51 + k);
+    memcpy(own.comment, "Mine", 4);
+    own.comment_len = 4;
+    for (dd = 0; dd < 2; dd++)
+        for (with = 0; with < 2; with++) {
+            memset(arc, 0, sizeof arc);
+            if (dd) {
+                unc_put_u32be(arc, 0xABCD0054u);
+                unc_put_u32be(arc + 20, 500); unc_put_u32be(arc + 24, 400);
+                memcpy(arc + 32, "TEXTttxt\x21\x02\0\x50\0\x64", 14);
+            } else {
+                memcpy(arc, ss, 20);
+                memcpy(arc + 52, "TEXTttxt\x21\x02", 10);
+            }
+            memset(&opt, 0, sizeof opt);
+            opt.list_only = 1;
+            opt.own = with ? &own : NULL;
+            test_make_memio(&io, &m, arc, sizeof arc);
+            cap_make(&sk, &cap);
+            CHECK(unc_extract_as(dd ? UNC_FORMAT_DISKDOUBLER
+                                    : UNC_FORMAT_SPACESAVER,
+                                 &io, &sk, &al, NULL, &opt) == UNC_OK);
+            CHECK(cap.count == 1);
+            CHECK(e->finder_flags == (with ? 0x210C : 0x2102));
+            CHECK(e->locked == (with && !dd ? UNC_LOCK_YES : UNC_LOCK_UNKNOWN));
+            CHECK(e->backup_date == (with ? 3000u : 0u));
+            CHECK(e->comment_len == (with ? 4 : 0));
+            CHECK(!(e->meta & UNC_META_FXINFO) == !with);
+            if (dd) {
+                CHECK(e->mod_date != 2000 && e->create_date != 1000);
+                CHECK(e->finder_info[9] == (with ? 0x0C : 0x02));
+                CHECK(e->finder_info[11] == 0x50);
+            } else {
+                CHECK(e->mod_date == (with ? 2000u : 0u));
+                CHECK(e->create_date == (with ? 1000u : 0u));
+            }
+            if (with) {
+                CHECK(memcmp(e->finder_info + 16, own.fx, 16) == 0);
+                CHECK(memcmp(cap.ecomment[0], "Mine", 4) == 0);
+            }
+        }
+}
+
 static void test_macbinary_meta(void)
 {
     static const char cmt[] = "A comment after the resource fork.";
@@ -10756,6 +10821,7 @@ void run_format_tests(void)
     test_macbinary();
     test_macbinary_unpadded();
     test_macbinary_meta();
+    test_own_record();
     test_applesingle();
     test_sidecar();
     test_comment_cut();

@@ -643,6 +643,20 @@ typedef struct UncPasswordSource {
 /* Options                                                            */
 /* ------------------------------------------------------------------ */
 
+/* The catalog's record of the ARCHIVE itself, and its Get Info comment. Read
+ * for the formats whose program packs a file where it lies, SpaceSaver and
+ * DiskDoubler: what they do not store is still on the packed file, and is the
+ * original's, but for DiskDoubler's lock. Dates are the Mac's, wall clock; `locked` is UNC_LOCK_*; `fx` the
+ * 16 bytes of the extended Finder info. */
+typedef struct UncOwn {
+    uint32_t made, changed, backup;
+    uint16_t flags;
+    uint8_t  locked;
+    uint8_t  comment_len;
+    uint8_t  fx[16];
+    uint8_t  comment[200];
+} UncOwn;
+
 typedef struct UncOptions {
     /* If nonzero: parse containers and report entries via
      * begin_entry/end_entry, but decode/write no data.
@@ -720,13 +734,8 @@ typedef struct UncOptions {
      * resource fork there, as it was, with a 'ZIVH' resource beside what was
      * in it that says the rest (src/fmt_compressz.c). */
     UncIO *rsrc;
-    /* The ARCHIVE's own dates (Mac epoch, wall clock), Finder flags and lock
-     * (UNC_LOCK_*) in the catalog of the disk it is on; `made` 0 where the
-     * host does not know. Read for one format: SpaceSaver compresses a file
-     * where it is, so these are still the file's (src/fmt_spacesaver.c). */
-    uint32_t made, changed;
-    uint16_t flags;
-    uint8_t  locked;
+    /* What the disk says of the archive's own file, or NULL (UncOwn). */
+    const UncOwn *own;
 } UncOptions;
 
 /* Locate one resource in a raw resource fork. Returns UNC_OK and sets

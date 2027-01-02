@@ -117,7 +117,8 @@ def image_ids(img_text):
 # The images two method groups may both name. A plan asks one group, its
 # format's (mac/release_plan.inc.c, meth_images), so a shared image is kept
 # once; one shared by mistake is still refused.
-SHARED_METHODS = {"NUFXZ": {"NUFXZ", "ZIPOLD"}}     # ShrinkIt's, and zip 9, 12
+# ShrinkIt's, zip 9 and 12, and a shell archive's gzip and bzip2
+SHARED_METHODS = {"NUFXZ": {"NUFXZ", "ZIPOLD", "SHARPACK"}}
 
 
 def table_problems(img_text, fmts):

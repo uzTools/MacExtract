@@ -391,6 +391,9 @@ target_compile_options(MacExtract PRIVATE -mcpu=68000 -Os -Wno-multichar
                        # host tool can read off a System 7 disk
                        # (tools/vmac/hfscat.py, DECISIONS.md 2026-10-17).
                        $<$<BOOL:$ENV{UNC_AT_DTCOMMENT}>:-DUNC_AT_DTCOMMENT>
+                       # UNC_AT_OWNCOMMENT: gives the archive a comment first
+                       # (tools/vmac/metarun.py, OWN).
+                       $<$<BOOL:$ENV{UNC_AT_OWNCOMMENT}>:-DUNC_AT_OWNCOMMENT>
                        # UNC_AT_NODTREG: the control for an application's
                        # bundle registration (StampCat's DTBundle): skip it,
                        # and tools/vmac/finderpos.py must see a generic icon

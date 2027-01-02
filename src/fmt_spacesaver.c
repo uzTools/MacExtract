@@ -463,15 +463,13 @@ int unc_spacesaver_extract(UncCtx *c)
     e.type         = h.type;
     e.creator      = h.creator;
     e.finder_flags = h.finder_flags;
-    /* The header stores no date and no lock: the file was compressed where it
-     * was, and they are still on it, as is the label it has now, which may
-     * be newer than the header's (macextract.h, UncOptions.made). */
-    if (c->opt.made)
-        e.finder_flags = (uint16_t)((h.finder_flags & 0xFFF1u) |
-                                    (c->opt.flags & 0x000Eu));
-    e.create_date  = c->opt.made;
-    e.mod_date     = c->opt.changed;
-    e.locked       = c->opt.locked;
+    /* The header stores no date either: the file was compressed where it was,
+     * and all the rest is still on it (macextract.h, UncOwn). */
+    if (c->opt.own) {
+        e.create_date = c->opt.own->made;
+        e.mod_date    = c->opt.own->changed;
+    }
+    unc_entry_own(&e, c->opt.own);
     /* Which compressors the forks name, for the release that keeps the
      * image of methods 3 and 4 only where one does (mac/release_plan.inc.c). */
     e.method_data  = (uint8_t)(h.fork[0].method & 0x7Fu);

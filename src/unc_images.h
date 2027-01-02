@@ -321,7 +321,7 @@
                               "+ovl_rarcall.h") \
     IMAGE(CRYPTSES, 196, INFRA, "ovl_cryptses.c $B/ovl_forwards_gen.c !unc_crypt_ses.c " \
                                 "!fmt_rar_aes.c +unc_sha1.h") \
-    IMAGE(SHAR, 197, CONTAINER, "ovl_shar.c $B/ovl_forwards_gen.c !fmt_shar.c fmt_shar_cmd.c") \
+    IMAGE(SHAR, 197, CONTAINER, "ovl_shar.c $B/ovl_nufxcall.c $B/ovl_forwards_gen.c !fmt_shar.c fmt_shar_cmd.c") \
     IMAGE(SHIP, 198, CONTAINER, "ovl_ship.c $B/ovl_forwards_gen.c !fmt_ship.c")
 
 /* What each image calls of the shared images (the VECTOR rows above), by
@@ -354,6 +354,7 @@
     USES(SQP, UNC_SHARED(LZW)) \
     USES(YENC, UNC_SHARED(CRC32)) \
     USES(SHIP, UNC_SHARED(CRC32)) \
+    USES(SHAR, UNC_SHARED(LZW) | UNC_SHARED(CRC32)) \
     USES(NUFX, UNC_SHARED(LZW) | UNC_SHARED(CRCXM)) \
     USES(COMPRESSZ, UNC_SHARED(LZW)) \
     USES(SIT13, UNC_SHARED(BITIN) | UNC_SHARED(CANON)) \
@@ -529,7 +530,8 @@
     GROUP(SDLZ, COUNT) \
     GROUP(ARCPAK, COUNT) \
     GROUP(PACKITENC, COUNT_ONLY) \
-    GROUP(RARMETH, COUNT)
+    GROUP(RARMETH, COUNT) \
+    GROUP(SHARPACK, COUNT_ONLY)
 
 /* A mask is a bit per method in what a listing of the archive answers, and
  * its images come out in this order.
@@ -559,7 +561,10 @@
  *             7 and 9 packed by RAR 3 or 4, 11 and 13 by RAR 5, 8 and 9 and
  *             12 and 13 encrypted. Whether a RAR 3 member is PPMd's is said
  *             only inside it, so its image goes with the method's. An archive
- *             whose headers are encrypted lists nothing, and keeps all. */
+ *             whose headers are encrypted lists nothing, and keeps all.
+ *   SHARPACK  a shell archive's files packed by gzip and bzip2, numbered as
+ *             NUFXZ's. The destination dialog's count or nothing: a listing
+ *             of its own would read the whole archive once more. */
 #define UNC_METHOD_IMAGES(METHOD) \
     METHOD(SITMETH, SITDEC, 0x3FFFFL) \
     METHOD(SITMETH, SIT13, 0x2000L) \
@@ -577,6 +582,7 @@
     METHOD(RARMETH, RARPPM, 0x0280L) \
     METHOD(RARMETH, RAR5, 0x2800L) \
     METHOD(RARMETH, RARC3, 0x0300L) \
-    METHOD(RARMETH, RARC5, 0x3000L)
+    METHOD(RARMETH, RARC5, 0x3000L) \
+    METHOD(SHARPACK, NUFXZ, 0xC0L)
 
 #endif

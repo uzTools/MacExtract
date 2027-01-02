@@ -1,0 +1,30 @@
+{
+ "entries": [
+  {
+   "data_sha256": "39a0d7e0b64f3df4e3076485f373f8c5b5545bc8527ba5177bdacbf8100ef890",
+   "data_size": 2760,
+   "name": "by bzip2",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "39a0d7e0b64f3df4e3076485f373f8c5b5545bc8527ba5177bdacbf8100ef890",
+   "data_size": 2760,
+   "name": "by compress",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  },
+  {
+   "data_sha256": "39a0d7e0b64f3df4e3076485f373f8c5b5545bc8527ba5177bdacbf8100ef890",
+   "data_size": 2760,
+   "name": "by gzip",
+   "rsrc_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rsrc_size": 0
+  }
+ ],
+ "fixture": "synth-shar-packed.shar",
+ "format": "shell archive",
+ "oracle": "/bin/sh run on it in tools/sandbox.py, the files it left, which are the bytes that went in (tests/harness/run_shar.py)",
+ "sha256": "346b2649f6538507ae8c92c65cbd93dd7e521004badc78b230a8d08cea7ae11e",
+ "size": 1977
+}

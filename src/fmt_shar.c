@@ -54,6 +54,7 @@ typedef struct ShRun {
     UncForkOut out;
     uint32_t   base, done0;
     uint32_t   lat;            /* where the line in `line` began          */
+    uint32_t   packed;         /* of a file that is unpacked, before      */
     uint32_t   raw, norm;      /* bytes of the file: as they stand, and
                                 * with one a line end                     */
     int32_t    llen;
@@ -71,6 +72,13 @@ typedef struct ShRun {
     uint8_t    live;           /* the text holds a live $ or backquote    */
     uint8_t    uubad;
     uint8_t    miss, started, varok;
+    uint8_t    head[3], tail[8];            /* of what uudecode made      */
+    /* The bytes of a packed file, for its decoder to pull (sh_pull). */
+    const struct ShFile *pf;
+    const uint8_t *pp;
+    int32_t    pn;
+    int        perr;
+    uint8_t    pi, pin;        /* the piece; whether it is begun          */
     uint32_t   at[SH_CHUNKS];  /* the command line of each piece          */
     uint8_t    iobuf[UNC_IOBUF];
     uint8_t    obuf[UNC_IOBUF];
@@ -362,40 +370,59 @@ static int32_t sh_uu(ShRun *r, const uint8_t *p, int32_t len)
     return n;
 }
 
+/* The next line of a here-document as the file has it, at *at, counted in
+ * raw and norm: 2; or 1 at the end word, 0 when the archive ends first, or an
+ * error. */
+static int sh_step(ShRun *r, const uint8_t **at, int32_t *len)
+{
+    const uint8_t *p = r->line;
+    int32_t n, i;
+    int k = sh_piece(r, 0);
+    if (k != 1) return k;
+    n = r->llen;
+    if (r->hdash && r->sol)
+        while (n && *p == '\t') { p++; n--; }
+    if (r->sol && !r->more) {
+        for (i = 0; i < n && p[i] == r->term[i]; i++) ;
+        if (i == n && !r->term[i]) return 1;
+    }
+    if (!r->hquoted) {
+        int32_t cut = (int32_t)(p - r->line);
+        sh_expand(r);
+        n = r->llen - cut;
+        if (n < 0) n = 0;
+    }
+    if (r->sed == 1 && r->sol && n >= r->npre) {
+        for (i = 0; i < r->npre && (r->any || p[i] == r->pre[i]); i++) ;
+        if (i == r->npre) { p += i; n -= i; }
+    }
+    if (r->uu) {
+        n = sh_uu(r, p, n);
+        p = r->w;
+        r->neol = 0;
+        if (!r->raw && n > 2)
+            for (i = 0; i < 3; i++) r->head[i] = p[i];
+        if (n) {
+            for (i = 0; i + n < 8; i++) r->tail[i] = r->tail[i + n];
+            for (; i < 8; i++) r->tail[i] = p[n - 8 + i];
+        }
+    }
+    r->raw += (uint32_t)n + r->neol;
+    r->norm += (uint32_t)n + (r->neol != 0);
+    *at = p;
+    *len = n;
+    return 2;
+}
+
 /* The text of a here-document, from the line after its command to its end
- * word: counted in raw and norm, and with `write` written. Returns 1 at the
- * end word, 0 when the archive ends first, or an error. */
+ * word, and with `write` written. Returns as sh_step, but never 2. */
 static int sh_body(ShRun *r, int write)
 {
     for (;;) {
-        const uint8_t *p = r->line;
-        int32_t n, i;
-        int k = sh_piece(r, 0);
-        if (k != 1) return k;
-        n = r->llen;
-        if (r->hdash && r->sol)
-            while (n && *p == '\t') { p++; n--; }
-        if (r->sol && !r->more) {
-            for (i = 0; i < n && p[i] == r->term[i]; i++) ;
-            if (i == n && !r->term[i]) return 1;
-        }
-        if (!r->hquoted) {
-            int32_t cut = (int32_t)(p - r->line);
-            sh_expand(r);
-            n = r->llen - cut;
-            if (n < 0) n = 0;
-        }
-        if (r->sed == 1 && r->sol && n >= r->npre) {
-            for (i = 0; i < r->npre && (r->any || p[i] == r->pre[i]); i++) ;
-            if (i == r->npre) { p += i; n -= i; }
-        }
-        if (r->uu) {
-            n = sh_uu(r, p, n);
-            p = r->w;
-            r->neol = 0;
-        }
-        r->raw += (uint32_t)n + r->neol;
-        r->norm += (uint32_t)n + (r->neol != 0);
+        const uint8_t *p;
+        int32_t n;
+        int k = sh_step(r, &p, &n);
+        if (k != 2) return k;
         if (!write) continue;
         if (unc_fork_write(&r->out, p, (uint32_t)n) != UNC_OK ||
             (r->neol && unc_fork_write(&r->out, r->eol, r->neol) != UNC_OK))
@@ -458,9 +485,11 @@ typedef struct ShFile {
     uint32_t resume;           /* where the walk goes on                  */
     uint8_t  npart;            /* pieces in r->at                         */
     uint8_t  lock;
-    uint8_t  pack;             /* 1 gzip, 2 compress: kept packed         */
+    uint8_t  pack;             /* packed by gzip, compress, bzip2, xz: 1-4 */
+    uint8_t  open;             /* 1 to 3: unpacked here, by its magic      */
     uint8_t  cont;             /* it goes on in a part not seen yet       */
     uint8_t  uu;               /* a later line decodes it                 */
+    uint8_t  made;             /* uudecode made it, on its own line       */
     int      est;
 } ShFile;
 
@@ -518,10 +547,11 @@ static void sh_after(ShRun *r, const ShCmd *c, ShFile *f)
         sh_copy(r->name, last, SH_PATH);
     } else if (c->out && !c->outdyn && (c->in || n > 1) &&
                sh_same(sh_leaf(c->in ? c->in : last), sh_leaf(r->name))) {
-        int gz = unc_shar_eq(w[0], "gzip") || unc_shar_eq(w[0], "gunzip");
-        if ((gz || unc_shar_eq(w[0], "compress") ||
-             unc_shar_eq(w[0], "uncompress")) &&
-            sh_copy(r->name, c->out, SH_PATH)) f->pack = gz ? 1 : 2;
+        static const char *const tool[8] = { "gzip", "compress", "bzip2",
+            "xz", "gunzip", "uncompress", "bunzip2", "unxz" };
+        for (i = 0; i < 8 && !unc_shar_eq(w[0], tool[i]); i++) ;
+        if (i < 8 && sh_copy(r->name, c->out, SH_PATH))
+            f->pack = (uint8_t)((i & 3) + 1);
     } else {
         /* `echo File F is continued in part 2`, quoted whole, in pieces
          * or not at all. */
@@ -574,6 +604,7 @@ static int sh_decode(ShRun *r, ShFile *f)
     int k, i;
     if (!sh_copy(name, r->name, sizeof name)) return UNC_OK;
     r->raw = r->norm = 0;
+    r->head[0] = 0;
     for (i = 0; i < f->npart; i++) {
         k = sh_again(r, i);
         if (k != UNC_OK) return k;
@@ -606,9 +637,10 @@ static int sh_measure(ShRun *r, ShFile *f, uint32_t at, int text)
 
     f->want = SH_NONE;
     f->date = 0;
-    f->npart = f->lock = f->pack = f->cont = f->uu = 0;
+    f->npart = f->lock = f->pack = f->open = f->cont = f->uu = f->made = 0;
     f->est = UNC_OK;
     r->raw = r->norm = 0;
+    r->head[0] = 0;
     r->live = r->uubad = 0;
     if (text) {
         r->at[f->npart++] = at;
@@ -619,6 +651,7 @@ static int sh_measure(ShRun *r, ShFile *f, uint32_t at, int text)
         if (!k) f->est = UNC_ERR_TRUNCATED;
         if (r->uu && (r->uu != 3 || r->uubad))
             f->est = r->uubad ? UNC_ERR_CORRUPT : UNC_ERR_TRUNCATED;
+        f->made = r->uu;
     }
     f->resume = sh_tell(r);
 
@@ -682,10 +715,26 @@ static int sh_measure(ShRun *r, ShFile *f, uint32_t at, int text)
         k = sh_decode(r, f);
         if (k < 0) return k;
     }
+    /* `gzip -d` reads compress's files too. Neither magic: as it is. */
+    r->packed = r->raw;
+    if (f->pack == 3 && r->head[0] == 'B' && r->head[1] == 'Z' &&
+        r->head[2] == 'h') {
+        f->open = 3;
+        r->raw = r->norm = f->want;
+    } else if (f->pack && r->head[0] == 0x1F) {
+        if (f->pack == 1 && r->head[1] == 0x8B && r->head[2] == 8 &&
+            r->raw >= 18) {
+            f->open = 1;
+            r->raw = r->norm = unc_get_u32le(r->tail + 4);
+        } else if (r->head[1] == 0x9D) {
+            f->open = 2;                       /* no size but the script's */
+            r->raw = r->norm = f->want;
+        }
+    }
     if (f->est == UNC_OK) {
         if (f->cont) f->est = UNC_ERR_TRUNCATED;
         else if (r->live) f->est = UNC_ERR_UNSUPPORTED;
-        else if (f->want != SH_NONE && !f->pack && f->want != r->raw &&
+        else if (f->want != SH_NONE && (!f->pack || f->open) && f->want != r->raw &&
                  f->want != r->norm) f->est = UNC_ERR_CORRUPT;
     }
     return UNC_OK;
@@ -724,10 +773,11 @@ static int sh_begin(ShRun *r, const ShFile *f, int dir)
 {
     UncEntryInfo e;
     uint32_t n = sh_path(r, r->name);
-    if (f && f->pack && n + 4 < sizeof r->path) {  /* its own name, packed */
+    if (f && f->pack && !f->open && n + 5 < sizeof r->path) {  /* its own name, packed */
+        static const char ext[4][4] = { "gz", "Z", "bz2", "xz" };
+        const char *x = ext[f->pack - 1];
         r->path[n++] = '.';
-        if (f->pack == 1) { r->path[n++] = 'g'; r->path[n++] = 'z'; }
-        else r->path[n++] = 'Z';
+        while (*x) r->path[n++] = (uint8_t)*x++;
         r->path[n] = 0;
     }
     unc_entry_clear(&e);
@@ -737,11 +787,124 @@ static int sh_begin(ShRun *r, const ShFile *f, int dir)
     if (dir) {
         e.is_dir = 1;
     } else {
-        e.data_size = r->raw;
+        e.data_size = r->raw;      /* SH_NONE is UNC_SIZE_UNKNOWN */
+        /* As ShrinkIt's threads are numbered: what keeps its image. */
+        if (f->open) e.method_data = f->open == 1 ? 6 : f->open == 3 ? 7 : 0;
         e.mod_date = f->date;
         e.locked = f->lock;
     }
     return r->c->sink->begin_entry(r->c->sink->ctx, &e);
+}
+
+/* UncIO.read over what uudecode makes of the file's pieces. */
+static int32_t sh_pull(void *ctx, void *buf, int32_t len)
+{
+    ShRun *r = (ShRun *)ctx;
+    uint8_t *d = (uint8_t *)buf;
+    int32_t n = 0;
+
+    while (n < len) {
+        int k;
+        if (r->pn) {
+            r->pn--;
+            d[n++] = *r->pp++;
+            continue;
+        }
+        if (!r->pin) {
+            uint8_t uu = r->uu;
+            if (r->pi == r->pf->npart) break;
+            k = sh_again(r, r->pi);
+            if (k != UNC_OK) { r->perr = k; return -1; }
+            if (r->pf->uu) r->uu = uu;
+            r->pin = 1;
+        }
+        k = sh_step(r, &r->pp, &r->pn);
+        if (k < 0) { r->perr = k; return -1; }
+        if (k != 2) {
+            r->pn = 0;
+            r->pin = 0;
+            r->pi++;
+        }
+    }
+    return n;
+}
+
+static int sh_emit(void *ctx, const uint8_t *p, int32_t n)
+{
+    return unc_fork_write(&((ShRun *)ctx)->out, p, (uint32_t)n);
+}
+
+/* The file a script unpacks, unpacked. Source: reference/notes/rfc1952.txt
+ * for the gzip member; a `.Z`'s three bytes are src/fmt_compressz.c's. */
+static int sh_unpack(ShRun *r, const ShFile *f)
+{
+    static const uint8_t zhead[2] = { 0x78, 0x9C };  /* plain deflate */
+    UncAlloc *al = r->c->al;
+    uint32_t size = r->raw, packed = r->packed;
+    uint8_t crc[4], *buf = (uint8_t *)unc_alloc(al, 2u * UNC_IOBUF);
+    UncBufIn in;
+    UncIO io;
+    int i, err = UNC_OK;
+
+    if (!buf) return UNC_ERR_MEM;
+    for (i = 0; i < 4; i++) crc[i] = r->tail[i];
+    io.ctx = r;
+    io.read = sh_pull;
+    io.seek = 0;
+    io.tell = io.size = 0;
+    r->pf = f;
+    r->pn = 0;
+    r->pi = r->pin = 0;
+    r->perr = UNC_OK;
+    r->uu = 1;
+    r->out.crc32 = 0xFFFFFFFFu;
+    unc_bufin_init(&in, &io, NULL, buf, UNC_IOBUF);
+    if (f->open == 1) {
+        int flg = 0;
+        for (i = 0; i < 10; i++) {
+            int b = unc_bufin_next(&in);
+            if (i == 3) flg = b;
+        }
+        if (flg & 4) {
+            i = unc_bufin_next(&in);
+            i |= unc_bufin_next(&in) << 8;
+            while (i-- > 0) unc_bufin_next(&in);
+        }
+        for (i = 8; i <= 16; i <<= 1)                /* name, comment */
+            if (flg & i) while (unc_bufin_next(&in) > 0) ;
+        if (flg & 2) { unc_bufin_next(&in); unc_bufin_next(&in); }
+        err = in.err != UNC_OK ? in.err
+            : unc_nufx_inflate(&in, al, zhead, size, sh_emit, r,
+                               buf + UNC_IOBUF, UNC_IOBUF);
+    } else if (f->open == 3) {
+        err = unc_bz2_decode(&in, al, size, sh_emit, r, buf + UNC_IOBUF,
+                             UNC_IOBUF);
+    } else {
+        UncLzw z;
+        int flg;
+        unc_bufin_next(&in);
+        unc_bufin_next(&in);
+        flg = unc_bufin_next(&in);
+        err = unc_lzw_init(&z, al, &in, flg & 0x1F, flg & 0x80, packed - 3u);
+        if (err == UNC_OK) {
+            while (err == UNC_OK) {
+                int32_t n = unc_lzw_read(&z, buf + UNC_IOBUF, UNC_IOBUF);
+                if (n == 0) break;
+                err = n < 0 ? (int)n : sh_emit(r, buf + UNC_IOBUF, n);
+            }
+            unc_lzw_free(&z, al);
+        }
+    }
+    if (err == UNC_OK) err = unc_fork_flush(&r->out);
+    if (err == UNC_OK) {
+        if (f->open == 1 && ~r->out.crc32 != unc_get_u32le(crc))
+            err = UNC_ERR_CRC;
+        if (f->open != 1 && size != SH_NONE && r->out.written != size)
+            err = UNC_ERR_CORRUPT;
+    }
+    if (r->perr != UNC_OK) err = r->perr;
+    unc_free(al, buf);
+    return err;
 }
 
 static int sh_file(ShRun *r, uint32_t at, int text)
@@ -751,8 +914,10 @@ static int sh_file(ShRun *r, uint32_t at, int text)
     int sret, i, err = sh_measure(r, &f, at, text);
 
     if (err != UNC_OK) return err;
-    /* No `begin` line, or the script's own file and nothing made of it. */
-    if (!r->name[0] || (text && !f.uu && sh_private(r->name)))
+    /* No `begin` line, or the script's own file and nothing made of it; but
+     * one that came through uudecode is somebody's, packed in a way not
+     * known here, and is given as it is. */
+    if (!r->name[0] || (text && !f.uu && !f.made && sh_private(r->name)))
         return sh_seek(r, f.resume);
     sret = sh_begin(r, &f, 0);
     if (sret < 0) return UNC_ERR_SINK;
@@ -761,8 +926,12 @@ static int sh_file(ShRun *r, uint32_t at, int text)
         uint8_t uu = 1;
         if (!c->opt.list_only && est != UNC_ERR_UNSUPPORTED) {
             unc_fork_out(&r->out, c, UNC_FORK_DATA, !c->opt.test_only,
-                         UNC_CK_NONE, r->obuf, UNC_IOBUF);
-            for (i = 0; i < f.npart && !unc_fatal(est); i++) {
+                         f.open == 1 ? UNC_CK_CRC32 : UNC_CK_NONE, r->obuf,
+                         UNC_IOBUF);
+            if (f.open) {
+                int k = sh_unpack(r, &f);
+                if (est == UNC_OK || unc_fatal(k)) est = k;
+            } else for (i = 0; i < f.npart && !unc_fatal(est); i++) {
                 int k = sh_again(r, i);
                 if (k == UNC_OK) {
                     if (f.uu) r->uu = uu;

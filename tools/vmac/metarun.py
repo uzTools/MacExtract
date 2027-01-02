@@ -9,7 +9,9 @@ Extracts `synth-as-meta.as`, `synth-sqp-meta.pkg`, `nested.pkg` (made
 per run: A/x, A/B/y, A/z with a date on each folder), `synth-macosx.zip`
 (Mac OS X's sidecars, tools/synth_macosx.py) and `synth-macosx-spot.zip`
 (their Spotlight comments, folded into MacRoman) and a MacZip archive
-(tools/synth_maczip.py, made per run) with the autotest
+(tools/synth_maczip.py, made per run), and a SpaceSaver and a DiskDoubler
+file whose own catalog record states every field (`OWN`; in a run of their own),
+with the autotest
 build and `-D UNC_AT_DTCOMMENT` (tools/vmac/run.py, or sys30.py for the
 System 3.0 tier), keeps the disks, and reads back what the shell wrote:
 
@@ -65,6 +67,18 @@ import synth_maczip                                             # noqa: E402
 EPOCH_2000 = 0xB492F400
 FIX = ("synth-as-meta.as", "synth-sqp-meta.pkg", "nested.pkg",
        "synth-macosx.zip", "synth-macosx-spot.zip", "maczip.zip")
+# Packed where they lie: what they do not store is on their own catalog record
+# and in the Desktop database (src/unc_internal.h, unc_entry_own). A run of
+# their own: run.py writes the record, the autotest the comment.
+OWN = (os.path.expanduser("~/.cache/macextract/vmac/specimens/spacesaver/"
+                          "v2m1-SmallWindow-8cd5fc.ss"),
+       os.path.join(REPO, "fixtures", "ddtf-dd377ad-Test_Text"))
+OWN_MADE, OWN_CHANGED, OWN_BACKUP = 2650000000, 2660000000, 2670000000
+OWN_FX = bytes(range(0x51, 0x61))
+OWN_RECORD = ["2=01", "12=0006", "14=00500064",
+              "44=%08x%08x%08x" % (OWN_MADE, OWN_CHANGED, OWN_BACKUP),
+              "56=" + OWN_FX.hex()]
+OWN_COMMENT = b"The packed file's own."
 # `nested.pkg` is generated per run into .tmp/ (nested_items): files
 # written into a folder after one of its subfolders, A/x, A/B/y, A/z, with
 # a date on each folder (DECISIONS.md 2026-10-17, *the date held once per
@@ -199,6 +213,16 @@ def expected(seven=False):
             g["locked"] = int(i.locked)
         e[i.name.decode("ascii").rstrip("/").replace("/", ":")] = g
     exp["maczip.zip"] = e
+    # A file packed where it lies: type, creator and flags are its header's
+    # (and DiskDoubler's dates), the rest the packed file's own.
+    own = dict(fxinfo=shell_fxinfo(OWN_FX).hex(), bk=OWN_BACKUP,
+               comment=OWN_COMMENT)
+    exp[OWN[0]] = {"archive.sit": dict(
+        own, finfo=(b"TEXTMPS \0\6" + bytes(6)).hex(), locked=1,
+        cr=OWN_MADE, md=OWN_CHANGED)}
+    exp[OWN[1]] = {"archive": dict(
+        own, finfo=(b"TEXTttxt\1\6" + bytes(6)).hex(), locked=0,
+        cr=0xE0033F23, md=0xE0033F23)}
     exp["nested.pkg"] = {"A": dict(cr=0xB0000000, md=0xB0000001),
                          "A:B": dict(cr=0xB0000010, md=0xB0000002),
                          "A:x": dict(locked=0), "A:B:y": dict(locked=0),
@@ -229,7 +253,7 @@ def expected(seven=False):
             for w in fixture.values():
                 if w.get("locked") == 1 and "fxinfo" in w:
                     b = bytearray(bytes.fromhex(w["fxinfo"]))
-                    b[9] = 0x70
+                    b[9] |= 0x70            # or'd in: 0x01 became 0x71
                     w["fxinfo"] = bytes(b).hex()
     return exp
 
@@ -281,19 +305,19 @@ def read_trailer(indsk):
     return vperr, attrib, dterr, recs
 
 
-def check(rundir, seven=False):
+def check(rundir, seven=False, fixtures=FIX):
     exp = expected(seven)
     bad, n = [], 0
     dirs = sorted(glob.glob(os.path.join(rundir, "fixture-*")))
-    if len(dirs) != len(FIX):
+    if len(dirs) != len(fixtures):
         return ["%d fixture directories in %s, wanted %d"
-                % (len(dirs), rundir, len(FIX))], 0
+                % (len(dirs), rundir, len(fixtures))], 0
     for d in dirs:
         img = open(os.path.join(d, "out.dsk"), "rb").read()
         got = {r["rel"]: r for r in hfscat.records(img)}
         # Which fixture this directory ran: the one whose first expected
         # path is on its disk (the directories' names are random).
-        fx = next((f for f in FIX if next(iter(exp[f])) in got), None)
+        fx = next((f for f in fixtures if next(iter(exp[f])) in got), None)
         if fx is None:
             bad.append("%s: holds neither fixture's output" % d)
             continue
@@ -502,6 +526,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", metavar="RUNDIR")
+    ap.add_argument("--own", action="store_true",
+                    help="only the two files packed where they lie (OWN)")
     ap.add_argument("--system", default="System6.hfv")
     ap.add_argument("--sys30", action="store_true",
                     help="the System 3.0 tier (tools/vmac/sys30.py)")
@@ -521,25 +547,40 @@ def main():
         return grade_expander(a.check_expander, cases, len(cases))
     if a.expander:
         return run_expander(a)
-    rundir = a.check
-    if not rundir:
+    seven = not a.sys30 and a.system == "Sys7.img"
+    if a.check:
+        runs = [(a.check, OWN if a.own else FIX)]
+    else:
+        runs = []
         drv = (["sys30.py", "--mem", a.mem] if a.sys30
                else ["run.py", "--mem", a.mem, "--system", a.system])
         cmd = [sys.executable, os.path.join(HERE, drv[0])] + drv[1:] + [
             "-D", "UNC_AT_DTCOMMENT", "--keep-disks"] + (
             [] if a.sys30 else ["--expect"]) + (
-            ["--out-kb", str(a.out_kb)] if a.out_kb else []) + [
-            fixture_path(f) for f in FIX]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        sys.stdout.write(r.stdout)
-        kept = [l.split("disks kept in ")[1].strip()
-                for l in r.stdout.splitlines() if "disks kept in " in l]
-        if not kept:
-            print("metarun: the run kept no disks")
-            return 1
-        rundir = os.path.dirname(kept[0])
-    seven = not a.sys30 and a.system == "Sys7.img"
-    bad, n = check(rundir, seven)
+            ["--out-kb", str(a.out_kb)] if a.out_kb else [])
+        own = ["-D", "UNC_AT_OWNCOMMENT"] + (
+            ["--in-kb", str(a.out_kb)] if a.out_kb else []) + [
+            "--patch-in=" + x for x in OWN_RECORD] + list(OWN)
+        for files, args in ((FIX, [fixture_path(f) for f in FIX]), (OWN, own)):
+            # sys30.py stages its own disks; and a machine may lack the specimen.
+            if files is OWN and (a.sys30 or not os.path.exists(OWN[0])):
+                print("metarun: the files packed in place were NOT run")
+                continue
+            if files is FIX and a.own:
+                continue
+            r = subprocess.run(cmd + args, capture_output=True, text=True)
+            sys.stdout.write(r.stdout)
+            kept = [l.split("disks kept in ")[1].strip()
+                    for l in r.stdout.splitlines() if "disks kept in " in l]
+            if not kept:
+                print("metarun: the run kept no disks", r.stderr[-400:])
+                return 1
+            runs.append((os.path.dirname(kept[0]), files))
+    bad, n = [], 0
+    for rundir, files in runs:
+        b, k = check(rundir, seven, files)
+        bad += b
+        n += k
     for b in bad:
         print("metarun: FAIL %s" % b)
     print("metarun: %d value(s) read back, %s" % (

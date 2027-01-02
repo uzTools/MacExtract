@@ -1174,6 +1174,7 @@ preferences file. The program is inside `derived-SplitsVille_1.0.1__.sit`
 | synth-os9-mime.mim | 394ebaa16ef4a21a972f69bfdde73ef3a44038b72041c6742413b2d12ffcefd6 | 1248 | synthetic:tools/synth_os9.py --kind mime |
 | synth-os9-rar.rar | 0f3a316838cf548420de828977df1bfa5fe20a667a05446aaab7d0251c8401ad | 71 | synthetic:tools/synth_os9.py --kind rar |
 | synth-os9-shar.shar | c22657e8e165a99a388b47ae52d9b65230bb90207c17356fb7e6d0a9213354f8 | 2186 | synthetic:tools/synth_os9.py --kind shar |
+| synth-shar-packed.shar | 346b2649f6538507ae8c92c65cbd93dd7e521004badc78b230a8d08cea7ae11e | 1977 | synthetic:tools/synth_os9.py --kind sharz |
 | synth-os9-ship.ship | 20932db390c2d0a744daaaa581180e58df5c25937661581cf6b1b690b937eced | 9827 | synthetic:tools/synth_os9.py --kind ship |
 | synth-os9-yenc.yenc | 4ca78471d22e49e299c5127cd41f1b21f66a64168540430314ff52f311964a6a | 1382 | synthetic:tools/synth_os9.py --kind yenc |
 | synth-packit-1.pit | 97e30f742867f12346937fae54cb9b274328602a5a9ee6801810e5e004183879 | 3385 | synthetic:tools/synth_pit.py --seed 1 |

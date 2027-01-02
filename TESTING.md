@@ -1787,10 +1787,13 @@ article may not.
 The grader is a shell. Each archive is run by `/bin/sh` in `tools/sandbox.py`'s
 box, and what it leaves is compared with what `macextract x` makes, name for
 name and byte for byte: archives written there for each form the reader knows,
-with LF, CR and CR LF; GNU shar 4.15.2's, written on the spot in ten ways and
-in joined parts; and 605 found ones. Refused: a wrong size, no end word, a live
+with LF, CR and CR LF; GNU shar 4.15.2's, written on the spot in fifteen ways,
+five of them packed (gzip, bzip2, xz), and in joined parts; and 605 found ones. Refused: a wrong size, no end word, a live
 `$`, a script not read, a file begun or ended in another part. Not claimed:
-`configure`, `config.guess`, prose. Shown to fail: `--selfcheck`.
+`configure`, `config.guess`, prose. A file packed by gzip, compress and bzip2 has
+one bit changed in each byte in turn, and is read or refused as the tool itself
+does: that heard a checksum begun from the wrong value. Shown to fail:
+`--selfcheck`.
 
 - **The found archives** are `~/.cache/macextract/discmaster/shar/files`, by
   SHA-256, with `manifest.tsv` for where each is from: `tools/scan_discmaster.py
@@ -1801,8 +1804,8 @@ in joined parts; and 605 found ones. Refused: a wrong size, no end word, a live
   listing: cshar's later parts fail without them. So a wrong folder name of ours
   is seen only in an archive that makes its own.
 - **Fuzzed by hand**, not in `ci.sh`: 21,000 archives with lines moved, cut and
-  doubled and shell tokens put in, under the sanitizers, none failing. Running
-  the probe over every file on the machine found what that had not: a read one
+  doubled and shell tokens put in, under the sanitizers, none failing; and 9,000 whose files are
+  packed (2027-01-02). Running the probe over every file on the machine found what that had not: a read one
   byte before a line that starts `1<<`.
 
 ## MacCompress's `.Z` (`tests/harness/run_zivh.py`, in `ci.sh`)
@@ -5168,7 +5171,7 @@ short-circuited and subtract — the instrument sees only the total.
   instructions use `tools/m68kprof.py`; for real cost, the tick probe on an
   emulated Mac.
 - **The Macintosh's own I/O** (stdio is not the File Manager).
-- **Any file it is not handed**: the corpus is 1,170 files, and the
+- **Any file it is not handed**: the corpus is 1,171 files, and the
   population that matters for REJECTION cost is non-archives —
   `reference/`, this repository's trees, the specimen cache; 8,364 were
   swept on 2026-10-05 (BLOCKERS.md, *Withdrawn claims*).

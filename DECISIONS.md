@@ -790,6 +790,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-01 (bzip2) — `.bz2` is read, 2026-10-18 reversed for it; the decoder takes what memory there is; randomised blocks; helpers for Easy-BZ and MacBzip2
 - 2027-01-01 (the fork beside the stream) — a `.Z` MacCompress wrote gives its file back whole; everything a Macintosh can use is restored, by rule; `foo~1` is `foo` again; ship's `part0001` sets
 - 2027-01-01 (the places inside the folder) — loose items keep their stored positions in the folder made around them, and a single file never does; what SpaceSaver leaves on the file is read there; ShrinkIt's and The Parer's fields
+- 2027-01-02 (the file its script unpacks) — a shell archive's gzip, compress and bzip2 files come out unpacked; two kinds of file had been left out with nothing said
 
 ---
 
@@ -32630,19 +32631,50 @@ lands in the user's own folder, not for what lands in the one made here.
 - **No format here stores a window for its root**: a folder's window is that of a
   folder in the archive.
 - **SpaceSaver**: the packed file is the original, in its place, so its dates,
-  lock and label are in its own catalog record, which the application reads for
-  this one format (`OwnDates`). The label is the record's and not the header's: it
-  may have been changed since.
+  lock and label are in its own catalog record, which the application reads
+  (`OwnInfo`; `UncOwn`), and the backup date, `FXInfo` and comment with them. The
+  label is the record's and not the header's: it may have been changed since.
+- **DiskDoubler's single files** are packed where they lie too, and get the same but
+  for the dates, which the header has, and the lock: DiskDoubler refuses a locked
+  file both ways, so a lock on a packed file was never the original's. That it
+  would be was the first assumption here.
 - **ShrinkIt**: the lock, the whole Finder record and the comment. Files from an HFS
   disk had lost their type and creator too: NufxLib.h numbers HFS 5 and MFS 6, GS/OS
   and CiderPress II HFS 6, and the reader had followed NufxLib.h. Both are taken.
 - **The Parer**: the whole `FInfo` is stored and its own program puts back ten bytes
   of it. The position is stated, by the rule.
-- **Price**: resident CODE +192 B, A5 0; the ShrinkIt image +316 B, SpaceSaver's
-  +42; the bundle +328. No tier moves.
+- **Price**: resident CODE +328 B, A5 +24 (192 of it, and no A5, before the files
+  packed in place were read whole); the ShrinkIt image +316 B, SpaceSaver's +124,
+  DiskDoubler's +92. No tier moves.
 
 **Checked** on the emulated Mac: `ddtf-dd377ddb.dd`, seven loose files, seven
 positions as stored, the folder's record all zero; `made-parer-library.mtl`, its
 three too; `NPWritersKit.zip` and `made-parer-both.mti`, one file each with a
 position, (-1, -1) and no folder; a SpaceSaver file,
-locked, labelled, with 1987's and 1988's dates, whole.
+locked, labelled, with 1987's and 1988's dates, whole. And `metarun.py --own`, on
+System 7.0.1 and 6.0.8: a SpaceSaver and a DiskDoubler file with a value in every
+field of its own record, 14 values of 14 on each, the comment where there is a
+Desktop Manager.
+
+## 2027-01-02 (the file its script unpacks) — a shell archive's gzip, compress and bzip2 files come out unpacked; two kinds of file had been left out with nothing said
+
+**Asked** by the maintainer, as a loose end: `F.gz` inside a shell archive had to
+be opened in turn. 1 of the 605 found archives has any, by `compress`.
+
+- **A fault of 2027-01-01's**: GNU shar 4.15's `-C bzip2` and `-C xz` gave **no file
+  at all, and no error**. The packed file is the script's own work file, those are
+  passed over, and the line that unpacks it named a tool the reader did not know.
+  The harness ran GNU shar ten ways, none of them packed. Now what `uudecode` made
+  is never passed over: a tool nobody knows leaves the file as it is.
+- **The packed bytes' magic decides**, not the command: `gzip -d` reads compress's
+  files too.
+- **The decoders are ShrinkIt's**, in the image it shares with zip (gzip, bzip2),
+  and the shared LZW: no second copy. The reader hands them a stream that decodes
+  the uuencoded lines as it is read.
+- **GNU shar quotes no blank in its `begin` line**, so its own script fails on a
+  packed file whose name has one. It is read here.
+- **No listing is made for it.** The release keeps the gzip and bzip2 images unless
+  the destination dialog's count says no file needs them (group `SHARPACK`,
+  `COUNT_ONLY`): a listing of its own would read the whole archive once more.
+- **Price**: resident 0; the shell archives' image 9,280 -> 10,788 B; the bundle
+  about +1 KB. xz is not read: no decoder, and no found archive has one.

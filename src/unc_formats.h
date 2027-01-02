@@ -140,7 +140,7 @@
     FORMAT(UNC_FORMAT_YENC, "yEnc", ENVELOPE, unc_yenc_extract, \
            RUN(OVL_ID_YENC, OVL_YENC_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_SHAR, "shell archive", FILE, unc_shar_extract, \
-           RUN(OVL_ID_SHAR, OVL_SHAR_EXTRACT, 0), KEEP(0), NOJOIN) \
+           RUN(OVL_ID_SHAR, OVL_SHAR_EXTRACT, 0), KEEPG(0, SHARPACK), NOJOIN) \
     FORMAT(UNC_FORMAT_SHIP, "ship", ENVELOPE, unc_ship_extract, \
            RUN(OVL_ID_SHIP, OVL_SHIP_EXTRACT, 0), KEEP(KEEP_PEEK), NOJOIN) \
     FORMAT(UNC_FORMAT_BASE64, "base64", ENVELOPE, unc_b64_extract, \

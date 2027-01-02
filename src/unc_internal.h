@@ -765,6 +765,28 @@ uint32_t unc_crc32(uint32_t crc, const uint8_t *buf, int32_t len);
 /* ------------------------------------------------------------------ */
 
 void unc_entry_clear(UncEntryInfo *e);
+
+/* What a packed file's own record still holds of the original (UncOwn), for a
+ * format that stores none of it. Here and not in unc_util.c: two images use
+ * it, and the resident code would pay. */
+static inline void unc_entry_own(UncEntryInfo *e, const UncOwn *w)
+{
+    int i;
+    if (!w) return;
+    e->backup_date = w->backup;
+    e->locked = w->locked;
+    for (i = 0; i < 16; i++) e->finder_info[16 + i] = w->fx[i];
+    e->meta |= UNC_META_FXINFO | UNC_META_BACKUP;
+    /* The label may have been changed since. */
+    e->finder_flags = (uint16_t)((e->finder_flags & 0xFFF1u) |
+                                 (w->flags & 0x000Eu));
+    if (e->meta & UNC_META_FINFO)
+        e->finder_info[9] = (uint8_t)e->finder_flags;
+    if (w->comment_len) {
+        e->comment = w->comment;
+        e->comment_len = w->comment_len;
+    }
+}
 int  unc_entry_set_name(UncEntryInfo *e, const uint8_t *name, uint32_t len);
 
 /* Set e->name to an already-formed '/'-separated path verbatim (no

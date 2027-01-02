@@ -10,6 +10,8 @@ has assigned: +42..47 and +58..77. This asks DiskDoubler itself, twice.
     ddmeta.py --reader     expand two copies of that file, one with the
                            header's unassigned bytes overwritten by other
                            sentinels; report what the expanded files got
+    ddmeta.py --locked     compress a file that is locked, and expand a
+                           packed one that is; report both records
     ddmeta.py --show FILE  the header's unassigned bytes, no emulator
 
 A sentinel is a value that names where it was put: FXInfo is written as
@@ -199,17 +201,63 @@ def reader():
     return 0
 
 
+def locked():
+    """A locked file to compress, and a locked packed one to expand."""
+    w = json.load(open(os.path.join(OUT, "writer.json")))
+    work = D.R.work_tmp("ddmeta-")
+    apps = D.extract_app(work)
+    bins = []
+    for name, t, c, d, r in (
+            (D.SUBJECT_NAME, "TEXT", "ttxt", D.SUBJECT_DATA, D.make_rsrc()),
+            ("Control", w["type"], w["creator"], bytes.fromhex(w["data"]),
+             bytes.fromhex(w["rsrc"]))):
+        p = os.path.join(work, name + ".bin")
+        open(p, "wb").write(macbinary(name, t, c, d, r))
+        bins.append(p)
+    img = os.path.join(work, "ddlock.img")
+    D.make_volume(img, VOL.decode(), apps + bins)
+    paths = [(VOL, D.SUBJECT_NAME.encode()), (VOL, b"Control")]
+    for path in paths:
+        flags = records(img)[path]["rec"][2] | 1
+        hfscat.patch(img, path, 2, bytes([flags]))
+        hfscat.patch(img, path, 52, SENT_BK)
+        assert records(img)[path]["rec"][2] & 1, "the lock did not take"
+
+    def steps(s):
+        for key, y, name in (("s", D.DD_COMPRESS_Y, "compress"),
+                             ("c", DD_EXPAND_Y, "expand")):
+            s.mac.key(key)
+            s.shot(name + "-selected", wait=3.0)
+            s.menu(D.DD_MENU_X, y, "pick-" + name)
+            s.shot(name + "-running", wait=45.0)
+            s.mac.key("Return")
+            s.shot(name + "-done", wait=10.0)
+
+    boot_and(img, "locked", steps)
+    recs, files = records(img), D.volume_files(img)
+    for path in paths:
+        r = recs.get(path)
+        t, c, d, _ = files.get(path[1:], ("?", "?", b"", b""))
+        print("ddmeta: %-8s %s/%s %s  locked %s bkdat %s" % (
+            path[1].decode(), t, c, "packed" if D.header(d) else "plain",
+            r and r["rec"][2] & 1, r and r["rec"][52:56].hex()))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--writer", action="store_true")
     p.add_argument("--reader", action="store_true")
+    p.add_argument("--locked", action="store_true")
     p.add_argument("--show", nargs="*")
     a = p.parse_args()
     if a.writer:
         return writer()
     if a.reader:
         return reader()
+    if a.locked:
+        return locked()
     for f in a.show or []:
         h = open(f, "rb").read(84)
         print(os.path.basename(f), header_gaps(h))

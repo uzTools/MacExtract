@@ -193,6 +193,8 @@ CLASSES = {
     "read": ["unc_segment.c:seg_read", "unc_peek.c:pw_read",
              # RAR's packed bytes, one stream across a set's parts
              "fmt_rar.c:rar_pull",
+             # what uudecode makes of a shell archive's packed file
+             "fmt_shar.c:sh_pull",
              "unc_peek.c:ph_read", SH + "macextract_mac.c:fio_read"],
     "seek": ["unc_segment.c:seg_seek", "unc_peek.c:pw_seek",
              "unc_peek.c:ph_seek", SH + "macextract_mac.c:fio_seek"],
@@ -260,7 +262,8 @@ CLASSES = {
     # callbacks a decoder hands a codec
     "emit": ["fmt_exo.c:exo_emit", "fmt_exo.c:zip_emit", "fmt_exo.c:zip_put",
              "fmt_exo.c:zip_attr_emit", "fmt_exo.c:zip_new_emit",
-             "fmt_nufx.c:nf_emit", "fmt_bzip2.c:bzf_emit"],
+             "fmt_nufx.c:nf_emit", "fmt_bzip2.c:bzf_emit",
+             "fmt_shar.c:sh_emit"],
     "put": ["fmt_lzh.c:lzh_put_run", "fmt_sitdec.c:sit_put_run",
             "fmt_arc.c:arc_trim_put"],
     "rd": ["fmt_exo.c:zip_scan_read", "zs_io_read_at",
@@ -275,7 +278,7 @@ for _op in ("read", "seek", "tell", "size"):
 # the envelope peek's window wrap an UncIO, MIME's relay wraps the
 # progress callback. A path never has one under itself (bit per file).
 WRAPPERS = {"unc_segment.c": 1, "unc_peek.c": 2, "fmt_mime.c": 4,
-            "fmt_rar.c": 4096}
+            "fmt_rar.c": 4096, "fmt_shar.c": 32768}
 WRAPPED = ("read", "seek", "tell", "size", "tick", "seek_part", "skip",
            "part_size", "write")
 # Which callbacks a path can meet depends on how it got there, and these
@@ -306,6 +309,7 @@ JOINSET, MIMESET, ADDRSET, PEEKSET, CRYPTSET, MIMEWALK, REOPEN, PROBE = \
     8, 16, 32, 64, 128, 256, 512, 1024
 ENVSET = 2048
 RARSET = 8192
+SHARSET = 16384
 ANYSET = JOINSET | MIMESET | ADDRSET
 EDGE_RULES = [
     ("scheme.extract", None, None, None, r"^unc_mime_extract$",
@@ -316,6 +320,9 @@ EDGE_RULES = [
     # marker reads through the caller's own
     (None, None, None, None, r"^unc_rar_extract$", RARSET, 0, 0),
     ("read", None, None, "fmt_rar.c", r"^rar_pull$", 0, RARSET, 0),
+    # so for a shell archive's
+    (None, None, None, None, r"^unc_shar_extract$", SHARSET, 0, 0),
+    ("read", None, None, "fmt_shar.c", r"^sh_pull$", 0, SHARSET, 0),
     ("write", None, None, "fmt_rar.c", r"^rar_hashed$", 0, RARSET, 0),
     ("rd", None, None, "fmt_rar.c", r"^rar_get$", 0, RARSET, 0),
     ("rd", None, None, "fmt_rar_probe.c", r"^rar_probe_read$", 0, 0, RARSET),

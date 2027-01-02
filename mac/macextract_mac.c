@@ -4148,21 +4148,42 @@ static int LoadMKey(short vol, long dir, ConstStr255Param name,
 
 #endif /* !UNC_MAC_AUTOTEST */
 
-/* What the catalog says of the archive's own file (UncOptions.made). */
-__attribute__((noinline)) static void OwnDates(UncOptions *opt, short vol,
-                                               long dir, ConstStr255Param name)
+/* What the disk says of the archive's own file, or NULL: a block the run
+ * gives back. */
+__attribute__((noinline)) static UncOwn *OwnInfo(short vol, long dir,
+                                                 ConstStr255Param name)
 {
-    CInfoPBRec pb;
+    union { CInfoPBRec c; DTPBRec d; } u;
+    UncOwn *w = (UncOwn *)NewPtr((long)sizeof *w);
     long z;
-    for (z = 0; z < (long)sizeof pb; z++) ((char *)&pb)[z] = 0;
-    pb.hFileInfo.ioNamePtr = (StringPtr)name;
-    pb.hFileInfo.ioVRefNum = vol;
-    pb.hFileInfo.ioDirID = dir;
-    if (PBGetCatInfoSync(&pb) != noErr) return;
-    opt->made = pb.hFileInfo.ioFlCrDat;
-    opt->changed = pb.hFileInfo.ioFlMdDat;
-    opt->flags = pb.hFileInfo.ioFlFndrInfo.fdFlags;
-    opt->locked = pb.hFileInfo.ioFlAttrib & 1 ? UNC_LOCK_YES : UNC_LOCK_NO;
+    if (!w) return NULL;
+    for (z = 0; z < (long)sizeof u; z++) ((char *)&u)[z] = 0;
+    u.c.hFileInfo.ioNamePtr = (StringPtr)name;
+    u.c.hFileInfo.ioVRefNum = vol;
+    u.c.hFileInfo.ioDirID = dir;
+    if (PBGetCatInfoSync(&u.c) != noErr) {
+        DisposePtr((Ptr)w);
+        return NULL;
+    }
+    w->made = u.c.hFileInfo.ioFlCrDat;
+    w->changed = u.c.hFileInfo.ioFlMdDat;
+    w->backup = u.c.hFileInfo.ioFlBkDat;
+    w->flags = u.c.hFileInfo.ioFlFndrInfo.fdFlags;
+    w->locked = u.c.hFileInfo.ioFlAttrib & 1 ? UNC_LOCK_YES : UNC_LOCK_NO;
+    BlockMoveData(&u.c.hFileInfo.ioFlXFndrInfo, w->fx, 16);
+    /* The comment, where the volume has a Desktop Manager (StampCat). */
+    w->comment_len = 0;
+    for (z = 0; z < (long)sizeof u; z++) ((char *)&u)[z] = 0;
+    u.d.ioVRefNum = vol;
+    if (PBDTGetPath(&u.d) == noErr) {
+        u.d.ioNamePtr = (StringPtr)name;
+        u.d.ioDirID = dir;
+        u.d.ioDTBuffer = (Ptr)w->comment;
+        u.d.ioDTReqCount = sizeof w->comment;
+        if (PBDTGetCommentSync(&u.d) == noErr)
+            w->comment_len = (uint8_t)u.d.ioDTActCount;
+    }
+    return w;
 }
 
 /* `origVol`/`origDir` is the folder the USER's file came from, which is
@@ -4725,9 +4746,10 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.password_len = 0;
     opt.ask = NULL;
     opt.mkey = NULL;
-    opt.made = opt.changed = 0;
-    opt.locked = UNC_LOCK_UNKNOWN;
-    if (extractedAs == UNC_FORMAT_SPACESAVER) OwnDates(&opt, inVol, inDir, name);
+    opt.own = NULL;
+    if (!sh && (extractedAs == UNC_FORMAT_SPACESAVER ||
+                extractedAs == UNC_FORMAT_DISKDOUBLER))
+        opt.own = OwnInfo(inVol, inDir, name);
     /* A `.Z` MacCompress wrote has the file's resource fork for its own. */
     opt.rsrc = NULL;
     rsrcRef = 0;
@@ -4884,6 +4906,7 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     if (refNum) FSClose(refNum);   /* held open for the whole extraction */
 #endif
     if (rsrcRef) FSClose(rsrcRef);
+    if (opt.own) DisposePtr((Ptr)opt.own);
     FlushVol(NULL, outVol);    /* persist all output before returning */
     FlushVol(NULL, outVol);
     *entries = sink.entries;
@@ -5554,6 +5577,23 @@ int main(void)
 #endif
 
     gATrecVol = outVol;   /* sink records each output file here (see below) */
+
+#ifdef UNC_AT_OWNCOMMENT
+    /* The archive's own Get Info comment, for OwnInfo to find. */
+    {
+        DTPBRec dt;
+        long z;
+        for (z = 0; z < (long)sizeof dt; z++) ((char *)&dt)[z] = 0;
+        dt.ioVRefNum = inVol;
+        if (PBDTGetPath(&dt) == noErr) {
+            dt.ioNamePtr = gATName;
+            dt.ioDirID = fsRtDirID;
+            dt.ioDTBuffer = (Ptr)"The packed file's own.";
+            dt.ioDTReqCount = 22;
+            PBDTSetCommentSync(&dt);
+        }
+    }
+#endif
 
 #ifdef UNC_AT_CANCEL
     /* Cancel-cleanup mode: abort the extraction and check that the entry that
