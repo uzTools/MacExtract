@@ -199,6 +199,7 @@ back **38/69** on 2026-09-05, every "failure" a missing oracle.
 | `maclha.py` | **MacLHA 2.00** writes a `.lzh` with a real resource fork: `--setup`, `--make`, `--check`. Its Type menu (`MENU` 134, read with `hcopy`) offers `-lh5-`, `-lh1-`, `-lh0-` only; `-lh2-`/`-lh3-` are graded by `tests/harness/run_lzh.py` (TESTING.md) |
 | `zipmeta.py` | what StuffIt 3.5.1 does with a MacZip archive's Finder metadata |
 | `sitzip.py` | the same for StuffIt Deluxe 5.5 and 7.0.3 on Mac OS 9, placed with no installer |
+| `os9doc.py` | a Mac OS 9 application opens documents and packs them, and the volume is read back: DropStuff 5.5's lock, Easy-GZ's and Easy-BZ's comment |
 | `sitcomment.py` | StuffIt 5's archive flag byte, bit 5 |
 | `expander.py` | **the yardstick**: StuffIt Expander 4.0.2 against this application, timed |
 | `sit14inst.py` | what StuffIt Deluxe 7.0.3's own Installer installed (Mac OS 9.2, by hand, README *The method 14 installer*), graded by both forks against `sit14-wild-sitdlx703.sit`'s manifest; 80 equal, none differs |

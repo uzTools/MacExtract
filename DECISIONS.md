@@ -792,6 +792,7 @@ which fails CI if it drifts from the headings below it.
 - 2027-01-01 (the places inside the folder) — loose items keep their stored positions in the folder made around them, and a single file never does; what SpaceSaver leaves on the file is read there; ShrinkIt's and The Parer's fields
 - 2027-01-02 (the file its script unpacks) — a shell archive's gzip, compress and bzip2 files come out unpacked; two kinds of file had been left out with nothing said
 - 2027-01-02 (the index that starved) — bzip2 timed on a Macintosh Plus; short of memory, its index goes in the block buffer's unused end
+- 2027-01-02 (the bit the lock was in) — StuffIt 5 keeps a file's lock, and Easy-GZ and Easy-BZ its type and creator; both given back
 
 ---
 
@@ -32702,3 +32703,23 @@ a fault of 2027-01-01's.
   `made-nulib2-bzip2.shk` 101,688 -> 90,260 B, `synth-exo-tarbz2.tar.bz2`
   53,226 -> 50,247.
 - **Price**: 64 B in ShrinkIt's second image, 52 B of bundle, 0 B resident.
+
+## 2027-01-02 (the bit the lock was in) — StuffIt 5 keeps a file's lock, and Easy-GZ and Easy-BZ its type and creator; both given back
+
+**The last two rows** of the audit of 2027-01-01 (*the fork beside the stream*). Both
+had been filed as needing software this machine could not run; Mac OS 9.2 under QEMU
+had run StuffIt 5.5 since October, and has the Appearance Manager Easy-BZ asks for.
+
+- **`tools/vmac/os9doc.py`**: the Finder gives a document to the application whose
+  creator it has, so a program that claims any type packs a file with no menu or
+  pointer.
+- **StuffIt 5: bit 7 of an entry's flags is the lock.** DropStuff 5.5 on one file,
+  locked and not: 0x90 and 0x10, and nothing else but the name and the checksums.
+  Expander 5.5 locks the first again. XADStuffIt5Parser.m has no name for the bit, and
+  none of the 405 file entries of the corpus's archives has it.
+- **Easy-GZ 1.1 and Easy-BZ 1.0** set the packed file's Get Info comment to
+  `[TYPE/CREA]`. The shell hands the archive's own comment to these two readers as it
+  does for SpaceSaver (`UncOwn`), and a comment of any other shape is left alone. On
+  Mac OS 9.2 this application gave Easy-BZ's own file back with its type and creator.
+- **Where the comment is lost**, in any transfer that is not by a Macintosh, there is
+  nothing to read, as their Read Me says.

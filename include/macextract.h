@@ -644,7 +644,9 @@ typedef struct UncPasswordSource {
 /* ------------------------------------------------------------------ */
 
 /* The catalog's record of the ARCHIVE itself, and its Get Info comment. Read
- * for the formats whose program packs a file where it lies, SpaceSaver and
+ * for a `.gz` and a `.bz2`, whose type and creator Easy-GZ and Easy-BZ put in
+ * the comment, and for
+ * the formats whose program packs a file where it lies, SpaceSaver and
  * DiskDoubler: what they do not store is still on the packed file, and is the
  * original's, but for DiskDoubler's lock. Dates are the Mac's, wall clock; `locked` is UNC_LOCK_*; `fx` the
  * 16 bytes of the extended Finder info. */

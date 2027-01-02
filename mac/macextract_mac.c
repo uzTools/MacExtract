@@ -4748,7 +4748,9 @@ static int RunExtract(short inVol, long inDir, ConstStr255Param name,
     opt.mkey = NULL;
     opt.own = NULL;
     if (!sh && (extractedAs == UNC_FORMAT_SPACESAVER ||
-                extractedAs == UNC_FORMAT_DISKDOUBLER))
+                extractedAs == UNC_FORMAT_DISKDOUBLER ||
+                extractedAs == UNC_FORMAT_GZIP ||
+                extractedAs == UNC_FORMAT_BZIP2))
         opt.own = OwnInfo(inVol, inDir, name);
     /* A `.Z` MacCompress wrote has the file's resource fork for its own. */
     opt.rsrc = NULL;

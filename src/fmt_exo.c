@@ -229,6 +229,7 @@ int unc_gzip_extract(UncCtx *c)
         e.comment = cmt;
         e.comment_len = (uint16_t)clen;
     }
+    unc_entry_note(&e, c->opt.own);
 
     sret = c->sink->begin_entry(c->sink->ctx, &e);
     if (sret < 0) { err = UNC_ERR_SINK; goto out; }

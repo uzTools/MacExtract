@@ -44,6 +44,7 @@ int unc_bzip2_extract(UncCtx *c)
         unc_entry_set_path(&e, c->opt.name_hint, c->opt.name_hint_len);
     e.data_size = UNC_SIZE_UNKNOWN;
     e.rsrc_size = 0;
+    unc_entry_note(&e, c->opt.own);
     sret = c->sink->begin_entry(c->sink->ctx, &e);
     if (sret != 0) {
         unc_free(c->al, iobuf);

@@ -787,6 +787,18 @@ static inline void unc_entry_own(UncEntryInfo *e, const UncOwn *w)
         e->comment_len = w->comment_len;
     }
 }
+
+/* Easy-GZ and Easy-BZ keep the type and creator in the packed file's Get Info
+ * comment, `[TEXT/ttxt]`. Source: what Easy-GZ 1.1 and Easy-BZ 1.0 wrote on
+ * Mac OS 9.2 (tools/vmac/os9doc.py). */
+static inline void unc_entry_note(UncEntryInfo *e, const UncOwn *w)
+{
+    if (w && w->comment_len == 11 && w->comment[0] == '[' &&
+        w->comment[5] == '/' && w->comment[10] == ']') {
+        e->type = unc_get_u32be(w->comment + 1);
+        e->creator = unc_get_u32be(w->comment + 6);
+    }
+}
 int  unc_entry_set_name(UncEntryInfo *e, const uint8_t *name, uint32_t len);
 
 /* Set e->name to an already-formed '/'-separated path verbatim (no

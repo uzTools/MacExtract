@@ -28,7 +28,7 @@
  *   18 u32 prevoffs | 22 u32 nextoffs | 26 u32 diroffs (parent) |
  *   30 u16 namelen | 32 u16 headercrc |
  *   34 u32 datalen | 38 u32 datacomplen | 42 u16 datacrc | 44 skip2 |
- *   directory (flags & 0x40): u16 numfiles
+ *   directory (flags & 0x40): u16 numfiles; a locked file has 0x80
  *   file: 46 u8 datamethod | 47 u8 passlen | key[passlen]
  *   name[namelen], then if header space remains: u16 commentlen,
  *   skip2, comment. Then a second block: u16 flags2 (bit 0 = has
@@ -61,6 +61,9 @@
 #define SIT5_ID          0xA5A5A5A5u
 #define SIT5_DIRECTORY   0x40
 #define SIT5_CRYPTED     0x20
+/* Source: one file packed locked and not by DropStuff 5.5, 0x90 and 0x10;
+ * Expander 5.5 locks the first again (tools/vmac/os9doc.py, sitmeta.py). */
+#define SIT5_LOCKED      0x80
 /* Archive-level flags (header byte 83). */
 #define SIT5_ARCH_14BYTES 0x10
 #define SIT5_ARCH_20      0x20
@@ -404,6 +407,7 @@ int unc_sit5_extract(UncCtx *c)
          * way. The engine converts nothing — it says which it is and
          * the host decides (macextract.h, name_utf8). */
         e.name_utf8    = 1;
+        if (!isdir) e.locked = flags & SIT5_LOCKED ? UNC_LOCK_YES : UNC_LOCK_NO;
         /* Type, creator and flags at b+4..13 at entry version 1 only.
          * A version 3 block is 32 bytes (Source:
          * reference/notes/sit5_specs_theunarchiver.md, *Second file

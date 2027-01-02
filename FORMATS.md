@@ -3178,15 +3178,15 @@ here**: they live in the Finder's Desktop file.
 
 Read off the readers' source, 2027-01-01; the evidence is the format's own
 section. ✅ restored; — the layout its reader was written from has no such field;
-✗ kept somewhere and not read (OPEN_ITEMS.md, *The metadata the archives hold and
-the readers drop*); ? not known. *Flags* are the Finder's, the custom icon,
+what is kept somewhere and not read is in OPEN_ITEMS.md, *The metadata the archives
+hold and the readers drop*. *Flags* are the Finder's, the custom icon,
 invisible, alias and label among them; *window* is a folder's rectangle, view and
 scroll. A folder's `Icon\r` is an ordinary file, and comes out as one.
 
 | format | flags | position | `FXInfo` | lock | created, modified | backup | comment | window |
 |---|---|---|---|---|---|---|---|---|
 | StuffIt classic | ✅ | ✅ | — | ✅ | ✅ | — | — | ✅ |
-| StuffIt 5 | ✅ | ✅ | ✅ | ? | ✅ | — | ✅ | ✅ |
+| StuffIt 5 | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | StuffIt SpaceSaver | ✅ | alone | ✅ catalog | ✅ catalog | ✅ catalog | ✅ catalog | ✅ catalog | no folders |
 | Compact Pro | ✅ | — | — | — | ✅ | — | the archive's | — |
 | DiskDoubler, one file | ✅ | alone | ✅ catalog | never locked | ✅ | ✅ catalog | ✅ catalog | no folders |
@@ -3209,7 +3209,7 @@ scroll. A folder's `Icon\r` is an ordinary file, and comes out as one.
 | MacBinary | ✅ | alone | III | ✅ | ✅ | — | ✅ | no folders |
 | AppleSingle, AppleDouble | ✅ | alone | ✅ | ✅ | ✅ | ✅ | ✅ | no folders |
 | BinHex | ✅ | — | — | — | — | — | — | no folders |
-| Easy-BZ, Easy-GZ | ✗ | — | — | — | — | — | — | no folders |
+| Easy-BZ, Easy-GZ | — (type and creator: ✅ comment) | — | — | — | — | — | — | no folders |
 
 *Alone*: stated by the reader where it is stored, and not used, since one file
 comes out into the user's own folder. *Catalog*: on the packed file's own record,
@@ -5075,8 +5075,8 @@ one probe pair (*What it bought, against the control*): **117,040 B saved
 between the shipped pair against 116,720 B between the probe pair**, both
 2026-09-27.
 
-The bundle is **273,808 B** — the 70 images sum to 370,038 B, so
-packing saves **96,230 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
+The bundle is **273,964 B** — the 70 images sum to 370,334 B, so
+packing saves **96,370 B** (`tools/budgets.txt` `BUNDLE`, `IMAGE_*`), the
 directory (4 B and 12 an image) paid. The decoders are packed one by one, what
 runs before the format is known is not (`tools/overlay/mkbundle.py`; DECISIONS.md
 2026-12-29, *the decoders packed in the bundle*). The
@@ -5187,15 +5187,15 @@ since 2026-10-09 with `run_tiers.py --check` moving no tally.
 | MAR | mar | <!-- grant: sys6-512K mar -->278,674 B (arithmetic: no MAR fixture is in the Mac sample) |
 | Apple Backup | abk | <!-- grant: sys6-512K abk -->277,874 B (arithmetic: no Apple Backup set is in the Mac sample) |
 | Installer Tome | tome | <!-- grant: sys6-512K tome -->273,006 B (arithmetic: no Tome is in the Mac sample) |
-| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- grant: sys6-512K stuffit sitdec crypt cryptdes -->**260,830 B** (measured), and <!-- grant: sys6-512K sit5 sitdec -->**265,806 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
-| Zip, spanned zip | zip, exo, crypt with cryptzip, cryptaes and cryptses, each as the directory says (all three for a spanned zip), and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->241,706 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**246,842 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->251,742 B unencrypted with no such entry (arithmetic) |
-| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**226,114 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**240,090 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**223,538 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->225,006 B in MacBinary (measured) |
-| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**215,638 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->224,594 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->224,986 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->226,454 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->221,778 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->224,886 B for btoa (arithmetic) |
+| StuffIt, StuffIt 5 | stuffit (classic) or sit5 (StuffIt 5), sitdec when a fork needs a decoder, crypt and cryptdes (classic) or cryptrc4 (StuffIt 5) | <!-- grant: sys6-512K stuffit sitdec crypt cryptdes -->**260,830 B** (measured), and <!-- grant: sys6-512K sit5 sitdec -->**265,750 B** for a StuffIt 5 archive whose header carries no password hash (measured, 2026-11-03) |
+| Zip, spanned zip | zip, exo, crypt with cryptzip, cryptaes and cryptses, each as the directory says (all three for a spanned zip), and zipold when an entry is Shrink, Reduce or Implode (always for a spanned zip) | <!-- grant: sys6-512K zip exo zipold crypt cryptzip cryptaes -->241,590 B (arithmetic), <!-- grant: sys6-512K zip exo zipold -->**246,726 B** unencrypted (measured), <!-- grant: sys6-512K zip exo -->251,626 B unencrypted with no such entry (arithmetic) |
+| an envelope whose payload's first bytes name its format (`unc_envelope_peek`), since 2026-11-03 | its own reader, the sniffer, and what that format keeps | <!-- grant: sys6-512K exo sniff tar -->**225,998 B** for a `.tar.gz` (arithmetic), <!-- grant: sys6-512K lz4 mar sniff -->**240,090 B** for a `.mar.lz4` (arithmetic), <!-- grant: sys6-512K binhex sniff stuffit sitdec crypt cryptdes -->**223,538 B** for a StuffIt archive in BinHex (measured), <!-- grant: sys6-512K macbin sniff stuffit sitdec crypt cryptdes -->225,006 B in MacBinary (measured) |
+| an envelope whose payload's first bytes name nothing, since 2026-11-12 (DECISIONS.md 2026-11-11, *the head that named nothing*) | its own reader, the sniffer, cpt, superdisk and sdlz (the two formats only an end names), crypt and cryptcpt | <!-- grant: sys6-512K exo sniff cpt superdisk sdlz crypt cryptcpt -->**215,522 B** for a `.gz` or `.Z`, <!-- grant: sys6-512K lz4 sniff cpt superdisk sdlz crypt cryptcpt -->224,594 B for an `.lz4`, <!-- grant: sys6-512K binhex sniff cpt superdisk sdlz crypt cryptcpt -->224,986 B for BinHex, <!-- grant: sys6-512K macbin sniff cpt superdisk sdlz crypt cryptcpt -->226,454 B for MacBinary, <!-- grant: sys6-512K uub64 sniff cpt superdisk sdlz crypt cryptcpt -->221,778 B for uuencode or base64, <!-- grant: sys6-512K btoa sniff cpt superdisk sdlz crypt cryptcpt -->224,886 B for btoa (arithmetic) |
 | MIME message, since 2026-12-23 | text, uub64 (its walk's base64 and uuencode) | <!-- grant: sys6-512K text uub64 -->265,802 B (arithmetic) |
-| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->196,966 B (arithmetic) |
+| Private File, since 2026-12-23 | the sniffer (its reader), plan, stuffit, sit5, sitdec, sit13, sit14, arsenic, ccube, crypt, cryptdes, cryptrc4, until the StuffIt layer under it releases what it does not use | <!-- grant: sys6-512K sniff plan stuffit sit5 sitdec sit13 sit14 arsenic ccube crypt cryptdes cryptrc4 -->196,910 B (arithmetic) |
 | message/partial, since 2026-12-23 | text, uub64 and the set code | <!-- grant: sys6-512K text uub64 segrun -->252,198 B (arithmetic) |
 | `.hex`, `.hcx`, `.dl`, since 2026-12-23 | hecx, and the sniffer and plan as an envelope | <!-- grant: sys6-512K hecx sniff plan -->237,782 B (arithmetic) |
-| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-26,026 B** (below 0: read in pieces there, never held whole) |
+| any other envelope, and every segment scheme that joins to a file | the whole bundle, kept; such a set with under 128 KB free keeps the join's images alone (DECISIONS.md 2026-12-27, *the part a 512 KB Macintosh could not ask for*) | <!-- grant: sys6-512K bundle -->**-26,182 B** (below 0: read in pieces there, never held whole) |
 
 A change to resident code moves every row; a change to an image moves only the rows that keep it — so a
 format whose own image absorbs a feature can fall while the rest rise
@@ -5211,7 +5211,7 @@ envelope whose payload the peek could not name (the row above it since;
 DECISIONS.md 2026-11-11, *the head that named nothing*), and until
 2026-11-03 every envelope, and it refused `a2ps.V4.3.tar.Z` and
 `popper-1.7.tar.Z` at System 6.0.8 / 512 KB; the peek names Tar from the first
-512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->226,114 B there instead of <!-- grant: sys6-512K bundle -->-26,026 B
+512 bytes and the `.Z` layer is granted <!-- grant: sys6-512K exo sniff tar -->225,998 B there instead of <!-- grant: sys6-512K bundle -->-26,182 B
 (DECISIONS.md 2026-11-03, *the envelope that said what it held*). The
 heaviest envelope decode in the Mac sample is `popper-1.7.tar.Z`'s LZW at
 147,764 B.
