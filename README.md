@@ -24,7 +24,7 @@ over at 68kmla.org for their redesigned icons!
 ## Download
 
 **[Latest release](https://github.com/uzTools/MacExtract/releases/latest)**,
-currently **v0.48.0**, or from the tree, which holds later work not yet released:
+currently **v0.49.0**, or from the tree:
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ and `.Z`.
   custom icons, so an extracted application simply runs.
 - **Double-click an archive** and it opens in MacExtract: the "MacExtract
   Helpers" folder on the disks stands in for StuffIt, Compact Pro,
-  DiskDoubler, BinHex and twenty other programs, on every System. Copy it to your
+  DiskDoubler, BinHex and thirty other programs, on every System. Copy it to your
   disk with MacExtract and open both folders once.
 - **No StuffIt on the machine?** On Mac OS 9, double-clicking an archive
   whose program is missing asks which to use, and MacExtract is on the list.

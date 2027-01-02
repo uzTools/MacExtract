@@ -2,17 +2,13 @@
 
 ## Status
 
-**No open blocker on `main`;** the latest release is v0.48.0 (2026-12-15).
-v0.48.0 fails the entries of an archive held in a yEnc set on the Mac (the
-archive decoded right); fixed on `main` (DECISIONS.md 2026-12-19, *the
-offset a held part left behind*). v0.48.0 and earlier also write past a
-heap block on a crafted Now Compress archive, never end the walk of a
-crafted ARC or ShrinkIt one, and on the Mac stop an extraction at a file
-named for a driver (`.Sony`); fixed on `main` (DECISIONS.md 2026-12-25,
-*the review of 2026-12-23*). Its destination dialog can call a disk with room
-"Too big", and on a 512 KB Macintosh the application before 2026-12-27 bombs
-asking for a StuffIt set's next disk (measured on `main`, not on v0.48.0);
-both fixed on `main` (DECISIONS.md 2026-12-27).
+**No open blocker on `main`;** the latest release is v0.49.0 (2027-01-02).
+In v0.48.0 and fixed since: the entries of an archive held in a yEnc set fail on the
+Mac (DECISIONS.md 2026-12-19, *the offset a held part left behind*); a write past a
+heap block on a crafted Now Compress archive, a walk without end on a crafted ARC or
+ShrinkIt one, and an extraction stopped at a file named for a driver, `.Sony`
+(2026-12-25, *the review of 2026-12-23*); a disk with room called "Too big", and, on a
+512 KB Macintosh, a bomb asking for a StuffIt set's next disk (2026-12-27).
 The engine and CLI were never affected by anything in this file. The last
 bomb found, v0.45.0's address error on every 68000 Macintosh, was fixed in
 v0.46.0 and passed on the maintainer's Plus (DECISIONS.md 2026-11-14, *the
